@@ -64,7 +64,7 @@ The electron is spin locked with a nutation frequency equal to the nuclear Larmo
 @ henstra1988
 #dissolution-dnp
 Nuclei are polarized near 1 K and dissolved quickly in hot solvent. The liquid carries polarization far above thermal, which decays with T₁.
-= P = tanh(\frac{hν}{2k_BT}) || Thermal polarization
+= P = tanh(\frac{hν}{2k_B T}) || Thermal polarization
 = P(t) = P_0 e^{-t/T_1} || Loss during transfer
 @ ardenkjaer2003
 #phip

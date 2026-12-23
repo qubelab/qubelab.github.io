@@ -59,7 +59,7 @@ A long strong pulse drives forbidden electron–nuclear transitions and bleaches
 @ schosseler1994 cox2013
 #endor-relaxation
 At high field and low temperature the thermal populations of electron states differ. Relaxation during the mixing time removes one ENDOR line faster than the other, which reveals the absolute sign.
-= P_e = tanh(\frac{gμ_BB}{2k_BT}) || Electron polarization behind the asymmetry
+= P_e = tanh(\frac{gμ_B B}{2k_B T}) || Electron polarization behind the asymmetry
 @ epel2001 bennebroek1997
 #endor-distance
 The through-space part of the hyperfine coupling of a remote nucleus follows the point-dipole law. Its orientation dependence gives both length and direction of the electron–nucleus vector.

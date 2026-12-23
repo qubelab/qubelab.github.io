@@ -21,7 +21,7 @@ Echo intensity follows the absorption spectrum when the field is swept. Relaxati
 #epr-inversion-recovery
 Inversion recovery measures how the electron polarization returns. Spectral diffusion moves saturation within the line and mimics fast relaxation; a long saturating train reduces this.
 = S(T) = S_∞[1 - a e^{-T/T_1} - b e^{-(T/T_{SD})^{1/2}}] || Typical fit with spectral diffusion
-= P_{eq} = tanh(\frac{gμ_BB}{2k_BT}) || Equilibrium polarization
+= P_{eq} = tanh(\frac{gμ_B B}{2k_B T}) || Equilibrium polarization
 @ percival1975 eaton2002
 #epr-stimulated-echo
 The first two pulses write a cosine pattern with period 1/τ on the polarization. Its decay with T measures T₁ and spectral diffusion.

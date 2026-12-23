@@ -7,11 +7,11 @@ A pair of radicals is born with correlated electron spins. Hyperfine coupling mi
 @ steiner1989 weller1983 schulten1978
 #low-field-effect
 At zero field the total spin is conserved and limits the mixing. A very weak field lifts this restriction and opens extra coherent channels, so the yield first moves opposite to the high-field direction.
-= \frac{gμ_BB}{h}·\frac{1}{k} ≳ 1 || The lifetime must allow the weak-field precession to develop
+= \frac{gμ_B B}{h}·\frac{1}{k} ≳ 1 || The lifetime must allow the weak-field precession to develop
 @ timmel1998 brocklehurst1996
 #time-resolved-mfe
 Ionization creates singlet-correlated ion pairs at a defined time. Their recombination fluorescence follows the singlet population, which oscillates at hyperfine and Δg frequencies. The ratio with and without field removes the kinetics.
-= ρ_{SS}(t) = \frac{1}{4} + \frac{1}{4}e^{-t/T_1} + \frac{1}{2}e^{-t/T_2}cos(\frac{Δgμ_BB}{ħ}t) || High field without hyperfine coupling
+= ρ_{SS}(t) = \frac{1}{4} + \frac{1}{4}e^{-t/T_1} + \frac{1}{2}e^{-t/T_2}cos(\frac{Δgμ_B B}{ħ}t) || High field without hyperfine coupling
 = \frac{I_B(t)}{I_0(t)} = \frac{θρ_{SS}^B + \frac{1}{4}(1 - θ)}{θρ_{SS}^0 + \frac{1}{4}(1 - θ)} || Ratio for a fraction θ of correlated pairs
 @ bagryansky2007 klein1977 brocklehurst1976
 #transient-absorption-mfe
@@ -25,7 +25,7 @@ A field applied after a delay acts only on pairs that are still alive and correl
 @ suzuki2005 rodgers2007b
 #delta-g-mechanism
 In fields of several tesla the difference of Zeeman frequencies becomes the main source of S–T₀ mixing. It raises mixing with field and opposes the hyperfine effect.
-= ω_{ST_0} = \frac{1}{2ħ}[Δgμ_BB + \sum_ia_{1i}m_i - \sum_ja_{2j}m_j] || S–T₀ matrix element (a in energy units)
+= ω_{ST_0} = \frac{1}{2ħ}[Δgμ_B B + \sum_ia_{1i}m_i - \sum_ja_{2j}m_j] || S–T₀ matrix element (a in energy units)
 = ΔΦ ∝ \sqrt{B} || Diffusive pairs with Δg mixing
 @ steiner1989 brocklehurst1976
 #relaxation-mechanism
@@ -34,8 +34,8 @@ In micelles and linked pairs the radicals live for microseconds. T₊ and T₋ a
 @ hayashi1984 steiner1989
 #j-resonance
 Exchange separates singlet and triplet by 2J. A field shifts one triplet level until it crosses the singlet, and hyperfine coupling then mixes them. The position of the resonance measures J.
-= gμ_BB_{res} = 2|J| || S–T_± crossing with E(S) − E(T₀) = 2J
-= k_{ST_±}(B) ∝ \frac{1}{(2J ∓ gμ_BB)^2 + Γ^2} || Resonant mixing with width Γ
+= gμ_B B_{res} = 2|J| || S–T_± crossing with E(S) − E(T₀) = 2J
+= k_{ST_±}(B) ∝ \frac{1}{(2J ∓ gμ_B B)^2 + Γ^2} || Resonant mixing with width Γ
 @ weiss2004 closs1973 klein2015
 #rydmr
 Microwaves connect T₀ with T₊ and T₋ and thereby change the yield. The spectrum of pairs too short-lived for EPR is found through optical or product detection. A strong field locks the spins and stops S–T₀ mixing.
@@ -61,7 +61,7 @@ Nuclear magnetic moments speed up intersystem crossing in the pair. Triplet-born
 @ turro1978 buchachenko2001
 #viscosity-cage-effect
 The pair must separate to a distance where exchange is negligible, mix, and meet again. Low viscosity lets radicals escape too early, and very high viscosity keeps them in contact.
-= k_{esc} ∝ D ∝ \frac{k_BT}{η} || Escape and diffusion
+= k_{esc} ∝ D ∝ \frac{k_B T}{η} || Escape and diffusion
 = Φ_{cage} = \frac{k_S⟨P_S⟩}{k_S⟨P_S⟩ + k_{esc}} || Competition in an exponential model
 @ steiner1989 turro1978
 #reaction-zeno
@@ -75,7 +75,7 @@ A third radical reacts with one partner only when the two form a singlet. This r
 #cidnp-net
 S–T₀ mixing is faster for one nuclear spin state, so that state is sorted into recombination products and the other into escape products. NMR lines of the products appear in enhanced absorption or emission.
 = Γ_n = μ·ε·sgn(Δg)·sgn(a) || Kaptein rule: + absorption, − emission; μ = + for triplet or free pairs, ε = + for recombination
-= Q_± = \frac{1}{2ħ}(Δgμ_BB_0 ± \frac{a}{2}) || Mixing frequency for the two nuclear states
+= Q_± = \frac{1}{2ħ}(Δgμ_B B_0 ± \frac{a}{2}) || Mixing frequency for the two nuclear states
 @ kaptein1971 closs1969 kaptein1969 bargon1967
 #cidnp-multiplet
 For equal g factors mixing depends on the product of two hyperfine couplings. Spins become correlated rather than polarized and multiplets show emission in one half and absorption in the other.
@@ -90,7 +90,7 @@ Geminate polarization is complete within nanoseconds. Later, escaped radicals ca
 #cidnp-low-field
 At low field all three triplet states mix with the singlet. An S–T₋ or S–T₊ transition needs a nuclear flip, so all lines have the same sign and Δg does not matter.
 = |T_-α⟩ ↔ |Sβ⟩ || Flip-flop transition for J < 0
-= gμ_BB = 2|J| || Maximum polarization in linked biradicals
+= gμ_B B = 2|J| || Maximum polarization in linked biradicals
 @ dekanter1977 kaptein1972
 #stimulated-nuclear-polarization
 Resonant microwaves flip an electron spin in the pair and change its nuclear-dependent reactivity. The NMR signal of the product against field reproduces the EPR spectrum of the pair.

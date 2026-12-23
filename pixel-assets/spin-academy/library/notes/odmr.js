@@ -3,17 +3,17 @@ QSeq.notes(String.raw`
 #odmr-cw
 Spin levels of a colour centre or molecule differ in brightness because intersystem crossing depends on spin. Resonant microwaves mix them, which changes the photon rate.
 = H = D(S_z^2 - \frac{S(S+1)}{3}) + E(S_x^2 - S_y^2) + gμ_B\vec{B}·\vec{S} + \vec{S}·\mathbf{A}·\vec{I} || Spin Hamiltonian
-= ν_± ≈ D ± \sqrt{E^2 + (gμ_BB_z)^2} || S = 1 lines for a small axial field
+= ν_± ≈ D ± \sqrt{E^2 + (gμ_B B_z)^2} || S = 1 lines for a small axial field
 @ gruber1997 doherty2013 gottscholl2020 koehl2011
 #odmr-field-map
 Line positions against field give g, D and E. Levels with different m_S cross where the Zeeman energy equals the zero-field splitting, and any mixing opens a gap.
 = B_{LAC} = \frac{D}{gμ_B} || Level crossing of S = 1 for axial field (102.4 mT for NV)
-= ν = 2D ± gμ_BB || Outer lines of S = 3/2, D being half of the zero-field splitting
+= ν = 2D ± gμ_B B || Outer lines of S = 3/2, D being half of the zero-field splitting
 @ doherty2013 kraus2014 gottscholl2020
 #odmr-angle-map
 Only the field component along the symmetry axis splits the lines in first order. A transverse part shifts both and mixes spin states, which reduces contrast.
-= ν_+ - ν_- ≈ 2gμ_BB cosθ || Splitting when gμ_BB ≪ D and E = 0
-= \frac{ν_+ + ν_-}{2} ≈ D + \frac{3(gμ_BB sinθ)^2}{2D} || Second-order shift of the centre
+= ν_+ - ν_- ≈ 2gμ_B B cosθ || Splitting when gμ_B B ≪ D and E = 0
+= \frac{ν_+ + ν_-}{2} ≈ D + \frac{3(gμ_B B sinθ)^2}{2D} || Second-order shift of the centre
 @ balasubramanian2008 tetienne2012
 #odmr-sensitivity
 Photon shot noise limits how well the centre of a line can be found. The optimum lies at a microwave power that slightly broadens the line.
@@ -29,7 +29,7 @@ The nutation rate rises with detuning while its amplitude falls. Overlapping pat
 @ rabi1937 jelezko2004
 #odmr-ramsey
 Two π/2 pulses measure the phase collected between them. Hyperfine lines beat, and slow noise gives a decay time T₂*.
-= S(τ) = \frac{1}{2}[1 + e^{-(τ/T_2^*)^2}\sum_mw_mcos(2πδ_mτ + φ)] || Fringes with quasi-static noise
+= S(τ) = \frac{1}{2}[1 + e^{-(τ/T_2^*)^2}\sum_m w_m cos(2πδ_mτ + φ)] || Fringes with quasi-static noise
 @ ramsey1950 childress2006
 #odmr-hahn-echo
 Bath nuclei precess at their Larmor frequency and record which way the electron points. The echo collapses and returns when each nucleus has completed a full turn in both halves.

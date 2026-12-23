@@ -38,7 +38,7 @@ Expectation values of a complete set of Pauli operators determine the density ma
 #process-tomography
 The gate acts on a set of input states that spans operator space. The Pauli transfer matrix lists how each Bloch component is mapped to the others.
 = R_{ij} = \frac{1}{2}Tr[σ_iE(σ_j)] || Pauli transfer matrix of the process E
-= F_{avg} = \frac{Tr(R_{ideal}^TR)/2 + 1}{3} || Average gate fidelity of one qubit
+= F_{avg} = \frac{Tr(R_{ideal}^T R)/2 + 1}{3} || Average gate fidelity of one qubit
 @ chuang1997 greenbaum2015 nielsen2002
 #randomized-benchmarking
 Random Clifford gates turn arbitrary errors into an average depolarizing channel. The survival probability decays exponentially with a rate that does not depend on preparation and measurement errors.

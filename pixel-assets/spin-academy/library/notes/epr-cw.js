@@ -22,7 +22,7 @@ When the field passes resonance in a time shorter than T₂, the magnetization k
 #nitroxide-motion
 Tumbling averages the g and hyperfine tensors incompletely. The residual broadening depends on the ¹⁴N state, so the ratio of line heights gives the rotational correlation time.
 = \frac{1}{T_2(m)} = A + Bm + Cm^2 || Kivelson line widths, m = −1, 0, +1
-= τ_c = \frac{4πη r^3}{3k_BT} || Stokes–Einstein–Debye relation
+= τ_c = \frac{4πη r^3}{3k_B T} || Stokes–Einstein–Debye relation
 @ kivelson1960 freed1963
 #heisenberg-exchange
 Encounters exchange the spin states of two radicals. Hyperfine lines first broaden, then coalesce and finally narrow to one line. Oxygen acts in the same way, which is used for oximetry.
@@ -31,7 +31,7 @@ Encounters exchange the spin states of two radicals. Hyperfine lines first broad
 @ currin1962 molin1980
 #multifrequency
 Zeeman splittings grow with field but hyperfine splittings do not. Small g anisotropy is therefore resolved at high field, where the spectrum separates into its principal values.
-= ν = \frac{μ_BB}{h}\sqrt{g_x^2l_x^2 + g_y^2l_y^2 + g_z^2l_z^2} || Orientation-dependent resonance
+= ν = \frac{μ_B B}{h}\sqrt{g_x^2l_x^2 + g_y^2l_y^2 + g_z^2l_z^2} || Orientation-dependent resonance
 = ΔB = \frac{hν}{μ_B}(\frac{1}{g_z} - \frac{1}{g_x}) || Field spread of the powder pattern
 @ lebedev1990 burghaus1992
 #triplet-trepr
@@ -42,7 +42,7 @@ Intersystem crossing populates the zero-field states selectively. The high-field
 #zero-field-odmr
 The magnetic dipole interaction of two unpaired electrons splits a triplet without any field. Transitions are detected through the different optical brightness of the sublevels.
 = ν = |D| ± |E|, \quad 2|E| || Zero-field transition frequencies
-= ν_± = D ± \sqrt{E^2 + (gμ_BB_z/h)^2} || Axial field on an S = 1 centre
+= ν_± = D ± \sqrt{E^2 + (gμ_B B_z/h)^2} || Axial field on an S = 1 centre
 @ schmidt1967 gruber1997
 #spin-pair-edmr
 Recombination or transport through a localized state is allowed only for singlet pairs. Resonance converts triplet into singlet character and changes the current by up to several percent, independent of thermal polarization.
@@ -68,7 +68,7 @@ A field gradient makes the resonance field depend on position. Each spectrum is 
 @ eaton1987 lauterbur1973
 #parallel-mode
 Integer-spin systems can have close-lying doublets split by E even without a field. Mixing of |±m⟩ states makes S_z transitions between them allowed when B₁ is parallel to B₀.
-= (hν)^2 = Δ^2 + (g_{eff}μ_BB cosθ)^2, \quad g_{eff} = 2mg || Resonance within a non-Kramers doublet
+= (hν)^2 = Δ^2 + (g_{eff}μ_B B cosθ)^2, \quad g_{eff} = 2mg || Resonance within a non-Kramers doublet
 = I ∝ |⟨+|S_z|-⟩|^2 = \frac{m^2Δ^2}{(hν)^2} || Parallel-mode intensity
 @ hendrich1989
 `);

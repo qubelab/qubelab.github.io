@@ -27,7 +27,7 @@ Strong interaction between Rydberg states prevents both atoms from being excited
 @ jaksch2000 saffman2010
 #refocusing
 π pulses at the times when a Walsh function changes sign reverse selected interactions. Couplings between spins with different patterns average to zero.
-= \bar{H} = \sum_{i<j}J_{ij}I_{iz}I_{jz}\frac{1}{T}\int_0^Ts_i(t)s_j(t)dt || Average coupling for sign functions s_i = ±1
+= \bar{H} = \sum_{i<j}J_{ij}I_{iz}I_{jz}\frac{1}{T}\int_0^T s_i(t)s_j(t)dt || Average coupling for sign functions s_i = ±1
 @ leung2000 jones1999
 #toffoli
 A doubly controlled NOT is universal for classical logic. It can be built from six CNOT gates and single-qubit T gates, so its error is dominated by the CNOTs.
