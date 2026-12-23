@@ -11,6 +11,25 @@ function parseParams(text){return text.split(';').map(s=>s.trim()).filter(Boolea
 function family(id,info){families[id]={id,exps:[],...info};
  return function E(eid,name,seq,text,params,run,presets){/* presets: {key, values:{option:{param:value}}} — choosing the option loads its values */const e={id:eid,name,seq,text,params:parseParams(params),run,presets,family:id};if(registry[eid])throw Error('Duplicate experiment '+eid);registry[eid]=e;families[id].exps.push(e);};}
 const defaults=e=>Object.fromEntries(e.params.map(p=>[p.key,p.options?p.options[0]:p.def]));
+// ---- theory notes and references --------------------------------------------------------------
+const theory={},refs={};
+function notes(text){let c=null;for(const raw of text.split('\n')){const l=raw.trim();if(!l)continue;if(l[0]==='#'){c=theory[l.slice(1).trim()]={text:'',eq:[],ref:[]};}else if(l[0]==='='){const k=l.lastIndexOf(' || ');c.eq.push([l.slice(1,k<0?undefined:k).trim(),k<0?'':l.slice(k+4).trim()]);}else if(l[0]==='@')c.ref.push(...l.slice(1).trim().split(/\s+/));else c.text+=(c.text?' ':'')+l;}}
+// Small TeX subset -> MathML: \frac \sqrt \vec \hat \bar \dot \mathbf \int \sum \prod \quad, scripts, Unicode symbols
+const FN=/^(argmin|sinh|cosh|tanh|sech|erfc|diag|sin|cos|tan|cot|exp|log|max|min|sgn|gcd|mod|ln|Tr|Re)/,WORD=/^(BW|PF|FA|KP|MTR)$/;
+function mathml(src){let i=0;const x=v=>v.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),row=a=>a.length===1?a[0]:`<mrow>${a.join('')}</mrow>`,mi=(v,n)=>`<mi${n||[...v].length>1?' mathvariant="normal"':''}>${x(v)}</mi>`,mo=(v,a='')=>`<mo${a}>${x(v)}</mo>`;
+ const group=sub=>{while(src[i]===' ')i++;if(src[i]==='{'){i++;const g=list('}',sub);i++;return row(g);}return atom(sub)[0]||'<mrow></mrow>';};
+ function atom(sub){const c=src[i];if(c==='\\'){i++;const m=/^[A-Za-z]+/.exec(src.slice(i));if(!m){const d=src[i++];return [d===','?'<mspace width="0.17em"/>':d===' '?'<mspace width="0.33em"/>':mo(d,' stretchy="false"')];}i+=m[0].length;if(src[i]===' ')i++;
+   switch(m[0]){case 'frac':{const a=group(),b=group();return [`<mfrac>${a}${b}</mfrac>`];}case 'sqrt':return [`<msqrt>${group()}</msqrt>`];case 'vec':return [`<mover accent="true">${group()}<mo>→</mo></mover>`];case 'hat':return [`<mover accent="true">${group()}<mo>^</mo></mover>`];case 'bar':return [`<mover accent="true">${group()}<mo>¯</mo></mover>`];case 'dot':return [`<mover accent="true">${group()}<mo>˙</mo></mover>`];case 'mathbf':{const g=group();return [g.replace(/<mi[^>]*>/g,'<mi mathvariant="normal" style="font-weight:bold">')];}
+    case 'quad':return ['<mspace width="1em"/>'];case 'int':return [mo('∫')];case 'sum':return [mo('∑'),1];case 'prod':return [mo('∏'),1];}throw Error('Unknown command \\'+m[0]);}
+  let m=/^\d+(\.\d+)?/.exec(src.slice(i));if(m){i+=m[0].length;return [`<mn>${m[0]}</mn>`];}
+  m=/^[A-Za-z]+/.exec(src.slice(i));if(m){const f=FN.exec(m[0]);if(f){i+=f[0].length;return [mi(f[0],1),0,1];}const w=m[0],word=WORD.test(w)||/^[a-z]{3,}$|^[A-Z]{3,}$/.test(w)||/^(nm|MHz|kHz|Hz)$/.test(w)||(sub&&/^[A-Z][A-Za-z]+$/.test(w));if(word){i+=w.length;return [mi(w,1)];}i++;return [mi(w[0])];}
+  if(src.startsWith('<<',i)||src.startsWith('>>',i)){i+=2;return [mo(c==='<'?'≪':'≫')];}
+  const ch=String.fromCodePoint(src.codePointAt(i));i+=ch.length;if(ch==='-')return [mo('−')];if(ch==="'")return [mo('′')];if(/[()[\]]/.test(ch))return [mo(ch)];if(/[|⟨⟩]/.test(ch))return [mo(ch,' stretchy="false"')];if(/[\p{L}∞…°†∂]/u.test(ch))return [mi(ch,ch==='°'||ch==='∞')];return [mo(ch)];}
+ function list(end,sub){const o=[];let prev='';while(i<src.length&&src[i]!==end){if(src[i]===' '){i++;continue;}if(src[i]==='}')throw Error('Unbalanced }');let a='<mrow></mrow>',big=0,fn=0;if(src[i]==='{'){i++;a=row(list('}',sub));i++;}else if(src[i]!=='^'&&src[i]!=='_')[a,big,fn]=atom(sub);
+   let lo=null,hi=null;while(src[i]==='_'||src[i]==='^'){const k=src[i++],g=group(true);if(k==='_')lo=g;else hi=g;}const t=big?['munder','mover','munderover']:['msub','msup','msubsup'];const b=lo&&hi?`<${t[2]}>${a}${lo}${hi}</${t[2]}>`:lo?`<${t[0]}>${a}${lo}</${t[0]}>`:hi?`<${t[1]}>${a}${hi}</${t[1]}>`:a;
+   if(fn&&prev==='v')o.push('<mspace width="0.17em"/>');o.push(b);if(fn&&src[i]!=='(' &&src[i]!=='[')o.push('<mspace width="0.17em"/>');prev=/^<(mi|mn|ms|mf|mrow|mover)/.test(a)||/[)\]]</.test(a)?'v':'';}if(end&&src[i]!==end)throw Error('Missing '+end);return o;}
+ return `<math display="block"><mrow>${list(null,false).join('')}</mrow></math>`;}
+const cite=r=>({authors:r.a,title:r.t,where:`${r.j}${r.v?' '+r.v:''}${r.p?', '+r.p:''} (${r.y})`,doi:r.d});
 // ---- output descriptions ---------------------------------------------------------------------
 const plot=(title,x,y,series,opt={})=>({title,x,y,series:series.map(([name,xs,ys,style='line'])=>({name,x:xs,y:ys,style})),opt});
 const map=(title,x,y,xs,ys,data,opt={})=>({title,x,y,xs,ys,z:data,opt});
@@ -100,5 +119,5 @@ const h=Math.SQRT1_2,G={I:eye(2),X:Q.X,Y:Q.Y,Z:Q.Z,H:cx([[h,h],[h,-h]]),S:cx([[1
 const run=(psi,ops)=>ops.reduce((a,[g,...q])=>sv.apply(a,g,q),psi);
 // Average gate fidelity |Tr(U'V)|: (|t|^2/d + 1)/(d+1)
 const gateF=(u,v)=>{const n=N(u),[a,b]=ct(adj(u),v);return ((a*a+b*b)/n+1)/(n+1);};
-root.QSeq={Q,TAU,rad,families,registry,family,defaults,plot,map,lc,heig,U,ap,ct,ex,mmul,mvec,rexp,solve,sys,lines,fid,spec,lor,peaks,peaks2D,fft,ft,pow2,modulation,twoD,bloch,gauss,powder,rng,norm,fmt,sv,G,cx,run,gateF,lin};
+root.QSeq={theory,refs,notes,mathml,cite,Q,TAU,rad,families,registry,family,defaults,plot,map,lc,heig,U,ap,ct,ex,mmul,mvec,rexp,solve,sys,lines,fid,spec,lor,peaks,peaks2D,fft,ft,pow2,modulation,twoD,bloch,gauss,powder,rng,norm,fmt,sv,G,cx,run,gateF,lin};
 })(typeof window==='undefined'?globalThis:window);

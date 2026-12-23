@@ -1,13 +1,15 @@
 /* Run with: node pixel-assets/spin-academy/library-self-test.js
    Runs every library experiment with every option and compares key results with theory. */
 'use strict';require('./physics.js');require('./library/engine.js');const Q=globalThis.QSeq;
-['nmr-fundamentals','nmr-transfer','nmr-2d','nmr-bio','nmr-solids','nmr-imaging','epr-cw','epr-pulsed','epr-hyperfine','epr-dipolar','qis-control','qis-gates','qis-algorithms','qis-sensing','odmr'].forEach(f=>require('./library/'+f+'.js'));
+['nmr-fundamentals','nmr-transfer','nmr-2d','nmr-bio','nmr-solids','nmr-imaging','epr-cw','epr-pulsed','epr-hyperfine','epr-dipolar','qis-control','qis-gates','qis-algorithms','qis-sensing','odmr','spin-chemistry'].forEach(f=>{require('./library/notes/'+f+'.js');require('./library/'+f+'.js');});require('./library/refs.js');
 let bad=0,runs=0;const fail=m=>{bad++;console.error('FAIL',m);},def=e=>Object.fromEntries(e.params.map(p=>[p.key,p.options?p.options[0]:p.def]));
 const run=(id,o={})=>{const e=Q.registry[id];if(!e)throw Error('missing '+id);return e.run({...def(e),...o});};
 const metric=(o,s)=>{const m=o.metrics.find(([k])=>k.includes(s));if(!m)throw Error('metric '+s);return m[1];};
 const near=(n,a,b,t)=>{runs++;if(!(Math.abs(a-b)<=t))fail(`${n}: ${a}, expected ${b} ± ${t}`);};
 const finite=(id,o)=>{runs++;for(const p of o.plots||[])for(const s of p.series)if(!s.x.length||s.x.length!==s.y.length||!Array.from(s.x).every(Number.isFinite)||!Array.from(s.y).every(Number.isFinite))fail(id+' plot '+p.title);for(const m of o.maps||[])if(m.z.length!==m.xs.length*m.ys.length||!Array.from(m.z).every(Number.isFinite))fail(id+' map '+m.title);};
 for(const e of Object.values(Q.registry)){for(const v of [{},...e.params.filter(p=>p.options).flatMap(p=>p.options.slice(1).map(o=>({[p.key]:o,...(e.presets&&e.presets.key===p.key?e.presets.values[o]:{})})))])try{finite(e.id,run(e.id,v));}catch(x){fail(`${e.id} ${JSON.stringify(v)}: ${x.message}`);}}
+for(const id in Q.registry){runs++;const t=Q.theory[id];if(!t||t.text.length<60||!t.eq.length)fail(id+': theory or equations missing');else{for(const [q,d] of t.eq)try{if(!d||!Q.mathml(q))fail(id+': equation '+q);}catch(x){fail(id+': '+x.message);}if(!t.ref.some(k=>Q.refs[k]))fail(id+': no reference');for(const k of t.ref)if(!Q.refs[k])fail(id+': unknown reference '+k);}}
+for(const [k,r] of Object.entries(Q.refs)){runs++;if(!r.a||!r.t||!r.j||!r.y||(r.d&&!/^10\.\d{4,}\//.test(r.d)))fail('reference '+k);}
 const T=(n,f)=>{try{f();}catch(x){fail(n+': '+x.message);}};
 T('grover',()=>near('Grover search',metric(run('grover',{e:0}),'Success'),Math.sin(7*Math.asin(.25))**2,1e-9));
 T('landau-zener',()=>near('Landau–Zener',metric(run('adiabatic-passage',{W:400}),'Numerical'),metric(run('adiabatic-passage',{W:400}),'Landau'),.01));
@@ -25,4 +27,14 @@ const preset=(id,n)=>{const v=Q.registry[id].presets.values,k=Object.keys(v).fin
 T('odmr lines',()=>{const f=(n,B=0)=>run('odmr-cw',{...preset('odmr-cw',n),B}).tables[0].rows.map(r=>r[0]).sort((a,b)=>a-b);near('PL5 lower line',f('PL5')[1],1341.7,.1);near('PL5 upper line',f('PL5')[2],1374.3,.1);near('Pentacene X–Z',f('Pentacene')[2],1448.9,.1);near('V2 zero-field line',f('V2').at(-1),70,1e-6);near('NV at 5 mT',f('¹⁴N',5)[2],2870+5*13.99624493*2.0028,1e-3);});
 T('odmr revival',()=>{const s=run('odmr-hahn-echo',{tm:80}).plots[1].series[0],at=x=>s.y[Array.from(s.x).findIndex(v=>v>=x)];near('¹³C revival at 2τ = 2/ν_L',at(37.36),Math.exp(-37.36/300),.03);near('Echo collapse between revivals',at(18.7),0,.1);});
 T('odmr cycle',()=>near('Optical pumping steady state',run('odmr-g2',{tm:20,bg:0}).plots[0].series[0].y.at(-1),1,1e-3));
+const top=(o,i=0,j=0)=>{const s=o.plots[i].series[j];return [s.x,s.y];},peak=([x,y],f=Math.max)=>x[y.indexOf(f(...y))];
+T('radical pair, analytical',()=>{const o=run('delta-g-mechanism',{a1:0,a2:0,a3:0,dg:2,k:100,Bm:10}),[x,y]=top(o),B=x.at(-1),w=2*Math.PI*.002*13.99624493*B*1e3;near('Δg-only singlet yield',y.at(-1),.5+.5*1e4/(1e4+w*w),1e-6);});
+T('J resonance',()=>near('S–T crossing at 2|J|',metric(run('j-resonance',{J:-15,sJ:0}),'Extremum'),30,1.4));
+T('low-field CIDNP',()=>near('Field of maximum',peak(top(run('cidnp-low-field',{J:-10})),Math.min),20,1.5));
+T('Kaptein',()=>{for(const b of ['Triplet','Singlet'])for(const prod of ['Recombination (cage)','Escape'])for(const dg of [3,-3])for(const a of [1.5,-1.5]){const o=run('cidnp-net',{b,prod,dg,a});runs++;if((metric(o,'Nuclear')>0)!==(metric(o,'Kaptein')[0]==='+'))fail('Kaptein rule '+[b,prod,dg,a]);}});
+T('CIDEP sign',()=>{runs++;if(metric(run('cidep-rpm'),'Pattern')!=='E/A')fail('triplet precursor with J < 0 must give E/A');});
+T('SCRP',()=>{const o=run('scrp-trepr',{b:'Triplet',J:-3,D:0,dg:3,a1:0,a2:0,pow:'Single orientation, pair ∥ B₀'});runs++;if(metric(o,'Polarization')!=='E/A/E/A')fail('SCRP doublets');});
+T('ALC',()=>{const o=run('alc-musr');near('ALC position',metric(o,'Minimum'),metric(o,'Predicted'),1);});
+T('compass',()=>{const y=top(run('compass-anisotropy'))[1];near('Inclination symmetry',y[0],y.at(-1),1e-9);});
+T('TTA',()=>{const o=run('triplet-triplet-annihilation',{D:0,E:0});near('Pair of isotropic triplets',metric(o,'zero field'),1/18,1e-6);const q=run('triplet-triplet-annihilation',{avg:'Single orientation',Bm:10000}),y=q.plots[0].series[0].y;near('Zero field: three states with 1/3 singlet character',metric(q,'zero field'),1/12,1e-6);near('High field: two states with 1/3 and 2/3',y.at(-1),100*((.25+.4)/.75-1),.05);});
 console.log(`${Object.keys(Q.registry).length} experiments, ${runs} checks, ${bad} failures`);process.exit(bad?1:0);
