@@ -48,47 +48,44 @@ const tools=()=>{['radical-physics','advanced-physics'].forEach(f=>require('./'+
  {const o={D:1200,E:150,g:2.0023,theta:0,range:5,marker:3000},t=Q.toolBloch('spin','triplet',g(o));near('triplet at zero field',t.frames[0].v[0].flat(),Array(9).fill(0),1e-9);near('triplet at 5 T: −1, 0, +1',last(t).v[0].map(v=>v[2]),[-1,0,1],1e-3);const q=t.frames.filter(f=>/microwave/.test(t.texts[f.s])).at(-1).v[0].map(v=>v[2]);ok('triplet pulse exchanges two levels',Math.abs(q[1])>.99);}
  {const o={S:.5,I:.5,gp:2.0026,gt:2.0026,ap:20,at:20,D:0,w:.3,mw:9.5,center:339,span:4},t=Q.toolBloch('spin','epr',g(o)),B=k=>{const f=t.frames.reduce((a,b)=>b.v[0][k][1]<a.v[0][k][1]?b:a);return +/([\d.]+) mT/.exec(f.x)[1];};near('EPR lines at (ν ∓ A/2)/gμB',[B(0),B(1)],[(9500-10)/(13.99624555*2.0026),(9500+10)/(13.99624555*2.0026)],.03);for(const S of [2.5,3.5])sound('EPR S='+S,Q.toolBloch('spin','epr',g({...o,S,I:2.5,D:500,center:340,span:200,w:1})));}};
 // RadicalPy pages: populations S, T0, T+, T− after n steps of 5 ns, computed with the Python package radicalpy 1.0.9
-// [hyperfine, J, D, B (mT), initial state, field angle or null, relaxation model at 4e6 s⁻¹, n, populations]
-const RADICALPY=[[1.5,0,0,5,"singlet",null,"none",40,[0.380739,0.592353,0.013454,0.013454]],
-[1.5,0,0,5,"triplet",null,"none",40,[0.20642,0.135882,0.328849,0.328849]],
-[1.5,0,0,5,"triplet_plus",null,"none",40,[0.013454,0.013454,0.973092,0.0]],
-[1.5,0,0,5,"triplet_minus",null,"none",40,[0.013454,0.013454,0.0,0.973092]],
-[1.5,0,0,5,"triplet_zero",null,"none",40,[0.592353,0.380739,0.013454,0.013454]],
-[1.5,0,0,0,"singlet",null,"none",40,[0.311591,0.22947,0.22947,0.22947]],
-[1.5,0,0,0,"triplet",null,"none",40,[0.22947,0.256843,0.256843,0.256843]],
-[1.5,0,0,0,"triplet_plus",null,"none",40,[0.22947,0.22947,0.541061,0.0]],
-[1.5,0,0,0,"triplet_minus",null,"none",40,[0.22947,0.22947,0.0,0.541061]],
-[1.5,0,0,0,"triplet_zero",null,"none",40,[0.22947,0.311591,0.22947,0.22947]],
-[2.3,0.7,-1.2,3,"singlet",null,"none",40,[0.535184,0.277422,0.174988,0.012406]],
-[2.3,0.7,-1.2,3,"triplet",null,"none",40,[0.154939,0.240859,0.275004,0.329198]],
-[2.3,0.7,-1.2,3,"triplet_plus",null,"none",40,[0.174988,0.06311,0.761901,0.0]],
-[2.3,0.7,-1.2,3,"triplet_minus",null,"none",40,[0.012406,0.00895,0.0,0.978644]],
-[2.3,0.7,-1.2,3,"triplet_zero",null,"none",40,[0.277422,0.650517,0.06311,0.00895]],
-[0.8,-2,1.5,40,"singlet",null,"none",40,[0.999605,0.000238,4.1e-05,0.000116]],
-[0.8,-2,1.5,40,"triplet",null,"none",40,[0.000132,0.333254,0.33332,0.333295]],
-[0.8,-2,1.5,40,"triplet_plus",null,"none",40,[4.1e-05,3.8e-05,0.999921,0.0]],
-[0.8,-2,1.5,40,"triplet_minus",null,"none",40,[0.000116,8.9e-05,0.0,0.999795]],
-[0.8,-2,1.5,40,"triplet_zero",null,"none",40,[0.000238,0.999635,3.8e-05,8.9e-05]],
-[1.5,0.3,-0.6,5,"singlet",null,"singlet_triplet_dephasing",40,[0.707806,0.259493,0.027247,0.005453]],
-[1.5,0.3,-0.6,5,"triplet_plus",null,"singlet_triplet_dephasing",40,[0.027247,0.024408,0.948345,0.0]],
-[1.5,0.3,-0.6,5,"singlet",null,"random_fields",40,[0.379863,0.217203,0.204987,0.197947]],
-[1.5,0.3,-0.6,5,"triplet_plus",null,"random_fields",40,[0.204987,0.205548,0.511058,0.078407]],
-[1.5,0.3,-0.6,5,"singlet",null,"t1",40,[0.447267,0.203982,0.016114,0.002957]],
-[1.5,0.3,-0.6,5,"triplet_plus",null,"t1",40,[0.016114,0.017109,0.637097,0.0]],
-[1.5,0.3,-0.6,5,"singlet",null,"t2",40,[0.458476,0.138666,0.206115,0.196743]],
-[1.5,0.3,-0.6,5,"triplet_plus",null,"t2",40,[0.206115,0.204988,0.511455,0.077443]],
-[1.5,0.3,-0.6,5,"singlet",null,"triplet_triplet_dephasing",40,[0.84116,0.12982,0.024011,0.005008]],
-[1.5,0.3,-0.6,5,"triplet_plus",null,"triplet_triplet_dephasing",40,[0.024011,0.023992,0.951997,0.0]],
-[1.5,0.4,-1.4,5,"singlet",0,"none",40,[0.70281]],
-[1.5,0.4,-1.4,5,"triplet_plus",0,"none",40,[0.032882]],
-[1.5,0.4,-1.4,5,"singlet",45,"none",40,[0.697274]],
-[1.5,0.4,-1.4,5,"triplet_plus",45,"none",40,[0.103925]],
-[1.5,0.4,-1.4,5,"singlet",90,"none",40,[0.901755]],
-[1.5,0.4,-1.4,5,"triplet_plus",90,"none",40,[0.04598]]];
+// [hyperfine, J, D, B (mT), initial state, relaxation model at 4e6 s⁻¹, n, populations]
+const RADICALPY=[[1.5,0,0,5,"singlet","none",40,[0.380739,0.592353,0.013454,0.013454]],
+[1.5,0,0,5,"triplet","none",40,[0.20642,0.135882,0.328849,0.328849]],
+[1.5,0,0,5,"triplet_plus","none",40,[0.013454,0.013454,0.973092,0.0]],
+[1.5,0,0,5,"triplet_minus","none",40,[0.013454,0.013454,0.0,0.973092]],
+[1.5,0,0,5,"triplet_zero","none",40,[0.592353,0.380739,0.013454,0.013454]],
+[1.5,0,0,0,"singlet","none",40,[0.311591,0.22947,0.22947,0.22947]],
+[1.5,0,0,0,"triplet","none",40,[0.22947,0.256843,0.256843,0.256843]],
+[1.5,0,0,0,"triplet_plus","none",40,[0.22947,0.22947,0.541061,0.0]],
+[1.5,0,0,0,"triplet_minus","none",40,[0.22947,0.22947,0.0,0.541061]],
+[1.5,0,0,0,"triplet_zero","none",40,[0.22947,0.311591,0.22947,0.22947]],
+[2.3,0.7,-1.2,3,"singlet","none",40,[0.535184,0.277422,0.174988,0.012406]],
+[2.3,0.7,-1.2,3,"triplet","none",40,[0.154939,0.240859,0.275004,0.329198]],
+[2.3,0.7,-1.2,3,"triplet_plus","none",40,[0.174988,0.06311,0.761901,0.0]],
+[2.3,0.7,-1.2,3,"triplet_minus","none",40,[0.012406,0.00895,0.0,0.978644]],
+[2.3,0.7,-1.2,3,"triplet_zero","none",40,[0.277422,0.650517,0.06311,0.00895]],
+[0.8,-2,1.5,40,"singlet","none",40,[0.999605,0.000238,4.1e-05,0.000116]],
+[0.8,-2,1.5,40,"triplet","none",40,[0.000132,0.333254,0.33332,0.333295]],
+[0.8,-2,1.5,40,"triplet_plus","none",40,[4.1e-05,3.8e-05,0.999921,0.0]],
+[0.8,-2,1.5,40,"triplet_minus","none",40,[0.000116,8.9e-05,0.0,0.999795]],
+[0.8,-2,1.5,40,"triplet_zero","none",40,[0.000238,0.999635,3.8e-05,8.9e-05]],
+[1.5,0.3,-0.6,5,"singlet","singlet_triplet_dephasing",40,[0.707806,0.259493,0.027247,0.005453]],
+[1.5,0.3,-0.6,5,"triplet_plus","singlet_triplet_dephasing",40,[0.027247,0.024408,0.948345,0.0]],
+[1.5,0.3,-0.6,5,"singlet","random_fields",40,[0.379863,0.217203,0.204987,0.197947]],
+[1.5,0.3,-0.6,5,"triplet_plus","random_fields",40,[0.204987,0.205548,0.511058,0.078407]],
+[1.5,0.3,-0.6,5,"singlet","t1",40,[0.447267,0.203982,0.016114,0.002957]],
+[1.5,0.3,-0.6,5,"triplet_plus","t1",40,[0.016114,0.017109,0.637097,0.0]],
+[1.5,0.3,-0.6,5,"singlet","t2",40,[0.458476,0.138666,0.206115,0.196743]],
+[1.5,0.3,-0.6,5,"triplet_plus","t2",40,[0.206115,0.204988,0.511455,0.077443]],
+[1.5,0.3,-0.6,5,"singlet","triplet_triplet_dephasing",40,[0.84116,0.12982,0.024011,0.005008]],
+[1.5,0.3,-0.6,5,"triplet_plus","triplet_triplet_dephasing",40,[0.024011,0.023992,0.951997,0.0]]];
+// anisotropy page: hyperfine, J, D, B, initial state, field angle, time (µs), singlet population
+const FLAVIN=[[1.5,0,0,5,"singlet",0,0.2,0.598052],[1.5,0,0,5,"singlet",45,0.2,0.411696],[1.5,0,0,5,"singlet",90,0.2,0.685085],[1.5,0,0,5,"triplet_plus",0,0.2,0.000531],[1.5,0,0,5,"triplet_plus",45,0.2,0.164067],[1.5,0,0,5,"triplet_plus",90,0.2,0.148726],[2.3,0.7,-1.2,3,"singlet",0,0.2,0.473227],[2.3,0.7,-1.2,3,"singlet",45,0.2,0.85584],[2.3,0.7,-1.2,3,"singlet",90,0.2,0.724233],[2.3,0.7,-1.2,3,"triplet_plus",0,0.2,0.021081],[2.3,0.7,-1.2,3,"triplet_plus",45,0.2,0.089888],[2.3,0.7,-1.2,3,"triplet_plus",90,0.2,0.072349]];
 const radicalpy=()=>{const P=globalThis.QPhysics,o=P.ops(3),I=P.eye(8),D=o[0].reduce((s,a,k)=>P.add(s,P.mul(a,o[1][k])),P.z(8)),zz=P.mul(o[0][2],o[1][2]),dz=P.scale(P.add(o[0][2],o[1][2]),.5),q4=P.scale(I,.25),ops=[P.add(q4,P.scale(D,-1)),P.add(P.add(q4,D),P.scale(zz,-2)),P.add(P.add(q4,zz),dz),P.add(P.add(q4,zz),P.scale(dz,-1))];
- for(const [hf,J,D,B,state,theta,kind,n,want] of RADICALPY){const q={hf,J,D,B,state,k:1,T:n*.005,...(theta==null?{}:{theta})},r=Q.radicalpyStates(q,B,kind,4,.005,n).at(-1);near(`RadicalPy ${kind} ${state} B=${B} θ=${theta}`,want.map((_,i)=>P.expect(ops[i],r)),want,2e-6);
+ for(const [hf,J,D,B,state,kind,n,want] of RADICALPY){const q={hf,J,D,B,state,k:1,T:n*.005},r=Q.radicalpyStates(q,B,kind,4,.005,n).at(-1);near(`RadicalPy ${kind} ${state} B=${B}`,want.map((_,i)=>P.expect(ops[i],r)),want,2e-6);
   const num=k=>({relaxation_rate_s:4e6,field_max_mT:B})[k],end=t=>t.frames.at(-1).v[0].reduce((s,v)=>s+v[2],0)/2;
-  if(theta==null){const t=Q.toolBloch('radicalpy',kind==='none'?'time':'relaxation',{num,q,models:[kind]}),tr=kind==='t1'?P.tr(r):1;near(`RadicalPy page ${kind} ${state} B=${B}: S − T0 at the end`,end(t),(want[0]-want[1])/tr,2e-5);}}};
+  {const t=Q.toolBloch('radicalpy',kind==='none'?'time':'relaxation',{num,q,models:[kind]}),tr=kind==='t1'?P.tr(r):1;near(`RadicalPy page ${kind} ${state} B=${B}: S − T0 at the end`,end(t),(want[0]-want[1])/tr,2e-5);}}
+ for(const [hf,J,D,B,state,th,t,want] of FLAVIN)near(`RadicalPy flavin ${state} θ=${th} D=${D}`,Q.radicalpyFlavin({hf,J,D,state},B,th,t),want,2e-5);};
 if(part===parts){tools();radicalpy();
  for(const [f,h] of pages)ok(f+' loads the Bloch scripts before ui.js',h.indexOf('library/sequence.js')<h.indexOf('library/bloch.js')&&h.indexOf('library/bloch.js')<h.indexOf('library/bloch-models.js')&&h.indexOf('library/bloch-models.js')<h.indexOf('library/ui.js'));ok('17 pages',pages.length===17);
  // operators

@@ -9,8 +9,8 @@ const K=13.99624555;let dot=zero();for(let a=0;a<3;a++)dot=add(dot,mul(E[0][a],E
 const PS=add(sc(ID,.25),sc(dot,-1)),PT=add(ID,sc(PS,-1));
 let dCache=null;function dTensor(theta=0){if(dCache?.theta===theta)return dCache.m;const a=theta*Math.PI/180,v=[Math.sin(a),0,Math.cos(a)];let m=dot;for(let i=0;i<3;i++)for(let j=0;j<3;j++)m=add(m,sc(mul(E[0][i],E[1][j]),-3*v[i]*v[j]));dCache={theta,m};return m;}
 const RHO0=PS;
-function cEig(H){ // Cyclic Jacobi diagonalization of a complex Hermitian 4x4 matrix.
- const n=N,A=Float64Array.from(H),V=Q.eye(n);let size=0;for(const x of A)size+=x*x;const tiny=1e-15*Math.sqrt(size);
+function cEig(H){ // Cyclic Jacobi diagonalization of a complex Hermitian matrix of any size.
+ const n=Q.N(H),A=Float64Array.from(H),V=Q.eye(n);let size=0;for(const x of A)size+=x*x;const tiny=1e-15*Math.sqrt(size);
  for(let sweep=0;sweep<60;sweep++){let off=0;for(let p=0;p<n;p++)for(let q=p+1;q<n;q++){
   const pq=2*(p*n+q),r=Math.hypot(A[pq],A[pq+1]);if(r<=tiny)continue;off=1;
   const er=A[pq]/r,ei=-A[pq+1]/r,phi=.5*Math.atan2(2*r,A[2*(q*n+q)]-A[2*(p*n+p)]),c=Math.cos(phi),s=Math.sin(phi);
@@ -19,7 +19,7 @@ function cEig(H){ // Cyclic Jacobi diagonalization of a complex Hermitian 4x4 ma
   for(let k=0;k<n;k++){const P=2*(p*n+k),K=2*(q*n+k),x=A[P],y=A[P+1],u=er*A[K]+ei*A[K+1],v=er*A[K+1]-ei*A[K];A[P]=c*x-s*u;A[P+1]=c*y-s*v;A[K]=s*x+c*u;A[K+1]=s*y+c*v;}
   A[pq]=A[pq+1]=A[2*(q*n+p)]=A[2*(q*n+p)+1]=0;}
   if(!off)break;}
- const order=[0,1,2,3].sort((a,b)=>A[2*(a*n+a)]-A[2*(b*n+b)]),W=Q.z(n);for(let i=0;i<n;i++)for(let j=0;j<n;j++){W[2*(i*n+j)]=V[2*(i*n+order[j])];W[2*(i*n+j)+1]=V[2*(i*n+order[j])+1];}
+ const order=Array.from({length:n},(_,i)=>i).sort((a,b)=>A[2*(a*n+a)]-A[2*(b*n+b)]),W=Q.z(n);for(let i=0;i<n;i++)for(let j=0;j<n;j++){W[2*(i*n+j)]=V[2*(i*n+order[j])];W[2*(i*n+j)+1]=V[2*(i*n+order[j])+1];}
  return {e:order.map(i=>A[2*(i*n+i)]),v:W};}
 const axpy=(h,m,c)=>{if(c)for(let i=0;i<h.length;i++)h[i]+=c*m[i];};
 function hamiltonian(p,fieldA=[0,0,0],fieldB=[0,0,0],rf=null){let h=zero();const gA=p.gA??2.003,gB=p.gB??2.002,B=p.B??1;

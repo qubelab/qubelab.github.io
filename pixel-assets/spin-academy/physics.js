@@ -12,7 +12,7 @@ function tr(a){let n=N(a),s=0;for(let i=0;i<n;i++)s+=a[2*(i*n+i)];return s;}
 const expect=(a,b)=>tr(mul(a,b)), evolve=(rho,u)=>mul(mul(u,rho),adj(u));
 function rotation(axis,theta){let p=P[axis], c=scale(eye(2),Math.cos(theta/2)),s=Math.sin(theta/2);for(let i=0;i<p.length;i+=2){c[i]+=s*p[i+1];c[i+1]-=s*p[i];}return c;}
 // Cyclic Jacobi eigensolver for real symmetric matrices (all free Hamiltonians below).
-function eig(h){const n=N(h),a=new Float64Array(n*n),v=new Float64Array(n*n);let size=0;
+function eig(h){const n=N(h),a=new Float64Array(n*n),v=new Float64Array(n*n);let size=0;{let re=0,im=0;for(let k=0;k<n*n;k++){re=Math.max(re,Math.abs(h[2*k]));im=Math.max(im,Math.abs(h[2*k+1]));}if(im>1e-9*Math.max(re,im,1e-9))throw Error('eig: the matrix must be real symmetric');}
  for(let i=0;i<n;i++){v[i*n+i]=1;for(let j=0;j<n;j++){a[i*n+j]=h[2*(i*n+j)];size+=a[i*n+j]**2;}}
  const tiny=1e-15*Math.sqrt(size);
  for(let sweep=0;sweep<60;sweep++){let off=0;
