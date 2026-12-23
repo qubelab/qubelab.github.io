@@ -6,7 +6,7 @@ Their model code is still in `pixel-assets/spin-academy/` (`modules.js`, `radica
 
 | Retired page | Replaced by |
 |---|---|
-| `coupled_nmr.html` | `tutorials/nmr_transfer.html#ab-spectrum` |
+| `coupled_nmr.html` | `tutorials/nmr_transfer.html#coupled-protons` |
 | `dipolar_coupling.html` | `tutorials/epr_dipolar.html#deer-4p` |
 | `rp_mary.html` | `tutorials/spin_chemistry.html#mary` |
 | `rp_odmr.html` | `tutorials/spin_chemistry.html#rydmr` |

@@ -36,6 +36,13 @@ When the coupling is comparable with the shift difference, the product functions
 = C = \sqrt{Δν^2 + J^2} || Separation of the doublet centres
 = I_{outer, inner} = 1 ∓ \frac{J}{C} || Relative intensities (roof effect)
 @ corio1960
+#coupled-protons
+All shifts and couplings of the protons enter one Hamiltonian, which is diagonalized without approximation. The lines are the energy differences between states whose total projection differs by one. First-order multiplets appear only when every shift difference is much larger than the coupling. Protons with the same shift but different couplings to a third spin are magnetically inequivalent and give extra lines.
+= H = \sum_k ν_k I_{kz} + \sum_{j<k} J_{jk} \mathbf{I}_j·\mathbf{I}_k || Hamiltonian in Hz for n protons with 2ⁿ states
+= I_{ab} ∝ |⟨a|F_+|b⟩|^2, \quad F_+ = \sum_k (I_{kx} + iI_{ky}) || Intensity of the line at the energy difference of states a and b
+= s(t) = \sum_{ab} I_{ab} e^{2πiν_{ab}t} e^{-πΔt} || Free induction decay for a linewidth Δ
+= \frac{\sum I_{ab}ν_{ab}}{\sum I_{ab}} = \frac{1}{n} \sum_k ν_k || The centre of gravity does not depend on the couplings
+@ corio1960 castellano1964 hogben2011
 #decoupling
 Repeated inversion of the coupled spin averages the J interaction. Off resonance, a residual splitting remains; phase-cycled supercycles such as WALTZ make it small over a wide bandwidth.
 = J_{res} ≈ J \frac{|Δν|}{\sqrt{Δν^2 + ν_2^2}} || Residual splitting for continuous-wave decoupling at offset Δν (field strong compared with J)

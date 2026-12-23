@@ -37,6 +37,17 @@ T('Kaptein',()=>{for(const b of ['Triplet','Singlet'])for(const prod of ['Recomb
 T('CIDEP sign',()=>{runs++;if(metric(run('cidep-rpm'),'Pattern')!=='E/A')fail('triplet precursor with J < 0 must give E/A');});
 T('SCRP',()=>{const o=run('scrp-trepr',{b:'Triplet',J:-3,D:0,dg:3,a1:0,a2:0,pow:'Single orientation, pair ∥ B₀'});runs++;if(metric(o,'Polarization')!=='E/A/E/A')fail('SCRP doublets');});
 T('ALC',()=>{const o=run('alc-musr');near('ALC position',metric(o,'Minimum'),metric(o,'Predicted'),1);});
+T('coupled protons',()=>{
+ const P=globalThis.QPhysics,rows=o=>o.tables[0].rows.map(r=>[+r[1],+r[2]]),base={n:4,d1:1,d2:1.13,d3:1.21,d4:1.4,B0:9.4,J12:9,J13:9,J14:9,J23:9,J24:9,J34:9,lw:.5},o=run('coupled-protons',base),MHz=42.577*9.4,c=(1+1.13+1.21+1.4)/4;
+ near('intensity sum',metric(o,'Total intensity'),4,1e-6);
+ // independent route: real symmetric Hamiltonian of physics.js, equal J for every pair (method of the retired page)
+ const off=[1,1.13,1.21,1.4].map(v=>(v-c)*MHz),terms=[];for(let i=0;i<4;i++)for(let k=i+1;k<4;k++)for(let a=0;a<3;a++)terms.push([i,k,a,a,9]);
+ const op=P.ops(4),ev=P.eig(P.hamiltonian(4,off,terms)),mx=op.reduce((s,a)=>P.add(s,a[0]),P.z(16)),my=op.reduce((s,a)=>P.add(s,a[1]),P.z(16)),pl=mx.map((v,i)=>v+(i%2?my[i-1]:-my[i+1])),M=P.mul(P.mul(P.adj(ev.v),pl),ev.v),tr=[];
+ for(let i=0;i<16;i++)for(let k=0;k<16;k++){const q=2*(i*16+k),w=(M[q]**2+M[q+1]**2)/8;if(w>1e-7)tr.push([ev.e[i]-ev.e[k],w]);}
+ const q=o.plots[0].series[0];near('spectrum against the independent route',Math.max(...Array.from(q.x,(x,i)=>Math.abs(q.y[i]-tr.reduce((s,l)=>s+l[1]/(1+(2*((x-c)*MHz-l[0])/.5)**2),0)))),0,1e-5);
+ near('centre of gravity',tr.reduce((s,l)=>s+l[0]*l[1],0)/4,0,1e-6);
+ const e=run('coupled-protons',{...base,d2:1,d3:1,d4:1});near('equivalent protons: one line',metric(e,'Lines, exact'),1,0);
+ const ab=run('coupled-protons',{n:2,d1:1,d2:1.04,J12:12}),r=rows(ab).map(v=>v[1]).sort((a,b)=>a-b),dv=.04*400.2238,C=Math.hypot(dv,12);near('AB roof effect',r[3]/r[0],(C+12)/(C-12),2e-3);});
 T('compass',()=>{const y=top(run('compass-anisotropy'))[1];near('Inclination symmetry',y[0],y.at(-1),1e-9);});
 T('TTA',()=>{const o=run('triplet-triplet-annihilation',{D:0,E:0});near('Pair of isotropic triplets',metric(o,'zero field'),1/18,1e-6);const q=run('triplet-triplet-annihilation',{avg:'Single orientation',Bm:10000}),y=q.plots[0].series[0].y;near('Zero field: three states with 1/3 singlet character',metric(q,'zero field'),1/12,1e-6);near('High field: two states with 1/3 and 2/3',y.at(-1),100*((.25+.4)/.75-1),.05);});
 console.log(`${Object.keys(Q.registry).length} experiments, ${runs} checks, ${bad} failures`);process.exit(bad?1:0);
