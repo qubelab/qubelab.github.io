@@ -1,0 +1,104 @@
+/* QUBE Lab experiment library — shared spin-dynamics engine.
+ * Matrices are row-major interleaved complex arrays (see ../physics.js); Hamiltonians are H/h in cycles/time.
+ * EPR and quantum-information experiments use MHz and µs, NMR experiments use Hz and s. */
+(function(root){'use strict';
+const Q=root.QPhysics,{z,N,eye,scale,add,mul,adj,kron,tr}=Q,lin=(a,b,n)=>n<2?[a]:Array.from({length:n},(_,i)=>a+(b-a)*i/(n-1)),TAU=2*Math.PI,rad=Math.PI/180;
+const families={},registry={};
+// ---- registration -------------------------------------------------------------------------
+// params: "key:label:default:min:max; key:label=option|option"   (key ending in # means integer)
+function parseParams(text){return text.split(';').map(s=>s.trim()).filter(Boolean).map(s=>{const eq=s.indexOf('=');if(eq>0&&!/(:-?[\d.]+){3}$/.test(s)){const [key,label]=s.slice(0,eq).split(':');return {key,label,options:s.slice(eq+1).split('|')};}
+ const [key,label,def,min,max]=s.split(':');return {key:key.replace('#',''),label,int:key.endsWith('#'),def:+def,min:+min,max:+max};});}
+function family(id,info){families[id]={id,exps:[],...info};
+ return function E(eid,name,seq,text,params,run){const e={id:eid,name,seq,text,params:parseParams(params),run,family:id};if(registry[eid])throw Error('Duplicate experiment '+eid);registry[eid]=e;families[id].exps.push(e);};}
+const defaults=e=>Object.fromEntries(e.params.map(p=>[p.key,p.options?p.options[0]:p.def]));
+// ---- output descriptions ---------------------------------------------------------------------
+const plot=(title,x,y,series,opt={})=>({title,x,y,series:series.map(([name,xs,ys,style='line'])=>({name,x:xs,y:ys,style})),opt});
+const map=(title,x,y,xs,ys,data,opt={})=>({title,x,y,xs,ys,z:data,opt});
+// ---- linear algebra --------------------------------------------------------------------------
+function lc(terms){let r=null;for(const [c,m] of terms){if(!r)r=new Float64Array(m.length);if(c)for(let i=0;i<m.length;i++)r[i]+=c*m[i];}return r;}
+function heig(H){ // cyclic Jacobi for complex Hermitian matrices
+ const n=N(H),A=Float64Array.from(H),V=eye(n);let size=0;for(const x of A)size+=x*x;const tiny=1e-15*Math.sqrt(size);
+ for(let sweep=0;sweep<60;sweep++){let off=0;for(let p=0;p<n;p++)for(let q=p+1;q<n;q++){const pq=2*(p*n+q),r=Math.hypot(A[pq],A[pq+1]);if(r<=tiny)continue;off=1;
+  const er=A[pq]/r,ei=-A[pq+1]/r,phi=.5*Math.atan2(2*r,A[2*(q*n+q)]-A[2*(p*n+p)]),c=Math.cos(phi),s=Math.sin(phi);
+  for(const M of [A,V])for(let k=0;k<n;k++){const P=2*(k*n+p),K=2*(k*n+q),x=M[P],y=M[P+1],u=er*M[K]-ei*M[K+1],v=er*M[K+1]+ei*M[K];M[P]=c*x-s*u;M[P+1]=c*y-s*v;M[K]=s*x+c*u;M[K+1]=s*y+c*v;}
+  for(let k=0;k<n;k++){const P=2*(p*n+k),K=2*(q*n+k),x=A[P],y=A[P+1],u=er*A[K]+ei*A[K+1],v=er*A[K+1]-ei*A[K];A[P]=c*x-s*u;A[P+1]=c*y-s*v;A[K]=s*x+c*u;A[K+1]=s*y+c*v;}
+  A[pq]=A[pq+1]=A[2*(q*n+p)]=A[2*(q*n+p)+1]=0;}if(!off)break;}
+ return {e:Array.from({length:n},(_,i)=>A[2*(i*n+i)]),v:V};}
+const U=(H,t)=>Q.propagator(H.e?H:heig(H),t);
+const ap=(u,rho)=>mul(mul(u,rho),adj(u));
+const ct=(a,b)=>{const n=N(a);let re=0,im=0;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const p=2*(i*n+j),q=2*(j*n+i);re+=a[p]*b[q]-a[p+1]*b[q+1];im+=a[p]*b[q+1]+a[p+1]*b[q];}return [re,im];}; // Tr(ab)
+const ex=(a,b)=>ct(a,b)[0];
+// real dense matrix exponential and solver (Bloch–McConnell, Solomon, rate equations)
+const mmul=(a,b)=>a.map(r=>b[0].map((_,j)=>r.reduce((s,x,k)=>s+x*b[k][j],0)));
+const mvec=(a,v)=>a.map(r=>r.reduce((s,x,k)=>s+x*v[k],0));
+function rexp(M,t=1){const n=M.length;let A=M.map(r=>r.map(x=>x*t));const norm=Math.max(...A.map(r=>r.reduce((s,x)=>s+Math.abs(x),0)),1e-300),k=Math.max(0,Math.ceil(Math.log2(norm/.5)));A=A.map(r=>r.map(x=>x/2**k));
+ let R=A.map((r,i)=>r.map((_,j)=>+(i===j))),T=R;for(let q=1;q<=14;q++){T=mmul(T,A).map(r=>r.map(x=>x/q));R=R.map((r,i)=>r.map((x,j)=>x+T[i][j]));}for(let q=0;q<k;q++)R=mmul(R,R);return R;}
+function solve(M,b){const n=b.length,A=M.map((r,i)=>[...r,b[i]]);for(let k=0;k<n;k++){let p=k;for(let i=k+1;i<n;i++)if(Math.abs(A[i][k])>Math.abs(A[p][k]))p=i;[A[k],A[p]]=[A[p],A[k]];if(!A[k][k])throw Error('Singular rate matrix: change a rate or field.');for(let i=k+1;i<n;i++){const f=A[i][k]/A[k][k];if(f)for(let j=k;j<=n;j++)A[i][j]-=f*A[k][j];}}
+ const x=Array(n).fill(0);for(let i=n-1;i>=0;i--){let s=A[i][n];for(let j=i+1;j<n;j++)s-=A[i][j]*x[j];x[i]=s/A[i][i];}return x;}
+// ---- multi-spin systems ------------------------------------------------------------------------
+function sys(spins){const dims=spins.map(S=>Math.round(2*S+1)),n=dims.reduce((a,b)=>a*b,1),I=spins.map((S,k)=>Q.spin(S).map(op=>{let r=eye(1);dims.forEach((d,j)=>r=kron(r,j===k?op:eye(d)));return r;}));
+ const all=spins.map((_,k)=>k),s={spins,dims,n,I,id:eye(n)};
+ s.F=(axis,ks=all)=>lc(ks.map(k=>[1,I[k][axis]]));
+ s.plus=(ks=all)=>{const x=s.F(0,ks),y=s.F(1,ks),r=new Float64Array(x.length);for(let i=0;i<r.length;i+=2){r[i]=x[i]-y[i+1];r[i+1]=x[i+1]+y[i];}return r;};
+ const cache=new Map();
+ s.pulse=(ks,deg,ph=0)=>{const key=ks+'|'+deg+'|'+ph;if(!cache.has(key)){if(cache.size>400)cache.clear();cache.set(key,U(lc([[Math.cos(ph*rad),s.F(0,ks)],[Math.sin(ph*rad),s.F(1,ks)]]),deg/360));}return cache.get(key);};
+ s.p=(rho,ks,deg,ph=0)=>ap(s.pulse(ks,deg,ph),rho);
+ s.zz=(i,j)=>mul(I[i][2],I[j][2]);s.dot=(i,j)=>lc([0,1,2].map(a=>[1,mul(I[i][a],I[j][a])]));
+ s.H=(offsets,zz=[],dot=[])=>lc([[0,s.id],...offsets.map((v,k)=>[v,I[k][2]]),...zz.map(([i,j,c])=>[c,s.zz(i,j)]),...dot.map(([i,j,c])=>[c,s.dot(i,j)])]);
+ // ideal pathway selection: keep only elements whose coherence order on spins ks is listed
+ s.keep=(rho,orders,ks=all)=>{const m=s.F(2,ks),r=Float64Array.from(rho);for(let i=0;i<n;i++)for(let j=0;j<n;j++){const p=Math.round(m[2*(i*n+i)]-m[2*(j*n+j)]);if(!orders.includes(p))r[2*(i*n+j)]=r[2*(i*n+j)+1]=0;}return r;};
+ // exact local T1/T2 channel for spin-1/2 k, towards equilibrium polarization eq
+ s.relax=(rho,k,t,T1,T2,eq=0)=>{const inner=dims.slice(k+1).reduce((a,b)=>a*b,1),r=Float64Array.from(rho),E1=Math.exp(-t/T1),E2=Math.exp(-t/T2),bit=i=>Math.floor(i/inner)%2;
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const p=2*(i*n+j);if(bit(i)!==bit(j)){r[p]*=E2;r[p+1]*=E2;}else if(!bit(i)){const q=2*((i+inner)*n+j+inner);for(let c=0;c<2;c++){const S=rho[p+c]+rho[q+c],D=(rho[p+c]-rho[q+c])*E1+S*eq*(1-E1);r[p+c]=(S+D)/2;r[q+c]=(S-D)/2;}}}return r;};
+ return s;}
+// ---- detection ------------------------------------------------------------------------------------
+// Tr[rho(t) D] = sum a exp(i 2 pi f t)
+function lines(rho,ev,D,eps=1e-9){if(!ev.e)ev=heig(ev);const n=ev.e.length,Va=adj(ev.v),r=mul(mul(Va,rho),ev.v),d=mul(mul(Va,D),ev.v),out=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++){const p=2*(i*n+j),q=2*(j*n+i),re=r[p]*d[q]-r[p+1]*d[q+1],im=r[p]*d[q+1]+r[p+1]*d[q];if(eps<0||Math.hypot(re,im)>eps)out.push({f:ev.e[j]-ev.e[i],re,im});}return out;}
+const fid=(ls,ts,lw)=>{const re=[],im=[];for(const t of ts){let a=0,b=0;const e=Math.exp(-Math.PI*lw*t);for(const l of ls){const c=Math.cos(TAU*l.f*t),s=Math.sin(TAU*l.f*t);a+=l.re*c-l.im*s;b+=l.re*s+l.im*c;}re.push(a*e);im.push(b*e);}return {re,im};};
+// Lorentzian spectrum of a line list (absorption for real amplitudes)
+const spec=(ls,xs,lw)=>{const re=[],im=[];for(const x of xs){let a=0,b=0;for(const l of ls){const u=2*(x-l.f)/lw,d=1/(1+u*u);a+=d*(l.re+l.im*u);b+=d*(l.im-l.re*u);}re.push(a);im.push(b);}return {re,im,mag:re.map((v,i)=>Math.hypot(v,im[i]))};};
+const lor=(x,w)=>1/(1+(2*x/w)**2);
+const peaks=(list,xs,w)=>xs.map(x=>list.reduce((s,[f,a,lw=w])=>s+a*lor(x-f,lw)*w/lw,0));
+const peaks2D=(list,x2,x1,w2,w1=w2)=>{const out=new Float64Array(x1.length*x2.length);for(const [f1,f2,a,l1=w1,l2=w2] of list){const A=x1.map(x=>lor(x-f1,l1)*w1/l1),B=x2.map(x=>lor(x-f2,l2)*w2/l2);A.forEach((u,i)=>{if(u>1e-5)B.forEach((v,j)=>out[i*x2.length+j]+=a*u*v);});}return Array.from(out);};
+// ---- Fourier transforms ----------------------------------------------------------------------------
+function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]];}}
+ for(let len=2;len<=n;len<<=1){const w=-TAU/len;for(let i=0;i<n;i+=len)for(let k=0;k<len/2;k++){const c=Math.cos(w*k),s=Math.sin(w*k),a=i+k,b=a+len/2,x=re[b]*c-im[b]*s,y=re[b]*s+im[b]*c;re[b]=re[a]-x;im[b]=im[a]-y;re[a]+=x;im[a]+=y;}}}
+const pow2=n=>2**Math.ceil(Math.log2(n));
+// one-sided transform of a time trace (first point halved), frequency axis centred on zero
+function ft(re,im,dt,{pad=4,window=0,n:size}={}){const m=re.length,n=size||pow2(m*pad),a=new Float64Array(n),b=new Float64Array(n);for(let i=0;i<m;i++){const w=(i?1:.5)*(window?Math.cos(Math.PI*i/(2*m))**2:1);a[i]=re[i]*w;b[i]=(im?im[i]:0)*w;}fft(a,b);
+ const idx=Array.from({length:n},(_,k)=>(k+n/2)%n),f=idx.map((_,k)=>(k-n/2)/(n*dt)),R=idx.map(k=>a[k]*dt),J=idx.map(k=>b[k]*dt);return {f,re:R,im:J,mag:R.map((v,i)=>Math.hypot(v,J[i]))};}
+// positive-frequency magnitude spectrum of a real modulation, mean removed
+function modulation(ts,ys,fmax){const m=ys.reduce((a,b)=>a+b,0)/ys.length,s=ft(ys.map(v=>v-m),null,ts[1]-ts[0],{window:1}),keep=s.f.map((f,i)=>i).filter(i=>s.f[i]>=0&&s.f[i]<=(fmax??1e99));return {f:keep.map(i=>s.f[i]),mag:keep.map(i=>s.mag[i])};}
+// 2D spectrum from t1-dependent line lists. gen(k,phase) returns lines; mode 'states' or 'magnitude'
+function twoD({gen,n1=96,dt1,lw1,lw2,x2,mode='states',phase=0,size=256}){const c=Math.cos(phase*rad),s=Math.sin(phase*rad),A=[],B=[];
+ for(let k=0;k<n1;k++){const e=Math.exp(-Math.PI*lw1*k*dt1),u=spec(gen(k*dt1,0),x2,lw2);if(mode==='states'){const v=spec(gen(k*dt1,90),x2,lw2);A.push(u.re.map((r,i)=>e*(c*r-s*u.im[i])));B.push(v.re.map((r,i)=>e*(c*r-s*v.im[i])));}else{A.push(u.re.map(r=>e*r));B.push(u.im.map(r=>e*r));}}
+ const cols=x2.map((_,j)=>ft(A.map(r=>r[j]),B.map(r=>r[j]),dt1,{window:1,n:size})),x1=cols[0].f,data=[];for(let i=0;i<x1.length;i++)for(let j=0;j<x2.length;j++)data.push(mode==='states'?cols[j].re[i]:cols[j].mag[i]);return {x1,x2,z:data};}
+// ---- classical Bloch vectors: H/h = d Iz + w1 (cos ph Ix + sin ph Iy) -----------------------------------------
+const bloch={
+ pulse(M,w1,d,t,ph=0){const x=w1*Math.cos(ph*rad),y=w1*Math.sin(ph*rad),w=Math.hypot(w1,d);if(!w)return M;const a=TAU*w*t,n=[x/w,y/w,d/w],c=Math.cos(a),s=Math.sin(a),k=(1-c)*(n[0]*M[0]+n[1]*M[1]+n[2]*M[2]);return [c*M[0]+s*(n[1]*M[2]-n[2]*M[1])+k*n[0],c*M[1]+s*(n[2]*M[0]-n[0]*M[2])+k*n[1],c*M[2]+s*(n[0]*M[1]-n[1]*M[0])+k*n[2]];},
+ rot(M,deg,ph=0){return bloch.pulse(M,deg/360,0,1,ph);},
+ free(M,d,t,T1=1e99,T2=1e99,M0=1){const a=TAU*d*t,e=Math.exp(-t/T2),E=Math.exp(-t/T1),c=Math.cos(a),s=Math.sin(a);return [e*(c*M[0]-s*M[1]),e*(s*M[0]+c*M[1]),M0+(M[2]-M0)*E];},
+ // continuous drive with relaxation: symmetric splitting, returns the trajectory
+ drive(M,w1,d,ts,T1,T2,ph=0,M0=1){const out=[M],dt=ts[1]-ts[0],m=Math.max(1,Math.ceil(dt*40*Math.max(1/T2,1/T1)));for(let i=1;i<ts.length;i++){for(let k=0;k<m;k++){M=bloch.free(M,0,dt/m/2,T1,T2,M0);M=bloch.pulse(M,w1,d,dt/m,ph);M=bloch.free(M,0,dt/m/2,T1,T2,M0);}out.push(M);}return out;}};
+// normalized Gaussian ensemble, sigma units
+const gauss=(sigma,n=61,cut=3.5)=>{if(!(sigma>0))return [[0,1]];const xs=lin(-cut,cut,n),w=xs.map(x=>Math.exp(-x*x/2)),s=w.reduce((a,b)=>a+b,0);return xs.map((x,i)=>[x*sigma,w[i]/s]);};
+// powder directions: midpoints in cos(theta) and phi (one octant by default)
+const powder=(nt,np=1,full=0)=>{const o=[];for(let i=0;i<nt;i++)for(let j=0;j<np;j++){const c=full?-1+2*(i+.5)/nt:(i+.5)/nt,p=(j+.5+(i*.618%1))/np*(full?TAU:Math.PI/2),s=Math.sqrt(1-c*c);o.push([s*Math.cos(p),s*Math.sin(p),c]);}return o;};
+function rng(seed=1){let s=(seed*2654435761>>>0)||12345;const r=()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return (s>>>0)/4294967296;};for(let i=0;i<8;i++)r();r.normal=()=>Math.sqrt(-2*Math.log(Math.max(1e-12,r())))*Math.cos(TAU*r());return r;}
+const norm=a=>{let m=1e-300;for(const v of a)m=Math.max(m,Math.abs(v));return a.map(v=>v/m);};
+const fmt=x=>typeof x==='string'?x:Number.isFinite(x)?(Math.abs(x)<1e-12?'0':Number(x.toPrecision(4)).toString()):'–';
+// ---- pure states for circuits: psi interleaved, qubit 0 is the most significant bit -------------------------------
+const sv={zero:n=>{const a=new Float64Array(2*2**n);a[0]=1;return a;},n:a=>Math.round(Math.log2(a.length/2)),
+ apply(a,g,qs){const n=sv.n(a),k=qs.length,out=new Float64Array(a.length),bits=qs.map(q=>n-1-q),mask=bits.reduce((m,b)=>m|1<<b,0);for(let i=0;i<a.length/2;i++){if(i&mask)continue;const idx=Array.from({length:1<<k},(_,m)=>bits.reduce((v,b,j)=>v|((m>>(k-1-j)&1)<<b),i));
+   idx.forEach((r,x)=>{let re=0,im=0;idx.forEach((c,y)=>{const p=2*(x*idx.length+y),gr=g[p],gi=g[p+1];if(gr||gi){re+=gr*a[2*c]-gi*a[2*c+1];im+=gr*a[2*c+1]+gi*a[2*c];}});out[2*r]=re;out[2*r+1]=im;});}return out;},
+ probs:a=>Array.from({length:a.length/2},(_,i)=>a[2*i]**2+a[2*i+1]**2),
+ rho(a){const n=a.length/2,r=z(n);for(let i=0;i<n;i++)for(let j=0;j<n;j++){r[2*(i*n+j)]=a[2*i]*a[2*j]+a[2*i+1]*a[2*j+1];r[2*(i*n+j)+1]=a[2*i+1]*a[2*j]-a[2*i]*a[2*j+1];}return r;}};
+const cx=(rows)=>{const n=rows.length,a=z(n);rows.forEach((r,i)=>r.forEach((v,j)=>{const [x,y]=Array.isArray(v)?v:[v,0];a[2*(i*n+j)]=x;a[2*(i*n+j)+1]=y;}));return a;};
+const h=Math.SQRT1_2,G={I:eye(2),X:Q.X,Y:Q.Y,Z:Q.Z,H:cx([[h,h],[h,-h]]),S:cx([[1,0],[0,[0,1]]]),Sd:cx([[1,0],[0,[0,-1]]]),T:cx([[1,0],[0,[h,h]]]),ph:a=>cx([[1,0],[0,[Math.cos(a),Math.sin(a)]]]),
+ R:(deg,ph=0)=>{const a=deg*rad/2,c=Math.cos(a),s=Math.sin(a),p=ph*rad;return cx([[c,[-s*Math.sin(p),-s*Math.cos(p)]],[[s*Math.sin(p),-s*Math.cos(p)],c]]);},Rz:deg=>{const a=deg*rad/2;return cx([[[Math.cos(a),-Math.sin(a)],0],[0,[Math.cos(a),Math.sin(a)]]]);},
+ CX:cx([[1,0,0,0],[0,1,0,0],[0,0,0,1],[0,0,1,0]]),CZ:cx([[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,-1]]),SW:cx([[1,0,0,0],[0,0,1,0],[0,1,0,0],[0,0,0,1]]),ctrl:g=>{const n=N(g),r=eye(2*n);for(let i=0;i<n;i++)for(let j=0;j<n;j++){const p=2*((i+n)*2*n+j+n);r[p]=g[2*(i*n+j)];r[p+1]=g[2*(i*n+j)+1];}return r;}};
+const run=(psi,ops)=>ops.reduce((a,[g,...q])=>sv.apply(a,g,q),psi);
+// Average gate fidelity |Tr(U'V)|: (|t|^2/d + 1)/(d+1)
+const gateF=(u,v)=>{const n=N(u),[a,b]=ct(adj(u),v);return ((a*a+b*b)/n+1)/(n+1);};
+root.QSeq={Q,TAU,rad,families,registry,family,defaults,plot,map,lc,heig,U,ap,ct,ex,mmul,mvec,rexp,solve,sys,lines,fid,spec,lor,peaks,peaks2D,fft,ft,pow2,modulation,twoD,bloch,gauss,powder,rng,norm,fmt,sv,G,cx,run,gateF,lin};
+})(typeof window==='undefined'?globalThis:window);
