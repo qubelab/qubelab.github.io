@@ -9,7 +9,7 @@ const families={},registry={};
 function parseParams(text){return text.split(';').map(s=>s.trim()).filter(Boolean).map(s=>{const eq=s.indexOf('=');if(eq>0&&!/(:-?[\d.]+){3}$/.test(s)){const [key,label]=s.slice(0,eq).split(':');return {key,label,options:s.slice(eq+1).split('|')};}
  const [key,label,def,min,max]=s.split(':');return {key:key.replace('#',''),label,int:key.endsWith('#'),def:+def,min:+min,max:+max};});}
 function family(id,info){families[id]={id,exps:[],...info};
- return function E(eid,name,seq,text,params,run){const e={id:eid,name,seq,text,params:parseParams(params),run,family:id};if(registry[eid])throw Error('Duplicate experiment '+eid);registry[eid]=e;families[id].exps.push(e);};}
+ return function E(eid,name,seq,text,params,run,presets){/* presets: {key, values:{option:{param:value}}} — choosing the option loads its values */const e={id:eid,name,seq,text,params:parseParams(params),run,presets,family:id};if(registry[eid])throw Error('Duplicate experiment '+eid);registry[eid]=e;families[id].exps.push(e);};}
 const defaults=e=>Object.fromEntries(e.params.map(p=>[p.key,p.options?p.options[0]:p.def]));
 // ---- output descriptions ---------------------------------------------------------------------
 const plot=(title,x,y,series,opt={})=>({title,x,y,series:series.map(([name,xs,ys,style='line'])=>({name,x:xs,y:ys,style})),opt});
