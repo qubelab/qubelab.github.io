@@ -135,7 +135,7 @@ function radicalSnapshot(){
  return {label:'Exact electron reduced density matrices',type:'bloch',vectors:reducedElectron(m,rho),corr:pairCorrelations(R.reduced(m,rho)),meta};
 }
 const singleSpinOptions={
- '1H':[.5,42.577], '2H':[1,6.536], '13C':[.5,10.705], '14N':[1,3.077], '15N':[.5,-4.317]
+ '1H':[.5,42.577], '2H':[1,6.536], '13C':[.5,10.708], '14N':[1,3.077], '15N':[.5,-4.317]
 };
 function spinSnapshot(){
  switch(mod){
@@ -153,14 +153,14 @@ function spinSnapshot(){
  }
  case 'polar':{
   const sp=selected('species','e');
-  const table={'e':[.5,-28024.951],'1H':[.5,42.577],'2H':[1,6.536], '13C':[.5,10.705],'14N':[1,3.077],'15N':[.5,-4.317]};
+  const table={'e':[.5,-28024.951],'1H':[.5,42.577],'2H':[1,6.536], '13C':[.5,10.708],'14N':[1,3.077],'15N':[.5,-4.317]};
   const pair=table[sp];
   // Exact values for curated species: we use their same spin quantum number and gamma.
   const gammaTable=[
    ['e',.5,-28024.951],['1H',.5,42.577],['2H',1,6.536],['3He',.5,-32.434],
    ['6Li',1,6.266],['7Li',1.5,16.546],['10B',3,4.575],['11B',1.5,13.663],
-   ['13C',.5,10.705],['14N',1,3.077],['15N',.5,-4.317],['17O',2.5,-5.772],
-   ['19F',.5,40.052],['23Na',1.5,11.262],['29Si',.5,-8.465],['31P',.5,17.235],
+   ['13C',.5,10.708],['14N',1,3.077],['15N',.5,-4.317],['17O',2.5,-5.774],
+   ['19F',.5,40.078],['23Na',1.5,11.262],['29Si',.5,-8.465],['31P',.5,17.251],
    ['33S',1.5,3.272],['35Cl',1.5,4.177],['37Cl',1.5,3.477],
    ['79Br',1.5,10.705],['81Br',1.5,11.538],['127I',2.5,8.577]
   ];
@@ -215,12 +215,8 @@ function relaxElectron(rho,n,k,t,T1,T2){
 function threeChannelSnapshot(){
  const n=3;let rho=Q.thermal(n),op=Q.ops(n),max=number('tau',2),exp=selected('experiment','Hahn echo');
  const H=Q.hamiltonian(n,[number('oa',.3),number('ob',-.2),number('nu',1.5)],[[0,1,2,2,number('d',1)],[0,2,2,2,number('A',2)],[0,2,2,0,number('B',.8)]]),eig=Q.eig(H);
- const pulse=(ch,deg,axis=0)=>({ch,deg,axis}),delay=t=>({t});
- let seq;
- if(exp==='Hahn echo')seq=[pulse(0,90,1),delay(max),pulse(0,180),delay(max)];
- else if(exp==='DEER (two electron echo)')seq=[pulse(0,90,1),delay(max/2),pulse(1,180),delay(max/2),pulse(0,180),delay(max)];
- else if(exp==='Three-pulse ESEEM')seq=[pulse(0,90,1),delay(max),pulse(0,90,1),delay(.3),pulse(0,90,1),delay(max)];
- else seq=[pulse(0,90,1),delay(max/2),pulse(2,180),delay(max/2),pulse(0,180),delay(max)];
+ // Same sequence as the plotted scan at its final point (first phase-cycle step).
+ const seq=Q.threeChannelSteps(exp,max,max,number('fixed',.3))[0].steps;
  for(const step of seq){
   if(step.t!==undefined){
    rho=Q.evolve(rho,Q.propagator(eig,step.t));
@@ -228,11 +224,11 @@ function threeChannelSnapshot(){
    rho=relaxElectron(rho,n,1,step.t,number('t1',40),number('t2',10));
    const c=Math.exp(-step.t/number('nt2',30));
    rho=add(scale(rho,(1+c)/2),scale(Q.evolve(rho,Q.local(Q.Z,2,n)),(1-c)/2));
-  }else if(enabled('abc'[step.ch]))rho=Q.evolve(rho,Q.local(Q.rotation(step.axis,rad(step.deg)),step.ch,n));
+  }else if(enabled('abc'[step.ch]))rho=Q.evolve(rho,Q.local(Q.rotation(step.ax,rad(step.ang)),step.ch,n));
  }
  return {label:'Exact density-matrix spin readout',type:'bloch',
   vectors:['Observer e⁻','Partner e⁻','Nucleus ½'].map((name,i)=>vec(name,Q.bloch(rho,i,n))),corr:pairCorrelations(rho,3,0,1),
-  meta:'Exact normalized one-spin density matrices after the displayed pulse sequence at τ=max. Uses the central resonance offset and the same local relaxation channels as the simulation; the plotted trace averages over additional offsets when requested.'};
+  meta:'Exact normalized one-spin density matrices after the displayed pulse sequence at the final scan point (single pulse-phase step; the plotted stimulated echo is phase cycled). Uses the central resonance offset and the same local relaxation channels as the simulation; the plotted trace averages over additional offsets when requested.'};
 }
 function nmrSnapshot(){
  const shifts=selected('shifts','1.0,1.04').split(',').map(a=>Number(a.trim()));
@@ -261,8 +257,7 @@ function advancedSnapshot(){
    meta:'Exact residence-time-integrated electron density matrix from the same Haberkorn + Lindblad Liouvillian, normalized by its trace. This is a reaction-lifetime-weighted state, not an instantaneous state.'};
  }
  case 'odmr':{
-  const nuc=[{site:0,iso:'H1',A:number('aA',6),I:.5},{site:1,iso:'H1',A:number('aB',9),I:.5}];
-  const draws=P.bathDraws(nuc,number('draws',4),2412),freq=P.K*(p.gA+p.gB)*p.B/2,B1=number('B1',.16);
+  const draws=P.longitudinalDraws(number('aA',3),number('aB',4.5),number('draws',128)),freq=P.K*(p.gA+p.gB)*p.B/2,B1=number('B1',.16);
   const rs=draws.map(([a,b])=>residence(P.hamiltonian(p,[0,0,a[2]],[0,0,b[2]],{freq,B1}),p));
   return {...fromRho4(meanDensity4(rs)),meta:`Exact normalized, reaction-lifetime-weighted electron density from the same rotating-wave Hamiltonian, with RF at the center frequency (${fmt(freq)} MHz), B₁=${fmt(B1)} mT, and the same longitudinal bath samples. This is not a laboratory-frame precession trajectory.`};
  }
@@ -286,19 +281,21 @@ function sphere(item,index,type){
  const nrm=item.v.every(Number.isFinite)?item.v:[0,0,0];
  const x=Math.max(-1,Math.min(1,nrm[0])),y=Math.max(-1,Math.min(1,nrm[1])),z=Math.max(-1,Math.min(1,nrm[2]));
  const m=Math.hypot(x,y,z),c=colors[index%colors.length];
- // Orthographic projection using an orthonormal 3D camera basis (azimuth 35°, elevation 25°).
- const az=35*Math.PI/180,el=25*Math.PI/180;
- const right=Math.cos(az)*x-Math.sin(az)*y;
- const up=Math.sin(az)*Math.sin(el)*x+Math.cos(az)*Math.sin(el)*y+Math.cos(el)*z;
- const px=100+69*right,py=100-69*up;
+ // Orthographic projection, viewed 25° above the equator; axes, equator and meridian use the same camera as the vector.
+ const az=-35*Math.PI/180,el=25*Math.PI/180,R0=72;
+ const project=(a,b,d)=>[100+R0*(Math.cos(az)*a-Math.sin(az)*b),100-R0*(Math.sin(az)*Math.sin(el)*a+Math.cos(az)*Math.sin(el)*b+Math.cos(el)*d)];
+ const [px,py]=project(x,y,z),line=(p,q)=>`M${p.map(v=>v.toFixed(1)).join(' ')}L${q.map(v=>v.toFixed(1)).join(' ')}`;
+ const axes=[[1,0,0],[0,1,0],[0,0,1]].map(v=>line(project(...v.map(t=>-t)),project(...v))).join(' ');
+ const ring=f=>Array.from({length:61},(_,k)=>project(...f(k*Math.PI/30)).map(v=>v.toFixed(1)).join(',')).join(' ');
+ const tag=(name,v)=>{const [a,b]=project(...v);return `<text x="${(a+(a-100)*.2).toFixed(1)}" y="${(b+(b-100)*.2+4).toFixed(1)}" text-anchor="middle">${name}</text>`;};
  return `<div class="bloch-physical-item"><svg viewBox="0 0 200 200" role="img" aria-label="${item.label}: x ${fmt(x)}, y ${fmt(y)}, z ${fmt(z)}">
  <circle cx="100" cy="100" r="72" fill="#111a34" stroke="#92a1d2"/>
- <ellipse cx="100" cy="100" rx="72" ry="24" fill="none" stroke="#4b567f"/>
- <ellipse cx="100" cy="100" rx="27" ry="72" fill="none" stroke="#4b567f"/>
- <path d="M28 100H172 M100 28V172 M65 125L135 75" stroke="#596999" stroke-dasharray="3 4"/>
+ <polyline points="${ring(t=>[Math.cos(t),Math.sin(t),0])}" fill="none" stroke="#4b567f"/>
+ <polyline points="${ring(t=>[Math.cos(t),0,Math.sin(t)])}" fill="none" stroke="#4b567f"/>
+ <path d="${axes}" stroke="#596999" stroke-dasharray="3 4"/>
  <path d="M100 100L${px} ${py}" stroke="${c}" stroke-width="4"/>
  <circle cx="${px}" cy="${py}" r="5" fill="${c}"/>
- <text x="177" y="102">x</text><text x="102" y="20">z</text><text x="137" y="71">y</text>
+ ${tag('x',[1,0,0])}${tag('y',[0,1,0])}${tag('z',[0,0,1])}
  </svg><b>${item.label}</b><small>${type==='moment'?'⟨spin⟩/spin quantum number':'⟨σ⟩'} = (${fmt(x)}, ${fmt(y)}, ${fmt(z)})</small><small>|r| = ${fmt(m)}${item.meta?' · '+item.meta:''}</small></div>`;
 }
 function correlationHTML(corr){
