@@ -6,3 +6,26 @@
 .library-theory ol{margin:10px 0 0;padding-left:1.6em}
 .library-theory li{margin:0 0 10px;line-height:1.55;overflow-wrap:anywhere}
 .library-theory a{color:#99f2dc}
+/* Animated Bloch spheres (bloch.js) */
+.bloch-set{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;touch-action:pan-y}
+.bloch-set figure{flex:1 1 170px;max-width:270px;min-width:0;margin:0;text-align:center}
+.bloch-set svg{display:block;width:100%;height:auto;cursor:grab}
+.bloch-set svg:active{cursor:grabbing}
+.bloch-set svg text{fill:#d7dafa;font:12px "DM Sans",sans-serif;user-select:none}
+.bloch-set figcaption{font-size:.84rem;color:#d7dafa;line-height:1.35}
+.bloch-set .ball{fill:#10172f;stroke:#7d88b8;stroke-width:1.2}
+.bloch-set .grid path{fill:none;stroke:#59628d;stroke-width:1}
+.bloch-set .grid .bk{stroke-dasharray:3 4;opacity:.6}
+.bloch-set .axis{fill:none;stroke:#59628d;stroke-width:1}
+.bloch-set .arrows path{stroke-linecap:round}
+.bloch-set .trail{fill:none;stroke-width:1.5;opacity:.45}
+.bloch-say{min-height:3.3em;margin:10px 0 8px;font-size:.92rem;line-height:1.55;color:#eef1ff}
+.bloch-say strong{font-weight:600}.bloch-say span{color:#ffd68a;margin-left:6px}.bloch-say .bloch-meter{display:block;margin:2px 0 0;color:#c8b4ff;font-size:.84rem}
+.bloch-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bloch-bar .spin-btn{margin:0}.bloch-bar [data-a=play]{min-width:7.6em}
+.tutorial-page .bloch-bar label{display:flex;flex-direction:row;align-items:center;gap:6px;margin:0 0 0 auto;font-size:.84rem}
+.tutorial-page .bloch-bar select{width:auto;margin:0;padding:6px 28px 6px 10px;min-height:0}
+.bloch-live input[type=range]{width:100%;margin:12px 0 6px;accent-color:#99f2dc}
+.bloch-legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.84rem;margin:4px 0}
+.playhead{stroke:#ffd68a;stroke-width:1.6;fill:none;pointer-events:none}
+@media(max-width:560px){.bloch-set figure{flex-basis:128px}.tutorial-page .bloch-bar label{margin-left:0}.bloch-say{min-height:5.2em}}
