@@ -119,5 +119,7 @@ const h=Math.SQRT1_2,G={I:eye(2),X:Q.X,Y:Q.Y,Z:Q.Z,H:cx([[h,h],[h,-h]]),S:cx([[1
 const run=(psi,ops)=>ops.reduce((a,[g,...q])=>sv.apply(a,g,q),psi);
 // Average gate fidelity |Tr(U'V)|: (|t|^2/d + 1)/(d+1)
 const gateF=(u,v)=>{const n=N(u),[a,b]=ct(adj(u),v);return ((a*a+b*b)/n+1)/(n+1);};
-root.QSeq={theory,refs,notes,mathml,cite,Q,TAU,rad,families,registry,family,defaults,plot,map,lc,heig,U,ap,ct,ex,mmul,mvec,rexp,solve,sys,lines,fid,spec,lor,peaks,peaks2D,fft,ft,pow2,modulation,twoD,bloch,gauss,powder,rng,norm,fmt,sv,G,cx,run,gateF,lin};
+// Theory section of a page: text, equations and numbered references
+function theoryHTML(id,name){const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),sub=s=>esc(s).replace(/_(\{[^}]+\}|[A-Za-z0-9±⊥∥])/g,(_,x)=>`<sub>${x.replace(/[{}]/g,'')}</sub>`),t=theory[id];if(!t)return '';return `<h2>THEORY &amp; EQUATIONS</h2><h3>${esc(name)}</h3><p>${sub(t.text)}</p>${t.eq.map(([q,d])=>`<div class="eq" tabindex="0">${mathml(q)}<p>${sub(d)}</p></div>`).join('')}<h2>REFERENCES</h2><ol>${t.ref.filter(k=>refs[k]).map(k=>{const r=cite(refs[k]);return `<li>${esc(r.authors.replace(/\.$/,''))}. ${esc(r.title)}. <em>${esc(r.where)}</em>.${r.doi?` <a href="https://doi.org/${encodeURI(r.doi)}" target="_blank" rel="noopener">doi:${esc(r.doi)}</a>`:''}</li>`;}).join('')}</ol>`;}
+root.QSeq={theoryHTML,theory,refs,notes,mathml,cite,Q,TAU,rad,families,registry,family,defaults,plot,map,lc,heig,U,ap,ct,ex,mmul,mvec,rexp,solve,sys,lines,fid,spec,lor,peaks,peaks2D,fft,ft,pow2,modulation,twoD,bloch,gauss,powder,rng,norm,fmt,sv,G,cx,run,gateF,lin};
 })(typeof window==='undefined'?globalThis:window);
