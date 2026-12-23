@@ -3,8 +3,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../pixel-assets/tutorial-theme.css">
+<link rel="stylesheet" href="../pixel-assets/spin-academy/library/library.css">
 <script src="../pixel-assets/tutorial-theme.js"></script>
-</head><body class="tutorial-page" data-module="04">
+</head><body class="tutorial-page" data-radicalpy="anisotropy" data-module="04">
 <a href="#tutorialControls" class="tutorial-skip">Skip to simulator controls</a>
 <header class="tutorial-topbar"><div class="tut-shell topbar-inner">
 <a href="../index.html" class="tutorial-brand" aria-label="QUBE Lab homepage"><span class="brand-cube" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="brand-words"><strong>QUBE<b>LAB</b></strong><small>SPIN ACADEMY / POSTECH</small></span></a>
@@ -31,4 +32,5 @@ const run=document.getElementById('run'),status=document.getElementById('status'
 run.onclick=async()=>{const api=document.getElementById('api').value.trim().replace(/\/+$/,'');const request={};for(const id of ids){const el=document.getElementById(id);request[id]=el.tagName==='SELECT' && ['initial_state','observable'].includes(id)?el.value:Number(el.value)};run.disabled=true;status.textContent='Computing…';try{const response=await fetch(`${api}/simulate/anisotropy`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request)});const payload=await response.json();if(!response.ok)throw Error(typeof payload.detail==='string'?payload.detail:JSON.stringify(payload.detail));Plotly.react('plot',[{type:'surface',x:payload.x,y:payload.y,z:payload.z,surfacecolor:payload.yield,colorscale:'Viridis',colorbar:{title:'Product yield'}}],{title:'RadicalPy 3D anisotropy surface',scene:{xaxis:{title:'X'},yaxis:{title:'Y'},zaxis:{title:'Z'},aspectmode:'data'},margin:{l:0,r:0,b:0,t:55}},{responsive:true});document.getElementById('explanation').textContent=payload.note+` Calculation time: ${payload.elapsed_s ?? '?'} s.`;status.textContent='Simulation complete.'}catch(e){status.textContent='Simulation error: '+e.message}finally{run.disabled=false}};
 </script>
 </main><footer class="tutorial-footer"><div class="tut-shell footer-inner"><a href="../index.html#software">← BACK TO QUBE LAB TOOLKIT</a><span>© <span id="tutorialYear">2026</span> QUBE LAB · LEARN THE QUANTUM RULES</span></div></footer>
+<script src="../pixel-assets/spin-academy/physics.js"></script><script src="../pixel-assets/spin-academy/library/engine.js"></script><script src="../pixel-assets/spin-academy/library/sequence.js"></script><script src="../pixel-assets/spin-academy/library/bloch.js"></script><script src="../pixel-assets/spin-academy/library/bloch-tools.js"></script><script src="../pixel-assets/spin-academy/library/bloch-radicalpy.js"></script>
 </body></html>
