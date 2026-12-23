@@ -11,7 +11,7 @@ Pumping within a two-pulse echo was the original double-resonance experiment. Si
 @ milov1981
 #deer-5p
 A second pump pulse and symmetric delays reduce the dephasing by the nuclear bath, so longer traces are possible. Incomplete inversion leaves a four-pulse artefact that must be fitted.
-= V(t) = Λ_0 + Λ_1\,K(t) + Λ_2\,K(τ - t) + … || Sum over dipolar pathways
+= V(t) = Λ_0 + Λ_1\,K(t) + Λ_2\,K(τ/2 - t) + … || Sum over dipolar pathways
 @ borbat2013 fabregas2022
 #deer-cp
 N refocusing pulses decouple slow nuclear noise, while N pump pulses let dipolar evolution add up. The accessible distance grows with evolution time.

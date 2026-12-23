@@ -1,6 +1,6 @@
 /* Run with: node pixel-assets/spin-academy/library-self-test.js
    Runs every library experiment with every option and compares key results with theory. */
-'use strict';require('./physics.js');require('./library/engine.js');const Q=globalThis.QSeq;
+'use strict';require('./physics.js');require('./library/engine.js');require('./library/sequence.js');const Q=globalThis.QSeq;
 ['nmr-fundamentals','nmr-transfer','nmr-2d','nmr-bio','nmr-solids','nmr-imaging','epr-cw','epr-pulsed','epr-hyperfine','epr-dipolar','qis-control','qis-gates','qis-algorithms','qis-sensing','odmr','spin-chemistry'].forEach(f=>{require('./library/notes/'+f+'.js');require('./library/'+f+'.js');});require('./library/refs.js');const LIB=Object.keys(QSeq.theory).length;require('./library/notes/foundations.js');
 let bad=0,runs=0;const fail=m=>{bad++;console.error('FAIL',m);},def=e=>Object.fromEntries(e.params.map(p=>[p.key,p.options?p.options[0]:p.def]));
 const run=(id,o={})=>{const e=Q.registry[id];if(!e)throw Error('missing '+id);return e.run({...def(e),...o});};
@@ -12,6 +12,24 @@ if(LIB!==Object.keys(Q.registry).length)fail('notes without an experiment');
 {const fs=require('fs'),dir=__dirname+'/../../tutorials/',tools=fs.readdirSync(dir).filter(f=>fs.readFileSync(dir+f,'utf8').includes('data-note="'+f.slice(0,-5)+'"')).map(f=>f.slice(0,-5));runs++;if(tools.length!==Object.keys(Q.theory).length-LIB||tools.some(t=>!Q.theory[t]))fail('foundation pages and notes do not match');}
 for(const id in Q.theory){runs++;const t=Q.theory[id];if(!t||t.text.length<60||!t.eq.length)fail(id+': theory or equations missing');else{for(const [q,d] of t.eq)try{if(!d||!Q.mathml(q))fail(id+': equation '+q);}catch(x){fail(id+': '+x.message);}if(!t.ref.some(k=>Q.refs[k]))fail(id+': no reference');for(const k of t.ref)if(!Q.refs[k])fail(id+': unknown reference '+k);}}
 for(const [k,r] of Object.entries(Q.refs)){runs++;if(!r.a||!r.t||!r.j||!r.y||(r.d&&!/^10\.\d{4,}\//.test(r.d)))fail('reference '+k);}
+/* Sequence diagrams: every option must parse and draw, and every drawn spin echo must refocus:
+   +τ before and −τ after a 180° pulse, 90° pulses store and recall, for random values of the delays. */
+const EXEMPT=new Set(['solid-echo','magic-echo','quadrupole-echo','exchange-2d-deuterium','electron-nuclear-memory']); // quadrupolar or dipolar refocusing by 90° pulses; coherence stored on the nucleus
+const seqStats={drawn:0,echoes:0,refocused:0,skipped:new Set()};
+const refocuses=(id,seq)=>{const d=Q.parseSequence(seq),sym={},num=t=>{const js=t.replace(/\u0001\w+/g,m=>'_'+m.slice(1)).replace(/−/g,'-').replace(/·/g,'*').replace(/[₀-₉]/g,c=>'_'+(c.charCodeAt(0)-0x2080)).replace(/(\d)(?=[A-Za-zͰ-Ͽ(])/g,'$1*');if(!/^[\w\sͰ-Ͽ()+\-*/.]+$/.test(js)||/[\wͰ-Ͽ]\s+[\wͰ-Ͽ]/.test(js))return null;const e=js.replace(/[A-Za-zͰ-Ͽ][\wͰ-Ͽ]*/g,v=>sym[v]??=1+Math.random());try{const v=Function('return '+e)();return Number.isFinite(v)?v:null;}catch(x){return null;}};
+ const row=d.cols.flatMap(c=>c.items).find(i=>i.kind==='echo').row;let s=1,on=false,terms=[0],stored=false,known=true,done=null;
+ for(const c of d.cols){if(done!==null)break;if(c.type!=='step')continue;const it=c.items.find(i=>i.row===row);
+  if(it&&it.kind==='echo'){done=known?terms:null;if(!known)return null;break;}
+  if(it&&(it.kind==='pulse'||it.kind==='shape')){const g=Q.flipAngle(it.label);if(g===180)terms=terms.map(v=>-v);else if(g===90||g===45){if(!on)on=true,terms=[0];else if(!stored)stored=true;else{stored=false;terms=[...terms,...terms.map(v=>-v)];}}else return null;}
+  else if(it&&['block','chirp','gate','ramp'].includes(it.kind)&&on)return null;
+  if(c.delay&&on&&!stored){const v=num(c.delay);if(v===null)return null;terms=terms.map(q=>q+v);}}
+ return done?done.some(v=>Math.abs(v)<1e-9):null;};
+if(Q.flipAngle('π/2')!==90||Q.flipAngle('π')!==180||Q.flipAngle('90x')!==90||Q.flipAngle('X/2')!==90||Q.flipAngle('Y')!==180||Q.flipAngle('θ')!==null)fail('flip angles');
+for(const e of Object.values(Q.registry)){const def=Object.fromEntries(e.params.map(p=>[p.key,p.options?p.options[0]:p.def]));if(!e.seq){fail(e.id+': no sequence');continue;}
+ for(const s of new Set([{},...e.params.filter(p=>p.options).flatMap(p=>p.options.map(o=>({[p.key]:o})))].map(v=>Q.sequence(e,{...def,...v})))){runs++;try{const d=Q.diagram(s);seqStats.drawn++;if(/NaN|undefined|Infinity/.test(d.svg))fail(e.id+': bad diagram');
+   for(const m of d.svg.matchAll(/data-flip="(\d+)" x="[^"]+" y="[^"]+" width="([\d.]+)"/g))if(+m[1]===180&&+m[2]<=8)fail(e.id+': 180° pulse not wider than 90°');
+   if(/:@/.test(s)&&!EXEMPT.has(e.id)){seqStats.echoes++;const r=refocuses(e.id,s);if(r===null)seqStats.skipped.add(e.id);else if(!r)fail(e.id+': echo drawn away from the refocusing time: '+s);else seqStats.refocused++;}}catch(x){fail(e.id+' sequence: '+x.message);}}}
+if(process.argv.includes('-v'))console.log(seqStats);
 const T=(n,f)=>{try{f();}catch(x){fail(n+': '+x.message);}};
 T('grover',()=>near('Grover search',metric(run('grover',{e:0}),'Success'),Math.sin(7*Math.asin(.25))**2,1e-9));
 T('landau-zener',()=>near('Landau–Zener',metric(run('adiabatic-passage',{W:400}),'Numerical'),metric(run('adiabatic-passage',{W:400}),'Landau'),.01));

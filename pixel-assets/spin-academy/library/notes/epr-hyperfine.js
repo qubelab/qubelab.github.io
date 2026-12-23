@@ -24,7 +24,7 @@ Each HYSCORE peak carries the blind-spot factor of three-pulse ESEEM. Adding mag
 @ hofer1986
 #defence
 A preparation echo with short τ₁ creates nuclear coherence that modulates a second echo. The modulation contains only basic frequencies and has no τ-dependent blind spots.
-= π/2 - τ_1 - π - T - π - τ_2 - echo || Pulse sequence
+= π/2 - τ_1 - π - (τ_1 + T) - π - T - echo || Pulse sequence
 = V(T) = V_0 + \sum_{i=α,β} V_i cos(ω_iT + φ_i) || Form of the modulation at small τ₁
 @ ponti1995
 #matched-eseem
@@ -45,7 +45,7 @@ Two RF pulses at different frequencies affect the echo together only if both tra
 = ν_i = |ν_n + m_SA_i|, \quad m_S = ±\frac{1}{2} || Lines in one m_S manifold shift in the same direction for couplings of equal sign
 @ mehring1987 epel2003
 #hyend
-Nuclear coherence is transferred between electron states so that the nuclear Zeeman part is refocused. The remaining evolution gives the hyperfine frequency as a second dimension.
+An RF π/2 pulse creates nuclear coherence in one electron spin state. A microwave π pulse moves it to the other state, where it evolves for t and precesses at the hyperfine frequency relative to the RF. A second microwave π pulse returns it, and a second RF π/2 pulse stores it for echo detection.
 = S(ν_{RF}, t) ∝ cos(2πAt) || Oscillation in the hyperfine dimension
 @ jeschke1995
 #time-domain-endor
