@@ -137,6 +137,15 @@ function radicalSnapshot(){
 const singleSpinOptions={
  '1H':[.5,42.577], '2H':[1,6.536], '13C':[.5,10.708], '14N':[1,3.077], '15N':[.5,-4.317]
 };
+const gammaTable=[
+   ['e',.5,-28024.951],['1H',.5,42.577],['2H',1,6.536],['3He',.5,-32.434],
+   ['6Li',1,6.266],['7Li',1.5,16.546],['10B',3,4.575],['11B',1.5,13.663],
+   ['13C',.5,10.708],['14N',1,3.077],['15N',.5,-4.317],['17O',2.5,-5.774],
+   ['19F',.5,40.078],['23Na',1.5,11.262],['29Si',.5,-8.465],['31P',.5,17.251],
+   ['33S',1.5,3.272],['35Cl',1.5,4.177],['37Cl',1.5,3.477],
+   ['79Br',1.5,10.705],['81Br',1.5,11.538],['127I',2.5,8.577]
+  ];
+const species=name=>{const [n,I,gamma]=gammaTable.find(a=>a[0]===name)||gammaTable[0];return {name:n==='e'?'Electron':n,I,gamma};};
 function spinSnapshot(){
  switch(mod){
  case 'pulse':case 'gates':return null; // Their QPhysics density-matrix Bloch spheres are already exact.
@@ -153,18 +162,7 @@ function spinSnapshot(){
  }
  case 'polar':{
   const sp=selected('species','e');
-  const table={'e':[.5,-28024.951],'1H':[.5,42.577],'2H':[1,6.536], '13C':[.5,10.708],'14N':[1,3.077],'15N':[.5,-4.317]};
-  const pair=table[sp];
-  // Exact values for curated species: we use their same spin quantum number and gamma.
-  const gammaTable=[
-   ['e',.5,-28024.951],['1H',.5,42.577],['2H',1,6.536],['3He',.5,-32.434],
-   ['6Li',1,6.266],['7Li',1.5,16.546],['10B',3,4.575],['11B',1.5,13.663],
-   ['13C',.5,10.708],['14N',1,3.077],['15N',.5,-4.317],['17O',2.5,-5.774],
-   ['19F',.5,40.078],['23Na',1.5,11.262],['29Si',.5,-8.465],['31P',.5,17.251],
-   ['33S',1.5,3.272],['35Cl',1.5,4.177],['37Cl',1.5,3.477],
-   ['79Br',1.5,10.705],['81Br',1.5,11.538],['127I',2.5,8.577]
-  ];
-  const [_,I,gamma]=gammaTable.find(a=>a[0]===sp)||pair||gammaTable[0];
+  const row=species(sp),I=row.I,gamma=row.gamma;
   const B=number('B',9.4),T=number('T',298),p=Q.polarization(I,gamma,B,T);
   return {label:'Exact equilibrium spin polarization',type:I===.5?'bloch':'moment',
    vectors:[vec(sp,[0,0,p],'⟨I_z⟩/I = '+fmt(p))],
@@ -303,26 +301,32 @@ function correlationHTML(corr){
  const t=corr.tensor;
  return `<div class="bloch-corr"><h4>Exact electron-pair correlations</h4><div class="bloch-corr-grid"><span>⟨σAx σBx⟩ ${fmt(t[0])}</span><span>⟨σAy σBy⟩ ${fmt(t[4])}</span><span>⟨σAz σBz⟩ ${fmt(t[8])}</span><span>Singlet fraction ${fmt(corr.singlet)}</span></div><p class="note">From the same normalized two-spin density matrix. Local Bloch vectors can vanish while pair correlations remain nonzero.</p></div>`;
 }
-function html(data){return `<section class="spin-chart bloch-autopanel" aria-label="Physical Bloch sphere readout">
+function exact(data){return `<section class="spin-chart bloch-autopanel" aria-label="Physical Bloch sphere readout">
  <h3>${data.label}</h3>
  ${data.type==='unavailable'?'<p class="note"><strong>No physical Bloch vector defined.</strong></p>':`<div class="bloch-grid">${data.vectors.map((x,i)=>sphere(x,i,data.type)).join('')}</div>`}
  ${correlationHTML(data.corr)}
  <p class="note">${data.meta}</p>
  </section>`;}
+const html=(data,film)=>film?`<details class="bloch-exact"><summary>${data.label}: numbers</summary>${exact(data)}</details>`:exact(data);
+// animated spheres (library/bloch.js, library/bloch-tools.js) from the page's own model and settings
+function animation(){if(!window.QSeq?.toolBloch)return null;const g={num:number,str:selected,on:enabled,from:container.dataset.blochFrom,seq:JSON.parse(container.dataset.blochSeq||'[]')};
+ if(kind==='spin'&&mod==='isotopes')g.rows=[...document.querySelectorAll('#results .table-scroll tbody tr')].map(r=>[...r.querySelectorAll('td')].map(e=>e.textContent.trim())).map(c=>({name:c[0],I:+c[1],gamma:+c[2]}));
+ if(kind==='spin'&&mod==='polar')g.species=species(selected('species','e'));
+ return QSeq.toolBloch(kind,mod,g);}
 let observer=null,scheduled=false;
 function update(){scheduled=false;observer?.disconnect();
  try{
-  container.querySelectorAll('.bloch-autopanel').forEach(n=>n.remove());
+  window.QSeq?.blochStop?.();container.querySelectorAll('.bloch-autopanel,.bloch-exact,#blochLive').forEach(n=>n.remove());
   // Only render after a successful simulation output. The status element is the source of truth for successful calculation.
   const status=document.getElementById('status')?.textContent||'';
   if(!container.children.length || /^Error:/.test(status) || /Parameters changed/.test(status))return;
-  const data=content();if(!data)return;
-  container.insertAdjacentHTML('afterbegin',html(data));
+  let film=null;try{film=animation();}catch(err){console.error(err);}
+  const diagram=container.querySelector('.library-diagram'),data=content(),put=t=>diagram?diagram.insertAdjacentHTML('afterend',t):container.insertAdjacentHTML('afterbegin',t);
+  if(data)put(html(data,film));
+  if(film){put(QSeq.blochHTML());QSeq.blochStart(document.getElementById('blochLive'),film,diagram);}
  }finally{observer?.observe(container,{childList:true});}
 }
 function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(update);}
 observer=new MutationObserver(schedule);observer.observe(container,{childList:true});
-window.addEventListener('load',schedule);document.getElementById('run')?.addEventListener('click',()=>setTimeout(schedule,25));
-controls?.addEventListener('change',()=>setTimeout(schedule,25));
 schedule();
 })();

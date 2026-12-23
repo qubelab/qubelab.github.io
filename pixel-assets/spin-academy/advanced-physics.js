@@ -75,11 +75,15 @@ function kinetics(H,p){return kineticSolver(p)(H);}
 // Exact propagation: rho(t+dt) = exp(-L dt) rho(t), matrix exponential by scaling and squaring.
 function expm(M){const n=Math.sqrt(M.length/2);let norm=0;for(let i=0;i<n;i++){let r=0;for(let j=0;j<n;j++)r+=Math.hypot(M[2*(i*n+j)],M[2*(i*n+j)+1]);norm=Math.max(norm,r);}
  const k=Math.max(0,Math.ceil(Math.log2(norm/.5||1))),A=sc(M,2**-k);let out=Q.eye(n),term=Q.eye(n);for(let q=1;q<=14;q++){term=sc(mul(term,A),1/q);out=add(out,term);}for(let q=0;q<k;q++)out=mul(out,out);return out;}
-function timeKinetics(H,p,duration=2,points=101){const dt=duration/(points-1),U=expm(sc(liouvillian(generator(H,p)),-dt)),dim=N*N,t=[],ps=[],pt=[],surv=[],product=[];let r=Float64Array.from(RHO0);
- for(let i=0;i<points;i++){const total=tr(r);t.push(i*dt);ps.push(Q.expect(PS,r));pt.push(Q.expect(PT,r));surv.push(total);product.push(1-total);
-  const next=zero();for(let a=0;a<dim;a++)for(let b=0;b<dim;b++){const q=2*(a*dim+b);next[2*a]+=U[q]*r[2*b]-U[q+1]*r[2*b+1];next[2*a+1]+=U[q]*r[2*b+1]+U[q+1]*r[2*b];}r=next;}
+function timeKinetics(H,p,duration=2,points=101){const dt=duration/(points-1),t=[],ps=[],pt=[],surv=[],product=[];
+ states(H,p,duration,points).forEach((r,i)=>{const total=tr(r);t.push(i*dt);ps.push(Q.expect(PS,r));pt.push(Q.expect(PT,r));surv.push(total);product.push(1-total);});
  return {t,ps,pt,surv,product};}
+// Unnormalized density matrices of the surviving pairs at equidistant times.
+function states(H,p,duration,points){const U=expm(sc(liouvillian(generator(H,p)),-duration/(points-1))),dim=N*N,out=[];let r=Float64Array.from(RHO0);
+ for(let i=0;i<points;i++){out.push(r);
+  const next=zero();for(let a=0;a<dim;a++)for(let b=0;b<dim;b++){const q=2*(a*dim+b);next[2*a]+=U[q]*r[2*b]-U[q+1]*r[2*b+1];next[2*a+1]+=U[q]*r[2*b+1]+U[q+1]*r[2*b];}r=next;}
+ return out;}
 // Singlet-product yield (kS+kBET channels) averaged over the bath; B1=0 gives the RF-off reference.
 function odmr(p,freq,B1,samples,solver=kineticSolver(p)){let y=0;for(const [a,b] of samples){const r=solver(hamiltonian(p,[0,0,a[2]],[0,0,b[2]],{freq,B1}));y+=r.S+r.BET;}return y/samples.length;}
-root.QRPAdvanced={K,PS,PT,E,dTensor,hamiltonian,cEig,exactYield,singletYield,timeSinglet,longitudinalDraws,kineticSolver,parseNuclei,bathDraws,ensemble,generator,liouvillian,solve,kinetics,timeKinetics,odmr,isotopes};
+root.QRPAdvanced={K,PS,PT,E,dTensor,hamiltonian,cEig,exactYield,singletYield,timeSinglet,longitudinalDraws,kineticSolver,parseNuclei,bathDraws,ensemble,generator,liouvillian,solve,kinetics,timeKinetics,states,odmr,isotopes};
 })(typeof window==='undefined'?globalThis:window);
