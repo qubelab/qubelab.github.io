@@ -13,6 +13,10 @@ module.exports=(dir,files,prefix,theory)=>{
  const all=a=>Array.from(a).every(Number.isFinite);
  for(const f of Object.values(Q.families))if(f.id.includes(only))for(const e of f.exps)for(const v of [{},...e.params.filter(p=>p.options).flatMap(p=>p.options.slice(1).map(o=>({[p.key]:o,...(e.presets&&e.presets.key===p.key?e.presets.values[o]:{})})))]){runs++;const id=e.id+' '+JSON.stringify(v);try{const o=run(e.id,v);
   for(const p of o.plots||[])for(const s of p.series)if(!s.x.length||s.x.length!==s.y.length||!all(s.x)||!all(s.y))fail(id+' plot '+p.title);
+  // names under an axis are a list placed at 0, 1, 2 … (an empty one hides the ticks); the page reads labels for plots, xlabels and ylabels for maps
+  const names=(l,xs)=>l===undefined||Array.isArray(l)&&(!l.length||Array.from(xs).every(x=>x>=0&&x<=l.length-1));
+  for(const p of o.plots||[])if(p.opt.xlabels||p.opt.ylabels||!names(p.opt.labels,p.series.flatMap(s=>Array.from(s.x))))fail(id+' axis names of plot '+p.title);
+  for(const m of o.maps||[])if(m.opt.labels||!names(m.opt.xlabels,m.xs)||!names(m.opt.ylabels,m.ys))fail(id+' axis names of map '+m.title);
   for(const m of o.maps||[])if(m.z.length!==m.xs.length*m.ys.length||!all(m.z))fail(id+' map '+m.title);
   for(const g of o.figs||[])if(/NaN|undefined|Infinity/.test(g.svg))fail(id+' figure '+g.title);
   if((o.metrics||[]).some(m=>m[1]===undefined||Number.isNaN(m[1])))fail(id+' metric');}catch(x){fail(id+': '+x.message);}}

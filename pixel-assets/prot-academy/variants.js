@@ -20,7 +20,7 @@ E('substitution-matrices','What a scoring matrix knows','','A substitution matri
   const mx=mean(xs),my=mean(ys);let n=0,d1=0,d2=0;xs.forEach((x,i)=>{n+=(x-mx)*(ys[i]-my);d1+=(x-mx)**2;d2+=(ys[i]-my)**2;});return n/Math.sqrt(d1*d2);})();
  return {metrics:[['Substitution',AA[A].n+' to '+AA[B].n],['BLOSUM62 score',sc],['Times more likely than chance',odds],['Score of keeping the residue',self],['Most acceptable replacement',AA[best].n],['Least acceptable replacement',AA[worst].n],['Replacements scoring '+p.t+' or better',cons],['Difference in volume (Å³)',dv],['Agreement of the row with hydrophobicity',corr],['Reading',sc>=0?'a conservative change that alignments see all the time':'a change that alignments treat as evidence against homology']],
  note:'BLOSUM62 was built by counting substitutions in blocks of aligned protein families, with no chemistry put in by hand. That the rows come out ordered by hydrophobicity and size is a result, not an assumption, and it is the strongest evidence that the physical properties of side chains are what selection actually sees.',
- plots:[plot('How this residue may be replaced','Rank','BLOSUM62 score',[['Scores',lin(1,20,20),row,'bar']],{xlabels:[...ORD].map(c=>AA[c].n)}),
+ plots:[plot('How this residue may be replaced','Residue','BLOSUM62 score',[['Scores',lin(0,19,20),row,'bar']],{labels:[...ORD].map(c=>AA[c].n)}),
   plot('Score against difference in hydrophobicity','Difference in Kyte and Doolittle value','BLOSUM62 score',[['Replacements',[...ORD].map(c=>Math.abs(AA[A].kd-AA[c].kd)),row,'dots']])],
  tables:[{title:'The whole BLOSUM62 matrix',head:['',...[...ORD]],rows:[...ORD].map(x=>[x,...[...ORD].map(y=>blosum(x,y))])}]};});
 
@@ -68,7 +68,7 @@ E('deep-mutational-scan','Every mutation at once','','Make every single mutation
  missing=100*(1-flat.length/(20*L));
  return {metrics:[['Variants measured',flat.length],['Variants missing from the library (%)',missing],['Strongly deleterious (%)',100*dead/flat.length],['Tolerated (%)',100*tol/flat.length],['Mean fitness effect',mean(flat)],['Noise from the read depth',noise],['Five most sensitive positions',sens.join(', ')],['Buried positions',kind.filter(k=>k==='buried').length],['Reading',100*dead/flat.length>30?'a tightly constrained protein, as enzymes usually are':'a tolerant protein with room to change']],
  note:'A scan of this kind turns a protein into a quantitative map: buried positions reject anything polar, catalytic positions reject everything, and the surface accepts almost all of it. The same data predict which human variants will be pathogenic better than most algorithms, because they are a measurement rather than a model.',
- maps:[map('Fitness of every mutation','Position','Replacement residue',lin(1,L,L),lin(1,20,20),z.flat().map(x=>x===x?x:0),{ylabels:aas,div:true})],
+ maps:[map('Fitness of every mutation','Position','Replacement residue',lin(1,L,L),lin(0,19,20),z.flat().map(x=>x===x?x:0),{ylabels:aas,div:true})],
  plots:[plot('Sensitivity along the sequence','Position','Mean fitness effect',[['Positions',lin(1,L,L),perPos,'bar']]),
   plot('Distribution of effects','Fitness effect','Variants',[['Variants',h.x,h.n,'bar']],{ymin:0})]};});
 
@@ -225,6 +225,6 @@ E('codon-accessibility','What the genetic code allows in one step','','A protein
  order=kinds.map((k,i)=>[counts[i],k]).sort((a,b)=>b[0]-a[0]);
  return {metrics:[['Residue',AA[A].n],['Codons for it',codons.length],['Residues reachable in one base change',kinds.length],['Out of nineteen possible',19],['Silent changes (%)',100*silent/p.n],['Changes to a stop codon (%)',100*nStop/p.n],['Commonest neighbour',order.length?AA[order[0][1]]?AA[order[0][1]].n:order[0][1]:'none'],['Mean BLOSUM62 score of the reachable set',meanB],['Mean score over all nineteen',allB],['Reading',meanB>allB?'the code puts chemically similar residues within one step, which softens the effect of mutation':'this residue has awkward neighbours in the code']],
  note:'The genetic code is arranged so that single base changes usually give a similar amino acid, especially at the third position, and transitions are both commoner and more conservative than transversions. Tryptophan and methionine have one codon each and so are the most isolated residues in the code, which is part of why they are rare and informative.',
- plots:[plot('Residues reached in one step','Rank','Times reached',[['Neighbours',lin(1,Math.max(1,kinds.length),Math.max(1,kinds.length)),order.map(o=>o[0]),'bar']],{xlabels:order.map(o=>AA[o[1]]?AA[o[1]].n:o[1]),ymin:0}),
-  plot('How conservative the neighbours are','Rank','BLOSUM62 score',[['Reachable',lin(1,Math.max(1,kinds.length),Math.max(1,kinds.length)),order.map(o=>blosum(A,o[1])),'bar']],{xlabels:order.map(o=>AA[o[1]]?AA[o[1]].n:o[1])})]};});
+ plots:[plot('Residues reached in one step','Residue','Times reached',[['Neighbours',order.map((o,i)=>i),order.map(o=>o[0]),'bar']],{labels:order.map(o=>AA[o[1]]?AA[o[1]].n:o[1]),ymin:0}),
+  plot('How conservative the neighbours are','Residue','BLOSUM62 score',[['Reachable',order.map((o,i)=>i),order.map(o=>blosum(A,o[1])),'bar']],{labels:order.map(o=>AA[o[1]]?AA[o[1]].n:o[1])})]};});
 })();

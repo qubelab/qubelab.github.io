@@ -16,7 +16,7 @@ E('side-chain-inventory','The twenty side chains at a glance','','Everything a p
  range=Math.max(...vol)/Math.min(...vol);
  return {metrics:[['Side chains shown',all.length],['Largest by this measure',AA[big].n],['Smallest by this measure',AA[small].n],['Mean volume (Å³)',mean(vol)],['Spread of volume (largest over smallest)',range],['Carrying a charge at pH 7',charged],['Water-avoiding on the Kyte and Doolittle scale',water],['Mean mass of a residue (Da)',mean(all.map(c=>AA[c].m))],['Reading',range>3?'the parts differ in size by more than threefold, which is why packing a core is hard':'a narrow range of sizes']],
  note:'Tryptophan is nearly four times the volume of glycine, so swapping one for the other leaves a hole or a clash that no amount of small adjustment can hide. Only five of the twenty carry a charge at neutral pH, and those five do almost all of the long-range electrostatics.',
- plots:[plot('Side chains in order','Rank','Value of the chosen measure',[['Side chain',lin(1,srt.length,srt.length),vs,'bar']],{xlabels:srt.map(c=>AA[c].n)}),
+ plots:[plot('Side chains in order','Residue','Value of the chosen measure',[['Side chain',lin(0,srt.length-1,srt.length),vs,'bar']],{labels:srt.map(c=>AA[c].n)}),
   plot('Size against water-hating','Volume (Å³)','Kyte and Doolittle hydrophobicity',[['Side chain',vol,kd,'dots']])],
  tables:[{title:'Properties of the side chains shown',head:['Residue','Code','Mass (Da)','Volume (Å³)','Max area (Å²)','Kyte–Doolittle','Wimley–White (kcal/mol)','pKa','Class'],
   rows:srt.map(c=>[AA[c].n,c,AA[c].m,AA[c].v,AA[c].sa,AA[c].kd,AA[c].ww,AA[c].pk||'—',AA[c].cl])}]};},
@@ -93,7 +93,7 @@ E('helix-propensities','Which residues like to be in a helix','','Alanine makes 
  return {metrics:[['Residue tested',a.n],['Propensity relative to alanine (kcal/mol)',a.hp],['Propagation constant of this residue',sRes],['Free energy of adding one residue (kcal/mol)',dGres],['Helix content (%)',100*fHelix],['Helix content of an all-alanine peptide (%)',100*fAla],['Residues in helix on average',fHelix*p.h],['Best helix former',AA[best].n],['Reading',fHelix>0.5?'this peptide is mostly helical':'mostly disordered, as short peptides usually are']],
  note:'Pace and Scholtz measured the whole set in a helical host peptide: alanine is the best by a nose, glycine costs about a kilocalorie per mole and proline more than three. Nucleation is the real obstacle, since starting a helix costs the equivalent of three or four residues, which is why peptides shorter than about ten residues barely form one on their own.',
  plots:[plot('Helix content against length','Residues in the helix','Helix content',[['This peptide',ls,fs],['Chosen length',[p.h],[fHelix],'dots']],{ymin:0,ymax:1}),
-  plot('Propensity of every residue','Rank','Cost relative to alanine (kcal/mol)',[['Residue',lin(1,20,20),hp,'bar']],{xlabels:codes.map(c=>AA[c].n)})]};});
+  plot('Propensity of every residue','Residue','Cost relative to alanine (kcal/mol)',[['Residue',lin(0,19,20),hp,'bar']],{labels:codes.map(c=>AA[c].n)})]};});
 
 E('aromatic-and-cation-pi','Rings that stick to things','','Aromatic rings stack on each other and hold cations over their faces. The energies are small but they are everywhere, and a cation–π pair can be worth as much as a salt bridge.',
  'm:Interaction=Cation–π|π stacking|π edge-to-face;d:Distance between centres (Å):4.5:3:10;a:Angle between the rings (°):0:0:90;e:Dielectric constant:10:2:80;z:Charge of the cation:1:1:2;T:Temperature (°C):25:0:80;s:Number of such contacts#:4:1:40',
@@ -150,7 +150,7 @@ E('metal-sites','Holding a metal','','Metal sites are made of a handful of side 
  cs=lin(-18,-3,60),os=cs.map(c=>1/(1+Kd/Math.pow(10,c)));
  return {metrics:[['Metal',p.m],['log₁₀ of the binding constant',logK],['Dissociation constant (mol/L)',Kd],['Binding free energy (kcal/mol)',dG],['Free metal in the cell (mol/L)',Math.pow(10,p.c)],['Site occupied (%)',100*occ],['Ligands',p.l],['Tightest binder at this site',metals[ks.indexOf(Math.max(...ks))]],['Reading',occ>0.9?'the site is filled at the free concentration given':occ>0.3?'the site is only partly filled, so the metal has to be delivered':'the free metal is far too scarce to fill this site by itself']],
  note:'The Irving and Williams series says copper beats zinc beats nickel beats cobalt beats iron beats manganese at almost any site, so a cell cannot sort metals by affinity alone. It sorts them by keeping free copper below one atom per cell and handing metals over by dedicated carriers.',
- plots:[plot('Affinity of each metal at this site','Rank','log₁₀ binding constant',[['Metal',lin(1,metals.length,metals.length),ks,'bar']],{xlabels:metals}),
+ plots:[plot('Affinity of each metal at this site','Metal','log₁₀ binding constant',[['Metal',lin(0,metals.length-1,metals.length),ks,'bar']],{labels:metals}),
   plot('Occupancy against free metal','log₁₀ free metal (mol/L)','Site occupied',[['This site',cs,os],['The cell',[p.c],[occ],'dots']],{ymin:0,ymax:1})]};});
 
 E('residue-burial','Inside or outside','','Fold a protein and the oily residues go in while the charged ones stay out. Counting how completely they do this is one of the oldest and best tests of a model or a structure.',
@@ -174,7 +174,7 @@ E('residue-burial','Inside or outside','','Fold a protein and the oily residues 
  xs=[...ORD],ins=xs.map(c=>{const idx=[...s].map((x,i)=>[x,i]).filter(([x])=>x===c);return idx.length?100*idx.filter(([,i])=>buried[i]).length/idx.length:0;});
  return {metrics:[['Sequence',p.q],['Residues',n],['Residues buried',nb],['Water-avoiding residues buried (%)',hydAll?100*hydIn/hydAll:0],['Charged residues buried (%)',chAll?100*chIn/chAll:0],['Area of the extended chain (Å²)',area],['Area of the folded protein (Å²)',folded],['Area buried on folding (Å²)',burAll],['Radius of gyration expected (Å)',Rg],['Reading',(hydAll?hydIn/hydAll:0)>2*(chAll?chIn/chAll:1)?'the sorting is as clean as in a real structure':'the sorting is weak, as in a molten globule']],
  note:'A hundred-residue protein buries some four thousand square ångströms when it folds, and nine tenths of its leucines and isoleucines end up inside while nine tenths of its lysines stay out. Any structure, measured or predicted, that fails this test is wrong, however good its geometry looks.',
- plots:[plot('How often each residue is buried','Rank','Buried (%)',[['Residue',lin(1,20,20),ins,'bar']],{xlabels:xs,ymin:0,ymax:100}),
+ plots:[plot('How often each residue is buried','Residue','Buried (%)',[['Residue',lin(0,19,20),ins,'bar']],{labels:xs,ymin:0,ymax:100}),
   plot('Burial along the chain','Residue number','Kyte and Doolittle hydrophobicity',[['Hydrophobicity',lin(1,n,n),[...s].map(c=>AA[c]?AA[c].kd:0)],['Buried',lin(1,n,n),buried.map(b=>b?4.5:-4.5),'dots']])]};});
 
 E('composition-and-cost','What a protein costs to build','','Amino acids are not equally cheap. A cell that makes a protein by the million pays attention, and the bias shows up in the sequences of the most abundant proteins.',
@@ -194,6 +194,6 @@ E('composition-and-cost','What a protein costs to build','','Amino acids are not
  cs=xs.map(c=>cost[c]);
  return {metrics:[['Sequence',p.q],['Residues',n],['Cost of making the side chains (ATP)',syn],['Cost of the peptide bonds (ATP)',bond],['Total per molecule (ATP)',per],['Per residue (ATP)',mean1],['For '+p.c+' copies (ATP)',all],['Concentration in the cell (µmol/L)',conc],['Dearest residue',AA[dear].n],['Cheapest residue',AA[cheap].n]],
  note:'Tryptophan costs about seventy-four high-energy bonds and alanine about twelve, and the peptide bonds themselves add four each. Highly expressed proteins in fast-growing bacteria are measurably poorer in tryptophan and phenylalanine than the rest of the proteome, which is selection acting on a few per cent of a cell\u2019s energy budget.',
- plots:[plot('Composition of this protein','Rank','Share of the sequence (%)',[['Residue',lin(1,20,20),fr,'bar']],{xlabels:xs,ymin:0}),
-  plot('Cost of each residue','Rank','ATP per residue',[['Residue',lin(1,20,20),cs,'bar']],{xlabels:xs,ymin:0})]};});
+ plots:[plot('Composition of this protein','Residue','Share of the sequence (%)',[['Residue',lin(0,19,20),fr,'bar']],{labels:xs,ymin:0}),
+  plot('Cost of each residue','Residue','ATP per residue',[['Residue',lin(0,19,20),cs,'bar']],{labels:xs,ymin:0})]};});
 })();

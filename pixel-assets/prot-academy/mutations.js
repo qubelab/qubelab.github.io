@@ -35,7 +35,7 @@ E('double-mutant-cycles','Measuring one interaction','','Make two mutations sepa
  h=hist(reps,m-4*s-1e-9,m+4*s+1e-9,14);
  return {metrics:[['First mutation (kcal/mol)',p.a],['Second mutation (kcal/mol)',p.b],['Both together (kcal/mol)',p.d],['Sum if they were independent (kcal/mol)',p.a+p.b],['Coupling energy (kcal/mol)',coupling],['Uncertainty on the coupling (kcal/mol)',err],['Significance (standard deviations)',sig],['Factor in the equilibrium constant',fold],['Reading',sig<2?'not distinguishable from zero, so these residues are independent':coupling>0?'the two residues help each other, as a contact pair does':'the two residues work against each other']],
  note:'The method is exact in the sense that it needs no structure and no model: whatever the mutations do to the rest of the protein cancels in the cycle. It is how the barnase and barstar interface was mapped residue by residue, and how ion pairs were shown to be worth far less than their geometry suggests.',
- plots:[plot('The cycle','Mutations made','Destabilisation (kcal/mol)',[['Measured',[0,1,2,3],[0,p.a,p.b,p.d],'bar']],{xlabels:['Wild type','First','Second','Both']}),
+ plots:[plot('The cycle','Mutations made','Destabilisation (kcal/mol)',[['Measured',[0,1,2,3],[0,p.a,p.b,p.d],'bar']],{labels:['Wild type','First','Second','Both']}),
   plot('Repeated measurements of the coupling','Coupling energy (kcal/mol)','Times seen',[['Repeats',h.x,h.n,'bar']],{ymin:0})]};});
 
 E('alanine-scanning','Hot spots in an interface','','Cut every side chain in an interface back to alanine and most of them cost nothing. A handful cost more than a kilocalorie and a half, and those few hold the complex together.',
