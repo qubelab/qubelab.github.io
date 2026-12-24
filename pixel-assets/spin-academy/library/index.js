@@ -1,0 +1,5 @@
+/* Searchable index of every experiment in the pulse-sequence library. */
+(()=>{'use strict';const F=Object.values(QSeq.families),get=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[–—-]/g,' ');
+function draw(){const w=norm(get('find').value).split(/\s+/).filter(Boolean);let n=0;get('results').innerHTML=F.map(f=>{const e=f.exps.filter(e=>{const t=norm([f.title,f.tag,e.id,e.name,e.text].join(' '));return w.every(x=>t.includes(x));});n+=e.length;return e.length?`<div class="module-label"><span>${esc(f.title.toUpperCase())}</span><span>${e.length}</span></div><div class="academy-list">${e.map(x=>`<a href="${f.id.replaceAll('-','_')}.html#${x.id}"><small>${esc(f.tag)}</small><strong>${esc(x.name)}</strong><p>${esc(x.text)}</p><span>OPEN EXPERIMENT →</span></a>`).join('')}</div>`:'';}).join('');get('status').textContent=n?`${n} experiments shown.`:'No experiment matches these words.';}
+get('find').addEventListener('input',draw);draw();})();

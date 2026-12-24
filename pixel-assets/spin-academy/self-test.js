@@ -36,3 +36,21 @@ const he=Q.eig(Q.hamiltonian(2,[11,23],[])); const so=Q.ops(2);const mt=Q.transi
 // Spin-1 commutator [Sx,Sy] = i Sz.
 let [sx,sy,sz]=Q.spin(1),comm=Q.add(Q.mul(sx,sy),Q.scale(Q.mul(sy,sx),-1));const iz=sz.map((_,i)=>i%2?sz[i-1]:-sz[i+1]);assert.ok(maxerr(comm,iz)<1e-9);
 console.log('PASS: 72 randomized eigensystems (dimensions 2–16); propagators; exact T1/T2; Hahn echo; SWAP and reverse CNOT; signed polarization; dipolar rotation invariance; uncoupled NMR; spin commutator.');
+// ---- Powder, EPR and pulse-sequence regressions against independent analytical results.
+near(Q.fresnel(2)[0],.4882534060753408,1e-12);near(Q.fresnel(2)[1],.3434156783636982,1e-12);
+for(const t of [.05,.7,4]){let s=0;const n=40000;for(let k=0;k<n;k++){const x=(k+.5)/n;s+=Math.cos(2*Math.PI*6.5*(1-3*x*x)*t);}near(Q.deerKernel(6.5,t),s/n,1e-6);}
+const runSteps=(ev,t,tau,fixed,name)=>{const paths=Q.threeChannelSteps(name,t,tau,fixed);return paths.reduce((sum,p)=>{let r=Q.thermal(3);for(const s of p.steps)r=Q.evolve(r,s.t!==undefined?Q.propagator(ev,s.t):Q.local(Q.rotation(s.ax,s.ang*Math.PI/180),s.ch,3));return sum+p.sign*Q.bloch(r,0,3)[0];},0)/paths.length;};
+{ // constant-time DEER must oscillate at the dipolar frequency d, for any offsets
+ const d=1.3,ev=Q.eig(Q.hamiltonian(3,[.31,-.2,1.5],[[0,1,2,2,d]]));for(const t of [0,.2,.55,1.7])near(runSteps(ev,t,2,.3,'DEER (two electron echo)'),.1*Math.cos(2*Math.PI*d*t));
+ // stimulated-echo ESEEM: textbook modulation formula at every resonance offset
+ const A=2,B=.8,nu=1.5,tau=.3,a=Math.hypot(nu+A/2,B/2),b=Math.hypot(nu-A/2,B/2),k=(B*nu/(a*b))**2,c=(f,t)=>1-Math.cos(2*Math.PI*f*t);
+ for(const off of [0,.37,2.1]){const e=Q.eig(Q.hamiltonian(3,[off,0,nu],[[0,2,2,2,A],[0,2,2,0,B]]));for(const T of [.1,.8,1.9])near(runSteps(e,T,2,tau,'Three-pulse ESEEM'),.05*(1-k/4*(c(b,tau)*c(a,T+tau)+c(a,tau)*c(b,T+tau))),2e-3*.05);}
+}
+{ // CW EPR: isotropic line position and unit-normalized field-swept area; axial edges in the right place
+ const K=13.99624555,iso=Q.eprPowder({S:.5,I:0,gp:2,gt:2,ap:0,at:0,D:0,strain:0,w:.5,mw:9500,lo:300,hi:380,points:4001});
+ const area=iso.y.reduce((s,v)=>s+v,0)*(iso.x[1]-iso.x[0]);near(iso.x[iso.y.indexOf(Math.max(...iso.y))],9500/(2*K),.03);
+ near(area/(240/K),1,.01); // |mu_perp|^2/(d nu/dB) = (g^2/2)/(g K) = 1/K at g=2, times 240 orientation segments
+ const tri=Q.eprPowder({S:1,I:0,gp:2.0023,gt:2.0023,ap:0,at:0,D:300,strain:0,w:.3,mw:34000,lo:1190,hi:1236,points:2001}),half=300/(2*K*2.0023),centre=34000/(K*2.0023),top=tri.x.filter((_,i)=>tri.y[i]>.7*Math.max(...tri.y));
+ near(top[0],centre-half,.3);near(top.at(-1),centre+half,.3); // Pake horns split by D
+}
+console.log('PASS: Fresnel/DEER kernel; DEER frequency; stimulated-echo ESEEM; CW EPR position, area and Pake horns.');
