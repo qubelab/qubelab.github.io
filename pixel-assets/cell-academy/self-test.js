@@ -470,6 +470,8 @@ require('../spin-academy/academy-test.js')(__dirname,['membranes','channels','ex
   near('4πR³/3, µm³',V,4/3*PI*1000,1e-9);near('4πR², µm²',A,4*PI*100,1e-9);
   near('A/V = 3/R, per µm',sv,0.3,1e-9);near('Supply over demand',ratio,sup/dem,1e-6);
   near('R_max = √(6Dc/M), µm',Rmax,Math.sqrt(6*1000*100/20),1e-6);
+  near('Supply meets demand at √(3Dc/M), µm',M('size-and-shape-limits',{R:10,M:20,c:100,D:1000,s:'Sphere',f:1},'Radius where')[0],Math.sqrt(3*1000*100/20),1e-6);
+  near('and the ratio is one there',M('size-and-shape-limits',{R:Math.sqrt(15000),M:20,c:100,D:1000,s:'Sphere',f:1},'Supply over demand')[0],1,1e-6);
   const [,,,,,r2]=M('size-and-shape-limits',{R:20,M:20,c:100,D:1000,s:'Sphere',f:1},'Volume','Surface','Surface over','Demand','Supply','Supply over demand');
   near('Twice the radius, a quarter of the margin',r2,ratio/4,.01);});
 });

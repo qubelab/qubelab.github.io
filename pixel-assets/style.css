@@ -38,3 +38,11 @@
 .research-five-grid .quest-card:last-child{grid-column:span 2;min-height:275px;border-color:#7770a6}
 @media(max-width:1100px){.quest-grid.research-five-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.research-five-grid .quest-card:last-child{grid-column:span 2}}
 @media(max-width:650px){.quest-grid.research-five-grid{grid-template-columns:minmax(0,1fr);gap:16px}.research-five-grid .quest-card,.research-five-grid .quest-card:last-child{grid-column:auto;min-height:260px;padding:22px}.research-five-grid .quest-name{font-size:13px}.research-five-grid .quest-desc{min-height:auto}}
+
+/* Academies in groups, home and research pages */
+.academy-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:26px 30px;margin:30px 0}
+.academy-groups h3{margin:0 0 10px;font:9px/1.7 var(--pixel);color:var(--gold)}
+.academy-groups ul{list-style:none;margin:0;padding:0}
+.academy-groups a{display:block;padding:9px 0;color:var(--mint);font-size:15px;line-height:1.4;border-bottom:1px solid #454a75}
+.academy-groups a:hover,.academy-groups a:focus-visible{color:var(--ink);border-color:var(--mint)}
+.tool-links+.tool-links{margin-top:18px}

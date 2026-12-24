@@ -193,7 +193,7 @@ E('size-and-shape-limits','Why cells are the size they are','','Supply comes thr
  Rs=lin(.5,300,100),
  sups=Rs.map(r=>4*PI*p.D*1e-12*(r*1e-6)*(p.c*1e-6*6.02214076e23*1e3)*(area/Asph)),
  dems=Rs.map(r=>p.M*1e-6*(4/3*PI*r*r*r)*1e-15*6.02214076e23);
- return {metrics:[['Volume (µm³)',V],['Surface area (µm²)',area],['Surface over volume (per µm)',sv],['Demand (molecules/s)',demand],['Supply by diffusion (molecules/s)',supply],['Supply over demand',ratio],['Concentration at the centre (µmol/L)',inner],['Largest radius that can be fed (µm)',Rmax],['Shape',p.s],['Reading',ratio>1?'the cell can feed itself by diffusion':'too large for this shape: it needs folds, a flatter shape or stirring']],
+ return {metrics:[['Volume (µm³)',V],['Surface area (µm²)',area],['Surface over volume (per µm)',sv],['Demand (molecules/s)',demand],['Supply by diffusion (molecules/s)',supply],['Supply over demand',ratio],['Concentration at the centre (µmol/L)',inner],['Radius where supply meets demand (µm)',Math.sqrt(3*p.D*p.c/p.M)*Math.sqrt(area/Asph)],['Largest radius before the centre runs out (µm)',Rmax],['Shape',p.s],['Reading',ratio>1?'the cell can feed itself by diffusion':'too large for this shape: it needs folds, a flatter shape or stirring']],
  note:'Supply rises with the radius while demand rises with its cube, so the ratio falls as the square: a cell ten times larger is a hundred times worse off. Flattening, branching, folding the surface into microvilli and stirring the inside are the four ways out, and large cells use all of them.',
- plots:[plot('Supply and demand against size','Radius (µm)','Molecules per second',[['Supply',Rs.map(v=>v),sups],['Demand',Rs,dems],['This cell',[R],[demand],'dots']],{labels:1})]};});
+ plots:[plot('Supply and demand against size','Radius (µm)','Molecules per second',[['Supply',Rs.map(v=>v),sups],['Demand',Rs,dems],['This cell',[R],[demand],'dots']])]};});
 })();

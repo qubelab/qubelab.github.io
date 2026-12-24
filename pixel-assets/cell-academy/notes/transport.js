@@ -103,7 +103,7 @@ Above a saturation concentration a protein separates into droplets, and the conc
 Supply reaches a cell through its surface while demand grows with its volume, so the ratio falls as the inverse square of the radius: a cell ten times larger is a hundred times worse off. A sphere consuming oxygen at tissue rates runs out at its centre beyond a couple of hundred micrometres, which is also the spacing of capillaries. The four ways round it are the ones large cells use: flatten, branch, fold the surface into microvilli, and stir the inside.
 = \frac{A}{V} = \frac{3}{R}\text{ for a sphere} || Surface to volume ratio
 = J_{\text{supply}} = 4πDRc_0 || Diffusive supply
-= R_{max} = \sqrt{\frac{6Dc_0}{M}} || Largest radius that can be fed
+= R_{max} = \sqrt{\frac{6Dc_0}{M}} || Radius at which the centre runs out, with the surface held at c₀
 @ krogh1919 schmidtnielsen1984 milo2015 lane2010
 ? Whether a cell of a given size and shape can supply itself by diffusion.
 + Supply and demand are computed separately and compared.
