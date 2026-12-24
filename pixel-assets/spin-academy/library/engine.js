@@ -105,7 +105,7 @@ const gauss=(sigma,n=61,cut=3.5)=>{if(!(sigma>0))return [[0,1]];const xs=lin(-cu
 const powder=(nt,np=1,full=0)=>{const o=[];for(let i=0;i<nt;i++)for(let j=0;j<np;j++){const c=full?-1+2*(i+.5)/nt:(i+.5)/nt,p=(j+.5+(i*.618%1))/np*(full?TAU:Math.PI/2),s=Math.sqrt(1-c*c);o.push([s*Math.cos(p),s*Math.sin(p),c]);}return o;};
 function rng(seed=1){let s=(seed*2654435761>>>0)||12345;const r=()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return (s>>>0)/4294967296;};for(let i=0;i<8;i++)r();r.normal=()=>Math.sqrt(-2*Math.log(Math.max(1e-12,r())))*Math.cos(TAU*r());return r;}
 const norm=a=>{let m=1e-300;for(const v of a)m=Math.max(m,Math.abs(v));return a.map(v=>v/m);};
-const fmt=x=>typeof x==='string'?x:Number.isFinite(x)?(Math.abs(x)<1e-12?'0':Number(x.toPrecision(4)).toString()):'–';
+const fmt=x=>typeof x==='string'?x:Number.isFinite(x)?(Math.abs(x)<1e-12?'0':Math.abs(x)>=1e7?x.toExponential(3).replace(/\.?0*e\+/,'e').replace(/e(\d+)$/,(_,n)=>'×10'+[...n].map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('')):Number(x.toPrecision(4)).toString()):'–';
 // ---- pure states for circuits: psi interleaved, qubit 0 is the most significant bit -------------------------------
 const sv={zero:n=>{const a=new Float64Array(2*2**n);a[0]=1;return a;},n:a=>Math.round(Math.log2(a.length/2)),
  apply(a,g,qs){const n=sv.n(a),k=qs.length,out=new Float64Array(a.length),bits=qs.map(q=>n-1-q),mask=bits.reduce((m,b)=>m|1<<b,0);for(let i=0;i<a.length/2;i++){if(i&mask)continue;const idx=Array.from({length:1<<k},(_,m)=>bits.reduce((v,b,j)=>v|((m>>(k-1-j)&1)<<b),i));
