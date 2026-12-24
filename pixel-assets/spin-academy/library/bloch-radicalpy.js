@@ -5,4 +5,4 @@ const num=(...ids)=>{const e=at(...ids);return e?Number(e.value):NaN;},panel=plo
 const settings=()=>({hf:num('hyperfine_mT','hf'),J:num('exchange_mT','exchange'),D:num('dipolar_mT','dipolar'),B:num('field_mT','field'),k:num('recombination_rate_s','rate')/1e6,T:mod==='mary'?2:num('duration_us','duration'),state:at('initial_state').value});
 let wait=0;const draw=()=>{clearTimeout(wait);try{const film=L.toolBloch('radicalpy',mod,{num,q:settings(),models:[...document.querySelectorAll('input[name=model]:checked')].map(e=>e.value)});box.hidden=!film;if(film)L.blochStart(box,film,null);else L.blochStop();}catch(e){console.error(e);L.blochStop();box.hidden=true;}};
 document.querySelectorAll('.layout input,.layout select').forEach(e=>{if(e.id!=='api'&&!box.contains(e))e.addEventListener('change',()=>{clearTimeout(wait);wait=setTimeout(draw,60);});});
-document.getElementById('run').addEventListener('click',draw);draw();})();
+document.getElementById('run').addEventListener('click',draw);draw();L.showAbout('radicalpy_'+mod);})();

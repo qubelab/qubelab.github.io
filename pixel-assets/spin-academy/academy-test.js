@@ -16,10 +16,12 @@ module.exports=(dir,files,prefix,theory)=>{
   for(const m of o.maps||[])if(m.z.length!==m.xs.length*m.ys.length||!all(m.z))fail(id+' map '+m.title);
   for(const g of o.figs||[])if(/NaN|undefined|Infinity/.test(g.svg))fail(id+' figure '+g.title);
   if((o.metrics||[]).some(m=>m[1]===undefined||Number.isNaN(m[1])))fail(id+' metric');}catch(x){fail(id+': '+x.message);}}
+ // experiment guide: what is measured, with at least one advantage and one drawback
+ const guide=id=>{runs++;const t=Q.theory[id];if(!t||t.measured.length<20||!t.pros.length||!t.cons.length||[t.measured,...t.pros,...t.cons].some(x=>!/[.]$/.test(x)))fail(id+': experiment guide missing or incomplete');};
  for(const id in Q.registry){runs++;const t=Q.theory[id];if(!t||t.text.length<60||!t.eq.length||!t.ref.length){fail(id+': theory, equations or references missing');continue;}
   for(const [q,d] of t.eq)try{if(!d||!Q.mathml(q))fail(id+': equation '+q);}catch(x){fail(id+': '+x.message);}
   for(const r of t.ref)if(!Q.refs[r])fail(id+': reference '+r);}
- for(const id in Q.theory)if(!Q.registry[id])fail(id+': notes without an experiment');
+ for(const id in Q.theory){if(!Q.registry[id])fail(id+': notes without an experiment');guide(id);}
  for(const [k,r] of Object.entries(Q.refs)){runs++;if(!r.a||!r.t||!r.j||!r.y||(r.d&&!/^10\.\d{4,}\//.test(r.d)))fail('reference '+k);if(!Object.values(Q.theory).some(t=>t.ref.includes(k)))fail('unused reference '+k);}
  const tut=path.join(dir,'..','..','tutorials');for(const f of Object.values(Q.families)){runs++;const p=path.join(tut,f.id.replace(/-/g,'_')+'.html');if(!fs.existsSync(p)||!fs.readFileSync(p,'utf8').includes(`data-library="${f.id}"`))fail('page of '+f.id);}
  for(const p of ['academy','index']){runs++;if(!fs.existsSync(path.join(tut,prefix+'_'+p+'.html')))fail('page '+prefix+'_'+p);}
