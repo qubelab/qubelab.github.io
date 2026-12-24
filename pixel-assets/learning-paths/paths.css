@@ -1,0 +1,15 @@
+.path-panel,.path-page .panel{max-width:920px}.path-panel{margin:0 0 30px;scroll-margin-top:100px}.path-page #path{scroll-margin-top:100px}
+.path-page h2{margin:0 0 14px;outline:none}.path-page h3{margin:24px 0 8px}
+.path-page .panel p,.path-panel p{max-width:76ch;line-height:1.7}
+.path-meter{height:12px;border:1px solid #565b89;background:#0d1430}.path-meter i{display:block;height:100%;background:#97eeda}
+.tutorial-page #pathMap{grid-template-columns:repeat(4,minmax(0,1fr))}.tutorial-page #pathMap a.done{border-color:#6f9f94}.path-tick{color:var(--mint);min-height:1em}
+.tutorial-page a.path-open{display:inline-block;padding:15px 18px;background:#97eeda;color:#112442;font:9px/1.7 var(--pixel);box-shadow:4px 4px 0 #587a78}.tutorial-page a.path-open:hover{background:#b9fff0}
+.quiz{border:1px solid #454a75;background:#111833;padding:16px 18px;margin:0 0 16px}.quiz.right{border-color:#8be5d0}.quiz.shown{border-color:#ffd68a}
+.quiz p{margin:0 0 10px}.quiz p:last-child{margin-bottom:0}.quiz-text{font-weight:600}.quiz-lead{color:#b9c5df}.quiz-set{margin:0 0 12px;padding-left:20px;line-height:1.7}.quiz-result{outline:none;color:#bafbe5}.quiz.shown .quiz-result{color:#ffe1a8}
+.quiz-options{display:grid;gap:8px}.quiz-options button{text-align:left;font:inherit;line-height:1.5;color:#f3f0ff;background:#1a2147;border:1px solid #565b89;padding:11px 14px;cursor:pointer}.quiz-options button:hover:not(:disabled),.quiz-options button:focus-visible{border-color:#99f2dc;background:#22305a}.quiz-options button:disabled{opacity:.55;text-decoration:line-through;cursor:default}
+.quiz-form{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.tutorial-page .panel .quiz-form label{flex:1 1 220px;margin:0!important}.tutorial-page .panel .quiz-form input:not([type=checkbox]):not([type=radio]):not([type=range]){flex:0 1 160px;width:160px}.quiz-form .spin-btn{margin:0}
+.quiz-hint{color:var(--gold)}.quiz-hint:empty{display:none}.quiz .quiz-hint{margin-top:10px}
+.path-key{border-left:3px solid var(--gold);background:#1b2244;padding:12px 16px}.path-steps{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:20px}.path-steps a.spin-btn{text-decoration:none}
+.path-panel summary{cursor:pointer;color:var(--mint);font-weight:600;padding:6px 0}.path-qs{margin-top:12px}
+.path-list{padding-left:20px;line-height:1.8}
+@media(max-width:760px){.tutorial-page #pathMap{grid-template-columns:repeat(2,minmax(0,1fr))}.quiz{padding:14px}}

@@ -1,0 +1,2 @@
+/* Adds the progress of this browser to the cards of the learning paths. */
+(()=>{'use strict';for(const a of document.querySelectorAll('[data-path-card]')){const p=QPath.paths[a.dataset.pathCard];if(!p)continue;const s=QPath.status(p);if(s.answered+s.final)a.querySelector('span').textContent=s.done?`✓ DONE · FINAL TEST ${s.finalRight} / ${s.finalTotal}`:`CONTINUE: ${s.steps} / ${s.total} STEPS →`;}})();
