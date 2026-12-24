@@ -1,0 +1,44 @@
+/* Checks for the Quantum Chemistry Academy: every option, notes, references, pages and known results.
+   Reference energies come from PySCF, the literature or exact formulas. Run: node self-test.js [part of a module id] */
+require('../spin-academy/academy-test.js')(__dirname,['bonds','scf','correlation','surfaces','magnetic','excited'],'qchem',({run,metric,near,ok,T})=>{
+ const M=(id,o,...k)=>{const r=run(id,o);return k.map(x=>metric(r,x));};
+ T('h2-plus',()=>{const [e,r,z]=M('h2-plus',{},'Bond energy of this model','Best distance','Overlap');near('LCAO bond energy, eV',e,1.76,.01);near('LCAO distance, Å',r,1.32,.01);});
+ T('molecular-orbital-valence-bond',()=>{const [m,v,c]=M('molecular-orbital-valence-bond',{},'MO energy','Valence bond energy','CI energy');ok('CI below valence bond below MO',c<v&&v<m);});
+ T('diatomic-orbitals',()=>{near('O₂ has two unpaired electrons',M('diatomic-orbitals',{m:'O₂'},'Unpaired')[0],2,0);});
+ T('huckel-molecules',()=>{const o=run('huckel-molecules',{m:'Benzene'});near('Benzene, π energy',metric(o,'π energy'),8,1e-9);near('Benzene, bond order',metric(o,'Largest bond order'),2/3,1e-9);near('Naphthalene, π energy',metric(run('huckel-molecules',{m:'Naphthalene'}),'π energy'),13.683,1e-3);});
+ T('walsh-diagram',()=>near('Water, STO-3G angle',M('walsh-diagram',{},'Best angle')[0],100,1));
+ T('population-analysis',()=>{const [d]=M('population-analysis',{},'Dipole moment, 6-31G');near('Water dipole, 6-31G',d,2.63,.02);});
+ T('localized-orbitals',()=>{const [a,b]=M('localized-orbitals',{},'Localization sum before','Localization sum after');ok('Localization increases the sum',b>a);});
+ T('molecular-symmetry',()=>{near('Water, infrared lines',M('molecular-symmetry',{},'Infrared')[0],3,0);});
+ T('gaussian-basis',()=>{near('STO-3G at ζ = 1',M('gaussian-basis',{},'Energy (hartree)')[0],-.49698,2e-4);near('One Gaussian, −4/(3π)',M('gaussian-basis',{n:1},'Energy (hartree)')[0],-4/3/Math.PI,2e-4);});
+ T('hartree-fock',()=>{const E=M('hartree-fock',{},'Total energy','Virial');near('Water, 6-31G (PySCF)',E[0],-75.984,.003);near('Virial ratio',E[1],2,.01);});
+ T('basis-set-limit',()=>near('Helium limit −2.86168',M('basis-set-limit',{},'Energy with')[0],-2.86168,6e-4));
+ T('superposition-error',()=>{const [a,b]=M('superposition-error',{},'Binding, uncorrected','Binding, corrected');ok('The error looks like binding',a>b);});
+ T('broken-symmetry',()=>near('Coulson–Fischer point of H₂, Å',M('broken-symmetry',{},'Coulson')[0],1.2,.03));
+ T('dissociation-correlation',()=>{const [e,u,r]=M('dissociation-correlation',{},'Exact in this basis','UHF','RHF');ok('Order of the methods',e<u&&u<r);});
+ T('angular-correlation',()=>{const [s,p]=M('angular-correlation',{},'s functions only','s and p functions');near('s limit −2.8790',s,-2.8790,1e-3);near('s, p limit −2.9005',p,-2.9005,1e-3);});
+ T('perturbation-series',()=>near('Order 12 equals full CI, kJ/mol',M('perturbation-series',{},'Error after')[0],0,.01));
+ T('size-consistency',()=>{const [a,b]=M('size-consistency',{},'Exact for','Coupled cluster');near('Coupled cluster is exact for separate pairs',a,b,1e-6);});
+ T('quantum-monte-carlo',()=>{const [e,s]=M('quantum-monte-carlo',{},'Energy (hartree)','Statistical');ok('Energy between exact and Hartree–Fock',e>-2.9037-4*s&&e<-2.8617+4*s);});
+ T('electron-gas',()=>near('Most stable density',M('electron-gas',{},'Most stable')[0],4.2,.05));
+ T('kohn-sham-atom',()=>near('Neon, local spin density (NIST)',M('kohn-sham-atom',{},'Total energy')[0],-128.23,.03));
+ T('diatomic-constants',()=>near('HF, 6-31G distance, Å',M('diatomic-constants',{},'Bond length')[0],.921,.002));
+ T('geometry-optimization',()=>{const o=run('geometry-optimization');near('Water, STO-3G: O–H',metric(o,'Best O–H'),.989,.002);near('Water, STO-3G: angle',metric(o,'Best angle'),100,.4);});
+ T('ammonia-inversion',()=>near('Splitting, cm⁻¹',M('ammonia-inversion',{},'Splitting of')[0],.8,.3));
+ T('internal-rotation',()=>near('Ethane barrier, kJ/mol',M('internal-rotation',{},'Barrier')[0],12.1,1));
+ T('isotope-effect',()=>{const z=M('isotope-effect',{},'Swain')[0];ok('Swain–Schaad exponent',z>1.3&&z<1.5);});
+ T('hyperfine-coupling',()=>{const o=run('hyperfine-coupling',{m:'H atom'});near('Hydrogen atom, 6-31G',metric(o,'unrestricted'),47.5,.1);ok('Negative coupling in methyl',metric(run('hyperfine-coupling'),'¹H: after')<-1.2);});
+ T('g-values',()=>{const [a,b,c,d]=M('g-values',{},'g∥','g⊥','g∥ from','g⊥ from');near('g parallel against perturbation theory',a,c,.02);near('g perpendicular',b,d,.02);});
+ T('tanabe-sugano',()=>{const o=run('tanabe-sugano');near('d³: first band is Δ',metric(o,'band 1'),metric(o,'Ligand field'),1e-6);ok('Cobalt(III) is low-spin',String(metric(run('tanabe-sugano',{c:'Co³⁺, d⁶',D:22900,B:620,C:3400}),'Ground')).startsWith('¹A'));});
+ T('exchange-coupling',()=>near('Gap against the Herring–Flicker formula, logarithm',Math.log(M('exchange-coupling',{},'exact in the basis')[0]/M('exchange-coupling',{},'Asymptotic')[0]),0,.2));
+ T('ring-current',()=>near('Benzene, ppm',M('ring-current',{},'H1–H6: ring')[0],1.5,.1));
+ T('diamagnetic-shielding',()=>near('Carbon, ppm',M('diamagnetic-shielding',{},'Diamagnetic')[0],260.7,3));
+ T('single-excitations',()=>{const o=run('single-excitations'),r=n=>o.tables[0].rows.map(x=>+x[n]);near('Formaldehyde S₁ (PySCF)',r(1)[0],4.32,.006);near('S₂',r(1)[1],9.48,.006);near('S₃, strength',r(2)[2],.235,.002);near('T₁',r(4)[0],3.51,.006);near('T₂',r(4)[1],4.55,.006);});
+ T('pi-electron-spectra',()=>{const o=run('pi-electron-spectra',{m:'Benzene'}),e=o.tables[0].rows.map(r=>+r[1]);near('First weak band',e[0],4.9,.05);near('Strong band is double',e[2],e[3],1e-9);});
+ T('peierls-distortion',()=>near('Gap 8αu',M('peierls-distortion',{},'Band gap')[0],1.312,1e-9));
+ T('graphene-bands',()=>{near('Speed, 10⁶ m/s',M('graphene-bands',{},'Speed at')[0],.874,.002);near('Bands without overlap end at ±3t',+M('graphene-bands',{s:0},'Bottom')[0].split(' and ')[1],8.1,1e-9);});
+ T('nanotube-gap',()=>{near('Armchair tubes conduct',M('nanotube-gap',{n:10,m:10},'Band gap')[0],0,0);near('(10,0): 40 atoms',M('nanotube-gap',{},'Atoms')[0],40,0);near('(10,0) gap from the zone boundary',M('nanotube-gap',{},'Band gap')[0],2*2.9*Math.abs(1+2*Math.cos(7*Math.PI/10)),.01);});
+ T('ionic-covalent',()=>near('Crossing of NaCl, Å',M('ionic-covalent',{},'Crossing')[0],14.3996/1.526,1e-3));
+ T('core-levels',()=>{const [d,t]=M('core-levels',{},'1s binding energy','Transition state');near('Neon 1s, eV',d,870.2,12);near('Half a hole',t,d,4);});
+ T('bands-from-orbitals',()=>{near('Chain at half filling: 4t/π',M('bands-from-orbitals',{},'Binding energy')[0],4/Math.PI,2e-3);near('Square lattice: 16t/π²',M('bands-from-orbitals',{d:'Square lattice (2D)'},'Binding energy')[0],16/Math.PI**2,3e-3);});
+});
