@@ -116,7 +116,7 @@ Local hidden-variable models limit a combination of four correlations to two. En
 #mermin-ghz
 Three-qubit GHZ states give definite products of outcomes that no assignment of local values can reproduce.
 = M = ⟨XXX⟩ - ⟨XYY⟩ - ⟨YXY⟩ - ⟨YYX⟩ || Mermin polynomial
-= |M| ≤ 2 (local), \quad M = 4 (quantum) || Bounds
+= |M| ≤ 2\text{ (local)}, \quad M = 4\text{ (quantum)} || Bounds
 @ mermin1990
 ? Correlations of three qubits, combined into M.
 + A much stronger conflict with classical theory than for two qubits.

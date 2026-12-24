@@ -46,7 +46,7 @@ A cell that absorbs all light above its gap must also emit light, because absorp
 - Does not include reflection or resistance.
 #solar-cell-curve
 The one-diode model joins a current source, a diode and two resistances. The series resistance flattens the curve near the open-circuit voltage; a low shunt resistance tilts it near short circuit. The best point is where the product of current and voltage is largest.
-= J = J_L-J_0[e^{q(V+JR_s)/nk_BT}-1]-\frac{V+JR_s}{R_p} || One-diode equation
+= J = J_L-J_0[e^{q(V+J R_s)/nk_BT}-1]-\frac{V+JR_s}{R_p} || One-diode equation
 = FF = \frac{J_mV_m}{J_{sc}V_{oc}}, \quad η = \frac{J_{sc}V_{oc}FF}{P_{in}} || Fill factor and efficiency
 @ sq johnston
 ? Current against voltage in light and in the dark.
@@ -56,9 +56,9 @@ The one-diode model joins a current source, a diode and two resistances. The ser
 - The lamp must match the sun.
 #water-splitting
 Water splitting stores 237 kJ/mol, or 1.23 V. The electrodes need extra voltage that grows with the logarithm of the current. A light absorber must supply the sum of both, so a single material needs a rather large gap.
-= 2H_2O → 2H_2+O_2, \quad E^0 = 1.23 V || Reaction
+= 2H_2O → 2H_2+O_2, \quad E^0 = 1.23\text{ V} || Reaction
 = V = 1.23+b_alog\frac{J}{J_{0a}}+b_clog\frac{J}{J_{0c}}+JR || Voltage needed
-= η_{STH} = \frac{1.23 V·J}{P_{in}} || Solar-to-hydrogen efficiency
+= η_{STH} = \frac{1.23\text{ V}·J}{P_{in}} || Solar-to-hydrogen efficiency
 @ fujishima walter
 ? The hydrogen that a lit device makes without a battery.
 + Stores sunlight as a fuel.
@@ -100,8 +100,8 @@ In organic solids light makes bound excitons and not free charges. They must rea
 #nanoparticle-plasmon
 Conduction electrons of a small metal sphere oscillate against the ions. The response is largest where the real part of the metal permittivity equals minus two times that of the surroundings. The strong near field excites a dye better, but at very short distance the metal takes the energy.
 = α = 4πR^3\frac{ε-ε_m}{ε+2ε_m} || Polarizability of a small sphere
-= C_{abs} = k Im α, \quad C_{sca} = \frac{k^4}{6π}|α|^2 || Cross-sections
-= \frac{γ_{abs}}{γ_0} = \frac{3}{2k^3}\sum_l(l+1)^2Im(\frac{l(ε-ε_m)}{lε+(l+1)ε_m})\frac{R^{2l+1}}{r^{2l+4}} || Energy loss of a radial dipole to the metal
+= C_{abs} = k\text{ Im} α, \quad C_{sca} = \frac{k^4}{6π}|α|^2 || Cross-sections
+= \frac{γ_{abs}}{γ_0} = \frac{3}{2k^3}\sum_l(l+1)^2\text{ Im}(\frac{l(ε-ε_m)}{lε+(l+1)ε_m})\frac{R^{2l+1}}{r^{2l+4}} || Energy loss of a radial dipole to the metal
 @ johnson anger
 ? Colour of metal particles and brightness of nearby dyes.
 + Very strong colours, used in rapid tests.

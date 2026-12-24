@@ -45,7 +45,7 @@ Quantum particles pass a barrier with some probability even below its top. Avera
 #car-parrinello
 Electrons are much faster than nuclei and stay in their ground state. Born–Oppenheimer dynamics solves for this state in each step. Car–Parrinello dynamics gives the electronic variables a small mass, so that they follow on their own if their frequencies are far above those of the nuclei.
 = M\ddot{R} = -∇min_ψ⟨ψ|H(R)|ψ⟩ || Born–Oppenheimer dynamics
-= L = \frac{μ}{2}\sum_{i}⟨\dot{ψ}_i|\dot{ψ}_i⟩+\frac{M\dot{R}^2}{2}-E[ψ,R]+constraints || Car–Parrinello Lagrangian
+= L = \frac{μ}{2}\sum_{i}⟨\dot{ψ}_i|\dot{ψ}_i⟩+\frac{M\dot{R}^2}{2}-E[ψ,R]+\text{constraints} || Car–Parrinello Lagrangian
 = ω_e = \sqrt{\frac{2ΔE}{μ}} || Fictitious electronic frequency for energy gap ΔE
 @ car1985 marx2009
 ? Electronic and nuclear motion with a fictitious mass.

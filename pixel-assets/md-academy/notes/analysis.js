@@ -96,7 +96,7 @@ The model keeps only chain connection, excluded volume and attraction between hy
 If only the folded and unfolded states are populated, one free energy difference describes the balance. The heat capacity change bends the stability curve, so proteins can also unfold in the cold. The logarithms of the rates depend linearly on the denaturant concentration.
 = ΔG(T) = ΔH_m(1-\frac{T}{T_m})-ΔC_p[(T_m-T)+T ln\frac{T}{T_m}] || Gibbs–Helmholtz equation for unfolding
 = ΔG(D) = ΔG_0-m[D] || Linear extrapolation
-= k_{obs} = k_fe^{-βm[D]/RT}+k_ue^{(1-β)m[D]/RT} || Chevron plot
+= k_{obs} = k_fe^{-βm[D]/R T}+k_ue^{(1-β)m[D]/R T} || Chevron plot
 @ becktel1987 jackson1991 pace1986
 ? Folded fraction and rates against denaturant and temperature.
 + Gives stability and barrier position from simple data.

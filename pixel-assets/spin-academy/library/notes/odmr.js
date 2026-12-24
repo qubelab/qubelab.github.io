@@ -2,8 +2,8 @@
 QSeq.notes(String.raw`
 #odmr-cw
 Spin levels of a colour centre or molecule differ in brightness because intersystem crossing depends on spin. Resonant microwaves mix them, which changes the photon rate.
-= H = D(S_z^2 - \frac{S(S+1)}{3}) + E(S_x^2 - S_y^2) + gμ_B\vec{B}·\vec{S} + \vec{S}·\mathbf{A}·\vec{I} || Spin Hamiltonian
-= ν_± ≈ D ± \sqrt{E^2 + (gμ_B B_z)^2} || S = 1 lines for a small axial field
+= H/h = D(S_z^2 - \frac{S(S+1)}{3}) + E(S_x^2 - S_y^2) + \frac{gμ_B}{h}\vec{B}·\vec{S} + \vec{S}·\mathbf{A}·\vec{I} || Spin Hamiltonian
+= ν_± ≈ D ± \sqrt{E^2 + (gμ_B B_z/h)^2} || S = 1 lines for a small axial field
 @ gruber1997 doherty2013 gottscholl2020 koehl2011
 ? Fluorescence against microwave frequency under constant laser light, which gives field, D and E.
 + Simplest ODMR.
@@ -12,8 +12,8 @@ Spin levels of a colour centre or molecule differ in brightness because intersys
 - Contrast of a few to 30 %.
 #odmr-field-map
 Line positions against field give g, D and E. Levels with different m_S cross where the Zeeman energy equals the zero-field splitting, and any mixing opens a gap.
-= B_{LAC} = \frac{D}{gμ_B} || Level crossing of S = 1 for axial field (102.4 mT for NV)
-= ν = 2D ± gμ_B B || Outer lines of S = 3/2, D being half of the zero-field splitting
+= B_{LAC} = \frac{hD}{gμ_B} || Level crossing of S = 1 for axial field (102.4 mT for NV)
+= ν = 2D ± \frac{gμ_B B}{h} || Outer lines of S = 3/2, D being half of the zero-field splitting
 @ doherty2013 kraus2014 gottscholl2020
 ? Line positions against magnetic field, which give g, D, E and level crossings.
 + Identifies an unknown spin centre and its axis.
@@ -21,8 +21,8 @@ Line positions against field give g, D and E. Levels with different m_S cross wh
 - Misalignment weakens contrast at high field.
 #odmr-angle-map
 Only the field component along the symmetry axis splits the lines in first order. A transverse part shifts both and mixes spin states, which reduces contrast.
-= ν_+ - ν_- ≈ 2gμ_B B cosθ || Splitting when gμ_B B ≪ D and E = 0
-= \frac{ν_+ + ν_-}{2} ≈ D + \frac{3(gμ_B B sinθ)^2}{2D} || Second-order shift of the centre
+= ν_+ - ν_- ≈ \frac{2gμ_B B}{h}cosθ || Splitting when gμ_B B ≪ hD and E = 0
+= \frac{ν_+ + ν_-}{2} ≈ D + \frac{3(gμ_B B sinθ)^2}{2h^2D} || Second-order shift of the centre
 @ balasubramanian2008 tetienne2012
 ? Line positions against field direction, which give the symmetry axis.
 + Finds crystal axes and tells orientations apart.
@@ -96,7 +96,7 @@ Excited states with m_S = ±1 cross to a dark singlet more often than m_S = 0. T
 - Rates depend on laser power.
 #odmr-pl-field
 A field that is not along the axis mixes spin states and lowers brightness without microwaves. Sharp dips appear at level anti-crossings of ground and excited states.
-= p_i = \sum_j|⟨i(B)|j(0)⟩|^2 \quad and \quad k_i(B) = \sum_j|⟨i(B)|j(0)⟩|^2k_j(0) || Rates in the mixed states
+= p_i = \sum_j|⟨i(B)|j(0)⟩|^2 \quad\text{and}\quad k_i(B) = \sum_j|⟨i(B)|j(0)⟩|^2k_j(0) || Rates in the mixed states
 @ tetienne2012 epstein2005
 ? Fluorescence against magnetic field without microwaves.
 + Very simple.
@@ -138,7 +138,7 @@ Near a level anti-crossing the hyperfine coupling flips an electron and a nucleu
 - Works near one field and with good alignment.
 #odmr-four-point
 Four frequencies on the slopes of the two lines give two independent sums. One depends on temperature through D and the other on magnetic field.
-= δD = \frac{δν_+ + δν_-}{2}, \quad δB = \frac{δν_+ - δν_-}{2gμ_B} || Separation of temperature and field
+= δD = \frac{δν_+ + δν_-}{2}, \quad δB = \frac{h(δν_+ - δν_-)}{2gμ_B} || Separation of temperature and field
 = \frac{dD}{dT} ≈ -74\ kHz/K || NV centre near room temperature
 @ acosta2010 kucsko2013
 ? Counts at four frequencies, which give temperature and field separately.

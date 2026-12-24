@@ -13,7 +13,7 @@ Norrish and Porter used a strong flash to make many short-lived molecules at onc
 - Spectra of different species overlap.
 #transient-absorption
 The pump pulse changes the absorption of the sample. Missing ground-state molecules give a negative bleach, emission caused by the probe is also negative, and new species absorb and give positive signals. The colours of the white probe arrive at slightly different times, called chirp.
-= ΔA(λ,t) = A_{pump}-A_{no pump} || Measured difference
+= ΔA(λ,t) = A_{pump}-A_{\text{no pump}} || Measured difference
 = ΔA = \sum_i c_i(t)[ε_i(λ)-ε_0(λ)-σ_{SE,i}(λ)]l || Bleach, stimulated emission and new absorption
 @ berera zewail
 ? Changes of the absorption spectrum from femtoseconds to nanoseconds.
@@ -90,7 +90,7 @@ A white sphere mixes all light, so the direction of the emission does not matter
 #excitation-emission-matrix
 Emission spectra for many excitation wavelengths are joined to one map. A fluorophore gives an island that does not move. Rayleigh scattering lies on the diagonal and Raman scattering of water runs beside it.
 = F(λ_x,λ_m) = \sum_i c_iε_i(λ_x)Φ_ie_i(λ_m) || Sum over the fluorophores
-= \frac{1}{λ_R} = \frac{1}{λ_x}-3400 cm^{-1} || Raman line of water
+= \frac{1}{λ_R} = \frac{1}{λ_x}-3400\text{ cm}^{-1} || Raman line of water
 @ coble kubista
 ? The full map of the fluorescence of a mixture.
 + A fingerprint for water quality and food.

@@ -33,7 +33,7 @@ A photoswitch absorbs in both forms. After some time the forward and backward re
 - Very weak light gives a wrong result if the thermal step is fast.
 #photoswitch-cycles
 The thermal lifetime of the less stable form follows the Eyring equation. Azobenzenes return within milliseconds to days, while diarylethenes stay for centuries. Small losses in each cycle add up to fatigue.
-= k_T = \frac{k_BT}{h}e^{ΔS^{‡}/R}e^{-ΔH^{‡}/RT} || Eyring equation
+= k_T = \frac{k_BT}{h}e^{ΔS^{‡}/R}e^{-ΔH^{‡}/R T} || Eyring equation
 = t_{1/2} = \frac{ln2}{k_T} || Thermal half-life
 = x_n = (1-p)^n || Share left after n cycles with a loss p
 @ irie bandara
@@ -44,7 +44,7 @@ The thermal lifetime of the less stable form follows the Eyring equation. Azoben
 - Results in solution differ from those in solids.
 #stilbene-isomerization
 In the excited state the double bond of stilbene is weak. The molecule twists over a small barrier to a perpendicular shape, from where it falls back to either isomer. In a viscous solvent the motion is slower and more molecules fluoresce.
-= k_{iso} = A(1+\frac{η}{η_0})^{-g}e^{-E_a/RT} || Empirical friction law used here
+= k_{iso} = A(1+\frac{η}{η_0})^{-g}e^{-E_a/R T} || Empirical friction law used here
 = log Φ_F = C+x log η || Förster–Hoffmann law of molecular rotors
 = Φ_{E→Z} = β\frac{k_{iso}}{k_{iso}+k_r} || Isomerization yield
 @ waldeck haidekker
@@ -65,8 +65,8 @@ Two electronic states cross along the reaction path. A coupling splits them, and
 - Molecules can pass the crossing several times.
 #orbital-symmetry
 In a concerted reaction each orbital keeps its symmetry with respect to the element that stays during the motion. Conrotation keeps a two-fold axis, disrotation a mirror plane. If the filled orbitals lead to the filled orbitals of the product, the reaction is allowed. Excitation moves one electron and reverses the rule.
-= 4q electrons: heat conrotatory, light disrotatory || Electrocyclic rule
-= 4q+2 electrons: heat disrotatory, light conrotatory || Electrocyclic rule
+= 4q\text{ electrons: heat conrotatory, light disrotatory} || Electrocyclic rule
+= 4q+2\text{ electrons: heat disrotatory, light conrotatory} || Electrocyclic rule
 = E_j = α+2β cos\frac{jπ}{n+1} || Orbital energies of the open chain
 @ hoffwood woodward
 ? Which way the ends of a chain turn during ring closure.
@@ -96,7 +96,7 @@ In type I the bond next to the carbonyl group breaks into two radicals. In type 
 - Works only if all products come from the triplet.
 #cage-effect
 Two radicals from one molecule are neighbours at first, held by a cage of solvent. They meet many times before they part. The chance to escape depends on the viscosity, and this lowers the quantum yield of photolysis in liquids.
-= Φ_{cage} = \frac{R}{r_0}\frac{k_r}{k_r+k_d}, \quad k_d = 4πRDN_A || Final share of recombination
+= Φ_{cage} = \frac{R}{r_0}\frac{k_r}{k_r+k_d}, \quad k_d = 4πR D N_A || Final share of recombination
 = S(t) = 1-Φ_{cage}[erfc(a)-e^{-a^2}e^{(a+b)^2}erfc(a+b)] || Survival with a = (r₀ − R)/√(4Dt)
 @ frankrab noyes collins
 ? The yield of free radicals in solvents of different viscosity.
@@ -139,7 +139,7 @@ Light below 242 nm splits oxygen, and the atoms form ozone. Ozone is split again
 - Without catalysts the model gives too much ozone.
 #photochemical-smog
 NO₂ is split by light of up to 420 nm, and the oxygen atom makes ozone. NO destroys this ozone again within minutes, so the three gases reach a balance. Peroxy radicals from organic vapours turn NO into NO₂ without using ozone, and ozone builds up.
-= NO_2+hν → NO+O_3, \quad NO+O_3 → NO_2+O_2 || Cycle, with O₂ taken up in the first step
+= NO_2+O_2+hν → NO+O_3, \quad NO+O_3 → NO_2+O_2 || Cycle; the first step is the sum of NO₂ photolysis and O + O₂ → O₃
 = [O_3] = \frac{J[NO_2]}{k[NO]} || Leighton relation
 = RO_2+NO → RO+NO_2 || Step that breaks the balance
 @ leighton atkinson madronich
@@ -151,7 +151,7 @@ NO₂ is split by light of up to 420 nm, and the oxygen atom makes ozone. NO des
 #photocatalysis
 Light above the band gap creates electrons and holes, which reach the surface and react with adsorbed molecules. The rate follows the coverage of the surface. In strong light electron–hole recombination grows faster than the reaction, so the rate rises only with the square root.
 = r = \frac{k(I)Kc}{1+Kc} || Langmuir–Hinshelwood law
-= k(I) ∝ I (weak light), \quad k(I) ∝ \sqrt I (strong light) || Effect of recombination
+= k(I) ∝ I\text{ (weak light)}, \quad k(I) ∝ \sqrt I\text{ (strong light)} || Effect of recombination
 = ln\frac{c_0}{c}+K(c_0-c) = kKt || Integrated form
 @ fujishima hoffmann
 ? The breakdown of a pollutant on a lit semiconductor.

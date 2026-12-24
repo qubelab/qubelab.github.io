@@ -34,6 +34,7 @@ for(const e of Object.values(Q.registry)){const def=Object.fromEntries(e.params.
    if(/:@/.test(s)&&!EXEMPT.has(e.id)){seqStats.echoes++;const r=refocuses(e.id,s);if(r===null)seqStats.skipped.add(e.id);else if(!r)fail(e.id+': echo drawn away from the refocusing time: '+s);else seqStats.refocused++;}}catch(x){fail(e.id+' sequence: '+x.message);}}}
 if(process.argv.includes('-v'))console.log(seqStats);
 const T=(n,f)=>{try{f();}catch(x){fail(n+': '+x.message);}};
+T('equation renderer',()=>{const m=Q.mathml;for(const [q,x] of [['k_BT','<msub><mi>k</mi><mi>B</mi></msub><mi>T</mi>'],['N_An^4','<msub><mi>N</mi><mi>A</mi></msub><msup><mi>n</mi><mn>4</mn></msup>'],['x_{iso}','<mi mathvariant="normal">iso</mi>'],['B_1\\text{ on}','<mtext>\u00a0on</mtext>']]){runs++;if(!m(q).includes(x))fail('equation renderer: '+q+' gives '+m(q));}});
 T('grover',()=>near('Grover search',metric(run('grover',{e:0}),'Success'),Math.sin(7*Math.asin(.25))**2,1e-9));
 T('landau-zener',()=>near('Landau–Zener',metric(run('adiabatic-passage',{W:400}),'Numerical'),metric(run('adiabatic-passage',{W:400}),'Landau'),.01));
 T('five-qubit',()=>['Five-qubit [[5,1,3]]','Steane [[7,1,3]]','Shor [[9,1,3]]'].forEach(c=>near(c+' corrects single errors',metric(run('stabilizer-codes',{c}),'Uncorrected'),0,0)));

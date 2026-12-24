@@ -49,7 +49,7 @@ Inversion recovery measures how the electron polarization returns. Spectral diff
 - Saturation by a long pulse train is slower but safer.
 #epr-stimulated-echo
 The first two pulses write a cosine pattern with period 1/τ on the polarization. Its decay with T measures T₁ and spectral diffusion.
-= E(τ,T) = \frac{E_0}{2} e^{-2τ/T_m} e^{-T/T_1} exp[-2πΓτ(1 - e^{-WT})] || Decay with spectral diffusion of half-width Γ and flip rate W
+= E(τ,T) = \frac{E_0}{2} e^{-2τ/T_m} e^{-T/T_1} exp[-2πΓτ(1 - e^{-W T})] || Decay with spectral diffusion of half-width Γ and flip rate W
 @ hahn1950 mims1961
 ? Decay of a stored polarization grating, which gives T₁ and spectral diffusion.
 + Sees slow events up to T₁.
@@ -93,7 +93,7 @@ The matrix element of S_x depends on S and m. Nutation frequencies therefore ide
 #eldor
 Two frequencies probe different parts of the spectrum. Pumping one hyperfine line lowers another when nuclear relaxation or exchange links them.
 = R = \frac{S_{off} - S_{on}}{S_{off}} || ELDOR reduction factor
-= R(T) ∝ e^{-T/T_1}(1 - e^{-2WT}) || Two-line model with cross-relaxation rate W
+= R(T) ∝ e^{-T/T_1}(1 - e^{-2W T}) || Two-line model with cross-relaxation rate W
 @ hyde1968
 ? Transfer of saturation from one frequency to another, which gives exchange and nuclear flip rates.
 + Measures slow motion (µs) that does not change line shapes.

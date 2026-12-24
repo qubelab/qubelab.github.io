@@ -174,7 +174,7 @@ At low field all three triplet states mix with the singlet. An S–T₋ or S–T
 - Strong mixing complicates analysis.
 #stimulated-nuclear-polarization
 Resonant microwaves flip an electron spin in the pair and change its nuclear-dependent reactivity. The NMR signal of the product against field reproduces the EPR spectrum of the pair.
-= SNP(B_0) = P_n(B_1 on) - P_n(B_1 off) || Detected difference
+= SNP(B_0) = P_n(B_1\text{ on}) - P_n(B_1\text{ off}) || Detected difference
 = B_{res} = \frac{hν}{gμ_B} ∓ \frac{a}{2} || Positions for one spin-½ nucleus and small J
 @ bagryanskaya1986
 ? Nuclear polarization of products against microwave resonance.
@@ -202,7 +202,7 @@ A photoexcited dye takes an electron or hydrogen atom from aromatic side chains 
 #cidep-rpm
 Mixing by hyperfine and Δg terms followed by exchange at a re-encounter polarizes the two electrons in opposite directions. The sign alternates across the spectrum.
 = P_e ∝ -μ\,sgn(J)\,sgn(Q)|Q|^{1/2} || Polarization with absorption positive; μ = −1 for triplet and +1 for singlet precursors
-= μ = triplet, J < 0: \quad E/A || Usual low-field emissive pattern
+= μ\text{ triplet}, J < 0: \quad E/A || Usual low-field emissive pattern
 @ adrian1971 pedersen1973 fessenden1963
 ? EPR lines in emission and absorption after a flash, which show the radical-pair mechanism.
 + Strong signals.
@@ -220,7 +220,7 @@ Intersystem crossing fills the triplet sublevels unequally in the molecular fram
 #cidep-rtpm
 Triplet and radical form quartet and doublet pairs, and only the doublet is quenched. Zero-field splitting mixes them near level crossings as exchange decreases with distance.
 = H = ν_e(T_z + R_z) + H_{ZFS} - 2J(r)\vec{T}·\vec{R} || Triplet T and radical R; quartet and doublet differ by 3J
-= 3|J| = ν_e \quad or \quad 2ν_e || Quartet–doublet level crossings where H_{ZFS} transfers polarization
+= 3|J| = ν_e \quad\text{or}\quad 2ν_e || Quartet–doublet level crossings where H_{ZFS} transfers polarization
 @ blattler1990 kobori1996
 ? Polarization of a stable radical after it quenches a triplet.
 + Reports triplet–radical encounters.
@@ -322,7 +322,7 @@ Six states of a triplet–radical pair share doublet character through zero-fiel
 - Several mechanisms mix.
 #organic-magnetoresistance
 Hyperfine fields mix the spin states of charge pairs in organic layers. The change in current or light with field follows a few empirical shapes, whose width reflects the mixing interaction.
-= \frac{ΔI}{I} = A\frac{B^2}{B^2 + B_0^2} \quad or \quad A\frac{B^2}{(|B| + B_0)^2} || Lorentzian and non-Lorentzian forms
+= \frac{ΔI}{I} = A\frac{B^2}{B^2 + B_0^2} \quad\text{or}\quad A\frac{B^2}{(|B| + B_0)^2} || Lorentzian and non-Lorentzian forms
 @ mermer2005 bobbert2007 prigodin2006
 ? Current or light of an organic device against field.
 + Tests working devices at room temperature in small fields.

@@ -102,7 +102,7 @@ Spin–orbit coupling mixes singlet and triplet states. El-Sayed noticed that it
 - High-frequency vibrations are treated classically.
 #phosphorescence
 Emission from the triplet state is spin-forbidden and therefore slow. Any other decay wins easily: collisions with oxygen, thermal motion or reactions. Lewis and Kasha used frozen glasses to show that the long glow comes from the triplet state.
-= \frac{1}{τ_T} = k_p+k_0+Ae^{-E_a/RT}+k_q[O_2] || Decay of the triplet state
+= \frac{1}{τ_T} = k_p+k_0+Ae^{-E_a/R T}+k_q[O_2] || Decay of the triplet state
 = Φ_P = Φ_Tk_pτ_T || Phosphorescence yield
 @ lewiskasha schweitzer
 ? Lifetime and intensity of the triplet emission at different temperatures.

@@ -87,7 +87,7 @@ Each point charge is surrounded by a Gaussian cloud of opposite charge. The scre
 @ ewald1921 madelung1918 deleeuw1980
 ? Coulomb energy of a periodic system against its parameters.
 + Exact sum with controllable error.
-- Cost grows as N^1.5.
+- Cost grows as N√N.
 - Imposes periodicity.
 - Net charge needs care.
 #particle-mesh
@@ -132,7 +132,7 @@ An electric field induces a dipole in each atom. The induced dipoles create fiel
 - Risk of over-polarization.
 #many-body
 In covalent solids an energy term depends on bond angles. In metals the bond energy grows with the square root of the number of neighbours. In noble gases three fluctuating dipoles give a weak three-body term.
-= U = \sum_{i<j} φ_2(r_{ij})+\sum_{i,j<k} φ_3(r_{ij},r_{ik},θ_{jik}), \quad φ_3 ∝ (cos θ+\frac{1}{3})^2 || Stillinger–Weber potential
+= U = \sum_{i<j} φ_2(r_{ij})+\sum_{i,j<k} φ_3(r_{ij},r_{ik},θ_{j i k}), \quad φ_3 ∝ (cos θ+\frac{1}{3})^2 || Stillinger–Weber potential
 = E_i = \sum_{j} Ae^{-p(r_{ij}/r_0-1)}-\sqrt{\sum_{j} ξ^2e^{-2q(r_{ij}/r_0-1)}} || Second-moment (embedded atom) form
 = U_{ATM} = C_9\frac{1+3cos θ_1cos θ_2cos θ_3}{(r_{12}r_{23}r_{13})^3} || Axilrod–Teller triple-dipole energy
 @ stillinger1985 daw1984 cleri1993 axilrod1943

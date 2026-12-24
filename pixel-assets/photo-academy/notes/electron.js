@@ -3,7 +3,7 @@ QSeq.notes(String.raw`
 #rehm-weller
 An excited molecule is easier to oxidize and to reduce than its ground state. The driving force follows from two electrode potentials, the excitation energy and the attraction of the ions. Rehm and Weller found that the quenching rate rises to the diffusion limit and then stays there.
 = ΔG = e(E_{ox}-E_{red})-E_{00}-\frac{e^2}{4πε_0ε_rr} || Driving force
-= k_q = \frac{2×10^{10}}{1+0.25[e^{ΔG^{‡}/RT}+e^{ΔG/RT}]} || Quenching constant in M⁻¹ s⁻¹
+= k_q = \frac{2×10^{10}}{1+0.25[e^{ΔG^{‡}/R T}+e^{ΔG/R T}]} || Quenching constant in M⁻¹ s⁻¹
 = ΔG^{‡} = \frac{ΔG}{2}+\sqrt{(\frac{ΔG}{2})^2+(\frac{λ}{4})^2} || Empirical barrier
 @ rehm marcussutin
 ? Quenching constants for a series of donors or acceptors.
@@ -94,8 +94,8 @@ Acid and base absorb at different wavelengths. The difference of the two excitat
 - Errors of 1 nm change the result by about 0.2 units.
 #proton-transfer
 A photoacid gives its proton to water during its lifetime. The decay of the acid and the rise of the base have the same time constant. At low pH the proton comes back, and both forms share the excitation.
-= [ROH^*] ⇌ [RO^{-*}]+H^+ || Excited-state reaction
-= \frac{Φ'/Φ'_0}{Φ/Φ_0} = \frac{k_dτ'}{1+k_rτ'[H^+]} || Ratio of base and acid emission
+= [\text{ROH}^*] ⇌ [\text{RO}^{-*}]+\text{H}^+ || Excited-state reaction
+= \frac{Φ'/Φ'_0}{Φ/Φ_0} = \frac{k_dτ}{1+k_rτ'[H^+]} || Ratio of base (′) and acid emission; k_d releases the proton, k_r brings it back
 @ agmon ireland
 ? Time-resolved emission of the acid and base bands.
 + Starts a proton transfer with a laser pulse.
@@ -104,7 +104,7 @@ A photoacid gives its proton to water during its lifetime. The decay of the acid
 - Works only for a limited range of pKₐ.
 #dual-fluorescence
 Molecules such as DMABN show two emission bands in polar solvents. The second comes from a state in which one group has turned by 90 degrees and an electron has moved. The solvent lowers this state because of its large dipole.
-= LE^* ⇌ TICT^* || Reaction in the excited state
+= \text{LE}^* ⇌ TICT^* || Reaction in the excited state
 = ΔE_{solv} = -\frac{μ^2}{4πε_0a^3}Δf || Stabilization by the solvent
 = \frac{Φ_{TICT}}{Φ_{LE}} = \frac{k_{TICT}}{k_{LE}}\frac{k_1}{k_{-1}+1/τ_{TICT}} || Ratio of the bands
 @ grabowski lippert

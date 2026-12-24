@@ -78,7 +78,7 @@ The strength of each line is the squared overlap of the vibrational wavefunction
 - Wells are harmonic, so no dissociation occurs.
 #solvatochromism
 Solvent molecules turn towards the dipole of the solute. After excitation they turn again towards the new dipole, which lowers the energy of the emission. The shift is proportional to the orientation polarizability of the solvent, and the slope gives the change of the dipole moment.
-= \bar ν_a-\bar ν_f = \frac{2}{hc}\frac{(μ_e-μ_g)^2}{a^3}Δf+C || Lippert–Mataga equation
+= \bar ν_a-\bar ν_f = \frac{2(μ_e-μ_g)^2}{4πε_0h c a^3}Δf+C || Lippert–Mataga equation
 = Δf = \frac{ε-1}{2ε+1}-\frac{n^2-1}{2n^2+1} || Orientation polarizability
 @ lippert mataga reichardt
 ? The Stokes shift in solvents of different polarity.
@@ -122,7 +122,7 @@ Absorbances add up, so a spectrum of n points is a linear system for the few unk
 #two-photon
 Two photons are absorbed at the same time, so the rate depends on the square of the intensity. With a focused beam the excitation stays in the focal plane. Short pulses raise the peak intensity while the mean power stays low.
 = n_a ≈ \frac{δP^2}{τ_pf^2}(\frac{NA^2}{2ħ cλ})^2 || Pairs of photons absorbed per molecule and pulse
-= 1 GM = 10^{-50} cm^4 s || Unit of the two-photon cross-section δ
+= 1\text{ GM} = 10^{-50}\text{ cm}^4\text{ s} || Unit of the two-photon cross-section δ
 @ goeppert denk xuwebb
 ? Fluorescence or reaction that is caused by two photons at once.
 + Excites only a tiny volume in the focus.

@@ -63,7 +63,7 @@ During a pulse with the right strength the electron nutation matches the nuclear
 - Long pulses are selective.
 #davies-endor
 A selective inversion makes the polarization of the two nuclear manifolds different. An RF pulse on resonance removes this difference and restores the echo.
-= F_{ENDOR} = \frac{V(RF\ on) - V(RF\ off)}{2V(RF\ off)} || ENDOR efficiency
+= F_{ENDOR} = \frac{V(\text{RF on}) - V(\text{RF off})}{2V(\text{RF off})} || ENDOR efficiency
 = η = \frac{\sqrt{2}\,A t_π}{(At_π)^2 + 1/2} || Suppression of small couplings, with A in Hz
 @ davies1974
 ? Echo change against radio frequency, which gives medium and large hyperfine couplings.
