@@ -3,7 +3,7 @@ QSeq.notes(String.raw`
 #cosy
 The second 90° pulse transfers antiphase coherence between coupled spins. Cross peaks at (Ω₁, Ω₂) prove a resolved scalar coupling and have antiphase structure.
 = I_{1x} → cos(Ω_1 t_1) cos(πJt_1) I_{1x} + cos(Ω_1 t_1) sin(πJt_1) 2I_{1y}I_{2z} + … || Evolution during t₁
-= 2I_{1y}I_{2z} → 2I_{1z}I_{2y} || Coherence transfer by the mixing pulse
+= 2I_{1y}I_{2z} → -2I_{1z}I_{2y} || Coherence transfer by the mixing pulse
 @ aue1976
 ? Cross-peaks between spins that share a J coupling, usually protons two or three bonds apart.
 + Fast, robust and needs no labelling.
@@ -30,7 +30,7 @@ A double-quantum filter removes signals of uncoupled spins such as solvent. Diag
 - Antiphase peaks cancel in large molecules.
 #ecosy
 Combining multiple-quantum-filtered spectra leaves only connected transitions in the cross peak. A small coupling can then be read as a displacement, even below the linewidth.
-= Δν_{F_2} = J_{23} \quad at \quad Δν_{F_1} = J_{13} || Displacement of multiplet components caused by the passive spin 3
+= Δν_{F_2} = J_{23} \quad\text{at}\quad Δν_{F_1} = J_{13} || Displacement of multiplet components caused by the passive spin 3
 @ griesinger1985
 ? Displacement of cross-peak components, which gives passive J couplings.
 + Accurate couplings even when they are smaller than the line width.
@@ -181,7 +181,7 @@ A small part of the spins, selected by a weak gradient and soft pulse, is refocu
 - Strong coupling leaves artefacts.
 #nus
 Only part of the indirect time points is measured. The spectrum is found by assuming that it is sparse; random sampling turns aliases into noise-like artefacts that iteration removes.
-= min_x ∥x∥_1 \quad subject\ to \quad ∥F_u^{-1}x - y∥_2 ≤ ε || Compressed-sensing reconstruction
+= min_x ∥x∥_1 \quad\text{subject to}\quad ∥F_u^{-1}x - y∥_2 ≤ ε || Compressed-sensing reconstruction
 @ kazimierczuk2011 hyberts2012
 ? A multidimensional spectrum reconstructed from a subset of the usual increments.
 + Saves time or allows higher resolution in the same time.

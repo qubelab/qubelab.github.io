@@ -84,7 +84,7 @@ Dexter transfer exchanges two electrons between the molecules. The orbitals must
 - The prefactor is hard to calculate.
 #triplet-sensitization
 Many molecules have a low triplet yield. A sensitizer such as benzophenone crosses to its triplet state with a yield near one and then transfers the energy by exchange in a collision. The step is limited by diffusion if it is at least 12 kJ/mol downhill.
-= k = \frac{k_d}{1+e^{-(E_D-E_A)/RT}} || Rate constant for exothermic and endothermic transfer
+= k = \frac{k_d}{1+e^{-(E_D-E_A)/R T}} || Rate constant for exothermic and endothermic transfer
 = Φ_A = Φ_{isc}\frac{k[A]}{k[A]+1/τ_D} || Triplet yield of the acceptor
 @ terenin hammond
 ? Triplet energies and the rates of transfer between molecules.
@@ -126,7 +126,7 @@ An excitation in a crystal or polymer hops between equal molecules like a random
 #light-harvesting
 Antenna pigments absorb light and pass the energy to the reaction centre. Detailed balance makes the uphill step slower by a Boltzmann factor, so an energy slope acts as a funnel. A large slope is fast and safe but wastes energy as heat.
 = \frac{k_{up}}{k_{down}} = e^{-ΔE/k_BT} || Detailed balance
-= Φ = \frac{k_t\int P_n dt}{1} || Share that is trapped in the last pigment
+= Φ = k_t\int_0^{∞} P_n dt || Share that is trapped in the last pigment
 @ mirkovic forster
 ? The flow of excitation energy between pigments.
 + Explains quantum yields above 90 percent.

@@ -178,7 +178,7 @@ The donor electron and nucleus share a large contact hyperfine coupling. Energie
 #spin-photon
 Only one spin state emits, so the photon time bin becomes entangled with the spin. Interference of photons from two nodes on a beam splitter projects the spins on a Bell state.
 = |Ψ⟩ = \frac{|↑⟩|early⟩ + |↓⟩|late⟩}{\sqrt{2}} || Spin–photon state
-= P_{succ} = \frac{1}{2}η^2 (two-photon), \quad 2αη (single-photon) || Success probabilities per attempt for detection efficiency η
+= P_{succ} = \frac{1}{2}η^2\text{ (two-photon)}, \quad 2αη\text{ (single-photon)} || Success probabilities per attempt for detection efficiency η
 @ togan2010 barrett2005 bernien2013
 ? Correlation between a spin state and the arrival time of a photon.
 + Links distant qubits through optical fibre.

@@ -104,7 +104,7 @@ Light is guided by total reflection. With a small index step the modes are linea
 - Dispersion.
 #optical-isolator
 A magnetic field along the beam makes the two circular polarizations travel at different speeds. The rotation has the same sense for both directions, unlike rotation by a sugar solution.
-= θ = VBL || Faraday rotation; V is the Verdet constant
+= θ = V B L || Faraday rotation; V is the Verdet constant
 = T_{fwd} = cos^2(θ-θ_P), \quad T_{back} = cos^2(θ+θ_P) || Transmission with the output polarizer at angle θ_P
 @ aplet1964 saleh
 ? Forward and backward transmission.

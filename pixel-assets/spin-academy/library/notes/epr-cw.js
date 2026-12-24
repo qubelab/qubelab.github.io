@@ -69,7 +69,7 @@ Zeeman splittings grow with field but hyperfine splittings do not. Small g aniso
 #triplet-trepr
 Intersystem crossing populates the zero-field states selectively. The high-field spectrum then shows absorption and emission before spin–lattice relaxation restores equilibrium.
 = H = gμ_B\vec{B}·\vec{S} + D(S_z^2 - \frac{1}{3}S^2) + E(S_x^2 - S_y^2) || Triplet Hamiltonian
-= I_{0↔±1} ∝ p_{±1} - p_0 || Line intensity from the sublevel populations
+= I_{0↔±1} ∝ ±(p_0 - p_{±1}) || Line intensity from the sublevel populations, absorption positive
 @ hutchison1958 levanon1975
 ? Time-resolved, spin-polarized spectrum of a photoexcited triplet, which gives D, E and sublevel populations.
 + Polarization gives strong signals and a mechanism of triplet formation.
@@ -88,7 +88,7 @@ The magnetic dipole interaction of two unpaired electrons splits a triplet witho
 - Often needs low temperature.
 #spin-pair-edmr
 Recombination or transport through a localized state is allowed only for singlet pairs. Resonance converts triplet into singlet character and changes the current by up to several percent, independent of thermal polarization.
-= ν_{nut} = ν_1 \quad (one\ spin), \quad 2ν_1 \quad (both) || Nutation frequencies of weakly coupled pairs
+= ν_{nut} = ν_1 \quad \text{(one spin)}, \quad 2ν_1 \quad \text{(both)} || Nutation frequencies of weakly coupled pairs
 @ lepine1972 kaplan1978 boehme2003
 ? Change of an electric current when spins are brought into resonance.
 + Detects far fewer spins than normal EPR, and only those that affect the device.

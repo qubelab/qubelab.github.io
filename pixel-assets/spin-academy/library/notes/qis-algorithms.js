@@ -35,7 +35,7 @@ Phases (−1)^{s·x} form a Walsh function. The Hadamard transform converts it t
 - Artificial oracle.
 #simon
 The function has the same value for x and x⊕s. Each run gives a random y with y·s = 0, and linear algebra over bits returns s.
-= P(y) = 2^{-(n-1)} \quad if\ y·s = 0, \quad else\ 0 || Distribution of results
+= P(y) = 2^{-(n-1)} \text{ if } y·s = 0, \quad\text{else } 0 || Distribution of results
 @ simon1997
 ? The hidden period of a function.
 + Exponentially fewer queries than any classical method.
@@ -54,7 +54,7 @@ Each iteration rotates the state by a fixed angle toward the marked item. Too ma
 - The iteration count must be right.
 #qft
 The transform maps basis states to phase ramps. Because it factorizes into Hadamards and controlled phases, only about n²/2 gates are needed.
-= |x⟩ → \frac{1}{\sqrt{N}}\sum_{k=0}^{N-1}e^{2πixk/N}|k⟩ || Quantum Fourier transform
+= |x⟩ → \frac{1}{\sqrt{N}}\sum_{k=0}^{N-1}e^{2πi x k/N}|k⟩ || Quantum Fourier transform
 = R_m = diag(1, e^{2πi/2^m}) || Controlled phase; small ones can be dropped
 @ coppersmith2002 weinstein2001
 ? Peaks that reveal the period of a quantum state.
@@ -109,7 +109,7 @@ Phase estimation finds eigenvalues, an ancilla rotation divides by them, and unc
 - Needs well-conditioned matrices.
 #hamiltonian-simulation
 Non-commuting parts of a Hamiltonian are applied one after another in short steps. The error falls as a power of the step size.
-= e^{-i(A+B)t} = (e^{-iAt/n}e^{-iBt/n})^n + O(\frac{t^2}{n}) || First-order product formula
+= e^{-i(A+B)t} = (e^{-iA t/n}e^{-iB t/n})^n + O(\frac{t^2}{n}) || First-order product formula
 = S_2(δ) = e^{-iAδ/2}e^{-iBδ}e^{-iAδ/2} || Second-order step with error O(δ³)
 @ lloyd1996 trotter1959
 ? Dynamics of an interacting system built from small steps.
@@ -144,7 +144,7 @@ One partly polarized qubit controls a unitary on a maximally mixed register. Its
 - Precision falls with low polarization.
 #loschmidt
 Evolution is reversed after a small perturbation. The overlap with the initial state measures sensitivity, and the commutator growth describes scrambling of information.
-= M(t) = |⟨ψ|e^{iHt}Ve^{-iHt}|ψ⟩|^2 || Echo with perturbation V
+= M(t) = |⟨ψ|e^{iH t}Ve^{-iH t}|ψ⟩|^2 || Echo with perturbation V
 = C(t) = \frac{1}{2}⟨[W(t), V]^†[W(t), V]⟩ = 1 - Re⟨W(t)VW(t)V⟩ || Squared commutator for unitary, Hermitian W and V
 @ jalabert2001 garttner2017
 ? The return probability after time reversal, which shows the spread of perturbations.

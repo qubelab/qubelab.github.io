@@ -20,7 +20,7 @@ Rotation at 54.7° averages second-rank anisotropic interactions. Slower rotatio
 - Sidebands crowd the spectrum when spinning is slow.
 #cp
 Matched spin locks allow energy-conserving flips between abundant and rare nuclei. The signal rises with the dipolar transfer time and falls with T₁ρ of the protons.
-= γ_I B_{1I} = γ_S B_{1S} (static), \quad ν_{1I} - ν_{1S} = nν_r (MAS) || Hartmann–Hahn conditions
+= γ_I B_{1I} = γ_S B_{1S}\text{ (static)}, \quad ν_{1I} - ν_{1S} = nν_r\text{ (MAS)} || Hartmann–Hahn conditions
 = S(t) = S_0 \frac{e^{-t/T_{1ρ}} - e^{-t/T_{IS}}}{1 - T_{IS}/T_{1ρ}} || Build-up and decay
 @ hartmann1962 pines1973
 ? Build-up of ¹³C or ¹⁵N signal by contact with locked protons.

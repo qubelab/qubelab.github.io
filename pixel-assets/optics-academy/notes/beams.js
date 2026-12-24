@@ -80,7 +80,7 @@ One round trip is a ray matrix. Rays stay bounded if its trace lies between −2
 - Ignores thermal lenses and losses.
 #cavity-modes
 The phase after a round trip must be a multiple of 2π. The Gouy phase shifts higher transverse modes.
-= ν_{qmn} = \frac{c}{2L}[q+(m+n+1)\frac{arccos(±\sqrt{g_1g_2})}{π}] || Resonance frequencies
+= ν_{q m n} = \frac{c}{2L}[q+(m+n+1)\frac{arccos(±\sqrt{g_1g_2})}{π}] || Resonance frequencies
 = τ_p = \frac{f_{FP}}{2π FSR} || Photon lifetime from the finesse
 @ kogelnik1966 fox1961
 ? Frequencies of the cavity resonances under the gain curve.
@@ -107,7 +107,7 @@ During the short pulse, pumping and spontaneous decay can be neglected. The init
 - Risk of damage.
 #mode-locking
 Modes with equal spacing and fixed phases are a Fourier series of a pulse train. More modes give shorter pulses. The peak power grows with the number of modes.
-= E(t) = \sum_{k} E_k e^{i(2πkft+φ_k)} || Sum over cavity modes
+= E(t) = \sum_{k} E_k e^{i(2πk f t+φ_k)} || Sum over cavity modes
 = T_{rep} = \frac{1}{f} = \frac{2L}{c} || Repetition time
 = Δt Δν ≥ 0.441 || Limit for Gaussian pulses
 @ haus2000 hargrove1964

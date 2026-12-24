@@ -91,7 +91,7 @@ Gradients on both sides of the 180° pulse attenuate signal according to water d
 #press-steam
 Three slice-selective pulses define a voxel by their intersection. PRESS uses a double spin echo with full signal; STEAM uses a stimulated echo with half the signal but shorter echo times.
 = S_{PRESS} = M_0 e^{-T_E/T_2}, \quad S_{STEAM} = \frac{M_0}{2} e^{-T_E/T_2} e^{-T_M/T_1} || Uncoupled spins
-= lactate: \quad cos(πJT_E) || Coupled doublet in PRESS, inverted at T_E = 1/J ≈ 144 ms
+= \text{lactate:}\quad cos(πJT_E) || Coupled doublet in PRESS, inverted at T_E = 1/J ≈ 144 ms
 @ bottomley1987 frahm1987
 ? The spectrum of metabolites from one chosen voxel.
 + Chemical information inside living tissue, without injection.
@@ -141,8 +141,8 @@ Nuclei are polarized near 1 K and dissolved quickly in hot solvent. The liquid c
 #phip
 Parahydrogen is a pure singlet with no net magnetization. Adding both atoms to inequivalent positions turns the singlet into observable two-spin order.
 = ρ_{pH_2} = \frac{1}{4} - \vec{I}_1·\vec{I}_2 || Parahydrogen density operator
-= ρ_{PASADENA} = \frac{1}{4}(1 - 4I_{1z}I_{2z}), \quad signal ∝ sin2β || PASADENA: hydrogenation at high field; best flip angle 45°
-= ρ_{ALTADENA} = |αβ⟩⟨αβ| \quad or \quad |βα⟩⟨βα| || Hydrogenation at low field and adiabatic transfer to high field
+= ρ_{PASADENA} = \frac{1}{4}(1 - 4I_{1z}I_{2z}), \quad\text{signal} ∝ sin2β || PASADENA: hydrogenation at high field; best flip angle 45°
+= ρ_{ALTADENA} = |αβ⟩⟨αβ| \quad\text{or}\quad |βα⟩⟨βα| || Hydrogenation at low field and adiabatic transfer to high field
 @ bowers1987 pravica1988
 ? Enhanced signals of molecules after addition of parahydrogen.
 + Cheap, fast and very large enhancement.

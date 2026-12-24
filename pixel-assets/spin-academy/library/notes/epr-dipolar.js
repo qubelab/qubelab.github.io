@@ -96,7 +96,7 @@ Randomly distributed neighbours give an exponential decay in three dimensions. T
 - Hard to separate from long distances if the trace is short.
 #deer-tikhonov
 Many distance distributions fit the same noisy trace. Regularization selects a smooth and non-negative solution, and the parameter α sets how smooth.
-= P_α = argmin_{P≥0} ∥KP - V∥^2 + α^2∥LP∥^2 || Tikhonov functional with second-derivative operator L
+= P_α = argmin_{P≥0} ∥K P - V∥^2 + α^2∥LP∥^2 || Tikhonov functional with second-derivative operator L
 @ jeschke2006 chiang2005 fabregas2020
 ? A distance distribution obtained from a DEER trace by regularization.
 + Needs no model of the shape.

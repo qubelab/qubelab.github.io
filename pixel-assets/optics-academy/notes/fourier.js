@@ -78,7 +78,7 @@ Zones of equal area contribute with alternating sign. Removing every second zone
 #talbot
 A periodic field contains only discrete plane waves. After the Talbot length all their phases are multiples of 2π and the field repeats.
 = z_T = \frac{2d^2}{λ} || Talbot length
-= U(x,z) = \sum_{n} c_n e^{2πinx/d}e^{-iπλzn^2/d^2} || Propagation of a grating field
+= U(x,z) = \sum_{n} c_n e^{2πi n x/d}e^{-iπλzn^2/d^2} || Propagation of a grating field
 @ talbot1836 berry1996
 ? Self-images of a grating against distance.
 + Images without a lens.
@@ -143,7 +143,7 @@ A weak phase object scatters light that is 90° out of phase with the direct bea
 Illuminating a grating gives diffraction orders. The objective must accept at least two of them to form an image with the right period.
 = d_{min} = \frac{λ}{NA} || Axial illumination
 = d_{min} = \frac{λ}{2NA} || Oblique illumination
-= U(x) = \sum_{|sin θ_n|≤NA} c_n e^{2πinx/d} || Image from the accepted orders
+= U(x) = \sum_{|sin θ_n|≤NA} c_n e^{2πi n x/d} || Image from the accepted orders
 @ abbe1873 goodman
 ? Finest grating resolved for a given aperture and illumination.
 + Explains the resolution limit by diffraction orders.

@@ -12,8 +12,8 @@ Refractive error is the difference between the power of the eye and the power it
 - Ignores astigmatism and the retina.
 #magnifier
 The naked eye sees an object largest at about 250 mm. A lens allows a shorter distance while the eye still looks at a distant image.
-= M = \frac{250 mm}{f} || Magnification with the image at infinity
-= M = 1+\frac{250 mm}{f} || Image at 250 mm with the eye at the lens
+= M = \frac{250\text{ mm}}{f} || Magnification with the image at infinity
+= M = 1+\frac{250\text{ mm}}{f} || Image at 250 mm with the eye at the lens
 @ bornwolf saleh
 ? Angular magnification for different viewing conditions.
 + Simple and gives an upright, bright image.
@@ -91,7 +91,7 @@ Reflection from a film gives a complex ratio of the p and s amplitudes. Two meas
 - Flat, uniform films only.
 #oct
 The spectrum of the interference signal carries one cosine for each layer. A Fourier transform turns these frequencies into depths. A broad spectrum gives a short coherence length.
-= I(k) = S(k)|1+\sum_{j} r_j e^{2iknz_j}|^2 || Spectral interferogram with reference amplitude 1
+= I(k) = S(k)|1+\sum_{j} r_j e^{2ik n z_j}|^2 || Spectral interferogram with reference amplitude 1
 = l_c = \frac{2 ln 2}{π}\frac{λ_0^2}{nΔλ} || Depth resolution for a Gaussian spectrum
 = z_{max} = \frac{π}{2nδk} || Depth range for wavenumber sampling δk
 @ huang1991 fercher1995
