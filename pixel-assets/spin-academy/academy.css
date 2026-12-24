@@ -23,3 +23,4 @@
 .tutorial-page .academy-pair{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin-top:0}
 .tutorial-page .academy-sections{margin-top:32px}
 @media(min-width:1021px){.tutorial-page .academy-sections{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.tutorial-page .academy-intro a,.tutorial-page .module-label a{color:var(--mint)}

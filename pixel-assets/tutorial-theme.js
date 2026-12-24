@@ -39,6 +39,17 @@
       };
     });
   }
+  // Experiment opened from a learning path: load the panel with its task and questions
+  document.addEventListener('DOMContentLoaded', () => {
+    const path = new URLSearchParams(location.search).get('path') || '';
+    if (!/^[a-z]{3,12}$/.test(path) || !document.body.dataset.library) return;
+    const base = '../pixel-assets/learning-paths/', css = document.createElement('link');
+    css.rel = 'stylesheet'; css.href = base + 'paths.css'; document.head.append(css);
+    ['core', path, 'bar'].forEach((name) => {
+      const script = document.createElement('script');
+      script.async = false; script.src = base + name + '.js'; document.head.append(script);
+    });
+  });
   document.addEventListener('DOMContentLoaded', () => {
     const fx = document.getElementById('tutorialCrt');
     if (fx) fx.addEventListener('click', () => {
