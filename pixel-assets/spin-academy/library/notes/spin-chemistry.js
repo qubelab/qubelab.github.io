@@ -55,7 +55,7 @@ In fields of several tesla the difference of Zeeman frequencies becomes the main
 - Competes with relaxation effects.
 #relaxation-mechanism
 In micelles and linked pairs the radicals live for microseconds. T₊ and T₋ are isolated by the field and decay only after relaxation to S and T₀, so the lifetime grows with field.
-= \frac{1}{T_{1}} ≈ γ^2\bar{B_{loc}^2}\frac{2τ_c}{1 + (γBτ_c)^2} || Relaxation by fluctuating local fields (order-unity prefactor depends on the model)
+= \frac{1}{T_{1}} ≈ γ^2⟨B_{loc}^2⟩\frac{2τ_c}{1 + (γBτ_c)^2} || Relaxation by fluctuating local fields (order-unity prefactor depends on the model)
 @ hayashi1984 steiner1989
 ? Decay rates of long-lived pairs against field, which give spin relaxation.
 + Large effects, up to a severalfold longer lifetime in micelles.

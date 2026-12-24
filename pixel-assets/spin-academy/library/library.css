@@ -1,6 +1,7 @@
 /* Theory, equations and references below each library experiment */
 .library-theory .eq{margin:14px 0;padding:14px 16px;border:1px solid #59628d;background:#10172f;color:#eef1ff;overflow-x:auto}
-.library-theory math{font-size:1.18rem;margin:0;display:block math;width:max-content;min-width:100%;text-align:center}
+@font-face{font-family:"STIX Two Math";src:url(../../fonts/stix-two-math.woff2) format("woff2");font-display:swap}
+.library-theory math{font-family:"STIX Two Math","Cambria Math",math;font-size:1.18rem;margin:0;display:block math;width:max-content;min-width:100%;text-align:center}
 .library-theory .eq p{margin:10px 0 0;font-size:.86rem;color:#b9c1e6}
 .library-theory h3{margin:0 0 10px}
 .library-theory ol{margin:10px 0 0;padding-left:1.6em}
