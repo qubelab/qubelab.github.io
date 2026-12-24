@@ -87,7 +87,10 @@ const radicalpy=()=>{const P=globalThis.QPhysics,o=P.ops(3),I=P.eye(8),D=o[0].re
   {const t=Q.toolBloch('radicalpy',kind==='none'?'time':'relaxation',{num,q,models:[kind]}),tr=kind==='t1'?P.tr(r):1;near(`RadicalPy page ${kind} ${state} B=${B}: S − T0 at the end`,end(t),(want[0]-want[1])/tr,2e-5);}}
  for(const [hf,J,D,B,state,th,t,want] of FLAVIN)near(`RadicalPy flavin ${state} θ=${th} D=${D}`,Q.radicalpyFlavin({hf,J,D,state},B,th,t),want,2e-5);};
 if(part===parts){tools();radicalpy();
- for(const [f,h] of pages)ok(f+' loads the Bloch scripts before ui.js',h.indexOf('library/sequence.js')<h.indexOf('library/bloch.js')&&h.indexOf('library/bloch.js')<h.indexOf('library/bloch-models.js')&&h.indexOf('library/bloch-models.js')<h.indexOf('library/ui.js'));ok('17 pages',pages.length===17);
+ // Spin Academy pages take their models from bloch-models.js, the other academies from their own spheres.js (which may build on bloch-models.js)
+ const own=h=>/-academy\/spheres\.js/.test(h),order=(h,...l)=>l.every((x,i)=>h.includes(x)&&(!i||h.indexOf(l[i-1])<h.indexOf(x)));
+ for(const [f,h] of pages)ok(f+' loads the Bloch scripts before ui.js',order(h,'library/sequence.js','library/bloch.js',...(!own(h)||h.includes('mag-academy/')?['library/bloch-models.js']:[]),...(own(h)?['-academy/spheres.js']:[]),'library/ui.js'));
+ ok('17 Spin Academy pages',pages.filter(([,h])=>!own(h)).length===17);ok('6 quantum and 7 magnetoreception pages',pages.filter(([,h])=>own(h)).length===13);
  // operators
  const S=(n,f)=>{const s=new Q.Spins(n);f(s);return s;};
  near('90°x turns z to −y',S(1,s=>{s.c[3]=1;s.rot(0,[1,0,0],Math.PI/2);}).vec(0),[0,-1,0],1e-9);near('90°y turns z to x',S(1,s=>{s.c[3]=1;s.rot(0,[0,1,0],Math.PI/2);}).vec(0),[1,0,0],1e-9);near('positive offset turns x to y',S(1,s=>{s.c[1]=1;s.rot(0,[0,0,1],Math.PI/2);}).vec(0),[0,1,0],1e-9);
