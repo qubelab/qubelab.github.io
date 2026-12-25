@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Radical Pair Time Evolution | QubeLab</title>
-  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  
   <style>
     :root { color-scheme: light dark; --accent:#2e7dff; --muted:#777; }
     body { font-family: system-ui, -apple-system, sans-serif; max-width: 1050px;
@@ -31,188 +31,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../pixel-assets/tutorial-theme.css">
-<link rel="stylesheet" href="../pixel-assets/spin-academy/library/library.css">
+<link rel="stylesheet" href="../pixel-assets/spin-academy/academy.css"><link rel="stylesheet" href="../pixel-assets/spin-academy/advanced.css"><link rel="stylesheet" href="../pixel-assets/spin-academy/library/library.css">
 <script src="../pixel-assets/tutorial-theme.js"></script>
 </head>
-<body class="tutorial-page" data-radicalpy="time" data-module="02">
+<body class="tutorial-page spin-academy" data-library="time-evolution" data-radicalpy="time" data-module="02">
 <a href="#tutorialControls" class="tutorial-skip">Skip to simulator controls</a>
 <header class="tutorial-topbar"><div class="tut-shell topbar-inner">
 <a href="../index.html" class="tutorial-brand" aria-label="QUBE Lab homepage"><span class="brand-cube" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="brand-words"><strong>QUBE<b>LAB</b></strong><small>SPIN ACADEMY / POSTECH</small></span></a>
-<nav class="tutorial-header-nav" aria-label="Website navigation"><a href="../index.html#software">SOFTWARE HUB</a><a href="../research.html">RESEARCH QUESTS</a><a href="../publications.html">PUBLICATIONS</a></nav>
+<nav class="tutorial-header-nav" aria-label="Website navigation"><a href="spin_academy.html">SPIN ACADEMY</a><a href="../research.html">RESEARCH QUESTS</a><a href="../publications.html">PUBLICATIONS</a></nav>
 <button id="tutorialCrt" class="tut-crt" type="button" aria-label="Toggle CRT visual effect" aria-pressed="true">✦ CRT <span>ON</span></button></div></header>
 <main class="tut-shell tutorial-main" id="tutorialControls"><div class="breadcrumb"><a href="../index.html">QUBE_LAB.EXE</a><b>/</b><a href="academies.html">ALL ACADEMIES</a><b>/</b><a href="spin_academy.html">SPIN ACADEMY</a><b>/</b> MODULE 25</div>
-<section class="tutorial-hero" aria-label="Simulation introduction"><div class="tutorial-hero-copy"><div class="tutorial-kicker">&gt; MODULE 25 / RADICAL PAIRS AND SPIN CHEMISTRY</div><h1>Time Evolution</h1><p>Follow radical-pair spin populations as the quantum state evolves in time.</p><div class="hero-original-desc">An interactive teaching example using a remote Python API and RadicalPy.
-  Adjust the model parameters to plot spin-state populations versus time at a fixed magnetic field.</div><div class="tutorial-lives">♥ ♥ ♥ <span>READY PLAYER ONE</span></div></div>
+<section class="tutorial-hero" aria-label="Simulation introduction"><div class="tutorial-hero-copy"><div class="tutorial-kicker">&gt; MODULE 25 / RADICAL PAIRS AND SPIN CHEMISTRY</div><h1>Time Evolution</h1><p>Follow radical-pair spin populations as the quantum state evolves in time.</p><div class="hero-original-desc">Every curve is computed in your browser from the same radical-pair Hamiltonian.</div><div class="tutorial-lives">♥ ♥ ♥ <span>READY PLAYER ONE</span></div></div>
 <div class="tutorial-art" aria-hidden="true"><div class="art-star"></div><div class="art-core">⏱</div></div></section>
-<a href="spin_academy.html" class="academy-return" style="display:inline-block;margin-top:28px;color:#99f2dc">← ALL 38 MODULES / SPIN ACADEMY</a><div class="module-label"><span>7 / RADICAL PAIRS AND SPIN CHEMISTRY</span><span>24–28</span></div><nav aria-label="Radical pairs and spin chemistry modules" class="module-trail"><a href="energy_levels.html"><span class="module-number">24 / 38</span><span>ENERGY LEVELS</span></a><a aria-current="page" class="active" href="time_evolution.html"><span class="module-number">25 / 38</span><span>TIME EVOLUTION</span></a><a href="mary.html"><span class="module-number">26 / 38</span><span>MAGNETIC FIELD EFFECTS</span></a><a href="anisotropy.html"><span class="module-number">27 / 38</span><span>ANISOTROPY</span></a><a href="relaxation_models.html"><span class="module-number">28 / 38</span><span>RELAXATION MODELS</span></a></nav><p class="academy-return module-steps"><a href="energy_levels.html">← 24 ENERGY LEVELS</a> · <a href="mary.html">26 MAGNETIC FIELD EFFECTS →</a></p>
-<div class="layout">
-    <section class="panel" aria-label="Simulation parameters">
-      <label for="api">https://qubelab-spin-api.onrender.com/</label>
-      <input id="api" type="url" value="https://qubelab-spin-api.onrender.com"
-        autocomplete="url">
-      <p class="note">API service URL (change if using another deployment).</p>
-
-      <label for="hf">Isotropic hyperfine coupling (mT)</label>
-      <input id="hf" type="range" min="0" max="5" step="0.1" value="1.5">
-      <output id="hfOut">1.5 mT</output>
-
-      <label for="rate">Exponential rate (s⁻¹)</label>
-      <select id="rate">
-        <option value="100000">1 × 10⁵</option>
-        <option value="1000000" selected>1 × 10⁶</option>
-        <option value="10000000">1 × 10⁷</option>
-        <option value="100000000">1 × 10⁸</option>
-      </select>
-
-      <label for="field">Applied magnetic field B (mT)</label>
-      <input id="field" type="range" min="1" max="50" step="1" value="5">
-      <output id="fieldOut">5 mT</output>
-
-      <label for="initial_state">Initial radical-pair state</label>
-      <select id="initial_state">
-        <option value="singlet" selected>Singlet (S)</option>
-        <option value="triplet">Triplet (T, unpolarized mixture)</option>
-        <option value="triplet_plus">Triplet plus (T+)</option>
-        <option value="triplet_minus">Triplet minus (T−)</option>
-        <option value="triplet_zero">Triplet zero (T0)</option>
-      </select>
-
-      <label for="exchange">Exchange coupling J (mT)</label>
-      <input id="exchange" type="range" min="-5" max="5" step="0.1" value="0">
-      <output id="exchangeOut">0.0 mT</output>
-
-      <label for="dipolar">Dipolar coupling D (mT)</label>
-      <input id="dipolar" type="range" min="-5" max="5" step="0.1" value="0">
-      <output id="dipolarOut">0.0 mT</output>
-      <p class="note">J and D use RadicalPy's Hamiltonian conventions; these are scalar coupling parameters, not an orientation-averaged dipolar tensor.</p>
-
-      <label for="observable">Displayed spin-state observable</label>
-      <select id="observable">
-        <option value="singlet" selected>Singlet</option>
-        <option value="triplet">Triplet</option>
-        <option value="triplet_plus">T+</option>
-        <option value="triplet_minus">T−</option>
-        <option value="triplet_zero">T0</option>
-      </select>
-
-      <label for="duration">Simulation duration (µs)</label>
-      <input id="duration" type="range" min="0.1" max="5" step="0.1" value="2">
-      <output id="durationOut">2.0 µs</output>
-      <label for="step">Requested time step (ns)</label>
-      <select id="step">
-        <option value="2">2</option><option value="5">5</option>
-        <option value="10" selected>10</option><option value="20">20</option><option value="50">50</option>
-      </select>
-      <label for="mode">Plot mode</label>
-      <select id="mode">
-        <option value="populations" selected>Spin populations (without decay)</option>
-        <option value="surviving_populations">Surviving radical-pair populations (with decay)</option>
-      </select>
-      <label for="allStates"><input type="checkbox" id="allStates" checked style="width:auto"> Show all four spin substates</label>
-      <button id="run">Run time evolution</button>
-      <p id="status" role="status" aria-live="polite"></p>
-    </section>
-
-    <section class="panel controls-panel" aria-label="Simulation controls"><div class="panel-topline"><span>⚙ &nbsp; INPUT PARAMETERS</span><span class="num">01 / 02</span></div>
-      <div id="plot" aria-label="Time evolution plot"></div>
-      <p id="model" class="note">No simulation has been run yet.</p>
-    </section>
-  </div>
-
-  <h2>Model assumptions</h2>
-  <ul>
-    <li>Two electron spins, with one isotropically coupled ¹H nucleus.</li>
-    <li>Selectable singlet or triplet initial state, with exponential kinetic model.</li>
-    <li>Scalar exchange coupling J and dipolar coupling D (both in mT), using RadicalPy conventions.</li>
-    <li>Fixed applied magnetic field, with time on the horizontal axis.</li>
-    <li>The <strong>rate</strong> applies uniform exponential survival exp(−kt). It does not alter coherent spin mixing or represent spin-selective recombination.</li>
-    <li>Singlet + T+ + T0 + T− = 1 for the unrecombined ensemble; total triplet is the sum of the three substates.</li>
-    <li>This is a demonstration model, not a fit to experimental data.</li>
-  </ul>
-  <p class="note">For research use, validate the kinetic scheme, units, normalisation,
-  and simulation settings against the relevant physical model and RadicalPy version.</p>
-
-<script>
-  const hf = document.getElementById("hf");
-  const field = document.getElementById("field");
-  const exchange = document.getElementById("exchange");
-  const dipolar = document.getElementById("dipolar");
-  const hfOut = document.getElementById("hfOut");
-  const fieldOut = document.getElementById("fieldOut");
-  const runButton = document.getElementById("run");
-  const status = document.getElementById("status");
-
-  hf.addEventListener("input", () => hfOut.value = `${Number(hf.value).toFixed(1)} mT`);
-  field.addEventListener("input", () => fieldOut.value = `${field.value} mT`);
-  exchange.addEventListener("input", () => document.getElementById("exchangeOut").value = `${Number(exchange.value).toFixed(1)} mT`);
-  dipolar.addEventListener("input", () => document.getElementById("dipolarOut").value = `${Number(dipolar.value).toFixed(1)} mT`);
-
-  document.getElementById("duration").addEventListener("input", e =>
-    document.getElementById("durationOut").value = `${Number(e.target.value).toFixed(1)} µs`);
-  runButton.addEventListener("click", async () => {
-    const api = document.getElementById("api").value.trim().replace(/\/+$/, "");
-    if (!api || api.includes("YOUR-SERVICE")) {
-      status.textContent = "Enter your deployed API URL first.";
-      return;
-    }
-    runButton.disabled = true;
-    status.textContent = "Calculating spin dynamics…";
-    try {
-      const response = await fetch(`${api}/simulate/time-evolution`, {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({
-          field_mT: Number(field.value),
-          hyperfine_mT: Number(hf.value),
-          recombination_rate_s: Number(document.getElementById("rate").value),
-          duration_us: Number(document.getElementById("duration").value),
-          time_step_ns: Number(document.getElementById("step").value),
-          observable: document.getElementById("observable").value,
-          initial_state: document.getElementById("initial_state").value,
-          exchange_mT: Number(exchange.value), dipolar_mT: Number(dipolar.value)
-        })
-      });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(typeof payload.detail === "string" ? payload.detail : `HTTP ${response.status}`);
-      const mode = document.getElementById("mode").value;
-      const chosen = document.getElementById("observable").value;
-      const names = {singlet:"S",triplet:"T (total)",triplet_plus:"T+",triplet_minus:"T−",triplet_zero:"T0"};
-      const visible = document.getElementById("allStates").checked
-        ? ["singlet","triplet_plus","triplet_zero","triplet_minus"]
-        : [chosen];
-      // Show total triplet as an additional curve if it is the selected observable.
-      if (chosen === "triplet" && !visible.includes(chosen)) visible.push(chosen);
-      const traces = visible.map(key => ({
-        x: payload.time_us, y: payload[mode][key], type:"scatter",
-        mode:"lines", name:names[key], line:{width: key === chosen ? 3.5 : 2}
-      }));
-      Plotly.react("plot", traces, {
-        title: mode === "populations" ? "Coherent spin-state populations" : "Surviving radical-pair spin populations",
-        xaxis:{title:"Time (µs)"},
-        yaxis:{title:mode === "populations" ? "Population (fraction)" : "Surviving population (fraction)", range:[0,1.02]},
-        margin:{l:65,r:20,t:55,b:60},
-        legend:{orientation:"h",y:-0.25},
-        paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(0,0,0,0)",
-        font:{family:"system-ui, sans-serif"}
-      }, {responsive:true,displaylogo:false});
-      document.getElementById("model").textContent =
-        `${payload.model}. Initial: ${names[payload.initial_state]}; B=${payload.parameters.field_mT} mT; J=${payload.parameters.exchange_mT} mT; D=${payload.parameters.dipolar_mT} mT. Calculation: ${payload.elapsed_s ?? "?"} s.`;
-      status.textContent = "Simulation complete.";
-    } catch (error) {
-      status.textContent = `Could not run simulation: ${error.message}`;
-    } finally {
-      runButton.disabled = false;
-    }
-  });
-  Plotly.newPlot("plot", [], {
-    title:"Run a simulation to display time evolution",
-    xaxis:{title:"Time (µs)"}, yaxis:{title:"Population", range:[0,1.02]},
-    paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(0,0,0,0)"
-  }, {responsive:true,displaylogo:false});
-</script>
-
-</main><footer class="tutorial-footer"><div class="tut-shell footer-inner"><a href="../index.html#software">← BACK TO QUBE LAB TOOLKIT</a><span>© <span id="tutorialYear">2026</span> LEWIS M. ANTILL · QUBE LAB · LEARN THE QUANTUM RULES</span></div></footer>
-<script src="../pixel-assets/spin-academy/physics.js"></script><script src="../pixel-assets/spin-academy/library/engine.js"></script><script src="../pixel-assets/spin-academy/library/sequence.js"></script><script src="../pixel-assets/spin-academy/library/bloch.js"></script><script src="../pixel-assets/spin-academy/library/bloch-tools.js"></script><script src="../pixel-assets/spin-academy/library/notes/radicalpy.js"></script>
-<script src="../pixel-assets/spin-academy/library/bloch-radicalpy.js"></script>
-</body>
+<p class="academy-return"><a href="spin_chemistry.html#time-resolved-mfe">◆ RELATED LIBRARY EXPERIMENTS: TIME-RESOLVED MAGNETIC FIELD EFFECTS →</a> · <a href="spin_academy.html#section-7">ALL 38 SPIN ACADEMY MODULES</a></p><div class="module-label"><span>7 / RADICAL PAIRS AND SPIN CHEMISTRY</span><span>24–28</span></div><nav aria-label="Radical pairs and spin chemistry modules" class="module-trail"><a href="energy_levels.html"><span class="module-number">24 / 38</span><span>ENERGY LEVELS</span></a><a aria-current="page" class="active" href="time_evolution.html"><span class="module-number">25 / 38</span><span>TIME EVOLUTION</span></a><a href="mary.html"><span class="module-number">26 / 38</span><span>MAGNETIC FIELD EFFECTS</span></a><a href="anisotropy.html"><span class="module-number">27 / 38</span><span>ANISOTROPY</span></a><a href="relaxation_models.html"><span class="module-number">28 / 38</span><span>RELAXATION MODELS</span></a></nav><p class="academy-return module-steps"><a href="energy_levels.html">← 24 ENERGY LEVELS</a> · <a href="mary.html">26 MAGNETIC FIELD EFFECTS →</a></p>
+<div class="layout"><section class="panel controls-panel"><div class="panel-topline"><span>⚙ INPUT PARAMETERS</span><span class="num">01 / 02</span></div><div id="controls"></div><button id="run" type="button">Run simulation</button><p id="status" role="status">System ready.</p></section><section class="panel output-panel"><div class="panel-topline"><span>▦ SIMULATION OUTPUT</span><span class="num">02 / 02</span></div><button class="spin-btn" disabled="" id="csv" type="button">↓ EXPORT PLOT DATA (CSV)</button><div id="results"></div></section></div><section class="model-note library-theory" id="theory"></section><section class="model-note"><h2>MODEL / ASSUMPTIONS</h2><p>The density matrix is propagated exactly under that Hamiltonian from the chosen precursor state. Conditional populations describe the pairs that still exist; the surviving view multiplies them by exp(−kt) with one common recombination rate.</p><p>Educational implementation; validate against a dedicated spin dynamics package before using results for quantitative experimental analysis.</p></section></main><footer class="tutorial-footer"><div class="tut-shell footer-inner"><a href="../index.html">◆ QUBE LAB / HOME</a><a href="spin_academy.html">SPIN ACADEMY ↑</a><span>© <span id="tutorialYear">2026</span> LEWIS M. ANTILL · QUBE LAB · POSTECH</span></div></footer>
+<script src="../pixel-assets/spin-academy/physics.js"></script><script src="../pixel-assets/spin-academy/radical-physics.js"></script><script src="../pixel-assets/spin-academy/advanced-physics.js"></script><script src="../pixel-assets/spin-academy/library/engine.js"></script><script src="../pixel-assets/spin-academy/library/sequence.js"></script><script src="../pixel-assets/spin-academy/library/bloch.js"></script><script src="../pixel-assets/spin-academy/library/bloch-tools.js"></script><script src="../pixel-assets/spin-academy/library/refs.js"></script><script src="../pixel-assets/spin-academy/library/notes/radicalpy.js"></script><script src="../pixel-assets/spin-academy/library/radicalpy.js"></script><script src="../pixel-assets/spin-academy/library/ui.js"></script><script defer="" src="../pixel-assets/spin-academy/library/bloch-radicalpy.js"></script></body>
 </html>
