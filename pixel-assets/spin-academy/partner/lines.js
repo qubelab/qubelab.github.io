@@ -2722,4 +2722,76 @@ A('od-esr',{page:'spin_chemistry',
   ['Half-width with power broadening (mT)',(v,p,m)=>v>2*m['Lifetime-limited half-width (mT)'],'Power broadening has doubled the width, which costs the resolution the pair lifetime was still allowing.'],
   ['Saturation factor',v=>v>0.9,'Close to full saturation. Beyond this point more power only broadens the lines.'],
   ['Saturation factor',v=>v<0.2,'Far from saturation, so the signal is weak. The optimum is a compromise against the broadening.']]});
+
+/* Spin Academy: the single-experiment laboratories */
+
+A('cw_epr',{page:'cw_epr',
+ try:'pick a different species and watch the whole pattern change shape, not just its width.',
+ ok:'A powder pattern whose edges are the principal g values, with the hyperfine resolved along the parallel direction.',
+ start:'The pattern occupies a small part of a wide sweep. Narrowing it would show the structure rather than a spike.',
+ rules:[
+  ['Width of the pattern (mT)',(v,p)=>v>p.span,'The pattern is wider than your sweep, so you are seeing part of it. Widen the sweep before drawing any conclusion about the shape.'],
+  ['Width of the pattern (mT)',(v,p)=>v<0.1*p.span,'The pattern occupies a small part of a wide sweep. Narrowing it would show the structure rather than a spike.'],
+  ['A \u2225 in field units (mT)',(v,p)=>v<p.w,'The parallel hyperfine is smaller than the linewidth, so the splitting is unresolved and only the g anisotropy survives.'],
+  ['Nominal resonance (mT)',(v,p)=>p.D!==0&&p.strain>500,'A large D strain smears the outer transitions while leaving the central one sharp, which is the usual appearance of a high-spin centre in a glass.']]});
+
+A('magnetic_isotopes',{page:'magnetic_isotopes',
+ try:'step through the elements and watch how few of them offer a receptive spin.',
+ ok:'A workable nucleus: this element has a magnetic isotope with usable receptivity.',
+ start:'Comparable with protons, which is rare: most of the periodic table is far less generous. This nucleus resonates close to the proton frequency, which makes it awkward to observe: the proton signal is always nearby and always stronger.',
+ rules:[
+  ['Its receptivity vs \u00b9H',v=>v<1e-3,'Under a thousandth of the proton receptivity. Experiments on this nucleus need either enrichment, polarization transfer or a great deal of patience.'],
+  ['Its receptivity vs \u00b9H',v=>v>0.5,'Comparable with protons, which is rare: most of the periodic table is far less generous.'],
+  ['Magnetic isotopes listed',v=>v===1,'Only one magnetic isotope for this element, so there is no isotopic choice to make: either you have it or you do not.'],
+  ['Its frequency (MHz)',(v,p,m)=>Math.abs(v-m['\u00b9H frequency here (MHz)'])<0.05*v,'This nucleus resonates close to the proton frequency, which makes it awkward to observe: the proton signal is always nearby and always stronger.']]});
+
+A('pulse_sequences',{page:'pulse_sequences',
+ try:'switch to the echo and watch the offset refocus while the coupling does not.',
+ ok:'A sequence whose signal is mostly in-phase, which is what a detector can see.',
+ start:'The state is well mixed, so relaxation has taken most of the coherence during the sequence.',
+ rules:[
+  ['A antiphase \u27e8\u03c3xA \u03c3zB\u27e9',(v,p,m)=>Math.abs(v)>Math.abs(m['A in-phase \u27e8\u03c3xA\u27e9']),'Most of the coherence is antiphase, which gives no net signal unless it is refocused or the partner is decoupled. This is where INEPT and its relatives earn their place.'],
+  ['Purity',v=>v<0.3,'The state is well mixed, so relaxation has taken most of the coherence during the sequence.'],
+  ['Signal at the start of acquisition',v=>Math.abs(v)<0.05,'Little signal left to acquire. Either the delays are long next to T\u2082 or the coherence has been left in an unobservable form.'],
+  ['Free evolution (\u00b5s)',(v,p)=>p.tau>p.t2,'The delay is longer than T\u2082, so whatever the sequence is meant to do, relaxation will have the last word.']]});
+
+A('quantum_gates',{page:'quantum_gates',
+ try:'turn the second spin off and watch the entanglement have nowhere to go.',
+ ok:'A maximally entangled pair: the concurrence is one and neither spin has a state of its own.',
+ start:'Maximal entanglement. Neither spin has a state of its own any more; only the pair does.',
+ rules:[
+  ['Concurrence (pure state)',v=>v>0.95,'Maximal entanglement. Neither spin has a state of its own any more; only the pair does.'],
+  ['Concurrence (pure state)',v=>v<0.05,'A product state: whatever the circuit did, the two spins are still independent.'],
+  ['Purity',v=>v<0.95,'The state is no longer pure, so the concurrence quoted for a pure state is only an upper bound on what is really there.'],
+  ['Largest probability',v=>v>0.9,'Almost all the population is in one basis state, which is a classical-looking result however the circuit got there.']]});
+
+A('thermal_polarization',{page:'thermal_polarization',
+ try:'cool the sample towards a kelvin and watch the polarization climb by orders of magnitude.',
+ ok:'Polarization in the tens of parts per million, which is the ordinary state of affairs in NMR.',
+ start:'A negative polarization, so this species has a negative gyromagnetic ratio and its magnetization points against the field. Hundreds of times the proton frequency, which marks the electron: the same field, a very different experiment.',
+ rules:[
+  ['Magnitude (ppm)',v=>v>1e5,'Above ten per cent polarization, which needs either electrons or a very cold, very high-field experiment. This is the regime dynamic nuclear polarization aims at.'],
+  ['Magnitude (ppm)',v=>v<10,'Under ten parts per million. A signal this weak is the reason hyperpolarization methods exist at all.'],
+  ['Signed polarization',v=>v<0,'A negative polarization, so this species has a negative gyromagnetic ratio and its magnetization points against the field.'],
+  ['Frequency relative to \u00b9H',v=>v>100,'Hundreds of times the proton frequency, which marks the electron: the same field, a very different experiment.']]});
+
+A('three_channel',{page:'three_channel',
+ try:'turn the partner channel off and watch the dipolar modulation disappear with it.',
+ ok:'A working three-channel experiment: the modulation depth is what the pump channel is buying you.',
+ start:'A single phase-cycle step, so unwanted pathways are not being cancelled. In a real spectrometer that is where the artefacts come from.',
+ rules:[
+  ['Modulation depth',v=>v<0.02,'Almost no modulation. Either the pump is off resonance or the coupling it is meant to reveal is too small for this window.'],
+  ['Signal at the final delay',(v,p,m)=>v<0.1*m['Signal at the start'],'Nine tenths of the signal has decayed by the end of the scan, so the last part of the trace is noise.'],
+  ['Offsets sampled',(v,p)=>p.spread>2,'A wide offset spread needs many samples to average properly, and the result is only as smooth as that average.'],
+  ['Phase-cycle steps',v=>v===1,'A single phase-cycle step, so unwanted pathways are not being cancelled. In a real spectrometer that is where the artefacts come from.']]});
+
+A('triplet_zfs',{page:'triplet_zfs',
+ try:'turn the field and watch the two transitions move apart and back together.',
+ ok:'Three zero-field transitions set by D and E, which the field then splits by orientation.',
+ start:'Three zero-field transitions set by D and E, which the field then splits by orientation.',
+ rules:[
+  ['Zero-field 2\u21923 (MHz)',(v,p)=>v<50,'The two upper levels are nearly degenerate, which means E is small and the molecule is close to axial.'],
+  ['D in field units (mT)',(v,p)=>v>1000*p.range,'The zero-field splitting is far wider than your sweep, so at these fields the transitions have barely begun to move.'],
+  ['Zero-field 1\u21923 (MHz)',(v,p,m)=>Math.abs(v-m['Zero-field 1\u21922 (MHz)'])<20,'Two of the zero-field transitions nearly coincide, so a zero-field experiment would show two lines rather than three.'],
+  ['Marker 1\u21922 (MHz)',(v,p)=>p.theta>80,'With the field nearly perpendicular to the axis the transitions are at their closest, which is the orientation that dominates a powder spectrum.']]});
 })();
