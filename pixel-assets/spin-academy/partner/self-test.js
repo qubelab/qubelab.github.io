@@ -20,6 +20,15 @@ for(const [id,e] of Object.entries(E)){const w='partner '+id;
  const P={};for(const q of exp.params)P[q.key]=q.options?q.options[0]:q.def;
  const out=exp.run(P),m=Object.create(null);for(const [k,v] of out.metrics||[])m[k]=v;
  ok(Object.keys(m).length,w+': the experiment reports no outputs');
+ /* Real runs for each choice of a list-valued setting, so that rules keyed on a worded output
+    (a state that is coherent or squeezed, a material that is a metal or an insulator) meet the
+    words the experiment actually produces. Capped, because some of these models are slow. */
+ const real=[[P,m]];
+ for(const q of exp.params){if(!q.options||real.length>=9)continue;
+  for(const v of q.options.slice(0,4)){if(v===P[q.key]||real.length>=9)continue;
+   const S=Object.assign({},P,{[q.key]:v});try{const mm=Object.create(null);for(const [k,x] of exp.run(S).metrics||[])mm[k]=x;real.push([S,mm]);}catch(err){}}}
+ let edged=null;const edges=()=>edged||(edged=exp.params.filter(q=>!q.options).slice(0,8).flatMap(q=>[q.min,q.max].map(v=>{
+  const S=Object.assign({},P,{[q.key]:v});try{const mm=Object.create(null);for(const [k,x] of exp.run(S).metrics||[])mm[k]=x;return [S,mm];}catch(err){return null;}}).filter(Boolean)));
  const seen=new Set();
  for(const [name,test,line] of e.rules){
   ok(name in m,`${w}: no output "${name}"`);
@@ -29,9 +38,17 @@ for(const [id,e] of Object.entries(E)){const w='partner '+id;
   if(!(name in m))continue;
   /* a rule that can never fire, or always fires, is a mistake: try it against a spread of values and
      of settings, because many rules read a setting as well as the value */
-  const v0=typeof m[name]==='number'?m[name]:1,probe=[0,1e-9,.001,.01,.05,.1,.3,.5,.9,1,1.5,2,3,10,100,1e4,1e6].flatMap(x=>[x,x*v0||x,-x]);
+  const v0=typeof m[name]==='number'?m[name]:1,probe=[m[name],0,1e-9,.001,.01,.05,.1,.3,.5,.9,1,1.5,2,3,10,100,1e4,1e6].flatMap(x=>typeof x==='number'?[x,x*v0||x,-x]:[x]);
   const sets=[P];for(const q of exp.params)for(const v of q.options||[q.min,(q.min+q.def)/2,q.def,(q.def+q.max)/2,q.max])sets.push(Object.assign({},P,{[q.key]:v}));
-  let hit=0,miss=0;for(const S of sets)for(const v of probe){const mm=Object.assign(Object.create(null),m);mm[name]=v;let r;try{r=!!test(v,S,mm);}catch(err){r=false;}r?hit++:miss++;}
+  /* a rule may read the other outputs too, so scale them as well as the one it is keyed on */
+  const others=[x=>x,x=>0,x=>x*0.1,x=>x*10,()=>1,()=>0.5];
+  let hit=0,miss=0;const tryIt=(v,S,mm)=>{let r;try{r=!!test(v,S,mm);}catch(err){r=false;}r?hit++:miss++;};
+  for(const S of sets)for(const g of others)for(const v of probe){const mm=Object.create(null);
+   for(const q in m)mm[q]=typeof m[q]==='number'?g(m[q]):m[q];mm[name]=v;tryIt(v,S,mm);}
+  for(const [S,mm] of real)if(name in mm)tryIt(mm[name],S,mm);
+  /* Still nothing? Run the experiment at the ends of its number ranges too, which is dear enough
+     to be worth doing only for a rule that has not fired yet. */
+  if(!hit)for(const [S,mm] of edges())if(name in mm)tryIt(mm[name],S,mm);
   ok(hit,w+': the rule on "'+name+'" can never fire');ok(miss,w+': the rule on "'+name+'" always fires');}
  /* What the partner says at the starting values is written down in the entry, and checked here with
     the page's own selection logic. A changed default, here or in the experiment, breaks this: read the

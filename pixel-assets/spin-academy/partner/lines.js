@@ -283,4 +283,616 @@ A('rp_gradient',{page:'rp_gradient',
   ['Signal change across x (%)',v=>v>10,'The yield changes by more than ten points across the sample, which is what makes the gradient visible as an image.'],
   ['Lowest field in the sample (mT)',v=>v<=0,'Part of the sample sits at zero field, where the low-field effect pushes the yield the other way. Expect a sign change across the image.'],
   ['Central \u03a6S',(v,p)=>p.k>10,'At this rate the pair reacts before it can mix, so every pixel ends up looking much like every other.']]});
+
+/* Quantum Academy */
+
+A('blackbody',{page:'quantum_waves',
+ try:'move the wavelength far to the red and watch the classical formula come back into agreement.',
+ ok:'A workable corner of the spectrum: neither deep in the Wien tail nor fully classical.',
+ start:'The Rayleigh–Jeans result overshoots here by more than a factor of two. That gap is the ultraviolet catastrophe in one number. You are sitting at the peak of the spectrum, where the displacement law puts 2.898 mm·K divided by the temperature.',
+ rules:[
+  ['Photon energy / k_BT',v=>v>10,'Far out on the Wien tail. These modes are essentially empty, and the classical formula is wrong by orders of magnitude.'],
+  ['Classical / Planck at this wavelength',v=>v>2,'The Rayleigh\u2013Jeans result overshoots here by more than a factor of two. That gap is the ultraviolet catastrophe in one number.'],
+  ['Mean photon number per mode',v=>v>1,'More than one photon per mode: this is the long-wavelength end, where the classical answer is right.'],
+  ['Peak wavelength (nm)',(v,p)=>Math.abs(p.l-v)<0.1*v,'You are sitting at the peak of the spectrum, where the displacement law puts 2.898 mm\u00b7K divided by the temperature.']]});
+
+A('photoelectric-effect',{page:'quantum_waves',
+ try:'lengthen the wavelength past the threshold and watch the current stop however bright the light is.',
+ ok:'Above threshold: each photon carries more than the work function, so electrons come out.',
+ start:'Above threshold: each photon carries more than the work function, so electrons come out.',
+ rules:[
+  ['Highest kinetic energy (eV)',v=>v<=0,'Below threshold. No electrons come out however bright the light, which is the observation that needed the photon.'],
+  ['Stopping voltage (V)',v=>v>2,'A large stopping voltage: the wavelength is short, so each photon carries far more than the work function.'],
+  ['Photocurrent (\u00b5A)',(v,p)=>p.I>1000,'A brighter beam raises the current but never the stopping voltage. Intensity buys photons, not energy per photon.'],
+  ['Photons per second',v=>v<1e6,'So few photons that you could count them one at a time, which is how the single-photon versions of this experiment are done.']]});
+
+A('matter-waves',{page:'quantum_waves',
+ try:'switch the particle to a C\u2086\u2080 molecule and see what its wavelength does to the diffraction angle.',
+ ok:'A wavelength comparable to the row spacing, which is the condition for diffraction to be visible at all.',
+ start:'Only the first order fits here. The wavelength is more than half the spacing, so there is nowhere for the second to go.',
+ rules:[
+  ['Wavelength (nm)',(v,p)=>v>2*p.d,'The wavelength is longer than twice the row spacing, so no diffraction order exists at all.'],
+  ['Second diffraction angle (\u00b0)',v=>typeof v==='string','Only the first order fits here. The wavelength is more than half the spacing, so there is nowhere for the second to go.'],
+  ['Wavelength (nm)',(v,p)=>v<0.01*p.d,'The wavelength is tiny next to the spacing, so the orders crowd together near the forward direction.'],
+  ['Speed (m/s)',v=>v>3e7,'Above a tenth of the speed of light, where this non-relativistic expression starts to mislead.']]});
+
+A('free-packet',{page:'quantum_waves',
+ try:'raise the mass towards a thousand electron masses and watch the spreading slow to nothing.',
+ ok:'The packet is spreading at a visible rate, which is what a free particle with a finite width must do.',
+ start:'The phase velocity is exactly half the group velocity, as it has to be for a free non-relativistic particle.',
+ rules:[
+  ['Growth of the width',v=>v>5,'The packet has spread several times over, so its position now says very little about where the particle started.'],
+  ['Growth of the width',v=>v<1.05,'Barely any spreading. Either the mass is large or you are looking too early.'],
+  ['Time to spread by \u221a2 (fs)',(v,p)=>p.t>20*v,'You are watching long after the spreading time, so the width grows in proportion to time and the initial width is forgotten.'],
+  ['Phase velocity (nm/fs)',(v,p,m)=>Math.abs(v-m['Group velocity (nm/fs)']/2)<1e-9,'The phase velocity is exactly half the group velocity, as it has to be for a free non-relativistic particle.']]});
+
+A('uncertainty',{page:'quantum_waves',
+ try:'add a chirp and watch the product rise above the limit without the position width changing.',
+ ok:'At or near the Heisenberg limit, which only a Gaussian reaches.',
+ start:'You are at the Heisenberg limit. Only a Gaussian gets there, and this one does.',
+ rules:[
+  ['\u0394x\u00b7\u0394p / \u0127',v=>v<0.51,'You are at the Heisenberg limit. Only a Gaussian gets there, and this one does.'],
+  ['\u0394x\u00b7\u0394p / \u0127',v=>v>1.5,'Well above the limit. Structure in the wavefunction, a chirp or a second bump, costs momentum width and buys nothing.'],
+  ['Lowest kinetic energy of an electron (meV)',v=>v>1000,'Confining an electron this tightly costs electronvolts of kinetic energy, which is why atoms are the size they are.'],
+  ['\u0394p (\u0127 nm\u207b\u00b9)',(v,p)=>p.a<0.2,'A very narrow wavefunction, so the momentum spread is large and the energy goes up with it.']]});
+
+A('double-slit',{page:'quantum_waves',
+ try:'raise the path knowledge towards one and watch the fringes pay for it.',
+ ok:'Full visibility with no path knowledge, which is the clean interference limit.',
+ start:'Full visibility with no path knowledge, which is the clean interference limit.',
+ rules:[
+  ['Fringe visibility',(v,p,m)=>m['Path knowledge D']>0.3,'Knowing something about the path costs visibility. The sum of their squares cannot exceed one, and that is complementarity in a single number.'],
+  ['D\u00b2 + V\u00b2',v=>v>1.001,'Visibility and path knowledge together exceed the bound, which no experiment can manage.'],
+  ['Fringes under the central peak',v=>v<2,'The single-slit envelope is narrower than the fringe spacing, so there is almost nothing left to interfere.'],
+  ['Fringe distance (mm)',(v,p)=>p.N<100,'With so few particles the screen is a scatter of dots. The fringes appear only once thousands have landed.']]});
+
+A('measurement-statistics',{page:'quantum_waves',
+ try:'set the second axis equal to the first and watch the repeat rate go to one hundred per cent.',
+ ok:'The measured share sits within the statistical error of the prediction, as it should.',
+ start:'The measured share sits within the statistical error of the prediction, as it should.',
+ rules:[
+  ['Measured share of \u201cup\u201d',(v,p,m)=>Math.abs(v-m['Predicted probability of \u201cup\u201d'])>2.5*m['Statistical error'],'The measured share is more than two and a half standard errors from the prediction, which happens by chance about one run in a hundred.'],
+  ['Statistical error',(v,p)=>p.N<30,'Too few repetitions to conclude anything: the error bar is as large as the effect you are looking for.'],
+  ['Second result equal to the first (%)',(v,p)=>p.a===p.b,'Measuring the same axis twice always repeats the first answer, because the first measurement left the state on that axis.'],
+  ['Predicted probability of \u201cup\u201d',v=>v>0.99||v<0.01,'The state is an eigenstate of this axis, so the outcome is certain and nothing is left to be random.']]});
+
+A('energy-time',{page:'quantum_waves',
+ try:'shorten the observation time below the lifetime and watch the window set the width instead.',
+ ok:'The observation is long enough that what you would measure is the natural width itself.',
+ start:'The observation is long enough that what you would measure is the natural width itself.',
+ rules:[
+  ['Limit from the observation time (\u00b5eV)',(v,p,m)=>v>m['Natural width \u0393 = \u0127/\u03c4 (\u00b5eV)'],'Your observation is too short to resolve the natural width, so what you would measure is set by the window rather than by the lifetime.'],
+  ['Observed width (\u00b5eV)',(v,p,m)=>v>1.5*m['Natural width \u0393 = \u0127/\u03c4 (\u00b5eV)'],'The observed line is much broader than the natural one, so the measurement itself is doing the broadening.'],
+  ['Quality factor at 1 eV',v=>v>1e6,'A very high quality factor. A long-lived state is a sharp state, which is the energy-time relation read backwards.'],
+  ['Natural width \u0393 = \u0127/\u03c4 (\u00b5eV)',(v,p)=>p.d>0&&p.d<v,'The second level lies inside one linewidth, so the two cannot be told apart.']]});
+
+A('infinite-well',{page:'quantum_wells',
+ try:'raise the second quantum number and watch the transition wavelength fall as the square of it.',
+ ok:'A clean two-state superposition: the energies set the beat, and the box length sets both.',
+ start:'A clean two-state superposition: the energies set the beat, and the box length sets both.',
+ rules:[
+  ['Energy of the first state (eV)',(v,p)=>p.L>10,'A box this wide gives levels milli-electronvolts apart, which thermal energy at room temperature washes straight over.'],
+  ['Energy of the first state (eV)',v=>v>5,'Levels electronvolts apart: this is the regime of an atom or a small molecule, not of a quantum dot.'],
+  ['Period of the motion (fs)',(v,p)=>p.w===0||p.w===1,'With all the weight in one state there is no beating at all. A stationary state does not move.'],
+  ['Transition wavelength (nm)',(v,p)=>p.n===p.k,'Both quantum numbers are the same, so there is one state and no transition to speak of.']]});
+
+A('finite-well',{page:'quantum_wells',
+ try:'make the well shallower until only one bound state is left, and then until there are none.',
+ ok:'A well with a few bound states, each sitting below the hard-wall energy because the wavefunction leaks out.',
+ start:'The level sits well below the hard-wall value, because leaking into the walls gives the particle more room than the width suggests.',
+ rules:[
+  ['Bound states',v=>v<=1,'Only one bound state. A one-dimensional well always holds at least this one, however shallow it is.'],
+  ['Probability outside, ground state (%)',v=>v>20,'More than a fifth of the particle is outside the well. The classical picture of a trapped particle has stopped being useful.'],
+  ['Ground state energy (eV)',(v,p,m)=>v<0.6*m['Ground state of a box with hard walls (eV)'],'The level sits well below the hard-wall value, because leaking into the walls gives the particle more room than the width suggests.'],
+  ['Penetration depth of the ground state (nm)',(v,p)=>v>p.L/2,'The particle reaches further into the walls than half the well width, so neighbouring wells at this spacing would be strongly coupled.']]});
+
+A('harmonic-oscillator',{page:'quantum_wells',
+ try:'raise the temperature until the ground state stops holding almost every molecule.',
+ ok:'A high level of a stiff oscillator: the probability is piling up at the turning points, as a classical one would.',
+ start:'A high level of a stiff oscillator: the probability is piling up at the turning points, as a classical one would.',
+ rules:[
+  ['Molecules in the ground state (%)',v=>v<60,'Thermal energy is comparable to the quantum, so the excited states carry real population and the mode contributes to the heat capacity.'],
+  ['Probability beyond the turning points (%)',v=>v>10,'More than a tenth of the probability is in the classically forbidden region, which happens only in the lowest states.'],
+  ['\u0394x\u00b7\u0394p / \u0127',v=>v<0.51,'The ground state sits exactly at the uncertainty limit, which is what makes it the minimum-uncertainty state.'],
+  ['Classical turning point (pm)',(v,p)=>p.n>30,'A very high level. The spacing is still even, which is exactly where a real bond stops behaving like this.']]});
+
+A('coherent-state',{page:'quantum_wells',
+ try:'squeeze the width away from one and watch the uncertainty slosh instead of staying put.',
+ ok:'A coherent state: the width never changes, which is why it follows the classical path so faithfully.',
+ start:'A coherent state: the width never changes, which is why it follows the classical path so faithfully.',
+ rules:[
+  ['Type',v=>typeof v==='string'&&v!=='coherent','This is a squeezed state. Its width breathes at twice the frequency, trading position certainty for momentum certainty twice a cycle.'],
+  ['Mean number of quanta',v=>v<1,'Fewer than one quantum on average: the state is mostly vacuum, and the classical picture of an oscillation has little left to describe.'],
+  ['Mean number of quanta',v=>v>30,'Many quanta, so the relative spread falls as one over the square root and the motion looks entirely classical.'],
+  ['Largest \u0394x / ground state',(v,p,m)=>v>1.5*m['Smallest \u0394x / ground state'],'The width swings by half again over a cycle, which is the signature of squeezing rather than displacement.']]});
+
+A('barrier-tunnelling',{page:'quantum_wells',
+ try:'add a tenth of a nanometre to the width and watch the transmission fall by the factor shown.',
+ ok:'Deep in the tunnelling regime, where the transmission falls exponentially with width and with the square root of mass.',
+ start:'A tenth of a nanometre costs most of the current, which is what makes the tunnelling microscope sensitive to single atomic steps. The simple exponential is some way off the exact answer: the prefactor matters whenever the energy is a sizeable fraction of the barrier height.',
+ rules:[
+  ['Transmission',(v,p)=>p.E>p.V,'You are above the barrier, so this is no longer tunnelling. What is left is the reflection a classical particle would never show.'],
+  ['log\u2081\u2080 transmission',v=>v<-12,'A transmission this small is beyond any measurement. Scanning tunnelling microscopy works at a few tenths of a nanometre for exactly this reason.'],
+  ['Change for 0.1 nm more width',v=>v<0.3,'A tenth of a nanometre costs most of the current, which is what makes the tunnelling microscope sensitive to single atomic steps.'],
+  ['Simple estimate exp(\u22122\u03ba\u0064)',(v,p,m)=>Math.abs(v-m.Transmission)>0.5*m.Transmission,'The simple exponential is some way off the exact answer: the prefactor matters whenever the energy is a sizeable fraction of the barrier height.']]});
+
+A('resonant-tunnelling',{page:'quantum_wells',
+ try:'make one barrier thicker than the other and watch the perfect transmission disappear.',
+ ok:'Symmetric barriers, so the resonance reaches a transmission of one however opaque each barrier is on its own.',
+ start:'Transmission reaches one on resonance, even though the two barriers one after another would pass almost nothing. Interference, not leakage, is what gets the particle through.',
+ rules:[
+  ['Peak transmission',v=>v>0.99,'Transmission reaches one on resonance, even though the two barriers one after another would pass almost nothing. Interference, not leakage, is what gets the particle through.'],
+  ['Peak transmission',v=>v<0.5,'The barriers are unequal, so the resonance can no longer reach one. A resonant diode needs them matched.'],
+  ['Resonances below the barrier',v=>v<=0,'No resonance fits below the barrier top. Widen the well or deepen it until a quasi-bound state appears.'],
+  ['Lifetime in the well (fs)',v=>v>1000,'A long-lived quasi-bound state, and correspondingly a narrow resonance: the two are the same fact.']]});
+
+A('packet-scattering',{page:'quantum_wells',
+ try:'widen the packet and watch its energy spread narrow until the plane-wave answer fits.',
+ ok:'The packet result tracks the plane-wave theory averaged over its energy spread, which is what it should do.',
+ start:'The packet result tracks the plane-wave theory averaged over its energy spread, which is what it should do.',
+ rules:[
+  ['Transmitted probability (%)',(v,p,m)=>Math.abs(v-m['Plane wave at the mean energy (%)'])>5,'The packet does not transmit what a plane wave at its mean energy would, because it carries a spread of energies and transmission is far from linear in energy.'],
+  ['Energy spread \u03c3 (eV)',(v,p)=>v>0.3*p.E,'The energy spread is a sizeable fraction of the mean, so talking about the transmission at one energy is a stretch.'],
+  ['Transmitted probability (%)',(v,p)=>p.s==='Well'&&v<90,'Even a well reflects, which no classical particle does. The sudden change in wavelength is enough.'],
+  ['Speed of the packet (nm/fs)',(v,p)=>p.E>p.V,'The packet has more energy than the obstacle, so what you are watching is quantum reflection rather than tunnelling.']]});
+
+A('double-well',{page:'quantum_wells',
+ try:'add asymmetry until the tunnelling stops and each state localises in one well.',
+ ok:'A clean tunnel doublet: the splitting sets how long the particle takes to cross, and nothing else does.',
+ start:'The second doublet is split far more than the first, because its states sit higher and see a thinner barrier.',
+ rules:[
+  ['Lowest splitting (cm\u207b\u00b9)',v=>v<0.01,'The splitting is minute, so crossing takes nanoseconds or longer. This is the regime of ammonia-like inversion slowed to a crawl.'],
+  ['Time to cross (ps)',v=>v>1000,'Over a nanosecond to cross. The barrier has effectively cut the molecule in two.'],
+  ['Ground state energy above the minimum (cm\u207b\u00b9)',(v,p)=>v>p.V/2,'The zero-point energy is already halfway up the barrier, so the particle hardly notices there are two wells.'],
+  ['Second pair splitting (cm\u207b\u00b9)',(v,p,m)=>v>10*m['Lowest splitting (cm\u207b\u00b9)'],'The second doublet is split far more than the first, because its states sit higher and see a thinner barrier.']]});
+
+A('morse-oscillator',{page:'quantum_wells',
+ try:'raise the anharmonicity and watch the bound states disappear as the well grows shallower.',
+ ok:'A realistic bond: the levels converge, the overtone falls short of twice the fundamental, and the molecule can dissociate.',
+ start:'The overtone falls short of twice the fundamental. That shortfall is the anharmonicity, and it is what makes overtone spectroscopy useful. The bond has stretched well past its equilibrium length. This asymmetry is why heating a solid makes it expand.',
+ rules:[
+  ['First overtone 0\u21922 (cm\u207b\u00b9)',(v,p,m)=>v<2*m['Fundamental 0\u21921 (cm\u207b\u00b9)']-10,'The overtone falls short of twice the fundamental. That shortfall is the anharmonicity, and it is what makes overtone spectroscopy useful.'],
+  ['Bound states',v=>v<10,'Few bound states: a shallow or very anharmonic well, where dissociation is never far away.'],
+  ['Mean bond length in this state (pm)',(v,p)=>v>1.05*p.r,'The bond has stretched well past its equilibrium length. This asymmetry is why heating a solid makes it expand.'],
+  ['Level energy (cm\u207b\u00b9)',(v,p,m)=>v>0.8*m['Well depth D_e (cm\u207b\u00b9)'],'This level lies close to dissociation, where the spacing has collapsed and the molecule is barely bound.']]});
+
+A('kronig-penney',{page:'quantum_wells',
+ try:'lower the barrier towards zero and watch the gaps close into a free-electron parabola.',
+ ok:'A clear band and a gap: periodicity alone is what opens it, and the barrier height sets how wide it is.',
+ start:'The bands are filled and a gap separates them, so this material does not conduct however many electrons it has.',
+ rules:[
+  ['First gap (eV)',v=>v<0.05,'The gap has nearly closed. With weak barriers the electron hardly notices the lattice and the bands approach free-electron behaviour.'],
+  ['Type',v=>typeof v==='string'&&v.indexOf('metal')>=0,'An odd number of electrons per cell leaves the band half full, so this material conducts.'],
+  ['Type',v=>typeof v==='string'&&v.indexOf('insulator')>=0,'The bands are filled and a gap separates them, so this material does not conduct however many electrons it has.'],
+  ['Effective mass at the bottom (m\u2091)',v=>v<0.3,'A light effective mass: the band is wide, so the electron moves through the lattice almost freely.']]});
+
+A('quantum-bouncer',{page:'quantum_wells',
+ try:'lower the slit height until not even the lowest state fits through it.',
+ ok:'Gravitational quantum states micrometres tall, which is the scale the neutron experiments actually work at.',
+ start:'Gravitational quantum states micrometres tall, which is the scale the neutron experiments actually work at.',
+ rules:[
+  ['States that fit below the slit',v=>v<=0,'No state fits below the slit, so nothing passes. This is how the neutron experiment measures the states: by closing the gap until transmission stops.'],
+  ['States that fit below the slit',v=>v>=5,'The slit is wide enough that many states pass, and the staircase in transmission smooths into the classical answer.'],
+  ['Lowest energy (peV)',v=>v>1000,'Energies in the nano-electronvolt range and above: raise the acceleration or the mass much further and the states shrink below anything you could resolve.'],
+  ['First transition (Hz)',v=>v<100,'A transition of tens of hertz. Driving it needs a vibrating mirror, not radiation.']]});
+
+A('spin-precession',{page:'quantum_dynamics',
+ try:'switch the particle to a proton and watch the frequency fall by three orders of magnitude.',
+ ok:'A tilted spin precessing steadily: the angle sets the cone, and the field alone sets the rate.',
+ start:'A tilted spin precessing steadily: the angle sets the cone, and the field alone sets the rate.',
+ rules:[
+  ['Precession frequency (GHz)',v=>v>100,'A frequency this high needs millimetre-wave or optical equipment; electron spins at a few tesla are already at the edge of microwave electronics.'],
+  ['Component along the field \u27e8S_z\u27e9 (\u0127)',v=>Math.abs(v)>0.49,'The spin is along the field, so nothing precesses. Only the transverse part of a spin moves.'],
+  ['Period (ns)',v=>v>1000,'A period of microseconds. This is the regime of nuclear spins in the earth field, not of electron resonance.'],
+  ['Population of the upper state',v=>Math.abs(v-0.5)<0.02,'An equal superposition: the spin lies in the plane, which is where precession shows up most strongly in a measurement.']]});
+
+A('rabi-oscillation',{page:'quantum_dynamics',
+ try:'detune the drive by a few megahertz and watch the oscillation speed up and stop reaching the top.',
+ ok:'On resonance and reaching full excitation, which is how a pi pulse is calibrated.',
+ start:'On resonance and reaching full excitation, which is how a pi pulse is calibrated.',
+ rules:[
+  ['Highest excitation without decay',v=>v<0.9,'The drive no longer reaches the excited state. A shallow oscillation means detuning, not a weak drive.'],
+  ['Excitation after a \u03c0 pulse',v=>v<0.9,'A sizeable part of the pulse is lost to decoherence before it finishes. The pi pulse needs to be short next to the coherence time.'],
+  ['Oscillation frequency (MHz)',(v,p)=>Math.abs(p.d)>2*p.f,'Detuning now dominates the drive, so the state barely leaves the ground state however long you drive it.'],
+  ['\u03c0 pulse (\u00b5s)',(v,p)=>v>0.1*p.T,'The pulse takes a tenth of the coherence time or more, so decoherence happens during the gate rather than after it.']]});
+
+A('ramsey-interference',{page:'quantum_dynamics',
+ try:'raise the random detuning and watch the fringes fade as T\u2082* shortens.',
+ ok:'Clear fringes with a well-defined contrast, which is what makes Ramsey the standard frequency measurement.',
+ start:'Clear fringes with a well-defined contrast, which is what makes Ramsey the standard frequency measurement.',
+ rules:[
+  ['Fringe contrast',v=>v<0.3,'The fringes have nearly washed out. The random detuning is dephasing the spins faster than the pause allows.'],
+  ['Coherence time T\u2082* (\u00b5s)',(v,p)=>p.T>2*v,'Your pause runs well past T\u2082*, so most of the signal has dephased before the second pulse arrives.'],
+  ['Best pause for sensing (\u00b5s)',(v,p)=>Math.abs(p.T-v)<0.15*v,'You are near the optimum pause: long enough to collect phase, short enough to keep contrast. That trade-off is the whole of quantum sensing.'],
+  ['Phase collected (turns)',v=>Math.abs(v)>20,'Many turns of phase, so the fringe is ambiguous: the measurement is precise but you no longer know which fringe you are on.']]});
+
+A('level-sweep',{page:'quantum_dynamics',
+ try:'slow the sweep until the jump probability collapses and the system follows the gap adiabatically.',
+ ok:'Between the two limits, where the Landau-Zener formula earns its keep.',
+ start:'Between the two limits, where the Landau-Zener formula earns its keep.',
+ rules:[
+  ['Adiabatic parameter 2\u03c0W\u00b2/\u0127v',v=>v>5,'Deep in the adiabatic regime: the system follows the lower level through the crossing and hardly ever jumps.'],
+  ['Adiabatic parameter 2\u03c0W\u00b2/\u0127v',v=>v<0.2,'A sudden sweep. The system shoots straight through the crossing as though the coupling were not there.'],
+  ['Jump probability, simulation',(v,p,m)=>Math.abs(v-m['Jump probability, formula'])>0.02,'The simulation and the formula disagree by more than two points, which is worth a look: the formula assumes a sweep that is linear and endless.'],
+  ['Sweep rate for a 50 % jump (\u00b5eV/ns)',(v,p)=>p.v>10*v,'You are sweeping ten times faster than the even-odds rate, so this is a diabatic passage in all but name.']]});
+
+A('quantum-zeno',{page:'quantum_dynamics',
+ try:'raise the number of measurements and watch the rotation freeze.',
+ ok:'Measurement is already holding the state back: without it the rotation would have completed.',
+ start:'Watching has frozen the evolution. Without the measurements the state would have left long ago; this is the Zeno effect.',
+ rules:[
+  ['Still in the start state',(v,p,m)=>v>0.5&&m['Without measurements']<0.5,'Watching has frozen the evolution. Without the measurements the state would have left long ago; this is the Zeno effect.'],
+  ['Still in the start state',(v,p)=>p.k===0,'With zero measurement strength nothing is being watched, so the state evolves exactly as it would alone.'],
+  ['Estimate exp(\u2212\u03b8\u00b2/4n)',(v,p,m)=>Math.abs(v-m['Still in the start state'])>0.05,'The simple estimate is some way off here: it assumes many weak interruptions of a small rotation.'],
+  ['Never found in the other state',(v,p,m)=>v<0.9*m['Still in the start state'],'Being in the start state at the end is not the same as never having left it, and the gap between those two numbers is where the difference lives.']]});
+
+A('berry-phase',{page:'quantum_dynamics',
+ try:'slow the precession until the exact phase settles onto the geometric prediction.',
+ ok:'Adiabatic enough that the phase is geometric: half the solid angle, and nothing to do with how long it took.',
+ start:'Adiabatic enough that the phase is geometric: half the solid angle, and nothing to do with how long it took.',
+ rules:[
+  ['Adiabatic',v=>typeof v==='string'&&v!=='yes','The circuit is too fast to be adiabatic, so the spin no longer follows the field and the geometric phase loses its meaning.'],
+  ['Phase in the exact solution (\u00b0)',(v,p,m)=>Math.abs(v-m['Geometric phase, adiabatic (\u00b0)'])>5,'The exact phase has drifted from the geometric value. Slow the circuit, or accept that part of this phase is dynamical.'],
+  ['Solid angle (sr)',v=>Math.abs(v-2*Math.PI)<0.05,'The circuit encloses half the sphere, so the geometric phase is half a turn and the state comes back with the opposite sign.'],
+  ['Probability to stay aligned',v=>v<0.9,'The spin is being left behind by the field, which is the opposite of the adiabatic limit this phase is defined in.']]});
+
+A('ehrenfest',{page:'quantum_dynamics',
+ try:'switch to the harmonic potential and watch quantum and classical motion agree forever.',
+ ok:'The two paths part company after a while, which is what anharmonicity does to the Ehrenfest correspondence.',
+ start:'The packet has spread several times over, so its centre no longer stands for a classical particle at all.',
+ rules:[
+  ['Time until the paths differ by 10 %',(v,p)=>p.v==='Harmonic','In a harmonic potential the centre of the packet follows the classical path exactly and forever. No other potential manages it.'],
+  ['Largest packet width',(v,p,m)=>v>3*m['Packet width at the start'],'The packet has spread several times over, so its centre no longer stands for a classical particle at all.'],
+  ['Time until the paths differ by 10 %',(v,p)=>v<p.T/10,'Quantum and classical part company early in the window: the potential is strongly anharmonic at this amplitude.'],
+  ['Norm at the end',v=>Math.abs(v-1)>1e-3,'Probability is leaking away, which means the grid is too small for the packet rather than anything physical.']]});
+
+A('quantum-carpet',{page:'quantum_dynamics',
+ try:'add starting momentum and watch the carpet tilt as the packet bounces.',
+ ok:'A full revival at the end of the window: the box spectrum is quadratic, so everything comes back in step.',
+ start:'The packet has reconstructed itself. Revivals happen because the levels go as n squared, so every phase returns together. At half the revival time the packet is inverted rather than restored. That mirror image is the signature of the quadratic spectrum.',
+ rules:[
+  ['Overlap with the start at the end',v=>v>0.95,'The packet has reconstructed itself. Revivals happen because the levels go as n squared, so every phase returns together.'],
+  ['Overlap at half the revival time',v=>v<0.05,'At half the revival time the packet is inverted rather than restored. That mirror image is the signature of the quadratic spectrum.'],
+  ['Levels in the packet',v=>v<5,'Too few levels to make a pattern. A narrow packet needs many levels, and the carpet is woven out of their interference.'],
+  ['Levels in the packet',v=>v>40,'Many levels in play, so the carpet is finely woven and the fractional revivals are easy to pick out.']]});
+
+A('bloch-oscillation',{page:'quantum_dynamics',
+ try:'raise the force until the swing shrinks below one lattice site.',
+ ok:'A clean Bloch oscillation: a constant force makes the electron oscillate rather than accelerate, which is the surprise here.',
+ start:'A clean Bloch oscillation: a constant force makes the electron oscillate rather than accelerate, which is the surprise here.',
+ rules:[
+  ['Swing in the simulation (sites)',(v,p,m)=>Math.abs(v-m['Swing for a wide packet (sites)'])>0.2*m['Swing for a wide packet (sites)'],'The packet is not swinging as far as a wide one would, because it is too narrow in momentum to sample the whole band.'],
+  ['Swing for a wide packet (sites)',v=>v<2,'The swing is barely one site. The force is strong enough to localise the electron on a single rung of the ladder.'],
+  ['Period (ps)',v=>v>100,'A period this long is hopeless in a crystal, where scattering intervenes within picoseconds. Cold atoms and superlattices are where these are seen.'],
+  ['Band width (meV)',(v,p)=>p.F>v,'The energy drop per site now exceeds the whole bandwidth, so the ladder is steeper than the band is wide and transport stops.']]});
+
+A('jaynes-cummings',{page:'quantum_dynamics',
+ try:'switch the field to a fixed photon number and watch the collapse and revival disappear.',
+ ok:'Collapse and revival in plain view, which only a field with a spread of photon numbers produces.',
+ start:'The revival comes long after the collapse, so the two are well separated: this is the textbook picture.',
+ rules:[
+  ['Rabi frequency at the mean number (MHz)',(v,p)=>p.s==='Fixed number','A fixed photon number gives one Rabi frequency and so a clean oscillation that never collapses. The collapse needs a spread of photon numbers.'],
+  ['First revival (\u00b5s)',(v,p,m)=>v>10*m['Collapse time \u221a2/g (\u00b5s)'],'The revival comes long after the collapse, so the two are well separated: this is the textbook picture.'],
+  ['Rabi frequency at the mean number (MHz)',(v,p)=>p.n<1,'With about one photon or fewer the vacuum Rabi splitting is the whole story, and there is no classical field to speak of.'],
+  ['Sum of the photon distribution',v=>Math.abs(v-1)>1e-3,'The photon distribution does not sum to one, so the truncation is cutting off states that still carry weight.']]});
+
+A('decoherence',{page:'quantum_dynamics',
+ try:'shorten the pure dephasing time and watch T\u2082 fall away from its 2T\u2081 ceiling.',
+ ok:'Pure dephasing is what limits T\u2082 here, which is the usual situation in a real device.',
+ start:'You are watching five coherence times, so most of the window shows a qubit that has already decayed.',
+ rules:[
+  ['Coherence time T\u2082 (\u00b5s)',(v,p,m)=>v>0.9*m['Upper limit 2T\u2081 (\u00b5s)'],'T\u2082 has reached its ceiling of twice T\u2081. Nothing but longer relaxation can improve it from here.'],
+  ['Purity at the end',v=>v<0.55,'The state has decayed to something close to maximally mixed; there is no coherence left to use.'],
+  ['Entropy at the end (bits)',(v,p,m)=>v>0.95*m['Largest entropy (bits)'],'The entropy has reached its equilibrium value, so the qubit has forgotten how it started.'],
+  ['Coherence time T\u2082 (\u00b5s)',(v,p)=>p.T>5*v,'You are watching five coherence times, so most of the window shows a qubit that has already decayed.']]});
+
+A('quantum-jumps',{page:'quantum_dynamics',
+ try:'cut the number of trajectories to one and watch the smooth curve break into jumps.',
+ ok:'The average of many trajectories reproduces the master equation, while each one of them jumps.',
+ start:'The average of many trajectories reproduces the master equation, while each one of them jumps.',
+ rules:[
+  ['Mean of the trajectories at the end',(v,p,m)=>Math.abs(v-m['Steady upper population'])>0.05,'The average has not settled on the steady state, so either the window is short or there are too few trajectories.'],
+  ['Clicks of the first atom',v=>v<3,'Only a handful of clicks from the single atom shown. Individual quantum jumps are rare events, which is what made them hard to see.'],
+  ['Steady upper population',v=>v>0.45,'Close to the saturation value of one half: the drive is strong enough that the atom spends as much time up as down.'],
+  ['Photons per atom',(v,p)=>p.n<10,'With so few trajectories the mean is itself noisy; the smooth curve needs hundreds.']]});
+
+A('rigid-rotor',{page:'quantum_atoms',
+ try:'cool the gas and watch the most populated level drop towards J = 0.',
+ ok:'A warm rotor: many levels are occupied and the band peaks well away from the first line.',
+ start:'A warm rotor: many levels are occupied and the band peaks well away from the first line.',
+ rules:[
+  ['Most populated level J',v=>v<=1,'The gas is cold enough that only the lowest rotational levels are occupied, so the band collapses to a line or two.'],
+  ['Partition function',(v,p,m)=>Math.abs(v-m['High-temperature estimate k_BT/B'])>0.1*v,'The simple high-temperature estimate no longer matches the sum, because only a handful of levels are populated.'],
+  ['Line distance (cm\u207b\u00b9)',(v,p)=>p.D>1000,'Centrifugal distortion this strong pulls the high lines noticeably closer together, so the spectrum is no longer a ladder of equal steps.'],
+  ['Moment of inertia (u \u00c5\u00b2)',(v,p)=>typeof p.s==='string'&&p.s.indexOf('None')<0,'Nuclear spin statistics are switching lines on and off here, which is how a spectrum reveals the symmetry of the molecule.']]});
+
+A('spherical-harmonics',{page:'quantum_atoms',
+ try:'set m equal to l and watch the function flatten into the equatorial plane.',
+ ok:'A clear nodal structure: l minus the absolute value of m cones, and the rest in the azimuthal phase.',
+ start:'A clear nodal structure: l minus the absolute value of m cones, and the rest in the azimuthal phase.',
+ rules:[
+  ['L_z (\u0127)',(v,p)=>Math.abs(p.m)>p.l,'A projection larger than l does not exist, so there is nothing to draw here.'],
+  ['Angle of L to the z axis (\u00b0)',(v,p)=>Math.abs(p.m)===p.l&&p.l>0,'With m at its largest, the angular momentum lies as close to the axis as quantum mechanics permits, which is still not along it.'],
+  ['Nodal cones',v=>v===0,'No nodal cones, so this function does not change sign as you move from pole to pole.'],
+  ['Length of L (\u0127)',(v,p)=>p.l>=8,'A high l: the function is pressed into a narrow band and the classical picture of an orbit in a plane is nearly recovered.']]});
+
+A('hydrogen-radial',{page:'quantum_atoms',
+ try:'raise the nuclear charge and watch the orbital shrink as one over Z.',
+ ok:'A typical excited orbital: the mean radius goes as n squared, and the nodes count n minus l minus one.',
+ start:'A typical excited orbital: the mean radius goes as n squared, and the nodes count n minus l minus one.',
+ rules:[
+  ['Radial nodes',v=>v===0,'No radial nodes, so this is the lowest state of its angular momentum and the function never changes sign.'],
+  ['Density at the nucleus (a\u2080\u207b\u00b3)',(v,p)=>p.l>0,'Only s states reach the nucleus. That is why hyperfine coupling in a radical reports on s character.'],
+  ['Probability beyond the classical limit (%)',v=>v>20,'A fifth of the electron sits beyond the classical turning point, which no planetary orbit would allow.'],
+  ['Mean radius (pm)',v=>v>2000,'An orbital of thousands of picometres: a Rydberg state, large enough to be perturbed by a weak field.']]});
+
+A('hydrogen-orbitals',{page:'quantum_atoms',
+ try:'keep n and raise l to the maximum, and watch the radial nodes turn into angular ones.',
+ ok:'A clean orbital with its nodes where the quantum numbers put them, and eight others at the same energy.',
+ start:'Many orbitals share this energy. The degeneracy of hydrogen is larger than rotation alone demands, and that extra symmetry is special to the Coulomb potential. With l at its largest there are no spherical nodes left: every node has become angular.',
+ rules:[
+  ['Orbitals with this energy',v=>v>=9,'Many orbitals share this energy. The degeneracy of hydrogen is larger than rotation alone demands, and that extra symmetry is special to the Coulomb potential.'],
+  ['Spherical nodes',(v,p)=>v===0&&p.l===p.n-1,'With l at its largest there are no spherical nodes left: every node has become angular.'],
+  ['Energy (eV)',(v,p)=>p.l>=p.n,'An angular momentum of l needs n greater than l, so this combination does not exist.'],
+  ['Nodal cones',v=>v>=3,'A heavily lobed orbital. The lobes are where chemists read bonding from, and they come from the angular nodes.']]});
+
+A('hydrogen-spectrum',{page:'quantum_atoms',
+ try:'switch the atom to positronium and watch every wavelength double.',
+ ok:'A clean series: the lines crowd towards the limit, which is where the electron just escapes.',
+ start:'A clean series: the lines crowd towards the limit, which is where the electron just escapes.',
+ rules:[
+  ['Reduced mass (m\u2091)',v=>v<0.9,'The reduced mass is far from the electron mass, so every level and every line is scaled: this is not hydrogen with a heavier nucleus.'],
+  ['Ionization energy (eV)',v=>v>50,'An ionization energy far above hydrogen, because the energies go as the square of the nuclear charge.'],
+  ['First line of the series (nm)',v=>v>700,'The first line is in the infrared. Only the series that ends on n = 2 falls in the visible.'],
+  ['First line of the series (nm)',v=>v<200,'Deep in the ultraviolet, where the air absorbs and the spectrum has to be taken in vacuum.']]});
+
+A('fine-structure',{page:'quantum_atoms',
+ try:'raise the nuclear charge towards fifty and watch the splitting grow as the fourth power.',
+ ok:'A splitting of gigahertz, which is the scale that first revealed the electron spin in atomic spectra.',
+ start:'A splitting of gigahertz, which is the scale that first revealed the electron spin in atomic spectra.',
+ rules:[
+  ['Speed of a 1s electron / c',v=>v>0.3,'The innermost electron is moving at a third of the speed of light, so a relativistic treatment is no longer optional.'],
+  ['Error of first-order theory for j = 1/2 (%)',v=>v>1,'First-order perturbation theory is now wrong by more than a per cent, which is what happens when the correction stops being small.'],
+  ['Splitting (GHz)',v=>v>1e6,'A splitting of terahertz: at this nuclear charge the fine structure is a feature of the spectrum rather than a correction to it.'],
+  ['Splitting of the level (\u00b5eV)',(v,p)=>p.n>=5,'A high principal quantum number, so the splitting has shrunk as n cubed and the sublevels are hard to resolve.']]});
+
+A('stern-gerlach',{page:'quantum_atoms',
+ try:'turn the second magnet to ninety degrees and watch the selected beam split evenly again.',
+ ok:'Two spots from a spin of one half, which is the result that forced space quantization on physics.',
+ start:'Two spots from a spin of one half, which is the result that forced space quantization on physics.',
+ rules:[
+  ['Number of spots',v=>v>2,'More than two spots: a larger angular momentum gives 2j + 1 of them, evenly spaced.'],
+  ['Mean projection after selection (\u0127)',v=>Math.abs(v)<0.01,'The second magnet is at right angles to the first, so the selected beam splits evenly again and the mean projection is zero. The first measurement told you nothing about this axis.'],
+  ['Distance of neighbouring spots (mm)',v=>v<0.3,'The spots are too close to separate. A stronger gradient or a longer magnet is what the original experiment needed.'],
+  ['Speed of the atoms \u221a(3k_BT/M) (m/s)',v=>v>1500,'A hot, fast beam, which spends little time in the gradient and so splits less.']]});
+
+A('angular-addition',{page:'quantum_atoms',
+ try:'add two spins of one half and watch the singlet and triplet fall out of the same rule.',
+ ok:'A coupled state built from the two uncoupled ones, with the Clebsch-Gordan weights squaring to one.',
+ start:'A coupled state built from the two uncoupled ones, with the Clebsch-Gordan weights squaring to one.',
+ rules:[
+  ['Sum of the squares',v=>Math.abs(v-1)>1e-6,'The weights no longer sum to one, which would mean the coupled state is not normalized.'],
+  ['\u27e8J\u2081\u00b7J\u2082\u27e9 in this state (\u0127\u00b2)',v=>v<0,'A negative scalar product: the two angular momenta are pointing against each other, as they do in the lowest total.'],
+  ['Number of states',v=>v>=20,'A large product space. Coupling is a change of basis in it, not a reduction: the number of states never changes.'],
+  ['Number of states',v=>v<=4,'The smallest interesting case: two spins of one half give four states, which split into one singlet and three triplets.']]});
+
+A('zeeman-effect',{page:'quantum_atoms',
+ try:'raise the field until the regime changes from Zeeman to Paschen-Back.',
+ ok:'The weak-field regime, where each level keeps its own g factor and splits evenly.',
+ start:'The two levels have very different g factors, so their sublevels fan out at different rates and the pattern is anomalous rather than normal.',
+ rules:[
+  ['Regime',v=>typeof v==='string'&&v.indexOf('Paschen')>=0,'The field has broken the spin-orbit coupling. Spin and orbit now follow the field separately, and the pattern rearranges into the Paschen-Back form.'],
+  ['\u00b5_B B / splitting',v=>v>0.3&&v<3,'Field and spin-orbit coupling are comparable, which is the awkward middle where neither limit applies and the levels bend.'],
+  ['g factor of the upper level',(v,p,m)=>Math.abs(v-m['g factor of the lower level'])>0.5,'The two levels have very different g factors, so their sublevels fan out at different rates and the pattern is anomalous rather than normal.'],
+  ['Zeeman energy \u00b5_B B (cm\u207b\u00b9)',(v,p)=>p.B===0,'With no field there is nothing to split; every sublevel is degenerate.']]});
+
+A('ring-flux',{page:'quantum_atoms',
+ try:'sweep the flux through a whole quantum and watch the ground state hand over to the next level.',
+ ok:'A persistent current driven by flux the electron never touches, which is the Aharonov-Bohm effect made concrete.',
+ start:'A persistent current driven by flux the electron never touches, which is the Aharonov-Bohm effect made concrete.',
+ rules:[
+  ['Ground state angular momentum (\u0127)',(v,p)=>Math.abs(Math.abs(p.f%1)-0.5)<0.2,'You are near half a flux quantum, where two states come together and the ground state changes hands. The persistent current flips sign there.'],
+  ['Persistent current (nA)',v=>Math.abs(v)<1e-3,'No current flows. At an integer number of flux quanta the ring cannot tell the flux is there at all.'],
+  ['Field for one flux quantum (T)',v=>v<0.01,'A large ring needs only a tiny field for one flux quantum, which is why these experiments use micrometre rings and millitesla fields.'],
+  ['Energy scale \u0127\u00b2/2mr\u00b2 (meV)',v=>v<0.01,'The level spacing is microelectronvolts, so this ring has to be held well below a kelvin for any of it to matter.']]});
+
+A('landau-levels',{page:'quantum_atoms',
+ try:'tune the field until the filling factor passes through a whole number and the Hall plateau appears.',
+ ok:'A filling factor near two, which is where the first quantum Hall plateau sits in a clean sample.',
+ start:'A filling factor near two, which is where the first quantum Hall plateau sits in a clean sample.',
+ rules:[
+  ['Filling factor',(v,p)=>Math.abs(v-Math.round(v))<0.05&&v>=1,'The filling factor is at a whole number, so the Fermi level sits in a gap. This is where the Hall resistance locks onto its plateau.'],
+  ['Cyclotron energy (meV)',(v,p,m)=>v<3*p.w,'The levels are no broader than they are far apart, so disorder is smearing them into each other and the quantization is lost.'],
+  ['Filling factor',v=>v>20,'Many levels are filled, so the steps are small next to the classical Hall line and the quantum effects are hard to pick out.'],
+  ['Spin splitting (meV)',(v,p,m)=>v>0.3*m['Cyclotron energy (meV)'],'The spin splitting is a sizeable fraction of the cyclotron energy, so the levels of neighbouring orbits interleave.']]});
+
+A('identical-particles',{page:'quantum_many',
+ try:'switch between fermions, bosons and distinguishable particles and watch the mean distance change.',
+ ok:'Antisymmetry is keeping the two particles apart, with no interaction anywhere in the calculation.',
+ start:'The probability of finding the two at the same place is exactly zero. Nothing repels them; the antisymmetry does it on its own.',
+ rules:[
+  ['Density where x\u2081 = x\u2082',v=>v<1e-9,'The probability of finding the two at the same place is exactly zero. Nothing repels them; the antisymmetry does it on its own.'],
+  ['Probability to be closer than 0.1 L (%)',v=>v>8,'These particles cluster, which is the bosonic case: symmetry draws them together as surely as it pushed the fermions apart.'],
+  ['Energy (E\u2081 of the box)',(v,p)=>p.a===p.b&&typeof p.s==='string'&&p.s.indexOf('Fermi')===0,'Two fermions cannot share a level. This configuration is forbidden, and that is the exclusion principle rather than a force.'],
+  ['Mean distance \u221a\u27e8(x\u2081\u2212x\u2082)\u00b2\u27e9 / L',v=>v>0.42,'A larger mean separation than distinguishable particles would show: this is the exchange hole, and it costs no energy to maintain.']]});
+
+A('helium-atom',{page:'quantum_many',
+ try:'tune the effective charge away from its best value and watch the variational energy rise.',
+ ok:'The best simple trial function, still more than an electronvolt above the true energy.',
+ start:'Over an electronvolt is missing. No single product of orbitals can describe two electrons that avoid each other, and that gap is what correlation methods exist to recover. Ignoring the repulsion puts the energy below the true value, which is a useful reminder that it is not a variational answer.',
+ rules:[
+  ['Correlation missed by the best function (eV)',v=>v>1,'Over an electronvolt is missing. No single product of orbitals can describe two electrons that avoid each other, and that gap is what correlation methods exist to recover.'],
+  ['Best effective charge',(v,p)=>Math.abs(p.s-v)>0.05,'You are away from the best effective charge, so the energy is above the variational minimum. The principle guarantees it can only be above.'],
+  ['Without repulsion (eV)',(v,p,m)=>v<m['Accurate non-relativistic energy (eV)'],'Ignoring the repulsion puts the energy below the true value, which is a useful reminder that it is not a variational answer.'],
+  ['Triplet\u2013singlet gap of 1s2s, first order (eV)',v=>v>1,'A gap of electronvolts between triplet and singlet, from exchange alone. Magnetism in solids is built out of exactly this term.']]});
+
+A('fermi-gas',{page:'quantum_many',
+ try:'raise the temperature towards the Fermi temperature and watch the distribution finally soften.',
+ ok:'A degenerate gas: room temperature is a fraction of a per cent of the Fermi temperature, so the metal is effectively cold.',
+ start:'Tens of gigapascals of degeneracy pressure at absolute zero, with no temperature and no interaction behind it. The same pressure holds a white dwarf up. Electrons at the Fermi surface move at over a thousand kilometres a second, and they do so at absolute zero. That speed is pure exclusion.',
+ rules:[
+  ['Fermi temperature (K)',(v,p)=>p.T>0.1*v,'The temperature is a tenth of the Fermi temperature or more, so the gas is no longer degenerate and the classical picture starts to return.'],
+  ['Chemical potential (eV)',(v,p,m)=>Math.abs(v-m['Fermi energy (eV)'])>0.02*m['Fermi energy (eV)'],'The chemical potential has moved noticeably below the Fermi energy, which only happens once the thermal smearing is a real fraction of it.'],
+  ['Pressure at T = 0 (GPa)',v=>v>20,'Tens of gigapascals of degeneracy pressure at absolute zero, with no temperature and no interaction behind it. The same pressure holds a white dwarf up.'],
+  ['Fermi velocity (10\u2076 m/s)',v=>v>1.5,'Electrons at the Fermi surface move at over a thousand kilometres a second, and they do so at absolute zero. That speed is pure exclusion.']]});
+
+A('heisenberg-chain',{page:'quantum_many',
+ try:'make the coupling ferromagnetic and watch the ground state energy and the gap change character.',
+ ok:'An antiferromagnetic ring near the isotropic point, whose energy per spin is already close to the infinite-chain value.',
+ start:'An antiferromagnetic ring near the isotropic point, whose energy per spin is already close to the infinite-chain value.',
+ rules:[
+  ['Ground state energy per spin (|J|)',(v,p)=>p.J<0,'A ferromagnetic chain: every spin aligns, the ground state is simple, and the interesting physics moves into the excitations.'],
+  ['Gap to the next level (meV)',(v,p)=>v<0.05*Math.abs(p.J),'The gap has nearly closed. A gapless chain is what the Bethe ansatz predicts in the thermodynamic limit, and small rings approach it from above.'],
+  ['Number of states',v=>v>=512,'A thousand states and more: this is where exact diagonalization starts to hurt, and why the field invented better methods.'],
+  ['Ground state energy per spin (|J|)',(v,p)=>Math.abs(p.D)>1.5,'Strong anisotropy, so the chain is closer to an Ising magnet than to a Heisenberg one and the ground state orders.']]});
+
+A('hubbard-dimer',{page:'quantum_many',
+ try:'raise the repulsion well past the hopping and watch the bond turn into two local spins.',
+ ok:'Between the two limits: partly a bond, partly a pair of spins, which is where real molecules usually sit.',
+ start:'Between the two limits: partly a bond, partly a pair of spins, which is where real molecules usually sit.',
+ rules:[
+  ['Regime',v=>typeof v==='string'&&v.indexOf('local')>=0,'Strong repulsion has localized the electrons. What is left of the bond is an exchange coupling between two spins, close to four t squared over U.'],
+  ['Regime',v=>typeof v==='string'&&v.indexOf('molecular')>=0,'Hopping dominates, so the electrons share a molecular orbital and double occupation costs them little.'],
+  ['Double occupation (%)',v=>v<2,'Almost no double occupation left. The electrons are avoiding each other completely, which is what makes a Mott insulator.'],
+  ['Exchange splitting singlet\u2013triplet (eV)',(v,p,m)=>Math.abs(v-m['Estimate 4t\u00b2U/(U\u00b2 \u2212 \u03b4\u00b2) (eV)'])>0.2*v,'The simple estimate for the exchange is some way off, because it assumes the repulsion is much larger than the hopping.']]});
+
+A('bell-test',{page:'quantum_many',
+ try:'lower the visibility towards 0.71 and watch the violation vanish.',
+ ok:'A violation of many standard deviations, with the angles at their optimal spacing.',
+ start:'A violation of many standard deviations, with the angles at their optimal spacing.',
+ rules:[
+  ['S measured',v=>v<=2,'No violation: this result is within reach of a local theory, so nothing here needs quantum mechanics.'],
+  ['Violation in standard deviations',v=>v<3,'Under three standard deviations. With this many pairs the claim is not yet safe; collect more or improve the visibility.'],
+  ['S in theory',(v,p,m)=>v>0.98*m['Quantum limit 2\u221a2'],'You are at the quantum limit, which needs both perfect pairs and the optimal angles. No theory, quantum or otherwise, goes past it.'],
+  ['Visibility needed at the best angles',(v,p)=>p.V<v,'Your visibility is below what the best angles require, so no choice of angles will show a violation.']]});
+
+A('entanglement-dynamics',{page:'quantum_many',
+ try:'shorten the dephasing time and watch the entanglement die before the gate finishes.',
+ ok:'The coupling builds a nearly maximal entanglement in about the time a full gate should take.',
+ start:'At its most entangled, qubit A on its own is almost completely mixed. That is the trade: the pair knows everything, each half knows nothing. Nothing is left at the end of the window. Entanglement generated coherently can be undone just as coherently.',
+ rules:[
+  ['Largest entanglement (1 = Bell state)',v=>v<0.5,'The pair never gets close to a Bell state. Either dephasing is faster than the coupling or the starting angles do not let the interaction act.'],
+  ['Length of the Bloch vector of A there',v=>v<0.1,'At its most entangled, qubit A on its own is almost completely mixed. That is the trade: the pair knows everything, each half knows nothing.'],
+  ['Reached after (\u00b5s)',(v,p)=>p.T<3*v,'Dephasing time and gate time are within a factor of three, so a good part of the entanglement is lost while it is being made.'],
+  ['Entanglement at the end',v=>v<0.01,'Nothing is left at the end of the window. Entanglement generated coherently can be undone just as coherently.']]});
+
+A('quantum-eraser',{page:'quantum_many',
+ try:'reduce the path marking and watch the plain fringes come back without any partner needed.',
+ ok:'Marked paths, no fringes in the raw counts, and full fringes once the partner is used to sort them.',
+ start:'No fringes in the raw counts, because the path is marked. Nothing has been undone yet. Sorting by the partner result recovers the fringes. Nothing travelled backwards: the subsets were always there, hidden in the sum.',
+ rules:[
+  ['Visibility without looking at the partner',v=>v<0.05,'No fringes in the raw counts, because the path is marked. Nothing has been undone yet.'],
+  ['Visibility for partner result +',(v,p,m)=>v>0.8&&m['Visibility without looking at the partner']<0.2,'Sorting by the partner result recovers the fringes. Nothing travelled backwards: the subsets were always there, hidden in the sum.'],
+  ['Path knowledge',v=>v<0.2,'The path is barely marked, so the interference was never lost and there is nothing to erase.'],
+  ['Share of result + (%)',(v,p)=>p.N<500,'With so few pairs the two subsets are small, and their visibilities carry an error bar worth taking seriously.']]});
+
+A('cat-state',{page:'quantum_many',
+ try:'raise the loss and watch the fringes of the cat die far faster than its energy does.',
+ ok:'A cat with its interference intact: the Wigner function is still negative, which no classical state manages.',
+ start:'A cat with its interference intact: the Wigner function is still negative, which no classical state manages.',
+ rules:[
+  ['Fringe contrast left',v=>v<0.1,'The fringes have gone. What is left is a classical mixture of two places, which is exactly what decoherence makes of a cat.'],
+  ['Loss that halves the fringes (%)',v=>v<5,'A few per cent of loss would halve the fringes. The bigger the cat, the more fragile it is, and that is why we never see large ones.'],
+  ['Negative volume of the Wigner function',v=>v<0.01,'No negativity left, so nothing here is beyond a classical description.'],
+  ['Distance of the two parts (units of \u0394x vacuum)',v=>v<2,'The two parts overlap, so this is hardly a cat: the distinctness of the two states is the whole point.']]});
+
+A('perturbation-theory',{page:'quantum_approx',
+ try:'raise the strength until second order is worse than first, which is how a series announces its own failure.',
+ ok:'A small perturbation: both orders are close, and second order is the better of the two.',
+ start:'A small perturbation: both orders are close, and second order is the better of the two.',
+ rules:[
+  ['Error of the second order (%)',(v,p,m)=>v>m['Error of the first order (%)'],'Second order is now worse than first. The series has stopped converging, and adding terms will not rescue it.'],
+  ['Error of the first order (%)',v=>v>10,'First order is out by more than a tenth. This is no longer a small correction to the oscillator.'],
+  ['Error of the first order (%)',(v,p)=>p.t.indexOf('x\u00b3')>=0,'A cubic term has no first-order shift at all by symmetry, so everything you see here comes from second order.'],
+  ['Exact energy (\u0127\u03c9)',(v,p)=>p.n>=6,'A high level reaches further out, where the extra term is largest, so perturbation theory fails there first.']]});
+
+A('stark-effect',{page:'quantum_approx',
+ try:'raise the field towards the classical ionization value and watch the shift stop being linear.',
+ ok:'A linear Stark effect, which only hydrogen shows at first order because its levels are degenerate.',
+ start:'A linear Stark effect, which only hydrogen shows at first order because its levels are degenerate.',
+ rules:[
+  ['Field / ionization field',v=>v>0.3,'You are approaching the field that pulls the electron off altogether, so the level is really a resonance with a finite lifetime.'],
+  ['Linear splitting of the outer states (meV)',(v,p)=>p.n===1,'The ground state has no linear Stark effect: with no degenerate partner of opposite parity, the shift starts at second order.'],
+  ['States in the shell without spin',v=>v>=25,'A large shell, so the field spreads it into a wide fan of states. This is the Stark manifold that Rydberg experiments work in.'],
+  ['Classical ionization field (V/\u00b5m)',(v,p)=>p.F>v,'The field is past the classical ionization threshold, so this bound state should not be thought of as bound at all.']]});
+
+A('variational-method',{page:'quantum_approx',
+ try:'move the width away from its best value and watch the energy rise, never fall.',
+ ok:'Close to the best Gaussian, and still above the true energy, as the variational principle guarantees.',
+ start:'Well above the best this trial function can do. Every variational energy is an upper bound, so the lowest one you find is the best one. The best function overlaps the true one by more than ninety-nine per cent, yet the energy is still off. Energies are more forgiving than wavefunctions.',
+ rules:[
+  ['Energy of this trial function',(v,p,m)=>v>1.2*m['Best variational energy'],'Well above the best this trial function can do. Every variational energy is an upper bound, so the lowest one you find is the best one.'],
+  ['Error of the best energy (%)',v=>v>5,'Even at its best the Gaussian is several per cent high, because its shape is wrong for this potential rather than its width.'],
+  ['Overlap of the best function with the true one (%)',v=>v>99,'The best function overlaps the true one by more than ninety-nine per cent, yet the energy is still off. Energies are more forgiving than wavefunctions.'],
+  ['Error of the best energy (%)',v=>v<0.01,'Essentially exact, which happens when the trial shape is the right one: a Gaussian is exactly the harmonic ground state.']]});
+
+A('wkb-method',{page:'quantum_approx',
+ try:'look at the error of the ground state and of level seven, and see which one WKB is built for.',
+ ok:'WKB is poor at the bottom and good further up, which is what a semiclassical method should do.',
+ start:'The error falls away sharply with level number. WKB assumes the wavelength changes slowly, and that is only true once there are many nodes. The levels grow as a power of n set by the shape of the well: a box gives two, a harmonic well gives one, and a Coulomb well gives minus two.',
+ rules:[
+  ['Error, ground state (%)',(v,p,m)=>v>10*m['Error, level 7 (%)'],'The error falls away sharply with level number. WKB assumes the wavelength changes slowly, and that is only true once there are many nodes.'],
+  ['Error, ground state (%)',v=>v<1,'Even the ground state is close, which happens for a harmonic potential: WKB is exact there, for reasons that have to do with the turning points.'],
+  ['Growth of the energies',v=>typeof v==='string','The levels grow as a power of n set by the shape of the well: a box gives two, a harmonic well gives one, and a Coulomb well gives minus two.'],
+  ['Error, level 7 (%)',v=>v>1,'Still out by a per cent at level seven, so this potential is a hard one for a semiclassical treatment.']]});
+
+A('avoided-crossing',{page:'quantum_approx',
+ try:'set the coupling to zero and watch the avoided crossing become a real one.',
+ ok:'A clean avoided crossing: the gap at its narrowest is twice the coupling, whatever the slopes are.',
+ start:'Second-order perturbation theory overshoots badly here, because the two levels are too close for it to treat one as a correction to the other.',
+ rules:[
+  ['Smallest gap (meV)',v=>v<1e-6,'With no coupling the levels simply cross. States that do not talk to each other are free to be degenerate.'],
+  ['Share of state A in the upper level (%)',v=>Math.abs(v-50)<2,'At the centre of the crossing the two states are mixed half and half, and neither label means anything there.'],
+  ['Exact shift (meV)',(v,p,m)=>Math.abs(v-m['Second-order shift (meV)'])>0.3*Math.abs(v),'Second-order perturbation theory overshoots badly here, because the two levels are too close for it to treat one as a correction to the other.'],
+  ['Share of state A in the upper level (%)',v=>v>95,'Far from the crossing the levels have almost pure character again, which is why adiabatic and diabatic labels agree out here.']]});
+
+A('driven-transition',{page:'quantum_approx',
+ try:'lengthen the time until first-order theory passes one and plainly breaks.',
+ ok:'A weak enough drive that first order is still a fair guide to the exact answer.',
+ start:'First order is only rough here. It has no way to notice that the lower state is being emptied.',
+ rules:[
+  ['Perturbation theory',v=>typeof v==='string'&&v.indexOf('rough')>=0,'First order is only rough here. It has no way to notice that the lower state is being emptied.'],
+  ['First-order probability',v=>v>0.5,'A first-order probability this large is a contradiction in terms: the theory assumes almost nothing has happened.'],
+  ['Line width 2\u03c0\u0127/t (\u00b5eV)',(v,p)=>Math.abs(p.d)>v,'Your detuning is larger than the width the pulse length allows, so the transition is strongly suppressed.'],
+  ['Exact probability (rotating wave)',(v,p,m)=>Math.abs(v-m['First-order probability'])>0.2*v,'Exact and first-order answers differ by more than a fifth, which is the honest point to stop trusting the series.']]});
+
+A('golden-rule',{page:'quantum_approx',
+ try:'widen the spacing of the levels until the decay turns back into a recurrence.',
+ ok:'Exponential decay followed by a return, which is what a finite set of levels always does in the end.',
+ start:'The decay turns around and comes back. A true continuum would never do this, which is the quiet assumption inside the golden rule. Your window is longer than the return time, so you are watching the recurrence rather than the decay.',
+ rules:[
+  ['\u0393 / level distance',v=>v<0.3,'The width is smaller than the level spacing, so the levels are resolved and there is no continuum to decay into. The golden rule needs one.'],
+  ['Behaviour',v=>typeof v==='string'&&v.indexOf('return')>=0,'The decay turns around and comes back. A true continuum would never do this, which is the quiet assumption inside the golden rule.'],
+  ['Return time h/\u03b4 (ps)',(v,p)=>p.t>v,'Your window is longer than the return time, so you are watching the recurrence rather than the decay.'],
+  ['Lifetime (ps)',(v,p,m)=>v<0.1*m['Return time h/\u03b4 (ps)'],'The decay is over long before the recurrence, which is the window in which the golden rule is exactly right.']]});
+
+A('moving-wall',{page:'quantum_approx',
+ try:'make the change very slow and watch the particle stay in its own level.',
+ ok:'Between sudden and adiabatic, where neither simple rule gives the answer.',
+ start:'The particle has gained a lot of energy, which is what a fast change costs. Doing it slowly is free.',
+ rules:[
+  ['Probability to stay in the level',v=>v>0.98,'The change is slow enough that the particle follows its own level throughout. This is the adiabatic theorem in action.'],
+  ['Probability to stay in the level',(v,p,m)=>Math.abs(v-m['Same for a sudden change'])<0.02,'As good as sudden: the wall moves faster than the particle can respond, so the wavefunction is simply reinterpreted in the new box.'],
+  ['Mean final energy (initial E\u2081)',(v,p,m)=>v>2*m['Energy after a very slow change'],'The particle has gained a lot of energy, which is what a fast change costs. Doing it slowly is free.'],
+  ['Sum of the probabilities',v=>Math.abs(v-1)>1e-4,'The probabilities do not add to one, which means the expansion is missing levels rather than anything physical.']]});
+
+A('partial-waves',{page:'quantum_approx',
+ try:'lower the energy until only the s wave still scatters.',
+ ok:'A few partial waves in play, which is what makes the expansion worth doing at this energy.',
+ start:'The s-wave phase shift is close to ninety degrees, so that channel is at its unitarity limit: no potential scatters harder in it, whatever its depth.',
+ rules:[
+  ['k\u00b7a',v=>v<1,'Below one, only the s wave reaches the target: the others are held off by the centrifugal barrier. Cold scattering is always s wave.'],
+  ['k\u00b7a',v=>v>8,'Many partial waves contribute, so the sum converges slowly and the classical picture is the easier one.'],
+  ['Phase shift l = 0 (\u00b0)',v=>Math.abs(Math.sin(v*Math.PI/180))>0.98,'The s-wave phase shift is close to ninety degrees, so that channel is at its unitarity limit: no potential scatters harder in it, whatever its depth.'],
+  ['Scattering length (nm)',(v,p)=>Math.abs(v)>3*p.a,'The scattering length is far larger than the sphere, which means a bound or virtual state is sitting close to zero energy.']]});
+
+A('born-scattering',{page:'quantum_approx',
+ try:'lower the energy and watch the Born approximation drift away from the exact answer.',
+ ok:'Fast enough that Born is close: the particle barely notices the potential as it passes.',
+ start:'Fast enough that Born is close: the particle barely notices the potential as it passes.',
+ rules:[
+  ['Coupling B/k (small = Born is good)',v=>v>1,'The coupling is no longer small next to the momentum, so the first Born approximation has lost its justification.'],
+  ['Born cross-section (nm\u00b2)',(v,p,m)=>Math.abs(v-m['Exact cross-section (nm\u00b2)'])>0.2*m['Exact cross-section (nm\u00b2)'],'Born and exact differ by more than a fifth here, which is the practical point at which to stop quoting it.'],
+  ['Differential value at 90\u00b0 (nm\u00b2)',(v,p,m)=>Math.abs(v-m['Rutherford value at 90\u00b0 (nm\u00b2)'])>0.1*m['Rutherford value at 90\u00b0 (nm\u00b2)'],'Screening is cutting the large-angle scattering below the Rutherford value, which is how the size of the screening cloud shows up.'],
+  ['k\u00b7a',v=>v<1,'The wavelength is longer than the screening length, so the collision cannot resolve the charge at all and the scattering is nearly isotropic.']]});
 })();
