@@ -16,9 +16,17 @@ if(kind==='spin'&&mod==='isotopes'&&controls&&!document.getElementById('blochPro
  const input=document.createElement('input');input.type='number';input.id='blochProbeTime';input.min='0';input.max='100';input.step='any';input.value='0.002';
  extra.appendChild(input);controls.appendChild(extra);
 }
-const number=(id,fallback=0)=>{let e=document.getElementById(id);if(!e)return fallback;let n=e.valueAsNumber===undefined?Number(e.value):e.valueAsNumber;return Number.isFinite(n)?n:fallback;};
-const selected=(id,fallback='')=>document.getElementById(id)?.value??fallback;
-const enabled=id=>Boolean(document.getElementById(id)?.checked);
+/* The simulations are now library experiments, so their controls carry the engine's p_ prefix and
+   show readable labels; these three readers accept either form. */
+const CODE={'¹⁴N':'N14','¹H':'H1','²H':'H2','¹³C':'C13','¹⁵N':'N15','¹²C':'C12','No nucleus':'none',
+ 'Singlet':'S','Triplet T₀':'T0','Triplet T₊':'T+','Triplet T₋':'T−','Triplet mixture':'T','Uncorrelated mixture':'mixed',
+ 'None':'none','180° x on A':'x','180° z on A':'z','90° y on A':'y','¹H → ²H':'H','¹⁴N → ¹⁵N':'N','¹³C → ¹²C':'C'},
+ NUM={'Radical A':0,'Radical B':1,x:0,y:1,z:2},ALIAS={a:'mw1',b:'mw2',c:'rf',nuclei:'bath'};
+const field=id=>document.getElementById(id)||document.getElementById('p_'+id)||(ALIAS[id]?document.getElementById('p_'+ALIAS[id]):null);
+const number=(id,fallback=0)=>{let e=field(id);if(!e)return fallback;if(e.tagName==='SELECT'&&e.value in NUM)return NUM[e.value];
+ let n=e.valueAsNumber===undefined?Number(e.value):e.valueAsNumber;return Number.isFinite(n)?n:fallback;};
+const selected=(id,fallback='')=>{const v=field(id)?.value;if(v==null)return fallback;return CODE[v]??(window.QSeq?.rpBaths?.[v])??v;};
+const enabled=id=>{const e=field(id);return e?(e.type==='checkbox'?e.checked:e.value==='On'):false;};
 const rad=x=>x*Math.PI/180;
 const colors=['#99f2dc','#c8b4ff','#ffd68a','#ffb8b4'];
 const fmt=x=>Math.abs(x)<1e-10?'0':Number(x.toPrecision(5)).toString();

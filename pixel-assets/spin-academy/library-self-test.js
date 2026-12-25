@@ -1,7 +1,7 @@
 /* Run with: node pixel-assets/spin-academy/library-self-test.js
    Runs every library experiment with every option and compares key results with theory. */
-'use strict';require('./physics.js');require('./library/engine.js');require('./library/sequence.js');const Q=globalThis.QSeq;
-['nmr-fundamentals','nmr-transfer','nmr-2d','nmr-bio','nmr-solids','nmr-imaging','epr-cw','epr-pulsed','epr-hyperfine','epr-dipolar','qis-control','qis-gates','qis-algorithms','qis-sensing','odmr','spin-chemistry'].forEach(f=>{require('./library/notes/'+f+'.js');require('./library/'+f+'.js');});require('./library/refs.js');const LIB=Object.keys(QSeq.theory).length;require('./library/notes/foundations.js');
+'use strict';require('./physics.js');require('./radical-physics.js');require('./advanced-physics.js');require('./library/engine.js');require('./library/sequence.js');const Q=globalThis.QSeq;
+['nmr-fundamentals','nmr-transfer','nmr-2d','nmr-bio','nmr-solids','nmr-imaging','epr-cw','epr-pulsed','epr-hyperfine','epr-dipolar','qis-control','qis-gates','qis-algorithms','qis-sensing','odmr','spin-chemistry','foundations','radical-pairs','radicalpy'].forEach(f=>{require('./library/notes/'+({'radical-pairs':'foundations','foundations':'foundations','radicalpy':'radicalpy'}[f]||f)+'.js');require('./library/'+f+'.js');});require('./library/refs.js');const LIB=Object.keys(QSeq.theory).length;
 let bad=0,runs=0;const fail=m=>{bad++;console.error('FAIL',m);},def=e=>Object.fromEntries(e.params.map(p=>[p.key,p.options?p.options[0]:p.def]));
 const run=(id,o={})=>{const e=Q.registry[id];if(!e)throw Error('missing '+id);return e.run({...def(e),...o});};
 const metric=(o,s)=>{const m=o.metrics.find(([k])=>k.includes(s));if(!m)throw Error('metric '+s);return m[1];};
@@ -9,8 +9,7 @@ const near=(n,a,b,t)=>{runs++;if(!(Math.abs(a-b)<=t))fail(`${n}: ${a}, expected 
 const finite=(id,o)=>{runs++;for(const p of o.plots||[])for(const s of p.series)if(!s.x.length||s.x.length!==s.y.length||!Array.from(s.x).every(Number.isFinite)||!Array.from(s.y).every(Number.isFinite))fail(id+' plot '+p.title);for(const m of o.maps||[])if(m.z.length!==m.xs.length*m.ys.length||!Array.from(m.z).every(Number.isFinite))fail(id+' map '+m.title);};
 for(const e of Object.values(Q.registry)){for(const v of [{},...e.params.filter(p=>p.options).flatMap(p=>p.options.slice(1).map(o=>({[p.key]:o,...(e.presets&&e.presets.key===p.key?e.presets.values[o]:{})})))])try{finite(e.id,run(e.id,v));}catch(x){fail(`${e.id} ${JSON.stringify(v)}: ${x.message}`);}}
 if(LIB!==Object.keys(Q.registry).length)fail('notes without an experiment');
-{const fs=require('fs'),dir=__dirname+'/../../tutorials/',tools=fs.readdirSync(dir).filter(f=>fs.readFileSync(dir+f,'utf8').includes('data-note="'+f.slice(0,-5)+'"')).map(f=>f.slice(0,-5));runs++;if(tools.length!==Object.keys(Q.theory).length-LIB||tools.some(t=>!Q.theory[t]))fail('foundation pages and notes do not match');}
-{const n=new Set(Object.keys(Q.theory));require('./library/notes/radicalpy.js');const extra=Object.keys(Q.theory).filter(k=>!n.has(k));if(extra.length!==5)fail('RadicalPy experiment guides');for(const id in Q.theory){runs++;const t=Q.theory[id];if(t.measured.length<20||!t.pros.length||!t.cons.length||[t.measured,...t.pros,...t.cons].some(x=>!/[.]$/.test(x)))fail(id+': experiment guide missing or incomplete');}for(const k of extra)delete Q.theory[k];}
+for(const id in Q.theory){runs++;const t=Q.theory[id];if(t.measured.length<20||!t.pros.length||!t.cons.length||[t.measured,...t.pros,...t.cons].some(x=>!/[.]$/.test(x)))fail(id+': experiment guide missing or incomplete');}
 // glossary: every concept compares at least two fields, every link leads to an experiment or a page
 {const G=require('./library/glossary.js'),fs=require('fs'),seen=new Set();for(const c of G.compare){runs++;if(!c.text||G.fields.some(([k])=>!c.f[k])||Object.values(c.f).filter(v=>v!=='—').length<2)fail('glossary '+c.name);if(seen.has(c.name))fail('glossary twice '+c.name);seen.add(c.name);for(const id of c.ids){const l=G.link(id);if(!fs.existsSync(__dirname+'/../../tutorials/'+l.href.split('#')[0]))fail('glossary link '+id);}}for(const c of G.bridge)if(c.text.split(' | ').length!==3)fail('glossary bridge '+c.name);for(const c of G.traps)if(c.text.split(' | ').length<2||c.text.split(' | ').some(x=>!x.includes(': ')))fail('glossary word '+c.name);const n=G.az.map(a=>a.name);if(new Set(n).size!==n.length||G.az.some(a=>a.fields.some(k=>k!=='all'&&!G.fields.some(f=>f[0]===k))))fail('glossary A–Z');}
 for(const id in Q.theory){runs++;const t=Q.theory[id];if(!t||t.text.length<60||!t.eq.length)fail(id+': theory or equations missing');else{for(const [q,d] of t.eq)try{if(!d||!Q.mathml(q))fail(id+': equation '+q);}catch(x){fail(id+': '+x.message);}if(!t.ref.some(k=>Q.refs[k]))fail(id+': no reference');for(const k of t.ref)if(!Q.refs[k])fail(id+': unknown reference '+k);}}
@@ -73,4 +72,66 @@ T('coupled protons',()=>{
  const ab=run('coupled-protons',{n:2,d1:1,d2:1.04,J12:12}),r=rows(ab).map(v=>v[1]).sort((a,b)=>a-b),dv=.04*400.2238,C=Math.hypot(dv,12);near('AB roof effect',r[3]/r[0],(C+12)/(C-12),2e-3);});
 T('compass',()=>{const y=top(run('compass-anisotropy'))[1];near('Inclination symmetry',y[0],y.at(-1),1e-9);});
 T('TTA',()=>{const o=run('triplet-triplet-annihilation',{D:0,E:0});near('Pair of isotropic triplets',metric(o,'zero field'),1/18,1e-6);const q=run('triplet-triplet-annihilation',{avg:'Single orientation',Bm:10000}),y=q.plots[0].series[0].y;near('Zero field: three states with 1/3 singlet character',metric(q,'zero field'),1/12,1e-6);near('High field: two states with 1/3 and 2/3',y.at(-1),100*((.25+.4)/.75-1),.05);});
+/* ---- the simulations that came from the spin and radical-pair modules --------------------------- */
+T('CW EPR powder',()=>{const o=run('cw_epr'),h=6.62607015e-34,uB=9.2740100783e-24,g=metric(o,'g isotropic');
+ near('resonance field',metric(o,'Nominal resonance'),9.5e9*h/(g*uB)*1e3,1e-3);
+ const flat=run('cw_epr',{gp:2,gt:2,ap:0,at:0,D:0,strain:0,center:339.4}),y=flat.plots[0].series[0];
+ near('isotropic g gives one line at the nominal field',y.x[y.y.indexOf(Math.max(...y.y))],metric(flat,'Nominal resonance'),.05);});
+T('magnetic isotopes',()=>{const o=run('magnetic_isotopes');near('¹H at 9.4 T',metric(o,'frequency here'),42.5774785*9.4,.01); /* the stored γ is rounded */
+ near('¹H receptivity',metric(o,'receptivity'),.999885,1e-6);near('hydrogen has two magnetic isotopes',metric(o,'Magnetic isotopes listed'),2,0);});
+T('thermal polarization',()=>{const o=run('thermal_polarization'),k=1.380649e-23,h=6.62607015e-34,Temp=Q.registry.thermal_polarization.params.find(p=>p.key==='T').def;
+ near('Boltzmann electron polarization',metric(o,'Signed polarization'),-Math.tanh(h*metric(o,'Larmor frequency')*1e6/(2*k*Temp)),1e-9);
+ near('ppm matches the polarization',metric(o,'Magnitude (ppm)'),Math.abs(metric(o,'Signed polarization'))*1e6,1e-6);
+ near('¹H is the reference',metric(run('thermal_polarization',{species:'1H'}),'Frequency relative'),1,1e-12);});
+T('triplet zero-field splitting',()=>{const o=run('triplet_zfs');
+ near('the three zero-field gaps add up',metric(o,'1→2')+metric(o,'2→3'),metric(o,'1→3'),1e-9);
+ const iso=run('triplet_zfs',{D:0,E:0});near('no splitting without D and E',metric(iso,'Zero-field 1→3'),0,1e-9);});
+T('three-channel laboratory',()=>{const flat=run('three_channel',{A:0,B:0,nu:0,t1:1e6,t2:1e6});
+ near('no modulation without a coupling and without relaxation',metric(flat,'Modulation depth'),0,1e-6);
+ const off=run('three_channel',{mw1:'Off',mw2:'Off',rf:'Off'});near('nothing is detected with every channel off',metric(off,'Signal at the final delay'),0,1e-12);});
+T('pulse sequences',()=>{const o=run('pulse_sequences',{example:'Hahn echo',t1:1e9,t2:1e9,offset:.3,tau:1});
+ near('the echo refocuses the offset',metric(o,'Signal at the start of acquisition'),metric(run('pulse_sequences',{example:'Hahn echo',t1:1e9,t2:1e9,offset:0,tau:1}),'Signal at the start of acquisition'),1e-9);});
+T('quantum gates',()=>{const o=run('quantum_gates');near('a Bell pair is pure',metric(o,'Purity'),1,1e-9);
+ near('and maximally entangled',metric(o,'Concurrence'),1,1e-9);near('with two equal outcomes',metric(o,'Largest probability'),.5,1e-9);});
+T('radical pair levels',()=>{const o=run('rp_energy');near('two electrons and one ¹⁴N',metric(o,'Hilbert dimension'),12,0);
+ near('exchange splitting',metric(o,'Exchange splitting'),2,1e-9);
+ near('singlet and triplet yields add to one',metric(o,'Singlet yield')+metric(o,'Triplet yield'),100,1e-9);
+ near('no spread without couplings',metric(run('rp_energy',{Axy:0,Az:0,J:0,r:0}),'Zero-field spread'),0,1e-9);});
+T('radical pair entanglement',()=>{near('a singlet pair starts with perfect fidelity',metric(run('rp_entanglement'),'fidelity at t = 0'),1,1e-9);
+ near('and a triplet pair with none',metric(run('rp_entanglement',{initial:'Triplet T₀'}),'fidelity at t = 0'),0,1e-9);});
+T('pulsed radical pair',()=>{near('a 360° pulse changes nothing',metric(run('rp_pulse',{angle:360}),'Change made by the pulse'),0,1e-9);
+ near('and no pulse changes nothing',metric(run('rp_pulse',{angle:0}),'Change made by the pulse'),0,1e-9);});
+T('magnetic isotope effect',()=>{const R=globalThis.QRadical,o=run('rp_isotopes');
+ near('the coupling scales with γ',metric(o,'Signed scaling'),R.isotopes.H2.gamma/R.isotopes.H1.gamma,1e-9);
+ near('¹²C carries no coupling',metric(run('rp_isotopes',{sub:'¹³C → ¹²C'}),'Signed scaling'),0,1e-9);});
+T('exchange and dipolar coupling',()=>{const o=run('rp_dipolar');near('no dipolar coupling at r = 0',metric(o,'Dipolar d (MHz)'),0,1e-9);
+ near('the dipolar coupling follows 1/r³',metric(run('rp_dipolar',{r2:2}),'at r₂'),metric(run('rp_dipolar',{r2:4}),'at r₂')*8,1e-6);});
+T('three-channel radical pair',()=>{near('no RF effect without a nuclear spin',metric(run('rp_three_channel',{iso:'¹²C'}),'Largest RF effect'),0,1e-9);
+ near('and none with the channel off',metric(run('rp_three_channel',{rf:'Off'}),'Largest RF effect'),0,1e-9);});
+T('semiclassical radical pair',()=>{const o=run('rp_semiclassical',{draws:64});
+ near('the bath is read as written',metric(o,'Nuclei in the bath'),3,0);near('two electrons',metric(o,'Electron Hilbert dimension'),4,0);
+ near('the standard error falls as 1/√N',metric(run('rp_semiclassical',{draws:256}),'standard error')*2,metric(run('rp_semiclassical',{draws:1024}),'standard error')*4,.002);});
+T('radical pair reaction network',()=>{const o=run('rp_advanced_kinetics');
+ near('every pair ends in one of the four channels',metric(o,'Sum of the channels'),1,1e-9);
+ const esc=run('rp_advanced_kinetics',{ks:0,kt:0,kbet:0});near('only escape is left when the other rates are zero',metric(esc,'Escape'),1,1e-9);});
+T('radical pairs in a gradient',()=>{const o=run('rp_gradient',{Gx:0,Gy:0});
+ near('a flat field gives a flat image',metric(o,'Contrast of the image'),0,1e-9);
+ near('and no change across the sample',metric(o,'Signal change across x'),0,1e-9);});
+/* ---- the five RadicalPy pages, now browser-local ------------------------------------------------ */
+T('RadicalPy levels',()=>{const o=run('radicalpy_levels'),G=28.025;near('eight levels',metric(o,'Levels'),8,0);
+ near('the zero-field spread is the hyperfine coupling',metric(o,'Zero-field spread'),1.5*G,1e-9);
+ near('the Zeeman splitting follows the field',metric(o,'Zeeman splitting at the mark'),G*(5/2)/2.5,1e-9);});
+T('RadicalPy time evolution',()=>{const o=run('radicalpy_time');near('a singlet pair starts in the singlet',metric(o,'Singlet at t = 0'),1,1e-9);
+ near('a T₀ pair does not',metric(run('radicalpy_time',{initial:'Triplet T₀'}),'Singlet at t = 0'),0,1e-9);
+ near('the lifetime is 1/k',metric(o,'Lifetime (µs)'),1/metric(o,'Recombination rate'),1e-12);});
+T('RadicalPy MARY',()=>{const o=run('radicalpy_mary');
+ /* one spin-½ nucleus, recombination much slower than the hyperfine coupling: 5/8 at zero field, 1/2 at high field */
+ near('zero-field singlet yield of a one-proton pair',metric(o,'Yield at zero field'),5/8,2e-3);
+ near('high-field singlet yield',metric(run('radicalpy_mary',{maxB:50}),'Yield at the highest field'),.5,2e-3);
+ near('no field effect without a hyperfine coupling',metric(run('radicalpy_mary',{a:0}),'Field effect'),0,1e-9);});
+T('RadicalPy anisotropy',()=>{near('an isotropic coupling has no direction',metric(run('radicalpy_anisotropy',{az:1,axy:1}),'Anisotropy'),0,1e-9);
+ const o=run('radicalpy_anisotropy');near('the anisotropy is the spread of the yields',metric(o,'Largest yield')-metric(o,'Smallest yield'),metric(o,'Anisotropy')/100,1e-9);});
+T('RadicalPy relaxation',()=>{const o=run('radicalpy_relaxation',{relax:'1 × 10⁵'});
+ near('slow relaxation barely moves the yield',metric(o,'Yield with random fields'),metric(o,'Yield without relaxation'),.025);
+ const f=run('radicalpy_relaxation');runs++;if(!(metric(f,'Yield with random fields')<metric(f,'Yield without relaxation')))fail('relaxation should move the yield towards 1/4');});
 console.log(`${Object.keys(Q.registry).length} experiments, ${runs} checks, ${bad} failures`);process.exit(bad?1:0);
