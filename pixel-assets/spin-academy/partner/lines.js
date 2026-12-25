@@ -125,4 +125,132 @@ A('surface-code',{page:'qis_algorithms',
   ['Suppression factor Λ = p_th/p',v=>v<=1,'At or above threshold, error correction makes things worse: more qubits mean more errors than they catch.'],
   ['Physical qubits per logical (2d²−1)',v=>v>10000,'Over ten thousand physical qubits for one logical qubit. That is what sitting close to the threshold costs.'],
   ['Physical qubits per logical (2d²−1)',v=>v<1000,'Under a thousand physical qubits per logical one: this is the regime the hardware is aiming for.']]});
+
+/* Radical Pair Academy */
+
+A('radicalpy_mary',{page:'mary',
+ try:'set the hyperfine coupling to zero and watch the whole field effect disappear with it.',
+ ok:'A textbook MARY curve: the yield falls as the field lifts T\u00b1 away from the singlet.',
+ rules:[
+  ['Field effect (percentage points)',v=>Math.abs(v)<1,'There is almost no field effect left. Without a hyperfine coupling nothing mixes singlet and triplet, so the field has nothing to interfere with.'],
+  ['Low-field effect (percentage points)',(v,p,m)=>Math.abs(v)>Math.abs(m['Field effect (percentage points)']),'The yield swings further at low field than at high field. That is the low-field effect, and it exists only because the levels are nearly degenerate near zero.'],
+  ['Half-saturation field (mT)',(v,p)=>p.maxB<2*v,'Your sweep stops before the effect has saturated, so the half-saturation field is an extrapolation rather than a measurement.'],
+  ['Yield at zero field',(v,p)=>p.J!==0,'With exchange switched on the singlet no longer starts level with the triplets, and the curve shifts to where the levels cross.']]});
+
+A('radicalpy_anisotropy',{page:'anisotropy',
+ try:'make A\u2225 equal to A\u22a5 and watch every direction give the same yield.',
+ ok:'A clear anisotropy: the yield depends on which way the field points, which is what a compass needs.',
+ rules:[
+  ['Anisotropy (percentage points)',v=>Math.abs(v)<1,'Almost no anisotropy. An isotropic hyperfine tensor cannot tell one direction from another, however strong it is.'],
+  ['Yield with the field along z',(v,p)=>p.B<0.1,'At a field this weak the Zeeman term barely competes with the hyperfine coupling, so the orientation signal is small.'],
+  ['Directions sampled',v=>v<80,'You are sampling very few directions. The map will look coarse, and the largest and smallest yields will be underestimates.'],
+  ['Anisotropy (percentage points)',v=>Math.abs(v)>20,'A very large anisotropy. Real receptors are thought to work with a few percentage points, not twenty.']]});
+
+A('radicalpy_levels',{page:'energy_levels',
+ try:'raise the marked field until the Zeeman splitting dwarfs the hyperfine spread, and watch T\u00b1 leave.',
+ ok:'The marked field sits where Zeeman and hyperfine terms are comparable, which is where mixing is richest.',
+ rules:[
+  ['Zeeman splitting at the mark (MHz)',(v,p,m)=>v<m['Zero-field spread (MHz)'],'At the mark the Zeeman splitting is still smaller than the hyperfine spread, so all three triplets remain mixed with the singlet.'],
+  ['Zeeman splitting at the mark (MHz)',(v,p,m)=>v>5*m['Zero-field spread (MHz)'],'T\u208a and T\u208b have been pushed far away. Only T\u2080 can still mix with the singlet, which is why the field effect saturates.'],
+  ['Zero-field spread (MHz)',(v,p)=>p.a===0,'With no hyperfine coupling the levels are flat Zeeman lines and nothing mixes them.'],
+  ['Levels',(v,p)=>p.J!==0,'Exchange lifts the singlet away from the triplets even at zero field. Look for the crossing, not the degeneracy.']]});
+
+A('radicalpy_relaxation',{page:'relaxation_models',
+ try:'raise the relaxation rate past the recombination rate and watch the field effect vanish.',
+ ok:'Relaxation and recombination are comparable here, which is the interesting case: the bath competes with the chemistry.',
+ rules:[
+  ['Relaxation rate (\u00b5s\u207b\u00b9)',(v,p,m)=>v>5*m['Recombination rate (\u00b5s\u207b\u00b9)'],'Relaxation now outruns recombination. The spin memory is gone before the pair reacts, and the field effect goes with it.'],
+  ['Relaxation rate (\u00b5s\u207b\u00b9)',(v,p,m)=>v<0.2*m['Recombination rate (\u00b5s\u207b\u00b9)'],'Relaxation is far slower than recombination, so the pair reacts before the bath can touch it. This is the regime a sensor wants.'],
+  ['Yield with singlet\u2013triplet dephasing',(v,p,m)=>Math.abs(v-m['Yield without relaxation'])<Math.abs(m['Yield with random fields']-m['Yield without relaxation']),'Dephasing moves the yield less than random fields do: it scrambles the phase but cannot move population between singlet and triplet.'],
+  ['Population left at the end, random fields',v=>v>0.5,'Over half the pairs are still alive at the end of the window, so the yields you are comparing are not yet final.']]});
+
+A('radicalpy_time',{page:'time_evolution',
+ try:'shorten the time window until the first minimum falls outside it, and see how much you lose.',
+ ok:'Coherent singlet\u2013triplet oscillation inside the lifetime: this is the motion a field effect is built on.',
+ rules:[
+  ['Lowest singlet population',v=>v<0.05,'The singlet character all but disappears at the minimum. The mixing here is complete, not partial.'],
+  ['Time of that minimum (\u00b5s)',(v,p,m)=>v>m['Lifetime (\u00b5s)'],'The first minimum arrives after most pairs have already reacted, so the oscillation is happening in a population that has nearly gone.'],
+  ['Time of that minimum (\u00b5s)',(v,p)=>p.duration<2*v,'Your window holds barely one swing. Lengthen it to see whether the mixing recurs or decays.'],
+  ['Singlet at t = 0',(v,p)=>p.initial!=='Singlet','You started outside the singlet, so the curve begins at the bottom and the yield measures singlet character gained rather than kept.']]});
+
+A('rp_pulse',{page:'rp_pulse',
+ try:'move the pulse delay to where the scan peaks and compare the change you get there.',
+ ok:'The pulse is doing real work: it arrives while most pairs are alive and moves the yield substantially.',
+ rules:[
+  ['Change made by the pulse (%)',v=>Math.abs(v)<1,'The pulse has barely changed the yield. Either it arrives too late, or it turns the spins about an axis they are already aligned with.'],
+  ['Pairs still alive at the pulse (%)',v=>v<20,'Fewer than a fifth of the pairs are still alive when the pulse arrives, so there is little left for it to act on. Shorten the delay.'],
+  ['Change made by the pulse (%)',(v,p,m)=>Math.abs(v)<0.5*Math.abs(m['Largest change over the scan (%)']),'A different delay would give you roughly twice this effect. The scan below shows where.'],
+  ['Largest change over the scan (%)',v=>v<1,'No delay anywhere in the scan gives a meaningful change, so with these settings the pulse cannot steer the chemistry at all.']]});
+
+A('rp_entanglement',{page:'rp_entanglement',
+ try:'start from the uncorrelated mixture and watch the concurrence bound collapse.',
+ ok:'Strongly entangled at its best moment, as a singlet-born pair must be, and mixing coherently from there.',
+ rules:[
+  ['Largest concurrence bound',v=>v>0.9,'The pair is close to maximally entangled at its best moment. A singlet is a Bell state, which is where every singlet-born pair starts.'],
+  ['Largest concurrence bound',v=>v<0.1,'Almost no entanglement here. This precursor starts the pair in a mixture, not a correlated state, and the chemistry hardly notices the difference.'],
+  ['Lowest singlet fidelity',v=>v<0.2,'The state swings almost entirely out of the singlet and back again. That is coherent mixing, not decay.'],
+  ['Singlet fidelity at t = 0',(v,p)=>p.operation!=='None','The initial operation moves the pair before the clock starts, so the fidelity no longer begins at one.']]});
+
+A('rp_isotopes',{page:'rp_isotopes',
+ try:'switch the substitution to \u00b9\u00b3C \u2192 \u00b9\u00b2C and compare the size of the effect.',
+ ok:'A clear magnetic isotope effect: same chemistry, different nuclear spin, different yield.',
+ rules:[
+  ['Largest yield difference (%)',v=>v>10,'A difference this large is a magnetic isotope effect in the chemical sense: nothing about the chemistry changed, only the nuclear spin.'],
+  ['Signed scaling of A',v=>Math.abs(v)<0.3,'The substituted nucleus couples far more weakly, so the pair behaves almost as though that nucleus were not there.'],
+  ['Signed scaling of A',v=>v<0,'The coupling changes sign with the substitution, which is what \u00b9\u2075N does to \u00b9\u2074N: a different magnetic moment, not merely a smaller one.'],
+  ['Largest yield difference (%)',v=>v<1,'Barely any isotope effect. The nucleus you removed was hardly coupled to the electron in the first place.']]});
+
+A('rp_dipolar',{page:'rp_dipolar',
+ try:'set the distance to about 1.5 nm and watch the dipolar coupling take over from the hyperfine terms.',
+ ok:'Exchange and dipolar terms are small next to the hyperfine couplings, which is the regime where mixing is free.',
+ rules:[
+  ['Dipolar d (MHz)',(v,p)=>p.r===0,'Dipolar coupling is switched off at r = 0, so the field curves show exchange and hyperfine alone and the orientation sweep falls back to the comparison distance.'],
+  ['Dipolar coupling at r\u2082 (MHz)',v=>v>50,'At that separation the dipolar coupling dwarfs the hyperfine terms and holds the singlet apart from T\u2080.'],
+  ['Yield range over the angle (%)',v=>v>10,'Over the orientation sweep the yield changes by more than ten points. With a fixed geometry in a membrane, that is an orientation sensor.'],
+  ['Magic angle yield (%)',(v,p,m)=>Math.abs(v-m['Singlet yield (%)'])>5,'The magic-angle point of the sweep is your dipolar-free reference, since the secular dipolar term vanishes there; the gap to it is what the coupling is doing.']]});
+
+A('rp_semiclassical',{page:'rp_semiclassical',
+ try:'cut the number of samples and watch the error bars swallow the structure in the curve.',
+ ok:'Enough samples for the shape of the curve to be physics rather than noise.',
+ rules:[
+  ['Monte Carlo standard error',(v,p,m)=>v>0.02*m['Yield at the selected field'],'The sampling error is a sizeable fraction of the yield. Raise the number of draws before reading anything off the curve.'],
+  ['Monte Carlo standard error',v=>v<0.002,'The sampling error is now well under a thousandth of the yield, so the fine structure in the sweep is real.'],
+  ['Field effect over the sweep (%)',v=>v<2,'Almost no field effect. With this bath the Overhauser fields are the wrong size to compete with the field you are applying.'],
+  ['Nuclei in the bath',v=>v>=8,'A bath this large is where the semiclassical approximation is at its best: many small couplings really do act like one random classical field.']]});
+
+A('rp_three_channel',{page:'rp_three_channel',
+ try:'set the static field to zero and see what the radiofrequency field has left to disrupt.',
+ ok:'A workable three-channel picture: the radiofrequency field moves the yield without touching the static field.',
+ rules:[
+  ['Largest RF effect (%)',v=>v<1,'The radiofrequency field barely moves the yield. It bites only when its frequency matches a gap in the spectrum.'],
+  ['Largest RF effect (%)',v=>v>5,'A large radiofrequency effect. This is the experiment that disrupts a compass without changing the static field at all.'],
+  ['Yield at the longest delay (%)',(v,p,m)=>Math.abs(v-m['Singlet yield (%)'])>10,'The yield at the longest delay is far from the prompt one, so the pair is still evolving well into the window.'],
+  ['Singlet yield (%)',(v,p)=>p.B===0,'At zero applied field the hyperfine couplings alone drive the mixing. This is the baseline every field effect is measured against.']]});
+
+A('rp_advanced_kinetics',{page:'rp_advanced_kinetics',
+ try:'raise the escape rate and watch the field effect dilute as the spin-blind channel grows.',
+ ok:'All four channels are open and the field still moves the singlet product by a measurable amount.',
+ rules:[
+  ['Escape \u03a6escape',v=>v>0.5,'More than half the pairs escape before reacting. That channel does not care about spin, so it dilutes the field effect.'],
+  ['Escape \u03a6escape',(v,p)=>p.kesc===0,'With no escape channel every pair ends in one of the chemical products, and the yields have to add to one.'],
+  ['Field effect on \u03a6S (%)',v=>v<1,'Almost no field effect on the singlet product. The kinetics are now fast enough to decide the outcome before the spins can.'],
+  ['Sum of the channels',v=>Math.abs(v-1)>1e-6,'The four channels no longer add to one, which means pairs are being lost somewhere they should not be.']]});
+
+A('rp_energy',{page:'rp_energy',
+ try:'raise the exchange until its splitting exceeds the hyperfine spread, and watch mixing shut down.',
+ ok:'Hyperfine and exchange terms are comparable, so the level structure is rich and the mixing is free.',
+ rules:[
+  ['Exchange splitting 2J (MHz)',(v,p,m)=>Math.abs(v)>m['Zero-field spread (MHz)'],'Exchange now splits the singlet from the triplets by more than the hyperfine spread, so mixing is blocked except where levels cross.'],
+  ['Exchange splitting 2J (MHz)',v=>v===0,'With no exchange the singlet and triplets are degenerate at zero field, and the hyperfine couplings alone decide what mixes with what.'],
+  ['Hilbert dimension',v=>v<8,'With no nucleus in the problem there is nothing to mix singlet and triplet but the difference in g factors. The levels are plain Zeeman lines.'],
+  ['Singlet yield (%)',(v,p)=>p.B>100,'At a field this high only T\u2080 still mixes with the singlet. The yield has saturated and will not move much further.']]});
+
+A('rp_gradient',{page:'rp_gradient',
+ try:'move the central field to where the MARY curve is steepest and watch the contrast rise.',
+ ok:'Real contrast across the sample: the gradient maps a slope of the MARY curve onto position.',
+ rules:[
+  ['Contrast of the image (%)',v=>v<2,'Almost no contrast. The gradient is spanning a part of the curve where the yield hardly changes with field.'],
+  ['Signal change across x (%)',v=>v>10,'The yield changes by more than ten points across the sample, which is what makes the gradient visible as an image.'],
+  ['Lowest field in the sample (mT)',v=>v<=0,'Part of the sample sits at zero field, where the low-field effect pushes the yield the other way. Expect a sign change across the image.'],
+  ['Central \u03a6S',(v,p)=>p.k>10,'At this rate the pair reacts before it can mix, so every pixel ends up looking much like every other.']]});
 })();
