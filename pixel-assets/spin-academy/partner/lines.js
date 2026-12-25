@@ -2996,4 +2996,106 @@ A('spin-photon',{page:'qis_sensing',
   ['Barrett\u2013Kok rate (Hz)',(v,p,m)=>v<0.01*m['Single-photon rate (Hz)'],'The two-photon rate is a hundredth of the single-photon one, since it needs two detections rather than one. That trade is the central problem of entanglement distribution.'],
   ['Single-photon scheme fidelity',(v,p)=>p.a>0.3,'A large bright-state population raises the rate and brings in double excitations, which the single-photon scheme cannot distinguish from the signal.'],
   ['Barrett\u2013Kok fidelity',(v,p)=>p.V<0.8,'Poor photon indistinguishability. Both schemes rely on the two photons being identical, and nothing downstream can repair it.']]});
+
+/* Spin Academy: qubit characterization */
+
+A('allxy',{page:'qis_characterization',
+ try:'add a phase skew between X and Y and watch a different part of the pattern tilt.',
+ ok:'A small but visible deviation: each kind of error has its own shape in this pattern.',
+ start:'A small but visible deviation: each kind of error has its own shape in this pattern.',
+ rules:[
+  ['RMS deviation',v=>v<0.005,'Almost no deviation, so the pulses are well calibrated by this test. AllXY is a diagnosis rather than a measurement: it says which error you have.'],
+  ['RMS deviation',(v,p)=>Math.abs(p.eps)>10,'A large amplitude error. It shows as a tilt in one part of the pattern, which is what makes this test readable by eye.'],
+  ['RMS deviation',(v,p)=>Math.abs(p.d)>0.2,'A detuning this large dominates, and its signature is a different shape again: the pattern separates amplitude, phase and frequency errors.'],
+  ['RMS deviation',(v,p)=>Math.abs(p.skew)>10,'A phase error between the two axes. The pattern shows it as a step where a well-calibrated pair would be flat.']]});
+
+A('error-amplification',{page:'qis_characterization',
+ try:'add pulses and watch a tiny error accumulate into something you can see.',
+ ok:'The train has amplified a per-pulse error far too small to measure on its own.',
+ start:'The train has amplified a per-pulse error far too small to measure on its own.',
+ rules:[
+  ['Accumulated angle (\u00b0)',v=>Math.abs(v)>90,'The accumulated error is past a quarter turn, so the signal has wrapped and the fit is ambiguous. Fewer pulses, or a better calibration first.'],
+  ['Error of a single gate (infidelity)',v=>v<1e-4,'A gate error under a part in ten thousand. Only amplification makes such a number measurable at all.'],
+  ['Accumulated angle (\u00b0)',(v,p)=>Math.abs(v)<5,'Little accumulated error even at the end of the train, so either the gate is excellent or the train is too short to tell.'],
+  ['Error of a single gate (infidelity)',(v,p)=>p.n>0.3*p.T2,'The train is a sizeable fraction of the coherence time, so decay competes with the error you are trying to amplify.']]});
+
+A('drag',{page:'qis_characterization',
+ try:'tune the DRAG coefficient and watch the leakage fall to almost nothing.',
+ ok:'A well-tuned DRAG pulse: the leakage to the second excited state is a part in ten thousand.',
+ start:'A population error under a part in a thousand, which is what a properly tuned derivative correction buys at this gate time.',
+ rules:[
+  ['Leakage P(|2\u27e9)',v=>v>0.01,'A per cent of the population is leaking out of the qubit subspace. That is not an error the usual two-level description even describes, and no amount of randomized benchmarking will fix it.'],
+  ['Peak Rabi frequency (MHz)',(v,p)=>v>0.5*Math.abs(p.al),'The drive is comparable with the anharmonicity, so the second level is strongly driven. Short gates and weak anharmonicity are what make leakage the limit in transmons.'],
+  ['\u03c0-pulse population error',v=>v<1e-3,'A population error under a part in a thousand, which is what a properly tuned derivative correction buys at this gate time.'],
+  ['Leakage P(|2\u27e9)',(v,p)=>Math.abs(p.l-0.5)>0.5,'The DRAG coefficient is well away from its usual value near one half, where the derivative term cancels the leading leakage.']]});
+
+A('process-tomography',{page:'qis_characterization',
+ try:'add damping and watch the process fidelity fall faster than the average gate fidelity.',
+ ok:'A process characterised in full: the fidelity to the ideal gate and how it fails are both visible.',
+ start:'The process fidelity is lower than the average gate fidelity, as it always is: the average is taken over input states and is the more forgiving number. Quoting one for the other is a common sleight of hand.',
+ rules:[
+  ['Process fidelity',(v,p,m)=>v<m['Average gate fidelity']-0.005,'The process fidelity is lower than the average gate fidelity, as it always is: the average is taken over input states and is the more forgiving number. Quoting one for the other is a common sleight of hand.'],
+  ['Process fidelity',v=>v<0.9,'A tenth of the process is wrong. Tomography says which part, which is its advantage over benchmarking.'],
+  ['Process fidelity',(v,p)=>Math.abs(p.eps)>20,'A large coherent over-rotation. Coherent errors accumulate linearly across a circuit, unlike incoherent ones, so this is worse than the same number of per cent of depolarization.'],
+  ['Average gate fidelity',(v,p)=>p.g1>0.2,'Strong amplitude damping, which is not unital: it drives the state towards the ground state rather than towards the centre of the sphere.']]});
+
+A('interleaved-rb',{page:'qis_characterization',
+ try:'raise the extra error of the interleaved gate and watch the two decay curves separate.',
+ ok:'The interleaved error is clearly above the reference, which is what this method is for.',
+ start:'The interleaved error is clearly above the reference, which is what this method is for.',
+ rules:[
+  ['Interleaved gate error (1\u2212p_int/p_ref)/2',(v,p,m)=>v<2*m['Reference error'],'The interleaved error is close to the reference, so the difference is within the systematic uncertainty of the method. Interleaved benchmarking is unreliable exactly here.'],
+  ['Reference error',(v,p)=>Math.abs(p.ang)>5,'A large coherent over-rotation. Randomized benchmarking turns it into an effective depolarizing rate, which hides what kind of error it is.'],
+  ['Reference error',(v,p)=>p.ro>0.1,'A large readout error. It changes where the decay starts, not how fast it falls, which is why benchmarking is insensitive to it.'],
+  ['Interleaved gate error (1\u2212p_int/p_ref)/2',(v,p)=>p.k<10,'Few random sequences per length, so the scatter between them will dominate the fit.']]});
+
+A('xeb',{page:'qis_characterization',
+ try:'add qubits and watch the estimate and the product of gate fidelities track each other.',
+ ok:'The cross-entropy estimate matches the product of the gate fidelities, which is the assumption the method rests on.',
+ start:'The cross-entropy estimate matches the product of the gate fidelities, which is the assumption the method rests on.',
+ rules:[
+  ['Estimated fidelity at full depth',(v,p,m)=>Math.abs(v-m['Product of gate fidelities'])>0.1,'The estimate differs noticeably from the simple product of gate fidelities, which is the digital-error assumption failing or the sampling being too thin.'],
+  ['Estimated fidelity at full depth',v=>v<0.1,'Under a tenth of a circuit\u2019s worth of coherence survives. The output is close to uniform, and estimating a small fidelity needs many more shots.'],
+  ['Estimated fidelity at full depth',(v,p)=>p.shots<1000,'Few shots for this many qubits: the estimator has a variance of its own and it will show.'],
+  ['Product of gate fidelities',(v,p)=>p.e>0.05,'A two-qubit error of several per cent. At this rate the circuit depth that stays coherent is only a few layers.']]});
+
+A('readout',{page:'qis_characterization',
+ try:'integrate for longer and watch the discrimination improve until relaxation spoils it.',
+ ok:'A good assignment fidelity, with the two errors reasonably balanced.',
+ start:'Mitigation has recovered the true population from a biased measurement. It corrects averages, not individual shots, so it cannot help a feedback loop.',
+ rules:[
+  ['Error 1\u21920',(v,p,m)=>v>3*m['Error 0\u21921'],'The two errors are very unequal, because the excited state decays during the measurement. Integrating longer makes this worse, not better.'],
+  ['Assignment fidelity',v=>v<0.9,'A tenth of the measurements land on the wrong side. At this level the readout is the dominant error in any experiment that uses it.'],
+  ['Mitigated P(1)',(v,p,m)=>Math.abs(v-p.p1)<Math.abs(m['Raw measured P(1)']-p.p1)/3,'Mitigation has recovered the true population from a biased measurement. It corrects averages, not individual shots, so it cannot help a feedback loop.'],
+  ['Assignment fidelity',(v,p)=>p.t>0.3*p.T1,'The integration time is a sizeable fraction of T\u2081, so the qubit decays while being measured and the fidelity is capped by that rather than by the noise.']]});
+
+A('zeno',{page:'qis_characterization',
+ try:'add measurements and watch the evolution freeze.',
+ ok:'Frequent measurement is slowing the evolution, which is the Zeno effect in its simplest form.',
+ start:'Selecting on the result and ignoring it give nearly the same answer here, so the freezing is not an artefact of post-selection.',
+ rules:[
+  ['P(|0\u27e9), selecting |0\u27e9 every time',v=>v>0.95,'Measuring often enough holds the state almost still. Each projection resets the evolution, and the survival probability goes as one minus the square of a shrinking angle.'],
+  ['P(|0\u27e9), selecting |0\u27e9 every time',v=>v<0.3,'Few measurements, so the state evolves nearly freely between them.'],
+  ['P(|0\u27e9), unselected',(v,p,m)=>Math.abs(v-m['P(|0\u27e9), selecting |0\u27e9 every time'])<0.02,'Selecting on the result and ignoring it give nearly the same answer here, so the freezing is not an artefact of post-selection.'],
+  ['P(|0\u27e9), unselected',(v,p)=>p.n>100,'A hundred measurements and more. In any real system the measurement itself takes time, and that is what limits how far this can be pushed.']]});
+
+A('leggett-garg',{page:'qis_characterization',
+ try:'shorten the decay time and watch the inequality stop being violated.',
+ ok:'A violation of the macrorealistic bound, though short of the quantum maximum.',
+ start:'The bound is violated, so no theory in which the system has a definite value at all times, undisturbed by measurement, can reproduce this.',
+ rules:[
+  ['Largest K',(v,p,m)=>v>m['Macrorealistic bound'],'The bound is violated, so no theory in which the system has a definite value at all times, undisturbed by measurement, can reproduce this.'],
+  ['Largest K',(v,p,m)=>v<m['Macrorealistic bound'],'No violation: these correlations could be explained by a system that always has a definite value. Visibility and decay are what take it below the bound.'],
+  ['Largest K',(v,p,m)=>v>0.95*m['Quantum maximum'],'Close to the quantum maximum, which is as far as any quantum system can push this particular combination.'],
+  ['Largest K',(v,p)=>p.v<0.7,'Poor visibility. The inequality needs a coherence that survives between the measurement times, and here it does not.']]});
+
+A('weak-measurement',{page:'qis_characterization',
+ try:'raise the coupling and watch information bought with coherence, one for one.',
+ ok:'A genuinely weak measurement: a little information per shot and most of the coherence kept.',
+ start:'Information and coherence satisfy a sum rule here: what you learn about the state is exactly what you take from its coherence.',
+ rules:[
+  ['Coherence kept per measurement',v=>v<0.5,'Each measurement is taking half the coherence, which is no longer weak: the back-action is as large as the information.'],
+  ['Information per measurement (distinguishability)',v=>v<0.05,'Very little information per measurement, so many are needed. That is the trade: weak measurements disturb little and tell little.'],
+  ['Information per measurement (distinguishability)',(v,p,m)=>v*v+m['Coherence kept per measurement']*m['Coherence kept per measurement']<1.01,'Information and coherence satisfy a sum rule here: what you learn about the state is exactly what you take from its coherence.'],
+  ['Coherence kept per measurement',(v,p)=>p.n>200,'Many weak measurements in sequence. Together they are a strong measurement, however gentle each one is.']]});
 })();
