@@ -1190,4 +1190,126 @@ A('relaxation-distance',{page:'epr_dipolar',
   ['Observed T\u2081 (\u00b5s)',(v,p)=>v<0.2*p.T0,'The metal dominates the relaxation, which gives a precise rate but a distance that depends steeply on the metal parameters.'],
   ['Added rate (\u00b5s\u207b\u00b9)',(v,p)=>p.tf>1e5,'A slowly relaxing metal couples much more weakly in this mechanism, so the useful distance range shrinks.'],
   ['Observed T\u2081 (\u00b5s)',(v,p)=>p.r<1.5,'At this separation the two spins are strongly coupled and the perturbative treatment behind this estimate no longer applies.']]});
+
+/* Spin Academy: hyperfine spectroscopy */
+
+A('eseem-2p',{page:'epr_hyperfine',
+ try:'raise the dipolar coupling and watch the modulation deepen as the states mix.',
+ ok:'Visible modulation on the echo decay: the nuclear frequencies are written on an electron measurement.',
+ start:'Visible modulation on the echo decay: the nuclear frequencies are written on an electron measurement.',
+ rules:[
+  ['Nuclear Larmor frequency (MHz)',(v,p)=>Math.abs(p.T)>v,'The anisotropic coupling is larger than the Larmor frequency, so the states are strongly mixed and the modulation is deep. Nothing mixes them when that coupling goes to zero, which is why a purely isotropic coupling gives no ESEEM at all.'],
+  ['Nuclear Larmor frequency (MHz)',(v,p)=>Math.abs(p.a)>4*v,'The coupling is far larger than the Larmor frequency, which puts the lines where a two-pulse experiment struggles to see them. ENDOR is the better tool here.'],
+  ['Nuclear Larmor frequency (MHz)',(v,p)=>p.Tm<0.5,'A short phase memory: the modulation is gone before even one period in places, and the resolution follows Tm directly.'],
+  ['Nuclear Larmor frequency (MHz)',v=>v<4,'A low nuclear frequency, so the modulation is slow and the window has to be long. This is also where the quadrupole interaction competes with the Zeeman one and the pattern stops being a simple pair.']]});
+
+A('eseem-3p',{page:'epr_hyperfine',
+ try:'change tau and watch which frequencies disappear into the blind spots.',
+ ok:'A three-pulse trace: longer-lived than two-pulse, at the cost of blind spots set by tau.',
+ start:'A three-pulse trace: longer-lived than two-pulse, at the cost of blind spots set by tau.',
+ rules:[
+  ['First blind spot 1/\u03c4 (MHz)',(v,p,m)=>Math.abs(v-m['Nuclear Larmor frequency (MHz)'])<1,'The first blind spot sits on the Larmor frequency, so the line you most want is being suppressed. Record at several values of tau.'],
+  ['First blind spot 1/\u03c4 (MHz)',(v,p)=>p.tau>1000,'A long tau crowds the blind spots together, so much of the spectrum is suppressed somewhere.'],
+  ['Nuclear Larmor frequency (MHz)',(v,p)=>p.Tn>5*p.tm,'The decay is far slower than your window, so the resolution is set by how long you record, not by the sample.'],
+  ['Nuclear Larmor frequency (MHz)',(v,p)=>p.tm>5*p.Tn,'Most of your window is past the decay and holds only noise.']]});
+
+A('eseem-4p',{page:'epr_hyperfine',
+ try:'raise the dipolar coupling and watch the sum peak shift away from twice the Larmor frequency.',
+ ok:'A sum combination peak near twice the Larmor frequency, shifted by an amount that measures the dipolar coupling.',
+ start:'A sum combination peak near twice the Larmor frequency, shifted by an amount that measures the dipolar coupling.',
+ rules:[
+  ['Maximum sum shift 9T\u00b2/16\u03bd_I (MHz)',(v,p)=>v<0.05,'The shift is too small to measure. The sum peak is useful precisely because that shift scales with the square of the coupling.'],
+  ['Maximum sum shift 9T\u00b2/16\u03bd_I (MHz)',v=>v>2,'A large shift, so the sum peak is well clear of twice the Larmor frequency and the coupling can be read straight from it.'],
+  ['2\u03bd_I (MHz)',(v,p)=>p.Tn<1,'A short decay leaves the sum peak broad, and the shift is what you are trying to resolve.'],
+  ['2\u03bd_I (MHz)',(v,p)=>p.tau>1000,'Blind spots affect the four-pulse experiment too. Vary tau before believing an intensity.']]});
+
+A('hyscore',{page:'epr_hyperfine',
+ try:'raise the isotropic coupling past twice the Larmor frequency and watch the ridge jump quadrants.',
+ ok:'A weak-coupling pattern: the cross peaks sit in the (+,+) quadrant, where most ligand nuclei appear.',
+ start:'Weak coupling: the correlation ridge stays in the (+,+) quadrant and curves away from the antidiagonal by an amount that measures the anisotropy.',
+ rules:[
+  ['Coupling regime',v=>typeof v==='string'&&v.indexOf('strong')>=0,'The strong-coupling case, so the ridge moves to the (\u2212,+) quadrant. Which quadrant a peak lands in is the quickest reading of the coupling strength.'],
+  ['Coupling regime',v=>typeof v==='string'&&v.indexOf('weak')>=0,'Weak coupling: the correlation ridge stays in the (+,+) quadrant and curves away from the antidiagonal by an amount that measures the anisotropy.'],
+  ['Nuclear Larmor frequency (MHz)',(v,p)=>Math.abs(p.T)>Math.abs(v),'The anisotropy is larger than the Larmor frequency itself, so the ridge is long and strongly curved, and a single crystal-like orientation would be needed to read it cleanly.'],
+  ['Nuclear Larmor frequency (MHz)',(v,p)=>p.tau>800,'A long tau: expect missing sections of the ridge. HYSCORE spectra are normally recorded at several tau values and added.']]});
+
+A('matched-eseem',{page:'epr_hyperfine',
+ try:'tune the drive towards the nuclear frequency and watch the matched transfer grow.',
+ ok:'The drive is close to matched, which transfers far more coherence than a hard pulse would.',
+ start:'The drive is matched to the nuclear frequency, which is the condition this experiment is built around: weak pulses, long, and far more efficient than hard ones.',
+ rules:[
+  ['Non-selective \u03c0/2 pulse at this \u03bd\u2081 (ns)',(v,p)=>Math.abs(p.w1-p.vI)<0.2*p.vI,'The drive is matched to the nuclear frequency, which is the condition this experiment is built around: weak pulses, long, and far more efficient than hard ones.'],
+  ['Non-selective \u03c0/2 pulse at this \u03bd\u2081 (ns)',(v,p)=>p.w1>5*p.vI,'The drive is far above the nuclear frequency, so this is an ordinary hard-pulse experiment with none of the matched enhancement.'],
+  ['Non-selective \u03c0/2 pulse at this \u03bd\u2081 (ns)',(v,p)=>p.B<0.5,'With almost no pseudosecular coupling nothing can be transferred, however well matched the pulse is.'],
+  ['Non-selective \u03c0/2 pulse at this \u03bd\u2081 (ns)',(v,p)=>p.tl<50,'The matched pulse needs to be long. At this length you are back in the hard-pulse regime.']]});
+
+A('davies-endor',{page:'epr_hyperfine',
+ try:'lengthen the inversion pulse and watch small couplings vanish from the spectrum.',
+ ok:'A healthy Davies effect, with the inversion pulse selective enough to leave the small couplings visible.',
+ start:'A healthy Davies effect, with the inversion pulse selective enough to leave the small couplings visible.',
+ rules:[
+  ['Coupling half-suppressed below \u2248 0.6/tp (MHz)',(v,p)=>Math.abs(p.a)<v,'This coupling is in the suppression hole of your inversion pulse, so Davies ENDOR will underreport it. Mims ENDOR is the usual answer for small couplings.'],
+  ['Maximum |ENDOR effect|',v=>v<0.2,'A weak effect. Davies ENDOR is never efficient, but below a fifth it is hard to see above the noise.'],
+  ['Coupling half-suppressed below \u2248 0.6/tp (MHz)',(v,p)=>p.tp>1000,'A long inversion pulse makes the experiment very selective, which suppresses everything but the largest couplings.'],
+  ['Maximum |ENDOR effect|',(v,p)=>p.lw>1,'A broad radiofrequency line will merge the two partner peaks unless the coupling is large.']]});
+
+A('mims-endor',{page:'epr_hyperfine',
+ try:'set tau so that the coupling of interest sits at the optimum rather than in a blind spot.',
+ ok:'A sensible tau: the coupling of interest is near the optimum and away from the first blind spot.',
+ start:'A sensible tau: the coupling of interest is near the optimum and away from the first blind spot.',
+ rules:[
+  ['First blind spot |A| = 1/\u03c4 (MHz)',(v,p)=>Math.abs(Math.abs(p.a)-v)<0.2*v,'Your coupling is sitting on a blind spot, where Mims ENDOR gives no signal at all. Change tau.'],
+  ['Optimum |A| = 1/2\u03c4 (MHz)',(v,p)=>Math.abs(Math.abs(p.a)-v)<0.3*v,'The coupling is close to the optimum for this tau, which is where Mims ENDOR is at its most sensitive.'],
+  ['First blind spot |A| = 1/\u03c4 (MHz)',(v,p)=>Math.abs(p.a)>3*v,'A coupling well beyond the first blind spot: there are several suppression holes under it, and Davies ENDOR is the better choice.'],
+  ['Nuclear Larmor frequency (MHz)',(v,p)=>p.B>5000,'At this field the nuclei are well separated in frequency, which is the main reason ENDOR moved to high fields.']]});
+
+A('pulsed-triple',{page:'epr_hyperfine',
+ try:'pump the other line and watch the sign reading flip with it.',
+ ok:'The pumped line reports the relative sign of the two couplings, which an ENDOR spectrum alone cannot.',
+ start:'Opposite signs. In a radical this often distinguishes a directly bonded nucleus from one that picks up its density through spin polarization.',
+ rules:[
+  ['Relative sign',v=>typeof v==='string'&&v.indexOf('opposite')>=0,'Opposite signs. In a radical this often distinguishes a directly bonded nucleus from one that picks up its density through spin polarization.'],
+  ['Relative sign',v=>typeof v==='string'&&v.indexOf('same')>=0,'The same sign, so both nuclei see spin density of the same kind.'],
+  ['Pumped line (MHz)',(v,p)=>Math.abs(p.A1)>2*p.vn,'The first coupling is in the strong-coupling regime, so its pair straddles half the coupling rather than the Larmor frequency: check which line you are actually pumping.'],
+  ['Pumped line (MHz)',(v,p)=>Math.abs(p.A2)<2*p.lw,'The second coupling is narrower than the line, so its two partner peaks are not resolved and no sign can be read from them.']]});
+
+A('time-domain-endor',{page:'epr_hyperfine',
+ try:'move the carrier between the two lines and watch which beat dominates.',
+ ok:'Two lines either side of the carrier, which Fourier transform turns into a spectrum in one shot.',
+ start:'Both lines are further off resonance than the drive is strong, so neither is excited properly. Raise the drive or move the carrier between them.',
+ rules:[
+  ['Line 1 \u2212 carrier (MHz)',(v,p,m)=>Math.abs(v)>p.w1&&Math.abs(m['Line 2 \u2212 carrier (MHz)'])>p.w1,'Both lines are further off resonance than the drive is strong, so neither is excited properly. Raise the drive or move the carrier between them.'],
+  ['Line 2 \u2212 carrier (MHz)',(v,p)=>Math.abs(v)<0.2*p.w1,'This line is essentially on resonance, so it nutates cleanly and dominates the transient.'],
+  ['Line 1 \u2212 carrier (MHz)',(v,p)=>p.tm>5*p.T2,'Your window runs well past the nuclear T\u2082, so most of it is noise. Resolution is already limited by the decay.'],
+  ['Line 1 \u2212 carrier (MHz)',(v,p)=>p.tm<p.T2/3,'A short window: the transform will be broadened by the truncation rather than by the sample.']]});
+
+A('ednmr',{page:'epr_hyperfine',
+ try:'raise the high-turning-angle pulse and watch the forbidden transitions saturate.',
+ ok:'Clear nuclear frequencies read through forbidden electron transitions, with no radiofrequency source at all.',
+ start:'Clear nuclear frequencies read through forbidden electron transitions, with no radiofrequency source at all.',
+ rules:[
+  ['Nuclear Larmor frequency (MHz)',(v,p)=>Math.abs(p.a)/2<p.cen,'The hyperfine lines sit under the central hole, which is the main limitation of ELDOR-detected NMR: small couplings are hidden by the hole itself.'],
+  ['Nuclear Larmor frequency (MHz)',(v,p)=>p.ang>200,'A very long high-turning-angle pulse broadens everything it saturates, the central hole included.'],
+  ['Nuclear Larmor frequency (MHz)',(v,p)=>p.ang<2,'Too weak a pulse to saturate the forbidden transitions, so there is little to detect.'],
+  ['Nuclear Larmor frequency (MHz)',(v,p)=>p.B>8000,'A high field, which is where this experiment belongs: it needs the nuclear frequencies well separated and the forbidden transitions still accessible.']]});
+
+A('endor-relaxation',{page:'epr_hyperfine',
+ try:'lengthen the mixing time past the electron T\u2081 and watch the two lines even out.',
+ ok:'An asymmetric pair: the intensities are reporting relaxation, not the couplings.',
+ start:'A strongly asymmetric pair. Intensity asymmetry in ENDOR comes from relaxation during the sequence, so it says nothing about how many nuclei there are.',
+ rules:[
+  ['Asymmetry (\u03b1\u2212\u03b2)/(\u03b1+\u03b2)',v=>Math.abs(v)>0.3,'A strongly asymmetric pair. Intensity asymmetry in ENDOR comes from relaxation during the sequence, so it says nothing about how many nuclei there are.'],
+  ['Asymmetry (\u03b1\u2212\u03b2)/(\u03b1+\u03b2)',v=>Math.abs(v)<0.05,'The two lines are balanced, so the mixing time is long enough for relaxation to have evened the manifolds out.'],
+  ['\u03b1-manifold line (MHz)',(v,p)=>p.tm*p.W1>5,'The mixing time is several electron T\u2081 long, which is where the asymmetry disappears and intensities become interpretable.'],
+  ['\u03b2-manifold line (MHz)',(v,p)=>p.pol>0.9,'A highly polarized electron spin, which is what makes the asymmetry large in the first place: high field and low temperature.']]});
+
+A('endor-distance',{page:'epr_hyperfine',
+ try:'move the nucleus further out and watch the splitting fall as the inverse cube.',
+ ok:'A dipolar pattern wide enough to read a distance from, which is what point-dipole ENDOR is for.',
+ start:'A dipolar pattern wide enough to read a distance from, which is what point-dipole ENDOR is for.',
+ rules:[
+  ['T (MHz)',(v,p)=>v<2*p.lw,'The dipolar coupling is comparable with the linewidth, so the pattern is unresolved and the distance cannot be read.'],
+  ['A\u2225 (MHz)',(v,p)=>Math.abs(p.a)>Math.abs(v),'The isotropic coupling exceeds the dipolar one, which means real spin density on the nucleus. The point-dipole distance is then an overestimate of how far away it is.'],
+  ['T (MHz)',(v,p)=>p.r<2,'At this separation the point-dipole approximation is poor: the electron density is spread over a region comparable with the distance.'],
+  ['T (MHz)',(v,p)=>p.rho<0.3,'Only part of the spin density sits on the centre, so the distance you extract is to the centre of that density, not to any one atom.']]});
 })();
