@@ -3352,4 +3352,186 @@ A('electron-nuclear-memory',{page:'qis_entanglement',
   ['Storage gain T\u2082n/T\u2082e',v=>v>100,'The nucleus holds coherence orders of magnitude longer than the electron. That difference is why hybrid registers are built this way: the electron talks, the nucleus remembers.'],
   ['Round-trip coherence at t = 0',v=>v<0.6,'The two transfers alone cost nearly half the coherence, so the memory has to be very long-lived to be worth using.'],
   ['Break-even storage time (ms)',(v,p)=>p.tm<v,'Your longest storage is shorter than break-even, so the memory loses to simply keeping the state on the electron.']]});
+
+/* Spin Academy: algorithms and error correction */
+
+A('pseudopure',{page:'qis_algorithms',
+ try:'switch to the heteronuclear pair and watch the usable excess change with the ratio.',
+ ok:'A pseudo-pure state: three levels flattened to a background, with the excess carrying the computation.',
+ start:'The three background levels are exactly equal, which is the condition for the state to behave like a pure one under any unitary.',
+ rules:[
+  ['Spread of the three background levels',v=>Math.abs(v)<1e-6,'The three background levels are exactly equal, which is the condition for the state to behave like a pure one under any unitary.'],
+  ['Spread of the three background levels',v=>Math.abs(v)>0.01,'The background is not flat, so this is not a proper pseudo-pure state: the residue will appear as spurious signal.'],
+  ['Pseudo-pure excess / thermal |00\u27e9 deviation',v=>v<0.5,'Half the available deviation or less survives the preparation, which is the usual cost of making an ensemble look pure.'],
+  ['Pseudo-pure excess / thermal |00\u27e9 deviation',(v,p)=>p.J<10,'A small coupling makes the preparation slow, and this state has to be built before the computation even starts.']]});
+
+A('temporal-averaging',{page:'qis_algorithms',
+ try:'change one population and watch the averaged excess follow.',
+ ok:'Three experiments averaged into one effective pure state, with no spatial labelling needed.',
+ start:'A larger excess than any single experiment carries, gathered by cycling the populations and adding the results.',
+ rules:[
+  ['Pure-state excess',v=>v>1,'A larger excess than any single experiment carries, gathered by cycling the populations and adding the results.'],
+  ['Pure-state excess',v=>v<0.1,'Little excess left. Temporal averaging cannot create polarization: it only rearranges what is there.'],
+  ['Pure-state excess',(v,p)=>Math.abs(p.a+p.b)>0.5,'The two populations do not cancel, so the average will keep a residue that behaves like an extra signal.'],
+  ['Pure-state excess',(v,p)=>p.c<0.2,'The starting deviation is small, and everything downstream is proportional to it.']]});
+
+A('deutsch-jozsa',{page:'qis_algorithms',
+ try:'choose a constant function and watch the all-zeros outcome become certain.',
+ ok:'One query decides what a classical computer would need many to settle.',
+ start:'One query decides what a classical computer would need many to settle.',
+ rules:[
+  ['Decision',v=>typeof v==='string'&&v.indexOf('constant')>=0,'Constant: all the amplitude returns to the all-zeros state. One query suffices, where a classical worst case needs more than half the inputs.'],
+  ['P(all zeros)',(v,p)=>v>0.1&&v<0.9,'An ambiguous outcome, which should not happen in the ideal algorithm: the gate errors are large enough to blur a decision that is meant to be certain.'],
+  ['Classical worst case (calls)',(v,p)=>p.n>4,'With this many inputs the classical worst case grows exponentially while the quantum cost stays at one. The promise is what makes that possible.'],
+  ['P(all zeros)',(v,p)=>p.e>0.05,'An error of several per cent per two-qubit gate. The algorithm is exact in principle, so everything you see away from certainty is noise.']]});
+
+A('bernstein-vazirani',{page:'qis_algorithms',
+ try:'add qubits and watch the classical cost grow while the quantum cost stays at one.',
+ ok:'The hidden string read in a single query, with the success probability set by the gate errors.',
+ start:'A classical computer needs one query per bit; this needs one query in total. The separation is modest but exact. A clean single-query recovery of the whole string.',
+ rules:[
+  ['Success probability',v=>v<0.5,'The string is recovered less than half the time, so the noise has destroyed the interference the algorithm rests on.'],
+  ['Classical queries',(v,p)=>v===p.n,'A classical computer needs one query per bit; this needs one query in total. The separation is modest but exact.'],
+  ['Success probability',v=>v>0.95,'A clean single-query recovery of the whole string.'],
+  ['Hidden string',(v,p)=>p.s===0,'A string of all zeros, which the algorithm returns as the all-zeros outcome: correct, and indistinguishable from the state never having been touched.']]});
+
+A('simon',{page:'qis_algorithms',
+ try:'change the hidden period and watch the allowed outcomes change with it.',
+ ok:'The outcomes are confined to the strings orthogonal to the hidden period, which is what makes it recoverable.',
+ start:'Exactly half the strings can appear: those orthogonal to the period. Each measurement gives one linear equation, and about n of them pin the period down.',
+ rules:[
+  ['Allowed outputs',(v,p)=>v===Math.pow(2,p.n-1),'Exactly half the strings can appear: those orthogonal to the period. Each measurement gives one linear equation, and about n of them pin the period down.'],
+  ['Allowed outputs',(v,p)=>p.n>4,'With this many qubits the classical cost grows exponentially, which is the sharpest separation on this page.'],
+  ['Hidden period',(v,p)=>p.s>=Math.pow(2,p.n),'The period does not fit in this many qubits, so it is being truncated.'],
+  ['Allowed outputs',(v,p)=>p.n===2,'The smallest case, where there is little to see: the separation only becomes interesting with more qubits.']]});
+
+A('qft',{page:'qis_algorithms',
+ try:'drop the small rotations and watch the transform stay almost perfect.',
+ ok:'A clean transform, with the peaks where the periodicity of the input puts them.',
+ start:'A clean transform, with the peaks where the periodicity of the input puts them.',
+ rules:[
+  ['Fidelity of approximate QFT',v=>v<0.99,'Dropping the small rotations has cost real fidelity here. Usually it costs almost nothing, which is why the approximate transform is the one that gets implemented.'],
+  ['Fidelity of approximate QFT',(v,p)=>v>0.999&&p.cut<p.n,'Rotations have been dropped and the transform is still essentially exact. The small-angle gates contribute almost nothing, and leaving them out turns a quadratic cost into something close to linear.'],
+  ['Expected peak spacing N/r',(v,p)=>p.r>Math.pow(2,p.n)/2,'A period longer than half the register, so there are not enough samples to show it: the transform will not resolve this periodicity.'],
+  ['Two-qubit rotations used',(v,p)=>v>20,'Many controlled rotations. The full transform costs a number that grows with the square of the register, which is the reason the approximation exists.']]});
+
+A('phase-estimation',{page:'qis_algorithms',
+ try:'add counting qubits and watch the resolution double with each one.',
+ ok:'A good estimate of the phase, with the resolution set by the number of counting qubits.',
+ start:'The estimate is within half a bin, which is the best this register can do without additional rounds.',
+ rules:[
+  ['P(within 1/2\u1d57)',v=>v<0.4,'The estimate falls in the right bin less than half the time, which is below what the algorithm promises: the noise is eating the interference.'],
+  ['Error',(v,p)=>v<1/Math.pow(2,p.t+1),'The estimate is within half a bin, which is the best this register can do without additional rounds.'],
+  ['Best estimate',(v,p)=>Math.abs(p.ph*Math.pow(2,p.t)-Math.round(p.ph*Math.pow(2,p.t)))<0.01,'The phase happens to be exactly representable in this many bits, so the estimate is exact and the distribution is a single spike. A general phase spreads over neighbouring bins.'],
+  ['P(within 1/2\u1d57)',(v,p)=>p.e>0.05,'Several per cent of error per gate, and phase estimation is a deep circuit: the counting register accumulates all of it.']]});
+
+A('shor',{page:'qis_algorithms',
+ try:'choose a base whose order is odd and watch the run fail even when the period is found.',
+ ok:'The order is found and the factors follow, which is the whole of the algorithm in one run.',
+ start:'The order is found and the factors follow, which is the whole of the algorithm in one run.',
+ rules:[
+  ['Success probability per run',v=>v<0.4,'Less than two runs in five succeed, which is normal: a useful order has to be even and must not give a trivial factor. The algorithm is repeated until it works.'],
+  ['True order r',v=>v%2===1,'An odd order, which gives no factors at all by this route. A different base is needed.'],
+  ['Factors found',(v,p)=>typeof v==='string'&&v.indexOf('\u00d7')<0,'No factors from this base: the order was odd or the power turned out to be the trivial case.'],
+  ['True order r',(v,p)=>p.t<2*Math.log2(p.N),'Too few counting qubits for this number. The usual rule is about twice the number of bits, so that the order can be read unambiguously.']]});
+
+A('vqe',{page:'qis_algorithms',
+ try:'cut the shots and watch the optimizer wander in the noise.',
+ ok:'The variational energy is within a fraction of a millihartree of the exact one.',
+ start:'Inside chemical accuracy, which is the target this whole family of algorithms is measured against.',
+ rules:[
+  ['Error (mHa)',v=>Math.abs(v)<1,'Inside chemical accuracy, which is the target this whole family of algorithms is measured against.'],
+  ['Error (mHa)',v=>Math.abs(v)>10,'Well outside chemical accuracy. Either the optimizer has not converged or the shot noise is larger than the energy differences it is chasing.'],
+  ['VQE energy (Ha)',(v,p,m)=>v<m['Exact ground energy (Ha)']-1e-9,'The variational energy has fallen below the exact one, which no true variational estimate can do: this is shot noise in the energy evaluation, not a better state.'],
+  ['Error (mHa)',(v,p)=>p.n>0&&p.n<1500,'Not many shots per term. The gradient is then largely noise, and the optimizer takes a random walk rather than a descent.']]});
+
+A('qaoa',{page:'qis_algorithms',
+ try:'add layers and watch the approximation ratio climb towards one.',
+ ok:'A good approximation ratio at this depth, with real probability of hitting the optimum.',
+ start:'A single layer. The one-layer performance on a ring is a classic benchmark, and the gain from each additional layer falls away quickly.',
+ rules:[
+  ['Approximation ratio',v=>v>0.95,'Close to the maximum cut. On a small graph a shallow circuit can get very close, which is why the interesting question is how this scales.'],
+  ['P(optimal cut)',v=>v<0.2,'The optimum is found rarely, so many repetitions are needed. The approximation ratio is an average, not a promise about any single shot.'],
+  ['Approximation ratio',(v,p)=>p.p===1,'A single layer. The one-layer performance on a ring is a classic benchmark, and the gain from each additional layer falls away quickly.'],
+  ['Maximum cut',(v,p)=>typeof p.g==='string'&&p.g.indexOf('Complete')>=0,'A complete graph, where every edge competes with every other: the hardest case here and the one where shallow circuits do worst.']]});
+
+A('hhl',{page:'qis_algorithms',
+ try:'make the matrix nearly singular and watch the success probability collapse.',
+ ok:'A well-conditioned system solved with a reasonable chance of the ancilla cooperating.',
+ start:'The quantum state matches the classical solution. It is a state, though, not a list of numbers: reading every component out would undo the advantage.',
+ rules:[
+  ['Condition number \u03ba',v=>v>10,'A poorly conditioned matrix. The runtime and the success probability both depend on this directly, and it is the main reason the algorithm\u2019s advantage is so often overstated.'],
+  ['Ancilla success probability',v=>v<0.05,'The ancilla rarely succeeds, so most runs are discarded. Amplitude amplification helps, at a cost in depth.'],
+  ['Fidelity with classical solution',v=>v>0.999,'The quantum state matches the classical solution. It is a state, though, not a list of numbers: reading every component out would undo the advantage.'],
+  ['Fidelity with classical solution',v=>v<0.95,'The prepared state is not the solution, which at this size means the phase estimation inside is not resolving the eigenvalues.']]});
+
+A('hamiltonian-simulation',{page:'qis_algorithms',
+ try:'halve the step and watch the first-order error fall twice as fast as the second-order one.',
+ ok:'A Trotter step small enough that both splittings are accurate, with second order clearly better.',
+ start:'The symmetric splitting is substantially more accurate for the same number of steps, because its leading error term cancels.',
+ rules:[
+  ['Largest error, second order',(v,p,m)=>v<0.5*m['Largest error, first order'],'The symmetric splitting is substantially more accurate for the same number of steps, because its leading error term cancels.'],
+  ['Largest error, first order',v=>v>0.3,'A large Trotter error. The step is too long for these couplings, and no amount of care elsewhere in the circuit will fix it.'],
+  ['Step size',(v,p)=>v*Math.max(Math.abs(p.J),Math.abs(p.h))>1,'The step times the largest energy scale exceeds one, which is outside the regime where the Trotter expansion is controlled.'],
+  ['Step size',(v,p)=>p.m>100,'Many steps, so the error is small and the circuit is deep. On real hardware that trade usually favours fewer steps than the error analysis suggests.']]});
+
+A('quantum-walk',{page:'qis_algorithms',
+ try:'add dephasing and watch the ballistic spread collapse to a diffusive one.',
+ ok:'A ballistic spread, growing with the number of steps rather than with its square root.',
+ start:'The quantum walk spreads several times further than the classical one. The walker amplitude interferes rather than accumulating probability, and the distance grows linearly with the steps.',
+ rules:[
+  ['Quantum spread \u03c3',(v,p,m)=>v>3*m['Classical spread \u221an'],'The quantum walk spreads several times further than the classical one. The walker amplitude interferes rather than accumulating probability, and the distance grows linearly with the steps.'],
+  ['Quantum spread \u03c3',(v,p,m)=>v<1.5*m['Classical spread \u221an'],'The spread has fallen back to the classical scale, which is what dephasing does: each decohering step resets the interference.'],
+  ['Quantum spread \u03c3',(v,p)=>p.d>0.3,'Heavy dephasing. The walk becomes diffusive after a few steps, whatever the coin does.'],
+  ['Classical spread \u221an',(v,p)=>p.n<5,'Too few steps to distinguish the two behaviours: the difference only appears once the walk has had room to interfere.']]});
+
+A('dqc1',{page:'qis_algorithms',
+ try:'lower the ancilla polarization and watch the signal fall with it.',
+ ok:'The normalised trace read from one clean qubit and a register in a completely mixed state.',
+ start:'The measured value is the trace scaled by the ancilla polarization exactly. This is the model’s point: one clean qubit, no entanglement to speak of, and still a task with no known efficient classical algorithm.',
+ rules:[
+  ['Measured \u27e8X\u27e9',(v,p,m)=>Math.abs(v-p.a*m['Tr(U)/2\u207f'])<1e-6,'The measured value is the trace scaled by the ancilla polarization exactly. This is the model\u2019s point: one clean qubit, no entanglement to speak of, and still a task with no known efficient classical algorithm.'],
+  ['Measured \u27e8X\u27e9',v=>Math.abs(v)<0.02,'Almost no signal. Either the trace is near zero or the ancilla carries little polarization.'],
+  ['Tr(U)/2\u207f',(v,p)=>p.n>6,'With this many mixed qubits the state is almost entirely noise, which is the regime NMR computing always worked in.'],
+  ['Measured \u27e8X\u27e9',(v,p)=>p.a<0.2,'Low ancilla polarization. The signal is proportional to it, so the number of repetitions goes as its square.']]});
+
+A('repetition-code',{page:'qis_algorithms',
+ try:'raise the physical error past a half and watch the code make matters worse.',
+ ok:'The logical error is below the physical one, which is what a code has to do before it is worth anything.',
+ start:'The logical error is below the physical one, so the code is helping. Three physical qubits buy one protected against a single bit flip.',
+ rules:[
+  ['Logical error probability 3p\u00b2\u22122p\u00b3',(v,p)=>v<p.p,'The logical error is below the physical one, so the code is helping. Three physical qubits buy one protected against a single bit flip.'],
+  ['Logical error probability 3p\u00b2\u22122p\u00b3',(v,p)=>v>p.p,'The code is making things worse. Above a half the majority vote is wrong more often than right, and more qubits only amplify that.'],
+  ['Fidelity of this encoded state',(v,p)=>typeof p.type==='string'&&p.type.indexOf('Phase')>=0,'The phase-flip code is the same circuit in the conjugate basis, which protects against the error the bit-flip code ignores. Neither protects against both, which is why Shor combined them.'],
+  ['Fidelity of this encoded state',(v,p)=>Math.abs(p.th-90)<10,'An equal superposition is the state that exposes the code\u2019s blind side: a bit-flip code leaves its phase completely unprotected.']]});
+
+A('stabilizer-codes',{page:'qis_algorithms',
+ try:'raise the error rate towards the pseudo-threshold and watch the advantage disappear.',
+ ok:'Well below the pseudo-threshold, so encoding is buying a real reduction in error.',
+ start:'The encoded qubit fails less often than a bare one, which is the condition for error correction to be worth its overhead.',
+ rules:[
+  ['Logical error probability',(v,p)=>v<p.p,'The encoded qubit fails less often than a bare one, which is the condition for error correction to be worth its overhead.'],
+  ['Logical error probability',(v,p)=>v>p.p,'Encoding is making things worse: above the pseudo-threshold the extra qubits and gates introduce more errors than they correct.'],
+  ['Pseudo-threshold p \u2248',(v,p)=>p.p>0.5*v,'You are within a factor of two of the pseudo-threshold, where the advantage is small and the estimate itself is uncertain.'],
+  ['Uncorrected single-qubit errors',v=>v>0,'Some single-qubit errors are not being corrected, which should not happen for a distance-three code unless two have landed at once.']]});
+
+A('dfs',{page:'qis_algorithms',
+ try:'raise the noise correlation towards one and watch the protected state outlive the others.',
+ ok:'The decoherence-free subspace is holding coherence several times longer than a single spin.',
+ start:'Several times the single-spin coherence, bought by encoding in a subspace the common noise cannot see. It needs no pulses at all. The other two-spin state decoheres faster than a single spin, because correlated noise adds for it rather than cancelling. The same noise protects one encoding and punishes the other.',
+ rules:[
+  ['DFS T\u2082* (\u00b5s)',(v,p,m)=>v>3*m['Single-spin T\u2082* (\u00b5s)'],'Several times the single-spin coherence, bought by encoding in a subspace the common noise cannot see. It needs no pulses at all.'],
+  ['|00\u27e9+|11\u27e9 T\u2082* (\u00b5s)',(v,p,m)=>v<m['Single-spin T\u2082* (\u00b5s)'],'The other two-spin state decoheres faster than a single spin, because correlated noise adds for it rather than cancelling. The same noise protects one encoding and punishes the other.'],
+  ['DFS T\u2082* (\u00b5s)',(v,p)=>p.c<0.5,'With the noise only weakly correlated there is no subspace to hide in: the protection is exactly as good as the correlation.'],
+  ['DFS T\u2082* (\u00b5s)',(v,p)=>p.c<0,'Anticorrelated noise turns the protection around: the state that was protected is now the exposed one.']]});
+
+A('zero-noise-extrapolation',{page:'qis_algorithms',
+ try:'deepen the circuit and watch the extrapolation reach further and trust itself less.',
+ ok:'Extrapolation recovers most of the lost signal, with the higher-order fits reaching closer to the true value.',
+ start:'The higher-order extrapolation is closer to the true value than the linear one, as it should be when the noise scaling is smooth. The extrapolation has overshot past the true value. Mitigation amplifies the statistical error along with the signal, and the overshoot is how that shows.',
+ rules:[
+  ['Richardson',(v,p,m)=>Math.abs(v-1)<Math.abs(m['Linear']-1),'The higher-order extrapolation is closer to the true value than the linear one, as it should be when the noise scaling is smooth.'],
+  ['Exponential',v=>v>1.02,'The extrapolation has overshot past the true value. Mitigation amplifies the statistical error along with the signal, and the overshoot is how that shows.'],
+  ['Unmitigated \u27e8O\u27e9 (true value 1)',v=>v<0.3,'Little signal is left to extrapolate from. Beyond this point mitigation needs an impractical number of shots.'],
+  ['Unmitigated \u27e8O\u27e9 (true value 1)',(v,p)=>p.n<2000,'Few shots. Zero-noise extrapolation multiplies the variance of what it is given, so it is expensive in exactly this resource.']]});
 })();

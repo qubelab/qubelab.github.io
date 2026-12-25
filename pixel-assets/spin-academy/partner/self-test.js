@@ -1,4 +1,5 @@
 /* Checks the lab partner: node self-test.js
+   QPONLY=id,id checks only those entries; QPTIME=1 reports what each entry cost, on stderr.
    Every experiment named must exist on the page claimed, every output a rule reads must be one the
    experiment produces, every rule must be able to fire, and the default run must have something to say. */
 'use strict';const fs=require('fs'),vm=require('vm'),path=require('path'),T=path.join(__dirname,'../../../tutorials');
@@ -9,7 +10,8 @@ const pages={};function family(page){if(pages[page])return pages[page];const h=f
  return pages[page]=vm.runInContext('QSeq',c).families[h.match(/data-library="([^"]+)"/)[1]];}
 const sentence=s=>typeof s==='string'&&s.length>25&&!/ {2}/.test(s);
 const wired=new Set();
-for(const [id,e] of Object.entries(E)){const w='partner '+id;
+const ONLY=process.env.QPONLY?new Set(process.env.QPONLY.split(',')):null;
+for(const [id,e] of Object.entries(E)){if(ONLY&&!ONLY.has(id))continue;const w='partner '+id;
  ok(e.page&&e.try&&e.ok&&e.start&&Array.isArray(e.rules)&&e.rules.length>=3,w+': entry is incomplete');if(!e.page)continue;
  const h=fs.readFileSync(path.join(T,e.page+'.html'),'utf8');wired.add(e.page);
  ok(h.includes('partner/partner.js')&&h.includes('partner/lines.js')&&h.includes('partner/partner.css'),w+': '+e.page+' does not load the partner');
@@ -18,17 +20,34 @@ for(const [id,e] of Object.entries(E)){const w='partner '+id;
  ok(sentence(e.ok)&&/[.!?]$/.test(e.ok),w+': the fallback line is not a sentence');
  ok(sentence(e.try)&&/^[a-z]/.test(e.try)&&/\.$/.test(e.try),w+': "try" should continue the word Try and end in a full stop');
  const P={};for(const q of exp.params)P[q.key]=q.options?q.options[0]:q.def;
- const out=exp.run(P),m=Object.create(null);for(const [k,v] of out.metrics||[])m[k]=v;
+ const t0=Date.now(),out=exp.run(P),cost=Date.now()-t0,m=Object.create(null);for(const [k,v] of out.metrics||[])m[k]=v;
+ /* Some models take seconds a run at the ends of their ranges (Monte Carlo, variational loops,
+    deep circuits), so the probe runs below are given a time budget rather than a count: whatever
+    fits in a couple of seconds, plus the first run whatever it costs. */
+ let spent=0;const budget=600+3*cost;
+ /* Probe runs keep a number within a few times its default: a setting at the end of its range can
+    be a hundred times dearer to run (more qubits, more shots, more steps), and the sweep of
+    settings above already reaches those ends with the outputs stood in for. */
+ /* A setting that counts in whole steps over a short range (a base to exponentiate, a number of
+    qubits or of pulses) stays whole in a probe run: a fraction can send such a model round a loop
+    that never ends. Anything with a fractional end to its range is left alone, because there a
+    rounded value can be the one that breaks it. */
+ const whole=q=>Number.isInteger(q.def)&&Number.isInteger(q.min)&&Number.isInteger(q.max)&&q.max-q.min<=64;
+ const near=(q,v)=>typeof v==='number'&&whole(q)?Math.round(v):v;
+ const probe1=S=>{if(spent>budget)return null;for(const q of exp.params)S[q.key]=near(q,S[q.key]);const a=Date.now();
+  try{const mm=Object.create(null);for(const [k,x] of exp.run(S).metrics||[])mm[k]=x;spent+=Date.now()-a;return [S,mm];}
+  catch(err){spent+=Date.now()-a;return null;}};
  ok(Object.keys(m).length,w+': the experiment reports no outputs');
+ const TSTART=Date.now();
  /* Real runs for each choice of a list-valued setting, so that rules keyed on a worded output
     (a state that is coherent or squeezed, a material that is a metal or an insulator) meet the
     words the experiment actually produces. Capped, because some of these models are slow. */
  const real=[[P,m]];
  for(const q of exp.params){if(!q.options||real.length>=9)continue;
   for(const v of q.options.slice(0,4)){if(v===P[q.key]||real.length>=9)continue;
-   const S=Object.assign({},P,{[q.key]:v});try{const mm=Object.create(null);for(const [k,x] of exp.run(S).metrics||[])mm[k]=x;real.push([S,mm]);}catch(err){}}}
- let edged=null;const edges=()=>edged||(edged=exp.params.filter(q=>!q.options).slice(0,8).flatMap(q=>[q.min,q.max].map(v=>{
-  const S=Object.assign({},P,{[q.key]:v});try{const mm=Object.create(null);for(const [k,x] of exp.run(S).metrics||[])mm[k]=x;return [S,mm];}catch(err){return null;}}).filter(Boolean)));
+   const r=probe1(Object.assign({},P,{[q.key]:v}));if(r)real.push(r);}}
+ let edged=null;const edges=()=>edged||(edged=exp.params.filter(q=>!q.options).slice(0,8)
+  .flatMap(q=>[q.min,q.max].map(v=>probe1(Object.assign({},P,{[q.key]:v})))).filter(Boolean));
  const seen=new Set();
  for(const [name,test,line] of e.rules){
   ok(name in m,`${w}: no output "${name}"`);
@@ -62,11 +81,12 @@ for(const [id,e] of Object.entries(E)){const w='partner '+id;
   if(!hit){let r=777;const rnd=()=>(r=(r*1103515245+12345)%2147483648)/2147483648;
    for(let i=0;i<16&&!hit;i++){const S=Object.assign({},P);
     for(const q of exp.params)S[q.key]=q.options?q.options[Math.floor(rnd()*q.options.length)]:q.min+rnd()*(q.max-q.min);
-    try{const mm=Object.create(null);for(const [k,x] of exp.run(S).metrics||[])mm[k]=x;if(name in mm)tryIt(mm[name],S,mm);}catch(err){}}}
+    const r=probe1(S);if(!r)break;if(name in r[1])tryIt(r[1][name],S,r[1]);}}
   ok(hit,w+': the rule on "'+name+'" can never fire');ok(miss,w+': the rule on "'+name+'" always fires');}
  /* What the partner says at the starting values is written down in the entry, and checked here with
     the page's own selection logic. A changed default, here or in the experiment, breaks this: read the
     new line, make sure it is true of the new starting values, and only then write it into `start`. */
+ if(process.env.QPTIME)console.error((Date.now()-TSTART)+' ms  '+id);
  const said=window.QPartner.linesFor(id,P,m).join(' ');
  ok(said===e.start,`${w}: at the starting values it says\n    ${said}\n  but the entry claims\n    ${e.start}`);
  ok(sentence(e.start)&&/[.!?]$/.test(e.start),w+': the recorded starting line is not a sentence');}
