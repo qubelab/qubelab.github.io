@@ -1,0 +1,27 @@
+/* Lab partner: a guide on the experiment pages of the Spin Academy.
+   It says one thing about the numbers the experiment has just produced and one thing to try next.
+   Everything is browser-local: the lines come from partner lines.js, nothing is sent anywhere, and
+   the component never answers free text. ui.js calls QPartner.react() after each successful run. */
+(()=>{'use strict';
+const E=Object.create(null),KEY='qube-partner',esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let box=null,talk=null,hint=null,shown=false;
+const off=()=>{try{return localStorage.getItem(KEY)==='off';}catch(e){return false;}};
+const store=v=>{try{localStorage.setItem(KEY,v);}catch(e){}};
+function build(){const res=document.getElementById('results');if(!box&&res&&res.parentNode){box=document.createElement('section');box.className='lab-partner';box.hidden=true;
+ box.innerHTML='<div class="partner-row"><img alt="" class="partner-face" height="112" src="../pixel-assets/sprites/lewis.png" width="44"/>'+
+  '<div class="partner-talk"><p class="partner-name">LAB PARTNER</p><p class="partner-line" aria-live="polite" id="partnerLine"></p><p class="partner-hint" id="partnerHint"></p></div>'+
+  '<button class="partner-toggle" type="button">HIDE</button></div>';
+ res.parentNode.insertBefore(box,res);talk=box.querySelector('#partnerLine');hint=box.querySelector('#partnerHint');
+ box.querySelector('.partner-toggle').addEventListener('click',()=>{const o=box.classList.toggle('is-folded');store(o?'off':'on');box.querySelector('.partner-toggle').textContent=o?'LAB PARTNER':'HIDE';});
+ if(off()){box.classList.add('is-folded');box.querySelector('.partner-toggle').textContent='LAB PARTNER';}}
+ return box;}
+/* The first rules that match are what the partner mentions; at most two, so the panel stays short. */
+function pick(entry,p,m){const out=[];for(const [name,test,line] of entry.rules){if(!(name in m))continue;let hit=false;try{hit=!!test(m[name],p,m);}catch(e){hit=false;}if(hit)out.push(line);if(out.length===2)break;}
+ return out.length?out:[entry.ok];}
+function react(exp,p,out){const entry=E[exp&&exp.id];if(!build())return;
+ if(!entry){box.hidden=true;shown=false;return;}
+ const m=Object.create(null);for(const [k,v] of (out&&out.metrics)||[])m[k]=typeof v==='number'?v:v;
+ box.hidden=false;shown=true;talk.innerHTML=pick(entry,p,m).map(esc).join(' ');hint.innerHTML='<b>Try:</b> '+esc(entry.try);}
+window.QPartner={add:(id,entry)=>{E[id]=entry;},react:(exp,p,out)=>{try{react(exp,p,out);}catch(e){console.error(e);}},
+ lines:E,isShown:()=>shown};
+})();
