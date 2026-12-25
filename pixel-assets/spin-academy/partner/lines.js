@@ -895,4 +895,2643 @@ A('born-scattering',{page:'quantum_approx',
   ['Born cross-section (nm\u00b2)',(v,p,m)=>Math.abs(v-m['Exact cross-section (nm\u00b2)'])>0.2*m['Exact cross-section (nm\u00b2)'],'Born and exact differ by more than a fifth here, which is the practical point at which to stop quoting it.'],
   ['Differential value at 90\u00b0 (nm\u00b2)',(v,p,m)=>Math.abs(v-m['Rutherford value at 90\u00b0 (nm\u00b2)'])>0.1*m['Rutherford value at 90\u00b0 (nm\u00b2)'],'Screening is cutting the large-angle scattering below the Rutherford value, which is how the size of the screening cloud shows up.'],
   ['k\u00b7a',v=>v<1,'The wavelength is longer than the screening length, so the collision cannot resolve the charge at all and the scattering is nearly isotropic.']]});
+
+/* Spin Academy: pulsed EPR */
+
+A('instantaneous-diffusion',{page:'epr_pulsed',
+ try:'lower the excited fraction towards a few per cent and watch the apparent Tm climb back.',
+ ok:'Instantaneous diffusion is shortening the apparent Tm here, which is why concentration and pulse angle belong in the report.',
+ start:'The apparent Tm is less than half the intrinsic one, so most of what you would measure is the pulse exciting neighbouring spins rather than the sample itself.',
+ rules:[
+  ['Apparent Tm at 180\u00b0 (\u00b5s)',(v,p)=>v<0.5*p.Tm0,'The apparent Tm is less than half the intrinsic one, so most of what you would measure is the pulse exciting neighbouring spins rather than the sample itself.'],
+  ['Contribution at \u03b8 = 180\u00b0 (\u00b5s\u207b\u00b9)',(v,p)=>v<0.02/p.Tm0,'Instantaneous diffusion is negligible at this concentration and flip angle, so the decay is the intrinsic one.'],
+  ['Apparent Tm at 180\u00b0 (\u00b5s)',(v,p)=>p.C>10,'A concentration of tens of millimolar. Dilute the sample, or measure at several concentrations and extrapolate to zero.'],
+  ['Contribution at \u03b8 = 180\u00b0 (\u00b5s\u207b\u00b9)',(v,p)=>p.k>0.8,'Nearly every spin is being turned, which is the worst case for instantaneous diffusion. A smaller observer pulse costs signal but buys a longer Tm.']]});
+
+A('secsy',{page:'epr_pulsed',
+ try:'raise the exchange rate and watch the cross peaks grow at the expense of the diagonal.',
+ ok:'Cross peaks a third of the diagonal: exchange and nuclear flips are both moving magnetization during the mixing time.',
+ start:'Cross peaks a third of the diagonal: exchange and nuclear flips are both moving magnetization during the mixing time.',
+ rules:[
+  ['Adjacent cross / diagonal',v=>v<0.02,'Almost no cross peaks. Nothing is moving between the lines during the mixing time, so the spectrum says only what a one-dimensional one would.'],
+  ['Adjacent cross / diagonal',v=>v>0.8,'The cross peaks rival the diagonal, so the mixing time is long enough that magnetization has visited everywhere. Shorten it to see rates rather than equilibrium.'],
+  ['Outer cross / diagonal',(v,p,m)=>v>0.8*m['Adjacent cross / diagonal'],'Outer and adjacent cross peaks are nearly equal, which points to Heisenberg exchange rather than nuclear relaxation: exchange does not care how far apart the lines are.'],
+  ['Outer cross / diagonal',(v,p,m)=>v<0.3*m['Adjacent cross / diagonal'],'The outer cross peaks are much weaker than the adjacent ones, which is the signature of nuclear flips: they move one quantum at a time.']]});
+
+A('chirp-echo',{page:'epr_pulsed',
+ try:'shorten the chirp and watch the adiabaticity fall away with the echo.',
+ ok:'A well-behaved chirp echo: the sweep covers the line and the refocusing stays adiabatic across it.',
+ start:'A well-behaved chirp echo: the sweep covers the line and the refocusing stays adiabatic across it.',
+ rules:[
+  ['Echo / fully coherent sum',v=>v<0.5,'Half the echo or more is being lost. Either the refocusing is not adiabatic or the two chirps are mismatched.'],
+  ['Echo / fully coherent sum',v=>v>0.9,'Nearly the whole line is being refocused, which is what a chirp buys you over a rectangular pulse of the same power.'],
+  ['\u03bd\u2081 of chirp \u03c0 (MHz)',(v,p)=>v>100,'This needs a very strong field at the sample. Chirps trade length for power, and here the trade has gone the expensive way.'],
+  ['Echo maximum at (ns after \u03c4)',v=>Math.abs(v)>200,'The echo is well away from the nominal time, so the two sweeps are not matched: the frequency that refocuses first is not the one you expect.']]});
+
+A('spin-lock-epr',{page:'epr_pulsed',
+ try:'lower the lock field below the linewidth and watch the locked fraction collapse.',
+ ok:'A good lock: the drive is strong enough to hold most of the line on resonance.',
+ start:'A good lock: the drive is strong enough to hold most of the line on resonance.',
+ rules:[
+  ['Locked fraction',v=>v<0.5,'Less than half the line is locked. The lock field has to be comparable with the linewidth, which is a hard ask in EPR.'],
+  ['Locked fraction',v=>v>0.98,'Almost the whole line is locked, so what decays from here is T\u2081\u03c1 itself rather than the spins falling out of lock.'],
+  ['Locked fraction',(v,p)=>p.tm>3*p.T1r,'Your window runs well past T\u2081\u03c1, so most of it shows a signal that has already gone.']]});
+
+/* Spin Academy: continuous-wave EPR */
+
+A('radical-hyperfine',{page:'epr_cw',
+ try:'add a nitrogen and watch the line count multiply rather than add.',
+ ok:'A clean multiplet: every set of equivalent nuclei multiplies the line count, and the pattern names the radical.',
+ start:'A clean multiplet: every set of equivalent nuclei multiplies the line count, and the pattern names the radical.',
+ rules:[
+  ['Lines',v=>v>200,'Hundreds of lines. Unless the linewidth is tiny this will look like one broad envelope rather than a pattern.'],
+  ['Lines',v=>v===1,'A single line: no nucleus is coupled, so the spectrum tells you where the radical is but nothing about what it is.'],
+  ['Centre field (mT)',(v,p)=>p.lw>Math.min(p.a1||9,p.a2||9,p.aN||9)/2,'The linewidth is comparable with the smallest coupling, so that splitting is washed out and the pattern is already losing information.'],
+  ['Centre field (mT)',(v,p)=>p.f>90,'At this frequency the g value is resolved far better than at X band, but the hyperfine pattern is unchanged: couplings do not scale with the field.']]});
+
+A('power-saturation',{page:'epr_cw',
+ try:'switch the broadening to inhomogeneous and watch P-half move for the same relaxation times.',
+ ok:'A sensible saturation curve: the half-power point reports on the product of the two relaxation times.',
+ start:'The simple saturation point and the measured half-power differ noticeably, which is what inhomogeneous broadening does to the curve.',
+ rules:[
+  ['P\u00bd (W)',v=>v<1e-3,'Saturation sets in below a milliwatt, so the usual tens of milliwatts would flatten this signal completely.'],
+  ['P\u00bd (W)',v=>v>0.1,'This sample is hard to saturate, which usually means a short T\u2081: the spins return before the next photon arrives.'],
+  ['Power with \u03b3\u00b2B\u2081\u00b2T\u2081T\u2082 = 1 (W)',(v,p,m)=>Math.abs(v-m['P\u00bd (W)'])>0.3*v,'The simple saturation point and the measured half-power differ noticeably, which is what inhomogeneous broadening does to the curve.'],
+  ['P\u00bd (W)',(v,p)=>p.T1>100*p.T2,'T\u2081 is a hundred times T\u2082 or more. This is the regime where saturation is easy and progressive-saturation measurements of T\u2081 work well.']]});
+
+A('field-modulation',{page:'epr_cw',
+ try:'raise the modulation amplitude past the linewidth and watch the line broaden rather than grow.',
+ ok:'Modulation comfortably below the linewidth, so the derivative shape is faithful and the width can be read off.',
+ start:'Modulation comfortably below the linewidth, so the derivative shape is faithful and the width can be read off.',
+ rules:[
+  ['Extrema separation (mT)',(v,p,m)=>v>1.3*m['Undistorted \u0394Bpp (mT)'],'The modulation is broadening the line it is meant to measure. Any width read from this trace is too large.'],
+  ['Extrema separation (mT)',(v,p)=>p.m<0.1*p.lw,'Very gentle modulation: the shape is faithful, but you are throwing away signal that costs nothing to recover.'],
+  ['Undistorted \u0394Bpp (mT)',(v,p)=>typeof p.h==='string'&&p.h[0]!=='1','A higher harmonic sharpens the apparent features but costs signal, and the relation between its extrema and the linewidth is no longer the familiar one.'],
+  ['Extrema separation (mT)',(v,p)=>p.m>p.lw,'The modulation amplitude now exceeds the whole linewidth, which is the classic way to ruin a lineshape while making the signal look stronger.']]});
+
+A('rapid-scan',{page:'epr_cw',
+ try:'slow the scan until the criterion falls below one and the signal becomes an ordinary absorption.',
+ ok:'Well into the rapid-scan regime, where the sweep outruns the relaxation and the signal rings.',
+ start:'Well into the rapid-scan regime, where the sweep outruns the relaxation and the signal rings.',
+ rules:[
+  ['Rapid-scan criterion \u03b3(dB/dt)T\u2082\u00b2\u00b72\u03c0',v=>v<1,'Below one, so this is a slow scan in disguise: what you see is the ordinary lineshape with no rapid-scan advantage.'],
+  ['Rapid-scan criterion \u03b3(dB/dt)T\u2082\u00b2\u00b72\u03c0',v=>v>100,'Deep in the rapid-scan regime: the oscillations after the line are the free induction decay, not noise.'],
+  ['Peak signal / \u03bd\u2081T\u2082 limit',v=>v>0.8,'Close to the signal limit, which is the whole point: rapid scan collects more signal before saturation than a slow sweep can.'],
+  ['Peak signal / \u03bd\u2081T\u2082 limit',v=>v<0.1,'Little of the available signal is being collected. Raise the drive or scan faster.']]});
+
+A('nitroxide-motion',{page:'epr_cw',
+ try:'slow the tumbling past a nanosecond and watch the fast-motion theory give up.',
+ ok:'Fast motion: the three lines broaden unequally, and that asymmetry is what reports the correlation time.',
+ start:'The high-field line is much broader than the low-field one. That asymmetry is the signature of rotational motion, and it grows as the tumbling slows.',
+ rules:[
+  ['|\u0394A|\u00b7\u03c4c (should be < 1)',v=>v>1,'The fast-motion condition has failed, so these linewidths are no longer a valid way to extract a correlation time. A slow-motion simulation is needed.'],
+  ['Width m = \u22121 (mT)',(v,p,m)=>v>1.5*m['Width m = +1 (mT)'],'The high-field line is much broader than the low-field one. That asymmetry is the signature of rotational motion, and it grows as the tumbling slows.'],
+  ['Width m = \u22121 (mT)',(v,p,m)=>Math.abs(v-m['Width m = +1 (mT)'])<0.05*v,'All three lines have nearly the same width, so the nitroxide is tumbling fast enough to average the anisotropy away.'],
+  ['Width m = 0 (mT)',(v,p)=>p.f>35,'At high frequency the g anisotropy contributes more to the widths than the hyperfine anisotropy, which changes which motion the spectrum is sensitive to.']]});
+
+A('heisenberg-exchange',{page:'epr_cw',
+ try:'raise the exchange frequency past the splitting and watch three lines collapse into one.',
+ ok:'Slow exchange: the lines are broadened but still resolved, which is the regime oximetry works in.',
+ start:'Slow exchange: the lines are broadened but still resolved, which is the regime oximetry works in.',
+ rules:[
+  ['Exchange rate / splitting',v=>v>1,'Exchange is faster than the splitting, so the lines have collapsed into one. The width now falls as exchange gets faster, which is the opposite of what you might expect.'],
+  ['Exchange rate / splitting',v=>v<0.02,'Exchange is far too slow to see. Oximetry works by measuring the broadening, so it needs collisions at a rate comparable with the linewidth.'],
+  ['Exchange rate / splitting',(v,p)=>p.lw>0.5,'The intrinsic line is already broad, so exchange broadening has to compete with it: oximetry wants a narrow probe radical.'],
+  ['Exchange rate / splitting',v=>v>0.3&&v<1,'In the awkward middle, where the lines are broad, shifted and not yet merged. Fitting here needs the full exchange model.']]});
+
+A('triplet-trepr',{page:'epr_cw',
+ try:'change the sublevel populations and watch lines turn from emission to absorption.',
+ ok:'A spin-polarized triplet spectrum, whose pattern of emission and absorption comes straight from the populations.',
+ start:'A spin-polarized triplet spectrum, whose pattern of emission and absorption comes straight from the populations.',
+ rules:[
+  ['Full width 2|D| (mT)',v=>v>200,'A very wide powder pattern. At X band a spectrum this broad is hard to excite uniformly, which distorts the intensities.'],
+  ['Full width 2|D| (mT)',(v,p)=>v<5*p.lw,'The linewidth is a sizeable fraction of the whole pattern, so the canonical turning points are smeared and D and E cannot be read off.'],
+  ['Full width 2|D| (mT)',(v,p)=>p.pz>p.px,'The z sublevel is now the most populated, so the pattern inverts: lines that were emissive become absorptive. Only population differences are visible here.'],
+  ['Full width 2|D| (mT)',(v,p)=>Math.abs(p.Ez)>Math.abs(p.D)/3,'E is a large fraction of D, so the molecule is far from axial and all six turning points stand well apart.']]});
+
+A('zero-field-odmr',{page:'epr_cw',
+ try:'raise the field and watch the two upper transitions separate in proportion to it.',
+ ok:'A split pair from a small field, which is how an NV centre is used as a magnetometer.',
+ start:'A split pair from a small field, which is how an NV centre is used as a magnetometer.',
+ rules:[
+  ['Transition 2 (MHz)',(v,p,m)=>Math.abs(v-m['Transition 1 (MHz)'])<2*p.lw,'The two transitions are not resolved, so the field cannot be read from their separation. More field, or a narrower line, is needed.'],
+  ['Transition 1 (MHz)',(v,p)=>p.B>100,'At this field the states are strongly mixed and the simple linear reading of the splitting no longer holds.'],
+  ['Transition 3 (MHz)',v=>v<50,'The third transition has come down to a frequency you could drive with an ordinary coil rather than a microwave source.'],
+  ['Transition 2 (MHz)',(v,p)=>p.th>60,'The field is far from the defect axis, so the splitting underreports it: a single centre measures only the component along its own axis.']]});
+
+A('cw-endor',{page:'epr_cw',
+ try:'raise one coupling past twice the Larmor frequency and watch its pair swap sides.',
+ ok:'Two pairs about the nuclear Larmor frequency, which is how ENDOR separates couplings an EPR line cannot resolve.',
+ start:'This coupling is larger than twice the Larmor frequency, so its pair is centred on half the coupling instead, with the Larmor frequency as the splitting.',
+ rules:[
+  ['Pair 2 (MHz)',(v,p)=>p.A2>2*p.vn,'This coupling is larger than twice the Larmor frequency, so its pair is centred on half the coupling instead, with the Larmor frequency as the splitting.'],
+  ['Pair 1 (MHz)',(v,p)=>p.A1<2*p.lw,'The smaller coupling is narrower than the line, so its pair is unresolved and sits on top of the Larmor frequency.'],
+  ['Pair 1 (MHz)',(v,p)=>p.vn>100,'A high Larmor frequency, which is what a high-field spectrometer buys: the pairs move apart and weak couplings become readable.'],
+  ['Pair 2 (MHz)',(v,p)=>p.A2>100,'A coupling of a hundred megahertz or more would be strongly anisotropic in a real sample, so a powder spreads this pair into a wide pattern rather than two lines.']]});
+
+A('cw-triple',{page:'epr_cw',
+ try:'pump the other line of the first coupling and watch the sign reading reverse.',
+ ok:'The pumped line reports the relative sign of the two couplings, which plain ENDOR cannot do.',
+ start:'The two couplings have opposite signs, which TRIPLE reads from which partner line changes. ENDOR alone gives only magnitudes.',
+ rules:[
+  ['Relative sign',v=>typeof v==='string'&&v.indexOf('opposite')>=0,'The two couplings have opposite signs, which TRIPLE reads from which partner line changes. ENDOR alone gives only magnitudes.'],
+  ['Relative sign',v=>typeof v==='string'&&v.indexOf('same')>=0,'The couplings share a sign, so pumping one line raises the partner on the matching side.'],
+  ['Pumped frequency (MHz)',(v,p)=>p.eff<5,'With so little intensity change there is nothing to read. TRIPLE needs the pump to saturate its line properly.'],
+  ['Pumped frequency (MHz)',(v,p)=>Math.abs(p.A1)<2*p.lw,'The coupling being pumped is narrower than the line, so the pump hits both partners at once and the sign information is lost.']]});
+
+A('spin-trap-kinetics',{page:'epr_cw',
+ try:'raise the initial concentration and watch the decay change from first order to second.',
+ ok:'A mixed decay: first order early, second order while the concentration is high.',
+ start:'A mixed decay: first order early, second order while the concentration is high.',
+ rules:[
+  ['Initial half-life (s)',(v,p)=>p.k2*p.c0*1e-6>5*p.k1,'The second-order term dominates at this concentration, so the half-life depends on how much radical you made. A single rate constant will not fit it.'],
+  ['Initial half-life (s)',(v,p)=>p.k1>5*p.k2*p.c0*1e-6,'Clean first-order decay: the half-life is independent of concentration, which is the easy case to fit.'],
+  ['Initial half-life (s)',(v,p)=>p.tm<v,'Your window is shorter than the first half-life, so the trace is nearly a straight line and the rate is poorly determined.'],
+  ['Initial half-life (s)',(v,p)=>p.tm>20*v,'You are watching twenty half-lives, so most of the trace is baseline.']]});
+
+A('epr-imaging',{page:'epr_cw',
+ try:'raise the gradient until the two tubes separate cleanly.',
+ ok:'Resolution finer than the tube spacing, so the two sources are separated in the reconstruction.',
+ start:'You are resolving well inside a single tube, so the image is showing the shape of the sample rather than just its position.',
+ rules:[
+  ['Spatial resolution \u0394B/G (mm)',(v,p)=>v>p.sep,'The resolution is coarser than the separation of the tubes, so they merge into one object however good the reconstruction is.'],
+  ['Spatial resolution \u0394B/G (mm)',(v,p)=>v<0.2*p.d,'You are resolving well inside a single tube, so the image is showing the shape of the sample rather than just its position.'],
+  ['Spatial resolution \u0394B/G (mm)',(v,p)=>p.G>200,'A gradient of hundreds of millitesla per centimetre is a demanding magnet, and it spreads the signal over a wide field range, which costs sensitivity.'],
+  ['Spatial resolution \u0394B/G (mm)',(v,p)=>p.lw>1,'A broad line is the limit here, not the gradient. Narrow-line probes are what make EPR imaging work.']]});
+
+/* Spin Academy: dipolar spectroscopy */
+
+A('deer-4p',{page:'epr_dipolar',
+ try:'lengthen the trace and watch how far out the reliable distance moves with the cube root.',
+ ok:'A workable trace: the dipolar period fits inside the window, which is the first thing to check in any DEER experiment.',
+ start:'A workable trace: the dipolar period fits inside the window, which is the first thing to check in any DEER experiment.',
+ rules:[
+  ['Reliable mean distance to \u2248 5\u00b7\u221b(t/2\u00b5s) (nm)',(v,p)=>p.r>v,'Your distance is beyond what this trace length supports. The width of the distribution will be an artefact of the window, not a measurement.'],
+  ['Dipolar period (\u00b5s)',(v,p)=>p.tm<2*v,'The window holds barely one oscillation, so the distance is poorly defined and the background is impossible to separate.'],
+  ['\u03bd_dd (MHz)',(v,p)=>p.s>0.5,'A distribution this broad washes out the oscillation after the first period. What you can report is a mean and a width, not a shape.'],
+  ['\u03bd_dd (MHz)',(v,p)=>p.n>0.02,'Noise at this level will dominate the regularization: the distance distribution you get back will depend on how hard you smooth it.']]});
+
+A('deer-3p',{page:'epr_dipolar',
+ try:'raise the dead time and watch the shortest usable distance move out with it.',
+ ok:'A three-pulse trace with a dead time short enough for the distances of interest.',
+ start:'A three-pulse trace with a dead time short enough for the distances of interest.',
+ rules:[
+  ['Shortest distance with period > 4 \u00d7 dead time (nm)',(v,p)=>p.r<v,'Your distance is shorter than the dead time allows, so the first part of the oscillation is missing. This is the reason four-pulse DEER exists.'],
+  ['Shortest distance with period > 4 \u00d7 dead time (nm)',(v,p)=>p.dt<10,'With almost no dead time the three-pulse experiment is the better one: it keeps the signal that the fourth pulse costs.'],
+  ['Shortest distance with period > 4 \u00d7 dead time (nm)',(v,p)=>p.tm<1,'A short trace as well as a dead time, so only a narrow band of distances is accessible at all.'],
+  ['Shortest distance with period > 4 \u00d7 dead time (nm)',(v,p)=>p.lam<0.1,'A shallow modulation leaves little signal above the background, whatever the dead time does.']]});
+
+A('deer-5p',{page:'epr_dipolar',
+ try:'lower the inversion probability and watch the artefact pathway grow at the expense of the real one.',
+ ok:'The five-pulse experiment is buying real time here: the echo survives far better than a four-pulse one of the same length.',
+ start:'The extra refocusing is keeping several times more echo than a four-pulse sequence of the same length, which is what the sequence is for.',
+ rules:[
+  ['5-pulse, slow-bath estimate (2 refocusing periods)',(v,p,m)=>v>2*m['4-pulse echo at equal length exp[\u2212(2\u03c4/Tm)^x]'],'The extra refocusing is keeping several times more echo than a four-pulse sequence of the same length, which is what the sequence is for.'],
+  ['Artefact pathway depth \u03bb(1\u2212\u03bb)',(v,p,m)=>v>0.3*m['Main pathway depth \u03bb\u00b2'],'The artefact pathway is a large fraction of the main one, so a ghost oscillation will sit in the trace. Better inversion is the only cure.'],
+  ['Main pathway depth \u03bb\u00b2',v=>v<0.3,'Little depth in the main pathway. Five-pulse DEER lives or dies by how well the pump pulse inverts.'],
+  ['Echo survival'.replace('Echo survival','5-pulse, slow-bath estimate (2 refocusing periods)'),v=>v<0.02,'Almost nothing is left of the echo at this length, so no pathway will help: shorten the trace or improve Tm.']]});
+
+A('deer-cp',{page:'epr_dipolar',
+ try:'add pump pulses and watch the effective evolution grow while the pathway weight shrinks.',
+ ok:'Carr-Purcell DEER is extending the window here, at a cost in pathway weight that is still worth paying.',
+ start:'Carr-Purcell DEER is extending the window here, at a cost in pathway weight that is still worth paying.',
+ rules:[
+  ['Echo survival',v=>v<0.02,'The echo has nearly gone at this total evolution. More pump pulses cannot buy time the phase memory does not have.'],
+  ['Full pathway weight \u03bb^N',v=>v<0.3,'Each pump pulse multiplies the pathway weight, so imperfect inversion compounds. Beyond a few pulses the depth is what limits you.'],
+  ['Effective evolution N\u00b7t_max (\u00b5s)',(v,p)=>v>3*p.Tm,'The effective evolution is several phase memories long, which is the regime this sequence was invented for.'],
+  ['Effective evolution N\u00b7t_max (\u00b5s)',(v,p)=>p.N===1,'With one pump pulse this is ordinary DEER. The advantage starts at two.']]});
+
+A('ridme',{page:'epr_dipolar',
+ try:'shorten the mixing time below the partner T\u2081 and watch the depth fall away.',
+ ok:'A good RIDME depth: the mixing time is long enough for the partner to flip, and no pump pulse is needed at all.',
+ start:'A good RIDME depth: the mixing time is long enough for the partner to flip, and no pump pulse is needed at all.',
+ rules:[
+  ['Modulation depth',(v,p,m)=>v>0.8*m['Maximum depth 2S/(2S+1)'],'Close to the ceiling that the partner spin allows. A higher spin would give more depth, which is why metal centres are attractive here.'],
+  ['Modulation depth',(v,p)=>p.Tmix<0.5*p.T1,'The mixing time is short next to the partner T\u2081, so most partners never flip and the depth suffers.'],
+  ['Modulation depth',(v,p)=>p.p2>0.3,'A large overtone fraction, which puts a peak at half the true distance in the distribution. It is an artefact of the method, not a second conformation.'],
+  ['Maximum depth 2S/(2S+1)',(v,p)=>p.bg>1,'A fast background here will swamp the modulation. RIDME backgrounds are steeper than DEER ones and need care.']]});
+
+A('dqc',{page:'epr_dipolar',
+ try:'broaden the distribution and watch the double-quantum signal lose its shape.',
+ ok:'A strong double-quantum signal, which needs pulses wide enough to turn both partners.',
+ start:'Close to the theoretical maximum, so the pulses are exciting the whole pair. DQC gives more depth than DEER when that is possible.',
+ rules:[
+  ['Maximum signal at \u03be = 0',v=>v>0.45,'Close to the theoretical maximum, so the pulses are exciting the whole pair. DQC gives more depth than DEER when that is possible.'],
+  ['Maximum signal at \u03be = 0',v=>v<0.2,'Little signal: the pulses are not covering enough of the spectrum for both partners.'],
+  ['Maximum signal at \u03be = 0',(v,p)=>p.s>0.6,'A broad distribution leaves only the first turn of the oscillation, so the mean distance survives but its shape does not.'],
+  ['Maximum signal at \u03be = 0',(v,p)=>p.tm<0.5,'A short window for a double-quantum experiment, which needs room on both sides of the echo.']]});
+
+A('laserimd',{page:'epr_dipolar',
+ try:'raise the triplet yield and watch the depth follow it directly.',
+ ok:'A deep modulation from the light-induced triplet, which needs no second spin label at all.',
+ start:'A depth beyond anything a nitroxide pump pulse reaches, which is what makes light-induced dipolar spectroscopy attractive.',
+ rules:[
+  ['Modulation depth \u03c6(1\u2212P\u2080)',v=>v>0.5,'A depth beyond anything a nitroxide pump pulse reaches, which is what makes light-induced dipolar spectroscopy attractive.'],
+  ['Modulation depth \u03c6(1\u2212P\u2080)',v=>v<0.1,'Little depth. Either the triplet yield is low or the population sits in the sublevel that does not contribute.'],
+  ['Modulation depth \u03c6(1\u2212P\u2080)',(v,p)=>p.P0>0.6,'Most of the triplet population is in the sublevel that produces no modulation, so the yield is being wasted.'],
+  ['Modulation depth \u03c6(1\u2212P\u2080)',(v,p)=>p.s>0.5,'A broad distribution, so the gain in depth buys precision in the mean rather than detail in the shape.']]});
+
+A('orientation-selective-deer',{page:'epr_dipolar',
+ try:'widen the angular selectivity and watch the orientation information average away.',
+ ok:'A selective measurement: this field position sees a particular set of orientations, and the frequency reflects it.',
+ start:'With the g axis nearly perpendicular to the distance vector, the selected frequency moves most strongly with field position, which is the easiest case to interpret.',
+ rules:[
+  ['\u03bd_dd (MHz)',(v,p)=>p.w>60,'The selection is so broad that all orientations contribute. That is the powder average, and it gives distances but no geometry.'],
+  ['\u03bd_dd (MHz)',(v,p)=>p.w<10,'A very narrow selection: good for geometry, but little signal, and a full analysis needs traces at several field positions.'],
+  ['\u03bd_dd (MHz)',(v,p)=>Math.abs(p.b-90)<10,'With the g axis nearly perpendicular to the distance vector, the selected frequency moves most strongly with field position, which is the easiest case to interpret.'],
+  ['\u03bd_dd (MHz)',(v,p)=>p.tm<2/v,'The window holds less than two periods, so orientation selection cannot be separated from the distance distribution.']]});
+
+A('multispin-deer',{page:'epr_dipolar',
+ try:'lower the inversion probability and watch the pair pathways take over from the three-spin ones.',
+ ok:'A three-spin system where the pair pathways still dominate, but not overwhelmingly.',
+ start:'A three-spin system where the pair pathways still dominate, but not overwhelmingly.',
+ rules:[
+  ['Pair-pathway share of modulation',v=>v<0.6,'A large part of the modulation comes from three-spin pathways, which produce sum and difference frequencies: peaks at distances that do not exist.'],
+  ['Total depth, three spins 1\u2212(1\u2212\u03bb)\u00b2',v=>v>0.8,'A deep modulation, but with three spins that depth is exactly what creates the artefact peaks. Lowering the inversion is the standard remedy.'],
+  ['Pair-pathway share of modulation',(v,p)=>p.f<0.2,'A weak pump keeps the analysis clean at the cost of signal, which is the trade multispin samples force on you.'],
+  ['Total depth, three spins 1\u2212(1\u2212\u03bb)\u00b2',(v,p)=>Math.abs(p.r1-p.r2)<0.3,'The two distances are nearly equal, so their sum and difference peaks will sit close to the real ones and be hard to recognise.']]});
+
+A('deer-background',{page:'epr_dipolar',
+ try:'raise the concentration and watch the background steepen until it hides the modulation.',
+ ok:'A gentle background: dilute enough that the intramolecular signal is what you are fitting.',
+ start:'A gentle background: dilute enough that the intramolecular signal is what you are fitting.',
+ rules:[
+  ['Decay constant (\u00b5s\u207b\u00b9)',(v,p)=>v*p.tm>2,'The background falls by an order of magnitude across the trace, which makes the separation of signal and background the dominant source of error.'],
+  ['Decay constant (\u00b5s\u207b\u00b9)',(v,p)=>p.c>5,'A concentration of several millimolar. Dilute the sample: the background is where DEER distances go wrong.'],
+  ['Decay constant (\u00b5s\u207b\u00b9)',(v,p)=>p.rex>2,'A large excluded volume changes the shape of the background as well as its rate, so the usual exponential in time will not fit it.'],
+  ['Decay constant (\u00b5s\u207b\u00b9)',v=>v<0.01,'Essentially no background. Either the sample is very dilute or the inversion is weak.']]});
+
+A('deer-tikhonov',{page:'epr_dipolar',
+ try:'raise the regularization parameter and watch the two peaks merge into one.',
+ ok:'A well-chosen regularization: the residual matches the noise and the distribution recovers both peaks.',
+ start:'A well-chosen regularization: the residual matches the noise and the distribution recovers both peaks.',
+ rules:[
+  ['Fit residual (RMS)',(v,p,m)=>v>2*m['Noise \u03c3'],'The fit is worse than the noise, so the regularization is too strong: real structure is being smoothed away.'],
+  ['Fit residual (RMS)',(v,p,m)=>v<0.5*m['Noise \u03c3'],'The fit is better than the noise, which means it is fitting the noise. Peaks that appear here may not be real.'],
+  ['Overlap with truth',v=>v<0.7,'The recovered distribution differs substantially from the true one, whatever the trace looks like. This is why the choice of parameter belongs in the methods section.'],
+  ['Overlap with truth',(v,p)=>Math.abs(p.r1-p.r2)<2.5*p.s,'The two distances are closer than their widths, so no regularization will separate them: the information is not in the trace.']]});
+
+A('spin-counting',{page:'epr_dipolar',
+ try:'lower the labelling efficiency and watch the apparent number of spins fall with it.',
+ ok:'An apparent count near three, which with this labelling and inversion is consistent with a trimer.',
+ start:'An apparent count near three, which with this labelling and inversion is consistent with a trimer.',
+ rules:[
+  ['Apparent spins per object',(v,p)=>p.f<0.7,'Incomplete labelling pulls the apparent count down. Spin counting measures labels, not subunits, and the difference matters.'],
+  ['Apparent spins per object',v=>Math.abs(v-Math.round(v))<0.1,'The count is close to a whole number, which is the best evidence this method gives for an oligomeric state.'],
+  ['Apparent spins per object',v=>v>6,'A large apparent count. At these depths the relation between depth and number is no longer linear and the estimate is soft.'],
+  ['Apparent spins per object',(v,p)=>p.lam<0.1,'A shallow inversion makes the count extremely sensitive to the calibration of lambda, which has to come from a known dimer.']]});
+
+A('relaxation-distance',{page:'epr_dipolar',
+ try:'shorten the distance and watch the added relaxation rate climb as the inverse sixth power.',
+ ok:'A measurable enhancement: the metal is shortening the radical T\u2081 enough to read a distance from it.',
+ start:'A measurable enhancement: the metal is shortening the radical T₁ enough to read a distance from it.',
+ rules:[
+  ['Added rate (\u00b5s\u207b\u00b9)',(v,p,m)=>v<0.1/p.T0,'The enhancement is small next to the intrinsic rate, so the distance is barely constrained. Below a per cent it is not measurable at all.'],
+  ['Observed T\u2081 (\u00b5s)',(v,p)=>v<0.2*p.T0,'The metal dominates the relaxation, which gives a precise rate but a distance that depends steeply on the metal parameters.'],
+  ['Added rate (\u00b5s\u207b\u00b9)',(v,p)=>p.tf>1e5,'A slowly relaxing metal couples much more weakly in this mechanism, so the useful distance range shrinks.'],
+  ['Observed T\u2081 (\u00b5s)',(v,p)=>p.r<1.5,'At this separation the two spins are strongly coupled and the perturbative treatment behind this estimate no longer applies.']]});
+
+/* Spin Academy: hyperfine spectroscopy */
+
+A('eseem-2p',{page:'epr_hyperfine',
+ try:'raise the dipolar coupling and watch the modulation deepen as the states mix.',
+ ok:'Visible modulation on the echo decay: the nuclear frequencies are written on an electron measurement.',
+ start:'Visible modulation on the echo decay: the nuclear frequencies are written on an electron measurement.',
+ rules:[
+  ['Nuclear Larmor frequency (MHz)',(v,p)=>Math.abs(p.T)>v,'The anisotropic coupling is larger than the Larmor frequency, so the states are strongly mixed and the modulation is deep. Nothing mixes them when that coupling goes to zero, which is why a purely isotropic coupling gives no ESEEM at all.'],
+  ['Nuclear Larmor frequency (MHz)',(v,p)=>Math.abs(p.a)>4*v,'The coupling is far larger than the Larmor frequency, which puts the lines where a two-pulse experiment struggles to see them. ENDOR is the better tool here.'],
+  ['Nuclear Larmor frequency (MHz)',(v,p)=>p.Tm<0.5,'A short phase memory: the modulation is gone before even one period in places, and the resolution follows Tm directly.'],
+  ['Nuclear Larmor frequency (MHz)',v=>v<4,'A low nuclear frequency, so the modulation is slow and the window has to be long. This is also where the quadrupole interaction competes with the Zeeman one and the pattern stops being a simple pair.']]});
+
+A('eseem-3p',{page:'epr_hyperfine',
+ try:'change tau and watch which frequencies disappear into the blind spots.',
+ ok:'A three-pulse trace: longer-lived than two-pulse, at the cost of blind spots set by tau.',
+ start:'A three-pulse trace: longer-lived than two-pulse, at the cost of blind spots set by tau.',
+ rules:[
+  ['First blind spot 1/\u03c4 (MHz)',(v,p,m)=>Math.abs(v-m['Nuclear Larmor frequency (MHz)'])<1,'The first blind spot sits on the Larmor frequency, so the line you most want is being suppressed. Record at several values of tau.'],
+  ['First blind spot 1/\u03c4 (MHz)',(v,p)=>p.tau>1000,'A long tau crowds the blind spots together, so much of the spectrum is suppressed somewhere.'],
+  ['Nuclear Larmor frequency (MHz)',(v,p)=>p.Tn>5*p.tm,'The decay is far slower than your window, so the resolution is set by how long you record, not by the sample.'],
+  ['Nuclear Larmor frequency (MHz)',(v,p)=>p.tm>5*p.Tn,'Most of your window is past the decay and holds only noise.']]});
+
+A('eseem-4p',{page:'epr_hyperfine',
+ try:'raise the dipolar coupling and watch the sum peak shift away from twice the Larmor frequency.',
+ ok:'A sum combination peak near twice the Larmor frequency, shifted by an amount that measures the dipolar coupling.',
+ start:'A sum combination peak near twice the Larmor frequency, shifted by an amount that measures the dipolar coupling.',
+ rules:[
+  ['Maximum sum shift 9T\u00b2/16\u03bd_I (MHz)',(v,p)=>v<0.05,'The shift is too small to measure. The sum peak is useful precisely because that shift scales with the square of the coupling.'],
+  ['Maximum sum shift 9T\u00b2/16\u03bd_I (MHz)',v=>v>2,'A large shift, so the sum peak is well clear of twice the Larmor frequency and the coupling can be read straight from it.'],
+  ['2\u03bd_I (MHz)',(v,p)=>p.Tn<1,'A short decay leaves the sum peak broad, and the shift is what you are trying to resolve.'],
+  ['2\u03bd_I (MHz)',(v,p)=>p.tau>1000,'Blind spots affect the four-pulse experiment too. Vary tau before believing an intensity.']]});
+
+A('hyscore',{page:'epr_hyperfine',
+ try:'raise the isotropic coupling past twice the Larmor frequency and watch the ridge jump quadrants.',
+ ok:'A weak-coupling pattern: the cross peaks sit in the (+,+) quadrant, where most ligand nuclei appear.',
+ start:'Weak coupling: the correlation ridge stays in the (+,+) quadrant and curves away from the antidiagonal by an amount that measures the anisotropy.',
+ rules:[
+  ['Coupling regime',v=>typeof v==='string'&&v.indexOf('strong')>=0,'The strong-coupling case, so the ridge moves to the (\u2212,+) quadrant. Which quadrant a peak lands in is the quickest reading of the coupling strength.'],
+  ['Coupling regime',v=>typeof v==='string'&&v.indexOf('weak')>=0,'Weak coupling: the correlation ridge stays in the (+,+) quadrant and curves away from the antidiagonal by an amount that measures the anisotropy.'],
+  ['Nuclear Larmor frequency (MHz)',(v,p)=>Math.abs(p.T)>Math.abs(v),'The anisotropy is larger than the Larmor frequency itself, so the ridge is long and strongly curved, and a single crystal-like orientation would be needed to read it cleanly.'],
+  ['Nuclear Larmor frequency (MHz)',(v,p)=>p.tau>800,'A long tau: expect missing sections of the ridge. HYSCORE spectra are normally recorded at several tau values and added.']]});
+
+A('matched-eseem',{page:'epr_hyperfine',
+ try:'tune the drive towards the nuclear frequency and watch the matched transfer grow.',
+ ok:'The drive is close to matched, which transfers far more coherence than a hard pulse would.',
+ start:'The drive is matched to the nuclear frequency, which is the condition this experiment is built around: weak pulses, long, and far more efficient than hard ones.',
+ rules:[
+  ['Non-selective \u03c0/2 pulse at this \u03bd\u2081 (ns)',(v,p)=>Math.abs(p.w1-p.vI)<0.2*p.vI,'The drive is matched to the nuclear frequency, which is the condition this experiment is built around: weak pulses, long, and far more efficient than hard ones.'],
+  ['Non-selective \u03c0/2 pulse at this \u03bd\u2081 (ns)',(v,p)=>p.w1>5*p.vI,'The drive is far above the nuclear frequency, so this is an ordinary hard-pulse experiment with none of the matched enhancement.'],
+  ['Non-selective \u03c0/2 pulse at this \u03bd\u2081 (ns)',(v,p)=>p.B<0.5,'With almost no pseudosecular coupling nothing can be transferred, however well matched the pulse is.'],
+  ['Non-selective \u03c0/2 pulse at this \u03bd\u2081 (ns)',(v,p)=>p.tl<50,'The matched pulse needs to be long. At this length you are back in the hard-pulse regime.']]});
+
+A('davies-endor',{page:'epr_hyperfine',
+ try:'lengthen the inversion pulse and watch small couplings vanish from the spectrum.',
+ ok:'A healthy Davies effect, with the inversion pulse selective enough to leave the small couplings visible.',
+ start:'A healthy Davies effect, with the inversion pulse selective enough to leave the small couplings visible.',
+ rules:[
+  ['Coupling half-suppressed below \u2248 0.6/tp (MHz)',(v,p)=>Math.abs(p.a)<v,'This coupling is in the suppression hole of your inversion pulse, so Davies ENDOR will underreport it. Mims ENDOR is the usual answer for small couplings.'],
+  ['Maximum |ENDOR effect|',v=>v<0.2,'A weak effect. Davies ENDOR is never efficient, but below a fifth it is hard to see above the noise.'],
+  ['Coupling half-suppressed below \u2248 0.6/tp (MHz)',(v,p)=>p.tp>1000,'A long inversion pulse makes the experiment very selective, which suppresses everything but the largest couplings.'],
+  ['Maximum |ENDOR effect|',(v,p)=>p.lw>1,'A broad radiofrequency line will merge the two partner peaks unless the coupling is large.']]});
+
+A('mims-endor',{page:'epr_hyperfine',
+ try:'set tau so that the coupling of interest sits at the optimum rather than in a blind spot.',
+ ok:'A sensible tau: the coupling of interest is near the optimum and away from the first blind spot.',
+ start:'A sensible tau: the coupling of interest is near the optimum and away from the first blind spot.',
+ rules:[
+  ['First blind spot |A| = 1/\u03c4 (MHz)',(v,p)=>Math.abs(Math.abs(p.a)-v)<0.2*v,'Your coupling is sitting on a blind spot, where Mims ENDOR gives no signal at all. Change tau.'],
+  ['Optimum |A| = 1/2\u03c4 (MHz)',(v,p)=>Math.abs(Math.abs(p.a)-v)<0.3*v,'The coupling is close to the optimum for this tau, which is where Mims ENDOR is at its most sensitive.'],
+  ['First blind spot |A| = 1/\u03c4 (MHz)',(v,p)=>Math.abs(p.a)>3*v,'A coupling well beyond the first blind spot: there are several suppression holes under it, and Davies ENDOR is the better choice.'],
+  ['Nuclear Larmor frequency (MHz)',(v,p)=>p.B>5000,'At this field the nuclei are well separated in frequency, which is the main reason ENDOR moved to high fields.']]});
+
+A('pulsed-triple',{page:'epr_hyperfine',
+ try:'pump the other line and watch the sign reading flip with it.',
+ ok:'The pumped line reports the relative sign of the two couplings, which an ENDOR spectrum alone cannot.',
+ start:'Opposite signs. In a radical this often distinguishes a directly bonded nucleus from one that picks up its density through spin polarization.',
+ rules:[
+  ['Relative sign',v=>typeof v==='string'&&v.indexOf('opposite')>=0,'Opposite signs. In a radical this often distinguishes a directly bonded nucleus from one that picks up its density through spin polarization.'],
+  ['Relative sign',v=>typeof v==='string'&&v.indexOf('same')>=0,'The same sign, so both nuclei see spin density of the same kind.'],
+  ['Pumped line (MHz)',(v,p)=>Math.abs(p.A1)>2*p.vn,'The first coupling is in the strong-coupling regime, so its pair straddles half the coupling rather than the Larmor frequency: check which line you are actually pumping.'],
+  ['Pumped line (MHz)',(v,p)=>Math.abs(p.A2)<2*p.lw,'The second coupling is narrower than the line, so its two partner peaks are not resolved and no sign can be read from them.']]});
+
+A('time-domain-endor',{page:'epr_hyperfine',
+ try:'move the carrier between the two lines and watch which beat dominates.',
+ ok:'Two lines either side of the carrier, which Fourier transform turns into a spectrum in one shot.',
+ start:'Both lines are further off resonance than the drive is strong, so neither is excited properly. Raise the drive or move the carrier between them.',
+ rules:[
+  ['Line 1 \u2212 carrier (MHz)',(v,p,m)=>Math.abs(v)>p.w1&&Math.abs(m['Line 2 \u2212 carrier (MHz)'])>p.w1,'Both lines are further off resonance than the drive is strong, so neither is excited properly. Raise the drive or move the carrier between them.'],
+  ['Line 2 \u2212 carrier (MHz)',(v,p)=>Math.abs(v)<0.2*p.w1,'This line is essentially on resonance, so it nutates cleanly and dominates the transient.'],
+  ['Line 1 \u2212 carrier (MHz)',(v,p)=>p.tm>5*p.T2,'Your window runs well past the nuclear T\u2082, so most of it is noise. Resolution is already limited by the decay.'],
+  ['Line 1 \u2212 carrier (MHz)',(v,p)=>p.tm<p.T2/3,'A short window: the transform will be broadened by the truncation rather than by the sample.']]});
+
+A('ednmr',{page:'epr_hyperfine',
+ try:'raise the high-turning-angle pulse and watch the forbidden transitions saturate.',
+ ok:'Clear nuclear frequencies read through forbidden electron transitions, with no radiofrequency source at all.',
+ start:'Clear nuclear frequencies read through forbidden electron transitions, with no radiofrequency source at all.',
+ rules:[
+  ['Nuclear Larmor frequency (MHz)',(v,p)=>Math.abs(p.a)/2<p.cen,'The hyperfine lines sit under the central hole, which is the main limitation of ELDOR-detected NMR: small couplings are hidden by the hole itself.'],
+  ['Nuclear Larmor frequency (MHz)',(v,p)=>p.ang>200,'A very long high-turning-angle pulse broadens everything it saturates, the central hole included.'],
+  ['Nuclear Larmor frequency (MHz)',(v,p)=>p.ang<2,'Too weak a pulse to saturate the forbidden transitions, so there is little to detect.'],
+  ['Nuclear Larmor frequency (MHz)',(v,p)=>p.B>8000,'A high field, which is where this experiment belongs: it needs the nuclear frequencies well separated and the forbidden transitions still accessible.']]});
+
+A('endor-relaxation',{page:'epr_hyperfine',
+ try:'lengthen the mixing time past the electron T\u2081 and watch the two lines even out.',
+ ok:'An asymmetric pair: the intensities are reporting relaxation, not the couplings.',
+ start:'A strongly asymmetric pair. Intensity asymmetry in ENDOR comes from relaxation during the sequence, so it says nothing about how many nuclei there are.',
+ rules:[
+  ['Asymmetry (\u03b1\u2212\u03b2)/(\u03b1+\u03b2)',v=>Math.abs(v)>0.3,'A strongly asymmetric pair. Intensity asymmetry in ENDOR comes from relaxation during the sequence, so it says nothing about how many nuclei there are.'],
+  ['Asymmetry (\u03b1\u2212\u03b2)/(\u03b1+\u03b2)',v=>Math.abs(v)<0.05,'The two lines are balanced, so the mixing time is long enough for relaxation to have evened the manifolds out.'],
+  ['\u03b1-manifold line (MHz)',(v,p)=>p.tm*p.W1>5,'The mixing time is several electron T\u2081 long, which is where the asymmetry disappears and intensities become interpretable.'],
+  ['\u03b2-manifold line (MHz)',(v,p)=>p.pol>0.9,'A highly polarized electron spin, which is what makes the asymmetry large in the first place: high field and low temperature.']]});
+
+A('endor-distance',{page:'epr_hyperfine',
+ try:'move the nucleus further out and watch the splitting fall as the inverse cube.',
+ ok:'A dipolar pattern wide enough to read a distance from, which is what point-dipole ENDOR is for.',
+ start:'A dipolar pattern wide enough to read a distance from, which is what point-dipole ENDOR is for.',
+ rules:[
+  ['T (MHz)',(v,p)=>v<2*p.lw,'The dipolar coupling is comparable with the linewidth, so the pattern is unresolved and the distance cannot be read.'],
+  ['A\u2225 (MHz)',(v,p)=>Math.abs(p.a)>Math.abs(v),'The isotropic coupling exceeds the dipolar one, which means real spin density on the nucleus. The point-dipole distance is then an overestimate of how far away it is.'],
+  ['T (MHz)',(v,p)=>p.r<2,'At this separation the point-dipole approximation is poor: the electron density is spread over a region comparable with the distance.'],
+  ['T (MHz)',(v,p)=>p.rho<0.3,'Only part of the spin density sits on the centre, so the distance you extract is to the centre of that density, not to any one atom.']]});
+
+/* Spin Academy: NMR fundamentals */
+
+A('one-pulse',{page:'nmr_fundamentals',
+ try:'turn the flip angle past 90 degrees and watch the signal fall while magnetization keeps going.',
+ ok:'A clean pulse-acquire: nearly all the magnetization is in the plane and the linewidth is set by T\u2082 star.',
+ start:'A clean pulse-acquire: nearly all the magnetization is in the plane and the linewidth is set by T₂ star.',
+ rules:[
+  ['Transverse signal',v=>v<0.7,'Much of the magnetization is left along z. Either the angle is away from 90 degrees or the offset is too large for this pulse.'],
+  ['Remaining Mz',v=>v<-0.5,'The pulse has pushed the magnetization past the plane and towards inversion, which costs signal and leaves nothing extra behind.'],
+  ['Linewidth (Hz)',(v,p)=>Math.abs(p.off)>0.3*p.w1*1000,'The offset is a sizeable fraction of the pulse strength, so the effective field is tilted and the nominal flip angle is not what the spins see.'],
+  ['Linewidth (Hz)',v=>v>100,'A broad line. Whatever the pulse does, the resolution here is set by T\u2082 star, which is usually the shim rather than the sample.']]});
+
+A('nutation',{page:'nmr_fundamentals',
+ try:'add radiofrequency inhomogeneity and watch the nutation decay without any relaxation at all.',
+ ok:'A clean nutation curve, which is how the pulse length is calibrated before anything else is measured.',
+ start:'A clean nutation curve, which is how the pulse length is calibrated before anything else is measured.',
+ rules:[
+  ['Effective nutation (kHz)',(v,p)=>Math.abs(v-p.w1)>0.1*p.w1,'The offset has raised the effective nutation frequency above the drive, so a pulse calibrated here is wrong on resonance. Calibrate on resonance.'],
+  ['Nominal 90\u00b0 pulse (\u00b5s)',(v,p)=>p.inh>15,'With inhomogeneity this bad the nutation damps out after a few turns. The decay is instrumental, not relaxation, and it limits every multiple-pulse sequence.'],
+  ['Nominal 90\u00b0 pulse (\u00b5s)',(v,p)=>p.tmax<4*v,'Your window holds less than one full turn, so the calibration rests on a single maximum rather than a fitted curve.'],
+  ['Nominal 90\u00b0 pulse (\u00b5s)',v=>v<2,'A pulse of a couple of microseconds is very hard, which is good for bandwidth but demands accurate timing and a probe that can take the power.']]});
+
+A('ernst',{page:'nmr_fundamentals',
+ try:'shorten the repetition time and watch the best angle fall well below 90 degrees.',
+ ok:'The Ernst angle beats a 90 degree pulse here, which is why fast experiments rarely use one.',
+ start:'The Ernst angle is giving substantially more signal per unit time than a 90 degree pulse would. This is free sensitivity.',
+ rules:[
+  ['Signal at Ernst angle',(v,p,m)=>v>1.2*m['Signal at 90\u00b0'],'The Ernst angle is giving substantially more signal per unit time than a 90 degree pulse would. This is free sensitivity.'],
+  ['Ernst angle (\u00b0)',v=>v<20,'A small flip angle, which is the right answer when the repetition time is far shorter than T\u2081: take a little signal often rather than all of it rarely.'],
+  ['Ernst angle (\u00b0)',v=>v>80,'Close to 90 degrees, so the repetition time is already several T\u2081 and there is nothing to gain from a smaller pulse.'],
+  ['Signal at Ernst angle',(v,p)=>p.TR<3*p.T2,'The repetition time is short next to T\u2082 star, so residual transverse magnetization will interfere from scan to scan unless it is spoiled or phase-cycled away.']]});
+
+A('hahn-echo',{page:'nmr_fundamentals',
+ try:'raise the inhomogeneous width and watch the free induction decay collapse while the echo survives.',
+ ok:'The echo recovers what the inhomogeneity took, and what is left is true T\u2082 decay.',
+ start:'The echo recovers what the inhomogeneity took, and what is left is true T₂ decay.',
+ rules:[
+  ['1/e time of the FID (ms)',(v,p,m)=>m['Echo time 2\u03c4 (ms)']>20*v,'The echo comes long after the free induction decay has gone, which is exactly the point: the dephasing was reversible and the echo brings it back.'],
+  ['Echo amplitude at 2\u03c4',v=>v<0.1,'Little echo left. The delay is long next to T\u2082, and no refocusing can undo irreversible decay.'],
+  ['Echo amplitude at 2\u03c4',(v,p)=>Math.abs(p.b-180)>30,'The refocusing pulse is well away from 180 degrees, so only part of the magnetization is turned and the echo is correspondingly smaller.'],
+  ['Echo amplitude at 2\u03c4',(v,p)=>p.sig<1,'With almost no inhomogeneity there is nothing to refocus: the echo and the free induction decay carry the same information.']]});
+
+A('stimulated-echo',{page:'nmr_fundamentals',
+ try:'lengthen the storage time and watch the signal decay with T\u2081 rather than T\u2082.',
+ ok:'Half the magnetization is stored along z, where it decays with the longer time constant.',
+ start:'Storage along z is buying a large factor here. That is the whole reason for the third pulse, and it costs exactly half the signal to do.',
+ rules:[
+  ['Echo at T = 0',v=>v<0.2,'Little echo even at zero storage: the two tau periods alone are costing most of the signal.'],
+  ['Storage gain exp(T/T\u2082\u2212T/T\u2081) at longest T',v=>v>10,'Storage along z is buying a large factor here. That is the whole reason for the third pulse, and it costs exactly half the signal to do.'],
+  ['Storage gain exp(T/T\u2082\u2212T/T\u2081) at longest T',v=>v<2,'Little to gain from storage, because T\u2081 and T\u2082 are close. A Hahn echo would be simpler and twice as strong.'],
+  ['Echo at T = 0',(v,p)=>p.Tm>3*p.T1,'The window runs well past T\u2081, so the later part of it holds nothing.']]});
+
+A('cpmg',{page:'nmr_fundamentals',
+ try:'raise the flip-angle error and watch how little it matters once the echoes are closely spaced.',
+ ok:'A well-behaved train: the echo spacing is short enough that pulse errors compensate from echo to echo.',
+ start:'A well-behaved train: the echo spacing is short enough that pulse errors compensate from echo to echo.',
+ rules:[
+  ['Train length (ms)',(v,p)=>v>3*p.T2,'The train runs several T\u2082 long, so most of the echoes carry nothing but noise.'],
+  ['Ideal last echo',v=>v<0.05,'Nothing is left at the end of the train. Shorten it or measure a faster-relaxing sample.'],
+  ['Train length (ms)',(v,p)=>Math.abs(p.err)>20&&p.tau>5,'Large flip-angle errors with widely spaced echoes. CPMG forgives such errors when the pulses come close together, because each echo undoes the last one; spaced out like this they accumulate and the apparent T\u2082 comes out short.'],
+  ['Train length (ms)',(v,p)=>p.tau<0.2,'Very closely spaced pulses. That suppresses exchange broadening, which is the basis of relaxation dispersion, but it heats the sample.']]});
+
+A('saturation-recovery',{page:'nmr_fundamentals',
+ try:'lower the saturation efficiency and watch the curve start from somewhere other than zero.',
+ ok:'A clean recovery curve from a saturated start, which needs no wait between scans.',
+ start:'Full saturation, which is what makes this the faster T₁ method: there is no recycle delay to wait out.',
+ rules:[
+  ['Recovery at 5T\u2081',(v,p)=>p.sat<80,'Incomplete saturation leaves magnetization behind, so the curve starts above zero and a two-parameter fit will bias T\u2081.'],
+  ['Recovery at 5T\u2081',(v,p)=>p.tm<p.T1,'Your longest delay is shorter than T\u2081, so the plateau is never reached and the fit is poorly conditioned.'],
+  ['Recovery at 5T\u2081',(v,p)=>p.tm>20*p.T1,'Most of the delays are in the plateau. Spread them over the first two or three T\u2081 instead, where the curve actually changes.'],
+  ['Recovery at 5T\u2081',(v,p)=>p.sat>99,'Full saturation, which is what makes this the faster T\u2081 method: there is no recycle delay to wait out.']]});
+
+A('look-locker',{page:'nmr_fundamentals',
+ try:'raise the read angle and watch the apparent T\u2081 shrink while the corrected one stays put.',
+ ok:'A single-shot T\u2081: the apparent decay is faster than the true one, and the correction recovers it.',
+ start:'A single-shot T₁: the apparent decay is faster than the true one, and the correction recovers it.',
+ rules:[
+  ['Apparent T\u2081* (s)',(v,p,m)=>v<0.5*m['Corrected T\u2081 (s)'],'The read pulses are shortening the apparent recovery by a factor of two or more. The correction handles it, but only if the read angle is known accurately.'],
+  ['Steady state Mz',v=>v<0.3,'The train has driven the magnetization well down, so the later reads have little signal and contribute little to the fit.'],
+  ['Apparent T\u2081* (s)',(v,p)=>p.n*p.dt<2*v,'The train is shorter than twice the apparent recovery, so the plateau is not sampled and the fit will be unstable.'],
+  ['Corrected T\u2081 (s)',(v,p)=>p.b<2,'A very small read angle leaves the recovery almost undisturbed, which makes the correction trivial but gives very little signal per read.']]});
+
+A('t1rho',{page:'nmr_fundamentals',
+ try:'move off resonance and watch the tilt angle carry the decay from T\u2081\u03c1 towards T\u2081.',
+ ok:'An on-resonance lock, where the decay is the pure rotating-frame relaxation time.',
+ start:'An on-resonance lock, where the decay is the pure rotating-frame relaxation time.',
+ rules:[
+  ['Tilt angle \u03b8 (\u00b0)',v=>v<45,'The effective field is tilted well towards z, so what you are measuring is mostly T\u2081. On-resonance locking is what makes T\u2081\u03c1 meaningful.'],
+  ['T\u2081\u03c1 (ms)',(v,p)=>p.tm>5*v,'Your window is several T\u2081\u03c1 long, so most of it is past the decay.'],
+  ['T\u2081\u03c1 (ms)',(v,p)=>p.w1<100,'A weak lock field. T\u2081\u03c1 dispersion is measured by varying this, but below a hundred hertz the lock barely holds against the local fields.'],
+  ['R\u2081\u03c1 (s\u207b\u00b9)',(v,p)=>p.w1>20000,'A very strong lock. It suppresses exchange effectively, but the duty cycle will heat the sample.']]});
+
+A('pgse',{page:'nmr_fundamentals',
+ try:'lengthen the diffusion delay and watch the attenuation deepen while T\u2082 eats the signal.',
+ ok:'A well-conditioned diffusion measurement: enough attenuation to fit, with signal left at the end.',
+ start:'A well-conditioned diffusion measurement: enough attenuation to fit, with signal left at the end.',
+ rules:[
+  ['Attenuation at largest gradient',v=>v>0.7,'Less than a third of the signal is lost at full gradient, so the diffusion coefficient is poorly determined. Longer gradients or a longer delay would fix it.'],
+  ['Attenuation at largest gradient',v=>v<0.02,'The signal is gone well before the largest gradient, so most of your points carry no information. Reduce the gradient range.'],
+  ['T\u2082 weighting exp(\u22122\u0394/T\u2082)',v=>v<0.2,'T\u2082 is taking most of the signal during the delay. This is the situation the stimulated-echo version was invented for.'],
+  ['RMS displacement \u221a(2D\u0394) (\u00b5m)',v=>v>50,'The molecules move tens of micrometres during the delay, which is far enough that convection and restricted geometry start to matter.']]});
+
+A('pgste',{page:'nmr_fundamentals',
+ try:'raise T\u2082 and watch the advice swing back to the simpler experiment.',
+ ok:'The stimulated echo wins here, which is the usual case for large molecules and viscous samples.',
+ start:'The stimulated-echo version keeps more signal, because the magnetization waits out the delay along z where it decays with T₁ rather than T₂.',
+ rules:[
+  ['Better choice',v=>typeof v==='string'&&v.indexOf('PGSTE')>=0,'The stimulated-echo version keeps more signal, because the magnetization waits out the delay along z where it decays with T\u2081 rather than T\u2082.'],
+  ['Unattenuated PGSE signal',(v,p,m)=>v>m['Unattenuated PGSTE signal'],'Here the simple spin echo keeps more signal: T\u2082 is long enough that the factor of two the stimulated echo costs is not worth paying.'],
+  ['Unattenuated PGSTE signal',v=>v<0.1,'Even the stimulated echo is losing most of the signal, so the delay is too long for this sample whichever sequence you choose.'],
+  ['Unattenuated PGSTE signal',(v,p)=>p.Del>0.5*p.T1,'The delay is a sizeable fraction of T\u2081, which is the limit on how long a stimulated echo can store magnetization.']]});
+
+A('presaturation',{page:'nmr_fundamentals',
+ try:'raise the saturation field and watch the solute suffer along with the solvent.',
+ ok:'The solvent is well suppressed and the solute largely untouched, which is all presaturation has to do.',
+ start:'The solute sits within a few hundred hertz of the solvent, which is where presaturation starts to take the signal you came for. A method that nulls the solvent rather than saturating it is the way out.',
+ rules:[
+  ['Remaining solute Mz',v=>v<0.7,'The saturation is reaching the solute as well. Weaker and longer is the usual compromise, or a selective method instead.'],
+  ['Residual solvent Mz',v=>v>0.05,'The solvent is not properly saturated, and at these concentrations even a few per cent will dominate the spectrum.'],
+  ['Saturation factor \u03b3\u00b2B\u2081\u00b2T\u2081T\u2082',v=>v<1,'Below the saturation condition, so the solvent recovers as fast as you suppress it.'],
+  ['Remaining solute Mz',(v,p)=>Math.abs(p.d)<300,'The solute sits within a few hundred hertz of the solvent, which is where presaturation starts to take the signal you came for. A method that nulls the solvent rather than saturating it is the way out.']]});
+
+A('watergate',{page:'nmr_fundamentals',
+ try:'mistune the selective pulse and watch the solvent come back.',
+ ok:'Deep solvent suppression, and the double version squares it without touching anything nearby.',
+ start:'The double version squares the suppression, which is why excitation sculpting replaced the single gradient echo.',
+ rules:[
+  ['Selective flip angle (\u00b0)',(v,p)=>Math.abs(v-90)>15,'The selective pulse is not a proper 90, so the solvent is not returned to z and the suppression suffers directly.'],
+  ['Solvent survival (double)',(v,p,m)=>v<Math.pow(m['Solvent survival (single)'],1.8),'The double version squares the suppression, which is why excitation sculpting replaced the single gradient echo.'],
+  ['Solvent survival (single)',v=>v>0.01,'A per cent of the solvent is still there, which for water in a protein sample is still an enormous signal.'],
+  ['Solvent survival (single)',(v,p)=>p.len>20,'A long selective pulse gives sharp suppression but lets relaxation and diffusion act during it.']]});
+
+A('binomial',{page:'nmr_fundamentals',
+ try:'change the delay and watch the excitation maximum move with its reciprocal.',
+ ok:'A null on the solvent and a maximum where the signal is, built from hard pulses alone.',
+ start:'A null on the solvent and a maximum where the signal is, built from hard pulses alone.',
+ rules:[
+  ['First excitation maximum (Hz)',(v,p)=>v>3000,'The maximum is far from the solvent, which is good for suppression but means nearby resonances are badly distorted in phase.'],
+  ['First excitation maximum (Hz)',(v,p)=>v<200,'The excitation maximum is very close to the null, so the profile is steep and little of the spectrum is uniformly excited.'],
+  ['Next null (Hz)',(v,p)=>typeof p.type==='string'&&p.type.indexOf('3')>=0,'The longer train gives a flatter excitation between the nulls, at the cost of a wider null and more time for relaxation.'],
+  ['Next null (Hz)',(v,p)=>Math.abs(p.tot-180)>60,'The total nutation is well away from 180 degrees, so the pulses no longer cancel on the solvent and the null fills in.']]});
+
+A('dante',{page:'nmr_fundamentals',
+ try:'add pulses and watch the selectivity sharpen while the sidebands stay where they are.',
+ ok:'A selective excitation built from hard pulses, with sidebands far enough out to ignore.',
+ start:'A selective excitation built from hard pulses, with sidebands far enough out to ignore.',
+ rules:[
+  ['Approximate selectivity (Hz)',(v,p,m)=>v<0.05*m['Sideband spacing (Hz)'],'Very selective, and the sidebands are far away. This is the regime DANTE is used in.'],
+  ['Sideband spacing (Hz)',v=>v<500,'The sidebands are close enough to excite other resonances. Shorten the spacing to push them out of the spectrum.'],
+  ['Approximate selectivity (Hz)',(v,p)=>p.n<5,'With so few pulses this is barely selective: a shaped pulse would do better.'],
+  ['Approximate selectivity (Hz)',(v,p)=>p.n*p.tau>50000,'The train lasts tens of milliseconds, long enough for relaxation and coupling evolution to matter during the excitation.']]});
+
+A('selective-pulse',{page:'nmr_fundamentals',
+ try:'switch the shape and watch the bandwidth change for the same duration.',
+ ok:'A sensible selective pulse: the bandwidth follows the inverse of the length, as it must.',
+ start:'A sensible selective pulse: the bandwidth follows the inverse of the length, as it must.',
+ rules:[
+  ['Duration \u00d7 bandwidth scale 1/T (Hz)',(v,p)=>p.len>100,'A very long pulse. The bandwidth is correspondingly narrow, but relaxation and coupling evolve throughout, which no shape can prevent.'],
+  ['Peak \u03bd\u2081 (Hz)',v=>v>1000,'This needs a strong field for a shaped pulse, which usually means it is too short to be selective in any useful sense.'],
+  ['Peak \u03bd\u2081 (Hz)',(v,p)=>typeof p.shape==='string'&&p.shape.indexOf('Rectangular')>=0,'A rectangular pulse has the worst profile of the set: its excitation rings out either side rather than falling away.'],
+  ['Peak \u03bd\u2081 (Hz)',(v,p)=>typeof p.shape==='string'&&p.shape.indexOf('Sinc')>=0,'The sinc shape gives the flattest top and the sharpest edges here, which is why it is the usual choice for band-selective work.']]});
+
+A('adiabatic-inversion',{page:'nmr_fundamentals',
+ try:'shorten the pulse until the adiabaticity falls below one and the inversion fails.',
+ ok:'Comfortably adiabatic: the magnetization follows the effective field and inverts across the whole sweep.',
+ start:'Comfortably adiabatic: the magnetization follows the effective field and inverts across the whole sweep.',
+ rules:[
+  ['Adiabaticity at sweep centre',v=>v<1,'Below one, so the magnetization cannot follow the effective field and the inversion fails. The adiabatic condition is the whole design rule for these pulses.'],
+  ['Adiabaticity at sweep centre',v=>v>20,'Very comfortably adiabatic. You could sweep faster or wider for the same power and cover more of the spectrum.'],
+  ['Inversion at centre',v=>v>-0.9&&v<0.5,'The inversion is incomplete, which in a sequence shows up as lost signal rather than as an obvious error.'],
+  ['Adiabaticity at sweep centre',(v,p)=>p.bw>200,'A very wide sweep. Adiabatic pulses are the only practical way to invert this much bandwidth at modest power, which is why they dominate broadband decoupling.']]});
+
+A('radiation-damping',{page:'nmr_fundamentals',
+ try:'shorten the damping time and watch the magnetization snap back long before T\u2082.',
+ ok:'Radiation damping is returning the magnetization well before relaxation would, which is what a strong water signal does in a modern probe.',
+ start:'The coil is returning the magnetization far faster than relaxation could. Any T₂ measured from a signal this strong will be wrong.',
+ rules:[
+  ['Predicted maximum without T\u2082 (ms)',(v,p)=>v<0.2*p.T2,'The coil is returning the magnetization far faster than relaxation could. Any T\u2082 measured from a signal this strong will be wrong.'],
+  ['Predicted maximum without T\u2082 (ms)',(v,p)=>v>p.tm,'Your window ends before the damping peak, so the effect is only beginning to show.'],
+  ['Predicted maximum without T\u2082 (ms)',(v,p)=>p.ang>175,'Close to a full inversion, where the damping takes longest to start: the magnetization has to wait for a transverse component to grow before the coil can act on it.'],
+  ['Predicted maximum without T\u2082 (ms)',(v,p)=>p.Trd>1000,'A slow damping time, so the sample is dilute or the probe poorly coupled, and relaxation is what you are watching.']]});
+
+A('inversion-recovery',{page:'nmr_fundamentals',
+ try:'move the inversion away from 180 degrees and watch the null shift away from T\u2081 ln 2.',
+ ok:'A textbook inversion recovery, with the null at T\u2081 ln 2 where it belongs.',
+ start:'A textbook inversion recovery, with the null at T₁ ln 2 where it belongs.',
+ rules:[
+  ['Null point (s)',(v,p,m)=>Math.abs(v-m['T\u2081 ln 2 (s)'])>0.05*m['T\u2081 ln 2 (s)'],'The null has moved away from T\u2081 ln 2, which is what an imperfect inversion does. Reading T\u2081 from the null alone would be wrong here.'],
+  ['Null point (s)',(v,p)=>p.tm<2*p.T1,'Your longest delay is less than two T\u2081, so the curve never reaches its plateau and the fit will trade T\u2081 against the amplitude.'],
+  ['Null point (s)',(v,p)=>p.tm>20*p.T1,'Most of the delays sit in the plateau. The information is in the first few T\u2081.'],
+  ['T\u2081 ln 2 (s)',(v,p)=>Math.abs(p.inv-180)>45,'The inversion is far from complete, so this is closer to a saturation recovery than an inversion recovery, with half the dynamic range.']]});
+
+/* Spin Academy: coherence transfer, exchange and relaxation */
+
+A('j-echo',{page:'nmr_transfer',
+ try:'change the coupling and watch the null move with its reciprocal, while the shift difference does nothing.',
+ ok:'A J-modulated echo: the shift refocuses and the coupling does not, which is what separates the two.',
+ start:'A J-modulated echo: the shift refocuses and the coupling does not, which is what separates the two.',
+ rules:[
+  ['First null 2\u0394 = 1/2J (ms)',(v,p)=>p.tm<v,'Your window ends before the first null, so the modulation is barely half a cycle and J is poorly defined.'],
+  ['First null 2\u0394 = 1/2J (ms)',(v,p)=>v>p.T2,'The first null comes after T\u2082, so the signal is gone before the coupling has declared itself. Small couplings need long-lived signals.'],
+  ['First null 2\u0394 = 1/2J (ms)',(v,p)=>p.J<1,'With almost no coupling the echo is unmodulated. The chemical shift difference cannot help: a spin echo refocuses it exactly.'],
+  ['First null 2\u0394 = 1/2J (ms)',(v,p)=>p.tm>10*v,'You are watching many modulation cycles, most of them damped away. The first two carry the information.']]});
+
+A('inept',{page:'nmr_transfer',
+ try:'detune the delay from one over twice J and watch the transfer fall away as a sine.',
+ ok:'Transfer at its optimum, giving the full polarization gain from protons.',
+ start:'Transfer at its optimum, giving the full polarization gain from protons.',
+ rules:[
+  ['Transfer sin(\u03c0J\u00b72\u0394)',v=>Math.abs(v)<0.5,'Half the transfer or more is being lost. The delay is far from one over twice J.'],
+  ['Transfer sin(\u03c0J\u00b72\u0394)',v=>v<-0.5,'The transfer has gone negative: the delay is past one over J, so the antiphase term has changed sign.'],
+  ['Maximum gain |\u03b3H/\u03b3S|',v=>v>9,'A gain near ten, which is nitrogen: this is why nitrogen is almost never observed directly.'],
+  ['Optimum 2\u0394 = 1/2J (ms)',(v,p)=>v*p.lw>100,'The optimum delay is long next to the inverse linewidth, so relaxation will eat much of what the transfer gains.']]});
+
+A('refocused-inept',{page:'nmr_transfer',
+ try:'change the refocusing delay and watch the three multiplicities peak at different places.',
+ ok:'A refocusing delay that treats the three groups reasonably, which is always a compromise.',
+ start:'A refocusing delay that treats the three groups reasonably, which is always a compromise.',
+ rules:[
+  ['CH enhancement',(v,p,m)=>v>m['CH\u2082 enhancement']&&v>m['CH\u2083 enhancement'],'This delay favours methine carbons. No single delay is best for all three, which is why one over three J is the usual compromise.'],
+  ['CH\u2083 enhancement',v=>v<0.5,'Methyl carbons are nearly nulled at this delay, which is a legitimate way to simplify a spectrum but easy to do by accident.'],
+  ['CH\u2082 enhancement',v=>v<0,'The methylene signal has gone negative, so this delay is past its optimum and the multiplet has inverted.'],
+  ['CH enhancement',(v,p)=>p.d2<0.3,'A short refocusing delay leaves the magnetization antiphase, so decoupled acquisition would cancel it.']]});
+
+A('dept',{page:'nmr_transfer',
+ try:'set the read angle to 90 degrees and watch everything but the methines disappear.',
+ ok:'DEPT-135: methines and methyls up, methylenes down, quaternary carbons absent.',
+ start:'Methines and methylenes have opposite sign, which is the editing DEPT is used for.',
+ rules:[
+  ['CH\u2082 enhancement',v=>Math.abs(v)<0.3,'Methylenes are nulled here, which is the DEPT-90 condition: only methines survive a 90 degree read pulse.'],
+  ['CH\u2082 enhancement',(v,p,m)=>v*m['CH enhancement']<0,'Methines and methylenes have opposite sign, which is the editing DEPT is used for.'],
+  ['CH\u2083 enhancement',(v,p)=>Math.abs(p.J-p.J0)>30,'The real coupling is well away from the one the delays assume, so all three intensities are wrong and the editing starts to leak between groups.'],
+  ['CH enhancement',(v,p)=>p.th<20,'A small read angle gives all three groups the same sign, which is DEPT-45: useful for telling protonated from quaternary carbons and nothing more.']]});
+
+A('apt',{page:'nmr_transfer',
+ try:'detune the delay from one over J and watch the four multiplicities stop being clean.',
+ ok:'A clean attached-proton test: even and odd numbers of protons come out with opposite sign.',
+ start:'Clean editing: quaternary and methylene carbons up, methine and methyl down. One spectrum, four multiplicities.',
+ rules:[
+  ['CH',(v,p,m)=>v*m['C']<0&&Math.abs(v)>0.8,'Clean editing: quaternary and methylene carbons up, methine and methyl down. One spectrum, four multiplicities.'],
+  ['CH',v=>Math.abs(v)<0.5,'The methine signal is half nulled, so the delay is away from one over J and the editing is unreliable.'],
+  ['CH\u2083',(v,p,m)=>Math.abs(v)<Math.abs(m['CH'])/2,'Methyls are much weaker than methines here. With a spread of real couplings this is how APT editing fails in practice.'],
+  ['C',(v,p)=>p.del<0.5,'With almost no modulation delay every carbon comes out positive, which is an ordinary spectrum rather than an edited one.']]});
+
+A('bird',{page:'nmr_transfer',
+ try:'mistune the delay and watch the filter stop separating the two kinds of proton.',
+ ok:'A working BIRD filter: protons on carbon-13 and on carbon-12 end with opposite sign, which is what suppresses the unwanted ones.',
+ start:'The two populations are cleanly opposite, so subtracting the two experiments leaves only the protons bound to carbon-13.',
+ rules:[
+  ['\u00b9\u00b3C-bound Mz (last x)',(v,p,m)=>v*m['\u00b9\u00b2C-bound Mz (last x)']<-0.5,'The two populations are cleanly opposite, so subtracting the two experiments leaves only the protons bound to carbon-13.'],
+  ['\u00b9\u00b3C-bound Mz (last x)',(v,p)=>Math.abs(p.J-p.J0)>40,'The actual coupling differs substantially from the one the delay assumes, so the inversion is incomplete and the unwanted signal leaks through. A real sample has a range of couplings, which is the practical limit of this filter.'],
+  ['\u00b9\u00b2C-bound Mz (last x)',(v,p,m)=>Math.abs(v-m['\u00b9\u00b2C-bound Mz (last \u2212x)'])<0.1,'The two phases of the last pulse now do the same thing to the carbon-12 protons, so the difference experiment cancels nothing.'],
+  ['\u00b9\u00b3C-bound Mz (last x)',(v,p)=>p.J<20,'A small coupling needs a long delay, and the filter then loses to relaxation what it gains in selectivity.']]});
+
+A('inadequate-1d',{page:'nmr_transfer',
+ try:'detune the delay and watch the double-quantum fraction drop away.',
+ ok:'Efficient double-quantum excitation, which is all that stands between you and a signal one per cent as strong.',
+ start:'Nearly perfect excitation. INADEQUATE needs it: only one molecule in ten thousand has two adjacent carbon-13 nuclei.',
+ rules:[
+  ['Double-quantum fraction',v=>v<0.5,'Half the double-quantum signal is being lost to a mistuned delay, and this experiment starts at one part in ten thousand of the carbon signal.'],
+  ['Double-quantum fraction',v=>v>0.95,'Nearly perfect excitation. INADEQUATE needs it: only one molecule in ten thousand has two adjacent carbon-13 nuclei.'],
+  ['Optimum 2\u0394 = 1/2J (ms)',(v,p)=>Math.abs(p.del-v)>0.3*v,'The delay is well away from its optimum for this coupling. Carbon-carbon couplings vary enough that a compromise is normal, but not this far.'],
+  ['Double-quantum fraction',(v,p)=>p.dv<50,'The two carbons are nearly coincident in shift, so the pair is hard to pick out even when the double-quantum filter works.']]});
+
+A('ab-spectrum',{page:'nmr_transfer',
+ try:'bring the two shifts together and watch the outer lines vanish into the roof effect.',
+ ok:'A moderately strong AB system, with the roofing that tells you the two protons are coupled.',
+ start:'A moderately strong AB system, with the roofing that tells you the two protons are coupled.',
+ rules:[
+  ['Coupling strength \u0394\u03bd/J',v=>v<1,'Strong coupling: the spectrum no longer looks like a doublet of doublets, and the splittings are not the couplings. First-order analysis would be wrong here.'],
+  ['Coupling strength \u0394\u03bd/J',v=>v>10,'Comfortably first order: the roof effect is small and the splittings can be read as couplings directly.'],
+  ['Inner / outer intensity',v=>v>5,'The outer lines are much weaker than the inner ones, so a noisy spectrum would show two lines and look like an uncoupled pair.'],
+  ['Inner line splitting (Hz)',(v,p)=>v<2*p.lw,'The inner lines are not resolved at this linewidth, so the quartet collapses to something that could be mistaken for a singlet pair.']]});
+
+A('coupled-protons',{page:'nmr_transfer',
+ try:'lower the field and watch extra lines appear as the system becomes strongly coupled.',
+ ok:'A spectrum where the exact and first-order line counts agree, so the multiplets can be read in the usual way.',
+ start:'Strong coupling somewhere in this system, so the exact spectrum will not match the first-order one. Splittings are not couplings here.',
+ rules:[
+  ['Smallest \u0394\u03bd/|J|',v=>v<3,'Strong coupling somewhere in this system, so the exact spectrum will not match the first-order one. Splittings are not couplings here.'],
+  ['Lines, exact',(v,p,m)=>v>m['Lines, first order'],'More lines than first-order rules predict. The extra lines come from the mixing of states that strong coupling causes, and they are real.'],
+  ['Proton frequency (MHz)',(v,p)=>p.B0>20,'A very high field. Shift differences in hertz grow with it while couplings do not, which is the entire reason spectrometers got bigger.'],
+  ['Lines, exact',(v,p)=>p.lw>5,'A broad line will merge much of this multiplet structure, whatever the coupling pattern is.']]});
+
+A('decoupling',{page:'nmr_transfer',
+ try:'weaken the decoupling field and watch the continuous-wave residual grow much faster than the composite one.',
+ ok:'WALTZ leaves far less residual splitting than continuous-wave decoupling at the same power, which is why it replaced it.',
+ start:'The composite sequence is several times better than continuous wave at the same field. That gain is what made broadband decoupling practical at useful power.',
+ rules:[
+  ['WALTZ-4 residual splitting (Hz)',(v,p,m)=>v<0.2*m['CW residual splitting (Hz)'],'The composite sequence is several times better than continuous wave at the same field. That gain is what made broadband decoupling practical at useful power.'],
+  ['WALTZ-4 residual splitting (Hz)',(v,p)=>v>p.lw,'The residual splitting is wider than the line, so the decoupling is visibly failing at this offset.'],
+  ['CW residual splitting (Hz)',(v,p)=>p.w1<2*p.J,'The decoupling field is barely larger than the coupling, which is nowhere near enough: it has to beat the offset range as well.'],
+  ['WALTZ-4 residual splitting (Hz)',(v,p)=>p.w1>20000,'A very strong decoupling field. The spectrum will be clean and the sample will get hot.']]});
+
+A('noe-steady',{page:'nmr_transfer',
+ try:'slow the tumbling past the zero crossing and watch the enhancement change sign.',
+ ok:'A positive enhancement, the small-molecule regime where the NOE builds up through double-quantum relaxation.',
+ start:'A positive enhancement, the small-molecule regime where the NOE builds up through double-quantum relaxation.',
+ rules:[
+  ['Enhancement \u03b7',v=>v<-0.1,'A negative enhancement: the molecule is tumbling slowly enough that zero-quantum relaxation dominates. This is the usual case for proteins.'],
+  ['Enhancement \u03b7',v=>Math.abs(v)<0.05,'The enhancement has nearly vanished, which happens near the zero crossing. Medium-sized molecules sit here and need the rotating-frame experiment instead.'],
+  ['Cross-relaxation \u03c3 (s\u207b\u00b9)',(v,p)=>p.leak>5*Math.abs(v),'Leakage is far larger than the cross-relaxation, so most of the saturation is going nowhere useful and the enhancement is diluted.'],
+  ['Zero crossing \u03c4c (ns)',(v,p)=>p.r>5,'Beyond five \u00e5ngstr\u00f6m the enhancement falls as the inverse sixth power and is hard to detect at all, which is what makes the NOE a short-range measurement.']]});
+
+A('noe-transient',{page:'nmr_transfer',
+ try:'slow the tumbling and watch the rotating-frame rate stay positive while the laboratory-frame one changes sign.',
+ ok:'A build-up whose initial slope is what carries the distance, before spin diffusion sets in.',
+ start:'A build-up whose initial slope is what carries the distance, before spin diffusion sets in.',
+ rules:[
+  ['\u03c3 NOE (s\u207b\u00b9)',(v,p,m)=>v<0&&m['\u03c3 ROE (s\u207b\u00b9)']>0,'The laboratory-frame rate has gone negative while the rotating-frame one has not. That is exactly why ROESY exists: it never passes through zero.'],
+  ['\u03c3 NOE (s\u207b\u00b9)',(v,p)=>Math.abs(v)<0.01,'Cross-relaxation has nearly vanished near the zero crossing, so this molecule gives almost no NOE at this field.'],
+  ['Initial slope 2\u03c3 (s\u207b\u00b9)',(v,p)=>p.tm*Math.abs(v)>1,'Your longest mixing time is well past the linear regime, where spin diffusion routes magnetization through third spins and distances come out too short.'],
+  ['Initial slope 2\u03c3 (s\u207b\u00b9)',(v,p)=>p.tm*Math.abs(v)<0.05,'The build-up has barely started across your window, so there is little signal to fit.']]});
+
+A('std-nmr',{page:'nmr_transfer',
+ try:'tighten the binding and watch the amplification fall as the ligand stops exchanging off.',
+ ok:'Good conditions for saturation transfer: weak binding, fast exchange, and ligand in large excess.',
+ start:'Strong amplification, because each protein site saturates many ligand molecules in turn. This is what makes the experiment sensitive at low protein concentration.',
+ rules:[
+  ['koff (s\u207b\u00b9)',(v,p)=>v<1,'The ligand comes off too slowly to carry saturation into solution. Saturation transfer needs weak binding: a nanomolar ligand gives no signal at all.'],
+  ['STD amplification factor',v=>v>5,'Strong amplification, because each protein site saturates many ligand molecules in turn. This is what makes the experiment sensitive at low protein concentration.'],
+  ['Bound ligand (%)',v=>v>20,'A large bound fraction, which sounds good but is not: the excess of free ligand is what carries the saturation to the detector.'],
+  ['STD at longest saturation (%)',(v,p)=>p.ts<p.T1f,'The saturation time is shorter than the free-ligand T\u2081, so the build-up has barely started.']]});
+
+A('exchange-lineshape',{page:'nmr_transfer',
+ try:'raise the exchange rate through coalescence and watch two lines become one.',
+ ok:'Slow exchange: two separate lines, broadened by the exchange but still distinct.',
+ start:'Slow exchange: two separate lines, broadened by the exchange but still distinct.',
+ rules:[
+  ['kex / \u0394\u03c9',v=>v>3,'Fast exchange: one line at the population-weighted average position, narrowing as the exchange gets faster.'],
+  ['kex / \u0394\u03c9',v=>v<0.2,'Slow exchange: two lines at their own positions, each broadened by its own lifetime.'],
+  ['Coalescence kex for equal populations (s\u207b\u00b9)',(v,p)=>Math.abs(p.kex-v)<0.4*v,'Close to coalescence, the hardest case to fit and the one that gives the rate most directly.'],
+  ['kex / \u0394\u03c9',(v,p)=>p.pB<5,'A small minor population. Its line is weak and broad, and in a real spectrum it would probably be invisible: this is what the dispersion experiments were invented to reach.']]});
+
+A('cpmg-dispersion',{page:'nmr_transfer',
+ try:'raise the exchange rate well past the shift difference and watch the dispersion flatten out.',
+ ok:'A measurable dispersion: the effective rate falls as the pulses come faster, and the size of that fall gives the exchange.',
+ start:'A measurable dispersion: the effective rate falls as the pulses come faster, and the size of that fall gives the exchange.',
+ rules:[
+  ['Rex at lowest \u03bdCPMG (s\u207b\u00b9)',(v,p,m)=>v<0.1*m['R\u2082eff at highest \u03bdCPMG (s\u207b\u00b9)'],'There is almost no dispersion to measure. Either the exchange is too fast or too slow for CPMG, or the minor state is too sparse.'],
+  ['Rex at lowest \u03bdCPMG (s\u207b\u00b9)',v=>v>50,'A large exchange contribution, which gives a well-determined fit but may broaden the minor state beyond detection in the spectrum itself.'],
+  ['R\u2082eff at highest \u03bdCPMG (s\u207b\u00b9)',(v,p)=>p.kex>20000,'Exchange this fast is beyond what pulse repetition can suppress. The rotating-frame experiment reaches further.'],
+  ['Rex at lowest \u03bdCPMG (s\u207b\u00b9)',(v,p)=>p.T*p.R2/1000>2,'The relaxation period is long next to the lifetime of the signal, so the later points have little left to measure.']]});
+
+A('cest',{page:'nmr_transfer',
+ try:'raise the saturation field and watch the minor dip broaden until it merges with the major one.',
+ ok:'A clean minor dip, which is what makes CEST able to see states a few per cent populated.',
+ start:'A clean minor dip, which is what makes CEST able to see states a few per cent populated.',
+ rules:[
+  ['Minor dip near (Hz)',(v,p)=>Math.abs(v)<2*p.w1,'The minor dip is within the width of the saturation field, so it will not be resolved from the main one. A weaker field is the usual remedy.'],
+  ['Minor dip near (Hz)',(v,p)=>p.kex>2000,'Exchange this fast averages the dip away. CEST works best in the slow to intermediate regime, where the minor state keeps its own frequency.'],
+  ['Major dip at (Hz)',(v,p)=>p.T*p.kex*p.pB/100<0.5,'Little saturation reaches the major state during the irradiation, so the dip will be shallow whatever the populations are.'],
+  ['Minor dip near (Hz)',(v,p)=>p.pB<0.5,'A minor state below half a per cent is at the edge of what this experiment can see.']]});
+
+A('r1rho-dispersion',{page:'nmr_transfer',
+ try:'slow the exchange and watch the weak-lock estimate stop being valid.',
+ ok:'Fast exchange with a measurable rotating-frame contribution, which is where this experiment reaches furthest.',
+ start:'Fast exchange with a measurable rotating-frame contribution, which is where this experiment reaches furthest.',
+ rules:[
+  ['Rex in weak-lock limit, fast exchange (s\u207b\u00b9)',(v,p)=>p.kex<2*Math.PI*p.dw,'The exchange is not fast on the shift scale, so the fast-exchange formula overstates the contribution. A full numerical fit is needed here.'],
+  ['Rex in weak-lock limit, fast exchange (s\u207b\u00b9)',v=>v<1,'Little exchange broadening to measure, so the dispersion will be flat and the parameters poorly determined.'],
+  ['Rex in weak-lock limit, fast exchange (s\u207b\u00b9)',(v,p)=>p.kex>100000,'Exchange this fast leaves almost nothing even for the rotating frame: the two states are averaged long before any lock field can compete.'],
+  ['Rex in weak-lock limit, fast exchange (s\u207b\u00b9)',(v,p)=>p.pB>30,'With populations this even the two states are better treated as a genuine two-site system than as a major state with a minor excursion.']]});
+
+A('hetnoe-relaxation',{page:'nmr_transfer',
+ try:'lower the order parameter and watch the heteronuclear NOE fall away.',
+ ok:'A well-ordered site: the ratio of the two rates reports the tumbling time and the NOE is high.',
+ start:'A well-ordered site: the ratio of the two rates reports the tumbling time and the NOE is high.',
+ rules:[
+  ['Steady-state NOE',v=>v<0.4,'A low heteronuclear NOE, the signature of fast internal motion. This residue is moving on its own, not just with the molecule.'],
+  ['Steady-state NOE',v=>v<0,'A negative NOE, which means motion on the sub-nanosecond scale dominates: a disordered tail rather than a folded site.'],
+  ['R\u2082/R\u2081',v=>v>15,'A large ratio, which means slow tumbling, a big molecule, or exchange adding to R\u2082. The three are not distinguishable from this number alone.'],
+  ['R\u2082/R\u2081',(v,p)=>p.tc>30,'A correlation time of tens of nanoseconds. Spin relaxation in this regime is dominated by the slow tumbling and the NOE saturates near its limit.']]});
+
+A('pre',{page:'nmr_transfer',
+ try:'move the label closer and watch the intensity ratio collapse as the inverse sixth power.',
+ ok:'A usable paramagnetic enhancement: the signal is reduced but not gone, which is where the distance is best determined.',
+ start:'A usable paramagnetic enhancement: the signal is reduced but not gone, which is where the distance is best determined.',
+ rules:[
+  ['I(para)/I(dia)',v=>v<0.05,'The signal is essentially bleached, so this distance is below the useful range: all you learn is that the spin is close.'],
+  ['I(para)/I(dia)',v=>v>0.9,'Barely any effect, so the label is too far away to constrain this distance.'],
+  ['\u0393\u2082 (s\u207b\u00b9)',(v,p)=>v<0.1*p.R2,'The paramagnetic contribution is small next to the diamagnetic rate, so the measurement rests on a difference of two large numbers.'],
+  ['I(para)/I(dia)',(v,p)=>p.r<10,'Within ten \u00e5ngstr\u00f6m the effect is very steep, and the flexibility of the label itself becomes the dominant uncertainty in the distance.']]});
+
+/* Spin Academy: imaging and hyperpolarization */
+
+A('spin-echo-mri',{page:'nmr_imaging',
+ try:'lengthen the echo time and watch the weighting change from T\u2081 to T\u2082.',
+ ok:'A T\u2081-weighted spin echo, the workhorse of anatomical imaging.',
+ start:'A T₁-weighted spin echo, the workhorse of anatomical imaging.',
+ rules:[
+  ['Weighting',v=>typeof v==='string'&&v.indexOf('T\u2082')>=0,'T\u2082 weighting, which needs a long repetition time as well as a long echo: fluid is bright and the scan is slow.'],
+  ['Weighting',v=>typeof v==='string'&&v.indexOf('proton')>=0,'Proton-density weighting: long repetition, short echo, so neither relaxation time dominates and the image shows how much water is there.'],
+  ['Scan time, 64 lines (s)',v=>v>300,'A scan of several minutes for one slice. This is why nobody uses a plain spin echo when speed matters.'],
+  ['Scan time, 64 lines (s)',(v,p)=>p.keep<60,'Much of k-space is being skipped. The image keeps its contrast and loses resolution, which is a reasonable trade but should be deliberate.']]});
+
+A('bssfp',{page:'nmr_imaging',
+ try:'lengthen the repetition time and watch the off-resonance bands crowd into the image.',
+ ok:'A strong balanced steady state, whose contrast is the ratio of the two relaxation times.',
+ start:'A strong balanced steady state, whose contrast is the ratio of the two relaxation times.',
+ rules:[
+  ['Band spacing (Hz)',v=>v<100,'The banding artefacts are close together in frequency, so at any real field inhomogeneity they will cross the image. A short repetition time is the only defence.'],
+  ['On-resonance signal',(v,p,m)=>Math.abs(p.a-m['Optimum angle, TR \u226a T\u2082 (\u00b0)'])>20,'The flip angle is well away from its optimum for this tissue, which costs signal directly.'],
+  ['On-resonance signal',v=>v>0.3,'A very strong steady state. Balanced sequences give more signal per unit time than anything else, which is why they survive their artefacts.'],
+  ['On-resonance signal',(v,p)=>p.TR>0.2*p.T2,'The repetition time is a sizeable fraction of T\u2082, so the balanced condition is no longer being met well and the signal falls away.']]});
+
+A('inversion-prep',{page:'nmr_imaging',
+ try:'set the inversion time to one of the null points and watch that tissue vanish.',
+ ok:'An inversion time close to the fluid null, which is what FLAIR is for.',
+ start:'Close to the fluid null: this is FLAIR, used to see lesions that would otherwise be hidden next to bright fluid.',
+ rules:[
+  ['CSF null TI (ms)',(v,p)=>Math.abs(p.TI-v)<0.1*v,'Close to the fluid null: this is FLAIR, used to see lesions that would otherwise be hidden next to bright fluid.'],
+  ['Fat null TI (ms)',(v,p)=>Math.abs(p.TI-v)<0.15*v,'Close to the fat null: this is STIR, which suppresses fat without relying on chemical shift and so tolerates a poor shim.'],
+  ['White matter null TI (ms)',(v,p)=>p.TR<3*v,'The repetition time is short next to the recovery, so the inversion starts from a partly recovered state and these null times are only approximate.'],
+  ['CSF null TI (ms)',(v,p)=>p.TE>150,'A long echo time on top of the inversion, so the image is heavily T\u2082 weighted as well. Both contrasts are in play.']]});
+
+A('epi',{page:'nmr_imaging',
+ try:'lengthen the echo spacing and watch the fat shift grow in proportion.',
+ ok:'A workable echo-planar readout, with the usual price in distortion and ghosting.',
+ start:'Fat is displaced by ten pixels or more along the phase direction. This is why echo-planar imaging is almost always run with fat suppression. A ghost at ten per cent of the image. Odd and even lines are being read in opposite directions, and any timing mismatch between them puts a copy of the object half a field of view away.',
+ rules:[
+  ['Fat shift (pixels)',v=>Math.abs(v)>10,'Fat is displaced by ten pixels or more along the phase direction. This is why echo-planar imaging is almost always run with fat suppression.'],
+  ['Ghost amplitude',v=>v>0.1,'A ghost at ten per cent of the image. Odd and even lines are being read in opposite directions, and any timing mismatch between them puts a copy of the object half a field of view away.'],
+  ['Readout duration (ms)',(v,p)=>v>60,'A long readout, so off-resonance has a long time to act: distortion scales with exactly this.'],
+  ['Fat shift (pixels)',(v,p)=>Math.abs(p.b0)>100,'A large field inhomogeneity. In echo-planar imaging that appears as geometric distortion rather than as blurring, which is harder to correct afterwards.']]});
+
+A('radial',{page:'nmr_imaging',
+ try:'reduce the number of spokes and watch the streaks appear instead of aliasing.',
+ ok:'Reasonably sampled radial imaging, whose artefacts are streaks rather than folding.',
+ start:'Fewer than half the spokes needed for full sampling. Radial undersampling gives streaks rather than fold-over, which is why it tolerates it so well.',
+ rules:[
+  ['Spokes for full sampling (\u03c0/2\u00b7N)',(v,p)=>p.sp<0.5*v,'Fewer than half the spokes needed for full sampling. Radial undersampling gives streaks rather than fold-over, which is why it tolerates it so well.'],
+  ['Spokes for full sampling (\u03c0/2\u00b7N)',(v,p)=>p.sp>v,'Fully sampled, so there is no undersampling artefact left to trade against scan time.'],
+  ['Spokes for full sampling (\u03c0/2\u00b7N)',(v,p)=>p.TE<0.05,'A very short echo time, which is the other reason to go radial: every spoke starts at the centre of k-space, so tissues with very short T\u2082 can still be seen.'],
+  ['Spokes for full sampling (\u03c0/2\u00b7N)',(v,p)=>p.TE>20,'A long echo time wastes the main advantage of a centre-out trajectory.']]});
+
+A('slice-selection',{page:'nmr_imaging',
+ try:'ask for a thinner slice and watch the gradient demand climb.',
+ ok:'A sensible slice: the gradient and the radiofrequency amplitude are both within what a normal system provides.',
+ start:'A sensible slice: the gradient and the radiofrequency amplitude are both within what a normal system provides.',
+ rules:[
+  ['Gradient (mT/m)',v=>v>40,'This needs a gradient beyond what most clinical systems deliver. Thin slices and short pulses both push this number up.'],
+  ['Peak B\u2081 (\u00b5T)',v=>v>25,'A demanding radiofrequency amplitude. Shorter pulses need more power for the same angle, and the limit is usually the deposited energy rather than the amplifier.'],
+  ['Bandwidth (Hz)',(v,p)=>p.rw<80||p.rw>120,'The rewinder is not half the slice gradient area, so the spins across the slice are left with a phase spread and the signal is reduced.'],
+  ['Bandwidth (Hz)',(v,p)=>p.tbw<3,'A low time-bandwidth product gives a poor slice profile: the edges are soft, and in a multislice scan neighbouring slices will interfere.']]});
+
+A('diffusion-mri',{page:'nmr_imaging',
+ try:'bring the two diffusivities together and watch the anisotropy fall to zero.',
+ ok:'Strongly anisotropic diffusion, which is what lets fibre directions be mapped at all.',
+ start:'Strongly anisotropic diffusion, which is what lets fibre directions be mapped at all.',
+ rules:[
+  ['Fractional anisotropy',v=>v<0.2,'Nearly isotropic diffusion, so no direction is defined and the tensor says only how fast water moves.'],
+  ['Fractional anisotropy',v=>v>0.8,'Very high anisotropy, higher than real white matter reaches: in tissue, crossing fibres within a voxel pull this number down.'],
+  ['Mean diffusivity (10\u207b\u2079 m\u00b2/s)',(v,p)=>p.b*v*1e-3>3,'The weighting is strong enough that little signal is left. Diffusion imaging is always a trade between contrast and noise.'],
+  ['Mean diffusivity (10\u207b\u2079 m\u00b2/s)',(v,p)=>p.b<200,'A weak b value. Below a few hundred the signal change is dominated by perfusion rather than by diffusion.']]});
+
+A('press-steam',{page:'nmr_imaging',
+ try:'switch between the two sequences and weigh twice the signal against half the echo time.',
+ ok:'A spectroscopy voxel with an echo time chosen to edit lactate, which is the usual reason to go long.',
+ start:'Close to the echo time at which the lactate doublet inverts, which is how it is told apart from the lipid underneath it.',
+ rules:[
+  ['Lactate inversion TE = 1/J (ms)',(v,p)=>Math.abs(p.TE-v)<0.1*v,'Close to the echo time at which the lactate doublet inverts, which is how it is told apart from the lipid underneath it.'],
+  ['Lactate inversion TE = 1/J (ms)',(v,p)=>typeof p.seq==='string'&&p.seq.indexOf('STEAM')>=0,'The stimulated-echo version gives half the signal of the double spin echo, and in exchange a shorter minimum echo time and cleaner localization.'],
+  ['Lactate inversion TE = 1/J (ms)',(v,p)=>p.TE>300,'A very long echo time. Only the longest-lived metabolites survive, which simplifies the spectrum and loses most of it.'],
+  ['Lactate inversion TE = 1/J (ms)',(v,p)=>p.lw>15,'A broad line. In vivo spectroscopy lives or dies by the shim, and at this width the metabolites overlap.']]});
+
+A('mt-asl',{page:'nmr_imaging',
+ try:'lengthen the arrival time and watch the best readout move out with it.',
+ ok:'A measurable perfusion signal, which is a per cent of the blood signal at best.',
+ start:'A measurable perfusion signal, which is a per cent of the blood signal at best.',
+ rules:[
+  ['Peak ASL signal (% of blood M\u2080)',v=>v<0.3,'Well under a per cent of the blood signal. Arterial spin labelling is always a difference of two nearly equal images, which is why it needs so many repeats.'],
+  ['Best readout time (s)',(v,p)=>p.att>2,'A long arrival time, so much of the label has decayed before it arrives. This is the main difficulty in patients with narrowed vessels.'],
+  ['Peak ASL signal (% of blood M\u2080)',(v,p)=>p.al<0.5,'Poor labelling efficiency halves the signal directly, and it is the hardest part of the method to verify.'],
+  ['Best readout time (s)',(v,p)=>p.tau<0.5,'A short label leaves little magnetization to detect. Longer labels are better until the blood T\u2081 takes it back.']]});
+
+A('dnp-se-ce',{page:'nmr_imaging',
+ try:'raise the field and watch the electron polarization saturate while the nuclear one lags.',
+ ok:'A large reservoir of electron polarization waiting to be transferred, which is the whole premise of the method.',
+ start:'The thermal nuclear polarization is a hundredth of a per cent, which is the number every hyperpolarization method exists to beat. The electrons are not well polarized at this field and temperature, so the ceiling on the transfer is low. Colder is the usual answer.',
+ rules:[
+  ['Maximum gain \u03b3e/\u03b3H',(v,p,m)=>m['Electron polarization (%)']>50,'The electrons are already highly polarized, so the full gain is available in principle. Getting it to the nuclei is the hard part.'],
+  ['Thermal \u00b9H polarization (%)',v=>v<0.01,'The thermal nuclear polarization is a hundredth of a per cent, which is the number every hyperpolarization method exists to beat.'],
+  ['Electron polarization (%)',v=>v<20,'The electrons are not well polarized at this field and temperature, so the ceiling on the transfer is low. Colder is the usual answer.'],
+  ['\u00b9H Larmor frequency (MHz)',(v,p)=>typeof p.mech==='string'&&p.mech.indexOf('Cross')>=0&&p.wid<2*v,'The cross effect needs two electrons separated by the nuclear frequency, so the line has to be at least that wide. Here it is not, and the mechanism will be inefficient.']]});
+
+A('novel',{page:'nmr_imaging',
+ try:'move the electron off resonance and watch the match break.',
+ ok:'A matched condition: the electron nutation equals the nuclear frequency and the transfer is nearly complete.',
+ start:'Nearly complete transfer, which is what the matched condition buys: pulsed DNP does in a microsecond what the continuous methods take seconds to do.',
+ rules:[
+  ['Nuclear polarization / electron polarization',v=>v>0.9,'Nearly complete transfer, which is what the matched condition buys: pulsed DNP does in a microsecond what the continuous methods take seconds to do.'],
+  ['Nuclear polarization / electron polarization',v=>v<0.3,'Poor transfer. The electron nutation has to match the nuclear frequency closely, and here it does not.'],
+  ['Optimal contact 1/B (\u00b5s)',(v,p)=>Math.abs(p.t-v)>0.5*v,'The contact time is away from its optimum, so the transfer is caught part way through its oscillation.'],
+  ['Nuclear polarization / electron polarization',(v,p)=>Math.abs(p.off)>2,'An electron offset of this size tilts the effective field and breaks the match, which is why the method needs a narrow line or a swept version.']]});
+
+A('dissolution-dnp',{page:'nmr_imaging',
+ try:'raise the flip angle and watch the early scans take signal from the later ones.',
+ ok:'An enhancement of tens of thousands over thermal, which is why a single pass through the magnet is worth so much.',
+ start:'Four orders of magnitude over thermal polarization. The signal is not renewable, though: every pulse spends some of it.',
+ rules:[
+  ['Enhancement at first scan',v=>v>10000,'Four orders of magnitude over thermal polarization. The signal is not renewable, though: every pulse spends some of it.'],
+  ['Angle for constant loss, arccos e^(\u2212TR/T\u2081) (\u00b0)',(v,p)=>p.a>1.5*v,'The flip angle is well above what keeps the signal even across the series, so the first images will be bright and the last ones empty.'],
+  ['Angle for constant loss, arccos e^(\u2212TR/T\u2081) (\u00b0)',(v,p)=>p.a<0.5*v,'A cautious flip angle: the series will be even, but much of the polarization will decay unused.'],
+  ['Thermal \u00b9\u00b3C polarization (%)',(v,p)=>p.T1<20,'A short T\u2081 for a hyperpolarized tracer. The clock starts at dissolution, and anything under about twenty seconds is hard to get into a subject in time.']]});
+
+A('phip',{page:'nmr_imaging',
+ try:'switch between the two modes and watch where the polarization ends up.',
+ ok:'Near-pure parahydrogen, giving singlet order close to one and an enhancement of thousands.',
+ start:'Above what liquid nitrogen alone provides, so this implies a colder converter: at twenty kelvin the equilibrium fraction is essentially one. Thousands of times the thermal signal, from a reaction rather than from a magnet.',
+ rules:[
+  ['Singlet order (4x\u22121)/3',v=>v<0.5,'The parahydrogen is far from pure, and the signal follows this number directly. Colder catalyst conversion is the only way up.'],
+  ['Theoretical p-H\u2082 fraction at 77 K',(v,p)=>p.x>0.9,'Above what liquid nitrogen alone provides, so this implies a colder converter: at twenty kelvin the equilibrium fraction is essentially one.'],
+  ['Enhancement over thermal (peak)',v=>v>5000,'Thousands of times the thermal signal, from a reaction rather than from a magnet.'],
+  ['Singlet order (4x\u22121)/3',(v,p)=>typeof p.mode==='string'&&p.mode.indexOf('ALTADENA')>=0,'In the adiabatic variant the sample is moved into the field slowly, so the singlet maps onto a single populated state: the two lines come out with the same sign rather than opposite ones.']]});
+
+A('sabre',{page:'nmr_imaging',
+ try:'raise the dissociation rate and watch the polarization per event fall as the complex breaks up too soon.',
+ ok:'A sensible SABRE condition, with the field matched to the couplings in the complex.',
+ start:'A sensible SABRE condition, with the field matched to the couplings in the complex.',
+ rules:[
+  ['Optimum field (mT)',v=>v<1,'A very low matching field, which is the SHEATH regime: a shield rather than a magnet, and the target is usually nitrogen.'],
+  ['Polarization per binding event',v=>v<0.01,'Little polarization per event. The transfer needs time in the complex, and the exchange is too fast for it here.'],
+  ['Polarization per binding event',(v,p)=>p.kd<1,'Exchange this slow limits the throughput: the catalyst has to release the substrate for the polarization to build up in solution.'],
+  ['Optimum field (mT)',(v,p)=>p.J<0.5,'A very small coupling to the substrate, so the transfer is slow and the matching field correspondingly low.']]});
+
+A('seop',{page:'nmr_imaging',
+ try:'lengthen the wall relaxation time and watch the steady state approach the rubidium polarization.',
+ ok:'A good fraction of the rubidium polarization is reaching the gas, which is all this method has to do.',
+ start:'The gas is approaching the rubidium polarization, so the cell walls are not the limit here. Four orders of magnitude over thermal, which is what makes imaging a gas in the lungs possible at all.',
+ rules:[
+  ['Steady-state polarization (%)',(v,p,m)=>v>0.8*p.PRb,'The gas is approaching the rubidium polarization, so the cell walls are not the limit here.'],
+  ['Steady-state polarization (%)',(v,p)=>v<0.3*p.PRb,'Wall relaxation is taking most of the polarization. Coating the cell is what made this method practical.'],
+  ['Build-up time (h)',(v,p)=>p.tm<v,'The pumping time is shorter than the build-up, so the gas is nowhere near its steady state.'],
+  ['Thermal \u00b9\u00b2\u2079Xe at 3 T (%)',(v,p,m)=>m['Steady-state polarization (%)']/v>10000,'Four orders of magnitude over thermal, which is what makes imaging a gas in the lungs possible at all.']]});
+
+A('zulf',{page:'nmr_imaging',
+ try:'add a residual field and watch the clean J spectrum start to split.',
+ ok:'A pure J spectrum: no magnet, and the lines are at the couplings themselves.',
+ start:'A pure J spectrum: no magnet, and the lines are at the couplings themselves.',
+ rules:[
+  ['Predicted lines (Hz)',(v,p)=>p.B>1,'A residual field of this size splits the zero-field lines, which is what the shielding is there to prevent. Below about a nanotesla the spectrum is pure J.'],
+  ['Predicted lines (Hz)',(v,p)=>v<5*p.lw,'The lines are barely wider apart than they are broad, so little structure will be resolved.'],
+  ['Predicted lines (Hz)',(v,p)=>typeof p.grp==='string'&&p.grp.indexOf('A\u2083')>=0,'A methyl-like group gives a different zero-field pattern from a single proton: the number of lines counts the spin states, not the chemical shifts, because at zero field there are none.'],
+  ['Predicted lines (Hz)',(v,p)=>p.J<10,'A small coupling puts the spectrum at a few hertz, where the detector bandwidth and the shielding both become the limit.']]});
+
+A('field-cycling',{page:'nmr_imaging',
+ try:'add a slow component and watch the low-field end of the profile rise.',
+ ok:'A dispersion profile spanning orders of magnitude in field, which is what field cycling is for.',
+ start:'The relaxation rate at low field is orders of magnitude higher. That dispersion is the measurement: a single high-field rate would miss it entirely. A very fast rate at low field, so the magnetization has to be relayed back up quickly: this is what limits how low a field-cycling instrument can go.',
+ rules:[
+  ['R\u2081 at 10 kHz (s\u207b\u00b9)',(v,p,m)=>v>100*m['R\u2081 at 400 MHz (s\u207b\u00b9)'],'The relaxation rate at low field is orders of magnitude higher. That dispersion is the measurement: a single high-field rate would miss it entirely.'],
+  ['R\u2081 at 10 kHz (s\u207b\u00b9)',v=>v>1000,'A very fast rate at low field, so the magnetization has to be relayed back up quickly: this is what limits how low a field-cycling instrument can go.'],
+  ['R\u2081 at 400 MHz (s\u207b\u00b9)',(v,p)=>p.tc>1000,'A correlation time of microseconds puts the dispersion step well below a megahertz, where the field has to be switched rather than swept.'],
+  ['R\u2081 at 10 kHz (s\u207b\u00b9)',(v,p)=>p.S2>0.2,'A large slow component dominates the low-field end, which is where bound water and protein motion show up in tissue.']]});
+
+A('singlet-state',{page:'nmr_imaging',
+ try:'raise the shift difference and watch the singlet stop being protected.',
+ ok:'A long-lived singlet, protected because the two spins are nearly equivalent.',
+ start:'Nearly all the magnetization is reaching the singlet, which is the condition for the lifetime to be worth having.',
+ rules:[
+  ['Singlet population transferred',v=>v>0.95,'Nearly all the magnetization is reaching the singlet, which is the condition for the lifetime to be worth having.'],
+  ['Singlet population transferred',v=>v<0.6,'Much of the magnetization is not making it into the singlet. The drive and the duration both have to match the shift difference.'],
+  ['Optimal SLIC duration 1/(\u221a2\u0394\u03bd) (s)',(v,p)=>p.Ts<10*p.T1,'The singlet lifetime is less than ten times T\u2081, so the protection is modest. Near-equivalent spins are what make it long.'],
+  ['Optimal SLIC duration 1/(\u221a2\u0394\u03bd) (s)',(v,p)=>p.dv>20,'A large shift difference breaks the equivalence that protects the singlet, and the drive has to be correspondingly strong to reach it.']]});
+
+/* Spin Academy: solid-state NMR */
+
+A('csa-static',{page:'nmr_solids',
+ try:'raise the asymmetry to one and watch the pattern lose its axial shape.',
+ ok:'A powder pattern whose three edges are the three principal shifts, read straight off the spectrum.',
+ start:'A powder pattern whose three edges are the three principal shifts, read straight off the spectrum.',
+ rules:[
+  ['\u03b4\u2082\u2082\u2212\u03b4_iso (kHz)',(v,p,m)=>Math.abs(v-m['\u03b4\u2081\u2081\u2212\u03b4_iso (kHz)'])<0.05*Math.abs(m['\u03b4\u2083\u2083\u2212\u03b4_iso (kHz)']),'Two of the principal values coincide, so this is an axially symmetric site: the pattern has one step and one edge rather than two of each.'],
+  ['\u03b4\u2083\u2083\u2212\u03b4_iso (kHz)',(v,p)=>Math.abs(v)<5*p.lw,'The broadening is a large fraction of the whole pattern, so the singularities are smeared and the tensor cannot be read from it.'],
+  ['\u03b4\u2083\u2083\u2212\u03b4_iso (kHz)',(v,p)=>Math.abs(v)>50,'A very wide pattern. Spinning fast enough to collapse this needs a small rotor, and even then the sidebands will be spread over the spectrum.'],
+  ['\u03b4\u2083\u2083\u2212\u03b4_iso (kHz)',(v,p)=>p.eta>0.9,'Fully asymmetric, so the two steps sit either side of the isotropic shift and the pattern looks nothing like the axial case most sketches show.']]});
+
+A('mas',{page:'nmr_solids',
+ try:'spin faster than the anisotropy and watch the sidebands disappear into the centre band.',
+ ok:'Spinning slower than the anisotropy, so the sidebands are still there and still carry the tensor.',
+ start:'Spinning slower than the anisotropy, so the sidebands are still there and still carry the tensor.',
+ rules:[
+  ['Centre-band intensity',v=>v>0.9,'Nearly all the intensity is in the centre band, so the spinning has averaged the anisotropy away. Fast and clean, but the tensor information has gone with it.'],
+  ['Centre-band intensity',v=>v<0.3,'Most of the intensity is in the sidebands. Their pattern measures the tensor, which is why slow spinning is sometimes deliberate.'],
+  ['Centre-band intensity',(v,p)=>p.vr<Math.abs(p.d)/4,'Spinning well below the anisotropy: expect a long family of sidebands, and a crowded spectrum if there is more than one site.'],
+  ['Total intensity',(v,p)=>p.vr>100,'A hundred kilohertz and more. That needs a rotor a millimetre or two across, and the sample volume falls with the cube of it.']]});
+
+A('cp',{page:'nmr_solids',
+ try:'match the two fields and watch the transfer climb.',
+ ok:'A working Hartmann-Hahn match, giving a useful share of the proton polarization.',
+ start:'The mismatch is close to the spinning rate, which under magic-angle spinning is a match condition in its own right: the sidebands of the match replace the static one.',
+ rules:[
+  ['Mismatch \u03bd\u2081H\u2212\u03bd\u2081X (kHz)',(v,p)=>p.vr>0&&Math.abs(Math.abs(v)-p.vr)<0.15*p.vr,'The mismatch is close to the spinning rate, which under magic-angle spinning is a match condition in its own right: the sidebands of the match replace the static one.'],
+  ['Polarization transferred',v=>v<0.2,'Little transfer. Under spinning the match is a set of narrow conditions rather than one broad one, so the fields have to be set deliberately.'],
+  ['Polarization transferred',v=>v>0.8,'Efficient transfer, close to the full gain the gyromagnetic ratios allow.'],
+  ['Maximum gain \u03b3H/\u03b3(\u00b9\u00b3C)',(v,p)=>p.T*p.D>20,'A long contact time for this coupling, so the transfer has passed its first maximum and is oscillating back. Shorter is usually better.']]});
+
+A('redor',{page:'nmr_solids',
+ try:'move the two nuclei apart and watch the dephasing slow as the inverse cube.',
+ ok:'A well-conditioned REDOR curve: the dephasing reaches its plateau inside the window.',
+ start:'A well-conditioned REDOR curve: the dephasing reaches its plateau inside the window.',
+ rules:[
+  ['\u03bb = N\u00b7Tr\u00b7D at end',v=>v<0.5,'The dephasing has barely started by the end of the window. The distance is too long for this recoupling time, and the fit will be poorly determined.'],
+  ['\u03bb = N\u00b7Tr\u00b7D at end',v=>v>10,'The curve reaches its plateau early, so most of the window is flat. The information is in the first oscillation.'],
+  ['Dipolar coupling D (Hz)',v=>v<30,'A coupling of tens of hertz means a long distance, and at that level the measurement competes with natural-abundance background.'],
+  ['Dipolar coupling D (Hz)',(v,p)=>p.vr<5,'Slow spinning. REDOR assumes the pulses are synchronised with the rotor and that everything else is averaged, which needs the spinning to be fast compared with the couplings you are not recoupling.']]});
+
+A('tedor',{page:'nmr_solids',
+ try:'make the two distances more similar and watch their transfer curves overlap.',
+ ok:'Two well-separated couplings, so the transfer curves peak at different mixing times and can be told apart.',
+ start:'One coupling is several times the other, so the two transfers peak at well-separated mixing times and can be fitted independently. The window runs well past the first transfer maximum, where relaxation has taken over from the coupling.',
+ rules:[
+  ['D pair 1 (Hz)',(v,p,m)=>v>3*m['D pair 2 (Hz)'],'One coupling is several times the other, so the two transfers peak at well-separated mixing times and can be fitted independently.'],
+  ['D pair 1 (Hz)',(v,p,m)=>Math.abs(v-m['D pair 2 (Hz)'])<0.2*v,'The two couplings are nearly equal, so the curves overlap and the two distances trade against each other in a fit.'],
+  ['D pair 2 (Hz)',(v,p)=>p.tm>3000/v,'The window runs well past the first transfer maximum, where relaxation has taken over from the coupling.'],
+  ['D pair 1 (Hz)',(v,p)=>p.T2<3,'A short T\u2082 limits the mixing time directly, and with it the longest distance this experiment can reach.']]});
+
+A('rotational-resonance',{page:'nmr_solids',
+ try:'move the spinning rate off the shift difference and watch the recoupling switch off.',
+ ok:'On resonance: the spinning rate matches the shift difference and the two sites exchange magnetization.',
+ start:'Well inside the condition, so the recoupling is at full strength. The match has to be held to a fraction of the coupling, which is a demanding requirement on the spinning.',
+ rules:[
+  ['Mismatch (kHz)',(v,p,m)=>Math.abs(v)<0.1*p.D,'Well inside the condition, so the recoupling is at full strength. The match has to be held to a fraction of the coupling, which is a demanding requirement on the spinning.'],
+  ['Mismatch (kHz)',(v,p)=>Math.abs(v)>p.D,'The spinning rate is off the condition by more than the coupling itself, so the recoupling is largely switched off.'],
+  ['Nearest order n',v=>v>2,'A high-order match. The recoupling is weaker at each order, so these are used only when the first is out of reach of the spinner.'],
+  ['Mismatch (kHz)',(v,p)=>p.T>3*p.T2,'The mixing time is several zero-quantum relaxation times, so the exchange curve has flattened and the rate is poorly determined.']]});
+
+A('homonuclear-decoupling',{page:'nmr_solids',
+ try:'change the cycle and watch the shift scaling factor change with it.',
+ ok:'A working multiple-pulse cycle: the couplings are averaged and the shifts survive, scaled.',
+ start:'The cycle is slow next to the coupling, which is the condition the average-Hamiltonian treatment needs. Shorter pulses and shorter delays are the only answer.',
+ rules:[
+  ['Theoretical shift scaling',v=>v<0.5,'A small scaling factor, so the spectrum is compressed and the signal-to-noise per hertz of shift suffers. Every homonuclear decoupling sequence pays this.'],
+  ['Expected scaled offset (kHz)',(v,p)=>Math.abs(p.off)>5,'A large offset. These cycles work well only near resonance, and the correction to the scaling grows quickly beyond a few kilohertz.'],
+  ['Cycle time (\u00b5s)',(v,p)=>v*p.D>0.5,'The cycle is slow next to the coupling, which is the condition the average-Hamiltonian treatment needs. Shorter pulses and shorter delays are the only answer.'],
+  ['Cycle time (\u00b5s)',(v,p)=>typeof p.seq==='string'&&p.seq.indexOf('FSLG')>=0,'Frequency-switched Lee-Goldburg decouples continuously rather than in windows, which suits fast spinning and needs a strong, stable field.']]});
+
+A('solid-echo',{page:'nmr_solids',
+ try:'lengthen tau and watch the solid echo hold up where the Hahn echo has gone.',
+ ok:'The solid echo refocuses the dipolar dephasing that a Hahn echo cannot touch.',
+ start:'Several times the Hahn echo. A homonuclear dipolar coupling is not refocused by a single 180 degree pulse, which is the whole reason this sequence exists.',
+ rules:[
+  ['Solid-echo amplitude at 2\u03c4',(v,p,m)=>v>3*m['Hahn-echo amplitude at 2\u03c4'],'Several times the Hahn echo. A homonuclear dipolar coupling is not refocused by a single 180 degree pulse, which is the whole reason this sequence exists.'],
+  ['Solid-echo amplitude at 2\u03c4',v=>v<0.3,'Even the solid echo has lost most of the signal: at this coupling and delay the multi-spin terms it cannot refocus have taken over.'],
+  ['Solid-echo amplitude at 2\u03c4',(v,p)=>p.tau*p.D<100,'The delay is short next to the inverse coupling, so little dephasing has happened and the two echoes look much alike.'],
+  ['Hahn-echo amplitude at 2\u03c4',v=>v<0.05,'The Hahn echo has gone entirely, which in a rigid solid is the normal state of affairs.']]});
+
+A('magic-echo',{page:'nmr_solids',
+ try:'weaken the burst field and watch the echo fail.',
+ ok:'A good magic echo: the burst reverses the dipolar evolution and the signal comes back at six tau.',
+ start:'Nearly perfect refocusing. The magic echo reverses the sign of the dipolar Hamiltonian rather than just the offsets, which is why it reaches so much further than a solid echo.',
+ rules:[
+  ['Echo amplitude at 6\u03c4',v=>v>0.95,'Nearly perfect refocusing. The magic echo reverses the sign of the dipolar Hamiltonian rather than just the offsets, which is why it reaches so much further than a solid echo.'],
+  ['Echo amplitude at 6\u03c4',v=>v<0.5,'Half the signal or more is lost. The burst has to be strong compared with the coupling for the time reversal to be faithful.'],
+  ['Echo amplitude at 6\u03c4',(v,p)=>p.w1<10*p.D,'The burst field is less than ten times the coupling, which is about where the reversal starts to break down.'],
+  ['Echo amplitude at 6\u03c4',(v,p)=>p.tau>200,'A long cycle. The refocusing is exact only to the order the average-Hamiltonian expansion is taken to, and the error grows with the cycle time.']]});
+
+A('quadrupole-echo',{page:'nmr_solids',
+ try:'switch the motion and watch the splitting shrink by the geometric factor the jump imposes.',
+ ok:'A rigid deuterium pattern, whose splitting is the full quadrupole coupling.',
+ start:'A rigid deuterium pattern, whose splitting is the full quadrupole coupling.',
+ rules:[
+  ['Splitting of the inner singularities (kHz)',(v,p)=>typeof p.mot==='string'&&p.mot.indexOf('Methyl')>=0,'Methyl rotation scales the pattern by a third, which is the classic way deuterium line shapes report motion: the splitting measures the geometry of the jump, not its rate.'],
+  ['Splitting of the inner singularities (kHz)',(v,p)=>typeof p.mot==='string'&&p.mot.indexOf('flip')>=0,'A ring flip about an axis at sixty degrees scales the pattern in its own way, and the result is a line shape quite unlike the rigid one.'],
+  ['90\u00b0 pulse (\u00b5s)',(v,p)=>1e3/v<2*p.Cq,'The pulse is not strong enough to excite the whole pattern uniformly, so the edges of the powder line shape will be under-represented.'],
+  ['Splitting of the inner singularities (kHz)',(v,p)=>p.lw>20,'A broadening this large hides the singularities, and the singularities are what the splitting is measured between.']]});
+
+A('quadrupolar-ct',{page:'nmr_solids',
+ try:'raise the field and watch the second-order shift shrink in parts per million.',
+ ok:'A central transition with a modest second-order shift, which high field keeps small.',
+ start:'A central transition with a modest second-order shift, which high field keeps small.',
+ rules:[
+  ['Quadrupole-induced shift (ppm)',(v,p)=>Math.abs(v)>20,'A large second-order shift. It is not a chemical shift, and reading it as one is the classic mistake with quadrupolar nuclei: measure at two fields to separate them.'],
+  ['Quadrupole-induced shift (ppm)',(v,p,m)=>Math.abs(v)<p.lw,'The second-order shift is smaller than the broadening, so this site behaves much like a spin-half one.'],
+  ['\u03bd_Q (kHz)',(v,p)=>p.Cq>8,'A coupling of this size puts the satellite transitions megahertz away and leaves a central transition broad even at high field.'],
+  ['Quadrupole-induced shift (ppm)',(v,p)=>p.v0>300,'A very high field, which is the simplest cure for second-order broadening: it falls as the inverse of the Larmor frequency.']]});
+
+A('stmas',{page:'nmr_solids',
+ try:'change the two couplings and watch the ridge separate the sites by quadrupole rather than by shift.',
+ ok:'A STMAS correlation whose ridge slope is fixed by the spin, which is what makes the shearing possible.',
+ start:'A STMAS correlation whose ridge slope is fixed by the spin, which is what makes the shearing possible.',
+ rules:[
+  ['Ridge slope before shearing',(v,p)=>Math.abs(p.Cq-p.Cq2)<0.2,'The two sites have nearly the same quadrupole coupling, so they separate only by their isotropic shifts.'],
+  ['Ridge slope before shearing',(v,p)=>Math.abs(p.d1-p.d2)<2*p.lw,'The two shifts are closer than the broadening, so the sites are resolved only by their quadrupole couplings. That is exactly what this experiment is for.'],
+  ['Ridge slope before shearing',(v,p)=>p.Cq>8||p.Cq2>8,'A large coupling makes the satellite transition hard to excite, and STMAS also demands the magic angle be set far more accurately than ordinary spinning does.'],
+  ['Ridge slope before shearing',(v,p)=>p.v0<60,'At low field the second-order broadening dominates, which is where this family of experiments earns its keep and also where it is hardest to run.']]});
+
+A('qcpmg',{page:'nmr_solids',
+ try:'add echoes and watch the gain grow until T\u2082 stops it.',
+ ok:'A useful spikelet gain, which is what makes a very wide pattern measurable at all.',
+ start:'Several times the signal of a single echo, gathered by splitting the pattern into spikelets. The envelope still traces the powder line shape.',
+ rules:[
+  ['Peak gain over single echo',v=>v>5,'Several times the signal of a single echo, gathered by splitting the pattern into spikelets. The envelope still traces the powder line shape.'],
+  ['Train length (ms)',(v,p)=>v>3*p.T2,'The train runs well past T\u2082, so the later echoes add noise rather than signal.'],
+  ['Peak gain over single echo',(v,p)=>p.sp>20,'Widely spaced spikelets sample the line shape coarsely, so the envelope is poorly defined even though each spikelet is strong.'],
+  ['Peak gain over single echo',(v,p)=>p.Cq>10,'A pattern megahertz wide. Even with spikelets this needs stepping the field or a frequency-swept pulse to cover it.']]});
+
+A('quad-nutation',{page:'nmr_solids',
+ try:'raise the drive past the quadrupole frequency and watch the nutation change its rate.',
+ ok:'Selective nutation: the central transition turns faster than a spin-half would, by the factor the spin sets.',
+ start:'Deep in the selective regime: only the central transition is being turned, and it nutates at the enhanced rate. A pulse calibrated on a liquid would be wrong here.',
+ rules:[
+  ['\u03bd_Q / \u03bd\u2081',v=>v>5,'Deep in the selective regime: only the central transition is being turned, and it nutates at the enhanced rate. A pulse calibrated on a liquid would be wrong here.'],
+  ['\u03bd_Q / \u03bd\u2081',v=>v<0.2,'The drive is far stronger than the quadrupole interaction, so all the transitions turn together and the nutation is the ordinary one.'],
+  ['\u03bd_Q / \u03bd\u2081',v=>v>0.3&&v<3,'In the intermediate regime, where the nutation frequency depends on the orientation and the powder average smears it. This is exactly why nutation spectra measure the coupling.'],
+  ['Selective limit (I+\u00bd)\u03bd\u2081 (kHz)',(v,p)=>p.tm<2e3/v,'Your window holds barely one turn at the selective rate, which is too little to read a frequency from.']]});
+
+A('codex',{page:'nmr_solids',
+ try:'shorten the correlation time past the mixing time and watch the exchange appear.',
+ ok:'Slow reorientation measured by the loss of an echo, on a timescale no line shape can reach.',
+ start:'A large exchange amplitude, so the reorientation is wide and the method is at its most sensitive.',
+ rules:[
+  ['\u0394E at long mixing (one jump completed) : 0'.replace(' : 0',''),(v,p)=>v>0.4,'A large exchange amplitude, so the reorientation is wide and the method is at its most sensitive.'],
+  ['\u0394E at long mixing (one jump completed)',(v,p)=>p.ang<15,'A small reorientation angle leaves the anisotropy nearly unchanged, so there is little for the experiment to detect however slow the motion is.'],
+  ['\u0394E at long mixing (one jump completed)',(v,p)=>p.NT*p.d<1,'The recoupling time is short next to the anisotropy, so the orientation is not encoded strongly enough to be compared before and after.'],
+  ['\u0394E at long mixing (one jump completed)',(v,p)=>p.M>8,'With many sites the jumps average towards an isotropic distribution, and the amplitude saturates whatever the angle is.']]});
+
+/* Spin Academy: optically detected magnetic resonance */
+
+A('odmr-cw',{page:'odmr',
+ try:'raise the microwave drive and watch the line broaden as fast as the contrast grows.',
+ ok:'A sensible working point: enough drive to see the dip, not enough to broaden it badly.',
+ start:'A sensible working point: enough drive to see the dip, not enough to broaden it badly.',
+ rules:[
+  ['Saturation parameter',v=>v>5,'Well past saturation. The contrast has stopped growing and the line is broadening, which costs sensitivity on both counts.'],
+  ['Saturation parameter',v=>v<0.1,'Far below saturation, so the dip is faint. There is contrast to be had here for very little broadening.'],
+  ['Power-broadened linewidth (MHz)',(v,p)=>v>2*p.lw,'The line is twice its intrinsic width, which is the usual sign that the drive has been pushed too far.'],
+  ['Largest change (%)',(v,p)=>Math.abs(v)<1,'Under one per cent change in fluorescence. Continuous-wave ODMR is always a small signal on a large background, and this is at the hard end of it.']]});
+
+A('odmr-sensitivity',{page:'odmr',
+ try:'sweep the drive and watch the sensitivity pass through its optimum.',
+ ok:'Close to the best drive for this centre: contrast and linewidth are balanced against each other.',
+ start:'Close to the best drive for this centre: contrast and linewidth are balanced against each other.',
+ rules:[
+  ['Sensitivity (nT/\u221aHz)',(v,p,m)=>v>1.5*m['Best sensitivity (nT/\u221aHz)'],'You are well off the optimum drive, and the sensitivity shows it. The best point is a compromise between contrast and width.'],
+  ['Sensitivity (nT/\u221aHz)',v=>v<10,'Below ten nanotesla per root hertz, which needs a bright ensemble rather than a single centre.'],
+  ['Sensitivity (nT/\u221aHz)',v=>v>5000,'Microtesla-level sensitivity. Either the photon rate is low or the contrast is poor; both enter as a square root and a reciprocal respectively.'],
+  ['Linewidth (MHz)',(v,p)=>v>5*p.lw,'The line is several times its intrinsic width. Pulsed ODMR exists precisely to avoid this: it separates the drive from the readout in time.']]});
+
+A('odmr-rabi',{page:'odmr',
+ try:'detune the drive and watch the inversion fall short however long the pulse is.',
+ ok:'A clean Rabi oscillation, which is how the pulse lengths for everything else are calibrated.',
+ start:'A clean Rabi oscillation, which is how the pulse lengths for everything else are calibrated.',
+ rules:[
+  ['Best inversion',v=>v<0.6,'The inversion is poor. Either the drive is detuned or the coherence time is too short for a full turn.'],
+  ['Nominal \u03c0 pulse (\u00b5s)',(v,p)=>v>0.2*p.T2s,'The pi pulse is a sizeable fraction of T\u2082 star, so the oscillation damps within the first turn and the calibration is soft.'],
+  ['Best inversion',(v,p)=>Math.abs(p.d)>p.w1,'The detuning exceeds the drive, so the effective field is tilted well away from the plane and a full inversion is impossible at any length.'],
+  ['Nominal \u03c0 pulse (\u00b5s)',(v,p)=>p.w1<Math.abs(p.A)/2,'The drive is weaker than the hyperfine splitting, so it addresses one hyperfine line at a time. That is sometimes what you want, and it halves or thirds the signal.']]});
+
+A('odmr-ramsey',{page:'odmr',
+ try:'change the detuning and watch all three fringe frequencies move together.',
+ ok:'Three fringe frequencies from the three nitrogen states, beating against each other.',
+ start:'Three fringe frequencies from the three nitrogen states, beating against each other.',
+ rules:[
+  ['Line FWHM from T\u2082* (MHz)',(v,p)=>Math.abs(p.A)<2*v,'The hyperfine lines are not resolved at this coherence time, so the beating merges into one decaying fringe.'],
+  ['Line FWHM from T\u2082* (MHz)',(v,p)=>p.tm>5*p.T2s,'Your window runs well past T\u2082 star, so most of it holds no fringes at all.'],
+  ['Line FWHM from T\u2082* (MHz)',(v,p)=>p.tm<p.T2s/3,'A short window for this coherence time: the frequency resolution of the transform is what limits you, not the sample.'],
+  ['Fringe frequencies (MHz)',(v,p)=>Math.abs(p.d)>50,'A large detuning puts the fringes at a frequency the sampling has to keep up with: the interval between points has to resolve them.']]});
+
+A('odmr-hahn-echo',{page:'odmr',
+ try:'lower the nuclear density and watch the collapses and revivals spread out.',
+ ok:'Collapses and revivals from the carbon-13 bath, spaced by the nuclear Larmor period.',
+ start:'Collapses and revivals from the carbon-13 bath, spaced by the nuclear Larmor period.',
+ rules:[
+  ['Expected first revival 2\u03c4 = 2/\u03bd_L (\u00b5s)',(v,p)=>p.tm<v,'Your window ends before the first revival, which is the feature that identifies the bath. A longer window or a higher field would bring it in.'],
+  ['Expected first revival 2\u03c4 = 2/\u03bd_L (\u00b5s)',(v,p)=>p.tm>10*v,'Many revivals fit in this window, so their decay envelope is what you are measuring rather than any single one.'],
+  ['Nuclei in model',(v,p)=>p.ab<10,'A nearly isotopically pure sample. With few nuclear spins the collapses almost disappear and the coherence time is far longer, which is why such diamonds are grown.'],
+  ['Transition used (MHz)',(v,p)=>p.th>20,'The field is well off the defect axis, which mixes the spin states and makes the simple two-level picture of this echo unreliable.']]});
+
+A('odmr-decoupling',{page:'odmr',
+ try:'add pulses and watch the coherence extend until the relaxation ceiling stops it.',
+ ok:'Decoupling is extending the coherence well past the echo value, which is what the pulse train is for.',
+ start:'Several times the echo coherence time, bought with pulses alone. The scaling with their number is what the exponent describes.',
+ rules:[
+  ['T\u2082 with n pulses (\u00b5s)',(v,p,m)=>v>0.5*m['Limit 2T\u2081 (\u00b5s)'],'You are approaching the relaxation ceiling. No number of pulses can take the coherence past twice T\u2081, because that limit is not dephasing but energy exchange.'],
+  ['T\u2082 with n pulses (\u00b5s)',(v,p,m)=>v>5*p.T2,'Several times the echo coherence time, bought with pulses alone. The scaling with their number is what the exponent describes.'],
+  ['Time needed for the pulses alone (\u00b5s)',(v,p,m)=>v>0.3*m['T\u2082 with n pulses (\u00b5s)'],'The pulses themselves take a large part of the sequence, so their imperfections matter as much as their number.'],
+  ['T\u2082 with n pulses (\u00b5s)',(v,p)=>Math.pow(p.e,p.n)<0.8,'The accumulated pulse infidelity is already costing a fifth of the signal, which is where more pulses stop helping.']]});
+
+A('odmr-t1',{page:'odmr',
+ try:'change the ratio of the two rates and watch the qutrit coherence limit move.',
+ ok:'A relaxation measurement with the common-mode scheme, which cancels the laser drift that plagues a plain decay.',
+ start:'A relaxation measurement with the common-mode scheme, which cancels the laser drift that plagues a plain decay.',
+ rules:[
+  ['Decay time of |+1\u27e9\u2212|\u22121\u27e9 (\u00b5s)',(v,p,m)=>v<0.5*p.T1,'The double-quantum decay is much faster than T\u2081 itself, which is what makes the difference measurement sensitive to the rate rather than to the laser.'],
+  ['Double-quantum rate \u03b3 (ms\u207b\u00b9)',(v,p,m)=>v>3*m['Single-quantum rate \u03a9 (ms\u207b\u00b9)'],'Double-quantum relaxation dominates here, which usually means a fluctuating transverse field or a nearby paramagnetic species.'],
+  ['Qutrit coherence limit 2/(3\u03a9+\u03b3) (\u00b5s)',(v,p)=>p.tm>5*v,'Your window runs far past the decay, so most of the delays carry no information.'],
+  ['Decay time of |+1\u27e9\u2212|\u22121\u27e9 (\u00b5s)',(v,p)=>p.f<0.8,'The pi pulse is poor, and the common-mode scheme relies on it to swap the two states cleanly.']]});
+
+A('odmr-optical-cycle',{page:'odmr',
+ try:'raise the pump rate and watch the readout window shorten as the contrast is spent faster.',
+ ok:'Good polarization into the bright state and a readout window of a few hundred nanoseconds, which is the usual working point.',
+ start:'Good polarization into the bright state and a readout window of a few hundred nanoseconds, which is the usual working point.',
+ rules:[
+  ['Polarization in m = 0',v=>v<0.5,'Poor optical polarization, which caps everything downstream: the contrast, the sensitivity and the fidelity of state preparation.'],
+  ['SNR per shot',v=>v<0.05,'Well under one photon of signal per shot, so every measurement is an average over many repeats. This is the defining difficulty of single-centre work.'],
+  ['Best readout window (\u00b5s)',(v,p)=>p.tm>10*v,'Your trace runs far past the useful window. After it the two spin states fluoresce alike and the extra photons only add noise.'],
+  ['Contrast in that window (%)',v=>Math.abs(v)>30,'Contrast above thirty per cent, which is better than a nitrogen-vacancy centre at room temperature manages and points to one of the other platforms.']]});
+
+A('odmr-pl-field',{page:'odmr',
+ try:'misalign the field and watch the quenching dips deepen and spread.',
+ ok:'Two anti-crossings in the sweep, one from the excited state and one from the ground state.',
+ start:'The ground-state crossing sits at twice the excited-state one, because the zero-field splittings are in that ratio. It is a quick check that the sweep is calibrated.',
+ rules:[
+  ['Largest quenching (%)',(v,p)=>p.th<1,'Almost perfect alignment, so the quenching is sharp and shallow: it is the transverse component of the field that mixes the levels.'],
+  ['Largest quenching (%)',(v,p)=>p.th>10,'A badly misaligned field mixes the spin states over a wide range, so the dips broaden and the fluorescence falls everywhere, not only at the crossings.'],
+  ['Ground-state anti-crossing (mT)',(v,p)=>p.Bm<v,'Your sweep ends before the ground-state anti-crossing, which is the one used to polarize nearby nuclei.'],
+  ['Excited-state anti-crossing (mT)',(v,p,m)=>Math.abs(m['Ground-state anti-crossing (mT)']-2*v)<0.05*v,'The ground-state crossing sits at twice the excited-state one, because the zero-field splittings are in that ratio. It is a quick check that the sweep is calibrated.']]});
+
+A('odmr-g2',{page:'odmr',
+ try:'raise the background fraction and watch the antibunching dip fill in.',
+ ok:'A clear single-emitter signature: the correlation at zero delay is well under a half.',
+ start:'A very deep dip, so the light is coming from one emitter and the background is small.',
+ rules:[
+  ['Single-emitter criterion g\u00b2(0) < \u00bd',v=>typeof v==='string'&&v.indexOf('not')>=0,'The dip is too shallow to prove a single emitter. Background light is the usual culprit, and it enters as the square of the signal fraction.'],
+  ['g\u00b2(0)',v=>v<0.1,'A very deep dip, so the light is coming from one emitter and the background is small.'],
+  ['Largest bunching',v=>v>1.5,'Strong bunching at longer delays. That is the shelving state at work: the emitter goes dark for a while, which bunches the photons that do arrive.'],
+  ['Largest bunching',(v,p)=>p.bg>0.3,'A third of the counts are background. The antibunching will be hard to establish however good the emitter is.']]});
+
+A('odmr-triplet-readout',{page:'odmr',
+ try:'delay the pulse and watch the population difference decay before you can use it.',
+ ok:'A usable readout: the sublevels are still unequally populated when the pulse arrives.',
+ start:'A large contrast, far beyond what a room-temperature defect gives. Molecular triplets are polarized by their own photophysics.',
+ rules:[
+  ['Population difference at the pulse',v=>Math.abs(v)<0.1,'Little population difference is left to read. In a molecular triplet the polarization is created once, at intersystem crossing, and then it decays: there is no optical pumping to renew it.'],
+  ['Relative contrast there (%)',v=>Math.abs(v)>25,'A large contrast, far beyond what a room-temperature defect gives. Molecular triplets are polarized by their own photophysics.'],
+  ['At time (\u00b5s)',(v,p)=>p.tw>v,'The pulse comes after the best moment, so the signal is past its maximum before it is read.'],
+  ['Population difference at the pulse',(v,p)=>p.ws>0.1,'Spin-lattice relaxation between the sublevels is fast here, and it is what sets the clock on this whole measurement.']]});
+
+A('odmr-radical-pair',{page:'odmr',
+ try:'raise the field and watch the resonance move while the field effect saturates.',
+ ok:'A measurable radical-pair ODMR contrast on top of an ordinary magnetic field effect.',
+ start:'A large field effect, so the pair lives long enough for the singlet and triplet states to interconvert many times before it reacts.',
+ rules:[
+  ['ODMR contrast (%)',v=>v<1,'Under one per cent. Radical-pair ODMR is a small effect on top of a small effect, which is why it took so long to see in a protein.'],
+  ['Field effect at B\u2080 (%)',(v,p)=>Math.abs(v)>20,'A large field effect, so the pair lives long enough for the singlet and triplet states to interconvert many times before it reacts.'],
+  ['ODMR contrast (%)',(v,p)=>p.R>p.kS,'Relaxation is faster than the singlet recombination, so the spin correlation is lost before chemistry can read it.'],
+  ['Resonance (MHz)',(v,p)=>p.w1<0.05,'A weak radiofrequency drive: the resonance will be there but barely visible against the field effect itself.']]});
+
+A('odmr-nuclear-polarization',{page:'odmr',
+ try:'move the field away from the anti-crossing and watch the nuclear polarization collapse.',
+ ok:'Nearly complete nuclear polarization, built up optically through the excited-state anti-crossing.',
+ start:'Over ninety per cent nuclear polarization from light alone, which is far beyond anything thermal equilibrium offers at any field.',
+ rules:[
+  ['Nuclear polarization',v=>v>0.9,'Over ninety per cent nuclear polarization from light alone, which is far beyond anything thermal equilibrium offers at any field.'],
+  ['Nuclear polarization',v=>v<0.5,'Little polarization is building up. The flips have to beat the depolarization that each optical cycle causes.'],
+  ['Flip probability per cycle',(v,p)=>v<0.1,'Few flips per cycle, so the field is away from the anti-crossing or the excited-state lifetime is too short for the mixing to act.'],
+  ['Anti-crossing (mT)',(v,p)=>Math.abs(p.B-v)>5,'The field is several millitesla from the anti-crossing, which is where this mechanism lives and nowhere else.']]});
+
+A('odmr-four-point',{page:'odmr',
+ try:'shorten the measurement and watch the two uncertainties grow as its square root.',
+ ok:'Temperature and field separated by the four-point scheme: one from the sum of the shifts, the other from the difference.',
+ start:'The field change is well resolved. Four-point readout is what keeps it separate from the temperature drift that would otherwise look the same.',
+ rules:[
+  ['Shot-noise \u03c3 of \u0394T (K)',(v,p,m)=>Math.abs(m['Estimated \u0394T (K)'])<2*v,'The temperature change is within twice its own uncertainty, so this measurement does not establish it. More time, or more photons.'],
+  ['Shot-noise \u03c3 of \u0394B (\u00b5T)',(v,p,m)=>Math.abs(m['Estimated \u0394B (\u00b5T)'])>10*v,'The field change is well resolved. Four-point readout is what keeps it separate from the temperature drift that would otherwise look the same.'],
+  ['Shot-noise \u03c3 of \u0394T (K)',v=>v<0.01,'Millikelvin resolution, which is where this method is used for thermometry inside cells.'],
+  ['Shot-noise \u03c3 of \u0394B (\u00b5T)',(v,p)=>p.t<0.1,'A very short measurement. Both uncertainties fall only as the square root of the time, so patience is the cheapest improvement available.']]});
+
+/* Spin Academy: two-dimensional NMR */
+
+A('inadequate-2d',{page:'nmr_2d',
+ try:'change a coupling away from the delay value and watch that pair lose intensity.',
+ ok:'Two double-quantum rows, each at the sum of a bonded pair: the carbon skeleton read directly.',
+ start:'Two double-quantum rows, each at the sum of a bonded pair: the carbon skeleton read directly.',
+ rules:[
+  ['A+B double-quantum (Hz)',(v,p,m)=>Math.abs(v-m['B+C double-quantum (Hz)'])<3*p.lw,'The two double-quantum frequencies nearly coincide, so the two pairs overlap in the indirect dimension and the skeleton cannot be traced.'],
+  ['A+B double-quantum (Hz)',(v,p)=>Math.abs(p.Jab-p.J0)>10,'The delay is set for a coupling this pair does not have, so their cross peaks are weak. Carbon-carbon couplings vary with hybridization, which is why some pairs always come out faint.'],
+  ['B+C double-quantum (Hz)',(v,p)=>p.lw>50,'A broad line in an experiment whose signal is one part in ten thousand. Resolution here is not a luxury.'],
+  ['A+B double-quantum (Hz)',(v,p)=>Math.abs(p.a-p.b)<2*p.lw,'Two of the carbons are nearly coincident, so their cross peak falls on the double-quantum diagonal where it is hardest to pick out.']]});
+
+A('noesy',{page:'nmr_2d',
+ try:'lengthen the mixing time and watch the indirect peak grow through spin diffusion.',
+ ok:'A NOESY in the slow-tumbling regime, with the direct peak much stronger than the relayed one.',
+ start:'A positive cross-relaxation rate, so cross peaks have the opposite sign to the diagonal: the small-molecule regime.',
+ rules:[
+  ['A\u2013C cross / diagonal',(v,p,m)=>v>0.3*m['A\u2013B cross / diagonal'],'The long-distance peak is a large fraction of the short-distance one, which at this mixing time means spin diffusion: the magnetization has gone by way of the middle proton.'],
+  ['A\u2013B cross / diagonal',v=>v<0.02,'Very weak cross peaks. Either the mixing time is short or the molecule is near the zero crossing, where the laboratory-frame NOE vanishes.'],
+  ['Isolated-pair \u03c3(AB) (s\u207b\u00b9)',v=>v>0,'A positive cross-relaxation rate, so cross peaks have the opposite sign to the diagonal: the small-molecule regime.'],
+  ['A\u2013B cross / diagonal',(v,p,m)=>p.tm/1000*Math.abs(m['Isolated-pair \u03c3(AB) (s\u207b\u00b9)'])>0.5,'Well past the linear build-up, so distances taken from these volumes will be systematically too short.']]});
+
+A('roesy',{page:'nmr_2d',
+ try:'slow the tumbling and watch the rotating-frame peaks keep their sign where NOESY would lose them.',
+ ok:'Rotating-frame cross peaks, which stay negative at every tumbling rate.',
+ start:'The rotating-frame rate is negative at every correlation time, which is the point of the experiment: a medium-sized molecule gives no NOESY peaks at all but good ROESY ones.',
+ rules:[
+  ['Isolated-pair \u03c3(AB) (s\u207b\u00b9)',v=>v<0,'The rotating-frame rate is negative at every correlation time, which is the point of the experiment: a medium-sized molecule gives no NOESY peaks at all but good ROESY ones.'],
+  ['A\u2013B cross / diagonal',v=>Math.abs(v)<0.01,'Barely any transfer. The spin lock has to be long enough for the cross-relaxation to act, and here it is not.'],
+  ['A\u2013C cross / diagonal',(v,p,m)=>v*m['A\u2013B cross / diagonal']<0,'The relayed peak has the opposite sign to the direct one, which is how ROESY distinguishes genuine contacts from relayed transfer. NOESY cannot do that.'],
+  ['A\u2013B cross / diagonal',(v,p)=>p.tm>400,'A long spin lock. Sample heating and TOCSY transfer through couplings both grow with it, and the second can be mistaken for a contact.']]});
+
+A('exsy',{page:'nmr_2d',
+ try:'shorten the mixing time and watch the recovered rate hold up while the peaks shrink.',
+ ok:'Clean exchange cross peaks whose volumes give back the rate they were built from.',
+ start:'Clean exchange cross peaks whose volumes give back the rate they were built from.',
+ rules:[
+  ['Cross/diagonal A',v=>v>0.4,'The exchange has gone most of the way to equilibrium at this mixing time, so the volumes constrain the rate only weakly. Shorter mixing gives a better measurement.'],
+  ['Cross/diagonal A',v=>v<0.02,'Almost no exchange during the mixing time, so there is nothing to fit.'],
+  ['kex recovered from volumes (s\u207b\u00b9)',(v,p)=>Math.abs(v-p.kex)>0.1*p.kex,'The recovered rate differs from the true one, because relaxation during the mixing time is not being separated from exchange.'],
+  ['kex recovered from volumes (s\u207b\u00b9)',(v,p)=>p.tm/1000>p.T1,'The mixing time is longer than T\u2081, so most of the magnetization has relaxed rather than exchanged.']]});
+
+A('hsqc',{page:'nmr_2d',
+ try:'turn the decoupling off and watch each peak split into a doublet.',
+ ok:'Full transfer: the delays match the coupling, which is all a good HSQC needs.',
+ start:'Full transfer: the delays match the coupling, which is all a good HSQC needs.',
+ rules:[
+  ['Transfer sin\u00b2(\u03c0J/2J\u2080)',v=>v<0.8,'A fifth of the transfer or more is lost because the delays assume the wrong coupling. Across a real molecule the couplings vary, so some peaks always come out weak.'],
+  ['Transfer sin\u00b2(\u03c0J/2J\u2080)',(v,p)=>typeof p.dec==='string'&&p.dec.indexOf('Off')>=0,'Without decoupling each correlation is a doublet, which halves the peak height and doubles the crowding. The cost is heating the sample.'],
+  ['Transfer sin\u00b2(\u03c0J/2J\u2080)',(v,p)=>p.lw>50,'A broad proton line. HSQC gets its sensitivity from detecting protons, and that advantage shrinks as they broaden.'],
+  ['Transfer sin\u00b2(\u03c0J/2J\u2080)',(v,p)=>Math.abs(p.J-p.J0)>40,'The actual coupling is far from the delay setting: aromatic and aliphatic carbons differ by this much, which is why a compromise value is used.']]});
+
+A('hmqc',{page:'nmr_2d',
+ try:'raise the proton-proton coupling and watch the indirect dimension broaden.',
+ ok:'Good transfer, with the usual HMQC penalty: proton couplings broaden the carbon dimension.',
+ start:'Good transfer, with the usual HMQC penalty: proton couplings broaden the carbon dimension.',
+ rules:[
+  ['Transfer amplitude',(v,p)=>p.Jhh>10,'A large proton-proton coupling. In HMQC it broadens the indirect dimension, because proton coherence is present throughout the evolution time. HSQC does not have that problem.'],
+  ['Transfer amplitude',v=>v<0.8,'The transfer is well below its maximum, so the delays do not match the coupling.'],
+  ['Transfer amplitude',(v,p)=>p.Jhh<1,'With no passive coupling HMQC and HSQC give much the same result, and HMQC needs fewer pulses.'],
+  ['Transfer amplitude',(v,p)=>p.lw1>20,'The indirect dimension is already broad, so the extra width from proton couplings is a smaller part of the problem here.']]});
+
+A('hetcor-solution',{page:'nmr_2d',
+ try:'compare the sensitivity with the proton-detected version and see why inverse detection won.',
+ ok:'Carbon detection, with the sensitivity penalty that made it obsolete for routine work.',
+ start:'Less than a fifth of the sensitivity of proton detection. That factor, which goes as the three-halves power of the gyromagnetic ratio, is why inverse detection replaced this experiment entirely.',
+ rules:[
+  ['Relative S/N versus \u00b9H detection (\u03b3C/\u03b3H)^{3/2}',v=>v<0.2,'Less than a fifth of the sensitivity of proton detection. That factor, which goes as the three-halves power of the gyromagnetic ratio, is why inverse detection replaced this experiment entirely.'],
+  ['Relative S/N versus \u00b9H detection (\u03b3C/\u03b3H)^{3/2}',(v,p)=>p.lwC>3,'A broad carbon line. The one advantage of detecting carbon is its wide shift range, and that is lost as the lines broaden.'],
+  ['Relative S/N versus \u00b9H detection (\u03b3C/\u03b3H)^{3/2}',(v,p)=>p.lwH<0.02,'A very narrow proton line in the indirect dimension, which is where carbon detection does have something to offer: the proton dimension can be sampled coarsely.'],
+  ['Relative S/N versus \u00b9H detection (\u03b3C/\u03b3H)^{3/2}',(v,p)=>Math.abs(p.J0-140)>40,'The delay is set for a coupling well away from the usual one-bond value.']]});
+
+A('hsqc-tocsy',{page:'nmr_2d',
+ try:'lengthen the mixing time and watch magnetization leave the attached proton for its neighbours.',
+ ok:'Most of the magnetization has moved on to the neighbour, which is what gives this experiment its reach.',
+ start:'Nearly everything has moved to the neighbouring proton, so this slice reports the spin system rather than the directly bound proton.',
+ rules:[
+  ['Transferred to neighbour',v=>v>0.8,'Nearly everything has moved to the neighbouring proton, so this slice reports the spin system rather than the directly bound proton.'],
+  ['Retained',v=>v>0.8,'Little transfer: this is behaving like a plain HSQC. The mixing time has to be comparable with one over the coupling.'],
+  ['Transferred to neighbour',(v,p)=>p.J<2,'A very small coupling, so the transfer is slow and relaxation will take the magnetization before the coupling moves it.'],
+  ['Retained',(v,p)=>p.tm>200,'A long mixing time. Transfer continues further along the chain, which is informative, and relaxation takes its share throughout.']]});
+
+A('hoesy',{page:'nmr_2d',
+ try:'change the nucleus and watch the cross-relaxation rate follow its gyromagnetic ratio.',
+ ok:'A heteronuclear NOE strong enough to place the two nuclei relative to each other.',
+ start:'The near contact dominates completely, as the inverse sixth power demands. Small distance differences produce very large intensity differences.',
+ rules:[
+  ['Peak ratio 1:2',v=>v>5,'The near contact dominates completely, as the inverse sixth power demands. Small distance differences produce very large intensity differences.'],
+  ['\u03c3 site 1 (s\u207b\u00b9)',v=>Math.abs(v)<0.005,'Very slow cross-relaxation, so the mixing time would have to be impractically long.'],
+  ['\u03c3 site 1 (s\u207b\u00b9)',(v,p)=>p.tm>3*p.T1,'The mixing time is several T\u2081, so most of the magnetization has relaxed rather than transferred.'],
+  ['Peak ratio 1:2',(v,p)=>typeof p.X==='string'&&p.X.indexOf('\u2077Li')>=0,'Lithium has a small gyromagnetic ratio, so the heteronuclear NOE is correspondingly weak: this experiment is at its best with fluorine.']]});
+
+A('pure-shift',{page:'nmr_2d',
+ try:'lengthen the chunk and watch the sidebands close in on the lines.',
+ ok:'A pure-shift spectrum: singlets in place of multiplets, bought with most of the signal.',
+ start:'Under a tenth of the signal survives, because only a thin slice of the sample is active. That is the price of collapsing every multiplet to a singlet. The chunking sidebands are close to the lines, where they can be mistaken for real peaks. Shorter chunks push them out.',
+ rules:[
+  ['Sensitivity (active fraction)',v=>v<0.1,'Under a tenth of the signal survives, because only a thin slice of the sample is active. That is the price of collapsing every multiplet to a singlet.'],
+  ['Chunking sidebands at \u00b1 (Hz)',(v,p,m)=>v<100,'The chunking sidebands are close to the lines, where they can be mistaken for real peaks. Shorter chunks push them out.'],
+  ['Residual modulation cos(\u03c0J\u00b7chunk/2)',v=>v<0.9,'The chunk is long enough that the coupling evolves within it, so the collapse is incomplete and the lines will not be clean singlets.'],
+  ['Sensitivity (active fraction)',(v,p)=>p.sel>50,'A thick active slice keeps the signal but defeats the method: protons in the same slice still couple to each other.']]});
+
+A('nus',{page:'nmr_2d',
+ try:'cut the sampled fraction and watch the reconstruction need more iterations.',
+ ok:'A reasonable sampling fraction with enough iterations to reconstruct the missing points.',
+ start:'A reasonable sampling fraction with enough iterations to reconstruct the missing points.',
+ rules:[
+  ['Points acquired',(v,p,m)=>v<0.2*m['Of full grid'],'Under a fifth of the grid. Reconstruction can work this sparsely, but weak peaks start to disappear and artefacts look like real ones.'],
+  ['Points acquired',(v,p,m)=>v>0.8*m['Of full grid'],'Nearly the whole grid, so there is little time to be saved and little need for reconstruction.'],
+  ['Points acquired',(v,p)=>p.it<10,'Too few iterations to reconstruct anything: the result is close to the transform of the gapped data, artefacts and all.'],
+  ['Points acquired',(v,p)=>p.noise>0.1,'With noise this high the reconstruction will fit some of it. Non-uniform sampling trades time for artefacts, and noise makes that trade worse.']]});
+
+/* Spin Academy: biomolecular NMR */
+
+A('trosy',{page:'nmr_biomolecular',
+ try:'raise the field past the optimum and watch the narrow component start to broaden again.',
+ ok:'A large difference between the two components, which is what TROSY selects and what makes large proteins tractable.',
+ start:'The narrow component is a fraction of the broad one. Dipolar and chemical-shift-anisotropy relaxation cancel for one line and add for the other, and TROSY keeps the one that cancels.',
+ rules:[
+  ['\u00b9\u2075N TROSY width (Hz)',(v,p,m)=>v<0.2*m['\u00b9\u2075N anti-TROSY width (Hz)'],'The narrow component is a fraction of the broad one. Dipolar and chemical-shift-anisotropy relaxation cancel for one line and add for the other, and TROSY keeps the one that cancels.'],
+  ['\u00b9\u2075N optimum field (MHz)',(v,p)=>Math.abs(p.MHz-v)>0.3*v,'You are well away from the field at which the cancellation is best. The optimum is near a gigahertz for nitrogen, which is one reason those magnets were built.'],
+  ['\u00b9H TROSY width (Hz)',(v,p)=>p.ext>50,'Other protons are broadening the line more than the relaxation TROSY cancels. Deuteration is the standard remedy, and it is what makes the method work on large systems.'],
+  ['\u00b9\u2075N TROSY width (Hz)',(v,p)=>p.tc<10,'A small protein. TROSY has little to offer here: the lines are narrow anyway and the experiment throws away half the signal.']]});
+
+A('ipap-rdc',{page:'nmr_biomolecular',
+ try:'turn the bond towards the magic angle and watch the residual coupling pass through zero.',
+ ok:'A residual dipolar coupling large enough to measure and small enough not to complicate the spectrum.',
+ start:'A residual dipolar coupling large enough to measure and small enough not to complicate the spectrum.',
+ rules:[
+  ['RDC (Hz)',(v,p)=>Math.abs(v)<p.lw/4,'The coupling is small next to the linewidth, so this bond is close to the orientation where the alignment tensor has no effect. Such bonds carry little information.'],
+  ['RDC (Hz)',(v,p)=>Math.abs(v)>0.3*Math.abs(p.Da)*3,'A large coupling, so this bond is near a principal axis of the alignment tensor.'],
+  ['Aligned splitting \u00b9J+D (Hz)',(v,p,m)=>Math.abs(v)<Math.abs(m['Isotropic splitting (Hz)'])/2,'The alignment has changed the splitting by more than half, which is far more than the weak alignment this analysis assumes. Dilute the alignment medium.'],
+  ['RDC (Hz)',(v,p)=>p.R>0.5,'A strongly rhombic tensor, so both the polar and the azimuthal angle matter and a single coupling constrains the bond much less.']]});
+
+A('hnha',{page:'nmr_biomolecular',
+ try:'change the backbone angle and watch the coupling follow the Karplus curve.',
+ ok:'A coupling that places the backbone angle, read from the ratio of two peaks in one spectrum.',
+ start:'A small coupling, consistent with a helical backbone. The Karplus relation is two-valued, though, so one coupling rarely settles the angle on its own.',
+ rules:[
+  ['\u00b3J(HN,H\u03b1) (Hz)',v=>v>8,'A large coupling, which points to an extended backbone: beta strands sit at the top of the Karplus curve.'],
+  ['\u00b3J(HN,H\u03b1) (Hz)',v=>v<5,'A small coupling, consistent with a helical backbone. The Karplus relation is two-valued, though, so one coupling rarely settles the angle on its own.'],
+  ['Cross / diagonal',v=>Math.abs(v)<0.05,'The cross peak is very weak, so the ratio will be dominated by noise. The dephasing delay is what sets this.'],
+  ['Cross / diagonal',(v,p)=>p.zeta>25,'A long dephasing delay. The transfer is more complete, and relaxation has taken a larger share of the signal.']]});
+
+A('hdx-nmr',{page:'nmr_biomolecular',
+ try:'raise the opening free energy and watch the protection factor climb exponentially.',
+ ok:'A protection factor in the hundreds, the usual range for a hydrogen bonded in a folded structure.',
+ start:'A protection factor in the hundreds, the usual range for a hydrogen bonded in a folded structure.',
+ rules:[
+  ['Protection factor',v=>v>1e5,'Very strong protection: this proton exchanges only when the structure opens globally, which is what makes hydrogen exchange a measure of stability rather than of accessibility.'],
+  ['Protection factor',v=>v<10,'Barely protected, so this proton is effectively in free solution. Such sites need the fast methods rather than a time course.'],
+  ['Half-life (h)',(v,p)=>v>p.tm,'The exchange half-life is longer than your window, so the curve barely starts.'],
+  ['Half-life (h)',(v,p)=>v<0.01,'Exchange in well under a minute. A conventional time course cannot catch this: it is the regime CLEANEX was designed for.']]});
+
+A('titration',{page:'nmr_biomolecular',
+ try:'raise the protein concentration above the dissociation constant and watch the curve become a straight line with a corner.',
+ ok:'A titration that reaches saturation, which is what a reliable dissociation constant needs.',
+ start:'A titration that reaches saturation, which is what a reliable dissociation constant needs.',
+ rules:[
+  ['Final bound fraction',v=>v<0.8,'The titration does not reach saturation, so the endpoint and the dissociation constant trade against each other in the fit.'],
+  ['Final bound fraction',(v,p)=>p.P>10*p.Kd,'The protein concentration is well above the dissociation constant, so the binding curve is nearly a straight line to a corner. It gives the stoichiometry clearly and the affinity hardly at all.'],
+  ['Combined \u0394\u03b4 at saturation (ppm)',v=>v<0.03,'A very small shift perturbation, which will be hard to distinguish from the scatter of unaffected peaks.'],
+  ['Final bound fraction',(v,p)=>p.Kd>1000,'Weak binding. At millimolar dissociation constants the ligand concentrations needed start to change the sample itself.']]});
+
+/* Spin Academy: spin chemistry, field effects */
+
+A('mary',{page:'spin_chemistry',
+ try:'raise the recombination rate past the hyperfine frequencies and watch the whole effect vanish.',
+ ok:'A clear MARY curve with a low-field feature of its own sign, which is the signature of a radical pair.',
+ start:'The low-field effect has the opposite sign to the high-field one. That sign change is what distinguishes a genuine radical-pair mechanism from an ordinary field dependence.',
+ rules:[
+  ['Low-field extremum (%)',(v,p,m)=>v*m['Effect at largest field (%)']<0,'The low-field effect has the opposite sign to the high-field one. That sign change is what distinguishes a genuine radical-pair mechanism from an ordinary field dependence.'],
+  ['Effect at largest field (%)',v=>Math.abs(v)<1,'Barely a per cent of effect. Either the pair reacts before the hyperfine coupling can mix the states, or relaxation has taken the correlation.'],
+  ['Weller estimate of B\u00bd (mT)',(v,p)=>p.Bm<3*v,'Your sweep ends close to the half-saturation field, so the curve has not flattened and the amplitude is underestimated.'],
+  ['Weller estimate of B\u00bd (mT)',(v,p)=>p.k>10/(0.0176*Math.max(Math.abs(p.a1),0.01)),'The pair reacts much faster than the hyperfine coupling mixes the states, so there is no time for a field effect to develop.']]});
+
+A('time-resolved-mfe',{page:'spin_chemistry',
+ try:'give the two radicals a g difference and watch coherent beats appear at that frequency.',
+ ok:'Quantum beats on the yield: the singlet-triplet oscillation seen directly in time rather than through a yield.',
+ start:'Quantum beats on the yield: the singlet-triplet oscillation seen directly in time rather than through a yield.',
+ rules:[
+  ['\u0394g beat frequency (MHz)',(v,p)=>v>1&&p.tm>2/v,'The beat period fits inside the window, so the oscillation is directly visible. This is as close as chemistry comes to watching a coherence.'],
+  ['\u0394g beat frequency (MHz)',(v,p)=>v>0&&p.tm<1/v,'The window is shorter than one beat period, so the oscillation cannot be seen even though it is there.'],
+  ['Relaxed singlet fraction',(v,p)=>p.T2<0.05,'Dephasing is fast enough to damp the beats within the first period. Coherent effects need the pair to stay correlated.'],
+  ['Relaxed singlet fraction',(v,p)=>p.th<0.2,'Most pairs are not spin correlated, so they contribute a background rather than beats and dilute everything.']]});
+
+A('transient-absorption-mfe',{page:'spin_chemistry',
+ try:'slow the escape and watch the field effect on the radical concentration grow.',
+ ok:'A measurable field effect on the transient absorption, which is how most of these pairs are studied.',
+ start:'The window ends before the free radicals decay, so what you are measuring is their formation rather than their fate.',
+ rules:[
+  ['Radical yield change at end (%)',v=>Math.abs(v)<0.5,'Under half a per cent. This is at the limit of what transient absorption can resolve, and it is why these experiments average for hours.'],
+  ['Radical yield change at end (%)',v=>Math.abs(v)>10,'A large effect, which usually means the pair lives long enough for the spin states to mix many times before anything reacts.'],
+  ['Radical yield change at end (%)',(v,p)=>p.ke>p.kS,'Escape is faster than recombination, so most pairs separate before the spin state can decide anything and the effect is diluted.'],
+  ['Radical yield change at end (%)',(v,p)=>p.tm*p.kf<0.5,'The window ends before the free radicals decay, so what you are measuring is their formation rather than their fate.']]});
+
+A('field-switching',{page:'spin_chemistry',
+ try:'switch late and watch the yield follow whichever field the pair spent its early life in.',
+ ok:'Two fields, two yields: switching between them during the pair lifetime shows when the spin evolution is decided.',
+ start:'The two fields give nearly the same yield, so switching between them can show nothing. Choose fields on opposite sides of the MARY curve.',
+ rules:[
+  ['Yield, first field only',(v,p,m)=>Math.abs(v-m['Yield, second field only'])<0.005,'The two fields give nearly the same yield, so switching between them can show nothing. Choose fields on opposite sides of the MARY curve.'],
+  ['Yield, second field only',(v,p,m)=>Math.abs(v-m['Yield, first field only'])>0.05,'A large difference between the two fields, so the switching time will map out when the spin state is settled.'],
+  ['Yield, first field only',(v,p)=>p.tm*p.kS>20,'Your latest switch is long after the pair has reacted, so the last part of the curve is flat by construction.'],
+  ['Yield, first field only',(v,p)=>p.tm*p.kS<0.5,'Even the latest switch happens early in the pair lifetime, so both branches look alike.']]});
+
+A('delta-g-mechanism',{page:'spin_chemistry',
+ try:'raise the field and watch the g difference take over from the hyperfine couplings.',
+ ok:'At this field the g-difference mechanism is competing with the hyperfine one, and the effect changes sign.',
+ start:'The total effect has the opposite sign to the hyperfine one, because the g difference mixes singlet and triplet faster than the hyperfine couplings do. That reversal at high field is the fingerprint of this mechanism.',
+ rules:[
+  ['Total effect at largest field (%)',(v,p,m)=>v*m['Hyperfine effect alone (%)']<0,'The total effect has the opposite sign to the hyperfine one, because the g difference mixes singlet and triplet faster than the hyperfine couplings do. That reversal at high field is the fingerprint of this mechanism.'],
+  ['Mixing frequency at largest field (MHz)',(v,p)=>v<28*Math.abs(p.a1),'The g-difference mixing is slower than the hyperfine mixing even at the top of the sweep, so this mechanism never gets going. A larger g difference or a higher field is needed.'],
+  ['Mixing frequency at largest field (MHz)',(v,p)=>v>1e4,'Mixing in the gigahertz, far faster than the pair lives. The spin states are averaged, and the effect saturates.'],
+  ['Total effect at largest field (%)',(v,p)=>Math.abs(p.dg)>100,'A g difference of a tenth or more is far beyond any pair of organic radicals; differences that large belong to a radical and a metal centre.']]});
+
+A('relaxation-mechanism',{page:'spin_chemistry',
+ try:'raise the correlation time and watch the relaxation rate fall away with the field.',
+ ok:'Relaxation is quenched by the field here, which raises the escape yield: the relaxation mechanism in action.',
+ start:'The field has raised the escape yield substantially by suppressing relaxation. This mechanism works in the opposite direction to the hyperfine one and over a much wider field range.',
+ rules:[
+  ['Escape yield, largest field',(v,p,m)=>v>1.5*m['Escape yield, zero field'],'The field has raised the escape yield substantially by suppressing relaxation. This mechanism works in the opposite direction to the hyperfine one and over a much wider field range.'],
+  ['Relaxation rate at 0.1 T (\u00b5s\u207b\u00b9)',(v,p,m)=>v<2*m['at largest field (\u00b5s\u207b\u00b9)'],'The relaxation hardly changes across the sweep, so there is no mechanism here to produce a field effect.'],
+  ['Relaxation rate at 0.1 T (\u00b5s\u207b\u00b9)',(v,p)=>v>p.kr,'Relaxation is faster than recombination, so the spin correlation is gone before chemistry can use it.'],
+  ['Escape yield, 0.1 T',(v,p)=>p.tc>100,'A long correlation time puts the dispersion step at a low field, so most of the sweep is past it and flat.']]});
+
+A('j-resonance',{page:'spin_chemistry',
+ try:'change the exchange coupling and watch the resonance move to twice its value.',
+ ok:'A level-crossing resonance at twice the exchange coupling, which is how J is measured in a linked pair.',
+ start:'A sharp resonance: the crossing brings a triplet level onto the singlet and opens a channel that is closed everywhere else.',
+ rules:[
+  ['Extremum at (mT)',(v,p,m)=>Math.abs(v-m['Expected resonance 2|J| (mT)'])>0.2*Math.max(v,1),'The extremum is not at twice the exchange coupling, which means the dipolar term or the spread of J is shifting it. Reading J straight off the field would be wrong here.'],
+  ['Yield at extremum',(v,p,m)=>v>3*m['Yield at zero field'],'A sharp resonance: the crossing brings a triplet level onto the singlet and opens a channel that is closed everywhere else.'],
+  ['Expected resonance 2|J| (mT)',(v,p)=>p.sJ>0.3*Math.abs(p.J),'The spread of exchange couplings is a large fraction of J itself, so the resonance is broad. In a flexible linker this is the usual situation.'],
+  ['Expected resonance 2|J| (mT)',(v,p)=>p.Bm<v,'The sweep ends before the resonance, so the feature is outside the plot.']]});
+
+A('rydmr',{page:'spin_chemistry',
+ try:'raise the microwave field and watch the effect grow until the pair reacts before it can turn.',
+ ok:'A clear resonance in the reaction yield: magnetic resonance read out by chemistry rather than by absorption.',
+ start:'The Rabi frequency beats the recombination rate, so the microwave can act within the pair lifetime. That is the condition for RYDMR to work at all.',
+ rules:[
+  ['Effect at centre (%)',v=>Math.abs(v)<1,'A weak resonance. The microwave has to turn the spins faster than the pair reacts, which is a demanding condition.'],
+  ['Effect at centre (%)',(v,p)=>p.B1*0.0176*1e3>p.kS,'The Rabi frequency beats the recombination rate, so the microwave can act within the pair lifetime. That is the condition for RYDMR to work at all.'],
+  ['Resonance field (mT)',(v,p)=>p.f>100,'A high microwave frequency, which separates the two radicals by their g values and turns this into a selective experiment on one of them.'],
+  ['Yield without microwaves',(v,p)=>p.ke>10*p.kS,'Nearly every pair escapes, so there is little recombination left for the microwaves to change.']]});
+
+A('pulsed-rydmr',{page:'spin_chemistry',
+ try:'set the pulse to turn one electron by 180 degrees and watch the effect peak.',
+ ok:'A pulse close to a full inversion of one electron, which is where the yield change is largest.',
+ start:'Close to a pi pulse on one electron, which converts singlet into triplet most effectively and gives the largest change in yield.',
+ rules:[
+  ['Flip angle of one electron (\u00b0)',v=>Math.abs(v-180)<20,'Close to a pi pulse on one electron, which converts singlet into triplet most effectively and gives the largest change in yield.'],
+  ['Flip angle of one electron (\u00b0)',v=>v<45,'A small flip angle does little to the spin state. Either the field is weak or the pulse is short.'],
+  ['Flip angle of one electron (\u00b0)',v=>v>540,'Several full turns. The pulse is long compared with its own period, and during it the pair is also reacting.'],
+  ['Yield without pulse',(v,p)=>p.tp/1000*p.kS>0.5,'The pulse is a large fraction of the pair lifetime, so the spins are reacting while they turn and the simple flip-angle picture breaks down.']]});
+
+A('rf-magnetic-field-effect',{page:'spin_chemistry',
+ try:'tune the radiofrequency to the hyperfine transition and watch the yield change sharply.',
+ ok:'A resonance at the hyperfine frequency, which is the effect weak radiofrequency fields have on a compass-like pair.',
+ start:'A large effect from a weak radiofrequency field. This is the basis of the argument that megahertz fields could disturb a biological compass.',
+ rules:[
+  ['Hyperfine transition a (MHz)',(v,p)=>p.fm<v,'Your sweep ends below the hyperfine transition, so the main resonance is off the plot.'],
+  ['Largest effect (%)',v=>Math.abs(v)>20,'A large effect from a weak radiofrequency field. This is the basis of the argument that megahertz fields could disturb a biological compass.'],
+  ['Largest effect (%)',(v,p)=>p.B1<0.01,'A very weak drive. The effect falls with it, and the realistic environmental fields are weaker still by orders of magnitude.'],
+  ['Yield without RF',(v,p)=>p.ang<20,'With the radiofrequency field nearly parallel to the static one the driving is inefficient: it is the perpendicular component that turns the spins.']]});
+
+A('compass-anisotropy',{page:'spin_chemistry',
+ try:'make the hyperfine tensor axial and watch the anisotropy appear.',
+ ok:'A yield that depends on the direction of the field, which is what a radical-pair compass needs.',
+ start:'A strongly directional yield, far more than any measured system reaches: real pairs are compromised by the second radical and by relaxation.',
+ rules:[
+  ['Relative anisotropy (%)',v=>v<2,'Almost no directional information. A compass needs an anisotropic hyperfine coupling and a field small enough not to swamp it.'],
+  ['Relative anisotropy (%)',v=>v>30,'A strongly directional yield, far more than any measured system reaches: real pairs are compromised by the second radical and by relaxation.'],
+  ['Anisotropy \u0394\u03a6',(v,p)=>p.B>1000,'A field far above the earth\u2019s. The anisotropy disappears at high field, which is one of the strongest arguments that the effect is a radical-pair one.'],
+  ['Anisotropy \u0394\u03a6',(v,p)=>p.k>5,'The pair reacts in under a microsecond, which leaves too little time for the small earth-strength field to steer the spin evolution.']]});
+
+A('magnetic-isotope-effect',{page:'spin_chemistry',
+ try:'raise the carbon-13 coupling and watch the two yields separate.',
+ ok:'A separation factor above one: the magnetic isotope reacts differently because its nucleus mixes the spin states.',
+ start:'A substantial enrichment per stage. This is a mass-independent isotope effect: it depends on the nuclear spin, not the nuclear mass.',
+ rules:[
+  ['Single-stage separation factor S',v=>v>1.2,'A substantial enrichment per stage. This is a mass-independent isotope effect: it depends on the nuclear spin, not the nuclear mass.'],
+  ['Single-stage separation factor S',v=>v<1.02,'Little separation. The magnetic isotope effect needs the pair to live long enough for the hyperfine coupling to act.'],
+  ['\u00b9\u00b3C fraction at 90% conversion',(v,p)=>v>2*p.x0,'The remaining material is enriched several fold, which is what makes this a practical way to separate isotopes.'],
+  ['Recombination yield with \u00b9\u00b3C',(v,p)=>p.B>100,'At high field the hyperfine mixing is restricted to one of the three triplet levels, which reduces the isotope effect rather than enhancing it.']]});
+
+A('viscosity-cage-effect',{page:'spin_chemistry',
+ try:'raise the viscosity and watch the cage hold the pair together for longer.',
+ ok:'A viscous solvent keeps the pair in contact long enough for the spin state to matter.',
+ start:'A viscous solvent keeps the pair in contact long enough for the spin state to matter.',
+ rules:[
+  ['Field effect on escape (%)',v=>Math.abs(v)<0.5,'Almost no field effect, because the pair separates before the spin states can mix.'],
+  ['Cage yield, zero field',v=>v>0.8,'Most pairs recombine in the cage. A field effect needs some escape to compete with: at this extreme there is little room for one.'],
+  ['Cage yield, zero field',(v,p)=>p.eta<1,'A very fluid solvent, so the radicals separate almost immediately and the cage effect is small.'],
+  ['Field effect on escape (%)',(v,p)=>p.eta>1000,'Extremely viscous. The pair is held together long enough that relaxation, rather than diffusion, decides the outcome.']]});
+
+A('reaction-zeno',{page:'spin_chemistry',
+ try:'raise the recombination rate well past its optimum and watch the yield fall again.',
+ ok:'Near the optimum rate: fast enough to use the singlet character, slow enough not to freeze the mixing.',
+ start:'Near the optimum rate: fast enough to use the singlet character, slow enough not to freeze the mixing.',
+ rules:[
+  ['Optimum k_S (\u00b5s\u207b\u00b9)',(v,p)=>p.kS>10*v,'Far past the optimum. Measuring the spin state faster than it evolves freezes it: a very fast singlet channel suppresses the recombination it is meant to produce.'],
+  ['Optimum k_S (\u00b5s\u207b\u00b9)',(v,p)=>p.kS<0.1*v,'Well below the optimum: the pair escapes before the singlet channel can act on it.'],
+  ['Recombination yield at chosen k_S',v=>v<0.05,'Little recombination at all, so neither the mixing nor the reaction is limiting; the pair is simply leaving.'],
+  ['Optimum k_S (\u00b5s\u207b\u00b9)',(v,p)=>p.B>100,'At high field only one triplet level mixes with the singlet, so the optimum shifts and the whole curve flattens.']]});
+
+A('radical-scavenging',{page:'spin_chemistry',
+ try:'raise the scavenging rate and watch it take the pairs the field effect depends on.',
+ ok:'Scavenging is competing with recombination here, which changes the field effect as well as the yield.',
+ start:'The scavenger has made the field effect larger, not smaller: by removing escaped radicals it sharpens the competition the field acts on.',
+ rules:[
+  ['Field effect with scavenger (%)',(v,p,m)=>Math.abs(v)>1.5*Math.abs(m['Field effect without scavenger (%)']),'The scavenger has made the field effect larger, not smaller: by removing escaped radicals it sharpens the competition the field acts on.'],
+  ['Scavenged fraction at zero field',v=>v>0.6,'Most radicals are scavenged. Little recombination is left, and with it little of the spin chemistry.'],
+  ['Scavenged fraction at zero field',v=>v<0.05,'Almost nothing is being scavenged, so this is effectively the unscavenged experiment.'],
+  ['Field effect with scavenger (%)',(v,p)=>p.kx>10*p.kS,'Scavenging is an order of magnitude faster than recombination, so the pair is intercepted before its spin state can decide anything.']]});
+
+/* Spin Academy: nuclear and electron polarization from radical pairs */
+
+A('cidnp-net',{page:'spin_chemistry',
+ try:'flip the precursor and watch the Kaptein sign reverse with it.',
+ ok:'A net polarization whose sign follows Kaptein\u2019s rule from the precursor, the g difference and the hyperfine sign.',
+ start:'Two orders of magnitude over thermal polarization, created by the reaction itself. This is why photo-CIDNP is detectable in a single scan.',
+ rules:[
+  ['Kaptein sign \u0393_n',v=>typeof v==='string'&&v.indexOf('emission')>=0,'Emission: the product of the four signs in Kaptein\u2019s rule is negative. Reverse any one of them and this line turns into absorption.'],
+  ['Enhancement over \u00b9H equilibrium',v=>Math.abs(v)>100,'Two orders of magnitude over thermal polarization, created by the reaction itself. This is why photo-CIDNP is detectable in a single scan.'],
+  ['Enhancement over \u00b9H equilibrium',v=>Math.abs(v)<5,'Little enhancement. Net CIDNP needs a g difference: with identical radicals there is nothing to sort the nuclear states by.'],
+  ['Nuclear polarization',(v,p)=>Math.abs(p.a)<0.2,'A hyperfine coupling this small sorts the nuclear states very slowly, so little net polarization can build up during the pair lifetime.']]});
+
+A('cidnp-multiplet',{page:'spin_chemistry',
+ try:'move both couplings onto the same radical and watch the multiplet sign change.',
+ ok:'A multiplet effect with no net polarization: one half of the line absorbs and the other emits.',
+ start:'No net polarization at all: this is a pure multiplet effect, which integrates to zero and so is easy to miss in a poorly phased spectrum.',
+ rules:[
+  ['Kaptein multiplet sign \u0393_m',v=>typeof v==='string'&&v.indexOf('E/A')>=0,'Emission then absorption across the multiplet. The sign is the product of the precursor, the two hyperfine signs, the coupling sign and whether the nuclei are on the same radical.'],
+  ['Net polarization of spin 1',(v,p,m)=>Math.abs(v)<0.01*Math.abs(m['Two-spin order \u27e84I\u2081zI\u2082z\u27e9']),'No net polarization at all: this is a pure multiplet effect, which integrates to zero and so is easy to miss in a poorly phased spectrum.'],
+  ['Two-spin order \u27e84I\u2081zI\u2082z\u27e9',v=>Math.abs(v)<0.1,'Little two-spin order, so there is hardly any multiplet effect to see.'],
+  ['Net polarization of spin 1',(v,p)=>Math.abs(p.dg)>1,'A g difference this large adds a net effect on top of the multiplet one, and the two can be hard to separate in a real spectrum.']]});
+
+A('time-resolved-cidnp',{page:'spin_chemistry',
+ try:'raise the radical concentration and watch the second-order termination take over.',
+ ok:'A geminate polarization followed by a slower contribution from free encounters.',
+ start:'A geminate polarization followed by a slower contribution from free encounters.',
+ rules:[
+  ['Final / geminate polarization',v=>v>1.5,'Free encounters are adding substantially to the geminate polarization. The two contributions have different signs in some systems, which is how they are told apart.'],
+  ['Final / geminate polarization',v=>v<0.5,'Most of the geminate polarization is lost again, which nuclear relaxation in the radical does if the radicals live long enough.'],
+  ['Second-order half-life (\u00b5s)',(v,p)=>v>p.T1,'The radicals live longer than the nuclear relaxation time, so the polarization decays in the radical before the products form.'],
+  ['Second-order half-life (\u00b5s)',(v,p)=>p.tm<v,'Your window ends before the radicals have half decayed, so the later kinetics are not sampled.']]});
+
+A('cidnp-low-field',{page:'spin_chemistry',
+ try:'change the exchange coupling and watch the polarization peak move with twice its value.',
+ ok:'A low-field CIDNP maximum near the level crossing, which is where biradicals polarize most strongly.',
+ start:'The maximum sits at the level crossing, where a triplet level meets the singlet. Low-field CIDNP measures the exchange coupling this way. A very large polarization, far beyond the high-field value. Low field is where CIDNP is strongest, and also where it is hardest to detect.',
+ rules:[
+  ['At field (mT)',(v,p,m)=>Math.abs(v-m['Level crossing 2|J| (mT)'])<0.25*m['Level crossing 2|J| (mT)'],'The maximum sits at the level crossing, where a triplet level meets the singlet. Low-field CIDNP measures the exchange coupling this way.'],
+  ['Largest polarization',v=>Math.abs(v)>0.5,'A very large polarization, far beyond the high-field value. Low field is where CIDNP is strongest, and also where it is hardest to detect.'],
+  ['Level crossing 2|J| (mT)',(v,p)=>p.Bm<v,'The sweep ends before the crossing, so the feature is off the plot.'],
+  ['Largest polarization',(v,p)=>Math.abs(p.J)>200,'An exchange coupling of hundreds of millitesla puts the crossing far out, where a laboratory sweep may not reach it and the pair has usually reacted before arriving.']]});
+
+A('stimulated-nuclear-polarization',{page:'spin_chemistry',
+ try:'raise the microwave field and watch the nuclear polarization appear only on resonance.',
+ ok:'Microwave-induced nuclear polarization, with lines separated by the hyperfine coupling.',
+ start:'No polarization at all without the microwaves, which is what makes this a clean resonance experiment: everything you see is driven.',
+ rules:[
+  ['Polarization without microwaves',v=>Math.abs(v)<1e-6,'No polarization at all without the microwaves, which is what makes this a clean resonance experiment: everything you see is driven.'],
+  ['Line separation expected (mT)',(v,p)=>v<2*p.B1,'The microwave field is comparable with the hyperfine splitting, so the lines are power broadened into one.'],
+  ['Resonance field (mT)',(v,p)=>p.f<1,'A low microwave frequency, which puts the experiment in the field range where the exchange coupling and the hyperfine terms compete.'],
+  ['Line separation expected (mT)',(v,p)=>p.kS>1000,'The pair reacts in a nanosecond, which leaves the microwaves almost no time to act.']]});
+
+A('solid-state-photo-cidnp',{page:'spin_chemistry',
+ try:'tune the electron frequency difference onto the nuclear one and watch three-spin mixing switch on.',
+ ok:'Three-spin mixing is producing polarization many times the thermal value, with no magnet sweep at all.',
+ start:'Three-spin mixing is producing polarization many times the thermal value, with no magnet sweep at all.',
+ rules:[
+  ['Relative to thermal at 230 K',v=>Math.abs(v)>10,'An order of magnitude over thermal polarization in a solid, built up one photocycle at a time. This is what makes photo-CIDNP magic-angle spinning work.'],
+  ['Relative to thermal at 230 K',v=>Math.abs(v)<1,'Below the thermal polarization, so the experiment would gain nothing over simply waiting.'],
+  ['Polarization per photocycle',(v,p)=>p.Bp>30,'A large pseudosecular term, which drives the three-spin mixing hard. That term is what couples the nuclear spin to the electron pair; without it there would be no polarization at all.'],
+  ['Polarization per photocycle',(v,p)=>p.kT>p.kS,'The triplet channel is now the faster one, which reverses the differential decay contribution. Three-spin mixing and differential decay can add or oppose, and their balance sets the sign.']]});
+
+A('photo-cidnp-protein',{page:'spin_chemistry',
+ try:'bury the tryptophan and watch its polarization disappear.',
+ ok:'Most dye triplets are quenched by the protein, so the accessible residues will polarize strongly.',
+ start:'Most dye triplets are quenched by the protein, so the accessible residues will polarize strongly.',
+ rules:[
+  ['Dye triplets quenched by protein (%)',v=>v<50,'Less than half the triplets reach the protein, so much of the light is wasted and the polarization is diluted.'],
+  ['Dye triplets quenched by protein (%)',(v,p)=>p.w<0.2&&p.y<0.2,'Neither aromatic residue is accessible, so there is almost nothing to polarize: this experiment reports the surface, not the sequence.'],
+  ['Dye triplets quenched by protein (%)',(v,p)=>p.c>5,'A high protein concentration quenches efficiently and broadens the lines through aggregation and viscosity.'],
+  ['Dye triplets quenched by protein (%)',(v,p)=>p.lw>50,'Broad lines. Photo-CIDNP gives large enhancements, and in a large protein the linewidth is what limits what you can read.']]});
+
+A('cidep-rpm',{page:'spin_chemistry',
+ try:'change the sign of the exchange coupling and watch the pattern reverse.',
+ ok:'A low-field emission, high-field absorption pattern, which Kaptein\u2019s rule predicts from the precursor and the sign of J.',
+ start:'A low-field emission, high-field absorption pattern, which Kaptein’s rule predicts from the precursor and the sign of J.',
+ rules:[
+  ['Pattern',(v,p,m)=>v!==m['Rule: triplet precursor, J < 0 : E/A'.replace(' : E/A','')],'The pattern differs from the simple rule, because the added net polarization or the g difference is competing with the radical-pair term.'],
+  ['Pattern',v=>typeof v==='string'&&v.indexOf('A/E')>=0,'Absorption then emission. Flip the precursor or the sign of the exchange coupling and this reverses: those two signs are what the rule multiplies.'],
+  ['Field separation of centres (mT)',(v,p)=>v<2*p.lw,'The two radicals are not resolved from each other, so the two halves of the pattern overlap and partly cancel.'],
+  ['Field separation of centres (mT)',(v,p)=>p.f>75,'At high frequency the two radicals separate by their g values, which makes the pattern easier to assign and the spectrometer much harder to build.']]});
+
+A('cidep-triplet-mechanism',{page:'spin_chemistry',
+ try:'even out the sublevel populations and watch the polarization vanish.',
+ ok:'Polarization carried over from the selectively populated triplet, many times the thermal value.',
+ start:'Tens of times the thermal polarization, inherited rather than generated. The triplet mechanism gives a net effect across the whole spectrum, unlike the radical-pair one.',
+ rules:[
+  ['Sign',v=>typeof v==='string'&&v.indexOf('emission')>=0,'Emission, which here means the upper level is the more populated: the triplet was born with its sublevels unequally filled and the radicals inherit it.'],
+  ['Relative to thermal at 298 K',v=>Math.abs(v)>50,'Tens of times the thermal polarization, inherited rather than generated. The triplet mechanism gives a net effect across the whole spectrum, unlike the radical-pair one.'],
+  ['Triplet spin\u2013lattice rate (\u00b5s\u207b\u00b9)',(v,p)=>v>p.kq,'The triplet relaxes faster than it reacts, so the sublevel populations are evened out before the radicals are formed and little polarization survives.'],
+  ['Polarization, n(lower) \u2212 n(upper)',(v,p)=>p.px>p.pz,'The x sublevel is now the most populated, which reverses the inherited polarization: the sign comes from which sublevel the intersystem crossing fills.']]});
+
+A('cidep-rtpm',{page:'spin_chemistry',
+ try:'start from a doublet rather than a quartet and watch the sign reverse.',
+ ok:'Net emission from the radical-triplet pair, which is the usual sign when a triplet is quenched by a stable radical.',
+ start:'Strong polarization. The radical-triplet mechanism is efficient because the quartet and doublet states are mixed by the exchange interaction at every encounter.',
+ rules:[
+  ['Net sign',v=>typeof v==='string'&&v.indexOf('absorption')>=0,'Absorption, which points to the doublet precursor: quenching of an excited singlet gives the opposite sign to quenching of a triplet.'],
+  ['Relative to thermal at 298 K',v=>Math.abs(v)>50,'Strong polarization. The radical-triplet mechanism is efficient because the quartet and doublet states are mixed by the exchange interaction at every encounter.'],
+  ['Polarization, n(lower) \u2212 n(upper)',(v,p)=>Math.abs(p.J0)>3000,'An exchange at contact of several terahertz is far beyond any real encounter pair; the mixing saturates long before this.'],
+  ['Relative to thermal at 298 K',(v,p)=>p.tj>1,'A long exchange decay time means the pair stays strongly coupled, which saturates the mixing rather than enhancing it.']]});
+
+A('cidep-kinetics',{page:'spin_chemistry',
+ try:'raise the microwave power and watch the decay rate change regime.',
+ ok:'Weak microwaves, so the decay reports relaxation and chemistry rather than the drive.',
+ start:'Relaxation dominates the decay, so the trace measures T₁ rather than the chemistry.',
+ rules:[
+  ['Regime',v=>typeof v==='string'&&v.indexOf('nutation')>=0,'The drive is strong enough to nutate the spins and broaden the line, so the decay of this trace mixes T\u2081, T\u2082 and the microwave field. A rate read from it is not a relaxation time.'],
+  ['Low-power decay rate 1/T\u2081 + k (\u00b5s\u207b\u00b9)',(v,p)=>1/p.T1>5*p.kc,'Relaxation dominates the decay, so the trace measures T\u2081 rather than the chemistry.'],
+  ['Low-power decay rate 1/T\u2081 + k (\u00b5s\u207b\u00b9)',(v,p)=>p.kc>5/p.T1,'Chemical decay dominates, so the polarization is lost with the radicals rather than relaxing away.'],
+  ['Low-power decay rate 1/T\u2081 + k (\u00b5s\u207b\u00b9)',(v,p)=>p.tr>0.5/v,'The detector rise time is a sizeable fraction of the decay, so the early part of the trace is instrumental.']]});
+
+A('scrp-trepr',{page:'spin_chemistry',
+ try:'raise the exchange coupling and watch the four lines spread into two pairs.',
+ ok:'The antiphase pattern of a spin-correlated pair, which integrates to nearly nothing.',
+ start:'The spectrum integrates to almost zero, which is the signature of a spin-correlated pair: every absorptive line has an emissive partner.',
+ rules:[
+  ['Net intensity / absolute',v=>Math.abs(v)<0.01,'The spectrum integrates to almost zero, which is the signature of a spin-correlated pair: every absorptive line has an emissive partner.'],
+  ['Polarization pattern, low to high field',v=>typeof v==='string'&&v.indexOf('E/A')>=0,'Emission then absorption, which with a singlet precursor points to the sign of the exchange and dipolar couplings taken together.'],
+  ['g-shift between radicals (mT)',(v,p)=>v<2*p.lw,'The two radicals are not resolved, so the antiphase pattern partly cancels and the apparent intensity is small.'],
+  ['Net intensity / absolute',(v,p)=>Math.abs(p.D)>50,'A large dipolar splitting spreads the antiphase lines well apart. As it shrinks they coincide in pairs and cancel: the splitting is what makes a spin-correlated pair visible at all.']]});
+
+A('oop-eseem',{page:'spin_chemistry',
+ try:'move the two radicals apart and watch the modulation frequency fall as the inverse cube.',
+ ok:'A clean out-of-phase modulation at the dipolar frequency, which gives the distance without a pump pulse.',
+ start:'A clean out-of-phase modulation at the dipolar frequency, which gives the distance without a pump pulse.',
+ rules:[
+  ['Best first pulse',(v,p)=>Math.abs(p.th-45)>15,'The first pulse is away from 45 degrees, which is where the out-of-phase echo is largest for a spin-correlated pair.'],
+  ['Dipolar frequency \u03bd_\u22a5 (MHz)',(v,p)=>p.tm<2/v,'Your window holds less than two periods of the modulation, so the frequency and hence the distance is poorly defined.'],
+  ['Dipolar frequency \u03bd_\u22a5 (MHz)',(v,p)=>p.sr>0.2,'A broad distance distribution damps the modulation after the first period, leaving a mean distance and little else.'],
+  ['Dipolar frequency \u03bd_\u22a5 (MHz)',(v,p)=>Math.abs(p.J)>0.3*v,'The exchange coupling is a sizeable fraction of the dipolar one, so the frequency no longer gives the distance directly: the two have to be separated.']]});
+
+A('ciss-trepr',{page:'spin_chemistry',
+ try:'raise the CISS angle towards 90 degrees and watch the initial state leave the singlet.',
+ ok:'A partly spin-polarized initial state, which is what chirality-induced spin selectivity is claimed to produce.',
+ start:'A partly spin-polarized initial state, which is what chirality-induced spin selectivity is claimed to produce.',
+ rules:[
+  ['Singlet fraction of initial state',v=>v<0.6,'The initial state is far from a singlet, which is the whole claim of CISS: the chirality of the bridge sorts the electron spins as they transfer.'],
+  ['Singlet fraction of initial state',v=>v>0.95,'Essentially a singlet initial state, so this is an ordinary spin-correlated pair and nothing here distinguishes a chiral bridge.'],
+  ['Initial \u27e82S_z\u27e9 of the two electrons',(v,p)=>typeof p.hand==='string'&&p.hand.indexOf('Racemic')>=0,'A racemic mixture averages the two handednesses, which cancels the polarization that a single enantiomer would show. That comparison is the control the claim rests on.'],
+  ['Singlet fraction of initial state',(v,p)=>Math.abs(p.th-90)>60,'With the chiral axis nearly along the field the pattern changes character, so the orientation has to be controlled before any CISS signature can be claimed.']]});
+
+A('triplet-sublevel-mfe',{page:'spin_chemistry',
+ try:'make the three sublevel decay rates equal and watch the field effect disappear.',
+ ok:'A d-type effect: the field mixes sublevels that decay at different rates, and the radical yield follows.',
+ start:'A large effect. The d-type mechanism works because the three triplet sublevels react at different rates, and the field changes which of them the molecule occupies.',
+ rules:[
+  ['Effect at largest field (%)',v=>Math.abs(v)>20,'A large effect. The d-type mechanism works because the three triplet sublevels react at different rates, and the field changes which of them the molecule occupies.'],
+  ['Effect at largest field (%)',(v,p)=>Math.abs(p.kz-p.kx)<0.05*Math.max(p.kx,1),'The sublevels now decay at nearly the same rate, so the field has nothing to change: this mechanism needs the anisotropy of the decay, not of the energy.'],
+  ['Radical yield at zero field',(v,p)=>p.kd>100,'The radicals form faster than the sublevels decay, so the branching is decided before the field can matter.'],
+  ['Effect at largest field (%)',(v,p)=>Math.abs(p.D)>500,'A zero-field splitting of hundreds of gigahertz, which is the heavy-atom regime: the field has to compete with it, and at these values it barely can.']]});
+
+/* Spin Academy: spin chemistry in materials and at interfaces */
+
+A('spin-catalysis',{page:'spin_chemistry',
+ try:'make the two exchange couplings equal and watch the catalysis switch off.',
+ ok:'A third spin is changing the yield without being consumed, which is what spin catalysis means.',
+ start:'The catalyst is substantially changing the yield. It takes no part in the chemistry: it only lets the pair change its spin state faster. With equal couplings to both radicals the catalyst does nothing. The mechanism needs the difference between them, which is why geometry matters so much here.',
+ rules:[
+  ['Recombination yield with catalyst',(v,p,m)=>v>1.3*m['Without catalyst'],'The catalyst is substantially changing the yield. It takes no part in the chemistry: it only lets the pair change its spin state faster.'],
+  ['With equal couplings',(v,p,m)=>v<0.2*m['Recombination yield with catalyst'],'With equal couplings to both radicals the catalyst does nothing. The mechanism needs the difference between them, which is why geometry matters so much here.'],
+  ['Recombination yield with catalyst',(v,p,m)=>Math.abs(v-m['Without catalyst'])<0.02,'The catalyst is making almost no difference at this geometry and field.'],
+  ['Without catalyst',(v,p)=>p.B>1000,'At high field the catalyst can still mix the spin states, which is one way to tell spin catalysis from an ordinary hyperfine effect.']]});
+
+A('overhauser-dnp',{page:'spin_chemistry',
+ try:'switch the coupling from dipolar to scalar and watch the enhancement change sign.',
+ ok:'A large negative enhancement, which is the dipolar Overhauser effect on protons.',
+ start:'A large negative enhancement, which is the dipolar Overhauser effect on protons.',
+ rules:[
+  ['Enhancement \u03b5 = I/I\u2080',v=>v>5,'A positive enhancement, which points to a scalar coupling: the Overhauser effect changes sign between the scalar and dipolar mechanisms.'],
+  ['Coupling factor \u03be',v=>Math.abs(v)<0.05,'A small coupling factor. At this field the spectral density at the electron frequency has nearly vanished, which is why Overhauser DNP is a low-field method.'],
+  ['Saturation factor s',v=>v<0.5,'The electrons are not well saturated, and the enhancement is proportional to this factor directly.'],
+  ['Enhancement \u03b5 = I/I\u2080',(v,p)=>p.B0>3,'Above a few tesla the translational dipolar mechanism is largely gone. This is the main reason Overhauser DNP is done at low field or in liquids with fast motion.']]});
+
+A('alc-musr',{page:'spin_chemistry',
+ try:'switch the resonance and watch it move to the field where a different pair of levels crosses.',
+ ok:'A level-crossing resonance at the predicted field, which is how a muoniated radical is characterised.',
+ start:'A narrow window around a field of this size: easy to miss the resonance entirely if the coupling is not already known.',
+ rules:[
+  ['Minimum found at (mT)',(v,p,m)=>Math.abs(v-m['Predicted resonance (mT)'])>0.02*v,'The dip is not where the simple formula puts it, which means the anisotropy is shifting it. In an oriented sample that shift is the measurement.'],
+  ['Depth of dip',v=>v<0.05,'A shallow resonance. The proton flip-flop line is weak unless the two couplings are comparable.'],
+  ['Depth of dip',(v,p)=>Math.abs(p.Dm)>100,'A large anisotropy broadens the resonance in a powder, which is how muon spin rotation measures molecular orientation and dynamics.'],
+  ['Predicted resonance (mT)',(v,p)=>p.w<0.05*v,'A narrow window around a field of this size: easy to miss the resonance entirely if the coupling is not already known.']]});
+
+A('triplet-triplet-annihilation',{page:'spin_chemistry',
+ try:'raise the field and watch the effect change sign as the singlet character is redistributed.',
+ ok:'The classic two-signed field effect: an increase at low field and a decrease at high field.',
+ start:'The effect changes sign across the sweep. At low field the number of pair states with singlet character rises, and at high field it falls: that shape is the Merrifield signature. Close to one in twelve, which is what you expect when only the singlet channel reacts and the nine pair states are equally weighted.',
+ rules:[
+  ['Effect at largest field (%)',(v,p,m)=>v*m['Largest increase (%)']<0,'The effect changes sign across the sweep. At low field the number of pair states with singlet character rises, and at high field it falls: that shape is the Merrifield signature.'],
+  ['Annihilation probability at zero field',(v,p,m)=>Math.abs(v-1/12)<0.01,'Close to one in twelve, which is what you expect when only the singlet channel reacts and the nine pair states are equally weighted.'],
+  ['Effect at largest field (%)',(v,p)=>p.r>100,'Annihilation is much faster than separation, so every encounter with singlet character reacts and the field effect saturates.'],
+  ['Largest increase (%)',(v,p)=>typeof p.avg==='string'&&p.avg.indexOf('Single')>=0,'A single orientation shows much sharper features than a powder, including resonances where two pair levels cross. Most real films average them away.']]});
+
+A('singlet-fission',{page:'spin_chemistry',
+ try:'raise the fission rate and watch the field effect on the prompt fluorescence shrink.',
+ ok:'A field effect on fission, which is the standard evidence that the triplet pair is a spin-correlated intermediate.',
+ start:'A large effect on the prompt fluorescence. Fission competes with emission, so anything that slows the spin mixing shows up as light. Fission is nearly quantitative at zero field, which is what makes these materials interesting: two triplets from one photon.',
+ rules:[
+  ['Change of prompt fluorescence at largest field (%)',v=>Math.abs(v)>10,'A large effect on the prompt fluorescence. Fission competes with emission, so anything that slows the spin mixing shows up as light.'],
+  ['Triplet-pair yield at zero field',v=>v>0.95,'Fission is nearly quantitative at zero field, which is what makes these materials interesting: two triplets from one photon.'],
+  ['Triplet-pair yield at zero field',(v,p)=>p.kf<0.1*p.kr,'Fission is slower than the other decay channels, so most of the excitation never reaches the triplet pair at all.'],
+  ['Change of prompt fluorescence at largest field (%)',(v,p)=>Math.abs(p.D)>50000,'A zero-field splitting this large needs a field of tesla to compete with, so the usual laboratory sweep sees only the beginning of the effect.']]});
+
+A('triplet-doublet-quenching',{page:'spin_chemistry',
+ try:'raise the field and watch the quenching fall towards the spin-statistical limit.',
+ ok:'Quenching above the spin-statistical limit at zero field, falling as the field separates the quartet states.',
+ start:'Quenching well above the spin-statistical limit, because mixing between the doublet and quartet manifolds opens channels that simple counting leaves closed. A large field effect, which is the clearest evidence that the encounter pair has a spin state worth tracking.',
+ rules:[
+  ['Quenching probability per encounter, zero field',(v,p,m)=>v>1.5*m['Spin-statistical limit'],'Quenching well above the spin-statistical limit, because mixing between the doublet and quartet manifolds opens channels that simple counting leaves closed.'],
+  ['Largest-field change (%)',v=>Math.abs(v)>20,'A large field effect, which is the clearest evidence that the encounter pair has a spin state worth tracking.'],
+  ['Quenching probability per encounter, zero field',(v,p,m)=>Math.abs(v-m['Spin-statistical limit'])<0.05,'Right at the spin-statistical limit: one encounter in three is a doublet, and the spin states are not mixing on the encounter timescale.'],
+  ['Largest-field change (%)',(v,p)=>p.r<0.1,'Separation is much faster than quenching, so most encounters end without reaction and the field has little to change.']]});
+
+A('organic-magnetoresistance',{page:'spin_chemistry',
+ try:'give the two components opposite signs and watch the line shape develop a shoulder.',
+ ok:'Two components with opposite signs: a narrow hyperfine-scale feature and a broader high-field one.',
+ start:'The two standard line shapes differ by more than a factor of two in width, which is why fitting one to the other misassigns the hyperfine scale.',
+ rules:[
+  ['Half-width, non-Lorentzian (mT)',(v,p,m)=>v>2*m['Half-width, Lorentzian (mT)'],'The two standard line shapes differ by more than a factor of two in width, which is why fitting one to the other misassigns the hyperfine scale.'],
+  ['Half-width, Lorentzian (mT)',(v,p)=>v<1,'A width of under a millitesla, which is the hyperfine scale of an organic radical: this is the main argument that magnetoresistance in these devices is a spin-pair effect.'],
+  ['Half-width, Lorentzian (mT)',(v,p)=>Math.abs(p.C)>Math.abs(p.A),'The high-field component is larger than the hyperfine one, so the curve is dominated by whatever mechanism produces it rather than by the nuclear spins.'],
+  ['Half-width, non-Lorentzian (mT)',(v,p)=>Math.abs(p.dg)>5,'A large g-difference term adds a component that grows with the square root of the field, which is distinguishable only over a wide sweep.']]});
+
+A('od-esr',{page:'spin_chemistry',
+ try:'shorten the pair lifetime and watch the lines broaden past the hyperfine structure.',
+ ok:'Resolved hyperfine structure read out optically, with the lifetime broadening still modest.',
+ start:'Power broadening has doubled the width, which costs the resolution the pair lifetime was still allowing.',
+ rules:[
+  ['Lifetime-limited half-width (mT)',(v,p)=>v>Math.abs(p.a1)/2,'The lifetime broadening is comparable with the hyperfine coupling, so the structure is washed out. Optically detected ESR always works against the pair lifetime.'],
+  ['Half-width with power broadening (mT)',(v,p,m)=>v>2*m['Lifetime-limited half-width (mT)'],'Power broadening has doubled the width, which costs the resolution the pair lifetime was still allowing.'],
+  ['Saturation factor',v=>v>0.9,'Close to full saturation. Beyond this point more power only broadens the lines.'],
+  ['Saturation factor',v=>v<0.2,'Far from saturation, so the signal is weak. The optimum is a compromise against the broadening.']]});
+
+/* Spin Academy: the single-experiment laboratories */
+
+A('cw_epr',{page:'cw_epr',
+ try:'pick a different species and watch the whole pattern change shape, not just its width.',
+ ok:'A powder pattern whose edges are the principal g values, with the hyperfine resolved along the parallel direction.',
+ start:'The pattern occupies a small part of a wide sweep. Narrowing it would show the structure rather than a spike.',
+ rules:[
+  ['Width of the pattern (mT)',(v,p)=>v>p.span,'The pattern is wider than your sweep, so you are seeing part of it. Widen the sweep before drawing any conclusion about the shape.'],
+  ['Width of the pattern (mT)',(v,p)=>v<0.1*p.span,'The pattern occupies a small part of a wide sweep. Narrowing it would show the structure rather than a spike.'],
+  ['A \u2225 in field units (mT)',(v,p)=>v<p.w,'The parallel hyperfine is smaller than the linewidth, so the splitting is unresolved and only the g anisotropy survives.'],
+  ['Nominal resonance (mT)',(v,p)=>p.D!==0&&p.strain>500,'A large D strain smears the outer transitions while leaving the central one sharp, which is the usual appearance of a high-spin centre in a glass.']]});
+
+A('magnetic_isotopes',{page:'magnetic_isotopes',
+ try:'step through the elements and watch how few of them offer a receptive spin.',
+ ok:'A workable nucleus: this element has a magnetic isotope with usable receptivity.',
+ start:'Comparable with protons, which is rare: most of the periodic table is far less generous. This nucleus resonates close to the proton frequency, which makes it awkward to observe: the proton signal is always nearby and always stronger.',
+ rules:[
+  ['Its receptivity vs \u00b9H',v=>v<1e-3,'Under a thousandth of the proton receptivity. Experiments on this nucleus need either enrichment, polarization transfer or a great deal of patience.'],
+  ['Its receptivity vs \u00b9H',v=>v>0.5,'Comparable with protons, which is rare: most of the periodic table is far less generous.'],
+  ['Magnetic isotopes listed',v=>v===1,'Only one magnetic isotope for this element, so there is no isotopic choice to make: either you have it or you do not.'],
+  ['Its frequency (MHz)',(v,p,m)=>Math.abs(v-m['\u00b9H frequency here (MHz)'])<0.05*v,'This nucleus resonates close to the proton frequency, which makes it awkward to observe: the proton signal is always nearby and always stronger.']]});
+
+A('pulse_sequences',{page:'pulse_sequences',
+ try:'switch to the echo and watch the offset refocus while the coupling does not.',
+ ok:'A sequence whose signal is mostly in-phase, which is what a detector can see.',
+ start:'The state is well mixed, so relaxation has taken most of the coherence during the sequence.',
+ rules:[
+  ['A antiphase \u27e8\u03c3xA \u03c3zB\u27e9',(v,p,m)=>Math.abs(v)>Math.abs(m['A in-phase \u27e8\u03c3xA\u27e9']),'Most of the coherence is antiphase, which gives no net signal unless it is refocused or the partner is decoupled. This is where INEPT and its relatives earn their place.'],
+  ['Purity',v=>v<0.3,'The state is well mixed, so relaxation has taken most of the coherence during the sequence.'],
+  ['Signal at the start of acquisition',v=>Math.abs(v)<0.05,'Little signal left to acquire. Either the delays are long next to T\u2082 or the coherence has been left in an unobservable form.'],
+  ['Free evolution (\u00b5s)',(v,p)=>p.tau>p.t2,'The delay is longer than T\u2082, so whatever the sequence is meant to do, relaxation will have the last word.']]});
+
+A('quantum_gates',{page:'quantum_gates',
+ try:'turn the second spin off and watch the entanglement have nowhere to go.',
+ ok:'A maximally entangled pair: the concurrence is one and neither spin has a state of its own.',
+ start:'Maximal entanglement. Neither spin has a state of its own any more; only the pair does.',
+ rules:[
+  ['Concurrence (pure state)',v=>v>0.95,'Maximal entanglement. Neither spin has a state of its own any more; only the pair does.'],
+  ['Concurrence (pure state)',v=>v<0.05,'A product state: whatever the circuit did, the two spins are still independent.'],
+  ['Purity',v=>v<0.95,'The state is no longer pure, so the concurrence quoted for a pure state is only an upper bound on what is really there.'],
+  ['Largest probability',v=>v>0.9,'Almost all the population is in one basis state, which is a classical-looking result however the circuit got there.']]});
+
+A('thermal_polarization',{page:'thermal_polarization',
+ try:'cool the sample towards a kelvin and watch the polarization climb by orders of magnitude.',
+ ok:'Polarization in the tens of parts per million, which is the ordinary state of affairs in NMR.',
+ start:'A negative polarization, so this species has a negative gyromagnetic ratio and its magnetization points against the field. Hundreds of times the proton frequency, which marks the electron: the same field, a very different experiment.',
+ rules:[
+  ['Magnitude (ppm)',v=>v>1e5,'Above ten per cent polarization, which needs either electrons or a very cold, very high-field experiment. This is the regime dynamic nuclear polarization aims at.'],
+  ['Magnitude (ppm)',v=>v<10,'Under ten parts per million. A signal this weak is the reason hyperpolarization methods exist at all.'],
+  ['Signed polarization',v=>v<0,'A negative polarization, so this species has a negative gyromagnetic ratio and its magnetization points against the field.'],
+  ['Frequency relative to \u00b9H',v=>v>100,'Hundreds of times the proton frequency, which marks the electron: the same field, a very different experiment.']]});
+
+A('three_channel',{page:'three_channel',
+ try:'turn the partner channel off and watch the dipolar modulation disappear with it.',
+ ok:'A working three-channel experiment: the modulation depth is what the pump channel is buying you.',
+ start:'A single phase-cycle step, so unwanted pathways are not being cancelled. In a real spectrometer that is where the artefacts come from.',
+ rules:[
+  ['Modulation depth',v=>v<0.02,'Almost no modulation. Either the pump is off resonance or the coupling it is meant to reveal is too small for this window.'],
+  ['Signal at the final delay',(v,p,m)=>v<0.1*m['Signal at the start'],'Nine tenths of the signal has decayed by the end of the scan, so the last part of the trace is noise.'],
+  ['Offsets sampled',(v,p)=>p.spread>2,'A wide offset spread needs many samples to average properly, and the result is only as smooth as that average.'],
+  ['Phase-cycle steps',v=>v===1,'A single phase-cycle step, so unwanted pathways are not being cancelled. In a real spectrometer that is where the artefacts come from.']]});
+
+A('triplet_zfs',{page:'triplet_zfs',
+ try:'turn the field and watch the two transitions move apart and back together.',
+ ok:'Three zero-field transitions set by D and E, which the field then splits by orientation.',
+ start:'Three zero-field transitions set by D and E, which the field then splits by orientation.',
+ rules:[
+  ['Zero-field 2\u21923 (MHz)',(v,p)=>v<50,'The two upper levels are nearly degenerate, which means E is small and the molecule is close to axial.'],
+  ['D in field units (mT)',(v,p)=>v>1000*p.range,'The zero-field splitting is far wider than your sweep, so at these fields the transitions have barely begun to move.'],
+  ['Zero-field 1\u21923 (MHz)',(v,p,m)=>Math.abs(v-m['Zero-field 1\u21922 (MHz)'])<20,'Two of the zero-field transitions nearly coincide, so a zero-field experiment would show two lines rather than three.'],
+  ['Marker 1\u21922 (MHz)',(v,p)=>p.theta>80,'With the field nearly perpendicular to the axis the transitions are at their closest, which is the orientation that dominates a powder spectrum.']]});
+
+/* Spin Academy: quantum sensing */
+
+A('pulsed-odmr',{page:'qis_sensing',
+ try:'raise the drive and watch the hyperfine lines merge into one broad dip.',
+ ok:'Three resolved hyperfine lines, which is what pulsed readout buys over the power-broadened continuous version.',
+ start:'Three resolved hyperfine lines, which is what pulsed readout buys over the power-broadened continuous version.',
+ rules:[
+  ['Hyperfine splitting (MHz)',(v,p)=>p.w1>v/2,'The drive is comparable with the hyperfine splitting, so it covers all the lines at once and the structure is lost.'],
+  ['Hyperfine splitting (MHz)',(v,p)=>p.s>v/2,'The inhomogeneous width is already half the splitting, so no amount of care with the pulse will resolve the lines.'],
+  ['\u03c0 pulse (\u00b5s)',v=>v>5,'A long pi pulse. It is selective, which is good for resolving the lines, and it is also long enough for the coherence to decay during it.'],
+  ['Lines at (MHz)',(v,p)=>typeof p.n==='string'&&p.n.indexOf('\u00b9\u2075')>=0,'The nitrogen-15 centre has two hyperfine lines rather than three, which puts more of the population into each and so gives more contrast per line.']]});
+
+A('vector-magnetometry',{page:'qis_sensing',
+ try:'put the field along one axis and watch the four families of centres stop disagreeing.',
+ ok:'A field reconstructed in three dimensions from the four orientations a diamond lattice provides.',
+ start:'A field reconstructed in three dimensions from the four orientations a diamond lattice provides.',
+ rules:[
+  ['|B| (mT)',(v,p)=>v>20,'A large field. Beyond about ten millitesla the transverse components mix the spin states and the simple projection analysis starts to fail.'],
+  ['|B| (mT)',(v,p)=>v*28<2*p.lw,'The splitting is smaller than the linewidth, so the four families are not resolved and the direction cannot be recovered.'],
+  ['|B| (mT)',(v,p)=>p.c<0.5,'Half a per cent of contrast per line. Vector reconstruction needs eight line positions, so this is eight weak measurements rather than one.'],
+  ['|B| (mT)',(v,p)=>Math.abs(p.Bz)>5*Math.sqrt(p.Bx*p.Bx+p.By*p.By),'The field is almost entirely along one axis, so the four orientations see very different projections and one of them is nearly blind to it.']]});
+
+A('dc-magnetometry',{page:'qis_sensing',
+ try:'lengthen the coherence time and watch the best interrogation time follow it.',
+ ok:'A Ramsey measurement near its optimum interrogation time, which is a fraction of T\u2082 star.',
+ start:'A Ramsey measurement near its optimum interrogation time, which is a fraction of T₂ star.',
+ rules:[
+  ['Best \u03c4 (\u00b5s)',(v,p)=>v>0.9*p.T2,'The best interrogation time is nearly the whole coherence time, which happens when the overhead per shot dominates: fewer, longer measurements then win.'],
+  ['Sensitivity at best \u03c4 (nT/\u221aHz)',v=>v<10,'Better than ten nanotesla per root hertz, which needs a long coherence time and a bright readout together.'],
+  ['Phase at best \u03c4 (rad)',v=>Math.abs(v)>1,'The accumulated phase is approaching a radian, so the measurement is no longer in the linear regime and the simple sensitivity formula overstates it.'],
+  ['Unambiguous range \u00b1 (\u00b5T)',(v,p)=>Math.abs(p.B)/1000>v,'The field is outside the unambiguous range, so the phase has wrapped and the estimate is aliased. This is what adaptive schemes are for.']]});
+
+A('ac-magnetometry',{page:'qis_sensing',
+ try:'tune the echo to half the signal period and watch the accumulated phase peak.',
+ ok:'The echo is matched to the signal, so every half cycle adds phase instead of cancelling it.',
+ start:'The echo is matched to the signal, so every half cycle adds phase instead of cancelling it.',
+ rules:[
+  ['Matched time 2\u03c4 = 1/f (\u00b5s)',(v,p)=>p.tm<v,'Your window ends before the matched time, so the sensitivity peak is off the plot.'],
+  ['Matched time 2\u03c4 = 1/f (\u00b5s)',(v,p)=>v>p.T2,'The signal is too slow for this coherence time: one period does not fit inside T\u2082, and an echo cannot help with a field that barely changes.'],
+  ['Peak phase at match, 4\u03b3B/f (rad)',v=>Math.abs(v)>1.5,'A large phase, so the response has left the linear regime and the measurement is ambiguous beyond this amplitude.'],
+  ['Peak phase at match, 4\u03b3B/f (rad)',(v,p)=>Math.abs(p.ph-180)<30||Math.abs(p.ph-0)<30,'The signal is in the wrong phase for an echo: a field that is symmetric about the pi pulse cancels rather than accumulating. The phase has to be locked to the sequence.']]});
+
+A('dd-nmr-sensing',{page:'qis_sensing',
+ try:'bring the centre closer to the surface and watch the nuclear field grow steeply.',
+ ok:'A detectable nuclear field with a filter narrow enough to pick out the Larmor frequency.',
+ start:'A detectable nuclear field with a filter narrow enough to pick out the Larmor frequency.',
+ rules:[
+  ['B_rms at the NV (nT)',v=>v<20,'A weak nuclear field. The signal falls steeply with depth, so a few nanometres make the difference between a measurement and nothing.'],
+  ['Filter width \u2248 1/(N\u03c4) (kHz)',(v,p,m)=>v>0.1*m['Larmor frequency (MHz)']*1000,'The filter is broad compared with the Larmor frequency, so different nuclei cannot be told apart. More pulses narrow it.'],
+  ['Resonant spacing \u03c4 (\u00b5s)',(v,p)=>v*p.N>p.T2,'The sequence is longer than the coherence under decoupling, so the later pulses contribute nothing.'],
+  ['B_rms at the NV (nT)',(v,p)=>p.d<4,'A very shallow centre. The signal is large and so is the surface noise: shallow centres have much shorter coherence times.']]});
+
+A('correlation-spectroscopy',{page:'qis_sensing',
+ try:'raise the signal frequency past the sampling limit and watch it alias to a false value.',
+ ok:'A correlation measurement whose resolution is set by the nuclear coherence rather than by the sensor.',
+ start:'Your delay range is shorter than the inverse linewidth, so the resolution is set by the window rather than by the sample.',
+ rules:[
+  ['Apparent frequency (MHz)',(v,p,m)=>Math.abs(v-p.f)>0.01*p.f,'The apparent frequency is not the real one: the signal is above the sampling limit and has aliased. The blocks sample it stroboscopically, with all that implies.'],
+  ['Sampling limit (MHz)',(v,p)=>p.f>v,'The signal is beyond what this block spacing can sample unambiguously.'],
+  ['Linewidth (kHz)',(v,p)=>p.tm<1/(v*1e-3)*0.5,'Your delay range is shorter than the inverse linewidth, so the resolution is set by the window rather than by the sample.'],
+  ['Linewidth (kHz)',(v,p)=>p.Tn>p.T1,'The nuclear coherence outlasts the sensor, which is the point of correlation spectroscopy: the resolution escapes the sensor\u2019s own coherence time.']]});
+
+A('qdyne',{page:'qis_sensing',
+ try:'lengthen the total measurement and watch the resolution improve as its reciprocal.',
+ ok:'A heterodyne measurement whose resolution is set by the clock, not by the sensor coherence.',
+ start:'A heterodyne measurement whose resolution is set by the clock, not by the sensor coherence.',
+ rules:[
+  ['Strongest peak (Hz)',(v,p,m)=>Math.abs(v-p.df)>2*m['Resolution 1/T (Hz)'],'The peak is more than a couple of bins from the true offset, so this run has not resolved it: either the signal is too weak or the record too short.'],
+  ['Resolution 1/T (Hz)',v=>v<1,'Sub-hertz resolution, which no coherence time allows directly. The sensor is used as a stroboscope against a stable clock, and the clock sets the resolution.'],
+  ['Nyquist limit (Hz)',(v,p)=>Math.abs(p.df)>v,'The offset is beyond the Nyquist limit of this repetition rate, so it will appear somewhere else entirely.'],
+  ['Total time (s)',(v,p)=>p.C<0.05,'A weak readout. The peak has to compete with the noise of many weak measurements, and the total time is what buys that.']]});
+
+A('nv-deer',{page:'qis_sensing',
+ try:'raise the surface spin density and watch both the contrast and the dephasing grow.',
+ ok:'A measurable contrast from surface spins, which is how a nitrogen-vacancy centre counts what sits on the diamond.',
+ start:'A measurable contrast from surface spins, which is how a nitrogen-vacancy centre counts what sits on the diamond.',
+ rules:[
+  ['Contrast on resonance',v=>v<0.05,'Little contrast. Either there are few spins within reach or the pi pulse is not inverting them.'],
+  ['B_rms from surface spins (\u00b5T)',v=>v>5,'A large field from the surface layer. It gives good contrast and it is also what limits the coherence of shallow centres.'],
+  ['Contrast on resonance',(v,p)=>p.tau*2>p.T2,'The sequence is comparable with T\u2082, so the echo has decayed and the contrast measured here mixes the target with the decay.'],
+  ['Target resonance (MHz)',(v,p)=>p.w1<1,'A weak drive on the target. A surface spin has a broad line, so inverting it needs a strong, short pulse.']]});
+
+A('t1-relaxometry',{page:'qis_sensing',
+ try:'change the ion correlation time and watch the added rate peak when it matches the Larmor period.',
+ ok:'The ions are shortening T\u2081 measurably, which is how relaxometry counts them without resolving them.',
+ start:'The ions dominate the relaxation, so the measurement is sensitive but the calibration against the intrinsic rate is now the uncertainty.',
+ rules:[
+  ['Observed T\u2081 (ms)',(v,p)=>v<0.2*p.T0,'The ions dominate the relaxation, so the measurement is sensitive but the calibration against the intrinsic rate is now the uncertainty.'],
+  ['Added rate (ms\u207b\u00b9)',(v,p)=>v<0.1/p.T0,'The added rate is small next to the intrinsic one, so this is a difference of two similar numbers.'],
+  ['Added rate (ms\u207b\u00b9)',(v,p)=>p.tc>100,'A long correlation time puts the noise spectrum well below the Larmor frequency, so the ions relax the sensor far less efficiently than their number suggests.'],
+  ['Observed T\u2081 (ms)',(v,p)=>p.tm<v,'Your longest delay is shorter than the decay, so the curve never flattens.']]});
+
+A('dq-magnetometry',{page:'qis_sensing',
+ try:'change the temperature and watch the double-quantum signal stay with the field.',
+ ok:'The two quantities separate cleanly: the double-quantum shift follows the field and the common shift follows the temperature.',
+ start:'The temperature shift is larger than the field signal, which is precisely the confusion the double-quantum scheme exists to remove.',
+ rules:[
+  ['Double-quantum shift (MHz)',(v,p,m)=>Math.abs(v)>2*Math.abs(m['Single-quantum shift (MHz)']),'The double-quantum shift is twice the single-quantum one, which doubles the field sensitivity and cancels the temperature shift at the same time.'],
+  ['Temperature shift dD/dT\u00b7\u0394T (MHz)',(v,p,m)=>Math.abs(v)>Math.abs(m['Double-quantum shift (MHz)']),'The temperature shift is larger than the field signal, which is precisely the confusion the double-quantum scheme exists to remove.'],
+  ['Single-quantum shift (MHz)',(v,p)=>p.tm>5*p.T2,'Your window runs well past the coherence time, so the later points hold no fringes.'],
+  ['Double-quantum shift (MHz)',(v,p)=>Math.abs(p.B)>200,'A large field change, so the fringes are fast: the delays have to sample them finely enough not to alias.']]});
+
+A('nuclear-dd-control',{page:'qis_sensing',
+ try:'bring the two carbon couplings together and watch their resonances overlap.',
+ ok:'Resolved resonances from a single carbon-13, which is how individual nuclei are addressed through a sensor.',
+ start:'The two couplings have opposite signs, so their combs of resonances interleave rather than coincide. That is what lets each nucleus be addressed on its own.',
+ rules:[
+  ['Resonance k = 8 (\u00b5s)',(v,p)=>p.tm<v,'Your scan ends before the higher-order resonances, where the dips are sharper and the coupling is best determined.'],
+  ['Resonances \u03c4_k = (2k\u22121)/(2\u00b7(2\u03bd_L+A\u2225)) (\u00b5s), k = 1',(v,p)=>p.A*p.A2<0,'The two couplings have opposite signs, so their combs of resonances interleave rather than coincide. That is what lets each nucleus be addressed on its own.'],
+  ['\u00b9\u00b3C Larmor frequency (MHz)',(v,p)=>Math.abs(p.A)/1000>v,'The coupling exceeds the Larmor frequency, so this nucleus is strongly coupled: its states no longer follow the field and the resonance condition changes shape.'],
+  ['\u00b9\u00b3C Larmor frequency (MHz)',(v,p)=>p.N<8,'Few pulses leave the dips broad, so weakly coupled nuclei will be missed entirely.']]});
+
+A('nv-hartmann-hahn',{page:'qis_sensing',
+ try:'detune the match and watch the transfer collapse.',
+ ok:'A matched lock: the transfer per cycle is high and the polarization builds up.',
+ start:'Efficient transfer. The lock field matches the nuclear Larmor frequency, so energy can move between the two in the rotating frame.',
+ rules:[
+  ['Transfer per cycle',v=>v>0.8,'Efficient transfer. The lock field matches the nuclear Larmor frequency, so energy can move between the two in the rotating frame.'],
+  ['Transfer per cycle',v=>v<0.3,'Poor transfer. The matching condition is narrow, and a detuning of a few kilohertz is enough to break it.'],
+  ['Optimal lock 1/A\u22a5 (\u00b5s)',(v,p)=>Math.abs(p.tl-v)>0.5*v,'The lock duration is away from its optimum, so the transfer is caught part way through its oscillation.'],
+  ['Nuclear polarization after n cycles',(v,p)=>v<0.5*p.p0,'Less than half the sensor polarization has reached the nuclei, so the cycles are either too few or mismatched.']]});
+
+A('pulsepol',{page:'qis_sensing',
+ try:'detune the electron and watch the transfer survive where a simple lock would fail.',
+ ok:'Near-complete transfer, which is what makes PulsePol robust enough for real samples.',
+ start:'Nearly complete transfer. The sequence is built to tolerate detuning and pulse errors, which is why it works outside a carefully tuned single crystal.',
+ rules:[
+  ['Largest |transfer| in scan',v=>v>0.95,'Nearly complete transfer. The sequence is built to tolerate detuning and pulse errors, which is why it works outside a carefully tuned single crystal.'],
+  ['Largest |transfer| in scan',v=>v<0.5,'Half the transfer or less, so even this robust sequence is being pushed past what it tolerates.'],
+  ['Resonance \u03c4 = 3/(2\u03bd_L) (\u00b5s)',(v,p,m)=>m['Pulse time per block (\u00b5s)']>0.2*v,'The pulses occupy a large part of each block, so the finite pulse length is distorting the sequence it is meant to implement.'],
+  ['Largest |transfer| in scan',(v,p)=>Math.abs(p.d)>10,'A detuning of tens of megahertz. The sequence is robust, but not to this: the pulses no longer address the transition.']]});
+
+A('repetitive-readout',{page:'qis_sensing',
+ try:'add reads and watch the signal-to-noise grow until the nuclear memory flips.',
+ ok:'Repetitive readout has taken a hopeless single-shot measurement into single-shot fidelity.',
+ start:'A single read tells you almost nothing. The whole scheme exists to repeat it against a nuclear memory that does not flip. Single-shot fidelity: the state can be read in one go, which is what projective measurement and feedback need.',
+ rules:[
+  ['SNR of one read',v=>v<0.2,'A single read tells you almost nothing. The whole scheme exists to repeat it against a nuclear memory that does not flip.'],
+  ['Estimated single-shot fidelity',v=>v>0.95,'Single-shot fidelity: the state can be read in one go, which is what projective measurement and feedback need.'],
+  ['SNR after M reads',(v,p)=>p.M>0.5*p.Tn,'The number of reads is approaching the nuclear flip time, so the memory is being destroyed by the reading. That is the ceiling on this method.'],
+  ['SNR after M reads',(v,p,m)=>v<2,'The accumulated signal-to-noise is still under two, so the two states are not cleanly distinguishable.']]});
+
+A('heisenberg-limit',{page:'qis_sensing',
+ try:'raise the number of spins and watch the entangled advantage grow as its square root.',
+ ok:'An entangled state is beating independent spins here, by about the square root of their number.',
+ start:'An entangled state is beating independent spins here, by about the square root of their number.',
+ rules:[
+  ['Gain',(v,p)=>v>0.9*Math.sqrt(p.N),'Close to the full square-root advantage, which is the ideal entangled gain: the uncertainty falls as one over the number rather than one over its square root.'],
+  ['Gain',v=>v<1.05,'No advantage left. The entangled state dephases N times faster, and beyond a certain interrogation time that cancels everything it gains.'],
+  ['Uncertainty, GHZ (MHz)',(v,p)=>p.tau>p.T2/p.N,'The interrogation time is past the entangled coherence time, which is T\u2082 divided by the number of spins. This is why the Heisenberg limit is so hard to reach in practice.'],
+  ['Gain',(v,p)=>p.N<3,'With one or two spins there is little to entangle and nothing much to gain.']]});
+
+A('spin-squeezing',{page:'qis_sensing',
+ try:'twist past the optimum and watch the squeezing undo itself.',
+ ok:'Several decibels of squeezing, close to the best this twisting angle allows.',
+ start:'More than three decibels off the best squeezing, so the twisting has gone past its optimum and the distribution is curling back on itself.',
+ rules:[
+  ['\u03be\u00b2 at chosen \u03bc (dB)',(v,p,m)=>v>m['Best \u03be\u00b2 (dB)']+3,'More than three decibels off the best squeezing, so the twisting has gone past its optimum and the distribution is curling back on itself.'],
+  ['Best \u03be\u00b2 (dB)',v=>v<-15,'Deep squeezing, which needs many spins: the achievable squeezing improves with their number as a power law.'],
+  ['Best \u03bc (rad)',(v,p,m)=>Math.abs(v-m['Kitagawa\u2013Ueda best \u03bc \u2248 24^(1/6)(N/2)^(\u22122/3)'])>0.3*v,'The numerical optimum differs noticeably from the analytic estimate, which is expected at small numbers where the asymptotic formula does not hold.'],
+  ['\u03be\u00b2 at chosen \u03bc (dB)',v=>v>-0.5,'Essentially no squeezing: the state is still at the standard quantum limit.']]});
+
+A('adaptive-phase',{page:'qis_sensing',
+ try:'add doublings and watch the dynamic range grow while the resolution holds.',
+ ok:'A wide dynamic range and a fine resolution at once, which a single interrogation time cannot give.',
+ start:'Three orders of magnitude of dynamic range. The adaptive sequence starts coarse and refines, so the phase never wraps unnoticed.',
+ rules:[
+  ['Dynamic range / \u03c3',v=>v>1000,'Three orders of magnitude of dynamic range. The adaptive sequence starts coarse and refines, so the phase never wraps unnoticed.'],
+  ['Estimate (\u00b5T)',(v,p,m)=>Math.abs(v-p.B)>3*m['Posterior \u03c3 (\u00b5T)'],'The estimate is several standard deviations from the true field, which means the protocol has locked onto the wrong branch: more shots at the coarse settings would prevent it.'],
+  ['Range \u00b1 (\u00b5T)',(v,p)=>Math.abs(p.B)>v,'The true field is outside the range this sequence covers, so the result will be aliased whatever the resolution.'],
+  ['Posterior \u03c3 (\u00b5T)',(v,p)=>p.n<5,'Very few shots per setting. The adaptive decisions are then made on poor evidence, and an early mistake propagates through every later stage.']]});
+
+A('quantum-dot-st',{page:'qis_sensing',
+ try:'turn the exchange up and watch the nuclear gradient stop dominating the dephasing.',
+ ok:'A singlet-triplet qubit dephased by the nuclear gradient, which is the usual limit in gallium arsenide.',
+ start:'Tens of nanoseconds, which is what a random nuclear gradient does to a singlet-triplet qubit. Silicon with its sparse nuclear spins is the usual escape. The singlet probability settles at a half, which is complete dephasing between the two states: the gradient is random from shot to shot.',
+ rules:[
+  ['T\u2082* (ns)',v=>v<30,'Tens of nanoseconds, which is what a random nuclear gradient does to a singlet-triplet qubit. Silicon with its sparse nuclear spins is the usual escape.'],
+  ['T\u2082* (ns)',(v,p)=>p.tm*1000>50*v,'Your window is tens of coherence times long, so most of it is flat.'],
+  ['Long-time singlet probability',v=>Math.abs(v-0.5)<0.05,'The singlet probability settles at a half, which is complete dephasing between the two states: the gradient is random from shot to shot.'],
+  ['Long-time singlet probability',(v,p)=>p.J>100,'A strong exchange holds the qubit in its own basis, where the nuclear gradient is a transverse perturbation rather than the thing that drives it.']]});
+
+A('donor-qubit',{page:'qis_sensing',
+ try:'lower the field until the hyperfine coupling dominates the Zeeman splitting.',
+ ok:'A donor in the high-field regime, where the electron and nuclear spins are good quantum numbers separately.',
+ start:'A donor in the high-field regime, where the electron and nuclear spins are good quantum numbers separately.',
+ rules:[
+  ['Zero-field splitting A(I+\u00bd) (MHz)',(v,p)=>v>28000*p.B,'The hyperfine coupling exceeds the electron Zeeman splitting, so the states are strongly mixed. Bismuth donors are used at exactly such points, where the transition becomes insensitive to field noise.'],
+  ['Strong ESR lines',v=>v>4,'Many lines, because this donor has a large nuclear spin. Each line is a separate qubit transition, which is a resource and a complication.'],
+  ['Zero-field splitting A(I+\u00bd) (MHz)',(v,p)=>p.A<1,'Almost no hyperfine coupling, so the nuclear spin is no longer a usable memory for the electron.'],
+  ['Strong ESR lines',(v,p)=>p.B>5,'A very high field. The electron and nuclear spins decouple completely, which simplifies the spectrum and removes the clock transitions.']]});
+
+A('spin-photon',{page:'qis_sensing',
+ try:'lower the bright-state population and watch the single-photon fidelity rise while its rate falls.',
+ ok:'The two-photon scheme is giving the higher fidelity, at a rate hundreds of times lower.',
+ start:'The two-photon scheme is substantially more faithful, because it is insensitive to the phase of the link. It pays for that with the square of the efficiency. The two-photon rate is a hundredth of the single-photon one, since it needs two detections rather than one. That trade is the central problem of entanglement distribution.',
+ rules:[
+  ['Barrett\u2013Kok fidelity',(v,p,m)=>v>m['Single-photon scheme fidelity']+0.05,'The two-photon scheme is substantially more faithful, because it is insensitive to the phase of the link. It pays for that with the square of the efficiency.'],
+  ['Barrett\u2013Kok rate (Hz)',(v,p,m)=>v<0.01*m['Single-photon rate (Hz)'],'The two-photon rate is a hundredth of the single-photon one, since it needs two detections rather than one. That trade is the central problem of entanglement distribution.'],
+  ['Single-photon scheme fidelity',(v,p)=>p.a>0.3,'A large bright-state population raises the rate and brings in double excitations, which the single-photon scheme cannot distinguish from the signal.'],
+  ['Barrett\u2013Kok fidelity',(v,p)=>p.V<0.8,'Poor photon indistinguishability. Both schemes rely on the two photons being identical, and nothing downstream can repair it.']]});
+
+/* Spin Academy: qubit characterization */
+
+A('allxy',{page:'qis_characterization',
+ try:'add a phase skew between X and Y and watch a different part of the pattern tilt.',
+ ok:'A small but visible deviation: each kind of error has its own shape in this pattern.',
+ start:'A small but visible deviation: each kind of error has its own shape in this pattern.',
+ rules:[
+  ['RMS deviation',v=>v<0.005,'Almost no deviation, so the pulses are well calibrated by this test. AllXY is a diagnosis rather than a measurement: it says which error you have.'],
+  ['RMS deviation',(v,p)=>Math.abs(p.eps)>10,'A large amplitude error. It shows as a tilt in one part of the pattern, which is what makes this test readable by eye.'],
+  ['RMS deviation',(v,p)=>Math.abs(p.d)>0.2,'A detuning this large dominates, and its signature is a different shape again: the pattern separates amplitude, phase and frequency errors.'],
+  ['RMS deviation',(v,p)=>Math.abs(p.skew)>10,'A phase error between the two axes. The pattern shows it as a step where a well-calibrated pair would be flat.']]});
+
+A('error-amplification',{page:'qis_characterization',
+ try:'add pulses and watch a tiny error accumulate into something you can see.',
+ ok:'The train has amplified a per-pulse error far too small to measure on its own.',
+ start:'The train has amplified a per-pulse error far too small to measure on its own.',
+ rules:[
+  ['Accumulated angle (\u00b0)',v=>Math.abs(v)>90,'The accumulated error is past a quarter turn, so the signal has wrapped and the fit is ambiguous. Fewer pulses, or a better calibration first.'],
+  ['Error of a single gate (infidelity)',v=>v<1e-4,'A gate error under a part in ten thousand. Only amplification makes such a number measurable at all.'],
+  ['Accumulated angle (\u00b0)',(v,p)=>Math.abs(v)<5,'Little accumulated error even at the end of the train, so either the gate is excellent or the train is too short to tell.'],
+  ['Error of a single gate (infidelity)',(v,p)=>p.n>0.3*p.T2,'The train is a sizeable fraction of the coherence time, so decay competes with the error you are trying to amplify.']]});
+
+A('drag',{page:'qis_characterization',
+ try:'tune the DRAG coefficient and watch the leakage fall to almost nothing.',
+ ok:'A well-tuned DRAG pulse: the leakage to the second excited state is a part in ten thousand.',
+ start:'A population error under a part in a thousand, which is what a properly tuned derivative correction buys at this gate time.',
+ rules:[
+  ['Leakage P(|2\u27e9)',v=>v>0.01,'A per cent of the population is leaking out of the qubit subspace. That is not an error the usual two-level description even describes, and no amount of randomized benchmarking will fix it.'],
+  ['Peak Rabi frequency (MHz)',(v,p)=>v>0.5*Math.abs(p.al),'The drive is comparable with the anharmonicity, so the second level is strongly driven. Short gates and weak anharmonicity are what make leakage the limit in transmons.'],
+  ['\u03c0-pulse population error',v=>v<1e-3,'A population error under a part in a thousand, which is what a properly tuned derivative correction buys at this gate time.'],
+  ['Leakage P(|2\u27e9)',(v,p)=>Math.abs(p.l-0.5)>0.5,'The DRAG coefficient is well away from its usual value near one half, where the derivative term cancels the leading leakage.']]});
+
+A('process-tomography',{page:'qis_characterization',
+ try:'add damping and watch the process fidelity fall faster than the average gate fidelity.',
+ ok:'A process characterised in full: the fidelity to the ideal gate and how it fails are both visible.',
+ start:'The process fidelity is lower than the average gate fidelity, as it always is: the average is taken over input states and is the more forgiving number. Quoting one for the other is a common sleight of hand.',
+ rules:[
+  ['Process fidelity',(v,p,m)=>v<m['Average gate fidelity']-0.005,'The process fidelity is lower than the average gate fidelity, as it always is: the average is taken over input states and is the more forgiving number. Quoting one for the other is a common sleight of hand.'],
+  ['Process fidelity',v=>v<0.9,'A tenth of the process is wrong. Tomography says which part, which is its advantage over benchmarking.'],
+  ['Process fidelity',(v,p)=>Math.abs(p.eps)>20,'A large coherent over-rotation. Coherent errors accumulate linearly across a circuit, unlike incoherent ones, so this is worse than the same number of per cent of depolarization.'],
+  ['Average gate fidelity',(v,p)=>p.g1>0.2,'Strong amplitude damping, which is not unital: it drives the state towards the ground state rather than towards the centre of the sphere.']]});
+
+A('interleaved-rb',{page:'qis_characterization',
+ try:'raise the extra error of the interleaved gate and watch the two decay curves separate.',
+ ok:'The interleaved error is clearly above the reference, which is what this method is for.',
+ start:'The interleaved error is clearly above the reference, which is what this method is for.',
+ rules:[
+  ['Interleaved gate error (1\u2212p_int/p_ref)/2',(v,p,m)=>v<2*m['Reference error'],'The interleaved error is close to the reference, so the difference is within the systematic uncertainty of the method. Interleaved benchmarking is unreliable exactly here.'],
+  ['Reference error',(v,p)=>Math.abs(p.ang)>5,'A large coherent over-rotation. Randomized benchmarking turns it into an effective depolarizing rate, which hides what kind of error it is.'],
+  ['Reference error',(v,p)=>p.ro>0.1,'A large readout error. It changes where the decay starts, not how fast it falls, which is why benchmarking is insensitive to it.'],
+  ['Interleaved gate error (1\u2212p_int/p_ref)/2',(v,p)=>p.k<10,'Few random sequences per length, so the scatter between them will dominate the fit.']]});
+
+A('xeb',{page:'qis_characterization',
+ try:'add qubits and watch the estimate and the product of gate fidelities track each other.',
+ ok:'The cross-entropy estimate matches the product of the gate fidelities, which is the assumption the method rests on.',
+ start:'The cross-entropy estimate matches the product of the gate fidelities, which is the assumption the method rests on.',
+ rules:[
+  ['Estimated fidelity at full depth',(v,p,m)=>Math.abs(v-m['Product of gate fidelities'])>0.1,'The estimate differs noticeably from the simple product of gate fidelities, which is the digital-error assumption failing or the sampling being too thin.'],
+  ['Estimated fidelity at full depth',v=>v<0.1,'Under a tenth of a circuit\u2019s worth of coherence survives. The output is close to uniform, and estimating a small fidelity needs many more shots.'],
+  ['Estimated fidelity at full depth',(v,p)=>p.shots<1000,'Few shots for this many qubits: the estimator has a variance of its own and it will show.'],
+  ['Product of gate fidelities',(v,p)=>p.e>0.05,'A two-qubit error of several per cent. At this rate the circuit depth that stays coherent is only a few layers.']]});
+
+A('readout',{page:'qis_characterization',
+ try:'integrate for longer and watch the discrimination improve until relaxation spoils it.',
+ ok:'A good assignment fidelity, with the two errors reasonably balanced.',
+ start:'Mitigation has recovered the true population from a biased measurement. It corrects averages, not individual shots, so it cannot help a feedback loop.',
+ rules:[
+  ['Error 1\u21920',(v,p,m)=>v>3*m['Error 0\u21921'],'The two errors are very unequal, because the excited state decays during the measurement. Integrating longer makes this worse, not better.'],
+  ['Assignment fidelity',v=>v<0.9,'A tenth of the measurements land on the wrong side. At this level the readout is the dominant error in any experiment that uses it.'],
+  ['Mitigated P(1)',(v,p,m)=>Math.abs(v-p.p1)<Math.abs(m['Raw measured P(1)']-p.p1)/3,'Mitigation has recovered the true population from a biased measurement. It corrects averages, not individual shots, so it cannot help a feedback loop.'],
+  ['Assignment fidelity',(v,p)=>p.t>0.3*p.T1,'The integration time is a sizeable fraction of T\u2081, so the qubit decays while being measured and the fidelity is capped by that rather than by the noise.']]});
+
+A('zeno',{page:'qis_characterization',
+ try:'add measurements and watch the evolution freeze.',
+ ok:'Frequent measurement is slowing the evolution, which is the Zeno effect in its simplest form.',
+ start:'Selecting on the result and ignoring it give nearly the same answer here, so the freezing is not an artefact of post-selection.',
+ rules:[
+  ['P(|0\u27e9), selecting |0\u27e9 every time',v=>v>0.95,'Measuring often enough holds the state almost still. Each projection resets the evolution, and the survival probability goes as one minus the square of a shrinking angle.'],
+  ['P(|0\u27e9), selecting |0\u27e9 every time',v=>v<0.3,'Few measurements, so the state evolves nearly freely between them.'],
+  ['P(|0\u27e9), unselected',(v,p,m)=>Math.abs(v-m['P(|0\u27e9), selecting |0\u27e9 every time'])<0.02,'Selecting on the result and ignoring it give nearly the same answer here, so the freezing is not an artefact of post-selection.'],
+  ['P(|0\u27e9), unselected',(v,p)=>p.n>100,'A hundred measurements and more. In any real system the measurement itself takes time, and that is what limits how far this can be pushed.']]});
+
+A('leggett-garg',{page:'qis_characterization',
+ try:'shorten the decay time and watch the inequality stop being violated.',
+ ok:'A violation of the macrorealistic bound, though short of the quantum maximum.',
+ start:'The bound is violated, so no theory in which the system has a definite value at all times, undisturbed by measurement, can reproduce this.',
+ rules:[
+  ['Largest K',(v,p,m)=>v>m['Macrorealistic bound'],'The bound is violated, so no theory in which the system has a definite value at all times, undisturbed by measurement, can reproduce this.'],
+  ['Largest K',(v,p,m)=>v<m['Macrorealistic bound'],'No violation: these correlations could be explained by a system that always has a definite value. Visibility and decay are what take it below the bound.'],
+  ['Largest K',(v,p,m)=>v>0.95*m['Quantum maximum'],'Close to the quantum maximum, which is as far as any quantum system can push this particular combination.'],
+  ['Largest K',(v,p)=>p.v<0.7,'Poor visibility. The inequality needs a coherence that survives between the measurement times, and here it does not.']]});
+
+A('weak-measurement',{page:'qis_characterization',
+ try:'raise the coupling and watch information bought with coherence, one for one.',
+ ok:'A genuinely weak measurement: a little information per shot and most of the coherence kept.',
+ start:'Information and coherence satisfy a sum rule here: what you learn about the state is exactly what you take from its coherence.',
+ rules:[
+  ['Coherence kept per measurement',v=>v<0.5,'Each measurement is taking half the coherence, which is no longer weak: the back-action is as large as the information.'],
+  ['Information per measurement (distinguishability)',v=>v<0.05,'Very little information per measurement, so many are needed. That is the trade: weak measurements disturb little and tell little.'],
+  ['Information per measurement (distinguishability)',(v,p,m)=>v*v+m['Coherence kept per measurement']*m['Coherence kept per measurement']<1.01,'Information and coherence satisfy a sum rule here: what you learn about the state is exactly what you take from its coherence.'],
+  ['Coherence kept per measurement',(v,p)=>p.n>200,'Many weak measurements in sequence. Together they are a strong measurement, however gentle each one is.']]});
+
+/* Spin Academy: decoupling and control */
+
+A('dd-scaling',{page:'qis_decoupling',
+ try:'shorten the noise correlation time and watch the gain from more pulses shrink.',
+ ok:'A thousand pulses buy two orders of magnitude of coherence here, which is what slow noise allows.',
+ start:'More than an order of magnitude bought with pulses alone. The gain comes from the noise being slow: a sequence can only undo what does not change during it.',
+ rules:[
+  ['T\u2082 with 1024 pulses (\u00b5s)',(v,p,m)=>v>20*m['T\u2082 with 1 pulse (\u00b5s)'],'More than an order of magnitude bought with pulses alone. The gain comes from the noise being slow: a sequence can only undo what does not change during it.'],
+  ['T\u2082 with 1024 pulses (\u00b5s)',(v,p,m)=>v<2*m['T\u2082 with 1 pulse (\u00b5s)'],'A thousand pulses are barely helping, which means the noise is fast on the scale of the pulse spacing. Decoupling cannot refocus noise that has already changed.'],
+  ['T\u2082 with 1024 pulses (\u00b5s)',(v,p)=>v>0.5*p.T1,'The coherence is approaching the relaxation limit, where no sequence can take it further.'],
+  ['T\u2082 with 1 pulse (\u00b5s)',(v,p)=>p.tc<1,'A short correlation time: this noise is nearly white, and white noise is the one kind decoupling cannot touch.']]});
+
+A('spin-lock-qis',{page:'qis_decoupling',
+ try:'raise the drive and watch the rotating-frame coherence follow the noise spectrum.',
+ ok:'A lock strong enough to be in the regime where the usual relaxation theory applies.',
+ start:'A lock strong enough to be in the regime where the usual relaxation theory applies.',
+ rules:[
+  ['T\u2081\u03c1 (\u00b5s)',(v,p)=>v>0.5*p.T1,'The locked coherence is approaching T\u2081 itself, which is as far as it can go: a lock suppresses dephasing, not energy exchange.'],
+  ['T\u2081\u03c1 (\u00b5s)',(v,p)=>p.w<p.s,'The drive is weaker than the noise it is meant to beat, so the lock is not holding and the decay is not a rotating-frame relaxation time.'],
+  ['Bloch\u2013Redfield validity \u03a9\u00b7\u03c4c, (\u03c3/\u03a9)\u00b2',(v,p)=>p.s>p.w,'The perturbative treatment behind this number needs the noise to be weak next to the drive, and here it is not.'],
+  ['T\u2081\u03c1 (\u00b5s)',(v,p)=>p.w>10*p.s,'A strong lock, which pushes the filter to high frequency: this is how the noise spectrum is mapped out, one drive strength at a time.']]});
+
+A('composite-gates',{page:'qis_decoupling',
+ try:'ask for a smaller rotation and watch the composite sequence stay five times as long.',
+ ok:'A composite pulse that corrects amplitude errors to second order, at five times the length.',
+ start:'The composite sequence turns the spin several times further than the gate itself. That extra time is what pays for the error cancellation, and it is also time for the spin to decohere. The familiar BB1 phase of about 104 degrees, which is where the first and second order amplitude errors cancel together.',
+ rules:[
+  ['BB1 total rotation (\u00b0)',(v,p)=>v>4*p.th,'The composite sequence turns the spin several times further than the gate itself. That extra time is what pays for the error cancellation, and it is also time for the spin to decohere.'],
+  ['BB1 phase \u03c6\u2081 (\u00b0)',(v,p)=>Math.abs(v-104.5)<1,'The familiar BB1 phase of about 104 degrees, which is where the first and second order amplitude errors cancel together.'],
+  ['BB1 total rotation (\u00b0)',(v,p)=>p.th<30,'A small target rotation. Composite sequences are least economical here: the correction costs the same whatever the gate.'],
+  ['BB1 phase \u03c6\u2081 (\u00b0)',(v,p)=>p.th>170,'Close to a pi pulse, the case these sequences were designed for and the one where they are most often used.']]});
+
+A('adiabatic-passage',{page:'qis_decoupling',
+ try:'sweep faster and watch both the numerical and the Landau-Zener transfer fall together.',
+ ok:'Nearly complete adiabatic transfer, insensitive to the exact drive strength.',
+ start:'Nearly complete adiabatic transfer, insensitive to the exact drive strength.',
+ rules:[
+  ['Numerical transfer',(v,p,m)=>Math.abs(v-m['Landau\u2013Zener formula'])>0.05,'The numerical result differs from the Landau-Zener formula, which assumes a sweep that is linear and unbounded. A finite sweep range is the usual reason.'],
+  ['Numerical transfer',v=>v>0.99,'Transfer above ninety-nine per cent, and it does not depend on the pulse area: that insensitivity is why adiabatic passage is used where calibration is poor.'],
+  ['Numerical transfer',v=>v<0.7,'The sweep is too fast for this coupling, so the state cannot follow the eigenstate it is meant to track.'],
+  ['Landau\u2013Zener formula',(v,p)=>p.W<5*p.w1,'The sweep range is small next to the coupling, so the passage starts and ends in a region where the states are already mixed.']]});
+
+A('stirap',{page:'qis_decoupling',
+ try:'reverse the pulse order and watch the transfer route through the lossy middle state.',
+ ok:'A counter-intuitive pulse order: nearly complete transfer with almost no population in the middle.',
+ start:'Almost nothing passes through the intermediate state, which is the point of STIRAP: the dark state connects the two ends without visiting the middle.',
+ rules:[
+  ['Peak P\u2082',v=>v<0.02,'Almost nothing passes through the intermediate state, which is the point of STIRAP: the dark state connects the two ends without visiting the middle.'],
+  ['Peak P\u2082',v=>v>0.2,'A fifth of the population is in the intermediate state, so the pulse order or the overlap is wrong and the lossy level is being used after all.'],
+  ['Final P\u2083',v=>v<0.8,'Incomplete transfer. STIRAP needs the two pulses to overlap and to arrive in the counter-intuitive order.'],
+  ['Lost from |2\u27e9',(v,p)=>v>0.05,'A measurable loss, so the middle state is being populated and it decays. With a strong enough coupling that loss can be made negligible however short the state\u2019s life.']]});
+
+A('grape',{page:'qis_decoupling',
+ try:'widen the detuning range and watch the optimizer need a longer pulse.',
+ ok:'An optimized pulse that holds its fidelity across the whole ensemble it was designed for.',
+ start:'An optimized pulse that holds its fidelity across the whole ensemble it was designed for.',
+ rules:[
+  ['Average fidelity over ensemble',v=>v>0.995,'A robust pulse: the same control works across the whole spread of detunings and amplitudes. That is what optimal control buys over an analytic shape.'],
+  ['Average fidelity over ensemble',v=>v<0.9,'The optimizer has not found a good solution. Either the pulse is too short for the robustness asked of it, or it has stopped in a poor local optimum.'],
+  ['Average fidelity over ensemble',(v,p)=>p.T<1.5,'A very short pulse. There is a limit to what any control can do in a given time, and robustness costs time above all.'],
+  ['Iterations used',(v,p)=>v>=p.it&&p.it<60,'The optimizer stopped because it ran out of iterations rather than because it converged.']]});
+
+A('geometric-gate',{page:'qis_decoupling',
+ try:'add an amplitude error and watch the geometric phase survive it.',
+ ok:'A phase set by the enclosed solid angle, which is a geometric property and not a dynamic one.',
+ start:'The phase is exactly half the solid angle, which is the Berry phase relation for a spin one half.',
+ rules:[
+  ['Gate fidelity to Rz(2\u03b4)',(v,p)=>v>0.999&&Math.abs(p.eps)>5,'The gate is still faithful despite a substantial amplitude error. The phase comes from the area the state encloses, and that area is robust to how fast it is traversed.'],
+  ['Solid angle enclosed (\u00b0)',(v,p,m)=>Math.abs(m['Phase on |0\u27e9 (\u00b0)'])*2-v<1e-6&&v>0,'The phase is exactly half the solid angle, which is the Berry phase relation for a spin one half.'],
+  ['Gate fidelity to Rz(2\u03b4)',v=>v<0.99,'The gate is no longer faithful, so the loop is not closing properly and a dynamic phase is creeping in alongside the geometric one.'],
+  ['Solid angle enclosed (\u00b0)',(v,p)=>Math.abs(p.dphi)<5,'A nearly degenerate loop encloses almost no area, so there is little geometric phase to collect.']]});
+
+/* Spin Academy: entanglement, gates and protocols */
+
+A('crot',{page:'qis_entanglement',
+ try:'detune the pulse and watch the conditional rotation stop being conditional.',
+ ok:'A synchronized selective pulse: it turns the target only when the control is in one state.',
+ start:'A faithful conditional rotation. The drive is at one of the synchronized values, where the off-resonant half of the doublet comes back to where it started.',
+ rules:[
+  ['Average gate fidelity (local z removed)',v=>v>0.999,'A faithful conditional rotation. The drive is at one of the synchronized values, where the off-resonant half of the doublet comes back to where it started.'],
+  ['Average gate fidelity (local z removed)',v=>v<0.95,'The gate is not faithful. Either the drive is away from a synchronized value or the detuning is pulling the two conditional rotations apart.'],
+  ['Gate time (\u00b5s)',(v,p)=>p.w>p.J,'The drive is stronger than the coupling, so it is no longer selective: it turns the target whatever the control is doing.'],
+  ['Gate time (\u00b5s)',(v,p)=>p.J<0.1,'A small coupling makes the gate slow, and the gate time is the main reason selective pulses are rare outside NMR.']]});
+
+A('exchange-swap',{page:'qis_entanglement',
+ try:'halve the pulse time and watch SWAP become its square root.',
+ ok:'A clean square root of SWAP, which is the natural entangling gate of an exchange interaction.',
+ start:'Right at the square root of SWAP, which is maximally entangling: two of them in a row make a full SWAP, which is not.',
+ rules:[
+  ['Fidelity to \u221aSWAP at pulse time',v=>v>0.999,'Right at the square root of SWAP, which is maximally entangling: two of them in a row make a full SWAP, which is not.'],
+  ['Fidelity to SWAP at pulse time',(v,p,m)=>v>m['Fidelity to \u221aSWAP at pulse time'],'The pulse is closer to a full SWAP, which exchanges the two qubits without entangling them at all.'],
+  ['SWAP time (ns)',(v,p)=>p.n>10,'Charge noise of this size on the exchange coupling translates directly into a phase error, which is the dominant error in exchange-coupled dots.'],
+  ['SWAP time (ns)',(v,p)=>Math.abs(p.dB)>p.J,'The Zeeman difference exceeds the exchange, so the interaction no longer swaps: it becomes an Ising coupling with a conditional phase instead.']]});
+
+A('ms-gate',{page:'qis_entanglement',
+ try:'change the detuning and watch the loop close at a different time.',
+ ok:'A single closed loop that gives a maximally entangling gate, with the motion disentangled at the end.',
+ start:'A quarter turn of spin phase per loop, which is exactly the maximally entangling condition.',
+ rules:[
+  ['Loops needed for a maximally entangling gate',v=>v>1,'More than one loop is needed, so the gate takes correspondingly longer. The condition links the detuning and the coupling, and only certain combinations work in one pass.'],
+  ['Spin phase per loop (\u00d7 \u03c0/2)',v=>Math.abs(v-1)<0.05,'A quarter turn of spin phase per loop, which is exactly the maximally entangling condition.'],
+  ['Loop closing time (\u00b5s)',v=>v>500,'A slow gate. Mølmer-Sørensen gates trade speed against the detuning from the sideband, and at this speed heating and dephasing start to matter.'],
+  ['Loop closing time (\u00b5s)',(v,p)=>p.nb>5,'A warm ion. The gate is designed to be insensitive to the phonon number, but not to this: residual spin-motion entanglement grows with it.']]});
+
+A('cross-resonance',{page:'qis_entanglement',
+ try:'raise the drive and watch the conditional rate saturate rather than keep growing.',
+ ok:'A workable ZX rate, which is what drives the two-qubit gate in a fixed-frequency superconducting pair.',
+ start:'A large detuning next to the coupling, which makes the conditional term weak. The straddling regime exists because of exactly this trade.',
+ rules:[
+  ['CNOT-equivalent time 1/(2\u00b7ZX) (\u00b5s)',v=>v>1,'A slow gate. Cross-resonance is limited by the ratio of the coupling to the detuning, and that ratio cannot be raised freely.'],
+  ['ZX rate \u2248 \u03a9J/\u221a(\u0394\u00b2+\u03a9\u00b2) (MHz)',(v,p)=>p.w>p.D,'The drive exceeds the qubit detuning, so the simple picture fails: the drive is now addressing both qubits directly rather than conditionally.'],
+  ['ZX rate \u2248 \u03a9J/\u221a(\u0394\u00b2+\u03a9\u00b2) (MHz)',(v,p)=>p.D>20*p.J,'A large detuning next to the coupling, which makes the conditional term weak. The straddling regime exists because of exactly this trade.'],
+  ['CNOT-equivalent time 1/(2\u00b7ZX) (\u00b5s)',v=>v<0.1,'A fast gate, but the unwanted terms grow with the drive too: echoed sequences and active cancellation are what keep them in check.']]});
+
+A('rydberg-blockade',{page:'qis_entanglement',
+ try:'weaken the interaction and watch the blockade let the doubly excited state through.',
+ ok:'A strong blockade and a gate fast enough that the Rydberg state barely decays.',
+ start:'Decay of the Rydberg state is now the dominant error, not the blockade. The two errors pull in opposite directions, which sets an optimum gate time. The blockade is essentially perfect at this ratio, so what limits the gate is the lifetime of the Rydberg state rather than its interaction.',
+ rules:[
+  ['Blockade ratio V/\u03a9',v=>v<10,'A weak blockade: the doubly excited state is no longer forbidden, and the gate error from that leakage goes as the inverse square of this ratio.'],
+  ['Average decay error \u2248',(v,p,m)=>v>1-m['Fidelity without decay'],'Decay of the Rydberg state is now the dominant error, not the blockade. The two errors pull in opposite directions, which sets an optimum gate time.'],
+  ['Fidelity without decay',v=>v>0.999,'The blockade is essentially perfect at this ratio, so what limits the gate is the lifetime of the Rydberg state rather than its interaction.'],
+  ['Gate time (\u00b5s)',(v,p)=>v>0.05*p.tau,'The gate takes a measurable fraction of the Rydberg lifetime, which is a direct error.']]});
+
+A('refocusing',{page:'qis_entanglement',
+ try:'choose a different coupling to keep and watch the refocusing pattern change.',
+ ok:'One coupling kept and the others refocused away, which is how selectivity is built from always-on interactions.',
+ start:'The unwanted couplings are cleanly refocused. In a spin system the interactions cannot be turned off, so they are averaged away instead.',
+ rules:[
+  ['Fidelity to ideal selective coupling',v=>v>0.999,'The unwanted couplings are cleanly refocused. In a spin system the interactions cannot be turned off, so they are averaged away instead.'],
+  ['Evolution time (ms)',v=>v>50,'A long evolution. The selectivity is free in principle and expensive in practice: everything decoheres while you wait.'],
+  ['Evolution time (ms)',(v,p)=>p.keep==='None'||typeof p.keep==='string'&&p.keep.indexOf('None')>=0,'All the couplings are refocused, which leaves the qubits free: this is the identity operation, and it is how idle qubits are protected.'],
+  ['Fidelity to ideal selective coupling',(v,p)=>p.Jab<1,'The coupling between the first pair has nearly vanished, so any gate built on it would be hopelessly slow however cleanly the others are refocused.']]});
+
+A('toffoli',{page:'qis_entanglement',
+ try:'raise the error per CNOT and watch six of them compound.',
+ ok:'A three-qubit gate built from six two-qubit ones, with the error roughly six times as large.',
+ start:'The simple estimate of six compounding errors matches the simulation, which is the usual way a three-qubit gate is costed.',
+ rules:[
+  ['Success probability',(v,p,m)=>Math.abs(v-m['Estimate (1\u2212\u03b5\u00b715/16)\u2076'])<0.02,'The simple estimate of six compounding errors matches the simulation, which is the usual way a three-qubit gate is costed.'],
+  ['Success probability',v=>v<0.5,'The gate fails more often than it succeeds. A Toffoli is six two-qubit gates deep, so a per-gate error of a few per cent is already fatal.'],
+  ['Success probability',v=>v>0.99,'A faithful Toffoli, which needs two-qubit errors well under a per cent. This is why the decomposition cost matters so much.'],
+  ['Success probability',(v,p)=>p.n<50,'Few trajectories sampled, so this estimate carries a visible statistical error of its own.']]});
+
+A('electron-nuclear-bell',{page:'qis_entanglement',
+ try:'lower the initial polarization past a third and watch the state stop being entangled.',
+ ok:'A pseudo-pure state polarized enough that the pair is genuinely entangled.',
+ start:'Substantial concurrence, so this is a genuinely entangled electron-nuclear pair rather than a classical imitation of one.',
+ rules:[
+  ['Separability threshold \u03b5 = 1/3',v=>typeof v==='string'&&v.indexOf('not')>=0,'Below the threshold the state is separable, however good the pulses are: a pseudo-pure state built from low polarization only looks entangled.'],
+  ['Concurrence',v=>v>0.5,'Substantial concurrence, so this is a genuinely entangled electron-nuclear pair rather than a classical imitation of one.'],
+  ['Concurrence',v=>v<0.1,'Little entanglement left. Polarization and coherence both enter directly, and in an electron-nuclear pair the electron is usually the weak link.'],
+  ['Expected phase frequency (cycles/step)',(v,p)=>p.T2<1,'A coherence time of under a microsecond, which is short next to the radiofrequency pulses this experiment needs.']]});
+
+A('ghz',{page:'qis_entanglement',
+ try:'add qubits and watch the fidelity fall faster than the number of gates suggests.',
+ ok:'A GHZ state above the half-fidelity threshold, so the entanglement is genuinely N-partite.',
+ start:'A good GHZ state. The coherence is the fragile half of this number: it decays as the number of qubits grows.',
+ rules:[
+  ['Genuine N-partite entanglement (F > \u00bd)',v=>typeof v==='string'&&v.indexOf('no')>=0,'The fidelity has fallen below a half, so genuine multipartite entanglement can no longer be certified. That threshold is the usual criterion.'],
+  ['GHZ fidelity (populations + coherence)/2',v=>v>0.95,'A good GHZ state. The coherence is the fragile half of this number: it decays as the number of qubits grows.'],
+  ['Fringe period (\u00b0)',(v,p)=>p.n>5,'A fast parity fringe, because its period falls as one over the number of qubits. Resolving it is the measurement, and it gets harder with every qubit added.'],
+  ['GHZ fidelity (populations + coherence)/2',(v,p)=>p.e>0.05,'A two-qubit error of several per cent. GHZ preparation is a chain of them, so the fidelity falls geometrically.']]});
+
+A('w-state',{page:'qis_entanglement',
+ try:'add qubits and watch the pairwise entanglement of the W state thin out.',
+ ok:'A W state keeps pairwise entanglement where a GHZ state has none at all.',
+ start:'None at all: trace out one qubit of a GHZ state and the rest is a classical mixture. The entanglement lives in the whole, not in the pairs. Exactly two over the number of qubits, which is the W state’s signature: entanglement spread thinly across every pair.',
+ rules:[
+  ['Pairwise concurrence in GHZ',v=>v<1e-9,'None at all: trace out one qubit of a GHZ state and the rest is a classical mixture. The entanglement lives in the whole, not in the pairs.'],
+  ['Pairwise concurrence in W (theory 2/N)',(v,p)=>Math.abs(v-2/p.n)<0.01,'Exactly two over the number of qubits, which is the W state\u2019s signature: entanglement spread thinly across every pair.'],
+  ['Pairwise concurrence in W (theory 2/N)',(v,p)=>p.n>5,'With this many qubits the pairwise entanglement is small, but it is still there, and it survives the loss of a qubit as GHZ entanglement does not.'],
+  ['Pairwise concurrence in W (theory 2/N)',(v,p)=>p.n===3,'Three qubits, the smallest case where W and GHZ states are genuinely different kinds of entanglement.']]});
+
+A('mermin-ghz',{page:'qis_entanglement',
+ try:'lower the visibility and watch the violation disappear at a sharp threshold.',
+ ok:'A violation of the classical bound by a wide margin, which no local model can reach.',
+ start:'Above the classical bound. Unlike the two-qubit case, this test fails for local models on a single run rather than only on average: that is what makes it so stark.',
+ rules:[
+  ['M = \u27e8XXX\u27e9\u2212\u27e8XYY\u27e9\u2212\u27e8YXY\u27e9\u2212\u27e8YYX\u27e9',(v,p,m)=>v>m['Classical bound'],'Above the classical bound. Unlike the two-qubit case, this test fails for local models on a single run rather than only on average: that is what makes it so stark.'],
+  ['M = \u27e8XXX\u27e9\u2212\u27e8XYY\u27e9\u2212\u27e8YXY\u27e9\u2212\u27e8YYX\u27e9',(v,p,m)=>v<=m['Classical bound'],'No violation at this visibility. The threshold is sharp: half the visibility is enough to lose the whole argument.'],
+  ['M = \u27e8XXX\u27e9\u2212\u27e8XYY\u27e9\u2212\u27e8YXY\u27e9\u2212\u27e8YYX\u27e9',v=>v>3.9,'Close to the algebraic maximum of four, which is twice the classical bound: the largest contradiction quantum mechanics offers here.'],
+  ['Classical bound',(v,p)=>p.v<0.5,'Below half visibility the state is too mixed for any such argument.']]});
+
+A('teleportation',{page:'qis_entanglement',
+ try:'depolarize the shared pair and watch the fidelity fall towards the classical limit.',
+ ok:'Teleportation well above the classical limit, so the shared pair is doing real work.',
+ start:'Well above the classical limit. The state is reconstructed without ever travelling, and no copy of it exists along the way.',
+ rules:[
+  ['Output fidelity',(v,p,m)=>v<=m['Classical limit'],'At or below two thirds, which is what guessing and sending a classical description achieves. Below this threshold the entanglement has bought nothing.'],
+  ['Output fidelity',v=>v>0.95,'Well above the classical limit. The state is reconstructed without ever travelling, and no copy of it exists along the way.'],
+  ['Average over inputs',(v,p,m)=>Math.abs(v-m['Output fidelity'])>0.02,'This particular input does better or worse than the average, which says the channel is not symmetric: a depolarizing channel would treat every input alike.'],
+  ['Output fidelity',(v,p)=>p.e>0.5,'The shared pair is more noise than entanglement at this point.']]});
+
+A('dense-coding',{page:'qis_entanglement',
+ try:'add channel noise and watch the capacity fall below the classical one bit.',
+ ok:'Two bits carried by one qubit, which only a shared entangled pair makes possible.',
+ start:'Above one bit per qubit, which is the classical ceiling. The second bit rides on the entanglement that was shared in advance.',
+ rules:[
+  ['Capacity (bits per qubit)',v=>v>1,'Above one bit per qubit, which is the classical ceiling. The second bit rides on the entanglement that was shared in advance.'],
+  ['Capacity (bits per qubit)',v=>v<1,'Below one bit per qubit, so the noise has taken the advantage away: sending the bit classically would do better.'],
+  ['Decoding success',v=>v>0.99,'Almost perfect decoding. The four Bell states are orthogonal, so with a clean channel the two bits are read without ambiguity.'],
+  ['Decoding success',(v,p)=>p.e>0.3,'Heavy depolarization. The Bell states are no longer distinguishable, and the protocol degrades to guessing.']]});
+
+A('entanglement-swapping',{page:'qis_entanglement',
+ try:'lower the quality of the Bell measurement and watch the swapped pair suffer most.',
+ ok:'Two pairs swapped into one, with the output quality the product of what went in.',
+ start:'The output is worse than the product of the two inputs, which is the Bell measurement taking its share. In a repeater chain this is what accumulates. A usable swapped pair, which is what a repeater node has to deliver before the next link can be built on it.',
+ rules:[
+  ['Output Werner parameter',(v,p)=>v<p.v1*p.v2,'The output is worse than the product of the two inputs, which is the Bell measurement taking its share. In a repeater chain this is what accumulates.'],
+  ['Concurrence',v=>v<0.01,'The swapped pair is no longer entangled. A repeater chain fails exactly here, which is why distillation is part of every realistic scheme.'],
+  ['Output fidelity (1+3w)/4',v=>v>0.9,'A usable swapped pair, which is what a repeater node has to deliver before the next link can be built on it.'],
+  ['Output Werner parameter',(v,p)=>p.m<0.9,'A poor Bell measurement. It sits at the centre of the protocol, so its quality enters the output directly.']]});
+
+A('distillation',{page:'qis_entanglement',
+ try:'start below a half and watch no number of rounds help.',
+ ok:'Distillation is working: a few rounds take a middling pair close to pure, at a cost in pairs.',
+ start:'The DEJMPS protocol converges faster than the original one, because it uses the structure of the state rather than first twirling it to a Werner form. A hundred pairs for one. Distillation buys quality with quantity, and the exchange rate is steep.',
+ rules:[
+  ['DEJMPS fidelity',(v,p,m)=>v>m['BBPSSW fidelity']+0.02,'The DEJMPS protocol converges faster than the original one, because it uses the structure of the state rather than first twirling it to a Werner form.'],
+  ['Pairs consumed per output (DEJMPS)',v=>v>100,'A hundred pairs for one. Distillation buys quality with quantity, and the exchange rate is steep.'],
+  ['DEJMPS fidelity',v=>v>0.999,'Essentially pure, which is what makes a long repeater chain possible at all.'],
+  ['BBPSSW fidelity',(v,p)=>p.F<0.55,'Starting barely above a half. Distillation needs a fidelity above the threshold to work at all, and near it the yield collapses.']]});
+
+A('qkd',{page:'qis_entanglement',
+ try:'let an eavesdropper intercept a fraction and watch the error rate rise with it.',
+ ok:'A low error rate and a healthy secret fraction, with the Bell parameter still violating its bound.',
+ start:'A low error rate and a healthy secret fraction, with the Bell parameter still violating its bound.',
+ rules:[
+  ['Secret fraction 1\u22122h(Q)',v=>v<=0,'No secret key can be extracted at this error rate. Around eleven per cent the protocol gives up, which is the whole point: it fails safely rather than silently.'],
+  ['Quantum bit error rate',(v,p)=>p.eve>20,'A large intercepted fraction, and the error rate shows it. Eavesdropping cannot be hidden, because measuring the states disturbs them.'],
+  ['CHSH S for E91 at this error',v=>v<2,'The Bell parameter is below the classical bound, so the entanglement-based version can no longer certify the channel.'],
+  ['Sifted bits',(v,p)=>v<200,'Few sifted bits. Finite-size effects then dominate the security analysis, and the asymptotic secret fraction overstates what you really have.']]});
+
+A('swap-test',{page:'qis_entanglement',
+ try:'make the two states orthogonal and watch the test become a coin toss.',
+ ok:'A clean overlap measurement, whose precision is set by the number of shots.',
+ start:'A clean overlap measurement, whose precision is set by the number of shots.',
+ rules:[
+  ['P(0)',v=>Math.abs(v-0.5)<0.02,'The two states are orthogonal, so the test is a fair coin. That is how it reports zero overlap.'],
+  ['P(0)',v=>v>0.99,'The two states are nearly identical, and the test says so without ever measuring either of them directly.'],
+  ['Shot-noise error of overlap',(v,p,m)=>v>0.1*m['Overlap |\u27e8\u03c8|\u03c6\u27e9|\u00b2'],'The uncertainty is a tenth of the overlap itself, so this estimate is coarse. The shot noise falls only as the square root of the number of shots.'],
+  ['Shot-noise error of overlap',(v,p)=>p.n<100,'Very few shots for a probability measurement.']]});
+
+A('electron-nuclear-memory',{page:'qis_entanglement',
+ try:'lower the transfer fidelity and watch the break-even time move out.',
+ ok:'The nuclear memory outlives the electron by a wide margin, which is what makes the transfer worth its cost.',
+ start:'Break-even comes early, so almost the whole nuclear coherence time is usable. The two transfers cost a fixed fraction, and the storage repays it quickly. The nucleus holds coherence orders of magnitude longer than the electron. That difference is why hybrid registers are built this way: the electron talks, the nucleus remembers.',
+ rules:[
+  ['Break-even storage time (ms)',(v,p,m)=>v<0.01*p.T2n,'Break-even comes early, so almost the whole nuclear coherence time is usable. The two transfers cost a fixed fraction, and the storage repays it quickly.'],
+  ['Storage gain T\u2082n/T\u2082e',v=>v>100,'The nucleus holds coherence orders of magnitude longer than the electron. That difference is why hybrid registers are built this way: the electron talks, the nucleus remembers.'],
+  ['Round-trip coherence at t = 0',v=>v<0.6,'The two transfers alone cost nearly half the coherence, so the memory has to be very long-lived to be worth using.'],
+  ['Break-even storage time (ms)',(v,p)=>p.tm<v,'Your longest storage is shorter than break-even, so the memory loses to simply keeping the state on the electron.']]});
+
+/* Spin Academy: algorithms and error correction */
+
+A('pseudopure',{page:'qis_algorithms',
+ try:'switch to the heteronuclear pair and watch the usable excess change with the ratio.',
+ ok:'A pseudo-pure state: three levels flattened to a background, with the excess carrying the computation.',
+ start:'The three background levels are exactly equal, which is the condition for the state to behave like a pure one under any unitary.',
+ rules:[
+  ['Spread of the three background levels',v=>Math.abs(v)<1e-6,'The three background levels are exactly equal, which is the condition for the state to behave like a pure one under any unitary.'],
+  ['Spread of the three background levels',v=>Math.abs(v)>0.01,'The background is not flat, so this is not a proper pseudo-pure state: the residue will appear as spurious signal.'],
+  ['Pseudo-pure excess / thermal |00\u27e9 deviation',v=>v<0.5,'Half the available deviation or less survives the preparation, which is the usual cost of making an ensemble look pure.'],
+  ['Pseudo-pure excess / thermal |00\u27e9 deviation',(v,p)=>p.J<10,'A small coupling makes the preparation slow, and this state has to be built before the computation even starts.']]});
+
+A('temporal-averaging',{page:'qis_algorithms',
+ try:'change one population and watch the averaged excess follow.',
+ ok:'Three experiments averaged into one effective pure state, with no spatial labelling needed.',
+ start:'A larger excess than any single experiment carries, gathered by cycling the populations and adding the results.',
+ rules:[
+  ['Pure-state excess',v=>v>1,'A larger excess than any single experiment carries, gathered by cycling the populations and adding the results.'],
+  ['Pure-state excess',v=>v<0.1,'Little excess left. Temporal averaging cannot create polarization: it only rearranges what is there.'],
+  ['Pure-state excess',(v,p)=>Math.abs(p.a+p.b)>0.5,'The two populations do not cancel, so the average will keep a residue that behaves like an extra signal.'],
+  ['Pure-state excess',(v,p)=>p.c<0.2,'The starting deviation is small, and everything downstream is proportional to it.']]});
+
+A('deutsch-jozsa',{page:'qis_algorithms',
+ try:'choose a constant function and watch the all-zeros outcome become certain.',
+ ok:'One query decides what a classical computer would need many to settle.',
+ start:'One query decides what a classical computer would need many to settle.',
+ rules:[
+  ['Decision',v=>typeof v==='string'&&v.indexOf('constant')>=0,'Constant: all the amplitude returns to the all-zeros state. One query suffices, where a classical worst case needs more than half the inputs.'],
+  ['P(all zeros)',(v,p)=>v>0.1&&v<0.9,'An ambiguous outcome, which should not happen in the ideal algorithm: the gate errors are large enough to blur a decision that is meant to be certain.'],
+  ['Classical worst case (calls)',(v,p)=>p.n>4,'With this many inputs the classical worst case grows exponentially while the quantum cost stays at one. The promise is what makes that possible.'],
+  ['P(all zeros)',(v,p)=>p.e>0.05,'An error of several per cent per two-qubit gate. The algorithm is exact in principle, so everything you see away from certainty is noise.']]});
+
+A('bernstein-vazirani',{page:'qis_algorithms',
+ try:'add qubits and watch the classical cost grow while the quantum cost stays at one.',
+ ok:'The hidden string read in a single query, with the success probability set by the gate errors.',
+ start:'A classical computer needs one query per bit; this needs one query in total. The separation is modest but exact. A clean single-query recovery of the whole string.',
+ rules:[
+  ['Success probability',v=>v<0.5,'The string is recovered less than half the time, so the noise has destroyed the interference the algorithm rests on.'],
+  ['Classical queries',(v,p)=>v===p.n,'A classical computer needs one query per bit; this needs one query in total. The separation is modest but exact.'],
+  ['Success probability',v=>v>0.95,'A clean single-query recovery of the whole string.'],
+  ['Hidden string',(v,p)=>p.s===0,'A string of all zeros, which the algorithm returns as the all-zeros outcome: correct, and indistinguishable from the state never having been touched.']]});
+
+A('simon',{page:'qis_algorithms',
+ try:'change the hidden period and watch the allowed outcomes change with it.',
+ ok:'The outcomes are confined to the strings orthogonal to the hidden period, which is what makes it recoverable.',
+ start:'Exactly half the strings can appear: those orthogonal to the period. Each measurement gives one linear equation, and about n of them pin the period down.',
+ rules:[
+  ['Allowed outputs',(v,p)=>v===Math.pow(2,p.n-1),'Exactly half the strings can appear: those orthogonal to the period. Each measurement gives one linear equation, and about n of them pin the period down.'],
+  ['Allowed outputs',(v,p)=>p.n>4,'With this many qubits the classical cost grows exponentially, which is the sharpest separation on this page.'],
+  ['Hidden period',(v,p)=>p.s>=Math.pow(2,p.n),'The period does not fit in this many qubits, so it is being truncated.'],
+  ['Allowed outputs',(v,p)=>p.n===2,'The smallest case, where there is little to see: the separation only becomes interesting with more qubits.']]});
+
+A('qft',{page:'qis_algorithms',
+ try:'drop the small rotations and watch the transform stay almost perfect.',
+ ok:'A clean transform, with the peaks where the periodicity of the input puts them.',
+ start:'A clean transform, with the peaks where the periodicity of the input puts them.',
+ rules:[
+  ['Fidelity of approximate QFT',v=>v<0.99,'Dropping the small rotations has cost real fidelity here. Usually it costs almost nothing, which is why the approximate transform is the one that gets implemented.'],
+  ['Fidelity of approximate QFT',(v,p)=>v>0.999&&p.cut<p.n,'Rotations have been dropped and the transform is still essentially exact. The small-angle gates contribute almost nothing, and leaving them out turns a quadratic cost into something close to linear.'],
+  ['Expected peak spacing N/r',(v,p)=>p.r>Math.pow(2,p.n)/2,'A period longer than half the register, so there are not enough samples to show it: the transform will not resolve this periodicity.'],
+  ['Two-qubit rotations used',(v,p)=>v>20,'Many controlled rotations. The full transform costs a number that grows with the square of the register, which is the reason the approximation exists.']]});
+
+A('phase-estimation',{page:'qis_algorithms',
+ try:'add counting qubits and watch the resolution double with each one.',
+ ok:'A good estimate of the phase, with the resolution set by the number of counting qubits.',
+ start:'The estimate is within half a bin, which is the best this register can do without additional rounds.',
+ rules:[
+  ['P(within 1/2\u1d57)',v=>v<0.4,'The estimate falls in the right bin less than half the time, which is below what the algorithm promises: the noise is eating the interference.'],
+  ['Error',(v,p)=>v<1/Math.pow(2,p.t+1),'The estimate is within half a bin, which is the best this register can do without additional rounds.'],
+  ['Best estimate',(v,p)=>Math.abs(p.ph*Math.pow(2,p.t)-Math.round(p.ph*Math.pow(2,p.t)))<0.01,'The phase happens to be exactly representable in this many bits, so the estimate is exact and the distribution is a single spike. A general phase spreads over neighbouring bins.'],
+  ['P(within 1/2\u1d57)',(v,p)=>p.e>0.05,'Several per cent of error per gate, and phase estimation is a deep circuit: the counting register accumulates all of it.']]});
+
+A('shor',{page:'qis_algorithms',
+ try:'choose a base whose order is odd and watch the run fail even when the period is found.',
+ ok:'The order is found and the factors follow, which is the whole of the algorithm in one run.',
+ start:'The order is found and the factors follow, which is the whole of the algorithm in one run.',
+ rules:[
+  ['Success probability per run',v=>v<0.4,'Less than two runs in five succeed, which is normal: a useful order has to be even and must not give a trivial factor. The algorithm is repeated until it works.'],
+  ['True order r',v=>v%2===1,'An odd order, which gives no factors at all by this route. A different base is needed.'],
+  ['Factors found',(v,p)=>typeof v==='string'&&v.indexOf('\u00d7')<0,'No factors from this base: the order was odd or the power turned out to be the trivial case.'],
+  ['True order r',(v,p)=>p.t<2*Math.log2(p.N),'Too few counting qubits for this number. The usual rule is about twice the number of bits, so that the order can be read unambiguously.']]});
+
+A('vqe',{page:'qis_algorithms',
+ try:'cut the shots and watch the optimizer wander in the noise.',
+ ok:'The variational energy is within a fraction of a millihartree of the exact one.',
+ start:'Inside chemical accuracy, which is the target this whole family of algorithms is measured against.',
+ rules:[
+  ['Error (mHa)',v=>Math.abs(v)<1,'Inside chemical accuracy, which is the target this whole family of algorithms is measured against.'],
+  ['Error (mHa)',v=>Math.abs(v)>10,'Well outside chemical accuracy. Either the optimizer has not converged or the shot noise is larger than the energy differences it is chasing.'],
+  ['VQE energy (Ha)',(v,p,m)=>v<m['Exact ground energy (Ha)']-1e-9,'The variational energy has fallen below the exact one, which no true variational estimate can do: this is shot noise in the energy evaluation, not a better state.'],
+  ['Error (mHa)',(v,p)=>p.n>0&&p.n<1500,'Not many shots per term. The gradient is then largely noise, and the optimizer takes a random walk rather than a descent.']]});
+
+A('qaoa',{page:'qis_algorithms',
+ try:'add layers and watch the approximation ratio climb towards one.',
+ ok:'A good approximation ratio at this depth, with real probability of hitting the optimum.',
+ start:'A single layer. The one-layer performance on a ring is a classic benchmark, and the gain from each additional layer falls away quickly.',
+ rules:[
+  ['Approximation ratio',v=>v>0.95,'Close to the maximum cut. On a small graph a shallow circuit can get very close, which is why the interesting question is how this scales.'],
+  ['P(optimal cut)',v=>v<0.2,'The optimum is found rarely, so many repetitions are needed. The approximation ratio is an average, not a promise about any single shot.'],
+  ['Approximation ratio',(v,p)=>p.p===1,'A single layer. The one-layer performance on a ring is a classic benchmark, and the gain from each additional layer falls away quickly.'],
+  ['Maximum cut',(v,p)=>typeof p.g==='string'&&p.g.indexOf('Complete')>=0,'A complete graph, where every edge competes with every other: the hardest case here and the one where shallow circuits do worst.']]});
+
+A('hhl',{page:'qis_algorithms',
+ try:'make the matrix nearly singular and watch the success probability collapse.',
+ ok:'A well-conditioned system solved with a reasonable chance of the ancilla cooperating.',
+ start:'The quantum state matches the classical solution. It is a state, though, not a list of numbers: reading every component out would undo the advantage.',
+ rules:[
+  ['Condition number \u03ba',v=>v>10,'A poorly conditioned matrix. The runtime and the success probability both depend on this directly, and it is the main reason the algorithm\u2019s advantage is so often overstated.'],
+  ['Ancilla success probability',v=>v<0.05,'The ancilla rarely succeeds, so most runs are discarded. Amplitude amplification helps, at a cost in depth.'],
+  ['Fidelity with classical solution',v=>v>0.999,'The quantum state matches the classical solution. It is a state, though, not a list of numbers: reading every component out would undo the advantage.'],
+  ['Fidelity with classical solution',v=>v<0.95,'The prepared state is not the solution, which at this size means the phase estimation inside is not resolving the eigenvalues.']]});
+
+A('hamiltonian-simulation',{page:'qis_algorithms',
+ try:'halve the step and watch the first-order error fall twice as fast as the second-order one.',
+ ok:'A Trotter step small enough that both splittings are accurate, with second order clearly better.',
+ start:'The symmetric splitting is substantially more accurate for the same number of steps, because its leading error term cancels.',
+ rules:[
+  ['Largest error, second order',(v,p,m)=>v<0.5*m['Largest error, first order'],'The symmetric splitting is substantially more accurate for the same number of steps, because its leading error term cancels.'],
+  ['Largest error, first order',v=>v>0.3,'A large Trotter error. The step is too long for these couplings, and no amount of care elsewhere in the circuit will fix it.'],
+  ['Step size',(v,p)=>v*Math.max(Math.abs(p.J),Math.abs(p.h))>1,'The step times the largest energy scale exceeds one, which is outside the regime where the Trotter expansion is controlled.'],
+  ['Step size',(v,p)=>p.m>100,'Many steps, so the error is small and the circuit is deep. On real hardware that trade usually favours fewer steps than the error analysis suggests.']]});
+
+A('quantum-walk',{page:'qis_algorithms',
+ try:'add dephasing and watch the ballistic spread collapse to a diffusive one.',
+ ok:'A ballistic spread, growing with the number of steps rather than with its square root.',
+ start:'The quantum walk spreads several times further than the classical one. The walker amplitude interferes rather than accumulating probability, and the distance grows linearly with the steps.',
+ rules:[
+  ['Quantum spread \u03c3',(v,p,m)=>v>3*m['Classical spread \u221an'],'The quantum walk spreads several times further than the classical one. The walker amplitude interferes rather than accumulating probability, and the distance grows linearly with the steps.'],
+  ['Quantum spread \u03c3',(v,p,m)=>v<1.5*m['Classical spread \u221an'],'The spread has fallen back to the classical scale, which is what dephasing does: each decohering step resets the interference.'],
+  ['Quantum spread \u03c3',(v,p)=>p.d>0.3,'Heavy dephasing. The walk becomes diffusive after a few steps, whatever the coin does.'],
+  ['Classical spread \u221an',(v,p)=>p.n<5,'Too few steps to distinguish the two behaviours: the difference only appears once the walk has had room to interfere.']]});
+
+A('dqc1',{page:'qis_algorithms',
+ try:'lower the ancilla polarization and watch the signal fall with it.',
+ ok:'The normalised trace read from one clean qubit and a register in a completely mixed state.',
+ start:'The measured value is the trace scaled by the ancilla polarization exactly. This is the model’s point: one clean qubit, no entanglement to speak of, and still a task with no known efficient classical algorithm.',
+ rules:[
+  ['Measured \u27e8X\u27e9',(v,p,m)=>Math.abs(v-p.a*m['Tr(U)/2\u207f'])<1e-6,'The measured value is the trace scaled by the ancilla polarization exactly. This is the model\u2019s point: one clean qubit, no entanglement to speak of, and still a task with no known efficient classical algorithm.'],
+  ['Measured \u27e8X\u27e9',v=>Math.abs(v)<0.02,'Almost no signal. Either the trace is near zero or the ancilla carries little polarization.'],
+  ['Tr(U)/2\u207f',(v,p)=>p.n>6,'With this many mixed qubits the state is almost entirely noise, which is the regime NMR computing always worked in.'],
+  ['Measured \u27e8X\u27e9',(v,p)=>p.a<0.2,'Low ancilla polarization. The signal is proportional to it, so the number of repetitions goes as its square.']]});
+
+A('repetition-code',{page:'qis_algorithms',
+ try:'raise the physical error past a half and watch the code make matters worse.',
+ ok:'The logical error is below the physical one, which is what a code has to do before it is worth anything.',
+ start:'The logical error is below the physical one, so the code is helping. Three physical qubits buy one protected against a single bit flip.',
+ rules:[
+  ['Logical error probability 3p\u00b2\u22122p\u00b3',(v,p)=>v<p.p,'The logical error is below the physical one, so the code is helping. Three physical qubits buy one protected against a single bit flip.'],
+  ['Logical error probability 3p\u00b2\u22122p\u00b3',(v,p)=>v>p.p,'The code is making things worse. Above a half the majority vote is wrong more often than right, and more qubits only amplify that.'],
+  ['Fidelity of this encoded state',(v,p)=>typeof p.type==='string'&&p.type.indexOf('Phase')>=0,'The phase-flip code is the same circuit in the conjugate basis, which protects against the error the bit-flip code ignores. Neither protects against both, which is why Shor combined them.'],
+  ['Fidelity of this encoded state',(v,p)=>Math.abs(p.th-90)<10,'An equal superposition is the state that exposes the code\u2019s blind side: a bit-flip code leaves its phase completely unprotected.']]});
+
+A('stabilizer-codes',{page:'qis_algorithms',
+ try:'raise the error rate towards the pseudo-threshold and watch the advantage disappear.',
+ ok:'Well below the pseudo-threshold, so encoding is buying a real reduction in error.',
+ start:'The encoded qubit fails less often than a bare one, which is the condition for error correction to be worth its overhead.',
+ rules:[
+  ['Logical error probability',(v,p)=>v<p.p,'The encoded qubit fails less often than a bare one, which is the condition for error correction to be worth its overhead.'],
+  ['Logical error probability',(v,p)=>v>p.p,'Encoding is making things worse: above the pseudo-threshold the extra qubits and gates introduce more errors than they correct.'],
+  ['Pseudo-threshold p \u2248',(v,p)=>p.p>0.5*v,'You are within a factor of two of the pseudo-threshold, where the advantage is small and the estimate itself is uncertain.'],
+  ['Uncorrected single-qubit errors',v=>v>0,'Some single-qubit errors are not being corrected, which should not happen for a distance-three code unless two have landed at once.']]});
+
+A('dfs',{page:'qis_algorithms',
+ try:'raise the noise correlation towards one and watch the protected state outlive the others.',
+ ok:'The decoherence-free subspace is holding coherence several times longer than a single spin.',
+ start:'Several times the single-spin coherence, bought by encoding in a subspace the common noise cannot see. It needs no pulses at all. The other two-spin state decoheres faster than a single spin, because correlated noise adds for it rather than cancelling. The same noise protects one encoding and punishes the other.',
+ rules:[
+  ['DFS T\u2082* (\u00b5s)',(v,p,m)=>v>3*m['Single-spin T\u2082* (\u00b5s)'],'Several times the single-spin coherence, bought by encoding in a subspace the common noise cannot see. It needs no pulses at all.'],
+  ['|00\u27e9+|11\u27e9 T\u2082* (\u00b5s)',(v,p,m)=>v<m['Single-spin T\u2082* (\u00b5s)'],'The other two-spin state decoheres faster than a single spin, because correlated noise adds for it rather than cancelling. The same noise protects one encoding and punishes the other.'],
+  ['DFS T\u2082* (\u00b5s)',(v,p)=>p.c<0.5,'With the noise only weakly correlated there is no subspace to hide in: the protection is exactly as good as the correlation.'],
+  ['DFS T\u2082* (\u00b5s)',(v,p)=>p.c<0,'Anticorrelated noise turns the protection around: the state that was protected is now the exposed one.']]});
+
+A('zero-noise-extrapolation',{page:'qis_algorithms',
+ try:'deepen the circuit and watch the extrapolation reach further and trust itself less.',
+ ok:'Extrapolation recovers most of the lost signal, with the higher-order fits reaching closer to the true value.',
+ start:'The higher-order extrapolation is closer to the true value than the linear one, as it should be when the noise scaling is smooth. The extrapolation has overshot past the true value. Mitigation amplifies the statistical error along with the signal, and the overshoot is how that shows.',
+ rules:[
+  ['Richardson',(v,p,m)=>Math.abs(v-1)<Math.abs(m['Linear']-1),'The higher-order extrapolation is closer to the true value than the linear one, as it should be when the noise scaling is smooth.'],
+  ['Exponential',v=>v>1.02,'The extrapolation has overshot past the true value. Mitigation amplifies the statistical error along with the signal, and the overshoot is how that shows.'],
+  ['Unmitigated \u27e8O\u27e9 (true value 1)',v=>v<0.3,'Little signal is left to extrapolate from. Beyond this point mitigation needs an impractical number of shots.'],
+  ['Unmitigated \u27e8O\u27e9 (true value 1)',(v,p)=>p.n<2000,'Few shots. Zero-noise extrapolation multiplies the variance of what it is given, so it is expensive in exactly this resource.']]});
 })();
