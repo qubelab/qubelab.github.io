@@ -5,7 +5,7 @@
 const E=Object.create(null);global.window={QPartner:{add:(id,e)=>{E[id]=e;}}};require('./lines.js');
 let n=0,bad=0;const ok=(c,m)=>{n++;if(!c){bad++;console.log('FAIL',m);}};
 const pages={};function family(page){if(pages[page])return pages[page];const h=fs.readFileSync(path.join(T,page+'.html'),'utf8'),c={console,setTimeout,performance};c.window=c.self=c.globalThis=c;vm.createContext(c);
- for(const m of h.matchAll(/<script src="([^"]+)"/g))if(!/\/(ui|partner|lines)\.js$/.test(m[1]))vm.runInContext(fs.readFileSync(path.join(T,m[1]),'utf8'),c,{filename:m[1]});
+ for(const m of h.matchAll(/<script src="([^"]+)"/g))if(!/\/(ui|partner|lines)\.js$|tutorial-theme\.js$/.test(m[1]))vm.runInContext(fs.readFileSync(path.join(T,m[1]),'utf8'),c,{filename:m[1]});
  return pages[page]=vm.runInContext('QSeq',c).families[h.match(/data-library="([^"]+)"/)[1]];}
 const sentence=s=>typeof s==='string'&&s.length>25&&!/ {2}/.test(s);
 const wired=new Set();
