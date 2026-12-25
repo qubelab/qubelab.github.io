@@ -1504,4 +1504,196 @@ A('inversion-recovery',{page:'nmr_fundamentals',
   ['Null point (s)',(v,p)=>p.tm<2*p.T1,'Your longest delay is less than two T\u2081, so the curve never reaches its plateau and the fit will trade T\u2081 against the amplitude.'],
   ['Null point (s)',(v,p)=>p.tm>20*p.T1,'Most of the delays sit in the plateau. The information is in the first few T\u2081.'],
   ['T\u2081 ln 2 (s)',(v,p)=>Math.abs(p.inv-180)>45,'The inversion is far from complete, so this is closer to a saturation recovery than an inversion recovery, with half the dynamic range.']]});
+
+/* Spin Academy: coherence transfer, exchange and relaxation */
+
+A('j-echo',{page:'nmr_transfer',
+ try:'change the coupling and watch the null move with its reciprocal, while the shift difference does nothing.',
+ ok:'A J-modulated echo: the shift refocuses and the coupling does not, which is what separates the two.',
+ start:'A J-modulated echo: the shift refocuses and the coupling does not, which is what separates the two.',
+ rules:[
+  ['First null 2\u0394 = 1/2J (ms)',(v,p)=>p.tm<v,'Your window ends before the first null, so the modulation is barely half a cycle and J is poorly defined.'],
+  ['First null 2\u0394 = 1/2J (ms)',(v,p)=>v>p.T2,'The first null comes after T\u2082, so the signal is gone before the coupling has declared itself. Small couplings need long-lived signals.'],
+  ['First null 2\u0394 = 1/2J (ms)',(v,p)=>p.J<1,'With almost no coupling the echo is unmodulated. The chemical shift difference cannot help: a spin echo refocuses it exactly.'],
+  ['First null 2\u0394 = 1/2J (ms)',(v,p)=>p.tm>10*v,'You are watching many modulation cycles, most of them damped away. The first two carry the information.']]});
+
+A('inept',{page:'nmr_transfer',
+ try:'detune the delay from one over twice J and watch the transfer fall away as a sine.',
+ ok:'Transfer at its optimum, giving the full polarization gain from protons.',
+ start:'Transfer at its optimum, giving the full polarization gain from protons.',
+ rules:[
+  ['Transfer sin(\u03c0J\u00b72\u0394)',v=>Math.abs(v)<0.5,'Half the transfer or more is being lost. The delay is far from one over twice J.'],
+  ['Transfer sin(\u03c0J\u00b72\u0394)',v=>v<-0.5,'The transfer has gone negative: the delay is past one over J, so the antiphase term has changed sign.'],
+  ['Maximum gain |\u03b3H/\u03b3S|',v=>v>9,'A gain near ten, which is nitrogen: this is why nitrogen is almost never observed directly.'],
+  ['Optimum 2\u0394 = 1/2J (ms)',(v,p)=>v*p.lw>100,'The optimum delay is long next to the inverse linewidth, so relaxation will eat much of what the transfer gains.']]});
+
+A('refocused-inept',{page:'nmr_transfer',
+ try:'change the refocusing delay and watch the three multiplicities peak at different places.',
+ ok:'A refocusing delay that treats the three groups reasonably, which is always a compromise.',
+ start:'A refocusing delay that treats the three groups reasonably, which is always a compromise.',
+ rules:[
+  ['CH enhancement',(v,p,m)=>v>m['CH\u2082 enhancement']&&v>m['CH\u2083 enhancement'],'This delay favours methine carbons. No single delay is best for all three, which is why one over three J is the usual compromise.'],
+  ['CH\u2083 enhancement',v=>v<0.5,'Methyl carbons are nearly nulled at this delay, which is a legitimate way to simplify a spectrum but easy to do by accident.'],
+  ['CH\u2082 enhancement',v=>v<0,'The methylene signal has gone negative, so this delay is past its optimum and the multiplet has inverted.'],
+  ['CH enhancement',(v,p)=>p.d2<0.3,'A short refocusing delay leaves the magnetization antiphase, so decoupled acquisition would cancel it.']]});
+
+A('dept',{page:'nmr_transfer',
+ try:'set the read angle to 90 degrees and watch everything but the methines disappear.',
+ ok:'DEPT-135: methines and methyls up, methylenes down, quaternary carbons absent.',
+ start:'Methines and methylenes have opposite sign, which is the editing DEPT is used for.',
+ rules:[
+  ['CH\u2082 enhancement',v=>Math.abs(v)<0.3,'Methylenes are nulled here, which is the DEPT-90 condition: only methines survive a 90 degree read pulse.'],
+  ['CH\u2082 enhancement',(v,p,m)=>v*m['CH enhancement']<0,'Methines and methylenes have opposite sign, which is the editing DEPT is used for.'],
+  ['CH\u2083 enhancement',(v,p)=>Math.abs(p.J-p.J0)>30,'The real coupling is well away from the one the delays assume, so all three intensities are wrong and the editing starts to leak between groups.'],
+  ['CH enhancement',(v,p)=>p.th<20,'A small read angle gives all three groups the same sign, which is DEPT-45: useful for telling protonated from quaternary carbons and nothing more.']]});
+
+A('apt',{page:'nmr_transfer',
+ try:'detune the delay from one over J and watch the four multiplicities stop being clean.',
+ ok:'A clean attached-proton test: even and odd numbers of protons come out with opposite sign.',
+ start:'Clean editing: quaternary and methylene carbons up, methine and methyl down. One spectrum, four multiplicities.',
+ rules:[
+  ['CH',(v,p,m)=>v*m['C']<0&&Math.abs(v)>0.8,'Clean editing: quaternary and methylene carbons up, methine and methyl down. One spectrum, four multiplicities.'],
+  ['CH',v=>Math.abs(v)<0.5,'The methine signal is half nulled, so the delay is away from one over J and the editing is unreliable.'],
+  ['CH\u2083',(v,p,m)=>Math.abs(v)<Math.abs(m['CH'])/2,'Methyls are much weaker than methines here. With a spread of real couplings this is how APT editing fails in practice.'],
+  ['C',(v,p)=>p.del<0.5,'With almost no modulation delay every carbon comes out positive, which is an ordinary spectrum rather than an edited one.']]});
+
+A('bird',{page:'nmr_transfer',
+ try:'mistune the delay and watch the filter stop separating the two kinds of proton.',
+ ok:'A working BIRD filter: protons on carbon-13 and on carbon-12 end with opposite sign, which is what suppresses the unwanted ones.',
+ start:'The two populations are cleanly opposite, so subtracting the two experiments leaves only the protons bound to carbon-13.',
+ rules:[
+  ['\u00b9\u00b3C-bound Mz (last x)',(v,p,m)=>v*m['\u00b9\u00b2C-bound Mz (last x)']<-0.5,'The two populations are cleanly opposite, so subtracting the two experiments leaves only the protons bound to carbon-13.'],
+  ['\u00b9\u00b3C-bound Mz (last x)',(v,p)=>Math.abs(p.J-p.J0)>40,'The actual coupling differs substantially from the one the delay assumes, so the inversion is incomplete and the unwanted signal leaks through. A real sample has a range of couplings, which is the practical limit of this filter.'],
+  ['\u00b9\u00b2C-bound Mz (last x)',(v,p,m)=>Math.abs(v-m['\u00b9\u00b2C-bound Mz (last \u2212x)'])<0.1,'The two phases of the last pulse now do the same thing to the carbon-12 protons, so the difference experiment cancels nothing.'],
+  ['\u00b9\u00b3C-bound Mz (last x)',(v,p)=>p.J<20,'A small coupling needs a long delay, and the filter then loses to relaxation what it gains in selectivity.']]});
+
+A('inadequate-1d',{page:'nmr_transfer',
+ try:'detune the delay and watch the double-quantum fraction drop away.',
+ ok:'Efficient double-quantum excitation, which is all that stands between you and a signal one per cent as strong.',
+ start:'Nearly perfect excitation. INADEQUATE needs it: only one molecule in ten thousand has two adjacent carbon-13 nuclei.',
+ rules:[
+  ['Double-quantum fraction',v=>v<0.5,'Half the double-quantum signal is being lost to a mistuned delay, and this experiment starts at one part in ten thousand of the carbon signal.'],
+  ['Double-quantum fraction',v=>v>0.95,'Nearly perfect excitation. INADEQUATE needs it: only one molecule in ten thousand has two adjacent carbon-13 nuclei.'],
+  ['Optimum 2\u0394 = 1/2J (ms)',(v,p)=>Math.abs(p.del-v)>0.3*v,'The delay is well away from its optimum for this coupling. Carbon-carbon couplings vary enough that a compromise is normal, but not this far.'],
+  ['Double-quantum fraction',(v,p)=>p.dv<50,'The two carbons are nearly coincident in shift, so the pair is hard to pick out even when the double-quantum filter works.']]});
+
+A('ab-spectrum',{page:'nmr_transfer',
+ try:'bring the two shifts together and watch the outer lines vanish into the roof effect.',
+ ok:'A moderately strong AB system, with the roofing that tells you the two protons are coupled.',
+ start:'A moderately strong AB system, with the roofing that tells you the two protons are coupled.',
+ rules:[
+  ['Coupling strength \u0394\u03bd/J',v=>v<1,'Strong coupling: the spectrum no longer looks like a doublet of doublets, and the splittings are not the couplings. First-order analysis would be wrong here.'],
+  ['Coupling strength \u0394\u03bd/J',v=>v>10,'Comfortably first order: the roof effect is small and the splittings can be read as couplings directly.'],
+  ['Inner / outer intensity',v=>v>5,'The outer lines are much weaker than the inner ones, so a noisy spectrum would show two lines and look like an uncoupled pair.'],
+  ['Inner line splitting (Hz)',(v,p)=>v<2*p.lw,'The inner lines are not resolved at this linewidth, so the quartet collapses to something that could be mistaken for a singlet pair.']]});
+
+A('coupled-protons',{page:'nmr_transfer',
+ try:'lower the field and watch extra lines appear as the system becomes strongly coupled.',
+ ok:'A spectrum where the exact and first-order line counts agree, so the multiplets can be read in the usual way.',
+ start:'Strong coupling somewhere in this system, so the exact spectrum will not match the first-order one. Splittings are not couplings here.',
+ rules:[
+  ['Smallest \u0394\u03bd/|J|',v=>v<3,'Strong coupling somewhere in this system, so the exact spectrum will not match the first-order one. Splittings are not couplings here.'],
+  ['Lines, exact',(v,p,m)=>v>m['Lines, first order'],'More lines than first-order rules predict. The extra lines come from the mixing of states that strong coupling causes, and they are real.'],
+  ['Proton frequency (MHz)',(v,p)=>p.B0>20,'A very high field. Shift differences in hertz grow with it while couplings do not, which is the entire reason spectrometers got bigger.'],
+  ['Lines, exact',(v,p)=>p.lw>5,'A broad line will merge much of this multiplet structure, whatever the coupling pattern is.']]});
+
+A('decoupling',{page:'nmr_transfer',
+ try:'weaken the decoupling field and watch the continuous-wave residual grow much faster than the composite one.',
+ ok:'WALTZ leaves far less residual splitting than continuous-wave decoupling at the same power, which is why it replaced it.',
+ start:'The composite sequence is several times better than continuous wave at the same field. That gain is what made broadband decoupling practical at useful power.',
+ rules:[
+  ['WALTZ-4 residual splitting (Hz)',(v,p,m)=>v<0.2*m['CW residual splitting (Hz)'],'The composite sequence is several times better than continuous wave at the same field. That gain is what made broadband decoupling practical at useful power.'],
+  ['WALTZ-4 residual splitting (Hz)',(v,p)=>v>p.lw,'The residual splitting is wider than the line, so the decoupling is visibly failing at this offset.'],
+  ['CW residual splitting (Hz)',(v,p)=>p.w1<2*p.J,'The decoupling field is barely larger than the coupling, which is nowhere near enough: it has to beat the offset range as well.'],
+  ['WALTZ-4 residual splitting (Hz)',(v,p)=>p.w1>20000,'A very strong decoupling field. The spectrum will be clean and the sample will get hot.']]});
+
+A('noe-steady',{page:'nmr_transfer',
+ try:'slow the tumbling past the zero crossing and watch the enhancement change sign.',
+ ok:'A positive enhancement, the small-molecule regime where the NOE builds up through double-quantum relaxation.',
+ start:'A positive enhancement, the small-molecule regime where the NOE builds up through double-quantum relaxation.',
+ rules:[
+  ['Enhancement \u03b7',v=>v<-0.1,'A negative enhancement: the molecule is tumbling slowly enough that zero-quantum relaxation dominates. This is the usual case for proteins.'],
+  ['Enhancement \u03b7',v=>Math.abs(v)<0.05,'The enhancement has nearly vanished, which happens near the zero crossing. Medium-sized molecules sit here and need the rotating-frame experiment instead.'],
+  ['Cross-relaxation \u03c3 (s\u207b\u00b9)',(v,p)=>p.leak>5*Math.abs(v),'Leakage is far larger than the cross-relaxation, so most of the saturation is going nowhere useful and the enhancement is diluted.'],
+  ['Zero crossing \u03c4c (ns)',(v,p)=>p.r>5,'Beyond five \u00e5ngstr\u00f6m the enhancement falls as the inverse sixth power and is hard to detect at all, which is what makes the NOE a short-range measurement.']]});
+
+A('noe-transient',{page:'nmr_transfer',
+ try:'slow the tumbling and watch the rotating-frame rate stay positive while the laboratory-frame one changes sign.',
+ ok:'A build-up whose initial slope is what carries the distance, before spin diffusion sets in.',
+ start:'A build-up whose initial slope is what carries the distance, before spin diffusion sets in.',
+ rules:[
+  ['\u03c3 NOE (s\u207b\u00b9)',(v,p,m)=>v<0&&m['\u03c3 ROE (s\u207b\u00b9)']>0,'The laboratory-frame rate has gone negative while the rotating-frame one has not. That is exactly why ROESY exists: it never passes through zero.'],
+  ['\u03c3 NOE (s\u207b\u00b9)',(v,p)=>Math.abs(v)<0.01,'Cross-relaxation has nearly vanished near the zero crossing, so this molecule gives almost no NOE at this field.'],
+  ['Initial slope 2\u03c3 (s\u207b\u00b9)',(v,p)=>p.tm*Math.abs(v)>1,'Your longest mixing time is well past the linear regime, where spin diffusion routes magnetization through third spins and distances come out too short.'],
+  ['Initial slope 2\u03c3 (s\u207b\u00b9)',(v,p)=>p.tm*Math.abs(v)<0.05,'The build-up has barely started across your window, so there is little signal to fit.']]});
+
+A('std-nmr',{page:'nmr_transfer',
+ try:'tighten the binding and watch the amplification fall as the ligand stops exchanging off.',
+ ok:'Good conditions for saturation transfer: weak binding, fast exchange, and ligand in large excess.',
+ start:'Strong amplification, because each protein site saturates many ligand molecules in turn. This is what makes the experiment sensitive at low protein concentration.',
+ rules:[
+  ['koff (s\u207b\u00b9)',(v,p)=>v<1,'The ligand comes off too slowly to carry saturation into solution. Saturation transfer needs weak binding: a nanomolar ligand gives no signal at all.'],
+  ['STD amplification factor',v=>v>5,'Strong amplification, because each protein site saturates many ligand molecules in turn. This is what makes the experiment sensitive at low protein concentration.'],
+  ['Bound ligand (%)',v=>v>20,'A large bound fraction, which sounds good but is not: the excess of free ligand is what carries the saturation to the detector.'],
+  ['STD at longest saturation (%)',(v,p)=>p.ts<p.T1f,'The saturation time is shorter than the free-ligand T\u2081, so the build-up has barely started.']]});
+
+A('exchange-lineshape',{page:'nmr_transfer',
+ try:'raise the exchange rate through coalescence and watch two lines become one.',
+ ok:'Slow exchange: two separate lines, broadened by the exchange but still distinct.',
+ start:'Slow exchange: two separate lines, broadened by the exchange but still distinct.',
+ rules:[
+  ['kex / \u0394\u03c9',v=>v>3,'Fast exchange: one line at the population-weighted average position, narrowing as the exchange gets faster.'],
+  ['kex / \u0394\u03c9',v=>v<0.2,'Slow exchange: two lines at their own positions, each broadened by its own lifetime.'],
+  ['Coalescence kex for equal populations (s\u207b\u00b9)',(v,p)=>Math.abs(p.kex-v)<0.4*v,'Close to coalescence, the hardest case to fit and the one that gives the rate most directly.'],
+  ['kex / \u0394\u03c9',(v,p)=>p.pB<5,'A small minor population. Its line is weak and broad, and in a real spectrum it would probably be invisible: this is what the dispersion experiments were invented to reach.']]});
+
+A('cpmg-dispersion',{page:'nmr_transfer',
+ try:'raise the exchange rate well past the shift difference and watch the dispersion flatten out.',
+ ok:'A measurable dispersion: the effective rate falls as the pulses come faster, and the size of that fall gives the exchange.',
+ start:'A measurable dispersion: the effective rate falls as the pulses come faster, and the size of that fall gives the exchange.',
+ rules:[
+  ['Rex at lowest \u03bdCPMG (s\u207b\u00b9)',(v,p,m)=>v<0.1*m['R\u2082eff at highest \u03bdCPMG (s\u207b\u00b9)'],'There is almost no dispersion to measure. Either the exchange is too fast or too slow for CPMG, or the minor state is too sparse.'],
+  ['Rex at lowest \u03bdCPMG (s\u207b\u00b9)',v=>v>50,'A large exchange contribution, which gives a well-determined fit but may broaden the minor state beyond detection in the spectrum itself.'],
+  ['R\u2082eff at highest \u03bdCPMG (s\u207b\u00b9)',(v,p)=>p.kex>20000,'Exchange this fast is beyond what pulse repetition can suppress. The rotating-frame experiment reaches further.'],
+  ['Rex at lowest \u03bdCPMG (s\u207b\u00b9)',(v,p)=>p.T*p.R2/1000>2,'The relaxation period is long next to the lifetime of the signal, so the later points have little left to measure.']]});
+
+A('cest',{page:'nmr_transfer',
+ try:'raise the saturation field and watch the minor dip broaden until it merges with the major one.',
+ ok:'A clean minor dip, which is what makes CEST able to see states a few per cent populated.',
+ start:'A clean minor dip, which is what makes CEST able to see states a few per cent populated.',
+ rules:[
+  ['Minor dip near (Hz)',(v,p)=>Math.abs(v)<2*p.w1,'The minor dip is within the width of the saturation field, so it will not be resolved from the main one. A weaker field is the usual remedy.'],
+  ['Minor dip near (Hz)',(v,p)=>p.kex>2000,'Exchange this fast averages the dip away. CEST works best in the slow to intermediate regime, where the minor state keeps its own frequency.'],
+  ['Major dip at (Hz)',(v,p)=>p.T*p.kex*p.pB/100<0.5,'Little saturation reaches the major state during the irradiation, so the dip will be shallow whatever the populations are.'],
+  ['Minor dip near (Hz)',(v,p)=>p.pB<0.5,'A minor state below half a per cent is at the edge of what this experiment can see.']]});
+
+A('r1rho-dispersion',{page:'nmr_transfer',
+ try:'slow the exchange and watch the weak-lock estimate stop being valid.',
+ ok:'Fast exchange with a measurable rotating-frame contribution, which is where this experiment reaches furthest.',
+ start:'Fast exchange with a measurable rotating-frame contribution, which is where this experiment reaches furthest.',
+ rules:[
+  ['Rex in weak-lock limit, fast exchange (s\u207b\u00b9)',(v,p)=>p.kex<2*Math.PI*p.dw,'The exchange is not fast on the shift scale, so the fast-exchange formula overstates the contribution. A full numerical fit is needed here.'],
+  ['Rex in weak-lock limit, fast exchange (s\u207b\u00b9)',v=>v<1,'Little exchange broadening to measure, so the dispersion will be flat and the parameters poorly determined.'],
+  ['Rex in weak-lock limit, fast exchange (s\u207b\u00b9)',(v,p)=>p.kex>100000,'Exchange this fast leaves almost nothing even for the rotating frame: the two states are averaged long before any lock field can compete.'],
+  ['Rex in weak-lock limit, fast exchange (s\u207b\u00b9)',(v,p)=>p.pB>30,'With populations this even the two states are better treated as a genuine two-site system than as a major state with a minor excursion.']]});
+
+A('hetnoe-relaxation',{page:'nmr_transfer',
+ try:'lower the order parameter and watch the heteronuclear NOE fall away.',
+ ok:'A well-ordered site: the ratio of the two rates reports the tumbling time and the NOE is high.',
+ start:'A well-ordered site: the ratio of the two rates reports the tumbling time and the NOE is high.',
+ rules:[
+  ['Steady-state NOE',v=>v<0.4,'A low heteronuclear NOE, the signature of fast internal motion. This residue is moving on its own, not just with the molecule.'],
+  ['Steady-state NOE',v=>v<0,'A negative NOE, which means motion on the sub-nanosecond scale dominates: a disordered tail rather than a folded site.'],
+  ['R\u2082/R\u2081',v=>v>15,'A large ratio, which means slow tumbling, a big molecule, or exchange adding to R\u2082. The three are not distinguishable from this number alone.'],
+  ['R\u2082/R\u2081',(v,p)=>p.tc>30,'A correlation time of tens of nanoseconds. Spin relaxation in this regime is dominated by the slow tumbling and the NOE saturates near its limit.']]});
+
+A('pre',{page:'nmr_transfer',
+ try:'move the label closer and watch the intensity ratio collapse as the inverse sixth power.',
+ ok:'A usable paramagnetic enhancement: the signal is reduced but not gone, which is where the distance is best determined.',
+ start:'A usable paramagnetic enhancement: the signal is reduced but not gone, which is where the distance is best determined.',
+ rules:[
+  ['I(para)/I(dia)',v=>v<0.05,'The signal is essentially bleached, so this distance is below the useful range: all you learn is that the spin is close.'],
+  ['I(para)/I(dia)',v=>v>0.9,'Barely any effect, so the label is too far away to constrain this distance.'],
+  ['\u0393\u2082 (s\u207b\u00b9)',(v,p)=>v<0.1*p.R2,'The paramagnetic contribution is small next to the diamagnetic rate, so the measurement rests on a difference of two large numbers.'],
+  ['I(para)/I(dia)',(v,p)=>p.r<10,'Within ten \u00e5ngstr\u00f6m the effect is very steep, and the flexibility of the label itself becomes the dominant uncertainty in the distance.']]});
 })();
