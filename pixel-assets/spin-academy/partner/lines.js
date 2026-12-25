@@ -2488,4 +2488,156 @@ A('radical-scavenging',{page:'spin_chemistry',
   ['Scavenged fraction at zero field',v=>v>0.6,'Most radicals are scavenged. Little recombination is left, and with it little of the spin chemistry.'],
   ['Scavenged fraction at zero field',v=>v<0.05,'Almost nothing is being scavenged, so this is effectively the unscavenged experiment.'],
   ['Field effect with scavenger (%)',(v,p)=>p.kx>10*p.kS,'Scavenging is an order of magnitude faster than recombination, so the pair is intercepted before its spin state can decide anything.']]});
+
+/* Spin Academy: nuclear and electron polarization from radical pairs */
+
+A('cidnp-net',{page:'spin_chemistry',
+ try:'flip the precursor and watch the Kaptein sign reverse with it.',
+ ok:'A net polarization whose sign follows Kaptein\u2019s rule from the precursor, the g difference and the hyperfine sign.',
+ start:'Two orders of magnitude over thermal polarization, created by the reaction itself. This is why photo-CIDNP is detectable in a single scan.',
+ rules:[
+  ['Kaptein sign \u0393_n',v=>typeof v==='string'&&v.indexOf('emission')>=0,'Emission: the product of the four signs in Kaptein\u2019s rule is negative. Reverse any one of them and this line turns into absorption.'],
+  ['Enhancement over \u00b9H equilibrium',v=>Math.abs(v)>100,'Two orders of magnitude over thermal polarization, created by the reaction itself. This is why photo-CIDNP is detectable in a single scan.'],
+  ['Enhancement over \u00b9H equilibrium',v=>Math.abs(v)<5,'Little enhancement. Net CIDNP needs a g difference: with identical radicals there is nothing to sort the nuclear states by.'],
+  ['Nuclear polarization',(v,p)=>Math.abs(p.a)<0.2,'A hyperfine coupling this small sorts the nuclear states very slowly, so little net polarization can build up during the pair lifetime.']]});
+
+A('cidnp-multiplet',{page:'spin_chemistry',
+ try:'move both couplings onto the same radical and watch the multiplet sign change.',
+ ok:'A multiplet effect with no net polarization: one half of the line absorbs and the other emits.',
+ start:'No net polarization at all: this is a pure multiplet effect, which integrates to zero and so is easy to miss in a poorly phased spectrum.',
+ rules:[
+  ['Kaptein multiplet sign \u0393_m',v=>typeof v==='string'&&v.indexOf('E/A')>=0,'Emission then absorption across the multiplet. The sign is the product of the precursor, the two hyperfine signs, the coupling sign and whether the nuclei are on the same radical.'],
+  ['Net polarization of spin 1',(v,p,m)=>Math.abs(v)<0.01*Math.abs(m['Two-spin order \u27e84I\u2081zI\u2082z\u27e9']),'No net polarization at all: this is a pure multiplet effect, which integrates to zero and so is easy to miss in a poorly phased spectrum.'],
+  ['Two-spin order \u27e84I\u2081zI\u2082z\u27e9',v=>Math.abs(v)<0.1,'Little two-spin order, so there is hardly any multiplet effect to see.'],
+  ['Net polarization of spin 1',(v,p)=>Math.abs(p.dg)>1,'A g difference this large adds a net effect on top of the multiplet one, and the two can be hard to separate in a real spectrum.']]});
+
+A('time-resolved-cidnp',{page:'spin_chemistry',
+ try:'raise the radical concentration and watch the second-order termination take over.',
+ ok:'A geminate polarization followed by a slower contribution from free encounters.',
+ start:'A geminate polarization followed by a slower contribution from free encounters.',
+ rules:[
+  ['Final / geminate polarization',v=>v>1.5,'Free encounters are adding substantially to the geminate polarization. The two contributions have different signs in some systems, which is how they are told apart.'],
+  ['Final / geminate polarization',v=>v<0.5,'Most of the geminate polarization is lost again, which nuclear relaxation in the radical does if the radicals live long enough.'],
+  ['Second-order half-life (\u00b5s)',(v,p)=>v>p.T1,'The radicals live longer than the nuclear relaxation time, so the polarization decays in the radical before the products form.'],
+  ['Second-order half-life (\u00b5s)',(v,p)=>p.tm<v,'Your window ends before the radicals have half decayed, so the later kinetics are not sampled.']]});
+
+A('cidnp-low-field',{page:'spin_chemistry',
+ try:'change the exchange coupling and watch the polarization peak move with twice its value.',
+ ok:'A low-field CIDNP maximum near the level crossing, which is where biradicals polarize most strongly.',
+ start:'The maximum sits at the level crossing, where a triplet level meets the singlet. Low-field CIDNP measures the exchange coupling this way. A very large polarization, far beyond the high-field value. Low field is where CIDNP is strongest, and also where it is hardest to detect.',
+ rules:[
+  ['At field (mT)',(v,p,m)=>Math.abs(v-m['Level crossing 2|J| (mT)'])<0.25*m['Level crossing 2|J| (mT)'],'The maximum sits at the level crossing, where a triplet level meets the singlet. Low-field CIDNP measures the exchange coupling this way.'],
+  ['Largest polarization',v=>Math.abs(v)>0.5,'A very large polarization, far beyond the high-field value. Low field is where CIDNP is strongest, and also where it is hardest to detect.'],
+  ['Level crossing 2|J| (mT)',(v,p)=>p.Bm<v,'The sweep ends before the crossing, so the feature is off the plot.'],
+  ['Largest polarization',(v,p)=>Math.abs(p.J)>200,'An exchange coupling of hundreds of millitesla puts the crossing far out, where a laboratory sweep may not reach it and the pair has usually reacted before arriving.']]});
+
+A('stimulated-nuclear-polarization',{page:'spin_chemistry',
+ try:'raise the microwave field and watch the nuclear polarization appear only on resonance.',
+ ok:'Microwave-induced nuclear polarization, with lines separated by the hyperfine coupling.',
+ start:'No polarization at all without the microwaves, which is what makes this a clean resonance experiment: everything you see is driven.',
+ rules:[
+  ['Polarization without microwaves',v=>Math.abs(v)<1e-6,'No polarization at all without the microwaves, which is what makes this a clean resonance experiment: everything you see is driven.'],
+  ['Line separation expected (mT)',(v,p)=>v<2*p.B1,'The microwave field is comparable with the hyperfine splitting, so the lines are power broadened into one.'],
+  ['Resonance field (mT)',(v,p)=>p.f<1,'A low microwave frequency, which puts the experiment in the field range where the exchange coupling and the hyperfine terms compete.'],
+  ['Line separation expected (mT)',(v,p)=>p.kS>1000,'The pair reacts in a nanosecond, which leaves the microwaves almost no time to act.']]});
+
+A('solid-state-photo-cidnp',{page:'spin_chemistry',
+ try:'tune the electron frequency difference onto the nuclear one and watch three-spin mixing switch on.',
+ ok:'Three-spin mixing is producing polarization many times the thermal value, with no magnet sweep at all.',
+ start:'Three-spin mixing is producing polarization many times the thermal value, with no magnet sweep at all.',
+ rules:[
+  ['Relative to thermal at 230 K',v=>Math.abs(v)>10,'An order of magnitude over thermal polarization in a solid, built up one photocycle at a time. This is what makes photo-CIDNP magic-angle spinning work.'],
+  ['Relative to thermal at 230 K',v=>Math.abs(v)<1,'Below the thermal polarization, so the experiment would gain nothing over simply waiting.'],
+  ['Polarization per photocycle',(v,p)=>p.Bp>30,'A large pseudosecular term, which drives the three-spin mixing hard. That term is what couples the nuclear spin to the electron pair; without it there would be no polarization at all.'],
+  ['Polarization per photocycle',(v,p)=>p.kT>p.kS,'The triplet channel is now the faster one, which reverses the differential decay contribution. Three-spin mixing and differential decay can add or oppose, and their balance sets the sign.']]});
+
+A('photo-cidnp-protein',{page:'spin_chemistry',
+ try:'bury the tryptophan and watch its polarization disappear.',
+ ok:'Most dye triplets are quenched by the protein, so the accessible residues will polarize strongly.',
+ start:'Most dye triplets are quenched by the protein, so the accessible residues will polarize strongly.',
+ rules:[
+  ['Dye triplets quenched by protein (%)',v=>v<50,'Less than half the triplets reach the protein, so much of the light is wasted and the polarization is diluted.'],
+  ['Dye triplets quenched by protein (%)',(v,p)=>p.w<0.2&&p.y<0.2,'Neither aromatic residue is accessible, so there is almost nothing to polarize: this experiment reports the surface, not the sequence.'],
+  ['Dye triplets quenched by protein (%)',(v,p)=>p.c>5,'A high protein concentration quenches efficiently and broadens the lines through aggregation and viscosity.'],
+  ['Dye triplets quenched by protein (%)',(v,p)=>p.lw>50,'Broad lines. Photo-CIDNP gives large enhancements, and in a large protein the linewidth is what limits what you can read.']]});
+
+A('cidep-rpm',{page:'spin_chemistry',
+ try:'change the sign of the exchange coupling and watch the pattern reverse.',
+ ok:'A low-field emission, high-field absorption pattern, which Kaptein\u2019s rule predicts from the precursor and the sign of J.',
+ start:'A low-field emission, high-field absorption pattern, which Kaptein’s rule predicts from the precursor and the sign of J.',
+ rules:[
+  ['Pattern',(v,p,m)=>v!==m['Rule: triplet precursor, J < 0 : E/A'.replace(' : E/A','')],'The pattern differs from the simple rule, because the added net polarization or the g difference is competing with the radical-pair term.'],
+  ['Pattern',v=>typeof v==='string'&&v.indexOf('A/E')>=0,'Absorption then emission. Flip the precursor or the sign of the exchange coupling and this reverses: those two signs are what the rule multiplies.'],
+  ['Field separation of centres (mT)',(v,p)=>v<2*p.lw,'The two radicals are not resolved from each other, so the two halves of the pattern overlap and partly cancel.'],
+  ['Field separation of centres (mT)',(v,p)=>p.f>75,'At high frequency the two radicals separate by their g values, which makes the pattern easier to assign and the spectrometer much harder to build.']]});
+
+A('cidep-triplet-mechanism',{page:'spin_chemistry',
+ try:'even out the sublevel populations and watch the polarization vanish.',
+ ok:'Polarization carried over from the selectively populated triplet, many times the thermal value.',
+ start:'Tens of times the thermal polarization, inherited rather than generated. The triplet mechanism gives a net effect across the whole spectrum, unlike the radical-pair one.',
+ rules:[
+  ['Sign',v=>typeof v==='string'&&v.indexOf('emission')>=0,'Emission, which here means the upper level is the more populated: the triplet was born with its sublevels unequally filled and the radicals inherit it.'],
+  ['Relative to thermal at 298 K',v=>Math.abs(v)>50,'Tens of times the thermal polarization, inherited rather than generated. The triplet mechanism gives a net effect across the whole spectrum, unlike the radical-pair one.'],
+  ['Triplet spin\u2013lattice rate (\u00b5s\u207b\u00b9)',(v,p)=>v>p.kq,'The triplet relaxes faster than it reacts, so the sublevel populations are evened out before the radicals are formed and little polarization survives.'],
+  ['Polarization, n(lower) \u2212 n(upper)',(v,p)=>p.px>p.pz,'The x sublevel is now the most populated, which reverses the inherited polarization: the sign comes from which sublevel the intersystem crossing fills.']]});
+
+A('cidep-rtpm',{page:'spin_chemistry',
+ try:'start from a doublet rather than a quartet and watch the sign reverse.',
+ ok:'Net emission from the radical-triplet pair, which is the usual sign when a triplet is quenched by a stable radical.',
+ start:'Strong polarization. The radical-triplet mechanism is efficient because the quartet and doublet states are mixed by the exchange interaction at every encounter.',
+ rules:[
+  ['Net sign',v=>typeof v==='string'&&v.indexOf('absorption')>=0,'Absorption, which points to the doublet precursor: quenching of an excited singlet gives the opposite sign to quenching of a triplet.'],
+  ['Relative to thermal at 298 K',v=>Math.abs(v)>50,'Strong polarization. The radical-triplet mechanism is efficient because the quartet and doublet states are mixed by the exchange interaction at every encounter.'],
+  ['Polarization, n(lower) \u2212 n(upper)',(v,p)=>Math.abs(p.J0)>3000,'An exchange at contact of several terahertz is far beyond any real encounter pair; the mixing saturates long before this.'],
+  ['Relative to thermal at 298 K',(v,p)=>p.tj>1,'A long exchange decay time means the pair stays strongly coupled, which saturates the mixing rather than enhancing it.']]});
+
+A('cidep-kinetics',{page:'spin_chemistry',
+ try:'raise the microwave power and watch the decay rate change regime.',
+ ok:'Weak microwaves, so the decay reports relaxation and chemistry rather than the drive.',
+ start:'Relaxation dominates the decay, so the trace measures T₁ rather than the chemistry.',
+ rules:[
+  ['Regime',v=>typeof v==='string'&&v.indexOf('nutation')>=0,'The drive is strong enough to nutate the spins and broaden the line, so the decay of this trace mixes T\u2081, T\u2082 and the microwave field. A rate read from it is not a relaxation time.'],
+  ['Low-power decay rate 1/T\u2081 + k (\u00b5s\u207b\u00b9)',(v,p)=>1/p.T1>5*p.kc,'Relaxation dominates the decay, so the trace measures T\u2081 rather than the chemistry.'],
+  ['Low-power decay rate 1/T\u2081 + k (\u00b5s\u207b\u00b9)',(v,p)=>p.kc>5/p.T1,'Chemical decay dominates, so the polarization is lost with the radicals rather than relaxing away.'],
+  ['Low-power decay rate 1/T\u2081 + k (\u00b5s\u207b\u00b9)',(v,p)=>p.tr>0.5/v,'The detector rise time is a sizeable fraction of the decay, so the early part of the trace is instrumental.']]});
+
+A('scrp-trepr',{page:'spin_chemistry',
+ try:'raise the exchange coupling and watch the four lines spread into two pairs.',
+ ok:'The antiphase pattern of a spin-correlated pair, which integrates to nearly nothing.',
+ start:'The spectrum integrates to almost zero, which is the signature of a spin-correlated pair: every absorptive line has an emissive partner.',
+ rules:[
+  ['Net intensity / absolute',v=>Math.abs(v)<0.01,'The spectrum integrates to almost zero, which is the signature of a spin-correlated pair: every absorptive line has an emissive partner.'],
+  ['Polarization pattern, low to high field',v=>typeof v==='string'&&v.indexOf('E/A')>=0,'Emission then absorption, which with a singlet precursor points to the sign of the exchange and dipolar couplings taken together.'],
+  ['g-shift between radicals (mT)',(v,p)=>v<2*p.lw,'The two radicals are not resolved, so the antiphase pattern partly cancels and the apparent intensity is small.'],
+  ['Net intensity / absolute',(v,p)=>Math.abs(p.D)>50,'A large dipolar splitting spreads the antiphase lines well apart. As it shrinks they coincide in pairs and cancel: the splitting is what makes a spin-correlated pair visible at all.']]});
+
+A('oop-eseem',{page:'spin_chemistry',
+ try:'move the two radicals apart and watch the modulation frequency fall as the inverse cube.',
+ ok:'A clean out-of-phase modulation at the dipolar frequency, which gives the distance without a pump pulse.',
+ start:'A clean out-of-phase modulation at the dipolar frequency, which gives the distance without a pump pulse.',
+ rules:[
+  ['Best first pulse',(v,p)=>Math.abs(p.th-45)>15,'The first pulse is away from 45 degrees, which is where the out-of-phase echo is largest for a spin-correlated pair.'],
+  ['Dipolar frequency \u03bd_\u22a5 (MHz)',(v,p)=>p.tm<2/v,'Your window holds less than two periods of the modulation, so the frequency and hence the distance is poorly defined.'],
+  ['Dipolar frequency \u03bd_\u22a5 (MHz)',(v,p)=>p.sr>0.2,'A broad distance distribution damps the modulation after the first period, leaving a mean distance and little else.'],
+  ['Dipolar frequency \u03bd_\u22a5 (MHz)',(v,p)=>Math.abs(p.J)>0.3*v,'The exchange coupling is a sizeable fraction of the dipolar one, so the frequency no longer gives the distance directly: the two have to be separated.']]});
+
+A('ciss-trepr',{page:'spin_chemistry',
+ try:'raise the CISS angle towards 90 degrees and watch the initial state leave the singlet.',
+ ok:'A partly spin-polarized initial state, which is what chirality-induced spin selectivity is claimed to produce.',
+ start:'A partly spin-polarized initial state, which is what chirality-induced spin selectivity is claimed to produce.',
+ rules:[
+  ['Singlet fraction of initial state',v=>v<0.6,'The initial state is far from a singlet, which is the whole claim of CISS: the chirality of the bridge sorts the electron spins as they transfer.'],
+  ['Singlet fraction of initial state',v=>v>0.95,'Essentially a singlet initial state, so this is an ordinary spin-correlated pair and nothing here distinguishes a chiral bridge.'],
+  ['Initial \u27e82S_z\u27e9 of the two electrons',(v,p)=>typeof p.hand==='string'&&p.hand.indexOf('Racemic')>=0,'A racemic mixture averages the two handednesses, which cancels the polarization that a single enantiomer would show. That comparison is the control the claim rests on.'],
+  ['Singlet fraction of initial state',(v,p)=>Math.abs(p.th-90)>60,'With the chiral axis nearly along the field the pattern changes character, so the orientation has to be controlled before any CISS signature can be claimed.']]});
+
+A('triplet-sublevel-mfe',{page:'spin_chemistry',
+ try:'make the three sublevel decay rates equal and watch the field effect disappear.',
+ ok:'A d-type effect: the field mixes sublevels that decay at different rates, and the radical yield follows.',
+ start:'A large effect. The d-type mechanism works because the three triplet sublevels react at different rates, and the field changes which of them the molecule occupies.',
+ rules:[
+  ['Effect at largest field (%)',v=>Math.abs(v)>20,'A large effect. The d-type mechanism works because the three triplet sublevels react at different rates, and the field changes which of them the molecule occupies.'],
+  ['Effect at largest field (%)',(v,p)=>Math.abs(p.kz-p.kx)<0.05*Math.max(p.kx,1),'The sublevels now decay at nearly the same rate, so the field has nothing to change: this mechanism needs the anisotropy of the decay, not of the energy.'],
+  ['Radical yield at zero field',(v,p)=>p.kd>100,'The radicals form faster than the sublevels decay, so the branching is decided before the field can matter.'],
+  ['Effect at largest field (%)',(v,p)=>Math.abs(p.D)>500,'A zero-field splitting of hundreds of gigahertz, which is the heavy-atom regime: the field has to compete with it, and at these values it barely can.']]});
 })();
