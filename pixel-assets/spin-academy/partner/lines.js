@@ -3858,4 +3858,186 @@ A('fibre-coupling',{page:'optics_beams',
   ['Loss (dB)',v=>v>3,'More than half the light is lost. At this point it is worth checking the mode size before touching the alignment further.'],
   ['Offset for 1 dB extra loss (\u00b5m)',v=>v<1,'A micron of movement costs a decibel. Single-mode coupling is a sub-micron business, which is why these things are glued.'],
   ['Limit from mode sizes (%)',v=>v<80,'The mode sizes are too different for good coupling, however well aligned: a lens of the right magnification is the fix, not a finer stage.']]});
+
+/* Optics Academy: components */
+
+A('metal-mirror',{page:'optics_components',
+ try:'turn the mirror towards grazing incidence and watch the two polarizations separate.',
+ ok:'A good metal mirror: over ninety-eight per cent in both polarizations, with some retardance between them.',
+ start:'A good metal mirror: over ninety-eight per cent in both polarizations, with some retardance between them.',
+ rules:[
+  ['Retardance between p and s (\u00b0)',v=>Math.abs(v)>30,'A large phase difference between the polarizations. A metal mirror at a steep angle turns linear light elliptical, which is why periscopes are built in pairs that undo each other.'],
+  ['Reflectance p (%)',(v,p,m)=>m['Reflectance s (%)']-v>3,'The two polarizations now differ by several per cent, so the mirror is partly a polarizer as well.'],
+  ['Reflectance s (%)',v=>v<80,'Less than four fifths reflected. At this wavelength the metal is a poor mirror, and most of what is lost ends up as heat in the first few nanometres.'],
+  ['1/e intensity depth (nm)',(v,p)=>p.d<3*v,'The film is only a few skin depths thick, so an appreciable amount leaks through: a mirror this thin is partly a beamsplitter.']]});
+
+A('parabolic-mirror',{page:'optics_components',
+ try:'move off axis by a degree and watch the parabola\u2019s perfect focus break up.',
+ ok:'On axis a parabola focuses perfectly, with the spot set by diffraction alone.',
+ start:'The geometrical spot is far smaller than the Airy disc, so this focus is diffraction-limited: a parabola has no spherical aberration at all. A very fast mirror. There is no spherical aberration to worry about, but the alignment tolerances tighten as the square of the speed.',
+ rules:[
+  ['RMS width in the focal plane (\u00b5m)',(v,p,m)=>v<0.2*m['Airy radius (\u00b5m)'],'The geometrical spot is far smaller than the Airy disc, so this focus is diffraction-limited: a parabola has no spherical aberration at all.'],
+  ['RMS width in the focal plane (\u00b5m)',(v,p,m)=>v>3*m['Airy radius (\u00b5m)'],'Several times the Airy radius. Off axis a parabola suffers coma badly, which is why off-axis instruments use more than one mirror.'],
+  ['f-number',v=>v<1.5,'A very fast mirror. There is no spherical aberration to worry about, but the alignment tolerances tighten as the square of the speed.'],
+  ['RMS width in the focal plane (\u00b5m)',(v,p)=>typeof p.ty==='string'&&p.ty.indexOf('Spherical')>=0&&v>0,'A sphere, not a parabola: the outer zones focus short, and that difference is spherical aberration.']]});
+
+A('beamsplitter',{page:'optics_components',
+ try:'change the relative phase of the two inputs and watch the power swap between the ports.',
+ ok:'An even split with the power conserved between the two outputs.',
+ start:'Full visibility: the two inputs are matched in power, so they can cancel completely at one port and add at the other.',
+ rules:[
+  ['Sum (mW)',(v,p)=>Math.abs(v-(p.I1+p.I2))>0.01*(p.I1+p.I2)&&p.l>0,'Power is missing from the outputs, which is the loss you specified. A lossless splitter must conserve it, whatever the phase.'],
+  ['Visibility at port A',v=>v>0.99,'Full visibility: the two inputs are matched in power, so they can cancel completely at one port and add at the other.'],
+  ['Visibility at port A',v=>v<0.5,'Poor visibility, because the two inputs are unequal or the split is uneven. Interference needs the interfering amplitudes to match, not merely to meet.'],
+  ['Port A (mW)',(v,p,m)=>Math.abs(v-m['Port B (mW)'])>0.5*Math.max(v,m['Port B (mW)']),'Almost everything has gone to one port. That is interference, not splitting: the phase decides which port, and the other one goes dark.']]});
+
+A('ar-coating',{page:'optics_components',
+ try:'switch between the coating designs and watch what each one costs in reflectance.',
+ ok:'A single layer taking the surface from four per cent down to about one.',
+ start:'The outer layer is not at the ideal index, which is the square root of the substrate’s. Magnesium fluoride at 1.38 is the usual compromise, because nothing durable sits lower.',
+ rules:[
+  ['Reflectance at design wavelength, 0\u00b0 (%)',v=>v<0.1,'Under a tenth of a per cent: as good as a coating gets at one wavelength, which is what a V-coat is for.'],
+  ['Ideal single-layer index',(v,p,m)=>Math.abs(p.n1-v)>0.1,'The outer layer is not at the ideal index, which is the square root of the substrate\u2019s. Magnesium fluoride at 1.38 is the usual compromise, because nothing durable sits lower.'],
+  ['Reflectance at design wavelength, 0\u00b0 (%)',(v,p,m)=>v>=m['Bare surface (%)'],'The coating is making the surface worse than bare glass, which a quarter-wave layer of too high an index will do.'],
+  ['Reflectance at design wavelength, 0\u00b0 (%)',(v,p)=>p.th>45,'At this angle the layers no longer look a quarter wave thick, and the coating drifts away from its design. Coatings are specified for an angle as much as a wavelength.']]});
+
+A('bragg-mirror',{page:'optics_components',
+ try:'add pairs and watch the reflectance climb towards one while the stop band stays put.',
+ ok:'Eight pairs give better than 99.9 per cent, over a stop band some two hundred nanometres wide.',
+ start:'Eight pairs give better than 99.9 per cent, over a stop band some two hundred nanometres wide.',
+ rules:[
+  ['Peak reflectance (%)',v=>v>99.99,'Better than any metal mirror can manage. The reflectance approaches one geometrically with the number of pairs, which is how cavity mirrors reach parts per million of loss.'],
+  ['Peak reflectance (%)',v=>v<90,'Too few pairs, or too little contrast between the indices: both enter the same ratio, and the reflectance follows it.'],
+  ['Analytic value (%)',(v,p,m)=>Math.abs(v-m['Peak reflectance (%)'])>0.01,'The layer-by-layer calculation and the analytic formula no longer agree, which happens away from normal incidence or the design wavelength.'],
+  ['Total thickness (\u00b5m)',(v,p)=>p.N>25,'A thick stack. Each pair adds reflectance and also stress and absorption, so very high reflectors are a balance rather than a count.']]});
+
+A('bandpass-filter',{page:'optics_components',
+ try:'tilt the filter and watch the pass band walk towards the blue.',
+ ok:'A narrow pass band a few nanometres wide, with most of the light through at the peak.',
+ start:'A narrow pass band a few nanometres wide, with most of the light through at the peak.',
+ rules:[
+  ['Peak wavelength at the tilt (nm)',(v,p)=>p.nm-v>2,'Tilting has moved the band to the blue, and it only ever moves that way. This is the standard trick for fine-tuning a filter, and the standard trap when one is used in a converging beam.'],
+  ['Line width, FWHM (nm)',v=>v<1,'A sub-nanometre pass band. The mirrors are highly reflective and the spacer is thin, which is a Fabry-Perot in all but name.'],
+  ['Peak transmission at 0\u00b0 (%)',v=>v<80,'A fifth of the light is lost at the peak. Narrowing the band with more pairs always costs peak transmission.'],
+  ['Line width, FWHM (nm)',(v,p)=>p.m>4,'A high-order spacer narrows the band and brings its neighbours closer: the free spectral range falls as the order rises.']]});
+
+A('polarizer',{page:'optics_components',
+ try:'remove the middle polarizer and watch the light that was getting through disappear.',
+ ok:'The middle polarizer lets an eighth of the unpolarized light through a crossed pair.',
+ start:'The middle polarizer lets an eighth of the unpolarized light through a crossed pair.',
+ rules:[
+  ['Transmission of unpolarized light (%)',(v,p,m)=>typeof p.mid==='string'&&p.mid.indexOf('Removed')>=0,'With the middle polarizer gone, the crossed pair blocks almost everything. Adding a polarizer between them lets light through, which no classical picture of filters would allow.'],
+  ['Ideal value (%)',(v,p,m)=>Math.abs(v-m['Transmission of unpolarized light (%)'])>0.5,'The measured transmission is noticeably below the ideal value, which is the finite extinction of real polarizers showing up.'],
+  ['Leakage of crossed pair (%)',v=>v>0.1,'A tenth of a per cent leaks through the crossed pair. For imaging that is enough to wash out the contrast, which is why extinction ratios are quoted in powers of ten.'],
+  ['Transmission of unpolarized light (%)',(v,p)=>Math.abs(Math.abs(p.a2-p.a1)-45)>20&&p.mid.indexOf('Present')>=0,'The middle polarizer is away from forty-five degrees, which is where the three-polarizer trick works best: each step turns the polarization halfway.']]});
+
+A('wave-plate',{page:'optics_components',
+ try:'use the plate away from its design wavelength and watch the circular light go elliptical.',
+ ok:'A quarter-wave plate at forty-five degrees: linear light in, circular light out.',
+ start:'Exactly circular, which needs both a quarter wave of retardance and a fast axis at forty-five degrees. Either one wrong and the light is elliptical.',
+ rules:[
+  ['Orientation of ellipse (\u00b0)',v=>typeof v==='string'&&v.indexOf('circular')>=0,'Exactly circular, which needs both a quarter wave of retardance and a fast axis at forty-five degrees. Either one wrong and the light is elliptical.'],
+  ['Retardance at used wavelength (waves)',(v,p)=>Math.abs(v-0.25)>0.03&&Math.abs(v-0.5)>0.03&&Math.abs(v-Math.round(v))>0.03,'The retardance is not a useful fraction at this wavelength. A plate is cut for one colour, and a high-order plate drifts fastest.'],
+  ['Plate thickness (\u00b5m)',(v,p)=>p.m>0&&v>200,'A thick, high-order plate. It is easier to make and far more sensitive to wavelength and temperature than a true zero-order one.'],
+  ['Power still in input polarization (%)',(v,p)=>v>95&&Math.abs(p.th)<5,'With the fast axis along the input polarization the plate does nothing at all: retardance needs both components to act on.']]});
+
+A('fresnel-rhomb',{page:'optics_components',
+ try:'move the internal angle to the maximum and watch the retardance peak.',
+ ok:'Two internal reflections giving ninety degrees of retardance, a quarter-wave plate made of glass alone.',
+ start:'Within two degrees of a quarter wave, and unlike a wave plate this is nearly independent of wavelength: the retardance comes from total internal reflection, not from a thickness.',
+ rules:[
+  ['Total retardance (\u00b0)',v=>Math.abs(v-90)<2,'Within two degrees of a quarter wave, and unlike a wave plate this is nearly independent of wavelength: the retardance comes from total internal reflection, not from a thickness.'],
+  ['Retardance per reflection (\u00b0)',(v,p,m)=>Math.abs(v-m['Largest per reflection (\u00b0)'])<0.5,'Working at the maximum, where the retardance is least sensitive to the angle of the rhomb.'],
+  ['Critical angle (\u00b0)',(v,p)=>p.th<v,'Below the critical angle there is no total internal reflection, so the light simply leaves and there is no retardance to speak of.'],
+  ['Largest per reflection (\u00b0)',(v,p)=>p.N*v<90,'Even at its best this glass cannot reach a quarter wave in this many reflections: a higher index or another bounce is needed.']]});
+
+A('diffraction-grating',{page:'optics_components',
+ try:'widen the illuminated patch and watch the resolving power grow with the number of grooves.',
+ ok:'A first-order spectrum with a resolving power of fifteen thousand across this width.',
+ start:'A first-order spectrum with a resolving power of fifteen thousand across this width.',
+ rules:[
+  ['Resolving power, order 1',v=>v>100000,'A resolving power above a hundred thousand, which is set by nothing more than the number of illuminated grooves times the order.'],
+  ['Smallest line separation (nm)',v=>v<0.01,'Separating lines a hundredth of a nanometre apart: this is the regime of atomic spectroscopy.'],
+  ['Littrow blaze wavelength (nm)',(v,p)=>Math.abs(v-p.nm)>0.3*p.nm,'The grating is blazed well away from the wavelength in use, so most of the light goes into orders you are not looking at.'],
+  ['First-order angle (\u00b0)',(v,p)=>p.g*p.nm*1e-6>1,'The groove spacing is close to the wavelength: the first order is near grazing and the higher orders have gone altogether.']]});
+
+A('optical-fibre',{page:'optics_components',
+ try:'widen the core and watch the fibre stop being single-mode.',
+ ok:'A single-mode fibre at this wavelength, with three quarters of the power inside the core.',
+ start:'Single mode: the V number is below 2.405, so only the fundamental is guided and the fibre has no modal dispersion at all.',
+ rules:[
+  ['Guided LP modes',v=>v===1,'Single mode: the V number is below 2.405, so only the fundamental is guided and the fibre has no modal dispersion at all.'],
+  ['Guided LP modes',v=>v>5,'Several modes are guided. A multimode fibre carries more light and smears a pulse, because each mode travels its own path length.'],
+  ['Power in the core (%)',v=>v<60,'Much of the light travels in the cladding, which happens near cut-off: the mode is weakly bound and sensitive to bending.'],
+  ['Single-mode above (nm)',(v,p)=>p.nm<v,'Below the cut-off wavelength this fibre is no longer single-mode, however it is spliced.']]});
+
+A('optical-isolator',{page:'optics_components',
+ try:'detune the field and watch the isolation collapse while the forward path barely notices.',
+ ok:'Forty decibels of isolation with almost no insertion loss: a one-way street for light.',
+ start:'Better than thirty-five decibels backwards. Faraday rotation is not reciprocal, so the return path adds to the rotation instead of undoing it.',
+ rules:[
+  ['Isolation (dB)',v=>v>35,'Better than thirty-five decibels backwards. Faraday rotation is not reciprocal, so the return path adds to the rotation instead of undoing it.'],
+  ['Isolation (dB)',v=>v<25,'Poor isolation. Either the rotation is off forty-five degrees or the polarizers cannot extinguish what reaches them.'],
+  ['Faraday rotation (\u00b0)',v=>Math.abs(Math.abs(v)-45)>3,'The rotation has drifted from forty-five degrees, which is the one angle at which the output polarizer can pass the forward beam and block the return.'],
+  ['Insertion loss (dB)',v=>v>0.5,'Half a decibel lost going forward, which matters when an isolator sits inside a cavity or in front of an amplifier.']]});
+
+A('acousto-optic',{page:'optics_components',
+ try:'shorten the interaction length and watch the Bragg regime turn into Raman-Nath.',
+ ok:'The Bragg regime, with most of the light in a single first order and shifted by the drive frequency.',
+ start:'The drive is well past what full diffraction needs, so the light is being driven back out of the first order.',
+ rules:[
+  ['Regime',v=>typeof v==='string'&&v.indexOf('Raman')>=0,'The Raman-Nath regime: the sound column is thin, so the light sees a phase grating and spreads into many orders rather than one.'],
+  ['Efficiency at the Bragg angle (%)',v=>v>90,'Nearly all the light is deflected. Driving past this point pumps it back into the zero order, which is why the acoustic power has a best value rather than a biggest one.'],
+  ['Rise time 10\u201390 % (ns)',(v,p)=>v>200,'A slow modulator: the switching time is the sound\u2019s crossing of the optical beam, so a tighter focus is what makes one fast.'],
+  ['Power for full diffraction (W)',(v,p)=>p.P>1.5*v,'The drive is well past what full diffraction needs, so the light is being driven back out of the first order.']]});
+
+A('electro-optic',{page:'optics_components',
+ try:'move the bias away from the quadrature point and watch the second harmonic appear.',
+ ok:'Biased at quadrature, where the modulation is linear and the mean transmission is a half.',
+ start:'Sitting at quadrature, the steepest and most linear part of the curve. This is where an amplitude modulator is biased and held. A high half-wave voltage. In the longitudinal geometry it does not depend on the crystal length at all, which is why a transverse device is used when volts matter.',
+ rules:[
+  ['Mean transmission',v=>Math.abs(v-0.5)<0.01,'Sitting at quadrature, the steepest and most linear part of the curve. This is where an amplitude modulator is biased and held.'],
+  ['Third to first harmonic',v=>v>0.05,'Visible distortion: the drive is a large fraction of the half-wave voltage, and a sinusoidal curve cannot follow it linearly.'],
+  ['Half-wave voltage (V)',(v,p)=>v>2000&&typeof p.ty==='string'&&p.ty.indexOf('Longitudinal')>=0,'A high half-wave voltage. In the longitudinal geometry it does not depend on the crystal length at all, which is why a transverse device is used when volts matter.'],
+  ['Modulation depth',v=>v<0.05,'Barely any modulation. Below a few per cent the drive is doing little more than dithering the transmission.']]});
+
+A('slm',{page:'optics_components',
+ try:'drop to a handful of phase levels and watch the light leak into the other orders.',
+ ok:'Eight phase levels put most of the light into the first order, close to the quantization limit.',
+ start:'Eight phase levels put most of the light into the first order, close to the quantization limit.',
+ rules:[
+  ['First-order efficiency (%)',(v,p,m)=>v>0.95*m['Quantized-step limit sinc\u00b2(1/M) (%)'],'Almost everything the quantization allows is going into the wanted order; the number of phase levels is now what limits it.'],
+  ['Undiffracted light (%)',v=>v>5,'A noticeable zero order. An incomplete phase stroke leaves light undeflected, and it lands in the middle of the pattern where it is least welcome.'],
+  ['First-order efficiency (%)',(v,p)=>p.q<=2,'Two phase levels is a binary grating: it cannot tell the first order from the minus-first, so at best a fifth of the light goes where you want.'],
+  ['Steering angle (\u00b0)',(v,p)=>p.P<4,'Only a few pixels per period, which is the steepest grating this pitch allows and the least efficient one.']]});
+
+A('microlens-array',{page:'optics_components',
+ try:'add defocus until the spots leave their cells and watch the fit break down.',
+ ok:'The spot shifts stay well inside their cells, and the fitted wavefront matches what went in.',
+ start:'The spot shifts stay well inside their cells, and the fitted wavefront matches what went in.',
+ rules:[
+  ['Largest spot shift (\u00b5m)',(v,p,m)=>v>0.5*m['Dynamic range (\u00b5m)'],'The spots have moved more than halfway to their cell boundaries. Beyond the boundary a Shack-Hartmann sensor cannot tell which lenslet a spot came from, and the measurement fails outright.'],
+  ['RMS wavefront error, fit (\u00b5m)',(v,p)=>Math.abs(v-Math.hypot(p.Wd,p.Wa,p.Wc))>0.2*Math.max(1e-9,Math.hypot(p.Wd,p.Wa,p.Wc)),'The fitted wavefront differs from what was put in by more than a fifth, so the sampling or the noise is limiting what this sensor can see.'],
+  ['Fresnel number of a lenslet',v=>v<1,'A Fresnel number below one: the lenslet is diffracting rather than focusing, and the spot fills much of its cell.'],
+  ['RMS wavefront error, fit (\u00b5m)',(v,p)=>p.s>1,'Centroid noise of a micron or more. The wavefront error follows it directly, because a Shack-Hartmann sensor measures nothing but spot positions.']]});
+
+A('retroreflector',{page:'optics_components',
+ try:'spoil one of the right angles and watch the returned beam split away from the source.',
+ ok:'Three reflections send the light back where it came from, with an error of a few arcseconds.',
+ start:'The deviation follows the rule of thumb: an angle error is multiplied by about 1.6 in the returned beam, whichever face carries it.',
+ rules:[
+  ['Largest deviation from retroreflection (arcsec)',(v,p,m)=>Math.abs(v-m['Estimate 2\u00b7\u221a(2/3)\u00b7\u03b5 (arcsec)'])<0.2*m['Estimate 2\u00b7\u221a(2/3)\u00b7\u03b5 (arcsec)'],'The deviation follows the rule of thumb: an angle error is multiplied by about 1.6 in the returned beam, whichever face carries it.'],
+  ['Offset at the given distance (m)',(v,p)=>v>0.1*p.D*1e-3,'The return beam misses the source by a long way. Over the distance to the Moon, a corner cube made to arcsecond tolerances spreads its return over kilometres.'],
+  ['Largest deviation from retroreflection (arcsec)',v=>Math.abs(v)<2,'A couple of arcseconds: the beam comes back along itself whatever direction it arrived from, which is the whole purpose of the thing.'],
+  ['Offset at the given distance (m)',(v,p)=>Math.abs(p.a)>25||Math.abs(p.b)>25,'Near the edge of the acceptance angle. Beyond it a ray misses one of the three faces and does not come back at all.']]});
+
+A('photodetector',{page:'optics_components',
+ try:'raise the load resistance and watch thermal noise give way to the shot noise of the light.',
+ ok:'Forty decibels of signal to noise, limited by the thermal noise of the load.',
+ start:'Forty decibels of signal to noise, limited by the thermal noise of the load.',
+ rules:[
+  ['Limited by',v=>typeof v==='string'&&v.indexOf('shot')>=0,'Shot-noise limited: the noise now comes from the arrival statistics of the photons themselves, which is as quiet as direct detection gets.'],
+  ['Limited by',v=>typeof v==='string'&&v.indexOf('dark')>=0,'The dark current dominates. Cooling the detector is the usual answer, and it is why low-light detectors are cold.'],
+  ['Signal-to-noise ratio (dB)',v=>v<0,'The noise exceeds the signal. Narrowing the bandwidth buys signal to noise as its square root, which is why slow measurements see faint things.'],
+  ['Responsivity (A/W)',(v,p)=>p.nm>1100&&v<0.1,'Little response left at this wavelength: beyond the band gap the photon cannot make a pair, whatever the quantum efficiency says.']]});
 })();
