@@ -4040,4 +4040,176 @@ A('photodetector',{page:'optics_components',
   ['Limited by',v=>typeof v==='string'&&v.indexOf('dark')>=0,'The dark current dominates. Cooling the detector is the usual answer, and it is why low-light detectors are cold.'],
   ['Signal-to-noise ratio (dB)',v=>v<0,'The noise exceeds the signal. Narrowing the bandwidth buys signal to noise as its square root, which is why slow measurements see faint things.'],
   ['Responsivity (A/W)',(v,p)=>p.nm>1100&&v<0.1,'Little response left at this wavelength: beyond the band gap the photon cannot make a pair, whatever the quantum efficiency says.']]});
+
+/* Optics Academy: interference, coherence and polarization */
+
+A('double-slit',{page:'optics_interference',
+ try:'widen the source and watch the fringes fade without the pattern moving.',
+ ok:'Full visibility: two matched slits, a point source, and fringes a couple of millimetres apart.',
+ start:'Full visibility: two matched slits, a point source, and fringes a couple of millimetres apart.',
+ rules:[
+  ['Visibility',(v,p)=>v<0.5&&p.s>0,'The source is too wide for these slits. Each point of it makes its own fringe pattern in a slightly different place, and the sum washes them out: this is spatial coherence, not a fault of the slits.'],
+  ['Visibility',(v,p)=>v<0.9&&p.r<0.5,'The two slits pass unequal amounts of light, so the dark fringes can no longer be dark. Visibility needs matched amplitudes, not merely two paths.'],
+  ['Fringes in the central peak',v=>v<3,'Only a couple of fringes fit under the single-slit envelope, because the slits are wide next to their separation. The envelope is diffraction, the fringes interference, and the two are never separable.'],
+  ['Fresnel number d\u00b2/\u03bbL',v=>v>1,'The screen is close enough that this is no longer a far-field pattern, so the simple fringe spacing is an approximation here.']]});
+
+A('michelson',{page:'optics_interference',
+ try:'broaden the line and watch the fringes vanish as the path difference passes the coherence length.',
+ ok:'Crisp fringes: the path difference is a tiny fraction of the coherence length.',
+ start:'Crisp fringes: the path difference is a tiny fraction of the coherence length.',
+ rules:[
+  ['Visibility',(v,p,m)=>v<0.5&&p.d*2>0.5*m['Coherence length (\u00b5m)'],'The path difference is approaching the coherence length, and the fringes are going with it. This is how a Michelson measures a spectrum: the visibility against path is its Fourier transform.'],
+  ['Tilt fringes across the beam',v=>v>5,'Several straight fringes across the beam, which means the mirrors are tilted rather than parallel. Those fringes are useful for alignment and a nuisance for anything else.'],
+  ['Rings in the view',v=>v>10,'Many circular fringes. With parallel mirrors the pattern is rings of equal inclination, and their number grows with the path difference.'],
+  ['Coherence length (\u00b5m)',(v,p)=>p.dl>1,'A broad line, so the coherence length is short: white light gives fringes only within a few microns of zero path, which is what makes that position findable at all.']]});
+
+A('mach-zehnder',{page:'optics_interference',
+ try:'bias the interferometer at quadrature and watch the sensitivity to the sample peak.',
+ ok:'Biased at quadrature, with the shot-noise limit on the index change a part in a hundred million.',
+ start:'A part in a hundred thousand of a part per million. An interferometer measures phase, and phase is the quantity optics does best.',
+ rules:[
+  ['Smallest index change (10\u207b\u2076)',v=>v<1e-5,'A part in a hundred thousand of a part per million. An interferometer measures phase, and phase is the quantity optics does best.'],
+  ['Phase from the sample (rad)',v=>Math.abs(v)>Math.PI,'More than a half turn of phase: the output has wrapped, and a single reading can no longer say which fringe it is on.'],
+  ['Balanced signal A \u2212 B (mW)',(v,p)=>Math.abs(p.b)<10||Math.abs(Math.abs(p.b)-180)<10,'Biased at a fringe peak, where the output is flat against phase. The signal is largest here and the sensitivity is worst: quadrature is the place to sit.'],
+  ['Shot-noise phase error, balanced (rad)',(v,p)=>p.V<0.8,'Visibility well below one. Everything the interferometer can resolve scales with it, so the fringe contrast is worth more than extra power.']]});
+
+A('sagnac',{page:'optics_interference',
+ try:'add fibre turns and watch the rotation sensitivity grow with the enclosed area.',
+ ok:'A fibre gyroscope that resolves hundredths of a degree per hour in a second of averaging.',
+ start:'Better than a hundredth of a degree an hour, which is navigation grade: good enough to find north from the Earth’s own rotation.',
+ rules:[
+  ['Shot-noise resolution (\u00b0/h)',v=>v<0.01,'Better than a hundredth of a degree an hour, which is navigation grade: good enough to find north from the Earth\u2019s own rotation.'],
+  ['Phase shift (rad)',v=>Math.abs(v)>Math.PI,'Past half a turn of phase, so the reading has wrapped. A gyroscope at this rate needs its fringe counted, not merely measured.'],
+  ['Fibre length (m)',v=>v>2000,'Kilometres of fibre. The Sagnac phase grows with length times diameter, which is why these coils are wound rather than widened.'],
+  ['Shot-noise resolution (\u00b0/h)',(v,p)=>p.t<0.01,'A very short averaging time. The resolution improves as its square root, so a gyroscope is quoted in degrees per hour per root hertz for good reason.']]});
+
+A('fabry-perot',{page:'optics_interference',
+ try:'raise the reflectance and watch the finesse and the resolving power climb together.',
+ ok:'A finesse of sixty: narrow transmission peaks spaced by thirty gigahertz.',
+ start:'A finesse of sixty: narrow transmission peaks spaced by thirty gigahertz.',
+ rules:[
+  ['Resolving power',v=>v>1e6,'A resolving power above a million, which is what a cavity can do and a grating cannot: the light makes hundreds of passes instead of one.'],
+  ['Peak transmission',v=>v<0.5,'Half the light or more is lost at the peak. Absorption in the mirrors costs transmission in proportion to the finesse, which is why a high-finesse cavity needs very clean mirrors.'],
+  ['Finesse',v=>v<10,'A low finesse: the peaks are broad and overlap, and the cavity is behaving more like a thick etalon than a spectrometer.'],
+  ['Photon lifetime (ns)',v=>v>100,'The light stays inside for hundreds of nanoseconds, which is tens of metres of path in a cavity a few centimetres long.']]});
+
+A('newton-rings',{page:'optics_interference',
+ try:'lift the lens off the flat and watch the dark centre turn bright.',
+ ok:'A dark centre and rings that grow as the square root of their order.',
+ start:'The squared radii fall exactly on a straight line against order, with a slope of the wavelength times the radius of curvature. That is how the curvature is measured from the rings.',
+ rules:[
+  ['Radius of dark ring 1 (mm)',(v,p)=>p.g>0&&p.g<300,'The centre is no longer dark: a gap of a fraction of a wavelength is enough to change the order at the middle, which is how this test measures flatness to nanometres.'],
+  ['Slope r\u00b2 against m (mm\u00b2)',(v,p,m)=>Math.abs(v-p.nm*1e-6*p.R*1e3/p.n)<0.01*v,'The squared radii fall exactly on a straight line against order, with a slope of the wavelength times the radius of curvature. That is how the curvature is measured from the rings.'],
+  ['Dark rings in the view',v=>v>40,'Dozens of rings crowd the view, which happens with a shallow curve: they bunch towards the edge and become hard to count.'],
+  ['Dark rings in the view',v=>v<3,'Barely any rings. The surfaces are too flat, or the view too small, to build up a wavelength of gap.']]});
+
+A('thin-film',{page:'optics_interference',
+ try:'thin the film towards nothing and watch a soap film go black before it breaks.',
+ ok:'A film a few hundred nanometres thick, reflecting one colour strongly out of the white.',
+ start:'One reflection flips in phase and the other does not, which adds half a wave to the sum. A film much thinner than the wavelength is then dark, not bright: that is why a draining soap film goes black just before it bursts.',
+ rules:[
+  ['Extra half-wave from the surfaces',v=>typeof v==='string'&&v.indexOf('yes')>=0,'One reflection flips in phase and the other does not, which adds half a wave to the sum. A film much thinner than the wavelength is then dark, not bright: that is why a draining soap film goes black just before it bursts.'],
+  ['Extra half-wave from the surfaces',v=>typeof v==='string'&&v.indexOf('no')>=0,'Both reflections behave the same way, so there is no extra half wave and a vanishingly thin film is bright. Oil on water and oxide on silicon differ in exactly this.'],
+  ['Highest reflectance (%)',v=>v>20,'A strongly reflecting film, which is the regime where the two-beam picture starts to understate the reflectance: later round trips matter too.'],
+  ['Optical path difference (nm)',(v,p)=>p.th>60,'At this angle the path through the film is much shorter than at normal incidence, which is why the colours of a film shift towards the blue as it is tilted.']]});
+
+A('temporal-coherence',{page:'optics_interference',
+ try:'choose two lines and watch the visibility come back after it has gone.',
+ ok:'A coherence time of some ninety femtoseconds: about forty fringes before the contrast is lost.',
+ start:'A coherence time of some ninety femtoseconds: about forty fringes before the contrast is lost.',
+ rules:[
+  ['Path between visibility minima (\u00b5m)',v=>typeof v==='number','The visibility recovers at a regular path difference: two lines beat against each other, so the fringes die and return rather than simply fading.'],
+  ['Fringes within the coherence time',v=>v<5,'Only a few fringes before coherence is lost. This is white-light interferometry, where finding zero path difference is the measurement.'],
+  ['Coherence length c\u00b7\u03c4 (\u00b5m)',v=>v>1000,'A coherence length of millimetres or more, which is a narrow line by any standard and the minimum for comfortable interferometry.'],
+  ['Bandwidth (THz)',(v,p)=>typeof p.ty==='string'&&p.ty.indexOf('Lorentzian')>=0,'A Lorentzian line gives an exponential decay of coherence, with wings that persist far longer than a Gaussian of the same width.']]});
+
+A('spatial-coherence',{page:'optics_interference',
+ try:'lengthen the baseline to the first zero and watch the fringes disappear.',
+ ok:'Partial visibility at this baseline, which is what gives the angular size of the source.',
+ start:'Partial visibility at this baseline, which is what gives the angular size of the source.',
+ rules:[
+  ['Visibility at the baseline',v=>v<0.05,'The fringes have gone. The baseline has reached the first zero of the visibility, and that zero is the measurement: it gives the angular diameter directly.'],
+  ['Visibility at the baseline',v=>v>0.95,'Nearly full visibility, so the source is unresolved at this baseline. A longer one is needed before its size can be seen at all.'],
+  ['First zero of visibility (m)',v=>v>1000,'A baseline of kilometres would be needed, which is why radio astronomy resolves what optical interferometry cannot.'],
+  ['Coherence area, \u03bb\u00b2/\u03a9 (m\u00b2)',(v,p)=>v<1e-6,'A coherence area smaller than a square millimetre: this source is wide, and its light cannot interfere across a pinhole pair of any useful spacing.']]});
+
+A('fresnel-equations',{page:'optics_interference',
+ try:'sweep the angle through Brewster\u2019s and watch the p reflection vanish.',
+ ok:'At Brewster\u2019s angle the p reflection is gone and what comes back is purely s polarized.',
+ start:'The p reflection has vanished while the s reflection has not. At Brewster’s angle the reflected and refracted rays are at right angles, and a dipole cannot radiate along its own axis. The reflected light is essentially fully polarized, which is how a pile of plates or a window becomes a polarizer, and why glare off water yields to sunglasses.',
+ rules:[
+  ['Reflectance p (%)',(v,p,m)=>v<0.01&&m['Reflectance s (%)']>1,'The p reflection has vanished while the s reflection has not. At Brewster\u2019s angle the reflected and refracted rays are at right angles, and a dipole cannot radiate along its own axis.'],
+  ['Polarization of the reflected light (%)',v=>v>99,'The reflected light is essentially fully polarized, which is how a pile of plates or a window becomes a polarizer, and why glare off water yields to sunglasses.'],
+  ['Reflectance s (%)',(v,p)=>p.th>85,'Near grazing incidence almost everything reflects, in both polarizations: any surface becomes a mirror if you look along it.'],
+  ['Brewster angle (\u00b0)',(v,p)=>p.k>0.5,'With an absorbing medium there is no true Brewster angle, only a pseudo-Brewster minimum that never reaches zero.']]});
+
+A('stokes-mueller',{page:'optics_interference',
+ try:'add a depolarizer and watch the degree of polarization fall while the direction stays.',
+ ok:'A fully polarized output, turned by the wave plate into circular light.',
+ start:'Completely polarized: the three components fill the sphere exactly, which is the Poincaré surface rather than its interior.',
+ rules:[
+  ['Degree of polarization',v=>v<0.5,'More than half of this light is unpolarized. The Stokes vector handles that naturally, which is the advantage it has over Jones vectors.'],
+  ['Output S\u2083',v=>Math.abs(v)>0.95,'Essentially circular. The third Stokes parameter is the circular component, and a quarter-wave plate at forty-five degrees is what fills it.'],
+  ['Degree of polarization',v=>v>0.999,'Completely polarized: the three components fill the sphere exactly, which is the Poincaré surface rather than its interior.'],
+  ['Output S\u2081',(v,p)=>typeof p.ty==='string'&&p.ty.indexOf('Unpolarized')>=0,'Unpolarized light in: no wave plate can change that, because retardance acts on a phase relation that is not there.']]});
+
+A('liquid-crystal',{page:'optics_interference',
+ try:'tune the cell gap to the first Gooch-Tarry minimum and watch the leakage fall away.',
+ ok:'A twisted cell that guides the polarization through ninety degrees and passes almost everything.',
+ start:'The cell is not comfortably in the adiabatic regime, so the polarization does not simply follow the twist: the leakage depends on wavelength, which is what makes cheap displays coloured at the edges. Essentially all the light is passed. The polarization is guided by the twist, which is the waveguiding regime a display relies on.',
+ rules:[
+  ['Mauguin limit',v=>typeof v==='string'&&v.indexOf('not')>=0,'The cell is not comfortably in the adiabatic regime, so the polarization does not simply follow the twist: the leakage depends on wavelength, which is what makes cheap displays coloured at the edges.'],
+  ['Transmission without voltage',v=>v>0.99,'Essentially all the light is passed. The polarization is guided by the twist, which is the waveguiding regime a display relies on.'],
+  ['Transmission without voltage',v=>v<0.9,'A tenth of the light or more is lost. The cell gap is away from a Gooch-Tarry minimum, where the residual ellipticity cancels.'],
+  ['First minimum of leakage, u = \u221a3: d (\u00b5m)',(v,p)=>Math.abs(p.d-v)>0.5,'The gap is half a micron or more from the first minimum, and the display\u2019s dark state suffers for it.']]});
+
+A('optical-activity',{page:'optics_interference',
+ try:'raise the concentration and watch the rotation grow while the dissymmetry stays fixed.',
+ ok:'A few degrees of rotation and a dissymmetry factor of a few parts in ten thousand, which is typical.',
+ start:'The band is almost opaque. Above an absorbance of about two the measurement runs out of light, and the dichroism signal with it.',
+ rules:[
+  ['Dissymmetry factor g',v=>Math.abs(v)>0.01,'An unusually large dissymmetry. Most molecules manage a few parts in ten thousand, which is why circular dichroism needs a modulator and lock-in detection.'],
+  ['Peak absorbance',v=>v>2,'The band is almost opaque. Above an absorbance of about two the measurement runs out of light, and the dichroism signal with it.'],
+  ['Rotation at the sodium line (\u00b0)',v=>Math.abs(v)>180,'More than a half turn, so the rotation has wrapped: a polarimeter cannot tell this from the same angle less a hundred and eighty degrees without changing the path or the concentration.'],
+  ['Rotation at the sodium line (\u00b0)',(v,p)=>p.C<0.005,'Very dilute. The rotation is proportional to concentration and path, so a longer cell buys exactly what more sample would.']]});
+
+A('photoelasticity',{page:'optics_interference',
+ try:'switch to a plane polariscope and watch the isoclinic bands appear across the fringes.',
+ ok:'A circular polariscope showing the stress fringes alone, almost three orders at the centre.',
+ start:'The vertical compression is about three times the horizontal tension at the centre, which is the classic result for a disk squeezed across a diameter.',
+ rules:[
+  ['Fringe order at the centre',v=>v>10,'Ten or more orders: the fringes crowd together and the pattern becomes hard to count, which is where a lower-sensitivity material or a thinner sample helps.'],
+  ['Fringe order at the centre',v=>v<0.5,'Less than half an order, so there is hardly a fringe to see. Photoelasticity needs either more load or a more sensitive material.'],
+  ['Vertical stress at the centre (MPa)',(v,p,m)=>Math.abs(v)>2.5*Math.abs(m['Horizontal stress at the centre (MPa)']),'The vertical compression is about three times the horizontal tension at the centre, which is the classic result for a disk squeezed across a diameter.'],
+  ['Fringe order at the centre',(v,p)=>typeof p.po==='string'&&p.po.indexOf('Plane')>=0,'A plane polariscope shows the isoclinics as well: dark bands where the principal stress follows the polarizer. They tell you the directions, and they get in the way of counting orders.']]});
+
+A('fourier-spectroscopy',{page:'optics_interference',
+ try:'shorten the scan and watch the two lines merge into one.',
+ ok:'A scan long enough to resolve the two lines, with the instrument width well below their separation.',
+ start:'With no apodization the line shape is a sinc, whose side lobes ring either side of every feature. Apodizing removes them and widens the line, which is the trade.',
+ rules:[
+  ['Instrument width, FWHM (cm\u207b\u00b9)',(v,p,m)=>v>0.8*m['Line separation (cm\u207b\u00b9)'],'The instrument is as wide as the separation, so the two lines are no longer resolved. In a Fourier spectrometer the resolution is simply the reciprocal of the scan length.'],
+  ['Instrument width, FWHM (cm\u207b\u00b9)',(v,p)=>typeof p.ap==='string'&&p.ap.indexOf('None')>=0,'With no apodization the line shape is a sinc, whose side lobes ring either side of every feature. Apodizing removes them and widens the line, which is the trade.'],
+  ['Samples',v=>v>100000,'A very long interferogram. The scan length sets the resolution and the sampling sets the highest wavenumber, and both have to be paid for in points.'],
+  ['Largest wavenumber (cm\u207b\u00b9)',(v,p)=>v<Math.max(p.a,p.b),'The sampling cannot reach the lines themselves, so they will alias into the spectrum at the wrong place.']]});
+
+A('photon-correlation',{page:'optics_interference',
+ try:'add background and watch the antibunching dip fill in.',
+ ok:'Clearly antibunched: the correlation at zero delay is well under a half, so this is one emitter.',
+ start:'Under a half, which no classical light can manage: the source emits one photon at a time, and a beamsplitter cannot send one photon both ways.',
+ rules:[
+  ['Single emitter criterion < 0.5',v=>typeof v==='string'&&v.indexOf('not')<0,'Under a half, which no classical light can manage: the source emits one photon at a time, and a beamsplitter cannot send one photon both ways.'],
+  ['Single emitter criterion < 0.5',v=>typeof v==='string'&&v.indexOf('not')>=0,'Above a half, so a single emitter can no longer be claimed. Background and detector jitter both push this number up, and neither is a property of the source.'],
+  ['g\u207d\u00b2\u207e(0) with jitter',(v,p,m)=>v>m['g\u207d\u00b2\u207e(0), ideal']+0.1,'Jitter has filled the dip appreciably. The detector is averaging over a time comparable with the emitter\u2019s lifetime, and the dip is not resolved.'],
+  ['Statistics',v=>typeof v==='string'&&v.indexOf('bunched')>=0&&v.indexOf('anti')<0,'Bunched: photons arrive in clumps, which is what thermal light does and what a laser does not.']]});
+
+A('hong-ou-mandel',{page:'optics_interference',
+ try:'spoil the mode overlap and watch the dip rise past the classical limit.',
+ ok:'A dip far below the classical limit: the two photons leave together whichever port they choose.',
+ start:'Above the classical bound of a half. Two indistinguishable photons meeting at a balanced splitter always leave by the same port, and no classical light does that.',
+ rules:[
+  ['Dip visibility',(v,p,m)=>v>m['Classical limit'],'Above the classical bound of a half. Two indistinguishable photons meeting at a balanced splitter always leave by the same port, and no classical light does that.'],
+  ['Dip visibility',(v,p,m)=>v<=m['Classical limit'],'At or below the classical limit, which distinguishable photons or an unbalanced splitter will give. The quantum part of the effect has gone.'],
+  ['Dip width in path (\u00b5m)',v=>v<50,'A dip only tens of microns wide in path, which is set by the filter: the narrower the spectrum, the longer the photons and the wider the dip.'],
+  ['Dip visibility',(v,p)=>Math.abs(p.R-50)>10,'The splitter is away from balance. The dip depth depends on it quadratically, so a sixty-forty splitter already costs a visible amount.']]});
 })();
