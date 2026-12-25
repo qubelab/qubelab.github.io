@@ -2794,4 +2794,206 @@ A('triplet_zfs',{page:'triplet_zfs',
   ['D in field units (mT)',(v,p)=>v>1000*p.range,'The zero-field splitting is far wider than your sweep, so at these fields the transitions have barely begun to move.'],
   ['Zero-field 1\u21923 (MHz)',(v,p,m)=>Math.abs(v-m['Zero-field 1\u21922 (MHz)'])<20,'Two of the zero-field transitions nearly coincide, so a zero-field experiment would show two lines rather than three.'],
   ['Marker 1\u21922 (MHz)',(v,p)=>p.theta>80,'With the field nearly perpendicular to the axis the transitions are at their closest, which is the orientation that dominates a powder spectrum.']]});
+
+/* Spin Academy: quantum sensing */
+
+A('pulsed-odmr',{page:'qis_sensing',
+ try:'raise the drive and watch the hyperfine lines merge into one broad dip.',
+ ok:'Three resolved hyperfine lines, which is what pulsed readout buys over the power-broadened continuous version.',
+ start:'Three resolved hyperfine lines, which is what pulsed readout buys over the power-broadened continuous version.',
+ rules:[
+  ['Hyperfine splitting (MHz)',(v,p)=>p.w1>v/2,'The drive is comparable with the hyperfine splitting, so it covers all the lines at once and the structure is lost.'],
+  ['Hyperfine splitting (MHz)',(v,p)=>p.s>v/2,'The inhomogeneous width is already half the splitting, so no amount of care with the pulse will resolve the lines.'],
+  ['\u03c0 pulse (\u00b5s)',v=>v>5,'A long pi pulse. It is selective, which is good for resolving the lines, and it is also long enough for the coherence to decay during it.'],
+  ['Lines at (MHz)',(v,p)=>typeof p.n==='string'&&p.n.indexOf('\u00b9\u2075')>=0,'The nitrogen-15 centre has two hyperfine lines rather than three, which puts more of the population into each and so gives more contrast per line.']]});
+
+A('vector-magnetometry',{page:'qis_sensing',
+ try:'put the field along one axis and watch the four families of centres stop disagreeing.',
+ ok:'A field reconstructed in three dimensions from the four orientations a diamond lattice provides.',
+ start:'A field reconstructed in three dimensions from the four orientations a diamond lattice provides.',
+ rules:[
+  ['|B| (mT)',(v,p)=>v>20,'A large field. Beyond about ten millitesla the transverse components mix the spin states and the simple projection analysis starts to fail.'],
+  ['|B| (mT)',(v,p)=>v*28<2*p.lw,'The splitting is smaller than the linewidth, so the four families are not resolved and the direction cannot be recovered.'],
+  ['|B| (mT)',(v,p)=>p.c<0.5,'Half a per cent of contrast per line. Vector reconstruction needs eight line positions, so this is eight weak measurements rather than one.'],
+  ['|B| (mT)',(v,p)=>Math.abs(p.Bz)>5*Math.sqrt(p.Bx*p.Bx+p.By*p.By),'The field is almost entirely along one axis, so the four orientations see very different projections and one of them is nearly blind to it.']]});
+
+A('dc-magnetometry',{page:'qis_sensing',
+ try:'lengthen the coherence time and watch the best interrogation time follow it.',
+ ok:'A Ramsey measurement near its optimum interrogation time, which is a fraction of T\u2082 star.',
+ start:'A Ramsey measurement near its optimum interrogation time, which is a fraction of T₂ star.',
+ rules:[
+  ['Best \u03c4 (\u00b5s)',(v,p)=>v>0.9*p.T2,'The best interrogation time is nearly the whole coherence time, which happens when the overhead per shot dominates: fewer, longer measurements then win.'],
+  ['Sensitivity at best \u03c4 (nT/\u221aHz)',v=>v<10,'Better than ten nanotesla per root hertz, which needs a long coherence time and a bright readout together.'],
+  ['Phase at best \u03c4 (rad)',v=>Math.abs(v)>1,'The accumulated phase is approaching a radian, so the measurement is no longer in the linear regime and the simple sensitivity formula overstates it.'],
+  ['Unambiguous range \u00b1 (\u00b5T)',(v,p)=>Math.abs(p.B)/1000>v,'The field is outside the unambiguous range, so the phase has wrapped and the estimate is aliased. This is what adaptive schemes are for.']]});
+
+A('ac-magnetometry',{page:'qis_sensing',
+ try:'tune the echo to half the signal period and watch the accumulated phase peak.',
+ ok:'The echo is matched to the signal, so every half cycle adds phase instead of cancelling it.',
+ start:'The echo is matched to the signal, so every half cycle adds phase instead of cancelling it.',
+ rules:[
+  ['Matched time 2\u03c4 = 1/f (\u00b5s)',(v,p)=>p.tm<v,'Your window ends before the matched time, so the sensitivity peak is off the plot.'],
+  ['Matched time 2\u03c4 = 1/f (\u00b5s)',(v,p)=>v>p.T2,'The signal is too slow for this coherence time: one period does not fit inside T\u2082, and an echo cannot help with a field that barely changes.'],
+  ['Peak phase at match, 4\u03b3B/f (rad)',v=>Math.abs(v)>1.5,'A large phase, so the response has left the linear regime and the measurement is ambiguous beyond this amplitude.'],
+  ['Peak phase at match, 4\u03b3B/f (rad)',(v,p)=>Math.abs(p.ph-180)<30||Math.abs(p.ph-0)<30,'The signal is in the wrong phase for an echo: a field that is symmetric about the pi pulse cancels rather than accumulating. The phase has to be locked to the sequence.']]});
+
+A('dd-nmr-sensing',{page:'qis_sensing',
+ try:'bring the centre closer to the surface and watch the nuclear field grow steeply.',
+ ok:'A detectable nuclear field with a filter narrow enough to pick out the Larmor frequency.',
+ start:'A detectable nuclear field with a filter narrow enough to pick out the Larmor frequency.',
+ rules:[
+  ['B_rms at the NV (nT)',v=>v<20,'A weak nuclear field. The signal falls steeply with depth, so a few nanometres make the difference between a measurement and nothing.'],
+  ['Filter width \u2248 1/(N\u03c4) (kHz)',(v,p,m)=>v>0.1*m['Larmor frequency (MHz)']*1000,'The filter is broad compared with the Larmor frequency, so different nuclei cannot be told apart. More pulses narrow it.'],
+  ['Resonant spacing \u03c4 (\u00b5s)',(v,p)=>v*p.N>p.T2,'The sequence is longer than the coherence under decoupling, so the later pulses contribute nothing.'],
+  ['B_rms at the NV (nT)',(v,p)=>p.d<4,'A very shallow centre. The signal is large and so is the surface noise: shallow centres have much shorter coherence times.']]});
+
+A('correlation-spectroscopy',{page:'qis_sensing',
+ try:'raise the signal frequency past the sampling limit and watch it alias to a false value.',
+ ok:'A correlation measurement whose resolution is set by the nuclear coherence rather than by the sensor.',
+ start:'Your delay range is shorter than the inverse linewidth, so the resolution is set by the window rather than by the sample.',
+ rules:[
+  ['Apparent frequency (MHz)',(v,p,m)=>Math.abs(v-p.f)>0.01*p.f,'The apparent frequency is not the real one: the signal is above the sampling limit and has aliased. The blocks sample it stroboscopically, with all that implies.'],
+  ['Sampling limit (MHz)',(v,p)=>p.f>v,'The signal is beyond what this block spacing can sample unambiguously.'],
+  ['Linewidth (kHz)',(v,p)=>p.tm<1/(v*1e-3)*0.5,'Your delay range is shorter than the inverse linewidth, so the resolution is set by the window rather than by the sample.'],
+  ['Linewidth (kHz)',(v,p)=>p.Tn>p.T1,'The nuclear coherence outlasts the sensor, which is the point of correlation spectroscopy: the resolution escapes the sensor\u2019s own coherence time.']]});
+
+A('qdyne',{page:'qis_sensing',
+ try:'lengthen the total measurement and watch the resolution improve as its reciprocal.',
+ ok:'A heterodyne measurement whose resolution is set by the clock, not by the sensor coherence.',
+ start:'A heterodyne measurement whose resolution is set by the clock, not by the sensor coherence.',
+ rules:[
+  ['Strongest peak (Hz)',(v,p,m)=>Math.abs(v-p.df)>2*m['Resolution 1/T (Hz)'],'The peak is more than a couple of bins from the true offset, so this run has not resolved it: either the signal is too weak or the record too short.'],
+  ['Resolution 1/T (Hz)',v=>v<1,'Sub-hertz resolution, which no coherence time allows directly. The sensor is used as a stroboscope against a stable clock, and the clock sets the resolution.'],
+  ['Nyquist limit (Hz)',(v,p)=>Math.abs(p.df)>v,'The offset is beyond the Nyquist limit of this repetition rate, so it will appear somewhere else entirely.'],
+  ['Total time (s)',(v,p)=>p.C<0.05,'A weak readout. The peak has to compete with the noise of many weak measurements, and the total time is what buys that.']]});
+
+A('nv-deer',{page:'qis_sensing',
+ try:'raise the surface spin density and watch both the contrast and the dephasing grow.',
+ ok:'A measurable contrast from surface spins, which is how a nitrogen-vacancy centre counts what sits on the diamond.',
+ start:'A measurable contrast from surface spins, which is how a nitrogen-vacancy centre counts what sits on the diamond.',
+ rules:[
+  ['Contrast on resonance',v=>v<0.05,'Little contrast. Either there are few spins within reach or the pi pulse is not inverting them.'],
+  ['B_rms from surface spins (\u00b5T)',v=>v>5,'A large field from the surface layer. It gives good contrast and it is also what limits the coherence of shallow centres.'],
+  ['Contrast on resonance',(v,p)=>p.tau*2>p.T2,'The sequence is comparable with T\u2082, so the echo has decayed and the contrast measured here mixes the target with the decay.'],
+  ['Target resonance (MHz)',(v,p)=>p.w1<1,'A weak drive on the target. A surface spin has a broad line, so inverting it needs a strong, short pulse.']]});
+
+A('t1-relaxometry',{page:'qis_sensing',
+ try:'change the ion correlation time and watch the added rate peak when it matches the Larmor period.',
+ ok:'The ions are shortening T\u2081 measurably, which is how relaxometry counts them without resolving them.',
+ start:'The ions dominate the relaxation, so the measurement is sensitive but the calibration against the intrinsic rate is now the uncertainty.',
+ rules:[
+  ['Observed T\u2081 (ms)',(v,p)=>v<0.2*p.T0,'The ions dominate the relaxation, so the measurement is sensitive but the calibration against the intrinsic rate is now the uncertainty.'],
+  ['Added rate (ms\u207b\u00b9)',(v,p)=>v<0.1/p.T0,'The added rate is small next to the intrinsic one, so this is a difference of two similar numbers.'],
+  ['Added rate (ms\u207b\u00b9)',(v,p)=>p.tc>100,'A long correlation time puts the noise spectrum well below the Larmor frequency, so the ions relax the sensor far less efficiently than their number suggests.'],
+  ['Observed T\u2081 (ms)',(v,p)=>p.tm<v,'Your longest delay is shorter than the decay, so the curve never flattens.']]});
+
+A('dq-magnetometry',{page:'qis_sensing',
+ try:'change the temperature and watch the double-quantum signal stay with the field.',
+ ok:'The two quantities separate cleanly: the double-quantum shift follows the field and the common shift follows the temperature.',
+ start:'The temperature shift is larger than the field signal, which is precisely the confusion the double-quantum scheme exists to remove.',
+ rules:[
+  ['Double-quantum shift (MHz)',(v,p,m)=>Math.abs(v)>2*Math.abs(m['Single-quantum shift (MHz)']),'The double-quantum shift is twice the single-quantum one, which doubles the field sensitivity and cancels the temperature shift at the same time.'],
+  ['Temperature shift dD/dT\u00b7\u0394T (MHz)',(v,p,m)=>Math.abs(v)>Math.abs(m['Double-quantum shift (MHz)']),'The temperature shift is larger than the field signal, which is precisely the confusion the double-quantum scheme exists to remove.'],
+  ['Single-quantum shift (MHz)',(v,p)=>p.tm>5*p.T2,'Your window runs well past the coherence time, so the later points hold no fringes.'],
+  ['Double-quantum shift (MHz)',(v,p)=>Math.abs(p.B)>200,'A large field change, so the fringes are fast: the delays have to sample them finely enough not to alias.']]});
+
+A('nuclear-dd-control',{page:'qis_sensing',
+ try:'bring the two carbon couplings together and watch their resonances overlap.',
+ ok:'Resolved resonances from a single carbon-13, which is how individual nuclei are addressed through a sensor.',
+ start:'The two couplings have opposite signs, so their combs of resonances interleave rather than coincide. That is what lets each nucleus be addressed on its own.',
+ rules:[
+  ['Resonance k = 8 (\u00b5s)',(v,p)=>p.tm<v,'Your scan ends before the higher-order resonances, where the dips are sharper and the coupling is best determined.'],
+  ['Resonances \u03c4_k = (2k\u22121)/(2\u00b7(2\u03bd_L+A\u2225)) (\u00b5s), k = 1',(v,p)=>p.A*p.A2<0,'The two couplings have opposite signs, so their combs of resonances interleave rather than coincide. That is what lets each nucleus be addressed on its own.'],
+  ['\u00b9\u00b3C Larmor frequency (MHz)',(v,p)=>Math.abs(p.A)/1000>v,'The coupling exceeds the Larmor frequency, so this nucleus is strongly coupled: its states no longer follow the field and the resonance condition changes shape.'],
+  ['\u00b9\u00b3C Larmor frequency (MHz)',(v,p)=>p.N<8,'Few pulses leave the dips broad, so weakly coupled nuclei will be missed entirely.']]});
+
+A('nv-hartmann-hahn',{page:'qis_sensing',
+ try:'detune the match and watch the transfer collapse.',
+ ok:'A matched lock: the transfer per cycle is high and the polarization builds up.',
+ start:'Efficient transfer. The lock field matches the nuclear Larmor frequency, so energy can move between the two in the rotating frame.',
+ rules:[
+  ['Transfer per cycle',v=>v>0.8,'Efficient transfer. The lock field matches the nuclear Larmor frequency, so energy can move between the two in the rotating frame.'],
+  ['Transfer per cycle',v=>v<0.3,'Poor transfer. The matching condition is narrow, and a detuning of a few kilohertz is enough to break it.'],
+  ['Optimal lock 1/A\u22a5 (\u00b5s)',(v,p)=>Math.abs(p.tl-v)>0.5*v,'The lock duration is away from its optimum, so the transfer is caught part way through its oscillation.'],
+  ['Nuclear polarization after n cycles',(v,p)=>v<0.5*p.p0,'Less than half the sensor polarization has reached the nuclei, so the cycles are either too few or mismatched.']]});
+
+A('pulsepol',{page:'qis_sensing',
+ try:'detune the electron and watch the transfer survive where a simple lock would fail.',
+ ok:'Near-complete transfer, which is what makes PulsePol robust enough for real samples.',
+ start:'Nearly complete transfer. The sequence is built to tolerate detuning and pulse errors, which is why it works outside a carefully tuned single crystal.',
+ rules:[
+  ['Largest |transfer| in scan',v=>v>0.95,'Nearly complete transfer. The sequence is built to tolerate detuning and pulse errors, which is why it works outside a carefully tuned single crystal.'],
+  ['Largest |transfer| in scan',v=>v<0.5,'Half the transfer or less, so even this robust sequence is being pushed past what it tolerates.'],
+  ['Resonance \u03c4 = 3/(2\u03bd_L) (\u00b5s)',(v,p,m)=>m['Pulse time per block (\u00b5s)']>0.2*v,'The pulses occupy a large part of each block, so the finite pulse length is distorting the sequence it is meant to implement.'],
+  ['Largest |transfer| in scan',(v,p)=>Math.abs(p.d)>10,'A detuning of tens of megahertz. The sequence is robust, but not to this: the pulses no longer address the transition.']]});
+
+A('repetitive-readout',{page:'qis_sensing',
+ try:'add reads and watch the signal-to-noise grow until the nuclear memory flips.',
+ ok:'Repetitive readout has taken a hopeless single-shot measurement into single-shot fidelity.',
+ start:'A single read tells you almost nothing. The whole scheme exists to repeat it against a nuclear memory that does not flip. Single-shot fidelity: the state can be read in one go, which is what projective measurement and feedback need.',
+ rules:[
+  ['SNR of one read',v=>v<0.2,'A single read tells you almost nothing. The whole scheme exists to repeat it against a nuclear memory that does not flip.'],
+  ['Estimated single-shot fidelity',v=>v>0.95,'Single-shot fidelity: the state can be read in one go, which is what projective measurement and feedback need.'],
+  ['SNR after M reads',(v,p)=>p.M>0.5*p.Tn,'The number of reads is approaching the nuclear flip time, so the memory is being destroyed by the reading. That is the ceiling on this method.'],
+  ['SNR after M reads',(v,p,m)=>v<2,'The accumulated signal-to-noise is still under two, so the two states are not cleanly distinguishable.']]});
+
+A('heisenberg-limit',{page:'qis_sensing',
+ try:'raise the number of spins and watch the entangled advantage grow as its square root.',
+ ok:'An entangled state is beating independent spins here, by about the square root of their number.',
+ start:'An entangled state is beating independent spins here, by about the square root of their number.',
+ rules:[
+  ['Gain',(v,p)=>v>0.9*Math.sqrt(p.N),'Close to the full square-root advantage, which is the ideal entangled gain: the uncertainty falls as one over the number rather than one over its square root.'],
+  ['Gain',v=>v<1.05,'No advantage left. The entangled state dephases N times faster, and beyond a certain interrogation time that cancels everything it gains.'],
+  ['Uncertainty, GHZ (MHz)',(v,p)=>p.tau>p.T2/p.N,'The interrogation time is past the entangled coherence time, which is T\u2082 divided by the number of spins. This is why the Heisenberg limit is so hard to reach in practice.'],
+  ['Gain',(v,p)=>p.N<3,'With one or two spins there is little to entangle and nothing much to gain.']]});
+
+A('spin-squeezing',{page:'qis_sensing',
+ try:'twist past the optimum and watch the squeezing undo itself.',
+ ok:'Several decibels of squeezing, close to the best this twisting angle allows.',
+ start:'More than three decibels off the best squeezing, so the twisting has gone past its optimum and the distribution is curling back on itself.',
+ rules:[
+  ['\u03be\u00b2 at chosen \u03bc (dB)',(v,p,m)=>v>m['Best \u03be\u00b2 (dB)']+3,'More than three decibels off the best squeezing, so the twisting has gone past its optimum and the distribution is curling back on itself.'],
+  ['Best \u03be\u00b2 (dB)',v=>v<-15,'Deep squeezing, which needs many spins: the achievable squeezing improves with their number as a power law.'],
+  ['Best \u03bc (rad)',(v,p,m)=>Math.abs(v-m['Kitagawa\u2013Ueda best \u03bc \u2248 24^(1/6)(N/2)^(\u22122/3)'])>0.3*v,'The numerical optimum differs noticeably from the analytic estimate, which is expected at small numbers where the asymptotic formula does not hold.'],
+  ['\u03be\u00b2 at chosen \u03bc (dB)',v=>v>-0.5,'Essentially no squeezing: the state is still at the standard quantum limit.']]});
+
+A('adaptive-phase',{page:'qis_sensing',
+ try:'add doublings and watch the dynamic range grow while the resolution holds.',
+ ok:'A wide dynamic range and a fine resolution at once, which a single interrogation time cannot give.',
+ start:'Three orders of magnitude of dynamic range. The adaptive sequence starts coarse and refines, so the phase never wraps unnoticed.',
+ rules:[
+  ['Dynamic range / \u03c3',v=>v>1000,'Three orders of magnitude of dynamic range. The adaptive sequence starts coarse and refines, so the phase never wraps unnoticed.'],
+  ['Estimate (\u00b5T)',(v,p,m)=>Math.abs(v-p.B)>3*m['Posterior \u03c3 (\u00b5T)'],'The estimate is several standard deviations from the true field, which means the protocol has locked onto the wrong branch: more shots at the coarse settings would prevent it.'],
+  ['Range \u00b1 (\u00b5T)',(v,p)=>Math.abs(p.B)>v,'The true field is outside the range this sequence covers, so the result will be aliased whatever the resolution.'],
+  ['Posterior \u03c3 (\u00b5T)',(v,p)=>p.n<5,'Very few shots per setting. The adaptive decisions are then made on poor evidence, and an early mistake propagates through every later stage.']]});
+
+A('quantum-dot-st',{page:'qis_sensing',
+ try:'turn the exchange up and watch the nuclear gradient stop dominating the dephasing.',
+ ok:'A singlet-triplet qubit dephased by the nuclear gradient, which is the usual limit in gallium arsenide.',
+ start:'Tens of nanoseconds, which is what a random nuclear gradient does to a singlet-triplet qubit. Silicon with its sparse nuclear spins is the usual escape. The singlet probability settles at a half, which is complete dephasing between the two states: the gradient is random from shot to shot.',
+ rules:[
+  ['T\u2082* (ns)',v=>v<30,'Tens of nanoseconds, which is what a random nuclear gradient does to a singlet-triplet qubit. Silicon with its sparse nuclear spins is the usual escape.'],
+  ['T\u2082* (ns)',(v,p)=>p.tm*1000>50*v,'Your window is tens of coherence times long, so most of it is flat.'],
+  ['Long-time singlet probability',v=>Math.abs(v-0.5)<0.05,'The singlet probability settles at a half, which is complete dephasing between the two states: the gradient is random from shot to shot.'],
+  ['Long-time singlet probability',(v,p)=>p.J>100,'A strong exchange holds the qubit in its own basis, where the nuclear gradient is a transverse perturbation rather than the thing that drives it.']]});
+
+A('donor-qubit',{page:'qis_sensing',
+ try:'lower the field until the hyperfine coupling dominates the Zeeman splitting.',
+ ok:'A donor in the high-field regime, where the electron and nuclear spins are good quantum numbers separately.',
+ start:'A donor in the high-field regime, where the electron and nuclear spins are good quantum numbers separately.',
+ rules:[
+  ['Zero-field splitting A(I+\u00bd) (MHz)',(v,p)=>v>28000*p.B,'The hyperfine coupling exceeds the electron Zeeman splitting, so the states are strongly mixed. Bismuth donors are used at exactly such points, where the transition becomes insensitive to field noise.'],
+  ['Strong ESR lines',v=>v>4,'Many lines, because this donor has a large nuclear spin. Each line is a separate qubit transition, which is a resource and a complication.'],
+  ['Zero-field splitting A(I+\u00bd) (MHz)',(v,p)=>p.A<1,'Almost no hyperfine coupling, so the nuclear spin is no longer a usable memory for the electron.'],
+  ['Strong ESR lines',(v,p)=>p.B>5,'A very high field. The electron and nuclear spins decouple completely, which simplifies the spectrum and removes the clock transitions.']]});
+
+A('spin-photon',{page:'qis_sensing',
+ try:'lower the bright-state population and watch the single-photon fidelity rise while its rate falls.',
+ ok:'The two-photon scheme is giving the higher fidelity, at a rate hundreds of times lower.',
+ start:'The two-photon scheme is substantially more faithful, because it is insensitive to the phase of the link. It pays for that with the square of the efficiency. The two-photon rate is a hundredth of the single-photon one, since it needs two detections rather than one. That trade is the central problem of entanglement distribution.',
+ rules:[
+  ['Barrett\u2013Kok fidelity',(v,p,m)=>v>m['Single-photon scheme fidelity']+0.05,'The two-photon scheme is substantially more faithful, because it is insensitive to the phase of the link. It pays for that with the square of the efficiency.'],
+  ['Barrett\u2013Kok rate (Hz)',(v,p,m)=>v<0.01*m['Single-photon rate (Hz)'],'The two-photon rate is a hundredth of the single-photon one, since it needs two detections rather than one. That trade is the central problem of entanglement distribution.'],
+  ['Single-photon scheme fidelity',(v,p)=>p.a>0.3,'A large bright-state population raises the rate and brings in double excitations, which the single-photon scheme cannot distinguish from the signal.'],
+  ['Barrett\u2013Kok fidelity',(v,p)=>p.V<0.8,'Poor photon indistinguishability. Both schemes rely on the two photons being identical, and nothing downstream can repair it.']]});
 })();
