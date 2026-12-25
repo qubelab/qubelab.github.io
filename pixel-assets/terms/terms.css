@@ -1,0 +1,10 @@
+/* Index of terms: the letter jump bar and the shape of the term table. */
+.term-letters{display:flex;flex-wrap:wrap;gap:6px;margin:26px 0 10px}
+.term-letters a,.term-letters span{font-family:'Press Start 2P',monospace;font-size:10px;line-height:1;padding:8px 9px;border:1px solid #343c63;background:#141c39;color:#99f2dc;text-decoration:none}
+.term-letters a:hover,.term-letters a:focus{background:#1b2244;color:#ffe08a}
+.term-letters span{color:#4d5577;border-color:#232a4b}
+.spin-academy .glossary.az tbody th{width:22%}
+.spin-academy .glossary.az td:nth-child(2){width:22%;color:#99f2dc;font-size:.86rem}
+.spin-academy .glossary.az td:nth-child(3){color:#dfe3ff}
+#controls label[for=academy]{display:block;margin-top:10px}
+@media (max-width:700px){.spin-academy .glossary.az tbody th,.spin-academy .glossary.az td:nth-child(2){width:auto}}
