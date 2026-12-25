@@ -3170,4 +3170,186 @@ A('geometric-gate',{page:'qis_decoupling',
   ['Solid angle enclosed (\u00b0)',(v,p,m)=>Math.abs(m['Phase on |0\u27e9 (\u00b0)'])*2-v<1e-6&&v>0,'The phase is exactly half the solid angle, which is the Berry phase relation for a spin one half.'],
   ['Gate fidelity to Rz(2\u03b4)',v=>v<0.99,'The gate is no longer faithful, so the loop is not closing properly and a dynamic phase is creeping in alongside the geometric one.'],
   ['Solid angle enclosed (\u00b0)',(v,p)=>Math.abs(p.dphi)<5,'A nearly degenerate loop encloses almost no area, so there is little geometric phase to collect.']]});
+
+/* Spin Academy: entanglement, gates and protocols */
+
+A('crot',{page:'qis_entanglement',
+ try:'detune the pulse and watch the conditional rotation stop being conditional.',
+ ok:'A synchronized selective pulse: it turns the target only when the control is in one state.',
+ start:'A faithful conditional rotation. The drive is at one of the synchronized values, where the off-resonant half of the doublet comes back to where it started.',
+ rules:[
+  ['Average gate fidelity (local z removed)',v=>v>0.999,'A faithful conditional rotation. The drive is at one of the synchronized values, where the off-resonant half of the doublet comes back to where it started.'],
+  ['Average gate fidelity (local z removed)',v=>v<0.95,'The gate is not faithful. Either the drive is away from a synchronized value or the detuning is pulling the two conditional rotations apart.'],
+  ['Gate time (\u00b5s)',(v,p)=>p.w>p.J,'The drive is stronger than the coupling, so it is no longer selective: it turns the target whatever the control is doing.'],
+  ['Gate time (\u00b5s)',(v,p)=>p.J<0.1,'A small coupling makes the gate slow, and the gate time is the main reason selective pulses are rare outside NMR.']]});
+
+A('exchange-swap',{page:'qis_entanglement',
+ try:'halve the pulse time and watch SWAP become its square root.',
+ ok:'A clean square root of SWAP, which is the natural entangling gate of an exchange interaction.',
+ start:'Right at the square root of SWAP, which is maximally entangling: two of them in a row make a full SWAP, which is not.',
+ rules:[
+  ['Fidelity to \u221aSWAP at pulse time',v=>v>0.999,'Right at the square root of SWAP, which is maximally entangling: two of them in a row make a full SWAP, which is not.'],
+  ['Fidelity to SWAP at pulse time',(v,p,m)=>v>m['Fidelity to \u221aSWAP at pulse time'],'The pulse is closer to a full SWAP, which exchanges the two qubits without entangling them at all.'],
+  ['SWAP time (ns)',(v,p)=>p.n>10,'Charge noise of this size on the exchange coupling translates directly into a phase error, which is the dominant error in exchange-coupled dots.'],
+  ['SWAP time (ns)',(v,p)=>Math.abs(p.dB)>p.J,'The Zeeman difference exceeds the exchange, so the interaction no longer swaps: it becomes an Ising coupling with a conditional phase instead.']]});
+
+A('ms-gate',{page:'qis_entanglement',
+ try:'change the detuning and watch the loop close at a different time.',
+ ok:'A single closed loop that gives a maximally entangling gate, with the motion disentangled at the end.',
+ start:'A quarter turn of spin phase per loop, which is exactly the maximally entangling condition.',
+ rules:[
+  ['Loops needed for a maximally entangling gate',v=>v>1,'More than one loop is needed, so the gate takes correspondingly longer. The condition links the detuning and the coupling, and only certain combinations work in one pass.'],
+  ['Spin phase per loop (\u00d7 \u03c0/2)',v=>Math.abs(v-1)<0.05,'A quarter turn of spin phase per loop, which is exactly the maximally entangling condition.'],
+  ['Loop closing time (\u00b5s)',v=>v>500,'A slow gate. Mølmer-Sørensen gates trade speed against the detuning from the sideband, and at this speed heating and dephasing start to matter.'],
+  ['Loop closing time (\u00b5s)',(v,p)=>p.nb>5,'A warm ion. The gate is designed to be insensitive to the phonon number, but not to this: residual spin-motion entanglement grows with it.']]});
+
+A('cross-resonance',{page:'qis_entanglement',
+ try:'raise the drive and watch the conditional rate saturate rather than keep growing.',
+ ok:'A workable ZX rate, which is what drives the two-qubit gate in a fixed-frequency superconducting pair.',
+ start:'A large detuning next to the coupling, which makes the conditional term weak. The straddling regime exists because of exactly this trade.',
+ rules:[
+  ['CNOT-equivalent time 1/(2\u00b7ZX) (\u00b5s)',v=>v>1,'A slow gate. Cross-resonance is limited by the ratio of the coupling to the detuning, and that ratio cannot be raised freely.'],
+  ['ZX rate \u2248 \u03a9J/\u221a(\u0394\u00b2+\u03a9\u00b2) (MHz)',(v,p)=>p.w>p.D,'The drive exceeds the qubit detuning, so the simple picture fails: the drive is now addressing both qubits directly rather than conditionally.'],
+  ['ZX rate \u2248 \u03a9J/\u221a(\u0394\u00b2+\u03a9\u00b2) (MHz)',(v,p)=>p.D>20*p.J,'A large detuning next to the coupling, which makes the conditional term weak. The straddling regime exists because of exactly this trade.'],
+  ['CNOT-equivalent time 1/(2\u00b7ZX) (\u00b5s)',v=>v<0.1,'A fast gate, but the unwanted terms grow with the drive too: echoed sequences and active cancellation are what keep them in check.']]});
+
+A('rydberg-blockade',{page:'qis_entanglement',
+ try:'weaken the interaction and watch the blockade let the doubly excited state through.',
+ ok:'A strong blockade and a gate fast enough that the Rydberg state barely decays.',
+ start:'Decay of the Rydberg state is now the dominant error, not the blockade. The two errors pull in opposite directions, which sets an optimum gate time. The blockade is essentially perfect at this ratio, so what limits the gate is the lifetime of the Rydberg state rather than its interaction.',
+ rules:[
+  ['Blockade ratio V/\u03a9',v=>v<10,'A weak blockade: the doubly excited state is no longer forbidden, and the gate error from that leakage goes as the inverse square of this ratio.'],
+  ['Average decay error \u2248',(v,p,m)=>v>1-m['Fidelity without decay'],'Decay of the Rydberg state is now the dominant error, not the blockade. The two errors pull in opposite directions, which sets an optimum gate time.'],
+  ['Fidelity without decay',v=>v>0.999,'The blockade is essentially perfect at this ratio, so what limits the gate is the lifetime of the Rydberg state rather than its interaction.'],
+  ['Gate time (\u00b5s)',(v,p)=>v>0.05*p.tau,'The gate takes a measurable fraction of the Rydberg lifetime, which is a direct error.']]});
+
+A('refocusing',{page:'qis_entanglement',
+ try:'choose a different coupling to keep and watch the refocusing pattern change.',
+ ok:'One coupling kept and the others refocused away, which is how selectivity is built from always-on interactions.',
+ start:'The unwanted couplings are cleanly refocused. In a spin system the interactions cannot be turned off, so they are averaged away instead.',
+ rules:[
+  ['Fidelity to ideal selective coupling',v=>v>0.999,'The unwanted couplings are cleanly refocused. In a spin system the interactions cannot be turned off, so they are averaged away instead.'],
+  ['Evolution time (ms)',v=>v>50,'A long evolution. The selectivity is free in principle and expensive in practice: everything decoheres while you wait.'],
+  ['Evolution time (ms)',(v,p)=>p.keep==='None'||typeof p.keep==='string'&&p.keep.indexOf('None')>=0,'All the couplings are refocused, which leaves the qubits free: this is the identity operation, and it is how idle qubits are protected.'],
+  ['Fidelity to ideal selective coupling',(v,p)=>p.Jab<1,'The coupling between the first pair has nearly vanished, so any gate built on it would be hopelessly slow however cleanly the others are refocused.']]});
+
+A('toffoli',{page:'qis_entanglement',
+ try:'raise the error per CNOT and watch six of them compound.',
+ ok:'A three-qubit gate built from six two-qubit ones, with the error roughly six times as large.',
+ start:'The simple estimate of six compounding errors matches the simulation, which is the usual way a three-qubit gate is costed.',
+ rules:[
+  ['Success probability',(v,p,m)=>Math.abs(v-m['Estimate (1\u2212\u03b5\u00b715/16)\u2076'])<0.02,'The simple estimate of six compounding errors matches the simulation, which is the usual way a three-qubit gate is costed.'],
+  ['Success probability',v=>v<0.5,'The gate fails more often than it succeeds. A Toffoli is six two-qubit gates deep, so a per-gate error of a few per cent is already fatal.'],
+  ['Success probability',v=>v>0.99,'A faithful Toffoli, which needs two-qubit errors well under a per cent. This is why the decomposition cost matters so much.'],
+  ['Success probability',(v,p)=>p.n<50,'Few trajectories sampled, so this estimate carries a visible statistical error of its own.']]});
+
+A('electron-nuclear-bell',{page:'qis_entanglement',
+ try:'lower the initial polarization past a third and watch the state stop being entangled.',
+ ok:'A pseudo-pure state polarized enough that the pair is genuinely entangled.',
+ start:'Substantial concurrence, so this is a genuinely entangled electron-nuclear pair rather than a classical imitation of one.',
+ rules:[
+  ['Separability threshold \u03b5 = 1/3',v=>typeof v==='string'&&v.indexOf('not')>=0,'Below the threshold the state is separable, however good the pulses are: a pseudo-pure state built from low polarization only looks entangled.'],
+  ['Concurrence',v=>v>0.5,'Substantial concurrence, so this is a genuinely entangled electron-nuclear pair rather than a classical imitation of one.'],
+  ['Concurrence',v=>v<0.1,'Little entanglement left. Polarization and coherence both enter directly, and in an electron-nuclear pair the electron is usually the weak link.'],
+  ['Expected phase frequency (cycles/step)',(v,p)=>p.T2<1,'A coherence time of under a microsecond, which is short next to the radiofrequency pulses this experiment needs.']]});
+
+A('ghz',{page:'qis_entanglement',
+ try:'add qubits and watch the fidelity fall faster than the number of gates suggests.',
+ ok:'A GHZ state above the half-fidelity threshold, so the entanglement is genuinely N-partite.',
+ start:'A good GHZ state. The coherence is the fragile half of this number: it decays as the number of qubits grows.',
+ rules:[
+  ['Genuine N-partite entanglement (F > \u00bd)',v=>typeof v==='string'&&v.indexOf('no')>=0,'The fidelity has fallen below a half, so genuine multipartite entanglement can no longer be certified. That threshold is the usual criterion.'],
+  ['GHZ fidelity (populations + coherence)/2',v=>v>0.95,'A good GHZ state. The coherence is the fragile half of this number: it decays as the number of qubits grows.'],
+  ['Fringe period (\u00b0)',(v,p)=>p.n>5,'A fast parity fringe, because its period falls as one over the number of qubits. Resolving it is the measurement, and it gets harder with every qubit added.'],
+  ['GHZ fidelity (populations + coherence)/2',(v,p)=>p.e>0.05,'A two-qubit error of several per cent. GHZ preparation is a chain of them, so the fidelity falls geometrically.']]});
+
+A('w-state',{page:'qis_entanglement',
+ try:'add qubits and watch the pairwise entanglement of the W state thin out.',
+ ok:'A W state keeps pairwise entanglement where a GHZ state has none at all.',
+ start:'None at all: trace out one qubit of a GHZ state and the rest is a classical mixture. The entanglement lives in the whole, not in the pairs. Exactly two over the number of qubits, which is the W state’s signature: entanglement spread thinly across every pair.',
+ rules:[
+  ['Pairwise concurrence in GHZ',v=>v<1e-9,'None at all: trace out one qubit of a GHZ state and the rest is a classical mixture. The entanglement lives in the whole, not in the pairs.'],
+  ['Pairwise concurrence in W (theory 2/N)',(v,p)=>Math.abs(v-2/p.n)<0.01,'Exactly two over the number of qubits, which is the W state\u2019s signature: entanglement spread thinly across every pair.'],
+  ['Pairwise concurrence in W (theory 2/N)',(v,p)=>p.n>5,'With this many qubits the pairwise entanglement is small, but it is still there, and it survives the loss of a qubit as GHZ entanglement does not.'],
+  ['Pairwise concurrence in W (theory 2/N)',(v,p)=>p.n===3,'Three qubits, the smallest case where W and GHZ states are genuinely different kinds of entanglement.']]});
+
+A('mermin-ghz',{page:'qis_entanglement',
+ try:'lower the visibility and watch the violation disappear at a sharp threshold.',
+ ok:'A violation of the classical bound by a wide margin, which no local model can reach.',
+ start:'Above the classical bound. Unlike the two-qubit case, this test fails for local models on a single run rather than only on average: that is what makes it so stark.',
+ rules:[
+  ['M = \u27e8XXX\u27e9\u2212\u27e8XYY\u27e9\u2212\u27e8YXY\u27e9\u2212\u27e8YYX\u27e9',(v,p,m)=>v>m['Classical bound'],'Above the classical bound. Unlike the two-qubit case, this test fails for local models on a single run rather than only on average: that is what makes it so stark.'],
+  ['M = \u27e8XXX\u27e9\u2212\u27e8XYY\u27e9\u2212\u27e8YXY\u27e9\u2212\u27e8YYX\u27e9',(v,p,m)=>v<=m['Classical bound'],'No violation at this visibility. The threshold is sharp: half the visibility is enough to lose the whole argument.'],
+  ['M = \u27e8XXX\u27e9\u2212\u27e8XYY\u27e9\u2212\u27e8YXY\u27e9\u2212\u27e8YYX\u27e9',v=>v>3.9,'Close to the algebraic maximum of four, which is twice the classical bound: the largest contradiction quantum mechanics offers here.'],
+  ['Classical bound',(v,p)=>p.v<0.5,'Below half visibility the state is too mixed for any such argument.']]});
+
+A('teleportation',{page:'qis_entanglement',
+ try:'depolarize the shared pair and watch the fidelity fall towards the classical limit.',
+ ok:'Teleportation well above the classical limit, so the shared pair is doing real work.',
+ start:'Well above the classical limit. The state is reconstructed without ever travelling, and no copy of it exists along the way.',
+ rules:[
+  ['Output fidelity',(v,p,m)=>v<=m['Classical limit'],'At or below two thirds, which is what guessing and sending a classical description achieves. Below this threshold the entanglement has bought nothing.'],
+  ['Output fidelity',v=>v>0.95,'Well above the classical limit. The state is reconstructed without ever travelling, and no copy of it exists along the way.'],
+  ['Average over inputs',(v,p,m)=>Math.abs(v-m['Output fidelity'])>0.02,'This particular input does better or worse than the average, which says the channel is not symmetric: a depolarizing channel would treat every input alike.'],
+  ['Output fidelity',(v,p)=>p.e>0.5,'The shared pair is more noise than entanglement at this point.']]});
+
+A('dense-coding',{page:'qis_entanglement',
+ try:'add channel noise and watch the capacity fall below the classical one bit.',
+ ok:'Two bits carried by one qubit, which only a shared entangled pair makes possible.',
+ start:'Above one bit per qubit, which is the classical ceiling. The second bit rides on the entanglement that was shared in advance.',
+ rules:[
+  ['Capacity (bits per qubit)',v=>v>1,'Above one bit per qubit, which is the classical ceiling. The second bit rides on the entanglement that was shared in advance.'],
+  ['Capacity (bits per qubit)',v=>v<1,'Below one bit per qubit, so the noise has taken the advantage away: sending the bit classically would do better.'],
+  ['Decoding success',v=>v>0.99,'Almost perfect decoding. The four Bell states are orthogonal, so with a clean channel the two bits are read without ambiguity.'],
+  ['Decoding success',(v,p)=>p.e>0.3,'Heavy depolarization. The Bell states are no longer distinguishable, and the protocol degrades to guessing.']]});
+
+A('entanglement-swapping',{page:'qis_entanglement',
+ try:'lower the quality of the Bell measurement and watch the swapped pair suffer most.',
+ ok:'Two pairs swapped into one, with the output quality the product of what went in.',
+ start:'The output is worse than the product of the two inputs, which is the Bell measurement taking its share. In a repeater chain this is what accumulates. A usable swapped pair, which is what a repeater node has to deliver before the next link can be built on it.',
+ rules:[
+  ['Output Werner parameter',(v,p)=>v<p.v1*p.v2,'The output is worse than the product of the two inputs, which is the Bell measurement taking its share. In a repeater chain this is what accumulates.'],
+  ['Concurrence',v=>v<0.01,'The swapped pair is no longer entangled. A repeater chain fails exactly here, which is why distillation is part of every realistic scheme.'],
+  ['Output fidelity (1+3w)/4',v=>v>0.9,'A usable swapped pair, which is what a repeater node has to deliver before the next link can be built on it.'],
+  ['Output Werner parameter',(v,p)=>p.m<0.9,'A poor Bell measurement. It sits at the centre of the protocol, so its quality enters the output directly.']]});
+
+A('distillation',{page:'qis_entanglement',
+ try:'start below a half and watch no number of rounds help.',
+ ok:'Distillation is working: a few rounds take a middling pair close to pure, at a cost in pairs.',
+ start:'The DEJMPS protocol converges faster than the original one, because it uses the structure of the state rather than first twirling it to a Werner form. A hundred pairs for one. Distillation buys quality with quantity, and the exchange rate is steep.',
+ rules:[
+  ['DEJMPS fidelity',(v,p,m)=>v>m['BBPSSW fidelity']+0.02,'The DEJMPS protocol converges faster than the original one, because it uses the structure of the state rather than first twirling it to a Werner form.'],
+  ['Pairs consumed per output (DEJMPS)',v=>v>100,'A hundred pairs for one. Distillation buys quality with quantity, and the exchange rate is steep.'],
+  ['DEJMPS fidelity',v=>v>0.999,'Essentially pure, which is what makes a long repeater chain possible at all.'],
+  ['BBPSSW fidelity',(v,p)=>p.F<0.55,'Starting barely above a half. Distillation needs a fidelity above the threshold to work at all, and near it the yield collapses.']]});
+
+A('qkd',{page:'qis_entanglement',
+ try:'let an eavesdropper intercept a fraction and watch the error rate rise with it.',
+ ok:'A low error rate and a healthy secret fraction, with the Bell parameter still violating its bound.',
+ start:'A low error rate and a healthy secret fraction, with the Bell parameter still violating its bound.',
+ rules:[
+  ['Secret fraction 1\u22122h(Q)',v=>v<=0,'No secret key can be extracted at this error rate. Around eleven per cent the protocol gives up, which is the whole point: it fails safely rather than silently.'],
+  ['Quantum bit error rate',(v,p)=>p.eve>20,'A large intercepted fraction, and the error rate shows it. Eavesdropping cannot be hidden, because measuring the states disturbs them.'],
+  ['CHSH S for E91 at this error',v=>v<2,'The Bell parameter is below the classical bound, so the entanglement-based version can no longer certify the channel.'],
+  ['Sifted bits',(v,p)=>v<200,'Few sifted bits. Finite-size effects then dominate the security analysis, and the asymptotic secret fraction overstates what you really have.']]});
+
+A('swap-test',{page:'qis_entanglement',
+ try:'make the two states orthogonal and watch the test become a coin toss.',
+ ok:'A clean overlap measurement, whose precision is set by the number of shots.',
+ start:'A clean overlap measurement, whose precision is set by the number of shots.',
+ rules:[
+  ['P(0)',v=>Math.abs(v-0.5)<0.02,'The two states are orthogonal, so the test is a fair coin. That is how it reports zero overlap.'],
+  ['P(0)',v=>v>0.99,'The two states are nearly identical, and the test says so without ever measuring either of them directly.'],
+  ['Shot-noise error of overlap',(v,p,m)=>v>0.1*m['Overlap |\u27e8\u03c8|\u03c6\u27e9|\u00b2'],'The uncertainty is a tenth of the overlap itself, so this estimate is coarse. The shot noise falls only as the square root of the number of shots.'],
+  ['Shot-noise error of overlap',(v,p)=>p.n<100,'Very few shots for a probability measurement.']]});
+
+A('electron-nuclear-memory',{page:'qis_entanglement',
+ try:'lower the transfer fidelity and watch the break-even time move out.',
+ ok:'The nuclear memory outlives the electron by a wide margin, which is what makes the transfer worth its cost.',
+ start:'Break-even comes early, so almost the whole nuclear coherence time is usable. The two transfers cost a fixed fraction, and the storage repays it quickly. The nucleus holds coherence orders of magnitude longer than the electron. That difference is why hybrid registers are built this way: the electron talks, the nucleus remembers.',
+ rules:[
+  ['Break-even storage time (ms)',(v,p,m)=>v<0.01*p.T2n,'Break-even comes early, so almost the whole nuclear coherence time is usable. The two transfers cost a fixed fraction, and the storage repays it quickly.'],
+  ['Storage gain T\u2082n/T\u2082e',v=>v>100,'The nucleus holds coherence orders of magnitude longer than the electron. That difference is why hybrid registers are built this way: the electron talks, the nucleus remembers.'],
+  ['Round-trip coherence at t = 0',v=>v<0.6,'The two transfers alone cost nearly half the coherence, so the memory has to be very long-lived to be worth using.'],
+  ['Break-even storage time (ms)',(v,p)=>p.tm<v,'Your longest storage is shorter than break-even, so the memory loses to simply keeping the state on the electron.']]});
 })();
