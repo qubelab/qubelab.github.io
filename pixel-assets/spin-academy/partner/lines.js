@@ -2640,4 +2640,86 @@ A('triplet-sublevel-mfe',{page:'spin_chemistry',
   ['Effect at largest field (%)',(v,p)=>Math.abs(p.kz-p.kx)<0.05*Math.max(p.kx,1),'The sublevels now decay at nearly the same rate, so the field has nothing to change: this mechanism needs the anisotropy of the decay, not of the energy.'],
   ['Radical yield at zero field',(v,p)=>p.kd>100,'The radicals form faster than the sublevels decay, so the branching is decided before the field can matter.'],
   ['Effect at largest field (%)',(v,p)=>Math.abs(p.D)>500,'A zero-field splitting of hundreds of gigahertz, which is the heavy-atom regime: the field has to compete with it, and at these values it barely can.']]});
+
+/* Spin Academy: spin chemistry in materials and at interfaces */
+
+A('spin-catalysis',{page:'spin_chemistry',
+ try:'make the two exchange couplings equal and watch the catalysis switch off.',
+ ok:'A third spin is changing the yield without being consumed, which is what spin catalysis means.',
+ start:'The catalyst is substantially changing the yield. It takes no part in the chemistry: it only lets the pair change its spin state faster. With equal couplings to both radicals the catalyst does nothing. The mechanism needs the difference between them, which is why geometry matters so much here.',
+ rules:[
+  ['Recombination yield with catalyst',(v,p,m)=>v>1.3*m['Without catalyst'],'The catalyst is substantially changing the yield. It takes no part in the chemistry: it only lets the pair change its spin state faster.'],
+  ['With equal couplings',(v,p,m)=>v<0.2*m['Recombination yield with catalyst'],'With equal couplings to both radicals the catalyst does nothing. The mechanism needs the difference between them, which is why geometry matters so much here.'],
+  ['Recombination yield with catalyst',(v,p,m)=>Math.abs(v-m['Without catalyst'])<0.02,'The catalyst is making almost no difference at this geometry and field.'],
+  ['Without catalyst',(v,p)=>p.B>1000,'At high field the catalyst can still mix the spin states, which is one way to tell spin catalysis from an ordinary hyperfine effect.']]});
+
+A('overhauser-dnp',{page:'spin_chemistry',
+ try:'switch the coupling from dipolar to scalar and watch the enhancement change sign.',
+ ok:'A large negative enhancement, which is the dipolar Overhauser effect on protons.',
+ start:'A large negative enhancement, which is the dipolar Overhauser effect on protons.',
+ rules:[
+  ['Enhancement \u03b5 = I/I\u2080',v=>v>5,'A positive enhancement, which points to a scalar coupling: the Overhauser effect changes sign between the scalar and dipolar mechanisms.'],
+  ['Coupling factor \u03be',v=>Math.abs(v)<0.05,'A small coupling factor. At this field the spectral density at the electron frequency has nearly vanished, which is why Overhauser DNP is a low-field method.'],
+  ['Saturation factor s',v=>v<0.5,'The electrons are not well saturated, and the enhancement is proportional to this factor directly.'],
+  ['Enhancement \u03b5 = I/I\u2080',(v,p)=>p.B0>3,'Above a few tesla the translational dipolar mechanism is largely gone. This is the main reason Overhauser DNP is done at low field or in liquids with fast motion.']]});
+
+A('alc-musr',{page:'spin_chemistry',
+ try:'switch the resonance and watch it move to the field where a different pair of levels crosses.',
+ ok:'A level-crossing resonance at the predicted field, which is how a muoniated radical is characterised.',
+ start:'A narrow window around a field of this size: easy to miss the resonance entirely if the coupling is not already known.',
+ rules:[
+  ['Minimum found at (mT)',(v,p,m)=>Math.abs(v-m['Predicted resonance (mT)'])>0.02*v,'The dip is not where the simple formula puts it, which means the anisotropy is shifting it. In an oriented sample that shift is the measurement.'],
+  ['Depth of dip',v=>v<0.05,'A shallow resonance. The proton flip-flop line is weak unless the two couplings are comparable.'],
+  ['Depth of dip',(v,p)=>Math.abs(p.Dm)>100,'A large anisotropy broadens the resonance in a powder, which is how muon spin rotation measures molecular orientation and dynamics.'],
+  ['Predicted resonance (mT)',(v,p)=>p.w<0.05*v,'A narrow window around a field of this size: easy to miss the resonance entirely if the coupling is not already known.']]});
+
+A('triplet-triplet-annihilation',{page:'spin_chemistry',
+ try:'raise the field and watch the effect change sign as the singlet character is redistributed.',
+ ok:'The classic two-signed field effect: an increase at low field and a decrease at high field.',
+ start:'The effect changes sign across the sweep. At low field the number of pair states with singlet character rises, and at high field it falls: that shape is the Merrifield signature. Close to one in twelve, which is what you expect when only the singlet channel reacts and the nine pair states are equally weighted.',
+ rules:[
+  ['Effect at largest field (%)',(v,p,m)=>v*m['Largest increase (%)']<0,'The effect changes sign across the sweep. At low field the number of pair states with singlet character rises, and at high field it falls: that shape is the Merrifield signature.'],
+  ['Annihilation probability at zero field',(v,p,m)=>Math.abs(v-1/12)<0.01,'Close to one in twelve, which is what you expect when only the singlet channel reacts and the nine pair states are equally weighted.'],
+  ['Effect at largest field (%)',(v,p)=>p.r>100,'Annihilation is much faster than separation, so every encounter with singlet character reacts and the field effect saturates.'],
+  ['Largest increase (%)',(v,p)=>typeof p.avg==='string'&&p.avg.indexOf('Single')>=0,'A single orientation shows much sharper features than a powder, including resonances where two pair levels cross. Most real films average them away.']]});
+
+A('singlet-fission',{page:'spin_chemistry',
+ try:'raise the fission rate and watch the field effect on the prompt fluorescence shrink.',
+ ok:'A field effect on fission, which is the standard evidence that the triplet pair is a spin-correlated intermediate.',
+ start:'A large effect on the prompt fluorescence. Fission competes with emission, so anything that slows the spin mixing shows up as light. Fission is nearly quantitative at zero field, which is what makes these materials interesting: two triplets from one photon.',
+ rules:[
+  ['Change of prompt fluorescence at largest field (%)',v=>Math.abs(v)>10,'A large effect on the prompt fluorescence. Fission competes with emission, so anything that slows the spin mixing shows up as light.'],
+  ['Triplet-pair yield at zero field',v=>v>0.95,'Fission is nearly quantitative at zero field, which is what makes these materials interesting: two triplets from one photon.'],
+  ['Triplet-pair yield at zero field',(v,p)=>p.kf<0.1*p.kr,'Fission is slower than the other decay channels, so most of the excitation never reaches the triplet pair at all.'],
+  ['Change of prompt fluorescence at largest field (%)',(v,p)=>Math.abs(p.D)>50000,'A zero-field splitting this large needs a field of tesla to compete with, so the usual laboratory sweep sees only the beginning of the effect.']]});
+
+A('triplet-doublet-quenching',{page:'spin_chemistry',
+ try:'raise the field and watch the quenching fall towards the spin-statistical limit.',
+ ok:'Quenching above the spin-statistical limit at zero field, falling as the field separates the quartet states.',
+ start:'Quenching well above the spin-statistical limit, because mixing between the doublet and quartet manifolds opens channels that simple counting leaves closed. A large field effect, which is the clearest evidence that the encounter pair has a spin state worth tracking.',
+ rules:[
+  ['Quenching probability per encounter, zero field',(v,p,m)=>v>1.5*m['Spin-statistical limit'],'Quenching well above the spin-statistical limit, because mixing between the doublet and quartet manifolds opens channels that simple counting leaves closed.'],
+  ['Largest-field change (%)',v=>Math.abs(v)>20,'A large field effect, which is the clearest evidence that the encounter pair has a spin state worth tracking.'],
+  ['Quenching probability per encounter, zero field',(v,p,m)=>Math.abs(v-m['Spin-statistical limit'])<0.05,'Right at the spin-statistical limit: one encounter in three is a doublet, and the spin states are not mixing on the encounter timescale.'],
+  ['Largest-field change (%)',(v,p)=>p.r<0.1,'Separation is much faster than quenching, so most encounters end without reaction and the field has little to change.']]});
+
+A('organic-magnetoresistance',{page:'spin_chemistry',
+ try:'give the two components opposite signs and watch the line shape develop a shoulder.',
+ ok:'Two components with opposite signs: a narrow hyperfine-scale feature and a broader high-field one.',
+ start:'The two standard line shapes differ by more than a factor of two in width, which is why fitting one to the other misassigns the hyperfine scale.',
+ rules:[
+  ['Half-width, non-Lorentzian (mT)',(v,p,m)=>v>2*m['Half-width, Lorentzian (mT)'],'The two standard line shapes differ by more than a factor of two in width, which is why fitting one to the other misassigns the hyperfine scale.'],
+  ['Half-width, Lorentzian (mT)',(v,p)=>v<1,'A width of under a millitesla, which is the hyperfine scale of an organic radical: this is the main argument that magnetoresistance in these devices is a spin-pair effect.'],
+  ['Half-width, Lorentzian (mT)',(v,p)=>Math.abs(p.C)>Math.abs(p.A),'The high-field component is larger than the hyperfine one, so the curve is dominated by whatever mechanism produces it rather than by the nuclear spins.'],
+  ['Half-width, non-Lorentzian (mT)',(v,p)=>Math.abs(p.dg)>5,'A large g-difference term adds a component that grows with the square root of the field, which is distinguishable only over a wide sweep.']]});
+
+A('od-esr',{page:'spin_chemistry',
+ try:'shorten the pair lifetime and watch the lines broaden past the hyperfine structure.',
+ ok:'Resolved hyperfine structure read out optically, with the lifetime broadening still modest.',
+ start:'Power broadening has doubled the width, which costs the resolution the pair lifetime was still allowing.',
+ rules:[
+  ['Lifetime-limited half-width (mT)',(v,p)=>v>Math.abs(p.a1)/2,'The lifetime broadening is comparable with the hyperfine coupling, so the structure is washed out. Optically detected ESR always works against the pair lifetime.'],
+  ['Half-width with power broadening (mT)',(v,p,m)=>v>2*m['Lifetime-limited half-width (mT)'],'Power broadening has doubled the width, which costs the resolution the pair lifetime was still allowing.'],
+  ['Saturation factor',v=>v>0.9,'Close to full saturation. Beyond this point more power only broadens the lines.'],
+  ['Saturation factor',v=>v<0.2,'Far from saturation, so the signal is weak. The optimum is a compromise against the broadening.']]});
 })();
