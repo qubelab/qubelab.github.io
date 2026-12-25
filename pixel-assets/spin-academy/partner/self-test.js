@@ -1,0 +1,41 @@
+/* Checks the lab partner: node self-test.js
+   Every experiment named must exist on the page claimed, every output a rule reads must be one the
+   experiment produces, every rule must be able to fire, and the default run must have something to say. */
+'use strict';const fs=require('fs'),vm=require('vm'),path=require('path'),T=path.join(__dirname,'../../../tutorials');
+const E=Object.create(null);global.window={QPartner:{add:(id,e)=>{E[id]=e;}}};require('./lines.js');
+let n=0,bad=0;const ok=(c,m)=>{n++;if(!c){bad++;console.log('FAIL',m);}};
+const pages={};function family(page){if(pages[page])return pages[page];const h=fs.readFileSync(path.join(T,page+'.html'),'utf8'),c={console,setTimeout,performance};c.window=c.self=c.globalThis=c;vm.createContext(c);
+ for(const m of h.matchAll(/<script src="([^"]+)"/g))if(!/\/(ui|partner|lines)\.js$/.test(m[1]))vm.runInContext(fs.readFileSync(path.join(T,m[1]),'utf8'),c,{filename:m[1]});
+ return pages[page]=vm.runInContext('QSeq',c).families[h.match(/data-library="([^"]+)"/)[1]];}
+const sentence=s=>typeof s==='string'&&s.length>25&&!/ {2}/.test(s);
+const wired=new Set();
+for(const [id,e] of Object.entries(E)){const w='partner '+id;
+ ok(e.page&&e.try&&e.ok&&Array.isArray(e.rules)&&e.rules.length>=3,w+': entry is incomplete');if(!e.page)continue;
+ const h=fs.readFileSync(path.join(T,e.page+'.html'),'utf8');wired.add(e.page);
+ ok(h.includes('partner/partner.js')&&h.includes('partner/lines.js')&&h.includes('partner/partner.css'),w+': '+e.page+' does not load the partner');
+ ok(h.indexOf('partner/partner.js')<h.indexOf('library/ui.js'),w+': the partner must load before ui.js');
+ const exp=family(e.page).exps.find(x=>x.id===id);ok(exp,`${w}: ${e.page}#${id} does not exist`);if(!exp)continue;
+ ok(sentence(e.ok)&&/[.!?]$/.test(e.ok),w+': the fallback line is not a sentence');
+ ok(sentence(e.try)&&/^[a-z]/.test(e.try)&&/\.$/.test(e.try),w+': "try" should continue the word Try and end in a full stop');
+ const P={};for(const q of exp.params)P[q.key]=q.options?q.options[0]:q.def;
+ const out=exp.run(P),m=Object.create(null);for(const [k,v] of out.metrics||[])m[k]=v;
+ ok(Object.keys(m).length,w+': the experiment reports no outputs');
+ const seen=new Set();
+ for(const [name,test,line] of e.rules){
+  ok(name in m,`${w}: no output "${name}"`);
+  ok(typeof test==='function'&&test.length>=1,w+': the test of "'+name+'" is not a function of the value');
+  ok(sentence(line)&&/[.!?]$/.test(line),w+': a line is not a sentence ('+String(line).slice(0,40)+'…)');
+  ok(!seen.has(line),w+': a line is repeated');seen.add(line);
+  if(!(name in m))continue;
+  /* a rule that can never fire, or always fires, is a mistake: try it against a spread of values and
+     of settings, because many rules read a setting as well as the value */
+  const v0=typeof m[name]==='number'?m[name]:1,probe=[0,1e-9,.001,.01,.05,.1,.3,.5,.9,1,1.5,2,3,10,100,1e4,1e6].flatMap(x=>[x,x*v0||x,-x]);
+  const sets=[P];for(const q of exp.params)for(const v of q.options||[q.min,(q.min+q.def)/2,q.def,(q.def+q.max)/2,q.max])sets.push(Object.assign({},P,{[q.key]:v}));
+  let hit=0,miss=0;for(const S of sets)for(const v of probe){const mm=Object.assign(Object.create(null),m);mm[name]=v;let r;try{r=!!test(v,S,mm);}catch(err){r=false;}r?hit++:miss++;}
+  ok(hit,w+': the rule on "'+name+'" can never fire');ok(miss,w+': the rule on "'+name+'" always fires');}
+ /* with the starting settings the partner must still have something to say */
+ let said=e.rules.some(([name,test])=>{try{return name in m&&test(m[name],P,m);}catch(err){return false;}})||!!e.ok;
+ ok(said,w+': nothing to say about the starting values');}
+for(const p of wired)ok(fs.readFileSync(path.join(T,p+'.html'),'utf8').includes('data-library='),p+': not an experiment page');
+ok(fs.readFileSync(path.join(__dirname,'../library/ui.js'),'utf8').includes('QPartner?.react(exp,p,o)'),'ui.js does not call the partner');
+console.log(`${Object.keys(E).length} experiments, ${wired.size} pages, ${n} checks, ${bad} failures`);process.exit(bad?1:0);
