@@ -895,4 +895,167 @@ A('born-scattering',{page:'quantum_approx',
   ['Born cross-section (nm\u00b2)',(v,p,m)=>Math.abs(v-m['Exact cross-section (nm\u00b2)'])>0.2*m['Exact cross-section (nm\u00b2)'],'Born and exact differ by more than a fifth here, which is the practical point at which to stop quoting it.'],
   ['Differential value at 90\u00b0 (nm\u00b2)',(v,p,m)=>Math.abs(v-m['Rutherford value at 90\u00b0 (nm\u00b2)'])>0.1*m['Rutherford value at 90\u00b0 (nm\u00b2)'],'Screening is cutting the large-angle scattering below the Rutherford value, which is how the size of the screening cloud shows up.'],
   ['k\u00b7a',v=>v<1,'The wavelength is longer than the screening length, so the collision cannot resolve the charge at all and the scattering is nearly isotropic.']]});
+
+/* Spin Academy: pulsed EPR */
+
+A('instantaneous-diffusion',{page:'epr_pulsed',
+ try:'lower the excited fraction towards a few per cent and watch the apparent Tm climb back.',
+ ok:'Instantaneous diffusion is shortening the apparent Tm here, which is why concentration and pulse angle belong in the report.',
+ start:'The apparent Tm is less than half the intrinsic one, so most of what you would measure is the pulse exciting neighbouring spins rather than the sample itself.',
+ rules:[
+  ['Apparent Tm at 180\u00b0 (\u00b5s)',(v,p)=>v<0.5*p.Tm0,'The apparent Tm is less than half the intrinsic one, so most of what you would measure is the pulse exciting neighbouring spins rather than the sample itself.'],
+  ['Contribution at \u03b8 = 180\u00b0 (\u00b5s\u207b\u00b9)',(v,p)=>v<0.02/p.Tm0,'Instantaneous diffusion is negligible at this concentration and flip angle, so the decay is the intrinsic one.'],
+  ['Apparent Tm at 180\u00b0 (\u00b5s)',(v,p)=>p.C>10,'A concentration of tens of millimolar. Dilute the sample, or measure at several concentrations and extrapolate to zero.'],
+  ['Contribution at \u03b8 = 180\u00b0 (\u00b5s\u207b\u00b9)',(v,p)=>p.k>0.8,'Nearly every spin is being turned, which is the worst case for instantaneous diffusion. A smaller observer pulse costs signal but buys a longer Tm.']]});
+
+A('secsy',{page:'epr_pulsed',
+ try:'raise the exchange rate and watch the cross peaks grow at the expense of the diagonal.',
+ ok:'Cross peaks a third of the diagonal: exchange and nuclear flips are both moving magnetization during the mixing time.',
+ start:'Cross peaks a third of the diagonal: exchange and nuclear flips are both moving magnetization during the mixing time.',
+ rules:[
+  ['Adjacent cross / diagonal',v=>v<0.02,'Almost no cross peaks. Nothing is moving between the lines during the mixing time, so the spectrum says only what a one-dimensional one would.'],
+  ['Adjacent cross / diagonal',v=>v>0.8,'The cross peaks rival the diagonal, so the mixing time is long enough that magnetization has visited everywhere. Shorten it to see rates rather than equilibrium.'],
+  ['Outer cross / diagonal',(v,p,m)=>v>0.8*m['Adjacent cross / diagonal'],'Outer and adjacent cross peaks are nearly equal, which points to Heisenberg exchange rather than nuclear relaxation: exchange does not care how far apart the lines are.'],
+  ['Outer cross / diagonal',(v,p,m)=>v<0.3*m['Adjacent cross / diagonal'],'The outer cross peaks are much weaker than the adjacent ones, which is the signature of nuclear flips: they move one quantum at a time.']]});
+
+A('chirp-echo',{page:'epr_pulsed',
+ try:'shorten the chirp and watch the adiabaticity fall away with the echo.',
+ ok:'A well-behaved chirp echo: the sweep covers the line and the refocusing stays adiabatic across it.',
+ start:'A well-behaved chirp echo: the sweep covers the line and the refocusing stays adiabatic across it.',
+ rules:[
+  ['Echo / fully coherent sum',v=>v<0.5,'Half the echo or more is being lost. Either the refocusing is not adiabatic or the two chirps are mismatched.'],
+  ['Echo / fully coherent sum',v=>v>0.9,'Nearly the whole line is being refocused, which is what a chirp buys you over a rectangular pulse of the same power.'],
+  ['\u03bd\u2081 of chirp \u03c0 (MHz)',(v,p)=>v>100,'This needs a very strong field at the sample. Chirps trade length for power, and here the trade has gone the expensive way.'],
+  ['Echo maximum at (ns after \u03c4)',v=>Math.abs(v)>200,'The echo is well away from the nominal time, so the two sweeps are not matched: the frequency that refocuses first is not the one you expect.']]});
+
+A('spin-lock-epr',{page:'epr_pulsed',
+ try:'lower the lock field below the linewidth and watch the locked fraction collapse.',
+ ok:'A good lock: the drive is strong enough to hold most of the line on resonance.',
+ start:'A good lock: the drive is strong enough to hold most of the line on resonance.',
+ rules:[
+  ['Locked fraction',v=>v<0.5,'Less than half the line is locked. The lock field has to be comparable with the linewidth, which is a hard ask in EPR.'],
+  ['Locked fraction',v=>v>0.98,'Almost the whole line is locked, so what decays from here is T\u2081\u03c1 itself rather than the spins falling out of lock.'],
+  ['Locked fraction',(v,p)=>p.tm>3*p.T1r,'Your window runs well past T\u2081\u03c1, so most of it shows a signal that has already gone.']]});
+
+/* Spin Academy: continuous-wave EPR */
+
+A('radical-hyperfine',{page:'epr_cw',
+ try:'add a nitrogen and watch the line count multiply rather than add.',
+ ok:'A clean multiplet: every set of equivalent nuclei multiplies the line count, and the pattern names the radical.',
+ start:'A clean multiplet: every set of equivalent nuclei multiplies the line count, and the pattern names the radical.',
+ rules:[
+  ['Lines',v=>v>200,'Hundreds of lines. Unless the linewidth is tiny this will look like one broad envelope rather than a pattern.'],
+  ['Lines',v=>v===1,'A single line: no nucleus is coupled, so the spectrum tells you where the radical is but nothing about what it is.'],
+  ['Centre field (mT)',(v,p)=>p.lw>Math.min(p.a1||9,p.a2||9,p.aN||9)/2,'The linewidth is comparable with the smallest coupling, so that splitting is washed out and the pattern is already losing information.'],
+  ['Centre field (mT)',(v,p)=>p.f>90,'At this frequency the g value is resolved far better than at X band, but the hyperfine pattern is unchanged: couplings do not scale with the field.']]});
+
+A('power-saturation',{page:'epr_cw',
+ try:'switch the broadening to inhomogeneous and watch P-half move for the same relaxation times.',
+ ok:'A sensible saturation curve: the half-power point reports on the product of the two relaxation times.',
+ start:'The simple saturation point and the measured half-power differ noticeably, which is what inhomogeneous broadening does to the curve.',
+ rules:[
+  ['P\u00bd (W)',v=>v<1e-3,'Saturation sets in below a milliwatt, so the usual tens of milliwatts would flatten this signal completely.'],
+  ['P\u00bd (W)',v=>v>0.1,'This sample is hard to saturate, which usually means a short T\u2081: the spins return before the next photon arrives.'],
+  ['Power with \u03b3\u00b2B\u2081\u00b2T\u2081T\u2082 = 1 (W)',(v,p,m)=>Math.abs(v-m['P\u00bd (W)'])>0.3*v,'The simple saturation point and the measured half-power differ noticeably, which is what inhomogeneous broadening does to the curve.'],
+  ['P\u00bd (W)',(v,p)=>p.T1>100*p.T2,'T\u2081 is a hundred times T\u2082 or more. This is the regime where saturation is easy and progressive-saturation measurements of T\u2081 work well.']]});
+
+A('field-modulation',{page:'epr_cw',
+ try:'raise the modulation amplitude past the linewidth and watch the line broaden rather than grow.',
+ ok:'Modulation comfortably below the linewidth, so the derivative shape is faithful and the width can be read off.',
+ start:'Modulation comfortably below the linewidth, so the derivative shape is faithful and the width can be read off.',
+ rules:[
+  ['Extrema separation (mT)',(v,p,m)=>v>1.3*m['Undistorted \u0394Bpp (mT)'],'The modulation is broadening the line it is meant to measure. Any width read from this trace is too large.'],
+  ['Extrema separation (mT)',(v,p)=>p.m<0.1*p.lw,'Very gentle modulation: the shape is faithful, but you are throwing away signal that costs nothing to recover.'],
+  ['Undistorted \u0394Bpp (mT)',(v,p)=>typeof p.h==='string'&&p.h[0]!=='1','A higher harmonic sharpens the apparent features but costs signal, and the relation between its extrema and the linewidth is no longer the familiar one.'],
+  ['Extrema separation (mT)',(v,p)=>p.m>p.lw,'The modulation amplitude now exceeds the whole linewidth, which is the classic way to ruin a lineshape while making the signal look stronger.']]});
+
+A('rapid-scan',{page:'epr_cw',
+ try:'slow the scan until the criterion falls below one and the signal becomes an ordinary absorption.',
+ ok:'Well into the rapid-scan regime, where the sweep outruns the relaxation and the signal rings.',
+ start:'Well into the rapid-scan regime, where the sweep outruns the relaxation and the signal rings.',
+ rules:[
+  ['Rapid-scan criterion \u03b3(dB/dt)T\u2082\u00b2\u00b72\u03c0',v=>v<1,'Below one, so this is a slow scan in disguise: what you see is the ordinary lineshape with no rapid-scan advantage.'],
+  ['Rapid-scan criterion \u03b3(dB/dt)T\u2082\u00b2\u00b72\u03c0',v=>v>100,'Deep in the rapid-scan regime: the oscillations after the line are the free induction decay, not noise.'],
+  ['Peak signal / \u03bd\u2081T\u2082 limit',v=>v>0.8,'Close to the signal limit, which is the whole point: rapid scan collects more signal before saturation than a slow sweep can.'],
+  ['Peak signal / \u03bd\u2081T\u2082 limit',v=>v<0.1,'Little of the available signal is being collected. Raise the drive or scan faster.']]});
+
+A('nitroxide-motion',{page:'epr_cw',
+ try:'slow the tumbling past a nanosecond and watch the fast-motion theory give up.',
+ ok:'Fast motion: the three lines broaden unequally, and that asymmetry is what reports the correlation time.',
+ start:'The high-field line is much broader than the low-field one. That asymmetry is the signature of rotational motion, and it grows as the tumbling slows.',
+ rules:[
+  ['|\u0394A|\u00b7\u03c4c (should be < 1)',v=>v>1,'The fast-motion condition has failed, so these linewidths are no longer a valid way to extract a correlation time. A slow-motion simulation is needed.'],
+  ['Width m = \u22121 (mT)',(v,p,m)=>v>1.5*m['Width m = +1 (mT)'],'The high-field line is much broader than the low-field one. That asymmetry is the signature of rotational motion, and it grows as the tumbling slows.'],
+  ['Width m = \u22121 (mT)',(v,p,m)=>Math.abs(v-m['Width m = +1 (mT)'])<0.05*v,'All three lines have nearly the same width, so the nitroxide is tumbling fast enough to average the anisotropy away.'],
+  ['Width m = 0 (mT)',(v,p)=>p.f>35,'At high frequency the g anisotropy contributes more to the widths than the hyperfine anisotropy, which changes which motion the spectrum is sensitive to.']]});
+
+A('heisenberg-exchange',{page:'epr_cw',
+ try:'raise the exchange frequency past the splitting and watch three lines collapse into one.',
+ ok:'Slow exchange: the lines are broadened but still resolved, which is the regime oximetry works in.',
+ start:'Slow exchange: the lines are broadened but still resolved, which is the regime oximetry works in.',
+ rules:[
+  ['Exchange rate / splitting',v=>v>1,'Exchange is faster than the splitting, so the lines have collapsed into one. The width now falls as exchange gets faster, which is the opposite of what you might expect.'],
+  ['Exchange rate / splitting',v=>v<0.02,'Exchange is far too slow to see. Oximetry works by measuring the broadening, so it needs collisions at a rate comparable with the linewidth.'],
+  ['Exchange rate / splitting',(v,p)=>p.lw>0.5,'The intrinsic line is already broad, so exchange broadening has to compete with it: oximetry wants a narrow probe radical.'],
+  ['Exchange rate / splitting',v=>v>0.3&&v<1,'In the awkward middle, where the lines are broad, shifted and not yet merged. Fitting here needs the full exchange model.']]});
+
+A('triplet-trepr',{page:'epr_cw',
+ try:'change the sublevel populations and watch lines turn from emission to absorption.',
+ ok:'A spin-polarized triplet spectrum, whose pattern of emission and absorption comes straight from the populations.',
+ start:'A spin-polarized triplet spectrum, whose pattern of emission and absorption comes straight from the populations.',
+ rules:[
+  ['Full width 2|D| (mT)',v=>v>200,'A very wide powder pattern. At X band a spectrum this broad is hard to excite uniformly, which distorts the intensities.'],
+  ['Full width 2|D| (mT)',(v,p)=>v<5*p.lw,'The linewidth is a sizeable fraction of the whole pattern, so the canonical turning points are smeared and D and E cannot be read off.'],
+  ['Full width 2|D| (mT)',(v,p)=>p.pz>p.px,'The z sublevel is now the most populated, so the pattern inverts: lines that were emissive become absorptive. Only population differences are visible here.'],
+  ['Full width 2|D| (mT)',(v,p)=>Math.abs(p.Ez)>Math.abs(p.D)/3,'E is a large fraction of D, so the molecule is far from axial and all six turning points stand well apart.']]});
+
+A('zero-field-odmr',{page:'epr_cw',
+ try:'raise the field and watch the two upper transitions separate in proportion to it.',
+ ok:'A split pair from a small field, which is how an NV centre is used as a magnetometer.',
+ start:'A split pair from a small field, which is how an NV centre is used as a magnetometer.',
+ rules:[
+  ['Transition 2 (MHz)',(v,p,m)=>Math.abs(v-m['Transition 1 (MHz)'])<2*p.lw,'The two transitions are not resolved, so the field cannot be read from their separation. More field, or a narrower line, is needed.'],
+  ['Transition 1 (MHz)',(v,p)=>p.B>100,'At this field the states are strongly mixed and the simple linear reading of the splitting no longer holds.'],
+  ['Transition 3 (MHz)',v=>v<50,'The third transition has come down to a frequency you could drive with an ordinary coil rather than a microwave source.'],
+  ['Transition 2 (MHz)',(v,p)=>p.th>60,'The field is far from the defect axis, so the splitting underreports it: a single centre measures only the component along its own axis.']]});
+
+A('cw-endor',{page:'epr_cw',
+ try:'raise one coupling past twice the Larmor frequency and watch its pair swap sides.',
+ ok:'Two pairs about the nuclear Larmor frequency, which is how ENDOR separates couplings an EPR line cannot resolve.',
+ start:'This coupling is larger than twice the Larmor frequency, so its pair is centred on half the coupling instead, with the Larmor frequency as the splitting.',
+ rules:[
+  ['Pair 2 (MHz)',(v,p)=>p.A2>2*p.vn,'This coupling is larger than twice the Larmor frequency, so its pair is centred on half the coupling instead, with the Larmor frequency as the splitting.'],
+  ['Pair 1 (MHz)',(v,p)=>p.A1<2*p.lw,'The smaller coupling is narrower than the line, so its pair is unresolved and sits on top of the Larmor frequency.'],
+  ['Pair 1 (MHz)',(v,p)=>p.vn>100,'A high Larmor frequency, which is what a high-field spectrometer buys: the pairs move apart and weak couplings become readable.'],
+  ['Pair 2 (MHz)',(v,p)=>p.A2>100,'A coupling of a hundred megahertz or more would be strongly anisotropic in a real sample, so a powder spreads this pair into a wide pattern rather than two lines.']]});
+
+A('cw-triple',{page:'epr_cw',
+ try:'pump the other line of the first coupling and watch the sign reading reverse.',
+ ok:'The pumped line reports the relative sign of the two couplings, which plain ENDOR cannot do.',
+ start:'The two couplings have opposite signs, which TRIPLE reads from which partner line changes. ENDOR alone gives only magnitudes.',
+ rules:[
+  ['Relative sign',v=>typeof v==='string'&&v.indexOf('opposite')>=0,'The two couplings have opposite signs, which TRIPLE reads from which partner line changes. ENDOR alone gives only magnitudes.'],
+  ['Relative sign',v=>typeof v==='string'&&v.indexOf('same')>=0,'The couplings share a sign, so pumping one line raises the partner on the matching side.'],
+  ['Pumped frequency (MHz)',(v,p)=>p.eff<5,'With so little intensity change there is nothing to read. TRIPLE needs the pump to saturate its line properly.'],
+  ['Pumped frequency (MHz)',(v,p)=>Math.abs(p.A1)<2*p.lw,'The coupling being pumped is narrower than the line, so the pump hits both partners at once and the sign information is lost.']]});
+
+A('spin-trap-kinetics',{page:'epr_cw',
+ try:'raise the initial concentration and watch the decay change from first order to second.',
+ ok:'A mixed decay: first order early, second order while the concentration is high.',
+ start:'A mixed decay: first order early, second order while the concentration is high.',
+ rules:[
+  ['Initial half-life (s)',(v,p)=>p.k2*p.c0*1e-6>5*p.k1,'The second-order term dominates at this concentration, so the half-life depends on how much radical you made. A single rate constant will not fit it.'],
+  ['Initial half-life (s)',(v,p)=>p.k1>5*p.k2*p.c0*1e-6,'Clean first-order decay: the half-life is independent of concentration, which is the easy case to fit.'],
+  ['Initial half-life (s)',(v,p)=>p.tm<v,'Your window is shorter than the first half-life, so the trace is nearly a straight line and the rate is poorly determined.'],
+  ['Initial half-life (s)',(v,p)=>p.tm>20*v,'You are watching twenty half-lives, so most of the trace is baseline.']]});
+
+A('epr-imaging',{page:'epr_cw',
+ try:'raise the gradient until the two tubes separate cleanly.',
+ ok:'Resolution finer than the tube spacing, so the two sources are separated in the reconstruction.',
+ start:'You are resolving well inside a single tube, so the image is showing the shape of the sample rather than just its position.',
+ rules:[
+  ['Spatial resolution \u0394B/G (mm)',(v,p)=>v>p.sep,'The resolution is coarser than the separation of the tubes, so they merge into one object however good the reconstruction is.'],
+  ['Spatial resolution \u0394B/G (mm)',(v,p)=>v<0.2*p.d,'You are resolving well inside a single tube, so the image is showing the shape of the sample rather than just its position.'],
+  ['Spatial resolution \u0394B/G (mm)',(v,p)=>p.G>200,'A gradient of hundreds of millitesla per centimetre is a demanding magnet, and it spreads the signal over a wide field range, which costs sensitivity.'],
+  ['Spatial resolution \u0394B/G (mm)',(v,p)=>p.lw>1,'A broad line is the limit here, not the gradient. Narrow-line probes are what make EPR imaging work.']]});
 })();
