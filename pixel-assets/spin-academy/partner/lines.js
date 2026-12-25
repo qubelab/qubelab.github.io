@@ -1312,4 +1312,196 @@ A('endor-distance',{page:'epr_hyperfine',
   ['A\u2225 (MHz)',(v,p)=>Math.abs(p.a)>Math.abs(v),'The isotropic coupling exceeds the dipolar one, which means real spin density on the nucleus. The point-dipole distance is then an overestimate of how far away it is.'],
   ['T (MHz)',(v,p)=>p.r<2,'At this separation the point-dipole approximation is poor: the electron density is spread over a region comparable with the distance.'],
   ['T (MHz)',(v,p)=>p.rho<0.3,'Only part of the spin density sits on the centre, so the distance you extract is to the centre of that density, not to any one atom.']]});
+
+/* Spin Academy: NMR fundamentals */
+
+A('one-pulse',{page:'nmr_fundamentals',
+ try:'turn the flip angle past 90 degrees and watch the signal fall while magnetization keeps going.',
+ ok:'A clean pulse-acquire: nearly all the magnetization is in the plane and the linewidth is set by T\u2082 star.',
+ start:'A clean pulse-acquire: nearly all the magnetization is in the plane and the linewidth is set by T₂ star.',
+ rules:[
+  ['Transverse signal',v=>v<0.7,'Much of the magnetization is left along z. Either the angle is away from 90 degrees or the offset is too large for this pulse.'],
+  ['Remaining Mz',v=>v<-0.5,'The pulse has pushed the magnetization past the plane and towards inversion, which costs signal and leaves nothing extra behind.'],
+  ['Linewidth (Hz)',(v,p)=>Math.abs(p.off)>0.3*p.w1*1000,'The offset is a sizeable fraction of the pulse strength, so the effective field is tilted and the nominal flip angle is not what the spins see.'],
+  ['Linewidth (Hz)',v=>v>100,'A broad line. Whatever the pulse does, the resolution here is set by T\u2082 star, which is usually the shim rather than the sample.']]});
+
+A('nutation',{page:'nmr_fundamentals',
+ try:'add radiofrequency inhomogeneity and watch the nutation decay without any relaxation at all.',
+ ok:'A clean nutation curve, which is how the pulse length is calibrated before anything else is measured.',
+ start:'A clean nutation curve, which is how the pulse length is calibrated before anything else is measured.',
+ rules:[
+  ['Effective nutation (kHz)',(v,p)=>Math.abs(v-p.w1)>0.1*p.w1,'The offset has raised the effective nutation frequency above the drive, so a pulse calibrated here is wrong on resonance. Calibrate on resonance.'],
+  ['Nominal 90\u00b0 pulse (\u00b5s)',(v,p)=>p.inh>15,'With inhomogeneity this bad the nutation damps out after a few turns. The decay is instrumental, not relaxation, and it limits every multiple-pulse sequence.'],
+  ['Nominal 90\u00b0 pulse (\u00b5s)',(v,p)=>p.tmax<4*v,'Your window holds less than one full turn, so the calibration rests on a single maximum rather than a fitted curve.'],
+  ['Nominal 90\u00b0 pulse (\u00b5s)',v=>v<2,'A pulse of a couple of microseconds is very hard, which is good for bandwidth but demands accurate timing and a probe that can take the power.']]});
+
+A('ernst',{page:'nmr_fundamentals',
+ try:'shorten the repetition time and watch the best angle fall well below 90 degrees.',
+ ok:'The Ernst angle beats a 90 degree pulse here, which is why fast experiments rarely use one.',
+ start:'The Ernst angle is giving substantially more signal per unit time than a 90 degree pulse would. This is free sensitivity.',
+ rules:[
+  ['Signal at Ernst angle',(v,p,m)=>v>1.2*m['Signal at 90\u00b0'],'The Ernst angle is giving substantially more signal per unit time than a 90 degree pulse would. This is free sensitivity.'],
+  ['Ernst angle (\u00b0)',v=>v<20,'A small flip angle, which is the right answer when the repetition time is far shorter than T\u2081: take a little signal often rather than all of it rarely.'],
+  ['Ernst angle (\u00b0)',v=>v>80,'Close to 90 degrees, so the repetition time is already several T\u2081 and there is nothing to gain from a smaller pulse.'],
+  ['Signal at Ernst angle',(v,p)=>p.TR<3*p.T2,'The repetition time is short next to T\u2082 star, so residual transverse magnetization will interfere from scan to scan unless it is spoiled or phase-cycled away.']]});
+
+A('hahn-echo',{page:'nmr_fundamentals',
+ try:'raise the inhomogeneous width and watch the free induction decay collapse while the echo survives.',
+ ok:'The echo recovers what the inhomogeneity took, and what is left is true T\u2082 decay.',
+ start:'The echo recovers what the inhomogeneity took, and what is left is true T₂ decay.',
+ rules:[
+  ['1/e time of the FID (ms)',(v,p,m)=>m['Echo time 2\u03c4 (ms)']>20*v,'The echo comes long after the free induction decay has gone, which is exactly the point: the dephasing was reversible and the echo brings it back.'],
+  ['Echo amplitude at 2\u03c4',v=>v<0.1,'Little echo left. The delay is long next to T\u2082, and no refocusing can undo irreversible decay.'],
+  ['Echo amplitude at 2\u03c4',(v,p)=>Math.abs(p.b-180)>30,'The refocusing pulse is well away from 180 degrees, so only part of the magnetization is turned and the echo is correspondingly smaller.'],
+  ['Echo amplitude at 2\u03c4',(v,p)=>p.sig<1,'With almost no inhomogeneity there is nothing to refocus: the echo and the free induction decay carry the same information.']]});
+
+A('stimulated-echo',{page:'nmr_fundamentals',
+ try:'lengthen the storage time and watch the signal decay with T\u2081 rather than T\u2082.',
+ ok:'Half the magnetization is stored along z, where it decays with the longer time constant.',
+ start:'Storage along z is buying a large factor here. That is the whole reason for the third pulse, and it costs exactly half the signal to do.',
+ rules:[
+  ['Echo at T = 0',v=>v<0.2,'Little echo even at zero storage: the two tau periods alone are costing most of the signal.'],
+  ['Storage gain exp(T/T\u2082\u2212T/T\u2081) at longest T',v=>v>10,'Storage along z is buying a large factor here. That is the whole reason for the third pulse, and it costs exactly half the signal to do.'],
+  ['Storage gain exp(T/T\u2082\u2212T/T\u2081) at longest T',v=>v<2,'Little to gain from storage, because T\u2081 and T\u2082 are close. A Hahn echo would be simpler and twice as strong.'],
+  ['Echo at T = 0',(v,p)=>p.Tm>3*p.T1,'The window runs well past T\u2081, so the later part of it holds nothing.']]});
+
+A('cpmg',{page:'nmr_fundamentals',
+ try:'raise the flip-angle error and watch how little it matters once the echoes are closely spaced.',
+ ok:'A well-behaved train: the echo spacing is short enough that pulse errors compensate from echo to echo.',
+ start:'A well-behaved train: the echo spacing is short enough that pulse errors compensate from echo to echo.',
+ rules:[
+  ['Train length (ms)',(v,p)=>v>3*p.T2,'The train runs several T\u2082 long, so most of the echoes carry nothing but noise.'],
+  ['Ideal last echo',v=>v<0.05,'Nothing is left at the end of the train. Shorten it or measure a faster-relaxing sample.'],
+  ['Train length (ms)',(v,p)=>Math.abs(p.err)>20&&p.tau>5,'Large flip-angle errors with widely spaced echoes. CPMG forgives such errors when the pulses come close together, because each echo undoes the last one; spaced out like this they accumulate and the apparent T\u2082 comes out short.'],
+  ['Train length (ms)',(v,p)=>p.tau<0.2,'Very closely spaced pulses. That suppresses exchange broadening, which is the basis of relaxation dispersion, but it heats the sample.']]});
+
+A('saturation-recovery',{page:'nmr_fundamentals',
+ try:'lower the saturation efficiency and watch the curve start from somewhere other than zero.',
+ ok:'A clean recovery curve from a saturated start, which needs no wait between scans.',
+ start:'Full saturation, which is what makes this the faster T₁ method: there is no recycle delay to wait out.',
+ rules:[
+  ['Recovery at 5T\u2081',(v,p)=>p.sat<80,'Incomplete saturation leaves magnetization behind, so the curve starts above zero and a two-parameter fit will bias T\u2081.'],
+  ['Recovery at 5T\u2081',(v,p)=>p.tm<p.T1,'Your longest delay is shorter than T\u2081, so the plateau is never reached and the fit is poorly conditioned.'],
+  ['Recovery at 5T\u2081',(v,p)=>p.tm>20*p.T1,'Most of the delays are in the plateau. Spread them over the first two or three T\u2081 instead, where the curve actually changes.'],
+  ['Recovery at 5T\u2081',(v,p)=>p.sat>99,'Full saturation, which is what makes this the faster T\u2081 method: there is no recycle delay to wait out.']]});
+
+A('look-locker',{page:'nmr_fundamentals',
+ try:'raise the read angle and watch the apparent T\u2081 shrink while the corrected one stays put.',
+ ok:'A single-shot T\u2081: the apparent decay is faster than the true one, and the correction recovers it.',
+ start:'A single-shot T₁: the apparent decay is faster than the true one, and the correction recovers it.',
+ rules:[
+  ['Apparent T\u2081* (s)',(v,p,m)=>v<0.5*m['Corrected T\u2081 (s)'],'The read pulses are shortening the apparent recovery by a factor of two or more. The correction handles it, but only if the read angle is known accurately.'],
+  ['Steady state Mz',v=>v<0.3,'The train has driven the magnetization well down, so the later reads have little signal and contribute little to the fit.'],
+  ['Apparent T\u2081* (s)',(v,p)=>p.n*p.dt<2*v,'The train is shorter than twice the apparent recovery, so the plateau is not sampled and the fit will be unstable.'],
+  ['Corrected T\u2081 (s)',(v,p)=>p.b<2,'A very small read angle leaves the recovery almost undisturbed, which makes the correction trivial but gives very little signal per read.']]});
+
+A('t1rho',{page:'nmr_fundamentals',
+ try:'move off resonance and watch the tilt angle carry the decay from T\u2081\u03c1 towards T\u2081.',
+ ok:'An on-resonance lock, where the decay is the pure rotating-frame relaxation time.',
+ start:'An on-resonance lock, where the decay is the pure rotating-frame relaxation time.',
+ rules:[
+  ['Tilt angle \u03b8 (\u00b0)',v=>v<45,'The effective field is tilted well towards z, so what you are measuring is mostly T\u2081. On-resonance locking is what makes T\u2081\u03c1 meaningful.'],
+  ['T\u2081\u03c1 (ms)',(v,p)=>p.tm>5*v,'Your window is several T\u2081\u03c1 long, so most of it is past the decay.'],
+  ['T\u2081\u03c1 (ms)',(v,p)=>p.w1<100,'A weak lock field. T\u2081\u03c1 dispersion is measured by varying this, but below a hundred hertz the lock barely holds against the local fields.'],
+  ['R\u2081\u03c1 (s\u207b\u00b9)',(v,p)=>p.w1>20000,'A very strong lock. It suppresses exchange effectively, but the duty cycle will heat the sample.']]});
+
+A('pgse',{page:'nmr_fundamentals',
+ try:'lengthen the diffusion delay and watch the attenuation deepen while T\u2082 eats the signal.',
+ ok:'A well-conditioned diffusion measurement: enough attenuation to fit, with signal left at the end.',
+ start:'A well-conditioned diffusion measurement: enough attenuation to fit, with signal left at the end.',
+ rules:[
+  ['Attenuation at largest gradient',v=>v>0.7,'Less than a third of the signal is lost at full gradient, so the diffusion coefficient is poorly determined. Longer gradients or a longer delay would fix it.'],
+  ['Attenuation at largest gradient',v=>v<0.02,'The signal is gone well before the largest gradient, so most of your points carry no information. Reduce the gradient range.'],
+  ['T\u2082 weighting exp(\u22122\u0394/T\u2082)',v=>v<0.2,'T\u2082 is taking most of the signal during the delay. This is the situation the stimulated-echo version was invented for.'],
+  ['RMS displacement \u221a(2D\u0394) (\u00b5m)',v=>v>50,'The molecules move tens of micrometres during the delay, which is far enough that convection and restricted geometry start to matter.']]});
+
+A('pgste',{page:'nmr_fundamentals',
+ try:'raise T\u2082 and watch the advice swing back to the simpler experiment.',
+ ok:'The stimulated echo wins here, which is the usual case for large molecules and viscous samples.',
+ start:'The stimulated-echo version keeps more signal, because the magnetization waits out the delay along z where it decays with T₁ rather than T₂.',
+ rules:[
+  ['Better choice',v=>typeof v==='string'&&v.indexOf('PGSTE')>=0,'The stimulated-echo version keeps more signal, because the magnetization waits out the delay along z where it decays with T\u2081 rather than T\u2082.'],
+  ['Unattenuated PGSE signal',(v,p,m)=>v>m['Unattenuated PGSTE signal'],'Here the simple spin echo keeps more signal: T\u2082 is long enough that the factor of two the stimulated echo costs is not worth paying.'],
+  ['Unattenuated PGSTE signal',v=>v<0.1,'Even the stimulated echo is losing most of the signal, so the delay is too long for this sample whichever sequence you choose.'],
+  ['Unattenuated PGSTE signal',(v,p)=>p.Del>0.5*p.T1,'The delay is a sizeable fraction of T\u2081, which is the limit on how long a stimulated echo can store magnetization.']]});
+
+A('presaturation',{page:'nmr_fundamentals',
+ try:'raise the saturation field and watch the solute suffer along with the solvent.',
+ ok:'The solvent is well suppressed and the solute largely untouched, which is all presaturation has to do.',
+ start:'The solute sits within a few hundred hertz of the solvent, which is where presaturation starts to take the signal you came for. A method that nulls the solvent rather than saturating it is the way out.',
+ rules:[
+  ['Remaining solute Mz',v=>v<0.7,'The saturation is reaching the solute as well. Weaker and longer is the usual compromise, or a selective method instead.'],
+  ['Residual solvent Mz',v=>v>0.05,'The solvent is not properly saturated, and at these concentrations even a few per cent will dominate the spectrum.'],
+  ['Saturation factor \u03b3\u00b2B\u2081\u00b2T\u2081T\u2082',v=>v<1,'Below the saturation condition, so the solvent recovers as fast as you suppress it.'],
+  ['Remaining solute Mz',(v,p)=>Math.abs(p.d)<300,'The solute sits within a few hundred hertz of the solvent, which is where presaturation starts to take the signal you came for. A method that nulls the solvent rather than saturating it is the way out.']]});
+
+A('watergate',{page:'nmr_fundamentals',
+ try:'mistune the selective pulse and watch the solvent come back.',
+ ok:'Deep solvent suppression, and the double version squares it without touching anything nearby.',
+ start:'The double version squares the suppression, which is why excitation sculpting replaced the single gradient echo.',
+ rules:[
+  ['Selective flip angle (\u00b0)',(v,p)=>Math.abs(v-90)>15,'The selective pulse is not a proper 90, so the solvent is not returned to z and the suppression suffers directly.'],
+  ['Solvent survival (double)',(v,p,m)=>v<Math.pow(m['Solvent survival (single)'],1.8),'The double version squares the suppression, which is why excitation sculpting replaced the single gradient echo.'],
+  ['Solvent survival (single)',v=>v>0.01,'A per cent of the solvent is still there, which for water in a protein sample is still an enormous signal.'],
+  ['Solvent survival (single)',(v,p)=>p.len>20,'A long selective pulse gives sharp suppression but lets relaxation and diffusion act during it.']]});
+
+A('binomial',{page:'nmr_fundamentals',
+ try:'change the delay and watch the excitation maximum move with its reciprocal.',
+ ok:'A null on the solvent and a maximum where the signal is, built from hard pulses alone.',
+ start:'A null on the solvent and a maximum where the signal is, built from hard pulses alone.',
+ rules:[
+  ['First excitation maximum (Hz)',(v,p)=>v>3000,'The maximum is far from the solvent, which is good for suppression but means nearby resonances are badly distorted in phase.'],
+  ['First excitation maximum (Hz)',(v,p)=>v<200,'The excitation maximum is very close to the null, so the profile is steep and little of the spectrum is uniformly excited.'],
+  ['Next null (Hz)',(v,p)=>typeof p.type==='string'&&p.type.indexOf('3')>=0,'The longer train gives a flatter excitation between the nulls, at the cost of a wider null and more time for relaxation.'],
+  ['Next null (Hz)',(v,p)=>Math.abs(p.tot-180)>60,'The total nutation is well away from 180 degrees, so the pulses no longer cancel on the solvent and the null fills in.']]});
+
+A('dante',{page:'nmr_fundamentals',
+ try:'add pulses and watch the selectivity sharpen while the sidebands stay where they are.',
+ ok:'A selective excitation built from hard pulses, with sidebands far enough out to ignore.',
+ start:'A selective excitation built from hard pulses, with sidebands far enough out to ignore.',
+ rules:[
+  ['Approximate selectivity (Hz)',(v,p,m)=>v<0.05*m['Sideband spacing (Hz)'],'Very selective, and the sidebands are far away. This is the regime DANTE is used in.'],
+  ['Sideband spacing (Hz)',v=>v<500,'The sidebands are close enough to excite other resonances. Shorten the spacing to push them out of the spectrum.'],
+  ['Approximate selectivity (Hz)',(v,p)=>p.n<5,'With so few pulses this is barely selective: a shaped pulse would do better.'],
+  ['Approximate selectivity (Hz)',(v,p)=>p.n*p.tau>50000,'The train lasts tens of milliseconds, long enough for relaxation and coupling evolution to matter during the excitation.']]});
+
+A('selective-pulse',{page:'nmr_fundamentals',
+ try:'switch the shape and watch the bandwidth change for the same duration.',
+ ok:'A sensible selective pulse: the bandwidth follows the inverse of the length, as it must.',
+ start:'A sensible selective pulse: the bandwidth follows the inverse of the length, as it must.',
+ rules:[
+  ['Duration \u00d7 bandwidth scale 1/T (Hz)',(v,p)=>p.len>100,'A very long pulse. The bandwidth is correspondingly narrow, but relaxation and coupling evolve throughout, which no shape can prevent.'],
+  ['Peak \u03bd\u2081 (Hz)',v=>v>1000,'This needs a strong field for a shaped pulse, which usually means it is too short to be selective in any useful sense.'],
+  ['Peak \u03bd\u2081 (Hz)',(v,p)=>typeof p.shape==='string'&&p.shape.indexOf('Rectangular')>=0,'A rectangular pulse has the worst profile of the set: its excitation rings out either side rather than falling away.'],
+  ['Peak \u03bd\u2081 (Hz)',(v,p)=>typeof p.shape==='string'&&p.shape.indexOf('Sinc')>=0,'The sinc shape gives the flattest top and the sharpest edges here, which is why it is the usual choice for band-selective work.']]});
+
+A('adiabatic-inversion',{page:'nmr_fundamentals',
+ try:'shorten the pulse until the adiabaticity falls below one and the inversion fails.',
+ ok:'Comfortably adiabatic: the magnetization follows the effective field and inverts across the whole sweep.',
+ start:'Comfortably adiabatic: the magnetization follows the effective field and inverts across the whole sweep.',
+ rules:[
+  ['Adiabaticity at sweep centre',v=>v<1,'Below one, so the magnetization cannot follow the effective field and the inversion fails. The adiabatic condition is the whole design rule for these pulses.'],
+  ['Adiabaticity at sweep centre',v=>v>20,'Very comfortably adiabatic. You could sweep faster or wider for the same power and cover more of the spectrum.'],
+  ['Inversion at centre',v=>v>-0.9&&v<0.5,'The inversion is incomplete, which in a sequence shows up as lost signal rather than as an obvious error.'],
+  ['Adiabaticity at sweep centre',(v,p)=>p.bw>200,'A very wide sweep. Adiabatic pulses are the only practical way to invert this much bandwidth at modest power, which is why they dominate broadband decoupling.']]});
+
+A('radiation-damping',{page:'nmr_fundamentals',
+ try:'shorten the damping time and watch the magnetization snap back long before T\u2082.',
+ ok:'Radiation damping is returning the magnetization well before relaxation would, which is what a strong water signal does in a modern probe.',
+ start:'The coil is returning the magnetization far faster than relaxation could. Any T₂ measured from a signal this strong will be wrong.',
+ rules:[
+  ['Predicted maximum without T\u2082 (ms)',(v,p)=>v<0.2*p.T2,'The coil is returning the magnetization far faster than relaxation could. Any T\u2082 measured from a signal this strong will be wrong.'],
+  ['Predicted maximum without T\u2082 (ms)',(v,p)=>v>p.tm,'Your window ends before the damping peak, so the effect is only beginning to show.'],
+  ['Predicted maximum without T\u2082 (ms)',(v,p)=>p.ang>175,'Close to a full inversion, where the damping takes longest to start: the magnetization has to wait for a transverse component to grow before the coil can act on it.'],
+  ['Predicted maximum without T\u2082 (ms)',(v,p)=>p.Trd>1000,'A slow damping time, so the sample is dilute or the probe poorly coupled, and relaxation is what you are watching.']]});
+
+A('inversion-recovery',{page:'nmr_fundamentals',
+ try:'move the inversion away from 180 degrees and watch the null shift away from T\u2081 ln 2.',
+ ok:'A textbook inversion recovery, with the null at T\u2081 ln 2 where it belongs.',
+ start:'A textbook inversion recovery, with the null at T₁ ln 2 where it belongs.',
+ rules:[
+  ['Null point (s)',(v,p,m)=>Math.abs(v-m['T\u2081 ln 2 (s)'])>0.05*m['T\u2081 ln 2 (s)'],'The null has moved away from T\u2081 ln 2, which is what an imperfect inversion does. Reading T\u2081 from the null alone would be wrong here.'],
+  ['Null point (s)',(v,p)=>p.tm<2*p.T1,'Your longest delay is less than two T\u2081, so the curve never reaches its plateau and the fit will trade T\u2081 against the amplitude.'],
+  ['Null point (s)',(v,p)=>p.tm>20*p.T1,'Most of the delays sit in the plateau. The information is in the first few T\u2081.'],
+  ['T\u2081 ln 2 (s)',(v,p)=>Math.abs(p.inv-180)>45,'The inversion is far from complete, so this is closer to a saturation recovery than an inversion recovery, with half the dynamic range.']]});
 })();
