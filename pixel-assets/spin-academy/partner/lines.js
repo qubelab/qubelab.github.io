@@ -2172,4 +2172,116 @@ A('odmr-four-point',{page:'odmr',
   ['Shot-noise \u03c3 of \u0394B (\u00b5T)',(v,p,m)=>Math.abs(m['Estimated \u0394B (\u00b5T)'])>10*v,'The field change is well resolved. Four-point readout is what keeps it separate from the temperature drift that would otherwise look the same.'],
   ['Shot-noise \u03c3 of \u0394T (K)',v=>v<0.01,'Millikelvin resolution, which is where this method is used for thermometry inside cells.'],
   ['Shot-noise \u03c3 of \u0394B (\u00b5T)',(v,p)=>p.t<0.1,'A very short measurement. Both uncertainties fall only as the square root of the time, so patience is the cheapest improvement available.']]});
+
+/* Spin Academy: two-dimensional NMR */
+
+A('inadequate-2d',{page:'nmr_2d',
+ try:'change a coupling away from the delay value and watch that pair lose intensity.',
+ ok:'Two double-quantum rows, each at the sum of a bonded pair: the carbon skeleton read directly.',
+ start:'Two double-quantum rows, each at the sum of a bonded pair: the carbon skeleton read directly.',
+ rules:[
+  ['A+B double-quantum (Hz)',(v,p,m)=>Math.abs(v-m['B+C double-quantum (Hz)'])<3*p.lw,'The two double-quantum frequencies nearly coincide, so the two pairs overlap in the indirect dimension and the skeleton cannot be traced.'],
+  ['A+B double-quantum (Hz)',(v,p)=>Math.abs(p.Jab-p.J0)>10,'The delay is set for a coupling this pair does not have, so their cross peaks are weak. Carbon-carbon couplings vary with hybridization, which is why some pairs always come out faint.'],
+  ['B+C double-quantum (Hz)',(v,p)=>p.lw>50,'A broad line in an experiment whose signal is one part in ten thousand. Resolution here is not a luxury.'],
+  ['A+B double-quantum (Hz)',(v,p)=>Math.abs(p.a-p.b)<2*p.lw,'Two of the carbons are nearly coincident, so their cross peak falls on the double-quantum diagonal where it is hardest to pick out.']]});
+
+A('noesy',{page:'nmr_2d',
+ try:'lengthen the mixing time and watch the indirect peak grow through spin diffusion.',
+ ok:'A NOESY in the slow-tumbling regime, with the direct peak much stronger than the relayed one.',
+ start:'A positive cross-relaxation rate, so cross peaks have the opposite sign to the diagonal: the small-molecule regime.',
+ rules:[
+  ['A\u2013C cross / diagonal',(v,p,m)=>v>0.3*m['A\u2013B cross / diagonal'],'The long-distance peak is a large fraction of the short-distance one, which at this mixing time means spin diffusion: the magnetization has gone by way of the middle proton.'],
+  ['A\u2013B cross / diagonal',v=>v<0.02,'Very weak cross peaks. Either the mixing time is short or the molecule is near the zero crossing, where the laboratory-frame NOE vanishes.'],
+  ['Isolated-pair \u03c3(AB) (s\u207b\u00b9)',v=>v>0,'A positive cross-relaxation rate, so cross peaks have the opposite sign to the diagonal: the small-molecule regime.'],
+  ['A\u2013B cross / diagonal',(v,p,m)=>p.tm/1000*Math.abs(m['Isolated-pair \u03c3(AB) (s\u207b\u00b9)'])>0.5,'Well past the linear build-up, so distances taken from these volumes will be systematically too short.']]});
+
+A('roesy',{page:'nmr_2d',
+ try:'slow the tumbling and watch the rotating-frame peaks keep their sign where NOESY would lose them.',
+ ok:'Rotating-frame cross peaks, which stay negative at every tumbling rate.',
+ start:'The rotating-frame rate is negative at every correlation time, which is the point of the experiment: a medium-sized molecule gives no NOESY peaks at all but good ROESY ones.',
+ rules:[
+  ['Isolated-pair \u03c3(AB) (s\u207b\u00b9)',v=>v<0,'The rotating-frame rate is negative at every correlation time, which is the point of the experiment: a medium-sized molecule gives no NOESY peaks at all but good ROESY ones.'],
+  ['A\u2013B cross / diagonal',v=>Math.abs(v)<0.01,'Barely any transfer. The spin lock has to be long enough for the cross-relaxation to act, and here it is not.'],
+  ['A\u2013C cross / diagonal',(v,p,m)=>v*m['A\u2013B cross / diagonal']<0,'The relayed peak has the opposite sign to the direct one, which is how ROESY distinguishes genuine contacts from relayed transfer. NOESY cannot do that.'],
+  ['A\u2013B cross / diagonal',(v,p)=>p.tm>400,'A long spin lock. Sample heating and TOCSY transfer through couplings both grow with it, and the second can be mistaken for a contact.']]});
+
+A('exsy',{page:'nmr_2d',
+ try:'shorten the mixing time and watch the recovered rate hold up while the peaks shrink.',
+ ok:'Clean exchange cross peaks whose volumes give back the rate they were built from.',
+ start:'Clean exchange cross peaks whose volumes give back the rate they were built from.',
+ rules:[
+  ['Cross/diagonal A',v=>v>0.4,'The exchange has gone most of the way to equilibrium at this mixing time, so the volumes constrain the rate only weakly. Shorter mixing gives a better measurement.'],
+  ['Cross/diagonal A',v=>v<0.02,'Almost no exchange during the mixing time, so there is nothing to fit.'],
+  ['kex recovered from volumes (s\u207b\u00b9)',(v,p)=>Math.abs(v-p.kex)>0.1*p.kex,'The recovered rate differs from the true one, because relaxation during the mixing time is not being separated from exchange.'],
+  ['kex recovered from volumes (s\u207b\u00b9)',(v,p)=>p.tm/1000>p.T1,'The mixing time is longer than T\u2081, so most of the magnetization has relaxed rather than exchanged.']]});
+
+A('hsqc',{page:'nmr_2d',
+ try:'turn the decoupling off and watch each peak split into a doublet.',
+ ok:'Full transfer: the delays match the coupling, which is all a good HSQC needs.',
+ start:'Full transfer: the delays match the coupling, which is all a good HSQC needs.',
+ rules:[
+  ['Transfer sin\u00b2(\u03c0J/2J\u2080)',v=>v<0.8,'A fifth of the transfer or more is lost because the delays assume the wrong coupling. Across a real molecule the couplings vary, so some peaks always come out weak.'],
+  ['Transfer sin\u00b2(\u03c0J/2J\u2080)',(v,p)=>typeof p.dec==='string'&&p.dec.indexOf('Off')>=0,'Without decoupling each correlation is a doublet, which halves the peak height and doubles the crowding. The cost is heating the sample.'],
+  ['Transfer sin\u00b2(\u03c0J/2J\u2080)',(v,p)=>p.lw>50,'A broad proton line. HSQC gets its sensitivity from detecting protons, and that advantage shrinks as they broaden.'],
+  ['Transfer sin\u00b2(\u03c0J/2J\u2080)',(v,p)=>Math.abs(p.J-p.J0)>40,'The actual coupling is far from the delay setting: aromatic and aliphatic carbons differ by this much, which is why a compromise value is used.']]});
+
+A('hmqc',{page:'nmr_2d',
+ try:'raise the proton-proton coupling and watch the indirect dimension broaden.',
+ ok:'Good transfer, with the usual HMQC penalty: proton couplings broaden the carbon dimension.',
+ start:'Good transfer, with the usual HMQC penalty: proton couplings broaden the carbon dimension.',
+ rules:[
+  ['Transfer amplitude',(v,p)=>p.Jhh>10,'A large proton-proton coupling. In HMQC it broadens the indirect dimension, because proton coherence is present throughout the evolution time. HSQC does not have that problem.'],
+  ['Transfer amplitude',v=>v<0.8,'The transfer is well below its maximum, so the delays do not match the coupling.'],
+  ['Transfer amplitude',(v,p)=>p.Jhh<1,'With no passive coupling HMQC and HSQC give much the same result, and HMQC needs fewer pulses.'],
+  ['Transfer amplitude',(v,p)=>p.lw1>20,'The indirect dimension is already broad, so the extra width from proton couplings is a smaller part of the problem here.']]});
+
+A('hetcor-solution',{page:'nmr_2d',
+ try:'compare the sensitivity with the proton-detected version and see why inverse detection won.',
+ ok:'Carbon detection, with the sensitivity penalty that made it obsolete for routine work.',
+ start:'Less than a fifth of the sensitivity of proton detection. That factor, which goes as the three-halves power of the gyromagnetic ratio, is why inverse detection replaced this experiment entirely.',
+ rules:[
+  ['Relative S/N versus \u00b9H detection (\u03b3C/\u03b3H)^{3/2}',v=>v<0.2,'Less than a fifth of the sensitivity of proton detection. That factor, which goes as the three-halves power of the gyromagnetic ratio, is why inverse detection replaced this experiment entirely.'],
+  ['Relative S/N versus \u00b9H detection (\u03b3C/\u03b3H)^{3/2}',(v,p)=>p.lwC>3,'A broad carbon line. The one advantage of detecting carbon is its wide shift range, and that is lost as the lines broaden.'],
+  ['Relative S/N versus \u00b9H detection (\u03b3C/\u03b3H)^{3/2}',(v,p)=>p.lwH<0.02,'A very narrow proton line in the indirect dimension, which is where carbon detection does have something to offer: the proton dimension can be sampled coarsely.'],
+  ['Relative S/N versus \u00b9H detection (\u03b3C/\u03b3H)^{3/2}',(v,p)=>Math.abs(p.J0-140)>40,'The delay is set for a coupling well away from the usual one-bond value.']]});
+
+A('hsqc-tocsy',{page:'nmr_2d',
+ try:'lengthen the mixing time and watch magnetization leave the attached proton for its neighbours.',
+ ok:'Most of the magnetization has moved on to the neighbour, which is what gives this experiment its reach.',
+ start:'Nearly everything has moved to the neighbouring proton, so this slice reports the spin system rather than the directly bound proton.',
+ rules:[
+  ['Transferred to neighbour',v=>v>0.8,'Nearly everything has moved to the neighbouring proton, so this slice reports the spin system rather than the directly bound proton.'],
+  ['Retained',v=>v>0.8,'Little transfer: this is behaving like a plain HSQC. The mixing time has to be comparable with one over the coupling.'],
+  ['Transferred to neighbour',(v,p)=>p.J<2,'A very small coupling, so the transfer is slow and relaxation will take the magnetization before the coupling moves it.'],
+  ['Retained',(v,p)=>p.tm>200,'A long mixing time. Transfer continues further along the chain, which is informative, and relaxation takes its share throughout.']]});
+
+A('hoesy',{page:'nmr_2d',
+ try:'change the nucleus and watch the cross-relaxation rate follow its gyromagnetic ratio.',
+ ok:'A heteronuclear NOE strong enough to place the two nuclei relative to each other.',
+ start:'The near contact dominates completely, as the inverse sixth power demands. Small distance differences produce very large intensity differences.',
+ rules:[
+  ['Peak ratio 1:2',v=>v>5,'The near contact dominates completely, as the inverse sixth power demands. Small distance differences produce very large intensity differences.'],
+  ['\u03c3 site 1 (s\u207b\u00b9)',v=>Math.abs(v)<0.005,'Very slow cross-relaxation, so the mixing time would have to be impractically long.'],
+  ['\u03c3 site 1 (s\u207b\u00b9)',(v,p)=>p.tm>3*p.T1,'The mixing time is several T\u2081, so most of the magnetization has relaxed rather than transferred.'],
+  ['Peak ratio 1:2',(v,p)=>typeof p.X==='string'&&p.X.indexOf('\u2077Li')>=0,'Lithium has a small gyromagnetic ratio, so the heteronuclear NOE is correspondingly weak: this experiment is at its best with fluorine.']]});
+
+A('pure-shift',{page:'nmr_2d',
+ try:'lengthen the chunk and watch the sidebands close in on the lines.',
+ ok:'A pure-shift spectrum: singlets in place of multiplets, bought with most of the signal.',
+ start:'Under a tenth of the signal survives, because only a thin slice of the sample is active. That is the price of collapsing every multiplet to a singlet. The chunking sidebands are close to the lines, where they can be mistaken for real peaks. Shorter chunks push them out.',
+ rules:[
+  ['Sensitivity (active fraction)',v=>v<0.1,'Under a tenth of the signal survives, because only a thin slice of the sample is active. That is the price of collapsing every multiplet to a singlet.'],
+  ['Chunking sidebands at \u00b1 (Hz)',(v,p,m)=>v<100,'The chunking sidebands are close to the lines, where they can be mistaken for real peaks. Shorter chunks push them out.'],
+  ['Residual modulation cos(\u03c0J\u00b7chunk/2)',v=>v<0.9,'The chunk is long enough that the coupling evolves within it, so the collapse is incomplete and the lines will not be clean singlets.'],
+  ['Sensitivity (active fraction)',(v,p)=>p.sel>50,'A thick active slice keeps the signal but defeats the method: protons in the same slice still couple to each other.']]});
+
+A('nus',{page:'nmr_2d',
+ try:'cut the sampled fraction and watch the reconstruction need more iterations.',
+ ok:'A reasonable sampling fraction with enough iterations to reconstruct the missing points.',
+ start:'A reasonable sampling fraction with enough iterations to reconstruct the missing points.',
+ rules:[
+  ['Points acquired',(v,p,m)=>v<0.2*m['Of full grid'],'Under a fifth of the grid. Reconstruction can work this sparsely, but weak peaks start to disappear and artefacts look like real ones.'],
+  ['Points acquired',(v,p,m)=>v>0.8*m['Of full grid'],'Nearly the whole grid, so there is little time to be saved and little need for reconstruction.'],
+  ['Points acquired',(v,p)=>p.it<10,'Too few iterations to reconstruct anything: the result is close to the transform of the gapped data, artefacts and all.'],
+  ['Points acquired',(v,p)=>p.noise>0.1,'With noise this high the reconstruction will fit some of it. Non-uniform sampling trades time for artefacts, and noise makes that trade worse.']]});
 })();
