@@ -3098,4 +3098,76 @@ A('weak-measurement',{page:'qis_characterization',
   ['Information per measurement (distinguishability)',v=>v<0.05,'Very little information per measurement, so many are needed. That is the trade: weak measurements disturb little and tell little.'],
   ['Information per measurement (distinguishability)',(v,p,m)=>v*v+m['Coherence kept per measurement']*m['Coherence kept per measurement']<1.01,'Information and coherence satisfy a sum rule here: what you learn about the state is exactly what you take from its coherence.'],
   ['Coherence kept per measurement',(v,p)=>p.n>200,'Many weak measurements in sequence. Together they are a strong measurement, however gentle each one is.']]});
+
+/* Spin Academy: decoupling and control */
+
+A('dd-scaling',{page:'qis_decoupling',
+ try:'shorten the noise correlation time and watch the gain from more pulses shrink.',
+ ok:'A thousand pulses buy two orders of magnitude of coherence here, which is what slow noise allows.',
+ start:'More than an order of magnitude bought with pulses alone. The gain comes from the noise being slow: a sequence can only undo what does not change during it.',
+ rules:[
+  ['T\u2082 with 1024 pulses (\u00b5s)',(v,p,m)=>v>20*m['T\u2082 with 1 pulse (\u00b5s)'],'More than an order of magnitude bought with pulses alone. The gain comes from the noise being slow: a sequence can only undo what does not change during it.'],
+  ['T\u2082 with 1024 pulses (\u00b5s)',(v,p,m)=>v<2*m['T\u2082 with 1 pulse (\u00b5s)'],'A thousand pulses are barely helping, which means the noise is fast on the scale of the pulse spacing. Decoupling cannot refocus noise that has already changed.'],
+  ['T\u2082 with 1024 pulses (\u00b5s)',(v,p)=>v>0.5*p.T1,'The coherence is approaching the relaxation limit, where no sequence can take it further.'],
+  ['T\u2082 with 1 pulse (\u00b5s)',(v,p)=>p.tc<1,'A short correlation time: this noise is nearly white, and white noise is the one kind decoupling cannot touch.']]});
+
+A('spin-lock-qis',{page:'qis_decoupling',
+ try:'raise the drive and watch the rotating-frame coherence follow the noise spectrum.',
+ ok:'A lock strong enough to be in the regime where the usual relaxation theory applies.',
+ start:'A lock strong enough to be in the regime where the usual relaxation theory applies.',
+ rules:[
+  ['T\u2081\u03c1 (\u00b5s)',(v,p)=>v>0.5*p.T1,'The locked coherence is approaching T\u2081 itself, which is as far as it can go: a lock suppresses dephasing, not energy exchange.'],
+  ['T\u2081\u03c1 (\u00b5s)',(v,p)=>p.w<p.s,'The drive is weaker than the noise it is meant to beat, so the lock is not holding and the decay is not a rotating-frame relaxation time.'],
+  ['Bloch\u2013Redfield validity \u03a9\u00b7\u03c4c, (\u03c3/\u03a9)\u00b2',(v,p)=>p.s>p.w,'The perturbative treatment behind this number needs the noise to be weak next to the drive, and here it is not.'],
+  ['T\u2081\u03c1 (\u00b5s)',(v,p)=>p.w>10*p.s,'A strong lock, which pushes the filter to high frequency: this is how the noise spectrum is mapped out, one drive strength at a time.']]});
+
+A('composite-gates',{page:'qis_decoupling',
+ try:'ask for a smaller rotation and watch the composite sequence stay five times as long.',
+ ok:'A composite pulse that corrects amplitude errors to second order, at five times the length.',
+ start:'The composite sequence turns the spin several times further than the gate itself. That extra time is what pays for the error cancellation, and it is also time for the spin to decohere. The familiar BB1 phase of about 104 degrees, which is where the first and second order amplitude errors cancel together.',
+ rules:[
+  ['BB1 total rotation (\u00b0)',(v,p)=>v>4*p.th,'The composite sequence turns the spin several times further than the gate itself. That extra time is what pays for the error cancellation, and it is also time for the spin to decohere.'],
+  ['BB1 phase \u03c6\u2081 (\u00b0)',(v,p)=>Math.abs(v-104.5)<1,'The familiar BB1 phase of about 104 degrees, which is where the first and second order amplitude errors cancel together.'],
+  ['BB1 total rotation (\u00b0)',(v,p)=>p.th<30,'A small target rotation. Composite sequences are least economical here: the correction costs the same whatever the gate.'],
+  ['BB1 phase \u03c6\u2081 (\u00b0)',(v,p)=>p.th>170,'Close to a pi pulse, the case these sequences were designed for and the one where they are most often used.']]});
+
+A('adiabatic-passage',{page:'qis_decoupling',
+ try:'sweep faster and watch both the numerical and the Landau-Zener transfer fall together.',
+ ok:'Nearly complete adiabatic transfer, insensitive to the exact drive strength.',
+ start:'Nearly complete adiabatic transfer, insensitive to the exact drive strength.',
+ rules:[
+  ['Numerical transfer',(v,p,m)=>Math.abs(v-m['Landau\u2013Zener formula'])>0.05,'The numerical result differs from the Landau-Zener formula, which assumes a sweep that is linear and unbounded. A finite sweep range is the usual reason.'],
+  ['Numerical transfer',v=>v>0.99,'Transfer above ninety-nine per cent, and it does not depend on the pulse area: that insensitivity is why adiabatic passage is used where calibration is poor.'],
+  ['Numerical transfer',v=>v<0.7,'The sweep is too fast for this coupling, so the state cannot follow the eigenstate it is meant to track.'],
+  ['Landau\u2013Zener formula',(v,p)=>p.W<5*p.w1,'The sweep range is small next to the coupling, so the passage starts and ends in a region where the states are already mixed.']]});
+
+A('stirap',{page:'qis_decoupling',
+ try:'reverse the pulse order and watch the transfer route through the lossy middle state.',
+ ok:'A counter-intuitive pulse order: nearly complete transfer with almost no population in the middle.',
+ start:'Almost nothing passes through the intermediate state, which is the point of STIRAP: the dark state connects the two ends without visiting the middle.',
+ rules:[
+  ['Peak P\u2082',v=>v<0.02,'Almost nothing passes through the intermediate state, which is the point of STIRAP: the dark state connects the two ends without visiting the middle.'],
+  ['Peak P\u2082',v=>v>0.2,'A fifth of the population is in the intermediate state, so the pulse order or the overlap is wrong and the lossy level is being used after all.'],
+  ['Final P\u2083',v=>v<0.8,'Incomplete transfer. STIRAP needs the two pulses to overlap and to arrive in the counter-intuitive order.'],
+  ['Lost from |2\u27e9',(v,p)=>v>0.05,'A measurable loss, so the middle state is being populated and it decays. With a strong enough coupling that loss can be made negligible however short the state\u2019s life.']]});
+
+A('grape',{page:'qis_decoupling',
+ try:'widen the detuning range and watch the optimizer need a longer pulse.',
+ ok:'An optimized pulse that holds its fidelity across the whole ensemble it was designed for.',
+ start:'An optimized pulse that holds its fidelity across the whole ensemble it was designed for.',
+ rules:[
+  ['Average fidelity over ensemble',v=>v>0.995,'A robust pulse: the same control works across the whole spread of detunings and amplitudes. That is what optimal control buys over an analytic shape.'],
+  ['Average fidelity over ensemble',v=>v<0.9,'The optimizer has not found a good solution. Either the pulse is too short for the robustness asked of it, or it has stopped in a poor local optimum.'],
+  ['Average fidelity over ensemble',(v,p)=>p.T<1.5,'A very short pulse. There is a limit to what any control can do in a given time, and robustness costs time above all.'],
+  ['Iterations used',(v,p)=>v>=p.it&&p.it<60,'The optimizer stopped because it ran out of iterations rather than because it converged.']]});
+
+A('geometric-gate',{page:'qis_decoupling',
+ try:'add an amplitude error and watch the geometric phase survive it.',
+ ok:'A phase set by the enclosed solid angle, which is a geometric property and not a dynamic one.',
+ start:'The phase is exactly half the solid angle, which is the Berry phase relation for a spin one half.',
+ rules:[
+  ['Gate fidelity to Rz(2\u03b4)',(v,p)=>v>0.999&&Math.abs(p.eps)>5,'The gate is still faithful despite a substantial amplitude error. The phase comes from the area the state encloses, and that area is robust to how fast it is traversed.'],
+  ['Solid angle enclosed (\u00b0)',(v,p,m)=>Math.abs(m['Phase on |0\u27e9 (\u00b0)'])*2-v<1e-6&&v>0,'The phase is exactly half the solid angle, which is the Berry phase relation for a spin one half.'],
+  ['Gate fidelity to Rz(2\u03b4)',v=>v<0.99,'The gate is no longer faithful, so the loop is not closing properly and a dynamic phase is creeping in alongside the geometric one.'],
+  ['Solid angle enclosed (\u00b0)',(v,p)=>Math.abs(p.dphi)<5,'A nearly degenerate loop encloses almost no area, so there is little geometric phase to collect.']]});
 })();
