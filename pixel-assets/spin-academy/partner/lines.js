@@ -169,8 +169,9 @@ A('radicalpy_time',{page:'time_evolution',
  ok:'Coherent singlet\u2013triplet oscillation inside the lifetime: this is the motion a field effect is built on.',
  rules:[
   ['Lowest singlet population',v=>v<0.05,'The singlet character all but disappears at the minimum. The mixing here is complete, not partial.'],
+  ['Lowest singlet population',(v,p)=>p.B===0,'At zero field the hyperfine coupling alone drives the mixing and all three triplets can take part. This is the baseline every field effect is measured against.'],
   ['Time of that minimum (\u00b5s)',(v,p,m)=>v>m['Lifetime (\u00b5s)'],'The first minimum arrives after most pairs have already reacted, so the oscillation is happening in a population that has nearly gone.'],
-  ['Time of that minimum (\u00b5s)',(v,p)=>p.duration<2*v,'Your window holds barely one swing. Lengthen it to see whether the mixing recurs or decays.'],
+  ['Time of that minimum (\u00b5s)',(v,p)=>p.duration<1.2*v,'The deepest dip sits right at the end of your window, so the mixing may well continue past it. Lengthen the window.'],
   ['Singlet at t = 0',(v,p)=>p.initial!=='Singlet','You started outside the singlet, so the curve begins at the bottom and the yield measures singlet character gained rather than kept.']]});
 
 A('rp_pulse',{page:'rp_pulse',
