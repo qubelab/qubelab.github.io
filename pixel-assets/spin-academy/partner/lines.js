@@ -2030,4 +2030,146 @@ A('codex',{page:'nmr_solids',
   ['\u0394E at long mixing (one jump completed)',(v,p)=>p.ang<15,'A small reorientation angle leaves the anisotropy nearly unchanged, so there is little for the experiment to detect however slow the motion is.'],
   ['\u0394E at long mixing (one jump completed)',(v,p)=>p.NT*p.d<1,'The recoupling time is short next to the anisotropy, so the orientation is not encoded strongly enough to be compared before and after.'],
   ['\u0394E at long mixing (one jump completed)',(v,p)=>p.M>8,'With many sites the jumps average towards an isotropic distribution, and the amplitude saturates whatever the angle is.']]});
+
+/* Spin Academy: optically detected magnetic resonance */
+
+A('odmr-cw',{page:'odmr',
+ try:'raise the microwave drive and watch the line broaden as fast as the contrast grows.',
+ ok:'A sensible working point: enough drive to see the dip, not enough to broaden it badly.',
+ start:'A sensible working point: enough drive to see the dip, not enough to broaden it badly.',
+ rules:[
+  ['Saturation parameter',v=>v>5,'Well past saturation. The contrast has stopped growing and the line is broadening, which costs sensitivity on both counts.'],
+  ['Saturation parameter',v=>v<0.1,'Far below saturation, so the dip is faint. There is contrast to be had here for very little broadening.'],
+  ['Power-broadened linewidth (MHz)',(v,p)=>v>2*p.lw,'The line is twice its intrinsic width, which is the usual sign that the drive has been pushed too far.'],
+  ['Largest change (%)',(v,p)=>Math.abs(v)<1,'Under one per cent change in fluorescence. Continuous-wave ODMR is always a small signal on a large background, and this is at the hard end of it.']]});
+
+A('odmr-sensitivity',{page:'odmr',
+ try:'sweep the drive and watch the sensitivity pass through its optimum.',
+ ok:'Close to the best drive for this centre: contrast and linewidth are balanced against each other.',
+ start:'Close to the best drive for this centre: contrast and linewidth are balanced against each other.',
+ rules:[
+  ['Sensitivity (nT/\u221aHz)',(v,p,m)=>v>1.5*m['Best sensitivity (nT/\u221aHz)'],'You are well off the optimum drive, and the sensitivity shows it. The best point is a compromise between contrast and width.'],
+  ['Sensitivity (nT/\u221aHz)',v=>v<10,'Below ten nanotesla per root hertz, which needs a bright ensemble rather than a single centre.'],
+  ['Sensitivity (nT/\u221aHz)',v=>v>5000,'Microtesla-level sensitivity. Either the photon rate is low or the contrast is poor; both enter as a square root and a reciprocal respectively.'],
+  ['Linewidth (MHz)',(v,p)=>v>5*p.lw,'The line is several times its intrinsic width. Pulsed ODMR exists precisely to avoid this: it separates the drive from the readout in time.']]});
+
+A('odmr-rabi',{page:'odmr',
+ try:'detune the drive and watch the inversion fall short however long the pulse is.',
+ ok:'A clean Rabi oscillation, which is how the pulse lengths for everything else are calibrated.',
+ start:'A clean Rabi oscillation, which is how the pulse lengths for everything else are calibrated.',
+ rules:[
+  ['Best inversion',v=>v<0.6,'The inversion is poor. Either the drive is detuned or the coherence time is too short for a full turn.'],
+  ['Nominal \u03c0 pulse (\u00b5s)',(v,p)=>v>0.2*p.T2s,'The pi pulse is a sizeable fraction of T\u2082 star, so the oscillation damps within the first turn and the calibration is soft.'],
+  ['Best inversion',(v,p)=>Math.abs(p.d)>p.w1,'The detuning exceeds the drive, so the effective field is tilted well away from the plane and a full inversion is impossible at any length.'],
+  ['Nominal \u03c0 pulse (\u00b5s)',(v,p)=>p.w1<Math.abs(p.A)/2,'The drive is weaker than the hyperfine splitting, so it addresses one hyperfine line at a time. That is sometimes what you want, and it halves or thirds the signal.']]});
+
+A('odmr-ramsey',{page:'odmr',
+ try:'change the detuning and watch all three fringe frequencies move together.',
+ ok:'Three fringe frequencies from the three nitrogen states, beating against each other.',
+ start:'Three fringe frequencies from the three nitrogen states, beating against each other.',
+ rules:[
+  ['Line FWHM from T\u2082* (MHz)',(v,p)=>Math.abs(p.A)<2*v,'The hyperfine lines are not resolved at this coherence time, so the beating merges into one decaying fringe.'],
+  ['Line FWHM from T\u2082* (MHz)',(v,p)=>p.tm>5*p.T2s,'Your window runs well past T\u2082 star, so most of it holds no fringes at all.'],
+  ['Line FWHM from T\u2082* (MHz)',(v,p)=>p.tm<p.T2s/3,'A short window for this coherence time: the frequency resolution of the transform is what limits you, not the sample.'],
+  ['Fringe frequencies (MHz)',(v,p)=>Math.abs(p.d)>50,'A large detuning puts the fringes at a frequency the sampling has to keep up with: the interval between points has to resolve them.']]});
+
+A('odmr-hahn-echo',{page:'odmr',
+ try:'lower the nuclear density and watch the collapses and revivals spread out.',
+ ok:'Collapses and revivals from the carbon-13 bath, spaced by the nuclear Larmor period.',
+ start:'Collapses and revivals from the carbon-13 bath, spaced by the nuclear Larmor period.',
+ rules:[
+  ['Expected first revival 2\u03c4 = 2/\u03bd_L (\u00b5s)',(v,p)=>p.tm<v,'Your window ends before the first revival, which is the feature that identifies the bath. A longer window or a higher field would bring it in.'],
+  ['Expected first revival 2\u03c4 = 2/\u03bd_L (\u00b5s)',(v,p)=>p.tm>10*v,'Many revivals fit in this window, so their decay envelope is what you are measuring rather than any single one.'],
+  ['Nuclei in model',(v,p)=>p.ab<10,'A nearly isotopically pure sample. With few nuclear spins the collapses almost disappear and the coherence time is far longer, which is why such diamonds are grown.'],
+  ['Transition used (MHz)',(v,p)=>p.th>20,'The field is well off the defect axis, which mixes the spin states and makes the simple two-level picture of this echo unreliable.']]});
+
+A('odmr-decoupling',{page:'odmr',
+ try:'add pulses and watch the coherence extend until the relaxation ceiling stops it.',
+ ok:'Decoupling is extending the coherence well past the echo value, which is what the pulse train is for.',
+ start:'Several times the echo coherence time, bought with pulses alone. The scaling with their number is what the exponent describes.',
+ rules:[
+  ['T\u2082 with n pulses (\u00b5s)',(v,p,m)=>v>0.5*m['Limit 2T\u2081 (\u00b5s)'],'You are approaching the relaxation ceiling. No number of pulses can take the coherence past twice T\u2081, because that limit is not dephasing but energy exchange.'],
+  ['T\u2082 with n pulses (\u00b5s)',(v,p,m)=>v>5*p.T2,'Several times the echo coherence time, bought with pulses alone. The scaling with their number is what the exponent describes.'],
+  ['Time needed for the pulses alone (\u00b5s)',(v,p,m)=>v>0.3*m['T\u2082 with n pulses (\u00b5s)'],'The pulses themselves take a large part of the sequence, so their imperfections matter as much as their number.'],
+  ['T\u2082 with n pulses (\u00b5s)',(v,p)=>Math.pow(p.e,p.n)<0.8,'The accumulated pulse infidelity is already costing a fifth of the signal, which is where more pulses stop helping.']]});
+
+A('odmr-t1',{page:'odmr',
+ try:'change the ratio of the two rates and watch the qutrit coherence limit move.',
+ ok:'A relaxation measurement with the common-mode scheme, which cancels the laser drift that plagues a plain decay.',
+ start:'A relaxation measurement with the common-mode scheme, which cancels the laser drift that plagues a plain decay.',
+ rules:[
+  ['Decay time of |+1\u27e9\u2212|\u22121\u27e9 (\u00b5s)',(v,p,m)=>v<0.5*p.T1,'The double-quantum decay is much faster than T\u2081 itself, which is what makes the difference measurement sensitive to the rate rather than to the laser.'],
+  ['Double-quantum rate \u03b3 (ms\u207b\u00b9)',(v,p,m)=>v>3*m['Single-quantum rate \u03a9 (ms\u207b\u00b9)'],'Double-quantum relaxation dominates here, which usually means a fluctuating transverse field or a nearby paramagnetic species.'],
+  ['Qutrit coherence limit 2/(3\u03a9+\u03b3) (\u00b5s)',(v,p)=>p.tm>5*v,'Your window runs far past the decay, so most of the delays carry no information.'],
+  ['Decay time of |+1\u27e9\u2212|\u22121\u27e9 (\u00b5s)',(v,p)=>p.f<0.8,'The pi pulse is poor, and the common-mode scheme relies on it to swap the two states cleanly.']]});
+
+A('odmr-optical-cycle',{page:'odmr',
+ try:'raise the pump rate and watch the readout window shorten as the contrast is spent faster.',
+ ok:'Good polarization into the bright state and a readout window of a few hundred nanoseconds, which is the usual working point.',
+ start:'Good polarization into the bright state and a readout window of a few hundred nanoseconds, which is the usual working point.',
+ rules:[
+  ['Polarization in m = 0',v=>v<0.5,'Poor optical polarization, which caps everything downstream: the contrast, the sensitivity and the fidelity of state preparation.'],
+  ['SNR per shot',v=>v<0.05,'Well under one photon of signal per shot, so every measurement is an average over many repeats. This is the defining difficulty of single-centre work.'],
+  ['Best readout window (\u00b5s)',(v,p)=>p.tm>10*v,'Your trace runs far past the useful window. After it the two spin states fluoresce alike and the extra photons only add noise.'],
+  ['Contrast in that window (%)',v=>Math.abs(v)>30,'Contrast above thirty per cent, which is better than a nitrogen-vacancy centre at room temperature manages and points to one of the other platforms.']]});
+
+A('odmr-pl-field',{page:'odmr',
+ try:'misalign the field and watch the quenching dips deepen and spread.',
+ ok:'Two anti-crossings in the sweep, one from the excited state and one from the ground state.',
+ start:'The ground-state crossing sits at twice the excited-state one, because the zero-field splittings are in that ratio. It is a quick check that the sweep is calibrated.',
+ rules:[
+  ['Largest quenching (%)',(v,p)=>p.th<1,'Almost perfect alignment, so the quenching is sharp and shallow: it is the transverse component of the field that mixes the levels.'],
+  ['Largest quenching (%)',(v,p)=>p.th>10,'A badly misaligned field mixes the spin states over a wide range, so the dips broaden and the fluorescence falls everywhere, not only at the crossings.'],
+  ['Ground-state anti-crossing (mT)',(v,p)=>p.Bm<v,'Your sweep ends before the ground-state anti-crossing, which is the one used to polarize nearby nuclei.'],
+  ['Excited-state anti-crossing (mT)',(v,p,m)=>Math.abs(m['Ground-state anti-crossing (mT)']-2*v)<0.05*v,'The ground-state crossing sits at twice the excited-state one, because the zero-field splittings are in that ratio. It is a quick check that the sweep is calibrated.']]});
+
+A('odmr-g2',{page:'odmr',
+ try:'raise the background fraction and watch the antibunching dip fill in.',
+ ok:'A clear single-emitter signature: the correlation at zero delay is well under a half.',
+ start:'A very deep dip, so the light is coming from one emitter and the background is small.',
+ rules:[
+  ['Single-emitter criterion g\u00b2(0) < \u00bd',v=>typeof v==='string'&&v.indexOf('not')>=0,'The dip is too shallow to prove a single emitter. Background light is the usual culprit, and it enters as the square of the signal fraction.'],
+  ['g\u00b2(0)',v=>v<0.1,'A very deep dip, so the light is coming from one emitter and the background is small.'],
+  ['Largest bunching',v=>v>1.5,'Strong bunching at longer delays. That is the shelving state at work: the emitter goes dark for a while, which bunches the photons that do arrive.'],
+  ['Largest bunching',(v,p)=>p.bg>0.3,'A third of the counts are background. The antibunching will be hard to establish however good the emitter is.']]});
+
+A('odmr-triplet-readout',{page:'odmr',
+ try:'delay the pulse and watch the population difference decay before you can use it.',
+ ok:'A usable readout: the sublevels are still unequally populated when the pulse arrives.',
+ start:'A large contrast, far beyond what a room-temperature defect gives. Molecular triplets are polarized by their own photophysics.',
+ rules:[
+  ['Population difference at the pulse',v=>Math.abs(v)<0.1,'Little population difference is left to read. In a molecular triplet the polarization is created once, at intersystem crossing, and then it decays: there is no optical pumping to renew it.'],
+  ['Relative contrast there (%)',v=>Math.abs(v)>25,'A large contrast, far beyond what a room-temperature defect gives. Molecular triplets are polarized by their own photophysics.'],
+  ['At time (\u00b5s)',(v,p)=>p.tw>v,'The pulse comes after the best moment, so the signal is past its maximum before it is read.'],
+  ['Population difference at the pulse',(v,p)=>p.ws>0.1,'Spin-lattice relaxation between the sublevels is fast here, and it is what sets the clock on this whole measurement.']]});
+
+A('odmr-radical-pair',{page:'odmr',
+ try:'raise the field and watch the resonance move while the field effect saturates.',
+ ok:'A measurable radical-pair ODMR contrast on top of an ordinary magnetic field effect.',
+ start:'A large field effect, so the pair lives long enough for the singlet and triplet states to interconvert many times before it reacts.',
+ rules:[
+  ['ODMR contrast (%)',v=>v<1,'Under one per cent. Radical-pair ODMR is a small effect on top of a small effect, which is why it took so long to see in a protein.'],
+  ['Field effect at B\u2080 (%)',(v,p)=>Math.abs(v)>20,'A large field effect, so the pair lives long enough for the singlet and triplet states to interconvert many times before it reacts.'],
+  ['ODMR contrast (%)',(v,p)=>p.R>p.kS,'Relaxation is faster than the singlet recombination, so the spin correlation is lost before chemistry can read it.'],
+  ['Resonance (MHz)',(v,p)=>p.w1<0.05,'A weak radiofrequency drive: the resonance will be there but barely visible against the field effect itself.']]});
+
+A('odmr-nuclear-polarization',{page:'odmr',
+ try:'move the field away from the anti-crossing and watch the nuclear polarization collapse.',
+ ok:'Nearly complete nuclear polarization, built up optically through the excited-state anti-crossing.',
+ start:'Over ninety per cent nuclear polarization from light alone, which is far beyond anything thermal equilibrium offers at any field.',
+ rules:[
+  ['Nuclear polarization',v=>v>0.9,'Over ninety per cent nuclear polarization from light alone, which is far beyond anything thermal equilibrium offers at any field.'],
+  ['Nuclear polarization',v=>v<0.5,'Little polarization is building up. The flips have to beat the depolarization that each optical cycle causes.'],
+  ['Flip probability per cycle',(v,p)=>v<0.1,'Few flips per cycle, so the field is away from the anti-crossing or the excited-state lifetime is too short for the mixing to act.'],
+  ['Anti-crossing (mT)',(v,p)=>Math.abs(p.B-v)>5,'The field is several millitesla from the anti-crossing, which is where this mechanism lives and nowhere else.']]});
+
+A('odmr-four-point',{page:'odmr',
+ try:'shorten the measurement and watch the two uncertainties grow as its square root.',
+ ok:'Temperature and field separated by the four-point scheme: one from the sum of the shifts, the other from the difference.',
+ start:'The field change is well resolved. Four-point readout is what keeps it separate from the temperature drift that would otherwise look the same.',
+ rules:[
+  ['Shot-noise \u03c3 of \u0394T (K)',(v,p,m)=>Math.abs(m['Estimated \u0394T (K)'])<2*v,'The temperature change is within twice its own uncertainty, so this measurement does not establish it. More time, or more photons.'],
+  ['Shot-noise \u03c3 of \u0394B (\u00b5T)',(v,p,m)=>Math.abs(m['Estimated \u0394B (\u00b5T)'])>10*v,'The field change is well resolved. Four-point readout is what keeps it separate from the temperature drift that would otherwise look the same.'],
+  ['Shot-noise \u03c3 of \u0394T (K)',v=>v<0.01,'Millikelvin resolution, which is where this method is used for thermometry inside cells.'],
+  ['Shot-noise \u03c3 of \u0394B (\u00b5T)',(v,p)=>p.t<0.1,'A very short measurement. Both uncertainties fall only as the square root of the time, so patience is the cheapest improvement available.']]});
 })();
