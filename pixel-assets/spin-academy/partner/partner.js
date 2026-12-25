@@ -15,7 +15,8 @@ function build(){const res=document.getElementById('results');if(!box&&res&&res.
  box.querySelector('.partner-toggle').addEventListener('click',()=>{const o=box.classList.toggle('is-folded');store(o?'off':'on');box.querySelector('.partner-toggle').textContent=o?'LAB PARTNER':'HIDE';});
  if(off()){box.classList.add('is-folded');box.querySelector('.partner-toggle').textContent='LAB PARTNER';}}
  return box;}
-/* The first rules that match are what the partner mentions; at most two, so the panel stays short. */
+/* The first rules that match are what the partner mentions; at most two, so the panel stays short.
+   self-test.js calls this through QPartner.linesFor, so the test and the page choose the same way. */
 function pick(entry,p,m){const out=[];for(const [name,test,line] of entry.rules){if(!(name in m))continue;let hit=false;try{hit=!!test(m[name],p,m);}catch(e){hit=false;}if(hit)out.push(line);if(out.length===2)break;}
  return out.length?out:[entry.ok];}
 function react(exp,p,out){const entry=E[exp&&exp.id];if(!build())return;
@@ -23,5 +24,5 @@ function react(exp,p,out){const entry=E[exp&&exp.id];if(!build())return;
  const m=Object.create(null);for(const [k,v] of (out&&out.metrics)||[])m[k]=typeof v==='number'?v:v;
  box.hidden=false;shown=true;talk.innerHTML=pick(entry,p,m).map(esc).join(' ');hint.innerHTML='<b>Try:</b> '+esc(entry.try);}
 window.QPartner={add:(id,entry)=>{E[id]=entry;},react:(exp,p,out)=>{try{react(exp,p,out);}catch(e){console.error(e);}},
- lines:E,isShown:()=>shown};
+ linesFor:(id,p,m)=>E[id]?pick(E[id],p,m):[],lines:E,isShown:()=>shown};
 })();
