@@ -1058,4 +1058,136 @@ A('epr-imaging',{page:'epr_cw',
   ['Spatial resolution \u0394B/G (mm)',(v,p)=>v<0.2*p.d,'You are resolving well inside a single tube, so the image is showing the shape of the sample rather than just its position.'],
   ['Spatial resolution \u0394B/G (mm)',(v,p)=>p.G>200,'A gradient of hundreds of millitesla per centimetre is a demanding magnet, and it spreads the signal over a wide field range, which costs sensitivity.'],
   ['Spatial resolution \u0394B/G (mm)',(v,p)=>p.lw>1,'A broad line is the limit here, not the gradient. Narrow-line probes are what make EPR imaging work.']]});
+
+/* Spin Academy: dipolar spectroscopy */
+
+A('deer-4p',{page:'epr_dipolar',
+ try:'lengthen the trace and watch how far out the reliable distance moves with the cube root.',
+ ok:'A workable trace: the dipolar period fits inside the window, which is the first thing to check in any DEER experiment.',
+ start:'A workable trace: the dipolar period fits inside the window, which is the first thing to check in any DEER experiment.',
+ rules:[
+  ['Reliable mean distance to \u2248 5\u00b7\u221b(t/2\u00b5s) (nm)',(v,p)=>p.r>v,'Your distance is beyond what this trace length supports. The width of the distribution will be an artefact of the window, not a measurement.'],
+  ['Dipolar period (\u00b5s)',(v,p)=>p.tm<2*v,'The window holds barely one oscillation, so the distance is poorly defined and the background is impossible to separate.'],
+  ['\u03bd_dd (MHz)',(v,p)=>p.s>0.5,'A distribution this broad washes out the oscillation after the first period. What you can report is a mean and a width, not a shape.'],
+  ['\u03bd_dd (MHz)',(v,p)=>p.n>0.02,'Noise at this level will dominate the regularization: the distance distribution you get back will depend on how hard you smooth it.']]});
+
+A('deer-3p',{page:'epr_dipolar',
+ try:'raise the dead time and watch the shortest usable distance move out with it.',
+ ok:'A three-pulse trace with a dead time short enough for the distances of interest.',
+ start:'A three-pulse trace with a dead time short enough for the distances of interest.',
+ rules:[
+  ['Shortest distance with period > 4 \u00d7 dead time (nm)',(v,p)=>p.r<v,'Your distance is shorter than the dead time allows, so the first part of the oscillation is missing. This is the reason four-pulse DEER exists.'],
+  ['Shortest distance with period > 4 \u00d7 dead time (nm)',(v,p)=>p.dt<10,'With almost no dead time the three-pulse experiment is the better one: it keeps the signal that the fourth pulse costs.'],
+  ['Shortest distance with period > 4 \u00d7 dead time (nm)',(v,p)=>p.tm<1,'A short trace as well as a dead time, so only a narrow band of distances is accessible at all.'],
+  ['Shortest distance with period > 4 \u00d7 dead time (nm)',(v,p)=>p.lam<0.1,'A shallow modulation leaves little signal above the background, whatever the dead time does.']]});
+
+A('deer-5p',{page:'epr_dipolar',
+ try:'lower the inversion probability and watch the artefact pathway grow at the expense of the real one.',
+ ok:'The five-pulse experiment is buying real time here: the echo survives far better than a four-pulse one of the same length.',
+ start:'The extra refocusing is keeping several times more echo than a four-pulse sequence of the same length, which is what the sequence is for.',
+ rules:[
+  ['5-pulse, slow-bath estimate (2 refocusing periods)',(v,p,m)=>v>2*m['4-pulse echo at equal length exp[\u2212(2\u03c4/Tm)^x]'],'The extra refocusing is keeping several times more echo than a four-pulse sequence of the same length, which is what the sequence is for.'],
+  ['Artefact pathway depth \u03bb(1\u2212\u03bb)',(v,p,m)=>v>0.3*m['Main pathway depth \u03bb\u00b2'],'The artefact pathway is a large fraction of the main one, so a ghost oscillation will sit in the trace. Better inversion is the only cure.'],
+  ['Main pathway depth \u03bb\u00b2',v=>v<0.3,'Little depth in the main pathway. Five-pulse DEER lives or dies by how well the pump pulse inverts.'],
+  ['Echo survival'.replace('Echo survival','5-pulse, slow-bath estimate (2 refocusing periods)'),v=>v<0.02,'Almost nothing is left of the echo at this length, so no pathway will help: shorten the trace or improve Tm.']]});
+
+A('deer-cp',{page:'epr_dipolar',
+ try:'add pump pulses and watch the effective evolution grow while the pathway weight shrinks.',
+ ok:'Carr-Purcell DEER is extending the window here, at a cost in pathway weight that is still worth paying.',
+ start:'Carr-Purcell DEER is extending the window here, at a cost in pathway weight that is still worth paying.',
+ rules:[
+  ['Echo survival',v=>v<0.02,'The echo has nearly gone at this total evolution. More pump pulses cannot buy time the phase memory does not have.'],
+  ['Full pathway weight \u03bb^N',v=>v<0.3,'Each pump pulse multiplies the pathway weight, so imperfect inversion compounds. Beyond a few pulses the depth is what limits you.'],
+  ['Effective evolution N\u00b7t_max (\u00b5s)',(v,p)=>v>3*p.Tm,'The effective evolution is several phase memories long, which is the regime this sequence was invented for.'],
+  ['Effective evolution N\u00b7t_max (\u00b5s)',(v,p)=>p.N===1,'With one pump pulse this is ordinary DEER. The advantage starts at two.']]});
+
+A('ridme',{page:'epr_dipolar',
+ try:'shorten the mixing time below the partner T\u2081 and watch the depth fall away.',
+ ok:'A good RIDME depth: the mixing time is long enough for the partner to flip, and no pump pulse is needed at all.',
+ start:'A good RIDME depth: the mixing time is long enough for the partner to flip, and no pump pulse is needed at all.',
+ rules:[
+  ['Modulation depth',(v,p,m)=>v>0.8*m['Maximum depth 2S/(2S+1)'],'Close to the ceiling that the partner spin allows. A higher spin would give more depth, which is why metal centres are attractive here.'],
+  ['Modulation depth',(v,p)=>p.Tmix<0.5*p.T1,'The mixing time is short next to the partner T\u2081, so most partners never flip and the depth suffers.'],
+  ['Modulation depth',(v,p)=>p.p2>0.3,'A large overtone fraction, which puts a peak at half the true distance in the distribution. It is an artefact of the method, not a second conformation.'],
+  ['Maximum depth 2S/(2S+1)',(v,p)=>p.bg>1,'A fast background here will swamp the modulation. RIDME backgrounds are steeper than DEER ones and need care.']]});
+
+A('dqc',{page:'epr_dipolar',
+ try:'broaden the distribution and watch the double-quantum signal lose its shape.',
+ ok:'A strong double-quantum signal, which needs pulses wide enough to turn both partners.',
+ start:'Close to the theoretical maximum, so the pulses are exciting the whole pair. DQC gives more depth than DEER when that is possible.',
+ rules:[
+  ['Maximum signal at \u03be = 0',v=>v>0.45,'Close to the theoretical maximum, so the pulses are exciting the whole pair. DQC gives more depth than DEER when that is possible.'],
+  ['Maximum signal at \u03be = 0',v=>v<0.2,'Little signal: the pulses are not covering enough of the spectrum for both partners.'],
+  ['Maximum signal at \u03be = 0',(v,p)=>p.s>0.6,'A broad distribution leaves only the first turn of the oscillation, so the mean distance survives but its shape does not.'],
+  ['Maximum signal at \u03be = 0',(v,p)=>p.tm<0.5,'A short window for a double-quantum experiment, which needs room on both sides of the echo.']]});
+
+A('laserimd',{page:'epr_dipolar',
+ try:'raise the triplet yield and watch the depth follow it directly.',
+ ok:'A deep modulation from the light-induced triplet, which needs no second spin label at all.',
+ start:'A depth beyond anything a nitroxide pump pulse reaches, which is what makes light-induced dipolar spectroscopy attractive.',
+ rules:[
+  ['Modulation depth \u03c6(1\u2212P\u2080)',v=>v>0.5,'A depth beyond anything a nitroxide pump pulse reaches, which is what makes light-induced dipolar spectroscopy attractive.'],
+  ['Modulation depth \u03c6(1\u2212P\u2080)',v=>v<0.1,'Little depth. Either the triplet yield is low or the population sits in the sublevel that does not contribute.'],
+  ['Modulation depth \u03c6(1\u2212P\u2080)',(v,p)=>p.P0>0.6,'Most of the triplet population is in the sublevel that produces no modulation, so the yield is being wasted.'],
+  ['Modulation depth \u03c6(1\u2212P\u2080)',(v,p)=>p.s>0.5,'A broad distribution, so the gain in depth buys precision in the mean rather than detail in the shape.']]});
+
+A('orientation-selective-deer',{page:'epr_dipolar',
+ try:'widen the angular selectivity and watch the orientation information average away.',
+ ok:'A selective measurement: this field position sees a particular set of orientations, and the frequency reflects it.',
+ start:'With the g axis nearly perpendicular to the distance vector, the selected frequency moves most strongly with field position, which is the easiest case to interpret.',
+ rules:[
+  ['\u03bd_dd (MHz)',(v,p)=>p.w>60,'The selection is so broad that all orientations contribute. That is the powder average, and it gives distances but no geometry.'],
+  ['\u03bd_dd (MHz)',(v,p)=>p.w<10,'A very narrow selection: good for geometry, but little signal, and a full analysis needs traces at several field positions.'],
+  ['\u03bd_dd (MHz)',(v,p)=>Math.abs(p.b-90)<10,'With the g axis nearly perpendicular to the distance vector, the selected frequency moves most strongly with field position, which is the easiest case to interpret.'],
+  ['\u03bd_dd (MHz)',(v,p)=>p.tm<2/v,'The window holds less than two periods, so orientation selection cannot be separated from the distance distribution.']]});
+
+A('multispin-deer',{page:'epr_dipolar',
+ try:'lower the inversion probability and watch the pair pathways take over from the three-spin ones.',
+ ok:'A three-spin system where the pair pathways still dominate, but not overwhelmingly.',
+ start:'A three-spin system where the pair pathways still dominate, but not overwhelmingly.',
+ rules:[
+  ['Pair-pathway share of modulation',v=>v<0.6,'A large part of the modulation comes from three-spin pathways, which produce sum and difference frequencies: peaks at distances that do not exist.'],
+  ['Total depth, three spins 1\u2212(1\u2212\u03bb)\u00b2',v=>v>0.8,'A deep modulation, but with three spins that depth is exactly what creates the artefact peaks. Lowering the inversion is the standard remedy.'],
+  ['Pair-pathway share of modulation',(v,p)=>p.f<0.2,'A weak pump keeps the analysis clean at the cost of signal, which is the trade multispin samples force on you.'],
+  ['Total depth, three spins 1\u2212(1\u2212\u03bb)\u00b2',(v,p)=>Math.abs(p.r1-p.r2)<0.3,'The two distances are nearly equal, so their sum and difference peaks will sit close to the real ones and be hard to recognise.']]});
+
+A('deer-background',{page:'epr_dipolar',
+ try:'raise the concentration and watch the background steepen until it hides the modulation.',
+ ok:'A gentle background: dilute enough that the intramolecular signal is what you are fitting.',
+ start:'A gentle background: dilute enough that the intramolecular signal is what you are fitting.',
+ rules:[
+  ['Decay constant (\u00b5s\u207b\u00b9)',(v,p)=>v*p.tm>2,'The background falls by an order of magnitude across the trace, which makes the separation of signal and background the dominant source of error.'],
+  ['Decay constant (\u00b5s\u207b\u00b9)',(v,p)=>p.c>5,'A concentration of several millimolar. Dilute the sample: the background is where DEER distances go wrong.'],
+  ['Decay constant (\u00b5s\u207b\u00b9)',(v,p)=>p.rex>2,'A large excluded volume changes the shape of the background as well as its rate, so the usual exponential in time will not fit it.'],
+  ['Decay constant (\u00b5s\u207b\u00b9)',v=>v<0.01,'Essentially no background. Either the sample is very dilute or the inversion is weak.']]});
+
+A('deer-tikhonov',{page:'epr_dipolar',
+ try:'raise the regularization parameter and watch the two peaks merge into one.',
+ ok:'A well-chosen regularization: the residual matches the noise and the distribution recovers both peaks.',
+ start:'A well-chosen regularization: the residual matches the noise and the distribution recovers both peaks.',
+ rules:[
+  ['Fit residual (RMS)',(v,p,m)=>v>2*m['Noise \u03c3'],'The fit is worse than the noise, so the regularization is too strong: real structure is being smoothed away.'],
+  ['Fit residual (RMS)',(v,p,m)=>v<0.5*m['Noise \u03c3'],'The fit is better than the noise, which means it is fitting the noise. Peaks that appear here may not be real.'],
+  ['Overlap with truth',v=>v<0.7,'The recovered distribution differs substantially from the true one, whatever the trace looks like. This is why the choice of parameter belongs in the methods section.'],
+  ['Overlap with truth',(v,p)=>Math.abs(p.r1-p.r2)<2.5*p.s,'The two distances are closer than their widths, so no regularization will separate them: the information is not in the trace.']]});
+
+A('spin-counting',{page:'epr_dipolar',
+ try:'lower the labelling efficiency and watch the apparent number of spins fall with it.',
+ ok:'An apparent count near three, which with this labelling and inversion is consistent with a trimer.',
+ start:'An apparent count near three, which with this labelling and inversion is consistent with a trimer.',
+ rules:[
+  ['Apparent spins per object',(v,p)=>p.f<0.7,'Incomplete labelling pulls the apparent count down. Spin counting measures labels, not subunits, and the difference matters.'],
+  ['Apparent spins per object',v=>Math.abs(v-Math.round(v))<0.1,'The count is close to a whole number, which is the best evidence this method gives for an oligomeric state.'],
+  ['Apparent spins per object',v=>v>6,'A large apparent count. At these depths the relation between depth and number is no longer linear and the estimate is soft.'],
+  ['Apparent spins per object',(v,p)=>p.lam<0.1,'A shallow inversion makes the count extremely sensitive to the calibration of lambda, which has to come from a known dimer.']]});
+
+A('relaxation-distance',{page:'epr_dipolar',
+ try:'shorten the distance and watch the added relaxation rate climb as the inverse sixth power.',
+ ok:'A measurable enhancement: the metal is shortening the radical T\u2081 enough to read a distance from it.',
+ start:'A measurable enhancement: the metal is shortening the radical T₁ enough to read a distance from it.',
+ rules:[
+  ['Added rate (\u00b5s\u207b\u00b9)',(v,p,m)=>v<0.1/p.T0,'The enhancement is small next to the intrinsic rate, so the distance is barely constrained. Below a per cent it is not measurable at all.'],
+  ['Observed T\u2081 (\u00b5s)',(v,p)=>v<0.2*p.T0,'The metal dominates the relaxation, which gives a precise rate but a distance that depends steeply on the metal parameters.'],
+  ['Added rate (\u00b5s\u207b\u00b9)',(v,p)=>p.tf>1e5,'A slowly relaxing metal couples much more weakly in this mechanism, so the useful distance range shrinks.'],
+  ['Observed T\u2081 (\u00b5s)',(v,p)=>p.r<1.5,'At this separation the two spins are strongly coupled and the perturbative treatment behind this estimate no longer applies.']]});
 })();
