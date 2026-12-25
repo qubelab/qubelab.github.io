@@ -2336,4 +2336,156 @@ A('titration',{page:'nmr_biomolecular',
   ['Final bound fraction',(v,p)=>p.P>10*p.Kd,'The protein concentration is well above the dissociation constant, so the binding curve is nearly a straight line to a corner. It gives the stoichiometry clearly and the affinity hardly at all.'],
   ['Combined \u0394\u03b4 at saturation (ppm)',v=>v<0.03,'A very small shift perturbation, which will be hard to distinguish from the scatter of unaffected peaks.'],
   ['Final bound fraction',(v,p)=>p.Kd>1000,'Weak binding. At millimolar dissociation constants the ligand concentrations needed start to change the sample itself.']]});
+
+/* Spin Academy: spin chemistry, field effects */
+
+A('mary',{page:'spin_chemistry',
+ try:'raise the recombination rate past the hyperfine frequencies and watch the whole effect vanish.',
+ ok:'A clear MARY curve with a low-field feature of its own sign, which is the signature of a radical pair.',
+ start:'The low-field effect has the opposite sign to the high-field one. That sign change is what distinguishes a genuine radical-pair mechanism from an ordinary field dependence.',
+ rules:[
+  ['Low-field extremum (%)',(v,p,m)=>v*m['Effect at largest field (%)']<0,'The low-field effect has the opposite sign to the high-field one. That sign change is what distinguishes a genuine radical-pair mechanism from an ordinary field dependence.'],
+  ['Effect at largest field (%)',v=>Math.abs(v)<1,'Barely a per cent of effect. Either the pair reacts before the hyperfine coupling can mix the states, or relaxation has taken the correlation.'],
+  ['Weller estimate of B\u00bd (mT)',(v,p)=>p.Bm<3*v,'Your sweep ends close to the half-saturation field, so the curve has not flattened and the amplitude is underestimated.'],
+  ['Weller estimate of B\u00bd (mT)',(v,p)=>p.k>10/(0.0176*Math.max(Math.abs(p.a1),0.01)),'The pair reacts much faster than the hyperfine coupling mixes the states, so there is no time for a field effect to develop.']]});
+
+A('time-resolved-mfe',{page:'spin_chemistry',
+ try:'give the two radicals a g difference and watch coherent beats appear at that frequency.',
+ ok:'Quantum beats on the yield: the singlet-triplet oscillation seen directly in time rather than through a yield.',
+ start:'Quantum beats on the yield: the singlet-triplet oscillation seen directly in time rather than through a yield.',
+ rules:[
+  ['\u0394g beat frequency (MHz)',(v,p)=>v>1&&p.tm>2/v,'The beat period fits inside the window, so the oscillation is directly visible. This is as close as chemistry comes to watching a coherence.'],
+  ['\u0394g beat frequency (MHz)',(v,p)=>v>0&&p.tm<1/v,'The window is shorter than one beat period, so the oscillation cannot be seen even though it is there.'],
+  ['Relaxed singlet fraction',(v,p)=>p.T2<0.05,'Dephasing is fast enough to damp the beats within the first period. Coherent effects need the pair to stay correlated.'],
+  ['Relaxed singlet fraction',(v,p)=>p.th<0.2,'Most pairs are not spin correlated, so they contribute a background rather than beats and dilute everything.']]});
+
+A('transient-absorption-mfe',{page:'spin_chemistry',
+ try:'slow the escape and watch the field effect on the radical concentration grow.',
+ ok:'A measurable field effect on the transient absorption, which is how most of these pairs are studied.',
+ start:'The window ends before the free radicals decay, so what you are measuring is their formation rather than their fate.',
+ rules:[
+  ['Radical yield change at end (%)',v=>Math.abs(v)<0.5,'Under half a per cent. This is at the limit of what transient absorption can resolve, and it is why these experiments average for hours.'],
+  ['Radical yield change at end (%)',v=>Math.abs(v)>10,'A large effect, which usually means the pair lives long enough for the spin states to mix many times before anything reacts.'],
+  ['Radical yield change at end (%)',(v,p)=>p.ke>p.kS,'Escape is faster than recombination, so most pairs separate before the spin state can decide anything and the effect is diluted.'],
+  ['Radical yield change at end (%)',(v,p)=>p.tm*p.kf<0.5,'The window ends before the free radicals decay, so what you are measuring is their formation rather than their fate.']]});
+
+A('field-switching',{page:'spin_chemistry',
+ try:'switch late and watch the yield follow whichever field the pair spent its early life in.',
+ ok:'Two fields, two yields: switching between them during the pair lifetime shows when the spin evolution is decided.',
+ start:'The two fields give nearly the same yield, so switching between them can show nothing. Choose fields on opposite sides of the MARY curve.',
+ rules:[
+  ['Yield, first field only',(v,p,m)=>Math.abs(v-m['Yield, second field only'])<0.005,'The two fields give nearly the same yield, so switching between them can show nothing. Choose fields on opposite sides of the MARY curve.'],
+  ['Yield, second field only',(v,p,m)=>Math.abs(v-m['Yield, first field only'])>0.05,'A large difference between the two fields, so the switching time will map out when the spin state is settled.'],
+  ['Yield, first field only',(v,p)=>p.tm*p.kS>20,'Your latest switch is long after the pair has reacted, so the last part of the curve is flat by construction.'],
+  ['Yield, first field only',(v,p)=>p.tm*p.kS<0.5,'Even the latest switch happens early in the pair lifetime, so both branches look alike.']]});
+
+A('delta-g-mechanism',{page:'spin_chemistry',
+ try:'raise the field and watch the g difference take over from the hyperfine couplings.',
+ ok:'At this field the g-difference mechanism is competing with the hyperfine one, and the effect changes sign.',
+ start:'The total effect has the opposite sign to the hyperfine one, because the g difference mixes singlet and triplet faster than the hyperfine couplings do. That reversal at high field is the fingerprint of this mechanism.',
+ rules:[
+  ['Total effect at largest field (%)',(v,p,m)=>v*m['Hyperfine effect alone (%)']<0,'The total effect has the opposite sign to the hyperfine one, because the g difference mixes singlet and triplet faster than the hyperfine couplings do. That reversal at high field is the fingerprint of this mechanism.'],
+  ['Mixing frequency at largest field (MHz)',(v,p)=>v<28*Math.abs(p.a1),'The g-difference mixing is slower than the hyperfine mixing even at the top of the sweep, so this mechanism never gets going. A larger g difference or a higher field is needed.'],
+  ['Mixing frequency at largest field (MHz)',(v,p)=>v>1e4,'Mixing in the gigahertz, far faster than the pair lives. The spin states are averaged, and the effect saturates.'],
+  ['Total effect at largest field (%)',(v,p)=>Math.abs(p.dg)>100,'A g difference of a tenth or more is far beyond any pair of organic radicals; differences that large belong to a radical and a metal centre.']]});
+
+A('relaxation-mechanism',{page:'spin_chemistry',
+ try:'raise the correlation time and watch the relaxation rate fall away with the field.',
+ ok:'Relaxation is quenched by the field here, which raises the escape yield: the relaxation mechanism in action.',
+ start:'The field has raised the escape yield substantially by suppressing relaxation. This mechanism works in the opposite direction to the hyperfine one and over a much wider field range.',
+ rules:[
+  ['Escape yield, largest field',(v,p,m)=>v>1.5*m['Escape yield, zero field'],'The field has raised the escape yield substantially by suppressing relaxation. This mechanism works in the opposite direction to the hyperfine one and over a much wider field range.'],
+  ['Relaxation rate at 0.1 T (\u00b5s\u207b\u00b9)',(v,p,m)=>v<2*m['at largest field (\u00b5s\u207b\u00b9)'],'The relaxation hardly changes across the sweep, so there is no mechanism here to produce a field effect.'],
+  ['Relaxation rate at 0.1 T (\u00b5s\u207b\u00b9)',(v,p)=>v>p.kr,'Relaxation is faster than recombination, so the spin correlation is gone before chemistry can use it.'],
+  ['Escape yield, 0.1 T',(v,p)=>p.tc>100,'A long correlation time puts the dispersion step at a low field, so most of the sweep is past it and flat.']]});
+
+A('j-resonance',{page:'spin_chemistry',
+ try:'change the exchange coupling and watch the resonance move to twice its value.',
+ ok:'A level-crossing resonance at twice the exchange coupling, which is how J is measured in a linked pair.',
+ start:'A sharp resonance: the crossing brings a triplet level onto the singlet and opens a channel that is closed everywhere else.',
+ rules:[
+  ['Extremum at (mT)',(v,p,m)=>Math.abs(v-m['Expected resonance 2|J| (mT)'])>0.2*Math.max(v,1),'The extremum is not at twice the exchange coupling, which means the dipolar term or the spread of J is shifting it. Reading J straight off the field would be wrong here.'],
+  ['Yield at extremum',(v,p,m)=>v>3*m['Yield at zero field'],'A sharp resonance: the crossing brings a triplet level onto the singlet and opens a channel that is closed everywhere else.'],
+  ['Expected resonance 2|J| (mT)',(v,p)=>p.sJ>0.3*Math.abs(p.J),'The spread of exchange couplings is a large fraction of J itself, so the resonance is broad. In a flexible linker this is the usual situation.'],
+  ['Expected resonance 2|J| (mT)',(v,p)=>p.Bm<v,'The sweep ends before the resonance, so the feature is outside the plot.']]});
+
+A('rydmr',{page:'spin_chemistry',
+ try:'raise the microwave field and watch the effect grow until the pair reacts before it can turn.',
+ ok:'A clear resonance in the reaction yield: magnetic resonance read out by chemistry rather than by absorption.',
+ start:'The Rabi frequency beats the recombination rate, so the microwave can act within the pair lifetime. That is the condition for RYDMR to work at all.',
+ rules:[
+  ['Effect at centre (%)',v=>Math.abs(v)<1,'A weak resonance. The microwave has to turn the spins faster than the pair reacts, which is a demanding condition.'],
+  ['Effect at centre (%)',(v,p)=>p.B1*0.0176*1e3>p.kS,'The Rabi frequency beats the recombination rate, so the microwave can act within the pair lifetime. That is the condition for RYDMR to work at all.'],
+  ['Resonance field (mT)',(v,p)=>p.f>100,'A high microwave frequency, which separates the two radicals by their g values and turns this into a selective experiment on one of them.'],
+  ['Yield without microwaves',(v,p)=>p.ke>10*p.kS,'Nearly every pair escapes, so there is little recombination left for the microwaves to change.']]});
+
+A('pulsed-rydmr',{page:'spin_chemistry',
+ try:'set the pulse to turn one electron by 180 degrees and watch the effect peak.',
+ ok:'A pulse close to a full inversion of one electron, which is where the yield change is largest.',
+ start:'Close to a pi pulse on one electron, which converts singlet into triplet most effectively and gives the largest change in yield.',
+ rules:[
+  ['Flip angle of one electron (\u00b0)',v=>Math.abs(v-180)<20,'Close to a pi pulse on one electron, which converts singlet into triplet most effectively and gives the largest change in yield.'],
+  ['Flip angle of one electron (\u00b0)',v=>v<45,'A small flip angle does little to the spin state. Either the field is weak or the pulse is short.'],
+  ['Flip angle of one electron (\u00b0)',v=>v>540,'Several full turns. The pulse is long compared with its own period, and during it the pair is also reacting.'],
+  ['Yield without pulse',(v,p)=>p.tp/1000*p.kS>0.5,'The pulse is a large fraction of the pair lifetime, so the spins are reacting while they turn and the simple flip-angle picture breaks down.']]});
+
+A('rf-magnetic-field-effect',{page:'spin_chemistry',
+ try:'tune the radiofrequency to the hyperfine transition and watch the yield change sharply.',
+ ok:'A resonance at the hyperfine frequency, which is the effect weak radiofrequency fields have on a compass-like pair.',
+ start:'A large effect from a weak radiofrequency field. This is the basis of the argument that megahertz fields could disturb a biological compass.',
+ rules:[
+  ['Hyperfine transition a (MHz)',(v,p)=>p.fm<v,'Your sweep ends below the hyperfine transition, so the main resonance is off the plot.'],
+  ['Largest effect (%)',v=>Math.abs(v)>20,'A large effect from a weak radiofrequency field. This is the basis of the argument that megahertz fields could disturb a biological compass.'],
+  ['Largest effect (%)',(v,p)=>p.B1<0.01,'A very weak drive. The effect falls with it, and the realistic environmental fields are weaker still by orders of magnitude.'],
+  ['Yield without RF',(v,p)=>p.ang<20,'With the radiofrequency field nearly parallel to the static one the driving is inefficient: it is the perpendicular component that turns the spins.']]});
+
+A('compass-anisotropy',{page:'spin_chemistry',
+ try:'make the hyperfine tensor axial and watch the anisotropy appear.',
+ ok:'A yield that depends on the direction of the field, which is what a radical-pair compass needs.',
+ start:'A strongly directional yield, far more than any measured system reaches: real pairs are compromised by the second radical and by relaxation.',
+ rules:[
+  ['Relative anisotropy (%)',v=>v<2,'Almost no directional information. A compass needs an anisotropic hyperfine coupling and a field small enough not to swamp it.'],
+  ['Relative anisotropy (%)',v=>v>30,'A strongly directional yield, far more than any measured system reaches: real pairs are compromised by the second radical and by relaxation.'],
+  ['Anisotropy \u0394\u03a6',(v,p)=>p.B>1000,'A field far above the earth\u2019s. The anisotropy disappears at high field, which is one of the strongest arguments that the effect is a radical-pair one.'],
+  ['Anisotropy \u0394\u03a6',(v,p)=>p.k>5,'The pair reacts in under a microsecond, which leaves too little time for the small earth-strength field to steer the spin evolution.']]});
+
+A('magnetic-isotope-effect',{page:'spin_chemistry',
+ try:'raise the carbon-13 coupling and watch the two yields separate.',
+ ok:'A separation factor above one: the magnetic isotope reacts differently because its nucleus mixes the spin states.',
+ start:'A substantial enrichment per stage. This is a mass-independent isotope effect: it depends on the nuclear spin, not the nuclear mass.',
+ rules:[
+  ['Single-stage separation factor S',v=>v>1.2,'A substantial enrichment per stage. This is a mass-independent isotope effect: it depends on the nuclear spin, not the nuclear mass.'],
+  ['Single-stage separation factor S',v=>v<1.02,'Little separation. The magnetic isotope effect needs the pair to live long enough for the hyperfine coupling to act.'],
+  ['\u00b9\u00b3C fraction at 90% conversion',(v,p)=>v>2*p.x0,'The remaining material is enriched several fold, which is what makes this a practical way to separate isotopes.'],
+  ['Recombination yield with \u00b9\u00b3C',(v,p)=>p.B>100,'At high field the hyperfine mixing is restricted to one of the three triplet levels, which reduces the isotope effect rather than enhancing it.']]});
+
+A('viscosity-cage-effect',{page:'spin_chemistry',
+ try:'raise the viscosity and watch the cage hold the pair together for longer.',
+ ok:'A viscous solvent keeps the pair in contact long enough for the spin state to matter.',
+ start:'A viscous solvent keeps the pair in contact long enough for the spin state to matter.',
+ rules:[
+  ['Field effect on escape (%)',v=>Math.abs(v)<0.5,'Almost no field effect, because the pair separates before the spin states can mix.'],
+  ['Cage yield, zero field',v=>v>0.8,'Most pairs recombine in the cage. A field effect needs some escape to compete with: at this extreme there is little room for one.'],
+  ['Cage yield, zero field',(v,p)=>p.eta<1,'A very fluid solvent, so the radicals separate almost immediately and the cage effect is small.'],
+  ['Field effect on escape (%)',(v,p)=>p.eta>1000,'Extremely viscous. The pair is held together long enough that relaxation, rather than diffusion, decides the outcome.']]});
+
+A('reaction-zeno',{page:'spin_chemistry',
+ try:'raise the recombination rate well past its optimum and watch the yield fall again.',
+ ok:'Near the optimum rate: fast enough to use the singlet character, slow enough not to freeze the mixing.',
+ start:'Near the optimum rate: fast enough to use the singlet character, slow enough not to freeze the mixing.',
+ rules:[
+  ['Optimum k_S (\u00b5s\u207b\u00b9)',(v,p)=>p.kS>10*v,'Far past the optimum. Measuring the spin state faster than it evolves freezes it: a very fast singlet channel suppresses the recombination it is meant to produce.'],
+  ['Optimum k_S (\u00b5s\u207b\u00b9)',(v,p)=>p.kS<0.1*v,'Well below the optimum: the pair escapes before the singlet channel can act on it.'],
+  ['Recombination yield at chosen k_S',v=>v<0.05,'Little recombination at all, so neither the mixing nor the reaction is limiting; the pair is simply leaving.'],
+  ['Optimum k_S (\u00b5s\u207b\u00b9)',(v,p)=>p.B>100,'At high field only one triplet level mixes with the singlet, so the optimum shifts and the whole curve flattens.']]});
+
+A('radical-scavenging',{page:'spin_chemistry',
+ try:'raise the scavenging rate and watch it take the pairs the field effect depends on.',
+ ok:'Scavenging is competing with recombination here, which changes the field effect as well as the yield.',
+ start:'The scavenger has made the field effect larger, not smaller: by removing escaped radicals it sharpens the competition the field acts on.',
+ rules:[
+  ['Field effect with scavenger (%)',(v,p,m)=>Math.abs(v)>1.5*Math.abs(m['Field effect without scavenger (%)']),'The scavenger has made the field effect larger, not smaller: by removing escaped radicals it sharpens the competition the field acts on.'],
+  ['Scavenged fraction at zero field',v=>v>0.6,'Most radicals are scavenged. Little recombination is left, and with it little of the spin chemistry.'],
+  ['Scavenged fraction at zero field',v=>v<0.05,'Almost nothing is being scavenged, so this is effectively the unscavenged experiment.'],
+  ['Field effect with scavenger (%)',(v,p)=>p.kx>10*p.kS,'Scavenging is an order of magnitude faster than recombination, so the pair is intercepted before its spin state can decide anything.']]});
 })();
