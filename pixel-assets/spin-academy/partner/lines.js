@@ -2284,4 +2284,56 @@ A('nus',{page:'nmr_2d',
   ['Points acquired',(v,p,m)=>v>0.8*m['Of full grid'],'Nearly the whole grid, so there is little time to be saved and little need for reconstruction.'],
   ['Points acquired',(v,p)=>p.it<10,'Too few iterations to reconstruct anything: the result is close to the transform of the gapped data, artefacts and all.'],
   ['Points acquired',(v,p)=>p.noise>0.1,'With noise this high the reconstruction will fit some of it. Non-uniform sampling trades time for artefacts, and noise makes that trade worse.']]});
+
+/* Spin Academy: biomolecular NMR */
+
+A('trosy',{page:'nmr_biomolecular',
+ try:'raise the field past the optimum and watch the narrow component start to broaden again.',
+ ok:'A large difference between the two components, which is what TROSY selects and what makes large proteins tractable.',
+ start:'The narrow component is a fraction of the broad one. Dipolar and chemical-shift-anisotropy relaxation cancel for one line and add for the other, and TROSY keeps the one that cancels.',
+ rules:[
+  ['\u00b9\u2075N TROSY width (Hz)',(v,p,m)=>v<0.2*m['\u00b9\u2075N anti-TROSY width (Hz)'],'The narrow component is a fraction of the broad one. Dipolar and chemical-shift-anisotropy relaxation cancel for one line and add for the other, and TROSY keeps the one that cancels.'],
+  ['\u00b9\u2075N optimum field (MHz)',(v,p)=>Math.abs(p.MHz-v)>0.3*v,'You are well away from the field at which the cancellation is best. The optimum is near a gigahertz for nitrogen, which is one reason those magnets were built.'],
+  ['\u00b9H TROSY width (Hz)',(v,p)=>p.ext>50,'Other protons are broadening the line more than the relaxation TROSY cancels. Deuteration is the standard remedy, and it is what makes the method work on large systems.'],
+  ['\u00b9\u2075N TROSY width (Hz)',(v,p)=>p.tc<10,'A small protein. TROSY has little to offer here: the lines are narrow anyway and the experiment throws away half the signal.']]});
+
+A('ipap-rdc',{page:'nmr_biomolecular',
+ try:'turn the bond towards the magic angle and watch the residual coupling pass through zero.',
+ ok:'A residual dipolar coupling large enough to measure and small enough not to complicate the spectrum.',
+ start:'A residual dipolar coupling large enough to measure and small enough not to complicate the spectrum.',
+ rules:[
+  ['RDC (Hz)',(v,p)=>Math.abs(v)<p.lw/4,'The coupling is small next to the linewidth, so this bond is close to the orientation where the alignment tensor has no effect. Such bonds carry little information.'],
+  ['RDC (Hz)',(v,p)=>Math.abs(v)>0.3*Math.abs(p.Da)*3,'A large coupling, so this bond is near a principal axis of the alignment tensor.'],
+  ['Aligned splitting \u00b9J+D (Hz)',(v,p,m)=>Math.abs(v)<Math.abs(m['Isotropic splitting (Hz)'])/2,'The alignment has changed the splitting by more than half, which is far more than the weak alignment this analysis assumes. Dilute the alignment medium.'],
+  ['RDC (Hz)',(v,p)=>p.R>0.5,'A strongly rhombic tensor, so both the polar and the azimuthal angle matter and a single coupling constrains the bond much less.']]});
+
+A('hnha',{page:'nmr_biomolecular',
+ try:'change the backbone angle and watch the coupling follow the Karplus curve.',
+ ok:'A coupling that places the backbone angle, read from the ratio of two peaks in one spectrum.',
+ start:'A small coupling, consistent with a helical backbone. The Karplus relation is two-valued, though, so one coupling rarely settles the angle on its own.',
+ rules:[
+  ['\u00b3J(HN,H\u03b1) (Hz)',v=>v>8,'A large coupling, which points to an extended backbone: beta strands sit at the top of the Karplus curve.'],
+  ['\u00b3J(HN,H\u03b1) (Hz)',v=>v<5,'A small coupling, consistent with a helical backbone. The Karplus relation is two-valued, though, so one coupling rarely settles the angle on its own.'],
+  ['Cross / diagonal',v=>Math.abs(v)<0.05,'The cross peak is very weak, so the ratio will be dominated by noise. The dephasing delay is what sets this.'],
+  ['Cross / diagonal',(v,p)=>p.zeta>25,'A long dephasing delay. The transfer is more complete, and relaxation has taken a larger share of the signal.']]});
+
+A('hdx-nmr',{page:'nmr_biomolecular',
+ try:'raise the opening free energy and watch the protection factor climb exponentially.',
+ ok:'A protection factor in the hundreds, the usual range for a hydrogen bonded in a folded structure.',
+ start:'A protection factor in the hundreds, the usual range for a hydrogen bonded in a folded structure.',
+ rules:[
+  ['Protection factor',v=>v>1e5,'Very strong protection: this proton exchanges only when the structure opens globally, which is what makes hydrogen exchange a measure of stability rather than of accessibility.'],
+  ['Protection factor',v=>v<10,'Barely protected, so this proton is effectively in free solution. Such sites need the fast methods rather than a time course.'],
+  ['Half-life (h)',(v,p)=>v>p.tm,'The exchange half-life is longer than your window, so the curve barely starts.'],
+  ['Half-life (h)',(v,p)=>v<0.01,'Exchange in well under a minute. A conventional time course cannot catch this: it is the regime CLEANEX was designed for.']]});
+
+A('titration',{page:'nmr_biomolecular',
+ try:'raise the protein concentration above the dissociation constant and watch the curve become a straight line with a corner.',
+ ok:'A titration that reaches saturation, which is what a reliable dissociation constant needs.',
+ start:'A titration that reaches saturation, which is what a reliable dissociation constant needs.',
+ rules:[
+  ['Final bound fraction',v=>v<0.8,'The titration does not reach saturation, so the endpoint and the dissociation constant trade against each other in the fit.'],
+  ['Final bound fraction',(v,p)=>p.P>10*p.Kd,'The protein concentration is well above the dissociation constant, so the binding curve is nearly a straight line to a corner. It gives the stoichiometry clearly and the affinity hardly at all.'],
+  ['Combined \u0394\u03b4 at saturation (ppm)',v=>v<0.03,'A very small shift perturbation, which will be hard to distinguish from the scatter of unaffected peaks.'],
+  ['Final bound fraction',(v,p)=>p.Kd>1000,'Weak binding. At millimolar dissociation constants the ligand concentrations needed start to change the sample itself.']]});
 })();
