@@ -1878,4 +1878,156 @@ A('singlet-state',{page:'nmr_imaging',
   ['Singlet population transferred',v=>v<0.6,'Much of the magnetization is not making it into the singlet. The drive and the duration both have to match the shift difference.'],
   ['Optimal SLIC duration 1/(\u221a2\u0394\u03bd) (s)',(v,p)=>p.Ts<10*p.T1,'The singlet lifetime is less than ten times T\u2081, so the protection is modest. Near-equivalent spins are what make it long.'],
   ['Optimal SLIC duration 1/(\u221a2\u0394\u03bd) (s)',(v,p)=>p.dv>20,'A large shift difference breaks the equivalence that protects the singlet, and the drive has to be correspondingly strong to reach it.']]});
+
+/* Spin Academy: solid-state NMR */
+
+A('csa-static',{page:'nmr_solids',
+ try:'raise the asymmetry to one and watch the pattern lose its axial shape.',
+ ok:'A powder pattern whose three edges are the three principal shifts, read straight off the spectrum.',
+ start:'A powder pattern whose three edges are the three principal shifts, read straight off the spectrum.',
+ rules:[
+  ['\u03b4\u2082\u2082\u2212\u03b4_iso (kHz)',(v,p,m)=>Math.abs(v-m['\u03b4\u2081\u2081\u2212\u03b4_iso (kHz)'])<0.05*Math.abs(m['\u03b4\u2083\u2083\u2212\u03b4_iso (kHz)']),'Two of the principal values coincide, so this is an axially symmetric site: the pattern has one step and one edge rather than two of each.'],
+  ['\u03b4\u2083\u2083\u2212\u03b4_iso (kHz)',(v,p)=>Math.abs(v)<5*p.lw,'The broadening is a large fraction of the whole pattern, so the singularities are smeared and the tensor cannot be read from it.'],
+  ['\u03b4\u2083\u2083\u2212\u03b4_iso (kHz)',(v,p)=>Math.abs(v)>50,'A very wide pattern. Spinning fast enough to collapse this needs a small rotor, and even then the sidebands will be spread over the spectrum.'],
+  ['\u03b4\u2083\u2083\u2212\u03b4_iso (kHz)',(v,p)=>p.eta>0.9,'Fully asymmetric, so the two steps sit either side of the isotropic shift and the pattern looks nothing like the axial case most sketches show.']]});
+
+A('mas',{page:'nmr_solids',
+ try:'spin faster than the anisotropy and watch the sidebands disappear into the centre band.',
+ ok:'Spinning slower than the anisotropy, so the sidebands are still there and still carry the tensor.',
+ start:'Spinning slower than the anisotropy, so the sidebands are still there and still carry the tensor.',
+ rules:[
+  ['Centre-band intensity',v=>v>0.9,'Nearly all the intensity is in the centre band, so the spinning has averaged the anisotropy away. Fast and clean, but the tensor information has gone with it.'],
+  ['Centre-band intensity',v=>v<0.3,'Most of the intensity is in the sidebands. Their pattern measures the tensor, which is why slow spinning is sometimes deliberate.'],
+  ['Centre-band intensity',(v,p)=>p.vr<Math.abs(p.d)/4,'Spinning well below the anisotropy: expect a long family of sidebands, and a crowded spectrum if there is more than one site.'],
+  ['Total intensity',(v,p)=>p.vr>100,'A hundred kilohertz and more. That needs a rotor a millimetre or two across, and the sample volume falls with the cube of it.']]});
+
+A('cp',{page:'nmr_solids',
+ try:'match the two fields and watch the transfer climb.',
+ ok:'A working Hartmann-Hahn match, giving a useful share of the proton polarization.',
+ start:'The mismatch is close to the spinning rate, which under magic-angle spinning is a match condition in its own right: the sidebands of the match replace the static one.',
+ rules:[
+  ['Mismatch \u03bd\u2081H\u2212\u03bd\u2081X (kHz)',(v,p)=>p.vr>0&&Math.abs(Math.abs(v)-p.vr)<0.15*p.vr,'The mismatch is close to the spinning rate, which under magic-angle spinning is a match condition in its own right: the sidebands of the match replace the static one.'],
+  ['Polarization transferred',v=>v<0.2,'Little transfer. Under spinning the match is a set of narrow conditions rather than one broad one, so the fields have to be set deliberately.'],
+  ['Polarization transferred',v=>v>0.8,'Efficient transfer, close to the full gain the gyromagnetic ratios allow.'],
+  ['Maximum gain \u03b3H/\u03b3(\u00b9\u00b3C)',(v,p)=>p.T*p.D>20,'A long contact time for this coupling, so the transfer has passed its first maximum and is oscillating back. Shorter is usually better.']]});
+
+A('redor',{page:'nmr_solids',
+ try:'move the two nuclei apart and watch the dephasing slow as the inverse cube.',
+ ok:'A well-conditioned REDOR curve: the dephasing reaches its plateau inside the window.',
+ start:'A well-conditioned REDOR curve: the dephasing reaches its plateau inside the window.',
+ rules:[
+  ['\u03bb = N\u00b7Tr\u00b7D at end',v=>v<0.5,'The dephasing has barely started by the end of the window. The distance is too long for this recoupling time, and the fit will be poorly determined.'],
+  ['\u03bb = N\u00b7Tr\u00b7D at end',v=>v>10,'The curve reaches its plateau early, so most of the window is flat. The information is in the first oscillation.'],
+  ['Dipolar coupling D (Hz)',v=>v<30,'A coupling of tens of hertz means a long distance, and at that level the measurement competes with natural-abundance background.'],
+  ['Dipolar coupling D (Hz)',(v,p)=>p.vr<5,'Slow spinning. REDOR assumes the pulses are synchronised with the rotor and that everything else is averaged, which needs the spinning to be fast compared with the couplings you are not recoupling.']]});
+
+A('tedor',{page:'nmr_solids',
+ try:'make the two distances more similar and watch their transfer curves overlap.',
+ ok:'Two well-separated couplings, so the transfer curves peak at different mixing times and can be told apart.',
+ start:'One coupling is several times the other, so the two transfers peak at well-separated mixing times and can be fitted independently. The window runs well past the first transfer maximum, where relaxation has taken over from the coupling.',
+ rules:[
+  ['D pair 1 (Hz)',(v,p,m)=>v>3*m['D pair 2 (Hz)'],'One coupling is several times the other, so the two transfers peak at well-separated mixing times and can be fitted independently.'],
+  ['D pair 1 (Hz)',(v,p,m)=>Math.abs(v-m['D pair 2 (Hz)'])<0.2*v,'The two couplings are nearly equal, so the curves overlap and the two distances trade against each other in a fit.'],
+  ['D pair 2 (Hz)',(v,p)=>p.tm>3000/v,'The window runs well past the first transfer maximum, where relaxation has taken over from the coupling.'],
+  ['D pair 1 (Hz)',(v,p)=>p.T2<3,'A short T\u2082 limits the mixing time directly, and with it the longest distance this experiment can reach.']]});
+
+A('rotational-resonance',{page:'nmr_solids',
+ try:'move the spinning rate off the shift difference and watch the recoupling switch off.',
+ ok:'On resonance: the spinning rate matches the shift difference and the two sites exchange magnetization.',
+ start:'Well inside the condition, so the recoupling is at full strength. The match has to be held to a fraction of the coupling, which is a demanding requirement on the spinning.',
+ rules:[
+  ['Mismatch (kHz)',(v,p,m)=>Math.abs(v)<0.1*p.D,'Well inside the condition, so the recoupling is at full strength. The match has to be held to a fraction of the coupling, which is a demanding requirement on the spinning.'],
+  ['Mismatch (kHz)',(v,p)=>Math.abs(v)>p.D,'The spinning rate is off the condition by more than the coupling itself, so the recoupling is largely switched off.'],
+  ['Nearest order n',v=>v>2,'A high-order match. The recoupling is weaker at each order, so these are used only when the first is out of reach of the spinner.'],
+  ['Mismatch (kHz)',(v,p)=>p.T>3*p.T2,'The mixing time is several zero-quantum relaxation times, so the exchange curve has flattened and the rate is poorly determined.']]});
+
+A('homonuclear-decoupling',{page:'nmr_solids',
+ try:'change the cycle and watch the shift scaling factor change with it.',
+ ok:'A working multiple-pulse cycle: the couplings are averaged and the shifts survive, scaled.',
+ start:'The cycle is slow next to the coupling, which is the condition the average-Hamiltonian treatment needs. Shorter pulses and shorter delays are the only answer.',
+ rules:[
+  ['Theoretical shift scaling',v=>v<0.5,'A small scaling factor, so the spectrum is compressed and the signal-to-noise per hertz of shift suffers. Every homonuclear decoupling sequence pays this.'],
+  ['Expected scaled offset (kHz)',(v,p)=>Math.abs(p.off)>5,'A large offset. These cycles work well only near resonance, and the correction to the scaling grows quickly beyond a few kilohertz.'],
+  ['Cycle time (\u00b5s)',(v,p)=>v*p.D>0.5,'The cycle is slow next to the coupling, which is the condition the average-Hamiltonian treatment needs. Shorter pulses and shorter delays are the only answer.'],
+  ['Cycle time (\u00b5s)',(v,p)=>typeof p.seq==='string'&&p.seq.indexOf('FSLG')>=0,'Frequency-switched Lee-Goldburg decouples continuously rather than in windows, which suits fast spinning and needs a strong, stable field.']]});
+
+A('solid-echo',{page:'nmr_solids',
+ try:'lengthen tau and watch the solid echo hold up where the Hahn echo has gone.',
+ ok:'The solid echo refocuses the dipolar dephasing that a Hahn echo cannot touch.',
+ start:'Several times the Hahn echo. A homonuclear dipolar coupling is not refocused by a single 180 degree pulse, which is the whole reason this sequence exists.',
+ rules:[
+  ['Solid-echo amplitude at 2\u03c4',(v,p,m)=>v>3*m['Hahn-echo amplitude at 2\u03c4'],'Several times the Hahn echo. A homonuclear dipolar coupling is not refocused by a single 180 degree pulse, which is the whole reason this sequence exists.'],
+  ['Solid-echo amplitude at 2\u03c4',v=>v<0.3,'Even the solid echo has lost most of the signal: at this coupling and delay the multi-spin terms it cannot refocus have taken over.'],
+  ['Solid-echo amplitude at 2\u03c4',(v,p)=>p.tau*p.D<100,'The delay is short next to the inverse coupling, so little dephasing has happened and the two echoes look much alike.'],
+  ['Hahn-echo amplitude at 2\u03c4',v=>v<0.05,'The Hahn echo has gone entirely, which in a rigid solid is the normal state of affairs.']]});
+
+A('magic-echo',{page:'nmr_solids',
+ try:'weaken the burst field and watch the echo fail.',
+ ok:'A good magic echo: the burst reverses the dipolar evolution and the signal comes back at six tau.',
+ start:'Nearly perfect refocusing. The magic echo reverses the sign of the dipolar Hamiltonian rather than just the offsets, which is why it reaches so much further than a solid echo.',
+ rules:[
+  ['Echo amplitude at 6\u03c4',v=>v>0.95,'Nearly perfect refocusing. The magic echo reverses the sign of the dipolar Hamiltonian rather than just the offsets, which is why it reaches so much further than a solid echo.'],
+  ['Echo amplitude at 6\u03c4',v=>v<0.5,'Half the signal or more is lost. The burst has to be strong compared with the coupling for the time reversal to be faithful.'],
+  ['Echo amplitude at 6\u03c4',(v,p)=>p.w1<10*p.D,'The burst field is less than ten times the coupling, which is about where the reversal starts to break down.'],
+  ['Echo amplitude at 6\u03c4',(v,p)=>p.tau>200,'A long cycle. The refocusing is exact only to the order the average-Hamiltonian expansion is taken to, and the error grows with the cycle time.']]});
+
+A('quadrupole-echo',{page:'nmr_solids',
+ try:'switch the motion and watch the splitting shrink by the geometric factor the jump imposes.',
+ ok:'A rigid deuterium pattern, whose splitting is the full quadrupole coupling.',
+ start:'A rigid deuterium pattern, whose splitting is the full quadrupole coupling.',
+ rules:[
+  ['Splitting of the inner singularities (kHz)',(v,p)=>typeof p.mot==='string'&&p.mot.indexOf('Methyl')>=0,'Methyl rotation scales the pattern by a third, which is the classic way deuterium line shapes report motion: the splitting measures the geometry of the jump, not its rate.'],
+  ['Splitting of the inner singularities (kHz)',(v,p)=>typeof p.mot==='string'&&p.mot.indexOf('flip')>=0,'A ring flip about an axis at sixty degrees scales the pattern in its own way, and the result is a line shape quite unlike the rigid one.'],
+  ['90\u00b0 pulse (\u00b5s)',(v,p)=>1e3/v<2*p.Cq,'The pulse is not strong enough to excite the whole pattern uniformly, so the edges of the powder line shape will be under-represented.'],
+  ['Splitting of the inner singularities (kHz)',(v,p)=>p.lw>20,'A broadening this large hides the singularities, and the singularities are what the splitting is measured between.']]});
+
+A('quadrupolar-ct',{page:'nmr_solids',
+ try:'raise the field and watch the second-order shift shrink in parts per million.',
+ ok:'A central transition with a modest second-order shift, which high field keeps small.',
+ start:'A central transition with a modest second-order shift, which high field keeps small.',
+ rules:[
+  ['Quadrupole-induced shift (ppm)',(v,p)=>Math.abs(v)>20,'A large second-order shift. It is not a chemical shift, and reading it as one is the classic mistake with quadrupolar nuclei: measure at two fields to separate them.'],
+  ['Quadrupole-induced shift (ppm)',(v,p,m)=>Math.abs(v)<p.lw,'The second-order shift is smaller than the broadening, so this site behaves much like a spin-half one.'],
+  ['\u03bd_Q (kHz)',(v,p)=>p.Cq>8,'A coupling of this size puts the satellite transitions megahertz away and leaves a central transition broad even at high field.'],
+  ['Quadrupole-induced shift (ppm)',(v,p)=>p.v0>300,'A very high field, which is the simplest cure for second-order broadening: it falls as the inverse of the Larmor frequency.']]});
+
+A('stmas',{page:'nmr_solids',
+ try:'change the two couplings and watch the ridge separate the sites by quadrupole rather than by shift.',
+ ok:'A STMAS correlation whose ridge slope is fixed by the spin, which is what makes the shearing possible.',
+ start:'A STMAS correlation whose ridge slope is fixed by the spin, which is what makes the shearing possible.',
+ rules:[
+  ['Ridge slope before shearing',(v,p)=>Math.abs(p.Cq-p.Cq2)<0.2,'The two sites have nearly the same quadrupole coupling, so they separate only by their isotropic shifts.'],
+  ['Ridge slope before shearing',(v,p)=>Math.abs(p.d1-p.d2)<2*p.lw,'The two shifts are closer than the broadening, so the sites are resolved only by their quadrupole couplings. That is exactly what this experiment is for.'],
+  ['Ridge slope before shearing',(v,p)=>p.Cq>8||p.Cq2>8,'A large coupling makes the satellite transition hard to excite, and STMAS also demands the magic angle be set far more accurately than ordinary spinning does.'],
+  ['Ridge slope before shearing',(v,p)=>p.v0<60,'At low field the second-order broadening dominates, which is where this family of experiments earns its keep and also where it is hardest to run.']]});
+
+A('qcpmg',{page:'nmr_solids',
+ try:'add echoes and watch the gain grow until T\u2082 stops it.',
+ ok:'A useful spikelet gain, which is what makes a very wide pattern measurable at all.',
+ start:'Several times the signal of a single echo, gathered by splitting the pattern into spikelets. The envelope still traces the powder line shape.',
+ rules:[
+  ['Peak gain over single echo',v=>v>5,'Several times the signal of a single echo, gathered by splitting the pattern into spikelets. The envelope still traces the powder line shape.'],
+  ['Train length (ms)',(v,p)=>v>3*p.T2,'The train runs well past T\u2082, so the later echoes add noise rather than signal.'],
+  ['Peak gain over single echo',(v,p)=>p.sp>20,'Widely spaced spikelets sample the line shape coarsely, so the envelope is poorly defined even though each spikelet is strong.'],
+  ['Peak gain over single echo',(v,p)=>p.Cq>10,'A pattern megahertz wide. Even with spikelets this needs stepping the field or a frequency-swept pulse to cover it.']]});
+
+A('quad-nutation',{page:'nmr_solids',
+ try:'raise the drive past the quadrupole frequency and watch the nutation change its rate.',
+ ok:'Selective nutation: the central transition turns faster than a spin-half would, by the factor the spin sets.',
+ start:'Deep in the selective regime: only the central transition is being turned, and it nutates at the enhanced rate. A pulse calibrated on a liquid would be wrong here.',
+ rules:[
+  ['\u03bd_Q / \u03bd\u2081',v=>v>5,'Deep in the selective regime: only the central transition is being turned, and it nutates at the enhanced rate. A pulse calibrated on a liquid would be wrong here.'],
+  ['\u03bd_Q / \u03bd\u2081',v=>v<0.2,'The drive is far stronger than the quadrupole interaction, so all the transitions turn together and the nutation is the ordinary one.'],
+  ['\u03bd_Q / \u03bd\u2081',v=>v>0.3&&v<3,'In the intermediate regime, where the nutation frequency depends on the orientation and the powder average smears it. This is exactly why nutation spectra measure the coupling.'],
+  ['Selective limit (I+\u00bd)\u03bd\u2081 (kHz)',(v,p)=>p.tm<2e3/v,'Your window holds barely one turn at the selective rate, which is too little to read a frequency from.']]});
+
+A('codex',{page:'nmr_solids',
+ try:'shorten the correlation time past the mixing time and watch the exchange appear.',
+ ok:'Slow reorientation measured by the loss of an echo, on a timescale no line shape can reach.',
+ start:'A large exchange amplitude, so the reorientation is wide and the method is at its most sensitive.',
+ rules:[
+  ['\u0394E at long mixing (one jump completed) : 0'.replace(' : 0',''),(v,p)=>v>0.4,'A large exchange amplitude, so the reorientation is wide and the method is at its most sensitive.'],
+  ['\u0394E at long mixing (one jump completed)',(v,p)=>p.ang<15,'A small reorientation angle leaves the anisotropy nearly unchanged, so there is little for the experiment to detect however slow the motion is.'],
+  ['\u0394E at long mixing (one jump completed)',(v,p)=>p.NT*p.d<1,'The recoupling time is short next to the anisotropy, so the orientation is not encoded strongly enough to be compared before and after.'],
+  ['\u0394E at long mixing (one jump completed)',(v,p)=>p.M>8,'With many sites the jumps average towards an isotropic distribution, and the amplitude saturates whatever the angle is.']]});
 })();
