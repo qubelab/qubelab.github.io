@@ -11,7 +11,7 @@ const pages={};function family(page){if(pages[page])return pages[page];const h=f
 const sentence=s=>typeof s==='string'&&s.length>25&&!/ {2}/.test(s);
 const wired=new Set();
 const ONLY=process.env.QPONLY?new Set(process.env.QPONLY.split(',')):null;
-for(const [id,e] of Object.entries(E)){if(ONLY&&!ONLY.has(id))continue;const w='partner '+id;
+for(const [key,e] of Object.entries(E)){const id=key.slice(key.indexOf('#')+1);if(ONLY&&!ONLY.has(id)&&!ONLY.has(key))continue;const w='partner '+key;
  ok(e.page&&e.try&&e.ok&&e.start&&Array.isArray(e.rules)&&e.rules.length>=3,w+': entry is incomplete');if(!e.page)continue;
  const h=fs.readFileSync(path.join(T,e.page+'.html'),'utf8');wired.add(e.page);
  ok(h.includes('partner/partner.js')&&h.includes('partner/lines.js')&&h.includes('partner/partner.css'),w+': '+e.page+' does not load the partner');
@@ -87,7 +87,7 @@ for(const [id,e] of Object.entries(E)){if(ONLY&&!ONLY.has(id))continue;const w='
     the page's own selection logic. A changed default, here or in the experiment, breaks this: read the
     new line, make sure it is true of the new starting values, and only then write it into `start`. */
  if(process.env.QPTIME)console.error((Date.now()-TSTART)+' ms  '+id);
- const said=window.QPartner.linesFor(id,P,m).join(' ');
+ const said=window.QPartner.linesFor(id,P,m,e.page).join(' ');
  ok(said===e.start,`${w}: at the starting values it says\n    ${said}\n  but the entry claims\n    ${e.start}`);
  ok(sentence(e.start)&&/[.!?]$/.test(e.start),w+': the recorded starting line is not a sentence');}
 for(const p of wired)ok(fs.readFileSync(path.join(T,p+'.html'),'utf8').includes('data-library='),p+': not an experiment page');

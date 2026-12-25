@@ -3534,4 +3534,156 @@ A('zero-noise-extrapolation',{page:'qis_algorithms',
   ['Exponential',v=>v>1.02,'The extrapolation has overshot past the true value. Mitigation amplifies the statistical error along with the signal, and the overshoot is how that shows.'],
   ['Unmitigated \u27e8O\u27e9 (true value 1)',v=>v<0.3,'Little signal is left to extrapolate from. Beyond this point mitigation needs an impractical number of shots.'],
   ['Unmitigated \u27e8O\u27e9 (true value 1)',(v,p)=>p.n<2000,'Few shots. Zero-noise extrapolation multiplies the variance of what it is given, so it is expensive in exactly this resource.']]});
+
+/* Optics Academy: rays */
+
+A('snell',{page:'optics_rays',
+ try:'raise the angle of incidence and watch the paraxial estimate drift away from the exact answer.',
+ ok:'A clean refraction, with only a few per cent of the light turned back at the surface.',
+ start:'There is no critical angle going this way: light entering the denser medium always finds a refracted direction. The critical angle exists only on the way out.',
+ rules:[
+  ['Critical angle (\u00b0)',v=>typeof v==='string'&&v.indexOf('none')>=0,'There is no critical angle going this way: light entering the denser medium always finds a refracted direction. The critical angle exists only on the way out.'],
+  ['Paraxial estimate (\u00b0)',(v,p,m)=>Math.abs(v-m['Refraction angle (\u00b0)'])>2,'The small-angle estimate is now off by more than two degrees. Replacing the sine by the angle is what paraxial optics does, and this is where that approximation begins to cost.'],
+  ['Reflected, unpolarized (%)',v=>v>20,'A fifth of the light or more is reflected rather than refracted. Near grazing incidence a surface becomes a mirror, whatever it is made of.'],
+  ['Refraction angle (\u00b0)',(v,p)=>p.n2<p.n1,'Going from dense to rare, so the ray bends away from the normal and there is an angle beyond which it cannot leave at all.']]});
+
+A('fermat',{page:'optics_rays',
+ try:'move the crossing point by hand and watch every other path take longer.',
+ ok:'The path that the light takes is the quickest one, and Snell\u2019s law falls out of it.',
+ start:'The two invariants agree to six figures. Snell’s law is not an extra assumption here: it is what minimizing the travel time gives. The bent path beats the straight one. The straight line is shorter in distance but spends more of itself in the slow medium.',
+ rules:[
+  ['n\u2082 sin \u03b8\u2082',(v,p,m)=>Math.abs(v-m['n\u2081 sin \u03b8\u2081'])<1e-6,'The two invariants agree to six figures. Snell\u2019s law is not an extra assumption here: it is what minimizing the travel time gives.'],
+  ['Travel time (ps)',(v,p,m)=>v<m['Straight line (ps)'],'The bent path beats the straight one. The straight line is shorter in distance but spends more of itself in the slow medium.'],
+  ['Crossing point (mm)',(v,p)=>v<0.1*p.d||v>0.9*p.d,'The crossing has moved close to one end, which happens when the two media differ strongly or the geometry is lopsided.'],
+  ['Travel time (ps)',(v,p)=>Math.abs(p.n1-p.n2)<0.01,'With the two indices almost equal there is nothing to bend for, and the quickest path is very nearly the straight one.']]});
+
+A('total-internal-reflection',{page:'optics_rays',
+ try:'close the gap towards nothing and watch the frustrated reflection hand the light across.',
+ ok:'Beyond the critical angle, yet a quarter of the light still crosses the gap: the evanescent wave reaches the far side.',
+ start:'The reflection is total and light crosses the gap all the same. The field outside does not stop at the surface; it falls away over a fraction of a wavelength, and a second surface inside that reach picks it up.',
+ rules:[
+  ['Tunnelled through the gap, s (%)',(v,p,m)=>v>10&&p.th>m['Critical angle (\u00b0)'],'The reflection is total and light crosses the gap all the same. The field outside does not stop at the surface; it falls away over a fraction of a wavelength, and a second surface inside that reach picks it up.'],
+  ['Tunnelled through the gap, p (%)',(v,p,m)=>Math.abs(v-m['Tunnelled through the gap, s (%)'])>5,'The two polarizations cross the gap by noticeably different amounts, which is what makes frustrated reflection useful for polarizing beam splitters.'],
+  ['Intensity penetration depth (nm)',(v,p)=>p.g>4*v,'The gap is several penetration depths wide, so almost nothing gets across: the transmission falls exponentially with the gap.'],
+  ['Critical angle (\u00b0)',(v,p)=>p.th<v,'Below the critical angle, so this is ordinary refraction and the reflection is not total at all.']]});
+
+A('plane-plate',{page:'optics_rays',
+ try:'tilt the plate further and watch the small-angle estimate fall behind.',
+ ok:'A tilted plate shifts the beam sideways without changing its direction.',
+ start:'The small-angle estimate is more than a fifth out. It assumes the tilt is gentle, and at this angle the exact expression is the one to use. A plate in a converging beam pushes the focus back by about a third of its thickness, and that shift carries spherical aberration with it.',
+ rules:[
+  ['Small-angle estimate (mm)',(v,p,m)=>Math.abs(v-m['Lateral displacement (mm)'])>0.2*v,'The small-angle estimate is more than a fifth out. It assumes the tilt is gentle, and at this angle the exact expression is the one to use.'],
+  ['Lateral displacement (mm)',(v,p)=>v>0.5*p.t,'The sideways shift is a large fraction of the plate thickness, which is the regime where a tilted window stops being a harmless piece of glass in a beam path.'],
+  ['Focus shift, paraxial (mm)',(v,p)=>v>0.3*p.t,'A plate in a converging beam pushes the focus back by about a third of its thickness, and that shift carries spherical aberration with it.'],
+  ['Refractive index',(v,p)=>p.th<5,'Almost normal incidence: the plate shifts the focus but hardly displaces the beam.']]});
+
+A('prism',{page:'optics_rays',
+ try:'sweep the angle of incidence and watch the deviation pass through its minimum.',
+ ok:'Working within a degree of minimum deviation, where the ray passes symmetrically through the prism.',
+ start:'Within a twentieth of a degree of minimum deviation. This is where the prism is least sensitive to how it is aligned, which is why spectrometers are set up here. A low Abbe number means strong dispersion: this glass spreads the spectrum widely, which is what a dispersing prism wants and what a lens does not.',
+ rules:[
+  ['Deviation at 587.6 nm (\u00b0)',(v,p,m)=>Math.abs(v-m['Minimum deviation (\u00b0)'])<0.05,'Within a twentieth of a degree of minimum deviation. This is where the prism is least sensitive to how it is aligned, which is why spectrometers are set up here.'],
+  ['Deviation at 587.6 nm (\u00b0)',(v,p,m)=>v>m['Minimum deviation (\u00b0)']+2,'More than two degrees above the minimum, so the prism is being used off its symmetric setting and the beam is distorted as well as deviated.'],
+  ['Abbe number',v=>v<30,'A low Abbe number means strong dispersion: this glass spreads the spectrum widely, which is what a dispersing prism wants and what a lens does not.'],
+  ['Index n_d',(v,p)=>p.A>Math.asin(1/v)*2*180/Math.PI-1,'The apex angle is close to the limit for this glass. Beyond it the ray strikes the second face past its critical angle and never leaves.']]});
+
+A('spherical-mirror',{page:'optics_rays',
+ try:'bring the object inside the focal length and watch the image turn virtual.',
+ ok:'A real inverted image, half the size, formed between the focus and the centre of curvature.',
+ start:'A real inverted image, half the size, formed between the focus and the centre of curvature.',
+ rules:[
+  ['Image',v=>typeof v==='string'&&v.indexOf('virtual')>=0,'A virtual image: the rays diverge after the mirror and only appear to come from behind it. No screen will catch this one.'],
+  ['Magnification',v=>Math.abs(v)>2,'The image is more than twice the object. A concave mirror used this close is a magnifier, and the price is that the image is virtual or very far away.'],
+  ['Image distance (mm)',(v,p)=>Math.abs(v)>5000,'The image has run off almost to infinity, which means the object is sitting very near the focal point.'],
+  ['Focal length (mm)',(v,p)=>p.H>0.3*Math.abs(p.R),'The aperture is a large fraction of the radius, so the paraxial focal length is only part of the story: the outer rays of a spherical mirror cross nearer the surface.']]});
+
+A('thin-lens',{page:'optics_rays',
+ try:'move the object inside the focal length and watch the magnifier appear.',
+ ok:'A real inverted image, reduced, at the distance the thin-lens equation gives.',
+ start:'A real inverted image, reduced, at the distance the thin-lens equation gives.',
+ rules:[
+  ['Image',(v,p)=>typeof v==='string'&&v.indexOf('virtual')>=0&&p.so<p.f,'Inside the focal length the image is virtual, upright and enlarged. This is the magnifying glass, and the eye does the rest of the work.'],
+  ['Magnification',(v,p)=>Math.abs(Math.abs(v)-1)<0.02,'Unit magnification, which happens when object and image each sit two focal lengths away: the shortest possible distance between them for a single lens.'],
+  ['Power (dioptre)',v=>Math.abs(v)>50,'A very short focal length. Such a lens bends the light hard, and with it comes aberration out of all proportion to its size.'],
+  ['Image distance (mm)',(v,p)=>typeof p.ty==='string'&&p.ty.indexOf('Diverging')>=0,'A diverging lens gives a virtual, upright, reduced image wherever the object is: there is no case in which it forms a real one from a real object.']]});
+
+A('ray-matrices',{page:'optics_rays',
+ try:'separate the lenses by the sum of their focal lengths and watch the system become a telescope.',
+ ok:'A two-lens system with its principal planes well outside the glass, which is what a telephoto does.',
+ start:'The focus sits much closer than the effective focal length suggests, which is the telephoto trick: a long focal length in a short barrel. The principal plane is a long way from the glass. It is a construction, not a place: rays do not bend there, but the thin-lens formulas work if measured from it.',
+ rules:[
+  ['Determinant',v=>Math.abs(v-1)>1e-6,'The determinant has drifted from one, which should not happen in air: the matrix of any lossless system between media of the same index has unit determinant.'],
+  ['Effective focal length (mm)',(v,p)=>!Number.isFinite(v)||Math.abs(v)>1e5,'The system has no focus: parallel light leaves parallel. Separating the lenses by the sum of their focal lengths makes an afocal telescope.'],
+  ['Back focal distance (mm)',(v,p,m)=>Math.abs(v)<0.5*Math.abs(m['Effective focal length (mm)']),'The focus sits much closer than the effective focal length suggests, which is the telephoto trick: a long focal length in a short barrel.'],
+  ['Rear principal plane from lens 2 (mm)',v=>Math.abs(v)>100,'The principal plane is a long way from the glass. It is a construction, not a place: rays do not bend there, but the thin-lens formulas work if measured from it.']]});
+
+A('thick-lens',{page:'optics_rays',
+ try:'thicken the lens and watch the thin-lens value drift away from the real focal length.',
+ ok:'A thick lens whose focal length differs from the thin-lens formula by a couple of per cent.',
+ start:'A thick lens whose focal length differs from the thin-lens formula by a couple of per cent.',
+ rules:[
+  ['Thin-lens value (mm)',(v,p,m)=>Math.abs(v-m['Focal length (mm)'])>0.05*v,'The thin-lens formula is more than five per cent out. The centre thickness matters once it is no longer small next to the radii.'],
+  ['Exact, lowest ray (mm)',(v,p,m)=>Math.abs(v-m['Back focal distance (mm)'])>0.01*Math.abs(v),'The real ray crosses the axis away from the paraxial focus, which is spherical aberration: the outer zones of a single lens focus short.'],
+  ['Focal length (mm)',(v,p)=>Math.abs(v)>1000,'A nearly flat lens with very little power, where small errors in the radii change the focal length enormously.'],
+  ['Refractive index',(v,p)=>p.R1>0&&p.R2>0||p.R1<0&&p.R2<0,'Both surfaces curve the same way, so this is a meniscus. Its power comes from the difference between the radii, which makes it a gentle corrector rather than a strong lens.']]});
+
+A('spherical-aberration',{page:'optics_rays',
+ try:'find the best shape factor and watch the spot shrink without changing the focal length.',
+ ok:'A lens close to its best bending, though still far from the diffraction limit at this aperture.',
+ start:'The spot is an order of magnitude larger than the Airy disc: this is a geometrical blur, and no amount of refocusing will remove it.',
+ rules:[
+  ['Smallest RMS spot radius (\u00b5m)',(v,p,m)=>v<2*m['Airy radius (\u00b5m)'],'The spot is within a factor of two of the diffraction limit, so this lens is nearly as good as its aperture allows.'],
+  ['Smallest RMS spot radius (\u00b5m)',(v,p,m)=>v>10*m['Airy radius (\u00b5m)'],'The spot is an order of magnitude larger than the Airy disc: this is a geometrical blur, and no amount of refocusing will remove it.'],
+  ['Best shape factor',(v,p)=>Math.abs(p.q-v)>0.5,'The lens is bent well away from its best shape. Bending a lens changes its aberration without changing its power, which is the cheapest correction there is.'],
+  ['Longitudinal aberration at the edge (mm)',(v,p)=>Math.abs(v)>0.02*p.f,'The edge of the beam focuses a long way from the centre of it, which is why fast single lenses are stopped down before they are trusted.']]});
+
+A('chromatic-aberration',{page:'optics_rays',
+ try:'pair the glasses differently and watch the doublet\u2019s colour error vanish.',
+ ok:'An achromatic pair: the blue and red foci are brought together, and the focal length is unchanged.',
+ start:'The doublet has cancelled the colour error of the singlet almost entirely. Two glasses of different dispersion, one positive and one negative, is all it takes. The singlet’s blue and red foci differ by more than a per cent of the focal length, which is visible as coloured fringes on anything with contrast.',
+ rules:[
+  ['Doublet focus shift F\u2013C (mm)',(v,p,m)=>Math.abs(v)<0.01*Math.abs(m['Singlet focus shift F\u2013C (mm)']),'The doublet has cancelled the colour error of the singlet almost entirely. Two glasses of different dispersion, one positive and one negative, is all it takes.'],
+  ['Singlet focus shift F\u2013C (mm)',(v,p)=>Math.abs(v)>0.01*p.f,'The singlet\u2019s blue and red foci differ by more than a per cent of the focal length, which is visible as coloured fringes on anything with contrast.'],
+  ['Abbe number, crown',(v,p,m)=>v-m['Abbe number, flint']<20,'The two glasses are too alike in dispersion: achromatizing them needs strong, opposite powers, and those bring their own aberrations.'],
+  ['Flint focal length (mm)',(v,p)=>Math.abs(v)<Math.abs(p.f),'The negative element is stronger than the pair as a whole, which is normal: the achromat works by overcorrecting with the flint and letting the crown win on power.']]});
+
+A('seidel-aberrations',{page:'optics_rays',
+ try:'add defocus to a spherically aberrated wavefront and watch the spot tighten.',
+ ok:'A wavefront error of about half a wave, which is around the limit of what the eye calls sharp.',
+ start:'A wavefront error of about half a wave, which is around the limit of what the eye calls sharp.',
+ rules:[
+  ['RMS wavefront error (waves)',v=>v<0.075,'Inside the Mar\u00e9chal criterion of a fourteenth of a wave: this system is diffraction-limited, and the spot is set by the aperture rather than by the aberration.'],
+  ['RMS spot radius (\u00b5m)',(v,p,m)=>v<m['Airy radius (\u00b5m)'],'The geometrical spot is smaller than the Airy disc, so ray tracing no longer describes what is seen: the diffraction pattern does.'],
+  ['Centroid shift (\u00b5m)',v=>Math.abs(v)>1,'The spot has moved off axis as well as spread, which is the signature of coma and distortion rather than spherical aberration.'],
+  ['RMS spot radius (\u00b5m)',(v,p)=>Math.abs(p.W)>8,'A large wavefront coefficient. The primary aberrations are a low-order description, and at this size the higher orders matter too.']]});
+
+A('grin-lens',{page:'optics_rays',
+ try:'set the length to a quarter pitch and watch the rod collimate from its own face.',
+ ok:'A quarter-pitch rod: light from the front face leaves collimated, which is why these are used on fibre ends.',
+ start:'The working distance is zero, so the focus sits on the end face itself. That is the quarter-pitch condition, and it is why these rods butt straight against a fibre.',
+ rules:[
+  ['Working distance (mm)',v=>Math.abs(v)<1e-6,'The working distance is zero, so the focus sits on the end face itself. That is the quarter-pitch condition, and it is why these rods butt straight against a fibre.'],
+  ['NA on axis (approx.)',v=>v>0.5,'A high numerical aperture for a rod of this kind, which gathers light well and limits how far the gradient stays parabolic.'],
+  ['Rod length (mm)',(v,p)=>p.P>0.5,'More than half a pitch: the ray has crossed the axis and is on its way back, so the rod relays an image rather than forming one.'],
+  ['Focal length (mm)',(v,p)=>p.g*p.R>1,'The gradient times the radius is large, so the outer rays see a profile that is no longer well described by the parabolic approximation.']]});
+
+A('mirage',{page:'optics_rays',
+ try:'raise the temperature excess at the ground and watch the mirage come closer.',
+ ok:'A hot layer deep enough to turn grazing rays back up: the road ahead carries a reflection of the sky.',
+ start:'The mirage begins well inside the distance shown, which is what makes the far road look wet on a hot day.',
+ rules:[
+  ['Mirage starts at about (m)',(v,p)=>v<0.5*p.d,'The mirage begins well inside the distance shown, which is what makes the far road look wet on a hot day.'],
+  ['Largest grazing angle reflected (\u00b0)',v=>v<0.1,'Only rays within a tenth of a degree of horizontal are turned back. A mirage is always a grazing effect, which is why it vanishes as you walk up to it.'],
+  ['Index drop at the ground (10\u207b\u2076)',(v,p)=>p.dT<2,'With almost no temperature excess there is no index gradient to bend the rays, and the road looks like a road.'],
+  ['Mirage starts at about (m)',(v,p)=>v>p.d,'The mirage would start beyond the distance shown: either the ground is not hot enough or the eye is too high.']]});
+
+A('rainbow',{page:'optics_rays',
+ try:'add a second internal reflection and watch the secondary bow appear, wider and reversed.',
+ ok:'The primary bow at about forty-two degrees, two degrees wide across the visible spectrum.',
+ start:'The familiar forty-two degrees. The angle comes from the ray that is stationary against the impact parameter, which is why the light piles up there at all.',
+ rules:[
+  ['Bow radius from the antisolar point (\u00b0)',(v,p)=>p.k===1&&Math.abs(v-42)<1,'The familiar forty-two degrees. The angle comes from the ray that is stationary against the impact parameter, which is why the light piles up there at all.'],
+  ['Bow radius from the antisolar point (\u00b0)',(v,p)=>p.k===2,'The secondary bow, near fifty-one degrees and with its colours reversed. The extra reflection costs light, which is why it is the fainter one.'],
+  ['Width 400\u2013700 nm (\u00b0)',v=>v>3,'A wide bow: with this many reflections the dispersion has been multiplied and the colours are spread over several degrees.'],
+  ['Impact parameter of the bow ray',v=>v>0.95,'The bow ray strikes very near the edge of the drop, where the geometry is most sensitive and very little light is involved.']]});
 })();
