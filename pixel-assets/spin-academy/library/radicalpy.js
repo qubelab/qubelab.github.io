@@ -53,7 +53,7 @@ E1('radicalpy_levels','Radical Pair Energy Levels','light:=excitation+B₀:/swep
 const E2=QSeq.family('time-evolution',{title:'Radical Pair Time Evolution',tag:'SPIN CHEMISTRY',blurb:'Singlet and triplet populations beating against each other while the pair reacts away.',
  model:'Exact propagation of the same Hamiltonian from the chosen precursor. Populations are conditional on the pair still existing; the surviving view multiplies them by the exponential survival exp(−kt).'});
 E2('radicalpy_time','Radical Pair Time Evolution','light:pair_formed |t| populations:!P(t)','Watch singlet turn into triplet and back, at the rate the hyperfine coupling sets.',
- 'a:Hyperfine coupling (mT):1.5:0:5; B:Magnetic field (mT):0:0:50; J:Exchange (mT):0:-5:5; D:Dipolar (mT):0:-5:5; rate:Recombination rate (s⁻¹)='+RATES+'; initial:Initial state='+STATE+'; mode:Populations=Conditional on survival|Multiplied by survival; duration:Time window (µs):2:0.1:5',
+ 'a:Hyperfine coupling (mT):1.5:0:5; B:Magnetic field (mT):0:0:50; J:Exchange (mT):0:-5:5; D:Dipolar (mT):0:-5:5; rate:Recombination rate (s⁻¹)='+RATES+'; initial:Initial state='+STATE+'; mode:Populations=Conditional on survival|Multiplied by survival; duration:Time window (µs):0.3:0.1:5',
  p=>{const k=rateOf(p.rate),H=build(p),x=lin(0,p.duration,601),surv=p.mode!=='Conditional on survival',
   names=Object.keys(proj),ys=names.map(nm=>[nm,x,trace(H,p.initial,nm,k,x,surv)]),
   S=ys[0][2],first=S.indexOf(Math.min(...S));
