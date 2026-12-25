@@ -56,6 +56,13 @@ for(const [id,e] of Object.entries(E)){const w='partner '+id;
   /* Still nothing? Run the experiment at the ends of its number ranges too, which is dear enough
      to be worth doing only for a rule that has not fired yet. */
   if(!hit)for(const [S,mm] of edges())if(name in mm)tryIt(mm[name],S,mm);
+  /* Last resort for a rule keyed on a worded output that needs two settings at once: run the
+     experiment itself at a few whole settings, which is the only way to meet words it never
+     produces one parameter at a time. Dear, so only for a rule that has not fired yet. */
+  if(!hit){let r=777;const rnd=()=>(r=(r*1103515245+12345)%2147483648)/2147483648;
+   for(let i=0;i<16&&!hit;i++){const S=Object.assign({},P);
+    for(const q of exp.params)S[q.key]=q.options?q.options[Math.floor(rnd()*q.options.length)]:q.min+rnd()*(q.max-q.min);
+    try{const mm=Object.create(null);for(const [k,x] of exp.run(S).metrics||[])mm[k]=x;if(name in mm)tryIt(mm[name],S,mm);}catch(err){}}}
   ok(hit,w+': the rule on "'+name+'" can never fire');ok(miss,w+': the rule on "'+name+'" always fires');}
  /* What the partner says at the starting values is written down in the entry, and checked here with
     the page's own selection logic. A changed default, here or in the experiment, breaks this: read the

@@ -1696,4 +1696,186 @@ A('pre',{page:'nmr_transfer',
   ['I(para)/I(dia)',v=>v>0.9,'Barely any effect, so the label is too far away to constrain this distance.'],
   ['\u0393\u2082 (s\u207b\u00b9)',(v,p)=>v<0.1*p.R2,'The paramagnetic contribution is small next to the diamagnetic rate, so the measurement rests on a difference of two large numbers.'],
   ['I(para)/I(dia)',(v,p)=>p.r<10,'Within ten \u00e5ngstr\u00f6m the effect is very steep, and the flexibility of the label itself becomes the dominant uncertainty in the distance.']]});
+
+/* Spin Academy: imaging and hyperpolarization */
+
+A('spin-echo-mri',{page:'nmr_imaging',
+ try:'lengthen the echo time and watch the weighting change from T\u2081 to T\u2082.',
+ ok:'A T\u2081-weighted spin echo, the workhorse of anatomical imaging.',
+ start:'A T₁-weighted spin echo, the workhorse of anatomical imaging.',
+ rules:[
+  ['Weighting',v=>typeof v==='string'&&v.indexOf('T\u2082')>=0,'T\u2082 weighting, which needs a long repetition time as well as a long echo: fluid is bright and the scan is slow.'],
+  ['Weighting',v=>typeof v==='string'&&v.indexOf('proton')>=0,'Proton-density weighting: long repetition, short echo, so neither relaxation time dominates and the image shows how much water is there.'],
+  ['Scan time, 64 lines (s)',v=>v>300,'A scan of several minutes for one slice. This is why nobody uses a plain spin echo when speed matters.'],
+  ['Scan time, 64 lines (s)',(v,p)=>p.keep<60,'Much of k-space is being skipped. The image keeps its contrast and loses resolution, which is a reasonable trade but should be deliberate.']]});
+
+A('bssfp',{page:'nmr_imaging',
+ try:'lengthen the repetition time and watch the off-resonance bands crowd into the image.',
+ ok:'A strong balanced steady state, whose contrast is the ratio of the two relaxation times.',
+ start:'A strong balanced steady state, whose contrast is the ratio of the two relaxation times.',
+ rules:[
+  ['Band spacing (Hz)',v=>v<100,'The banding artefacts are close together in frequency, so at any real field inhomogeneity they will cross the image. A short repetition time is the only defence.'],
+  ['On-resonance signal',(v,p,m)=>Math.abs(p.a-m['Optimum angle, TR \u226a T\u2082 (\u00b0)'])>20,'The flip angle is well away from its optimum for this tissue, which costs signal directly.'],
+  ['On-resonance signal',v=>v>0.3,'A very strong steady state. Balanced sequences give more signal per unit time than anything else, which is why they survive their artefacts.'],
+  ['On-resonance signal',(v,p)=>p.TR>0.2*p.T2,'The repetition time is a sizeable fraction of T\u2082, so the balanced condition is no longer being met well and the signal falls away.']]});
+
+A('inversion-prep',{page:'nmr_imaging',
+ try:'set the inversion time to one of the null points and watch that tissue vanish.',
+ ok:'An inversion time close to the fluid null, which is what FLAIR is for.',
+ start:'Close to the fluid null: this is FLAIR, used to see lesions that would otherwise be hidden next to bright fluid.',
+ rules:[
+  ['CSF null TI (ms)',(v,p)=>Math.abs(p.TI-v)<0.1*v,'Close to the fluid null: this is FLAIR, used to see lesions that would otherwise be hidden next to bright fluid.'],
+  ['Fat null TI (ms)',(v,p)=>Math.abs(p.TI-v)<0.15*v,'Close to the fat null: this is STIR, which suppresses fat without relying on chemical shift and so tolerates a poor shim.'],
+  ['White matter null TI (ms)',(v,p)=>p.TR<3*v,'The repetition time is short next to the recovery, so the inversion starts from a partly recovered state and these null times are only approximate.'],
+  ['CSF null TI (ms)',(v,p)=>p.TE>150,'A long echo time on top of the inversion, so the image is heavily T\u2082 weighted as well. Both contrasts are in play.']]});
+
+A('epi',{page:'nmr_imaging',
+ try:'lengthen the echo spacing and watch the fat shift grow in proportion.',
+ ok:'A workable echo-planar readout, with the usual price in distortion and ghosting.',
+ start:'Fat is displaced by ten pixels or more along the phase direction. This is why echo-planar imaging is almost always run with fat suppression. A ghost at ten per cent of the image. Odd and even lines are being read in opposite directions, and any timing mismatch between them puts a copy of the object half a field of view away.',
+ rules:[
+  ['Fat shift (pixels)',v=>Math.abs(v)>10,'Fat is displaced by ten pixels or more along the phase direction. This is why echo-planar imaging is almost always run with fat suppression.'],
+  ['Ghost amplitude',v=>v>0.1,'A ghost at ten per cent of the image. Odd and even lines are being read in opposite directions, and any timing mismatch between them puts a copy of the object half a field of view away.'],
+  ['Readout duration (ms)',(v,p)=>v>60,'A long readout, so off-resonance has a long time to act: distortion scales with exactly this.'],
+  ['Fat shift (pixels)',(v,p)=>Math.abs(p.b0)>100,'A large field inhomogeneity. In echo-planar imaging that appears as geometric distortion rather than as blurring, which is harder to correct afterwards.']]});
+
+A('radial',{page:'nmr_imaging',
+ try:'reduce the number of spokes and watch the streaks appear instead of aliasing.',
+ ok:'Reasonably sampled radial imaging, whose artefacts are streaks rather than folding.',
+ start:'Fewer than half the spokes needed for full sampling. Radial undersampling gives streaks rather than fold-over, which is why it tolerates it so well.',
+ rules:[
+  ['Spokes for full sampling (\u03c0/2\u00b7N)',(v,p)=>p.sp<0.5*v,'Fewer than half the spokes needed for full sampling. Radial undersampling gives streaks rather than fold-over, which is why it tolerates it so well.'],
+  ['Spokes for full sampling (\u03c0/2\u00b7N)',(v,p)=>p.sp>v,'Fully sampled, so there is no undersampling artefact left to trade against scan time.'],
+  ['Spokes for full sampling (\u03c0/2\u00b7N)',(v,p)=>p.TE<0.05,'A very short echo time, which is the other reason to go radial: every spoke starts at the centre of k-space, so tissues with very short T\u2082 can still be seen.'],
+  ['Spokes for full sampling (\u03c0/2\u00b7N)',(v,p)=>p.TE>20,'A long echo time wastes the main advantage of a centre-out trajectory.']]});
+
+A('slice-selection',{page:'nmr_imaging',
+ try:'ask for a thinner slice and watch the gradient demand climb.',
+ ok:'A sensible slice: the gradient and the radiofrequency amplitude are both within what a normal system provides.',
+ start:'A sensible slice: the gradient and the radiofrequency amplitude are both within what a normal system provides.',
+ rules:[
+  ['Gradient (mT/m)',v=>v>40,'This needs a gradient beyond what most clinical systems deliver. Thin slices and short pulses both push this number up.'],
+  ['Peak B\u2081 (\u00b5T)',v=>v>25,'A demanding radiofrequency amplitude. Shorter pulses need more power for the same angle, and the limit is usually the deposited energy rather than the amplifier.'],
+  ['Bandwidth (Hz)',(v,p)=>p.rw<80||p.rw>120,'The rewinder is not half the slice gradient area, so the spins across the slice are left with a phase spread and the signal is reduced.'],
+  ['Bandwidth (Hz)',(v,p)=>p.tbw<3,'A low time-bandwidth product gives a poor slice profile: the edges are soft, and in a multislice scan neighbouring slices will interfere.']]});
+
+A('diffusion-mri',{page:'nmr_imaging',
+ try:'bring the two diffusivities together and watch the anisotropy fall to zero.',
+ ok:'Strongly anisotropic diffusion, which is what lets fibre directions be mapped at all.',
+ start:'Strongly anisotropic diffusion, which is what lets fibre directions be mapped at all.',
+ rules:[
+  ['Fractional anisotropy',v=>v<0.2,'Nearly isotropic diffusion, so no direction is defined and the tensor says only how fast water moves.'],
+  ['Fractional anisotropy',v=>v>0.8,'Very high anisotropy, higher than real white matter reaches: in tissue, crossing fibres within a voxel pull this number down.'],
+  ['Mean diffusivity (10\u207b\u2079 m\u00b2/s)',(v,p)=>p.b*v*1e-3>3,'The weighting is strong enough that little signal is left. Diffusion imaging is always a trade between contrast and noise.'],
+  ['Mean diffusivity (10\u207b\u2079 m\u00b2/s)',(v,p)=>p.b<200,'A weak b value. Below a few hundred the signal change is dominated by perfusion rather than by diffusion.']]});
+
+A('press-steam',{page:'nmr_imaging',
+ try:'switch between the two sequences and weigh twice the signal against half the echo time.',
+ ok:'A spectroscopy voxel with an echo time chosen to edit lactate, which is the usual reason to go long.',
+ start:'Close to the echo time at which the lactate doublet inverts, which is how it is told apart from the lipid underneath it.',
+ rules:[
+  ['Lactate inversion TE = 1/J (ms)',(v,p)=>Math.abs(p.TE-v)<0.1*v,'Close to the echo time at which the lactate doublet inverts, which is how it is told apart from the lipid underneath it.'],
+  ['Lactate inversion TE = 1/J (ms)',(v,p)=>typeof p.seq==='string'&&p.seq.indexOf('STEAM')>=0,'The stimulated-echo version gives half the signal of the double spin echo, and in exchange a shorter minimum echo time and cleaner localization.'],
+  ['Lactate inversion TE = 1/J (ms)',(v,p)=>p.TE>300,'A very long echo time. Only the longest-lived metabolites survive, which simplifies the spectrum and loses most of it.'],
+  ['Lactate inversion TE = 1/J (ms)',(v,p)=>p.lw>15,'A broad line. In vivo spectroscopy lives or dies by the shim, and at this width the metabolites overlap.']]});
+
+A('mt-asl',{page:'nmr_imaging',
+ try:'lengthen the arrival time and watch the best readout move out with it.',
+ ok:'A measurable perfusion signal, which is a per cent of the blood signal at best.',
+ start:'A measurable perfusion signal, which is a per cent of the blood signal at best.',
+ rules:[
+  ['Peak ASL signal (% of blood M\u2080)',v=>v<0.3,'Well under a per cent of the blood signal. Arterial spin labelling is always a difference of two nearly equal images, which is why it needs so many repeats.'],
+  ['Best readout time (s)',(v,p)=>p.att>2,'A long arrival time, so much of the label has decayed before it arrives. This is the main difficulty in patients with narrowed vessels.'],
+  ['Peak ASL signal (% of blood M\u2080)',(v,p)=>p.al<0.5,'Poor labelling efficiency halves the signal directly, and it is the hardest part of the method to verify.'],
+  ['Best readout time (s)',(v,p)=>p.tau<0.5,'A short label leaves little magnetization to detect. Longer labels are better until the blood T\u2081 takes it back.']]});
+
+A('dnp-se-ce',{page:'nmr_imaging',
+ try:'raise the field and watch the electron polarization saturate while the nuclear one lags.',
+ ok:'A large reservoir of electron polarization waiting to be transferred, which is the whole premise of the method.',
+ start:'The thermal nuclear polarization is a hundredth of a per cent, which is the number every hyperpolarization method exists to beat. The electrons are not well polarized at this field and temperature, so the ceiling on the transfer is low. Colder is the usual answer.',
+ rules:[
+  ['Maximum gain \u03b3e/\u03b3H',(v,p,m)=>m['Electron polarization (%)']>50,'The electrons are already highly polarized, so the full gain is available in principle. Getting it to the nuclei is the hard part.'],
+  ['Thermal \u00b9H polarization (%)',v=>v<0.01,'The thermal nuclear polarization is a hundredth of a per cent, which is the number every hyperpolarization method exists to beat.'],
+  ['Electron polarization (%)',v=>v<20,'The electrons are not well polarized at this field and temperature, so the ceiling on the transfer is low. Colder is the usual answer.'],
+  ['\u00b9H Larmor frequency (MHz)',(v,p)=>typeof p.mech==='string'&&p.mech.indexOf('Cross')>=0&&p.wid<2*v,'The cross effect needs two electrons separated by the nuclear frequency, so the line has to be at least that wide. Here it is not, and the mechanism will be inefficient.']]});
+
+A('novel',{page:'nmr_imaging',
+ try:'move the electron off resonance and watch the match break.',
+ ok:'A matched condition: the electron nutation equals the nuclear frequency and the transfer is nearly complete.',
+ start:'Nearly complete transfer, which is what the matched condition buys: pulsed DNP does in a microsecond what the continuous methods take seconds to do.',
+ rules:[
+  ['Nuclear polarization / electron polarization',v=>v>0.9,'Nearly complete transfer, which is what the matched condition buys: pulsed DNP does in a microsecond what the continuous methods take seconds to do.'],
+  ['Nuclear polarization / electron polarization',v=>v<0.3,'Poor transfer. The electron nutation has to match the nuclear frequency closely, and here it does not.'],
+  ['Optimal contact 1/B (\u00b5s)',(v,p)=>Math.abs(p.t-v)>0.5*v,'The contact time is away from its optimum, so the transfer is caught part way through its oscillation.'],
+  ['Nuclear polarization / electron polarization',(v,p)=>Math.abs(p.off)>2,'An electron offset of this size tilts the effective field and breaks the match, which is why the method needs a narrow line or a swept version.']]});
+
+A('dissolution-dnp',{page:'nmr_imaging',
+ try:'raise the flip angle and watch the early scans take signal from the later ones.',
+ ok:'An enhancement of tens of thousands over thermal, which is why a single pass through the magnet is worth so much.',
+ start:'Four orders of magnitude over thermal polarization. The signal is not renewable, though: every pulse spends some of it.',
+ rules:[
+  ['Enhancement at first scan',v=>v>10000,'Four orders of magnitude over thermal polarization. The signal is not renewable, though: every pulse spends some of it.'],
+  ['Angle for constant loss, arccos e^(\u2212TR/T\u2081) (\u00b0)',(v,p)=>p.a>1.5*v,'The flip angle is well above what keeps the signal even across the series, so the first images will be bright and the last ones empty.'],
+  ['Angle for constant loss, arccos e^(\u2212TR/T\u2081) (\u00b0)',(v,p)=>p.a<0.5*v,'A cautious flip angle: the series will be even, but much of the polarization will decay unused.'],
+  ['Thermal \u00b9\u00b3C polarization (%)',(v,p)=>p.T1<20,'A short T\u2081 for a hyperpolarized tracer. The clock starts at dissolution, and anything under about twenty seconds is hard to get into a subject in time.']]});
+
+A('phip',{page:'nmr_imaging',
+ try:'switch between the two modes and watch where the polarization ends up.',
+ ok:'Near-pure parahydrogen, giving singlet order close to one and an enhancement of thousands.',
+ start:'Above what liquid nitrogen alone provides, so this implies a colder converter: at twenty kelvin the equilibrium fraction is essentially one. Thousands of times the thermal signal, from a reaction rather than from a magnet.',
+ rules:[
+  ['Singlet order (4x\u22121)/3',v=>v<0.5,'The parahydrogen is far from pure, and the signal follows this number directly. Colder catalyst conversion is the only way up.'],
+  ['Theoretical p-H\u2082 fraction at 77 K',(v,p)=>p.x>0.9,'Above what liquid nitrogen alone provides, so this implies a colder converter: at twenty kelvin the equilibrium fraction is essentially one.'],
+  ['Enhancement over thermal (peak)',v=>v>5000,'Thousands of times the thermal signal, from a reaction rather than from a magnet.'],
+  ['Singlet order (4x\u22121)/3',(v,p)=>typeof p.mode==='string'&&p.mode.indexOf('ALTADENA')>=0,'In the adiabatic variant the sample is moved into the field slowly, so the singlet maps onto a single populated state: the two lines come out with the same sign rather than opposite ones.']]});
+
+A('sabre',{page:'nmr_imaging',
+ try:'raise the dissociation rate and watch the polarization per event fall as the complex breaks up too soon.',
+ ok:'A sensible SABRE condition, with the field matched to the couplings in the complex.',
+ start:'A sensible SABRE condition, with the field matched to the couplings in the complex.',
+ rules:[
+  ['Optimum field (mT)',v=>v<1,'A very low matching field, which is the SHEATH regime: a shield rather than a magnet, and the target is usually nitrogen.'],
+  ['Polarization per binding event',v=>v<0.01,'Little polarization per event. The transfer needs time in the complex, and the exchange is too fast for it here.'],
+  ['Polarization per binding event',(v,p)=>p.kd<1,'Exchange this slow limits the throughput: the catalyst has to release the substrate for the polarization to build up in solution.'],
+  ['Optimum field (mT)',(v,p)=>p.J<0.5,'A very small coupling to the substrate, so the transfer is slow and the matching field correspondingly low.']]});
+
+A('seop',{page:'nmr_imaging',
+ try:'lengthen the wall relaxation time and watch the steady state approach the rubidium polarization.',
+ ok:'A good fraction of the rubidium polarization is reaching the gas, which is all this method has to do.',
+ start:'The gas is approaching the rubidium polarization, so the cell walls are not the limit here. Four orders of magnitude over thermal, which is what makes imaging a gas in the lungs possible at all.',
+ rules:[
+  ['Steady-state polarization (%)',(v,p,m)=>v>0.8*p.PRb,'The gas is approaching the rubidium polarization, so the cell walls are not the limit here.'],
+  ['Steady-state polarization (%)',(v,p)=>v<0.3*p.PRb,'Wall relaxation is taking most of the polarization. Coating the cell is what made this method practical.'],
+  ['Build-up time (h)',(v,p)=>p.tm<v,'The pumping time is shorter than the build-up, so the gas is nowhere near its steady state.'],
+  ['Thermal \u00b9\u00b2\u2079Xe at 3 T (%)',(v,p,m)=>m['Steady-state polarization (%)']/v>10000,'Four orders of magnitude over thermal, which is what makes imaging a gas in the lungs possible at all.']]});
+
+A('zulf',{page:'nmr_imaging',
+ try:'add a residual field and watch the clean J spectrum start to split.',
+ ok:'A pure J spectrum: no magnet, and the lines are at the couplings themselves.',
+ start:'A pure J spectrum: no magnet, and the lines are at the couplings themselves.',
+ rules:[
+  ['Predicted lines (Hz)',(v,p)=>p.B>1,'A residual field of this size splits the zero-field lines, which is what the shielding is there to prevent. Below about a nanotesla the spectrum is pure J.'],
+  ['Predicted lines (Hz)',(v,p)=>v<5*p.lw,'The lines are barely wider apart than they are broad, so little structure will be resolved.'],
+  ['Predicted lines (Hz)',(v,p)=>typeof p.grp==='string'&&p.grp.indexOf('A\u2083')>=0,'A methyl-like group gives a different zero-field pattern from a single proton: the number of lines counts the spin states, not the chemical shifts, because at zero field there are none.'],
+  ['Predicted lines (Hz)',(v,p)=>p.J<10,'A small coupling puts the spectrum at a few hertz, where the detector bandwidth and the shielding both become the limit.']]});
+
+A('field-cycling',{page:'nmr_imaging',
+ try:'add a slow component and watch the low-field end of the profile rise.',
+ ok:'A dispersion profile spanning orders of magnitude in field, which is what field cycling is for.',
+ start:'The relaxation rate at low field is orders of magnitude higher. That dispersion is the measurement: a single high-field rate would miss it entirely. A very fast rate at low field, so the magnetization has to be relayed back up quickly: this is what limits how low a field-cycling instrument can go.',
+ rules:[
+  ['R\u2081 at 10 kHz (s\u207b\u00b9)',(v,p,m)=>v>100*m['R\u2081 at 400 MHz (s\u207b\u00b9)'],'The relaxation rate at low field is orders of magnitude higher. That dispersion is the measurement: a single high-field rate would miss it entirely.'],
+  ['R\u2081 at 10 kHz (s\u207b\u00b9)',v=>v>1000,'A very fast rate at low field, so the magnetization has to be relayed back up quickly: this is what limits how low a field-cycling instrument can go.'],
+  ['R\u2081 at 400 MHz (s\u207b\u00b9)',(v,p)=>p.tc>1000,'A correlation time of microseconds puts the dispersion step well below a megahertz, where the field has to be switched rather than swept.'],
+  ['R\u2081 at 10 kHz (s\u207b\u00b9)',(v,p)=>p.S2>0.2,'A large slow component dominates the low-field end, which is where bound water and protein motion show up in tissue.']]});
+
+A('singlet-state',{page:'nmr_imaging',
+ try:'raise the shift difference and watch the singlet stop being protected.',
+ ok:'A long-lived singlet, protected because the two spins are nearly equivalent.',
+ start:'Nearly all the magnetization is reaching the singlet, which is the condition for the lifetime to be worth having.',
+ rules:[
+  ['Singlet population transferred',v=>v>0.95,'Nearly all the magnetization is reaching the singlet, which is the condition for the lifetime to be worth having.'],
+  ['Singlet population transferred',v=>v<0.6,'Much of the magnetization is not making it into the singlet. The drive and the duration both have to match the shift difference.'],
+  ['Optimal SLIC duration 1/(\u221a2\u0394\u03bd) (s)',(v,p)=>p.Ts<10*p.T1,'The singlet lifetime is less than ten times T\u2081, so the protection is modest. Near-equivalent spins are what make it long.'],
+  ['Optimal SLIC duration 1/(\u221a2\u0394\u03bd) (s)',(v,p)=>p.dv>20,'A large shift difference breaks the equivalence that protects the singlet, and the drive has to be correspondingly strong to reach it.']]});
 })();
