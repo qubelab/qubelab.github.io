@@ -3686,4 +3686,176 @@ A('rainbow',{page:'optics_rays',
   ['Bow radius from the antisolar point (\u00b0)',(v,p)=>p.k===2,'The secondary bow, near fifty-one degrees and with its colours reversed. The extra reflection costs light, which is why it is the fainter one.'],
   ['Width 400\u2013700 nm (\u00b0)',v=>v>3,'A wide bow: with this many reflections the dispersion has been multiplied and the colours are spread over several degrees.'],
   ['Impact parameter of the bow ray',v=>v>0.95,'The bow ray strikes very near the edge of the drop, where the geometry is most sensitive and very little light is involved.']]});
+
+/* Optics Academy: beams and lasers */
+
+A('gaussian-beam',{page:'optics_beams',
+ try:'spoil the beam quality and watch the divergence grow while the waist stays put.',
+ ok:'A beam some way past its Rayleigh range, spreading into the far field.',
+ start:'A beam some way past its Rayleigh range, spreading into the far field.',
+ rules:[
+  ['Radius at the distance (mm)',(v,p,m)=>p.z>3*m['Rayleigh range (m)'],'Well into the far field, where the beam has forgotten its waist and simply spreads at a fixed angle.'],
+  ['Beam parameter product (mm mrad)',(v,p)=>p.M2>2,'The beam parameter product has grown with M², which is the whole point of that number: a poor beam cannot be focused as tightly as a good one, however good the lens.'],
+  ['Gouy phase (\u00b0)',v=>Math.abs(v)>80,'The Gouy phase has nearly reached its ninety degrees, the half-turn of extra phase a focused beam picks up on its way through the waist.'],
+  ['Rayleigh range (m)',(v,p)=>p.z<0.3*v,'Still inside the Rayleigh range, where the beam is close to collimated and the wavefront is nearly flat.']]});
+
+A('beam-focusing',{page:'optics_beams',
+ try:'move the input waist closer to the lens and watch the focus move off the focal plane.',
+ ok:'A tight focus about one focal length behind the lens, close to the simple estimate.',
+ start:'A tight focus about one focal length behind the lens, close to the simple estimate.',
+ rules:[
+  ['Power lost at the lens edge (%)',v=>v>1,'More than a per cent of the beam is clipped by the lens. Truncation costs power and adds diffraction rings, and the usual rule is an aperture of at least twice the beam diameter.'],
+  ['Simple estimate \u03bbf/\u03c0w (\u00b5m)',(v,p,m)=>Math.abs(v-m['Focused waist radius (\u00b5m)'])>0.1*v,'The simple estimate is more than a tenth out, because it assumes the lens is far beyond the Rayleigh range of the input beam.'],
+  ['Depth of focus 2z_R (mm)',v=>v<0.1,'A depth of focus under a tenth of a millimetre: at this numerical aperture, focusing is a matter of microns.'],
+  ['Focused waist radius (\u00b5m)',(v,p)=>p.M2>2,'The focus is larger than a perfect beam would give, in proportion to M². Beam quality is the one thing a lens cannot fix.']]});
+
+A('beam-expander',{page:'optics_beams',
+ try:'shrink the pinhole and watch the ripple go, taking some of the main beam with it.',
+ ok:'A tenfold expansion with the pinhole cleaning the beam and almost all the power through.',
+ start:'The pinhole has removed the ripple: a spatial filter works because structure on the beam lands away from the axis at the focus, where an aperture can take it out.',
+ rules:[
+  ['Ripple after the filter',v=>typeof v==='string'&&v.indexOf('removed')>=0,'The pinhole has removed the ripple: a spatial filter works because structure on the beam lands away from the axis at the focus, where an aperture can take it out.'],
+  ['Main beam passed (%)',v=>v<90,'A tenth of the beam is being lost at the pinhole. That is too small a hole: it diffracts the main beam as well as cleaning it.'],
+  ['Ripple focused at (\u00b5m off axis)',(v,p)=>v<p.ph/2,'The ripple focuses inside the pinhole, so it passes straight through. A finer ripple lands further out and is easier to remove.'],
+  ['Expansion',(v,p)=>typeof p.ty==='string'&&p.ty.indexOf('Galilean')>=0,'A Galilean expander has no internal focus, so it cannot be spatially filtered, but it also will not break down the air at high power.']]});
+
+A('knife-edge',{page:'optics_beams',
+ try:'raise the noise and watch the fitted radius wander away from the true one.',
+ ok:'The fit recovers the beam radius to better than a per cent.',
+ start:'The sixteen to eighty-four per cent distance equals the beam radius for a Gaussian, which is why that odd-looking pair of levels is the one to measure. The ten to ninety distance is about 1.28 times the radius, not equal to it. Mixing the two conventions is a common way to misreport a beam size.',
+ rules:[
+  ['Fitted radius (\u00b5m)',(v,p,m)=>Math.abs(v-m['True radius (\u00b5m)'])>0.05*m['True radius (\u00b5m)'],'The fit is more than five per cent out. The knife-edge method is robust, but noise on the power reading translates directly into an error on the width.'],
+  ['16\u201384 % distance (\u00b5m)',(v,p,m)=>Math.abs(v-m['True radius (\u00b5m)'])<0.02*m['True radius (\u00b5m)'],'The sixteen to eighty-four per cent distance equals the beam radius for a Gaussian, which is why that odd-looking pair of levels is the one to measure.'],
+  ['10\u201390 % distance (\u00b5m)',(v,p,m)=>v>1.2*m['16\u201384 % distance (\u00b5m)'],'The ten to ninety distance is about 1.28 times the radius, not equal to it. Mixing the two conventions is a common way to misreport a beam size.'],
+  ['Fitted centre (\u00b5m)',(v,p)=>p.N<15,'Few positions measured. The fit has little to work with, and the width is the parameter that suffers first.']]});
+
+A('hermite-gauss',{page:'optics_beams',
+ try:'raise one order and watch M² grow with it in that direction only.',
+ ok:'A rectangular mode whose beam quality is worse than a fundamental beam in both directions.',
+ start:'The horizontal order is higher, so the beam is worse in that direction alone. A Hermite-Gauss mode carries its quality separately in each axis.',
+ rules:[
+  ['M\u00b2 horizontal',(v,p,m)=>v>m['M\u00b2 vertical'],'The horizontal order is higher, so the beam is worse in that direction alone. A Hermite-Gauss mode carries its quality separately in each axis.'],
+  ['M\u00b2 horizontal',v=>v===1,'Fundamental in the horizontal direction, with M² of one there whatever the other axis does: a mode can be perfect in one direction and poor in the other.'],
+  ['Gouy phase factor',v=>v>6,'A high-order mode picks up several times the Gouy phase of the fundamental, which is what separates the transverse modes of a cavity in frequency.'],
+  ['Width 2\u03c3 horizontal (mm)',(v,p)=>p.x0>1.5,'A Gaussian offset this far from the axis is mostly higher-order modes, which is how a misaligned cavity ends up oscillating on them.']]});
+
+A('laguerre-gauss',{page:'optics_beams',
+ try:'change the sign of the azimuthal index and watch the fork in the interferogram flip.',
+ ok:'A ring-shaped mode carrying two units of orbital angular momentum for every photon.',
+ start:'The ring sits exactly where the simple expression puts it, which holds only when the radial index is zero.',
+ rules:[
+  ['Angular momentum per photon (\u0127)',v=>v===0,'No orbital angular momentum: with the azimuthal index at zero there is no phase screw and no dark core on the axis.'],
+  ['Angular momentum per photon (\u0127)',v=>Math.abs(v)>4,'A steep phase screw. The hole on the axis grows with it, because no amplitude can survive where the phase is undefined.'],
+  ['Radius of the brightest ring (mm)',(v,p,m)=>p.p===0&&Math.abs(v-m['Value for p = 0, w\u221a(l/2) (mm)'])<0.01*v,'The ring sits exactly where the simple expression puts it, which holds only when the radial index is zero.'],
+  ['M\u00b2',(v,p)=>p.p>0,'A radial index above zero adds rings, and each one costs beam quality: M² counts both indices.']]});
+
+A('bessel-beam',{page:'optics_beams',
+ try:'put an obstacle in the core and watch the beam rebuild itself behind it.',
+ ok:'A focal line hundreds of times longer than a Gaussian spot of the same size would allow.',
+ start:'The focal line is tens of times longer than the Rayleigh range of an equivalent Gaussian spot. That is the bargain an axicon offers: depth of focus bought with power spread into rings.',
+ rules:[
+  ['Length of the focal line (mm)',(v,p,m)=>v>50*m['Rayleigh range of a similar Gaussian spot (mm)'],'The focal line is tens of times longer than the Rayleigh range of an equivalent Gaussian spot. That is the bargain an axicon offers: depth of focus bought with power spread into rings.'],
+  ['Self-healing distance behind the obstacle (mm)',(v,p)=>p.ob>0&&v<0.5*p.w,'The beam rebuilds itself within a short distance of the obstacle, because the core is continually refilled by light travelling in from the cone.'],
+  ['Core radius to first zero (\u00b5m)',v=>v<5,'A very fine core, which is what makes these beams useful for writing and for light-sheet work.'],
+  ['Cone angle (\u00b0)',(v,p)=>p.a<0.5,'A shallow axicon gives a narrow cone, so the focal line is long and the core wide.']]});
+
+A('resonator-stability',{page:'optics_beams',
+ try:'push the mirrors towards the edge of the stability diagram and watch the mode swell.',
+ ok:'A stable resonator well inside the diagram, with a waist a fraction of a millimetre across.',
+ start:'Close to the edge of the stability range, where the mode size changes very fast with alignment and length. Useful for a large mode, uncomfortable to keep.',
+ rules:[
+  ['Resonator',v=>typeof v==='string'&&v.indexOf('unstable')>=0,'Unstable: the ray walks out of the cavity instead of returning. Such resonators are used on purpose for high gain, where the escaping beam is the output.'],
+  ['g\u2081g\u2082',v=>v<0.05||v>0.95,'Close to the edge of the stability range, where the mode size changes very fast with alignment and length. Useful for a large mode, uncomfortable to keep.'],
+  ['g\u2081g\u2082',v=>Math.abs(v-0.25)<0.05,'Near the middle of the stability range, which is where a resonator is least fussy about its mirrors.'],
+  ['Waist radius (mm)',(v,p)=>v>0.5,'A large waist, which fills more of the gain medium and extracts more power, at the cost of holding higher-order modes too.']]});
+
+A('cavity-modes',{page:'optics_beams',
+ try:'narrow the gain and watch the laser drop to a single longitudinal mode.',
+ ok:'Three longitudinal modes above threshold, spaced by the free spectral range.',
+ start:'Three longitudinal modes above threshold, spaced by the free spectral range.',
+ rules:[
+  ['Modes above threshold',v=>v===1,'A single longitudinal mode: the gain is narrow enough, or the cavity short enough, that only one fits.'],
+  ['Modes above threshold',v=>v>10,'Many modes oscillate at once. A broad gain over a long cavity is exactly the condition for mode locking, if their phases can be tied together.'],
+  ['Transverse mode spacing (GHz)',(v,p,m)=>v>0.4*m['Free spectral range (GHz)'],'The transverse modes fall close to halfway between the longitudinal ones, so the spectrum looks denser than the free spectral range suggests.'],
+  ['Mode linewidth (MHz)',(v,p)=>p.F>1000,'A high finesse gives a linewidth far below the mode spacing, which is what a reference cavity needs.']]});
+
+A('laser-threshold',{page:'optics_beams',
+ try:'pump harder and watch the relaxation oscillation rise in frequency.',
+ ok:'Well above threshold, with a relaxation oscillation in the tens of kilohertz.',
+ start:'A spiking turn-on: the inversion overshoots before the field can catch up, and the first spike is many times the steady output. Shortening the photon lifetime makes it worse. The inversion settles at threshold whatever the pump, which is the clamping that makes a laser’s output linear in the pump above it.',
+ rules:[
+  ['Highest spike / steady value',v=>v>5,'A spiking turn-on: the inversion overshoots before the field can catch up, and the first spike is many times the steady output. Shortening the photon lifetime makes it worse.'],
+  ['Relaxation oscillation (kHz)',(v,p)=>p.r<1.05,'At or below threshold there is no oscillation to speak of: the output is spontaneous emission, and it responds to the pump without ringing.'],
+  ['Relaxation oscillation (kHz)',v=>v>500,'A fast relaxation oscillation, which is typical of a semiconductor laser: short photon lifetime and short upper-state lifetime together.'],
+  ['Final inversion / threshold',v=>Math.abs(v-1)<0.02,'The inversion settles at threshold whatever the pump, which is the clamping that makes a laser\u2019s output linear in the pump above it.']]});
+
+A('q-switching',{page:'optics_beams',
+ try:'raise the initial inversion and watch the pulse shorten and the peak power climb.',
+ ok:'Nearly all the stored energy extracted in a pulse of about ten nanoseconds.',
+ start:'The simulation matches the analytic peak, which is reassuring: the Q-switch equations have a closed form for exactly this quantity. The pulse is only a few photon lifetimes long, which is as short as this cavity can make it.',
+ rules:[
+  ['Peak photon number, simulated',(v,p,m)=>Math.abs(v-m['Peak photon number, analytic'])<0.01*v,'The simulation matches the analytic peak, which is reassuring: the Q-switch equations have a closed form for exactly this quantity.'],
+  ['Energy extraction (%)',v=>v<60,'Less than two thirds of the stored energy comes out. The initial inversion is too close to threshold, and the pulse cannot drive it far below.'],
+  ['Pulse width, FWHM (ns)',(v,p)=>v<3*p.tc,'The pulse is only a few photon lifetimes long, which is as short as this cavity can make it.'],
+  ['Peak power (MW)',v=>v>100,'Over a hundred megawatts. This is where optics starts to damage itself, and why such lasers are built around large, clean apertures.']]});
+
+A('mode-locking',{page:'optics_beams',
+ try:'randomize the phases and watch the pulse collapse into noise of the same spectrum.',
+ ok:'Locked phases: a pulse near the transform limit, repeating once per cavity round trip.',
+ start:'Close to the transform limit, which is the best a pulse of this bandwidth can do. The peak is a large fraction of the number of modes times the average, which is the signature of properly locked phases: N modes in step give N times the power.',
+ rules:[
+  ['Time\u2013bandwidth product',(v,p,m)=>v>2*m['Gaussian limit'],'Several times the transform limit, so this is not a clean pulse: the phases are not doing what mode locking requires.'],
+  ['Time\u2013bandwidth product',(v,p,m)=>Math.abs(v-m['Gaussian limit'])<0.3*m['Gaussian limit'],'Close to the transform limit, which is the best a pulse of this bandwidth can do.'],
+  ['Peak / average power',(v,p)=>v>0.5*p.N,'The peak is a large fraction of the number of modes times the average, which is the signature of properly locked phases: N modes in step give N times the power.'],
+  ['Peak / average power',v=>v<3,'Hardly any peak at all. With the phases unrelated the modes beat into noise rather than a pulse, though the spectrum looks the same.']]});
+
+A('pulse-dispersion',{page:'optics_beams',
+ try:'dial in the compressor until the pulse comes back to its original width.',
+ ok:'A short pulse stretched by group-velocity dispersion to about half again its width.',
+ start:'A short pulse stretched by group-velocity dispersion to about half again its width.',
+ rules:[
+  ['Output width, FWHM (fs)',(v,p)=>Math.abs(v-p.t)<0.02*p.t,'The pulse comes out as it went in: the compressor has cancelled the material dispersion exactly.'],
+  ['Output width, FWHM (fs)',(v,p)=>v>3*p.t,'The pulse has stretched several times over. Dispersion costs nothing in energy and everything in peak power, which is why chirped-pulse amplification stretches on purpose.'],
+  ['Dispersion length (mm)',(v,p)=>p.L>3*v,'The glass is several dispersion lengths thick, so the pulse leaves it strongly chirped whatever happens next.'],
+  ['Group-velocity dispersion (fs\u00b2/mm)',v=>v<0,'Anomalous dispersion: the red travels slower than the blue here, which is the regime where a pulse and self-phase modulation can balance into a soliton.']]});
+
+A('autocorrelation',{page:'optics_beams',
+ try:'chirp the pulse and watch the autocorrelation stay narrow while the pulse is not.',
+ ok:'An autocorrelation about 1.41 times the pulse width, as a Gaussian should give.',
+ start:'The classic eight-to-one ratio of an interferometric autocorrelation: anything else means the interferometer is not balanced.',
+ rules:[
+  ['Pulse width recovered (fs)',(v,p,m)=>Math.abs(v-m['Bandwidth-limited width for this spectrum (fs)'])>0.1*v,'The recovered width is well above what the spectrum allows, so the pulse is chirped: an autocorrelation alone cannot tell you that, which is why FROG and similar methods exist.'],
+  ['Expected ratio to the pulse width',(v,p)=>typeof p.ty==='string'&&p.ty.indexOf('Sech')>=0,'A sech² pulse has a deconvolution factor of 1.54, not 1.41. Assuming the wrong shape is a standard way to misreport a pulse width by ten per cent.'],
+  ['Peak to background, interferometric',v=>Math.abs(v-8)<0.01,'The classic eight-to-one ratio of an interferometric autocorrelation: anything else means the interferometer is not balanced.'],
+  ['Autocorrelation width (fs)',(v,p)=>Math.abs(p.ch)>5,'A strongly chirped pulse. Its autocorrelation narrows as the chirp grows in one sense and broadens in the other, which is deceptive on its own.']]});
+
+A('second-harmonic',{page:'optics_beams',
+ try:'detune the phase matching and watch the conversion collapse into its oscillation.',
+ ok:'A well-matched crystal converting most of the fundamental, where the undepleted formula no longer applies.',
+ start:'The undepleted-pump formula has passed a hundred per cent, which is its way of saying it no longer applies: the real conversion saturates as the fundamental is used up. Exactly the hyperbolic-tangent form of perfect phase matching, which is the depleted-pump solution.',
+ rules:[
+  ['Low-depletion formula (%)',v=>v>100,'The undepleted-pump formula has passed a hundred per cent, which is its way of saying it no longer applies: the real conversion saturates as the fundamental is used up.'],
+  ['Conversion efficiency (%)',(v,p,m)=>Math.abs(v-m['Perfect matching, tanh\u00b2 (%)'])<0.01,'Exactly the hyperbolic-tangent form of perfect phase matching, which is the depleted-pump solution.'],
+  ['Conversion efficiency (%)',(v,p)=>Math.abs(p.dk)>10&&v<10,'The phase mismatch has killed the conversion. Fundamental and harmonic slip out of step, and the light already converted turns back into the fundamental.'],
+  ['Poling period 2\u03c0/\u0394k (\u00b5m)',(v,p)=>typeof p.qp==='string'&&p.qp.indexOf('Quasi')>=0,'Quasi-phase matching reverses the crystal every coherence length, so the mismatch is reset before it can undo the conversion. It costs a factor of about 0.4 in efficiency and buys any wavelength the material transmits.']]});
+
+A('optical-tweezers',{page:'optics_beams',
+ try:'lower the power and watch the trap depth fall towards what Brownian motion can beat.',
+ ok:'A trap tens of thermal energies deep, holding the particle to a few tens of nanometres.',
+ start:'A trap tens of thermal energies deep, holding the particle to a few tens of nanometres.',
+ rules:[
+  ['Trap depth (k_BT)',v=>v<10,'Below the usual rule of ten thermal energies, so the particle will escape on its own before long. Trap depth is what decides whether a trap holds, not stiffness.'],
+  ['Trap along the axis',v=>typeof v==='string'&&v.indexOf('pushed')>=0,'The axial gradient cannot overcome the scattering force, so the particle is pushed out along the beam. This is the usual failure of a trap at too low a numerical aperture.'],
+  ['Position spread \u221a(k_BT/\u03ba) (nm)',(v,p)=>v>p.a,'The particle wanders further than its own radius, which makes position measurements hard and says the trap is soft for this size.'],
+  ['Corner frequency in water (Hz)',v=>v>5000,'A high corner frequency: the particle follows the trap quickly, and the detector must be faster still to see its motion.']]});
+
+A('fibre-coupling',{page:'optics_beams',
+ try:'offset the beam by a micron at a time and watch the coupling fall away.',
+ ok:'Over ninety per cent coupled, close to the limit the mode sizes allow.',
+ start:'Almost everything the mode mismatch allows is being coupled, so alignment is no longer what limits this.',
+ rules:[
+  ['Coupling efficiency (%)',(v,p,m)=>v>0.95*m['Limit from mode sizes (%)'],'Almost everything the mode mismatch allows is being coupled, so alignment is no longer what limits this.'],
+  ['Loss (dB)',v=>v>3,'More than half the light is lost. At this point it is worth checking the mode size before touching the alignment further.'],
+  ['Offset for 1 dB extra loss (\u00b5m)',v=>v<1,'A micron of movement costs a decibel. Single-mode coupling is a sub-micron business, which is why these things are glued.'],
+  ['Limit from mode sizes (%)',v=>v<80,'The mode sizes are too different for good coupling, however well aligned: a lens of the right magnification is the fix, not a finer stage.']]});
 })();
