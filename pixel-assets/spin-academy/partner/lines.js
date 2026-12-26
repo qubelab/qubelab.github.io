@@ -7046,4 +7046,116 @@ A('replication',{page:'mag_behaviour',
   ['Published size of true effects / real size',v=>v>1.5,'Published effects are inflated well above the real size, because only the large sample estimates clear significance. A replication powered on the published effect is therefore underpowered for the real one.'],
   ['Chance that a repeat with the same size succeeds (%)',v=>v<30,'A direct repeat at the same sample size usually fails, even where the effect is real. That is a statement about power, not about the original finding.'],
   ['Chance to find a true effect (%)',v=>v<50,'Under half the true effects are found at all. Raising the sample size does more for this field than any amount of argument about mechanism.']]});
+
+/* Magnetism Academy: the Earth's field */
+
+A('dipole-field',{page:'mag_earth',
+ try:'move to the magnetic equator and watch the inclination go to zero.',
+ ok:'Fifty degrees of latitude: a steep inclination and a weak horizontal field.',
+ start:'Fifty degrees of latitude: a steep inclination and a weak horizontal field.',
+ rules:[
+  ['Inclination (\u00b0)',v=>Math.abs(v)<5,'Near the magnetic equator, where the field line is horizontal. An inclination compass gives no information about which way is poleward here, and birds crossing the equator have to solve that.'],
+  ['Inclination (\u00b0)',v=>Math.abs(v)>80,'Nearly vertical field, so the horizontal component is tiny and an ordinary compass is useless. Both effects matter: polar navigation is hard for instruments and for animals.'],
+  ['Horizontal part (\u00b5T)',(v,p,m)=>v<0.3*m['Total field (\u00b5T)'],'The horizontal component is a small part of the total, which is what a steep inclination means. An inclination compass reads the angle to the field line and does not need the horizontal part at all.'],
+  ['Total field (\u00b5T)',(v,p,m)=>Math.abs(v-2*m['Field at the equator (\u00b5T)'])<1,'Twice the equatorial value, which is the dipole formula at the pole: the field is strongest where the lines converge.']]});
+
+A('field-elements',{page:'mag_earth',
+ try:'compare the real field with the dipole part alone.',
+ ok:'Frankfurt in 2025: 49 microtesla, 66 degrees of inclination, a small declination.',
+ start:'Frankfurt in 2025: 49 microtesla, 66 degrees of inclination, a small declination.',
+ rules:[
+  ['Dipole part alone: F (\u00b5T)',(v,p,m)=>Math.abs(v-m['Total field F (\u00b5T)'])>2,'The real field differs from the dipole by more than two microtesla, which is the non-dipole part. It is what makes a magnetic map possible at all: a pure dipole gives latitude and nothing else.'],
+  ['Change of F per year (nT)',v=>Math.abs(v)>50,'The field here is changing by more than fifty nanotesla a year. An animal that imprints on a magnetic address and returns years later arrives at a shifted place, which the secular-drift experiment follows up.'],
+  ['Declination D (\u00b0, east positive)',v=>Math.abs(v)>15,'A large declination, so magnetic and true north differ noticeably. Anyone using a magnetic compass for real navigation has to correct for it, and it changes from year to year.'],
+  ['Horizontal field H (\u00b5T)',v=>v<15,'A weak horizontal field, which makes a compass needle sluggish and an inclination compass comparatively better off.']]});
+
+A('world-map',{page:'mag_earth',
+ try:'switch to the difference from the dipole and look at the South Atlantic.',
+ ok:'A field from 22 to 67 microtesla, with the poles well away from the geographic ones.',
+ start:'The weakest field sits over the South Atlantic, where the anomaly brings the inner radiation belt low enough to disturb satellites. The same anomaly is the largest departure from a dipole anywhere. The north dip pole has moved hundreds of kilometres in recent decades, fast enough that aviation charts are reissued for it. That drift is the secular variation an imprinting animal would face.',
+ rules:[
+  ['Place of the weakest field',(v,p)=>typeof v==='string'&&typeof p.w==='string'&&p.w.indexOf('Total')>=0,'The weakest field sits over the South Atlantic, where the anomaly brings the inner radiation belt low enough to disturb satellites. The same anomaly is the largest departure from a dipole anywhere.'],
+  ['Magnetic pole in the north (I = 90\u00b0)',(v,p)=>p.y>2000,'The north dip pole has moved hundreds of kilometres in recent decades, fast enough that aviation charts are reissued for it. That drift is the secular variation an imprinting animal would face.'],
+  ['Dipole moment (10\u00b2\u00b2 A m\u00b2)',(v,p)=>p.y<1950,'The dipole moment was larger a century ago: it has been falling by about five per cent a century, which is part of what prompts the recurring talk of a reversal.'],
+  ['Strongest field (\u00b5T)',(v,p)=>p.h>1000,'High above the surface the field is weaker and smoother, because the non-dipole terms fall off faster with distance than the dipole does.']]});
+
+A('inclination-compass',{page:'mag_earth',
+ try:'reverse the vertical component alone and watch the two compasses disagree.',
+ ok:'In the natural field a polarity and an inclination compass agree.',
+ start:'In the natural field a polarity and an inclination compass agree.',
+ rules:[
+  ['Do both agree?',v=>typeof v==='string'&&v.indexOf('yes')<0,'The two compasses now disagree, which is the diagnostic experiment: reverse the vertical component alone and a bird with an inclination compass turns round while a bird with a polarity compass does not. Wiltschko did this in 1972, and it is why birds are said to have an inclination compass.'],
+  ['Inclination in the test (\u00b0)',v=>Math.abs(v)<5,'A horizontal field, where an inclination compass has no axis to work with. Birds are disoriented in a horizontal field, which fits.'],
+  ['Heading with an inclination compass',(v,p)=>typeof p.v==='string'&&p.v.indexOf('Horizon')>=0,'With the field laid horizontal the inclination compass fails entirely, while a polarity compass would still work. The two predictions separate cleanly here.'],
+  ['Vertical part, down positive (\u00b5T)',v=>v<0,'The vertical component points upwards, which happens naturally in the southern hemisphere. An inclination compass reads "poleward" either way, which is exactly its virtue and its limitation.']]});
+
+A('magnetic-map',{page:'mag_earth',
+ try:'narrow the angle between the gradients and watch the position error explode.',
+ ok:'A bicoordinate fix good to tens of kilometres north-south, hundreds east-west.',
+ start:'The two gradients are nearly parallel, so the fix is badly conditioned: the animal knows its position along one line and hardly at all across it. Intensity and inclination both increase polewards, which is the fundamental problem with a magnetic map.',
+ rules:[
+  ['Angle between the two gradients (\u00b0)',v=>v<20,'The two gradients are nearly parallel, so the fix is badly conditioned: the animal knows its position along one line and hardly at all across it. Intensity and inclination both increase polewards, which is the fundamental problem with a magnetic map.'],
+  ['Position error east\u2013west (km)',(v,p,m)=>v>5*m['Position error north\u2013south (km)'],'The east-west error is many times the north-south one, for exactly that reason. A magnetic map gives latitude well and longitude poorly, which matches what animals appear to do.'],
+  ['Position error north\u2013south (km)',v=>v<20,'Better than twenty kilometres north-south, which would be a useful fix. It needs a sensory resolution of a fraction of a degree in inclination.'],
+  ['Gradient of the field (nT/km)',v=>v<1,'A gradient under a nanotesla per kilometre, so a hundred-nanotesla sense resolves only hundreds of kilometres. The gradient, not the sensitivity alone, sets what is possible.']]});
+
+A('secular-drift',{page:'mag_earth',
+ try:'lengthen the time before the return and watch the address drift further.',
+ ok:'A twenty-year absence moves the magnetic address nearly sixty kilometres.',
+ start:'The magnetic address has moved tens of kilometres while the animal was away. Turtle nesting distributions shift with the field in just this way, which is among the better pieces of evidence that the imprint is magnetic. Inclination and intensity drift the same way here, so they cannot be used to correct one another. Where they drift oppositely the animal could in principle hold its position.',
+ rules:[
+  ['Shift of the point with the same I and F (km)',v=>v>50,'The magnetic address has moved tens of kilometres while the animal was away. Turtle nesting distributions shift with the field in just this way, which is among the better pieces of evidence that the imprint is magnetic.'],
+  ['Shift per year (km)',v=>v>3,'More than three kilometres a year, which is fast enough that a long-lived animal has to update its imprint or accept the error. Either answer is interesting.'],
+  ['North\u2013south shift of the inclination alone (km)',(v,p,m)=>v*m['North\u2013south shift of the field strength alone (km)']>0,'Inclination and intensity drift the same way here, so they cannot be used to correct one another. Where they drift oppositely the animal could in principle hold its position.'],
+  ['Change of the inclination at the birthplace (\u00b0)',v=>Math.abs(v)>1,'More than a degree of inclination change at the birthplace, which is far larger than the sensory thresholds these animals are credited with.']]});
+
+A('magnetic-anomaly',{page:'mag_earth',
+ try:'bury the body deeper and watch the anomaly broaden and fade.',
+ ok:'A 170 nanotesla anomaly, about a third of a per cent of the Earth\u2019s field.',
+ start:'The width of the anomaly recovers the depth, which is the basic rule of magnetic prospecting: a buried body cannot be narrower than it is deep, so the half-width is a depth estimate.',
+ rules:[
+  ['Depth from the width, about (m)',(v,p)=>Math.abs(v-p.d)<0.3*p.d,'The width of the anomaly recovers the depth, which is the basic rule of magnetic prospecting: a buried body cannot be narrower than it is deep, so the half-width is a depth estimate.'],
+  ['Share of the Earth\u2019s field (%)',v=>v>1,'More than a per cent of the Earth\u2019s field, which is a strong anomaly. Natural anomalies of this size exist over iron ore and disrupt both compasses and, reportedly, homing pigeons.'],
+  ['Largest change of the inclination (\u00b0)',v=>v>0.5,'The anomaly tilts the field by more than half a degree, which is larger than the resolution a magnetic map would need. Local geology is the noise floor of any map hypothesis.'],
+  ['Highest value (nT)',v=>v<10,'Under ten nanotesla, which is below the daily variation and would be lost in it without careful base-station correction.']]});
+
+A('daily-variation',{page:'mag_earth',
+ try:'add a magnetic storm and watch the position error grow by a factor of ten.',
+ ok:'Forty nanotesla of quiet daily change: about six kilometres of position error.',
+ start:'The field is much quieter at night, which is where the ionospheric current system goes. Night migration is better for a magnetic map as well as safer from predators, and that coincidence is often noted. The ordinary daily variation is worth more than ten kilometres of position. Any map sense has to average over hours or correct for the time of day.',
+ rules:[
+  ['Typical error at night (km)',(v,p,m)=>v<0.2*m['Typical error of the position (km)'],'The field is much quieter at night, which is where the ionospheric current system goes. Night migration is better for a magnetic map as well as safer from predators, and that coincidence is often noted.'],
+  ['Largest error of the position (km)',v=>v>50,'More than fifty kilometres of apparent position error, which is a storm rather than a quiet day. Homing performance does degrade during magnetic storms, and that is one of the field\u2019s more robust observations.'],
+  ['Distance equal to the quiet daily change (km)',v=>v>10,'The ordinary daily variation is worth more than ten kilometres of position. Any map sense has to average over hours or correct for the time of day.'],
+  ['Typical error of the position (km)',(v,p)=>p.w>12,'Averaging over half a day or more would smooth the daily variation, at the price of not knowing where you are until the following day.']]});
+
+A('compass-needle',{page:'mag_earth',
+ try:'shrink the needle until thermal trembling matters.',
+ ok:'A three-second swing, and thermal trembling a hundred-thousandth of a degree.',
+ start:'A three-second swing, and thermal trembling a hundred-thousandth of a degree.',
+ rules:[
+  ['Turning energy / heat energy, mB/kT',v=>v<100,'The needle is small enough that thermal energy is within a hundredfold of the magnetic energy, so it trembles visibly. This is the bridge between a laboratory compass and a magnetosome chain: the same physics, a factor of a trillion apart in size.'],
+  ['Trembling from heat (\u00b0 rms)',v=>v>1,'More than a degree of thermal trembling, so the needle cannot resolve a direction better than that. No amount of better bearings helps.'],
+  ['Period from this start angle, no friction (s)',(v,p,m)=>v>1.2*m['Period of small swings (s)'],'The large starting angle lengthens the period well beyond the small-swing value, which is the pendulum\u2019s anharmonicity. Compass needles are read at rest for this reason.'],
+  ['Period of small swings (s)',(v,p)=>p.Q<2,'Very little damping, so the needle will swing for a long time before settling. Real compasses are damped close to critical, which is a compromise between settling time and overshoot.']]});
+
+A('dynamo-reversals',{page:'mag_earth',
+ try:'nudge the starting value by a millionth and watch the two runs diverge.',
+ ok:'Thirty-five reversals, at irregular intervals, from a deterministic model.',
+ start:'Two runs differing by a millionth separate completely well before the end. That is chaos, and it is why the next reversal cannot be predicted: the equations are deterministic and the behaviour is not forecastable.',
+ rules:[
+  ['Two runs differ clearly after',(v,p)=>typeof v==='number'&&p.t>2*v,'Two runs differing by a millionth separate completely well before the end. That is chaos, and it is why the next reversal cannot be predicted: the equations are deterministic and the behaviour is not forecastable.'],
+  ['Mean time between reversals',(v,p,m)=>m['Longest time without a reversal']>3*v,'The longest quiet interval is several times the mean, which is the character of the real record too: superchrons of tens of millions of years sit among reversals every few hundred thousand.'],
+  ['Reversals',v=>v===0,'No reversals in this run. Whether a dynamo reverses depends on where it sits in parameter space, and the Earth\u2019s has done both.'],
+  ['Steady currents',(v,p)=>p.a<1,'With little difference between the disc rates the dynamo settles to steady currents rather than reversing. The asymmetry is what drives the oscillation.']]});
+
+A('paleomagnetism',{page:'mag_earth',
+ try:'flatten the inclination as sediments do and watch the latitude come out wrong.',
+ ok:'Twenty samples give the palaeolatitude to within a few degrees.',
+ start:'Twenty samples give the palaeolatitude to within a few degrees.',
+ rules:[
+  ['Latitude from the mean (\u00b0)',(v,p,m)=>Math.abs(v-m['True latitude (\u00b0)'])<3,'The palaeolatitude comes back within a few degrees. The dipole formula connecting inclination to latitude is what makes the whole subject possible, and it assumes the field averages to an axial dipole over time.'],
+  ['Latitude from the mean (\u00b0)',(v,p,m)=>Math.abs(v-m['True latitude (\u00b0)'])>8,'The recovered latitude is well off. Inclination flattening in sediments does exactly this, and it biased early reconstructions towards the equator until it was understood.'],
+  ['Radius of the 95 % circle (\u00b0)',v=>v>15,'A confidence circle wider than fifteen degrees, which is too coarse for a tectonic reconstruction. More samples or better-behaved rock are the only remedies.'],
+  ['Mean declination (\u00b0)',(v,p)=>Math.abs(p.d)>10&&Math.abs(v-p.d)<4,'The declination recovers the rotation of the block closely, which is information the inclination cannot give: one component for latitude, the other for rotation.']]});
 })();
