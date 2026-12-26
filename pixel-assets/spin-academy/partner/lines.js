@@ -7914,4 +7914,116 @@ A('molecular-magnets',{page:'solid_spins',
   ['Blocking temperature for 100 s (K)',(v,p)=>p.T>v,'Above the blocking temperature, so the magnetisation relaxes within the measurement and there is no hysteresis. Blocking is a statement about timescales, exactly as it is for a magnetite particle.'],
   ['Distance of the steps in the loop (T)',(v,p,m)=>Math.abs(v-p.D/(p.g*0.6717))<0.05,'The step spacing is the axial splitting divided by the g-factor, which is how D is read straight off a hysteresis loop. The steps occur where levels on opposite sides of the barrier cross.'],
   ['Barrier (K)',v=>v>100,'A barrier above a hundred kelvin, which is the target that lanthanide single-ion magnets eventually passed. A large barrier is necessary and not sufficient: tunnelling can short-circuit it entirely.']]});
+
+/* Solid State Academy: electrons in bands */
+
+A('drude-metal',{page:'solid_bands',
+ try:'compare the drift speed with the Fermi speed.',
+ ok:'Copper: electrons at 1600 km/s, drifting at a tenth of a millimetre a second.',
+ start:'The drift speed is slower than the Fermi speed by ten orders of magnitude. Current is a tiny bias on an enormous random motion, which is why a switch works instantly while the electrons crawl.',
+ rules:[
+  ['Drift speed at 1 A/mm\u00b2 (mm/s)',(v,p,m)=>v/1e6<1e-6*m['Speed of the electrons at the Fermi energy (km/s)'],'The drift speed is slower than the Fermi speed by ten orders of magnitude. Current is a tiny bias on an enormous random motion, which is why a switch works instantly while the electrons crawl.'],
+  ['Transparent above, about (eV)',v=>v<3,'The plasma energy has fallen below the visible range, so the material is transparent to light and still conducts. That is exactly how indium tin oxide works, and why every touchscreen has it.'],
+  ['Free path between collisions (nm)',v=>v>100,'A mean free path of over a hundred nanometres, which is longer than many device features. Transport stops being diffusive at that point and the Drude picture with it.'],
+  ['Reflection of green light, 2.33 eV (%)',v=>v<60,'Poor reflectivity in the green, which is what makes copper and gold coloured: their interband absorption starts in the visible while silver\u2019s does not.']]});
+
+A('nearly-free-electrons',{page:'solid_bands',
+ try:'set the potential to zero and watch the gaps close.',
+ ok:'A gap at the zone boundary of twice the first Fourier component, as predicted.',
+ start:'The gap is twice the Fourier component of the potential, which is the whole content of the nearly free electron model: degenerate perturbation theory at the zone boundary, and nothing else. A negative effective mass at the top of the band, which is what a hole is. The curvature changes sign across the band, and that is why holes carry current in the opposite sense.',
+ rules:[
+  ['Gap at the zone boundary (eV)',(v,p,m)=>Math.abs(v-m['Estimate: twice the first component (eV)'])<0.1*v,'The gap is twice the Fourier component of the potential, which is the whole content of the nearly free electron model: degenerate perturbation theory at the zone boundary, and nothing else.'],
+  ['Effective mass at the top of band 1',v=>v<0,'A negative effective mass at the top of the band, which is what a hole is. The curvature changes sign across the band, and that is why holes carry current in the opposite sense.'],
+  ['Largest plane wave in the chosen state (%)',v=>v<60,'The state is a thorough mixture of plane waves rather than a slightly perturbed one. The nearly free electron label has stopped applying, and the tight-binding picture may serve better.'],
+  ['Effective mass at the bottom of band 2',v=>Math.abs(v)<0.2,'A very light mass at the bottom of the second band, because the band is strongly curved there. Effective mass is a local property of the dispersion, not a property of the material.']]});
+
+A('square-lattice-bands',{page:'solid_bands',
+ try:'fill the band to one electron per site and watch the surface become a square.',
+ ok:'Hole pockets around the zone corner at 0.85 electrons per site.',
+ start:'Hole pockets, which is the Fermi surface of the cuprate superconductors at this doping. The shape and its nesting are the starting point for every theory of their phase diagram. The Fermi energy sits at the van Hove peak, where the density of states diverges logarithmically in two dimensions. Everything that depends on it — superconductivity, magnetism, instability — is enhanced there.',
+ rules:[
+  ['Kind of Fermi surface',v=>typeof v==='string'&&v.indexOf('hole')>=0,'Hole pockets, which is the Fermi surface of the cuprate superconductors at this doping. The shape and its nesting are the starting point for every theory of their phase diagram.'],
+  ['States at the Fermi energy (per eV and site)',(v,p,m)=>Math.abs(m['Fermi energy above the bottom (eV)']-m['Energy where the density has its peak, above the bottom (eV)'])<0.1,'The Fermi energy sits at the van Hove peak, where the density of states diverges logarithmically in two dimensions. Everything that depends on it — superconductivity, magnetism, instability — is enhanced there.'],
+  ['Area filled (% of the zone)',v=>Math.abs(v-50)<2,'Half filling, where the square lattice is nested: the Fermi surface maps onto itself under a single wave vector. That nesting drives antiferromagnetism and the Mott insulating state.'],
+  ['Effective mass at the bottom (electron masses)',v=>v>3,'A heavy band, from weak hopping. The bandwidth and the mass are inversely related, so a narrow band means slow electrons and strong correlation.']]});
+
+A('density-of-states',{page:'solid_bands',
+ try:'switch between the four shapes and watch the density of states change form.',
+ ok:'A quantum well: flat steps in the density of states.',
+ start:'The first level sits far above the band edge, well clear of thermal smearing. This is the regime where the steps or spikes are actually observable.',
+ rules:[
+  ['Quantum effects visible?',v=>typeof v==='string'&&v.indexOf('yes')<0,'The confinement energy is below the thermal energy, so the quantization is washed out. Whether a structure is low-dimensional depends on the temperature as much as on its size.'],
+  ['Dimensions in which electrons move freely',v=>v===0,'A dot: discrete levels and a density of states made of spikes. That is what makes a quantum dot laser threshold so low in principle and what makes size uniformity so critical in practice.'],
+  ['First level above the bottom of the bulk band (meV)',(v,p,m)=>v>5*m['Thermal energy (meV)'],'The first level sits far above the band edge, well clear of thermal smearing. This is the regime where the steps or spikes are actually observable.'],
+  ['Distance to the next level (meV)',(v,p,m)=>v<2*m['Thermal energy (meV)'],'The levels are closer together than kT, so they merge into a continuum. The structure is effectively bulk however small it is.']]});
+
+A('metal-heat-capacity',{page:'solid_bands',
+ try:'switch to the heavy-electron compound and watch the mass ratio explode.',
+ ok:'Copper at four kelvin: electrons and lattice contributing about equally.',
+ start:'The Fermi temperature is orders of magnitude above the measurement temperature, which is why only a tiny fraction of the electrons contribute. That fraction, of order T over T_F, is the resolution of the old heat capacity paradox. The classical equipartition value is more than a hundred times the real one. That discrepancy was unexplained until Fermi statistics, and it is the cleanest evidence that electrons in a metal are degenerate.',
+ rules:[
+  ['Effective mass from the ratio (electron masses)',v=>v>10,'A mass tens or hundreds of times the free value, which is what heavy fermion means: the Kondo lattice screens local moments and leaves quasiparticles that are enormously slow. The heat capacity is where that mass was first seen.'],
+  ['Fermi temperature (K)',(v,p)=>v>50*p.T,'The Fermi temperature is orders of magnitude above the measurement temperature, which is why only a tiny fraction of the electrons contribute. That fraction, of order T over T_F, is the resolution of the old heat capacity paradox.'],
+  ['Share of the electrons (%)',v=>v<5,'The electrons contribute almost nothing: the lattice dominates. Separating the two needs measurements below a few kelvin, where the T-cubed phonon term has died away.'],
+  ['Classical value for the electrons, for comparison (mJ per mol and K)',(v,p,m)=>v>100*m['Heat capacity of the electrons (mJ per mol and K)'],'The classical equipartition value is more than a hundred times the real one. That discrepancy was unexplained until Fermi statistics, and it is the cleanest evidence that electrons in a metal are degenerate.']]});
+
+A('quantum-oscillations',{page:'solid_bands',
+ try:'raise the temperature and watch the oscillations damp away.',
+ ok:'Nearly forty oscillations in this field range, with the frequency recovered.',
+ start:'The frequency comes back within the resolution of the window. Onsager’s relation makes that frequency a direct measure of an extremal cross-section of the Fermi surface, with no model in between.',
+ rules:[
+  ['Damping by disorder at the mean field',v=>v<0.1,'Disorder has nearly killed the oscillations. The Dingle term is exponential in the inverse field, which is why these measurements need the purest crystals that can be grown.'],
+  ['Damping by temperature at the mean field',v=>v<0.2,'Thermal damping has taken most of the amplitude. Fitting that damping against temperature is how the effective mass is measured, which is the second thing quantum oscillations give after the Fermi surface area.'],
+  ['Frequency found in the spectrum (T)',(v,p,m)=>Math.abs(v-p.F)<m['Resolution of the spectrum (T)'],'The frequency comes back within the resolution of the window. Onsager\u2019s relation makes that frequency a direct measure of an extremal cross-section of the Fermi surface, with no model in between.'],
+  ['Oscillations in this field range',v=>v<3,'Too few oscillations to identify a frequency. Either a wider field range or a larger orbit is needed, and the field range is usually what is available.']]});
+
+A('conductance-steps',{page:'solid_bands',
+ try:'raise the temperature and watch the steps smear into a ramp.',
+ ok:'Two open channels: conductance quantized in units of 2e²/h.',
+ start:'The resistance is the quantum of resistance divided by the number of channels. A perfect single-channel conductor still has thirteen kilohms of resistance, and that is contact resistance rather than scattering.',
+ rules:[
+  ['Steps visible?',v=>typeof v==='string'&&v.indexOf('yes')<0,'The steps are washed out, by temperature or by a smooth barrier. Quantized conductance needs the level spacing to beat both, which is why it was first seen in a clean two-dimensional gas at under a kelvin.'],
+  ['Splitting of the spins (meV)',(v,p,m)=>v>m['Thermal energy (meV)'],'The Zeeman splitting now exceeds the thermal energy, so the steps halve: each spin opens separately in units of e²/h. Watching that splitting is how the g-factor in the channel is measured.'],
+  ['Shot noise / noise of random electrons (cold)',v=>v<0.05,'Almost no shot noise, because the open channels transmit with probability one. Suppressed shot noise is the independent proof that the conductance is quantized rather than merely stepped.'],
+  ['Resistance (k\u03a9)',(v,p,m)=>Math.abs(v-12.906/Math.max(1,Math.round(m['Conductance (units of 2e\u00b2/h)'])))<0.5,'The resistance is the quantum of resistance divided by the number of channels. A perfect single-channel conductor still has thirteen kilohms of resistance, and that is contact resistance rather than scattering.']]});
+
+A('anderson-localization',{page:'solid_bands',
+ try:'compare the typical transmission with the mean.',
+ ok:'A localization length of forty sites, matching the weak-disorder formula.',
+ start:'More than a decade of spread in the logarithm of the transmission. That broad distribution is the hallmark of localization and the reason single-sample measurements of mesoscopic conductors scatter so much. The simulated localization length matches the weak-disorder formula, which goes as the inverse square of the disorder. In one dimension every state is localized however weak the disorder, which is Anderson’s 1958 result.',
+ rules:[
+  ['Mean transmission at the full length',(v,p,m)=>typeof v==='number'&&typeof m['Typical transmission at the full length']==='string','The mean transmission is orders of magnitude above the typical one, so the average is dominated by rare samples. In a localized conductor the logarithm is the self-averaging quantity, and quoting a mean conductance is misleading.'],
+  ['Spread of the logarithm (base 10)',v=>v>1,'More than a decade of spread in the logarithm of the transmission. That broad distribution is the hallmark of localization and the reason single-sample measurements of mesoscopic conductors scatter so much.'],
+  ['Localization length from the samples (sites)',(v,p,m)=>Math.abs(v-m['Weak disorder formula (sites)'])<0.2*v,'The simulated localization length matches the weak-disorder formula, which goes as the inverse square of the disorder. In one dimension every state is localized however weak the disorder, which is Anderson\u2019s 1958 result.'],
+  ['Localization length from the samples (sites)',(v,p)=>v<p.n/5,'The chain is several localization lengths long, so transmission is exponentially small and the system is an insulator at this energy, whatever the band structure says.']]});
+
+A('topological-chain',{page:'solid_bands',
+ try:'make the bond inside each pair the stronger one and watch the end states vanish.',
+ ok:'Winding number one: a protected state at each end, split by a hundred-thousandth.',
+ start:'The two end states are split only by their exponentially small overlap through the chain. That splitting falls off with length, so the protection improves as the system grows. The end states are tightly confined to the chain ends, which is what the gap buys: the decay length is set by the ratio of the two bonds.',
+ rules:[
+  ['Winding number',v=>v===0,'A trivial winding number, so there are no end states. Which bond is stronger is the only thing that matters, and it is a property of where the chain is cut: the Su-Schrieffer-Heeger model is the simplest topological insulator there is.'],
+  ['Splitting of the two middle states',(v,p,m)=>typeof v==='string'&&m['Winding number']===1,'The two end states are split only by their exponentially small overlap through the chain. That splitting falls off with length, so the protection improves as the system grows.'],
+  ['Weight of the middle states on the last four sites at each end (%)',v=>v>80,'The end states are tightly confined to the chain ends, which is what the gap buys: the decay length is set by the ratio of the two bonds.'],
+  ['Decay length of the end state (pairs)',(v,p)=>v>p.n/4,'The end states reach a quarter of the way along the chain, so they overlap and split appreciably. Topological protection is a statement about long chains.']]});
+
+A('hofstadter-butterfly',{page:'solid_bands',
+ try:'look at the field needed for one flux quantum per cell.',
+ ok:'Three bands at one third of a flux quantum per cell.',
+ start:'Within reach of a laboratory magnet, because the cell is large. That is exactly the trick of graphene on boron nitride, where the butterfly was finally seen in 2013. The number of subbands equals the denominator of the flux fraction, which is the heart of the problem: the spectrum depends on whether the flux is rational and on nothing continuous. Hofstadter found that in 1976 as a graduate student.',
+ rules:[
+  ['Field for one flux quantum per cell (T)',v=>v>1000,'Thousands of tesla for one flux quantum through an atomic cell, which is why the butterfly went unobserved for forty years. It took moire superlattices, with cells a hundred times larger, to bring the field into range.'],
+  ['Field for one flux quantum per cell (T)',v=>v<50,'Within reach of a laboratory magnet, because the cell is large. That is exactly the trick of graphene on boron nitride, where the butterfly was finally seen in 2013.'],
+  ['Number of bands at this flux',(v,p)=>v===p.r,'The number of subbands equals the denominator of the flux fraction, which is the heart of the problem: the spectrum depends on whether the flux is rational and on nothing continuous. Hofstadter found that in 1976 as a graduate student.'],
+  ['Total width of the bands (hopping)',(v,p,m)=>v<0.5*m['Total width without a field (hopping)'],'The field has collapsed the total bandwidth to a fraction of its zero-field value, because the electrons are being forced into cyclotron orbits. In the strong-field limit the band becomes a set of flat Landau levels.']]});
+
+A('kondo-effect',{page:'solid_bands',
+ try:'raise the coupling slightly and watch the Kondo temperature jump by orders of magnitude.',
+ ok:'A Kondo temperature of three kelvin and a resistance minimum near twenty.',
+ start:'The Kondo temperature depends exponentially on the coupling, so a modest change in it moves the scale by orders of magnitude. That exponential is why Kondo temperatures range from millikelvin to hundreds of kelvin across materials. Below the resistance minimum, where the resistance rises as the metal is cooled. That rise puzzled experimentalists from the 1930s until Kondo explained it in 1964: scattering from a magnetic moment grows logarithmically as the temperature falls.',
+ rules:[
+  ['Doubling the coupling raises the Kondo temperature by a factor of',v=>v>10,'The Kondo temperature depends exponentially on the coupling, so a modest change in it moves the scale by orders of magnitude. That exponential is why Kondo temperatures range from millikelvin to hundreds of kelvin across materials.'],
+  ['Lowest resistance at (K)',(v,p)=>p.T<v,'Below the resistance minimum, where the resistance rises as the metal is cooled. That rise puzzled experimentalists from the 1930s until Kondo explained it in 1964: scattering from a magnetic moment grows logarithmically as the temperature falls.'],
+  ['Share of the spin that is screened, from the resistance (%)',v=>v>90,'The local moment is almost fully screened: the conduction electrons have formed a singlet with it. Below the Kondo temperature the magnetic atom has effectively ceased to be magnetic.'],
+  ['Size of the screening cloud (\u00b5m)',v=>v>1,'A screening cloud microns across, which is larger than most nanostructures. Whether that cloud can be detected directly is a question that stayed open for decades after the theory was settled.']]});
 })();
