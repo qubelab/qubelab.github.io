@@ -4812,4 +4812,126 @@ A('contrast-and-display',{page:'micro_filters',
   ['Pixels shown as pure white (%)',v=>v>5,'Pixels are shown saturated that are not saturated in the data. A viewer cannot tell that kind of white from real clipping, and neither can a reader of the figure.'],
   ['Pixels shown as pure black (%)',v=>v>5,'A noticeable part of the picture is crushed to black. Faint real signal has been made invisible by the display alone, which is the commonest way a figure misleads without anyone intending it.'],
   ['Mean of the data, unchanged by any of this',(v,p)=>typeof p.eq==='string'&&p.eq.indexOf('Yes')>=0,'Histogram equalization makes every brightness equally common, so the picture shows rank rather than intensity. It is excellent for seeing faint structure and useless for comparing two images.']]});
+
+/* Microscopy Academy: segmentation */
+
+A('global-threshold',{page:'micro_segment',
+ try:'raise the background and watch Otsu drift away from the threshold that fits the truth.',
+ ok:'Otsu lands close to the best threshold, and the mask overlaps the truth by better than nine tenths.',
+ start:'Otsu lands close to the best threshold, and the mask overlaps the truth by better than nine tenths.',
+ rules:[
+  ['Overlap with the truth (intersection over union)',v=>v<0.7,'The mask and the truth agree on less than seven tenths of their union. One threshold cannot serve a picture whose background moves or whose objects differ in brightness.'],
+  ['Threshold used (counts)',(v,p,m)=>Math.abs(v-m['Threshold that fits the truth best'])>0.15*v,'The chosen threshold is well away from the one that fits the truth best. Otsu assumes two populations of similar size; a picture that is mostly background breaks that assumption.'],
+  ['Error of the area (%)',v=>Math.abs(v)>10,'The area is out by more than a tenth, and the threshold alone did that. Every size and every count downstream carries it.'],
+  ['Objects found',(v,p,m)=>v!==m['True number'],'The number of objects is wrong, which is the error that matters most: a count is reported as an integer and looks exact.']]});
+
+A('local-threshold',{page:'micro_segment',
+ try:'compare the global threshold in the dim and bright halves of the same field.',
+ ok:'The local threshold works in both halves of the field; one global value cannot.',
+ start:'The local threshold is far better, because the background slopes across the field. A threshold that follows the neighbourhood asks only whether a pixel is brighter than what is around it.',
+ rules:[
+  ['of the local threshold',(v,p,m)=>v>1.5*m['Overlap of one global threshold'],'The local threshold is far better, because the background slopes across the field. A threshold that follows the neighbourhood asks only whether a pixel is brighter than what is around it.'],
+  ['bright half',(v,p,m)=>Math.abs(m['Global threshold, dim half']-m['bright half'])>0.3,'The global threshold works in one half of the field and fails in the other. That is the signature to look for: a result that depends on where in the image the cell happened to sit.'],
+  ['Best neighbourhood radius here (pixels)',(v,p)=>Math.abs(p.rad-v)>0.5*v,'The neighbourhood is far from the best size. Too small and it follows the objects themselves, taking their middles for background; too large and it is a global threshold again.'],
+  ['on the right',(v,p,m)=>v>2*m['Background on the left (counts)'],'The background is more than twice as bright on one side as the other. Flat fielding would be the better fix: this is an illumination problem being solved in the segmentation.']]});
+
+A('threshold-bias',{page:'micro_segment',
+ try:'set the threshold to a quarter and watch every object grow.',
+ ok:'A half-maximum threshold, which underestimates the radius a little because of the blur.',
+ start:'A half-maximum threshold, which underestimates the radius a little because of the blur.',
+ rules:[
+  ['Error of the area (%)',v=>Math.abs(v)>20,'The area is out by a fifth or more, consistently, in one direction. A threshold on a blurred edge does not measure the object; it measures where the blur crosses a number.'],
+  ['Threshold that gives the right area (%)',(v,p)=>Math.abs(p.th-v)>10,'The threshold that would give the right area is some way from the one in use, and it depends on the object\u2019s size and the blur: there is no universally correct percentage.'],
+  ['Spread of the area between repeats (%)',(v,p,m)=>v<0.3*Math.abs(m['Error of the area (%)']),'The bias is much larger than the scatter, which is the dangerous case: repeating the measurement gives the same wrong answer every time, and the error bars look excellent.'],
+  ['Error of the radius (pixels)',(v,p)=>p.rad<3,'Objects only a few pixels across, where the blur is comparable with the object. Thresholding cannot measure sizes in this regime at all; fitting a model can.']]});
+
+A('morphological-cleanup',{page:'micro_segment',
+ try:'close before opening and watch the specks get joined instead of removed.',
+ ok:'Opening then closing: the specks are gone, the holes are filled, the count is right.',
+ start:'Filling the holes has improved the overlap appreciably. Holes inside objects come from the threshold, not from the sample, and leaving them in biases every area. Objects touch the border, and a border object is cut off: its area and shape are not measurable. Dropping them is honest and it biases the size distribution against large objects, so the count has to be area-corrected.',
+ rules:[
+  ['after tidying',(v,p,m)=>v===m['True number of objects']||v===m['True number of objects']+m['Objects touching the border'],'The count is right after tidying. Opening removes what is smaller than the structuring element and closing fills what is smaller than it, which is the whole of the method.'],
+  ['after tidying',(v,p,m)=>v>2*m['True number of objects'],'Far too many objects still. Closing first joins the specks to the objects instead of removing them, and nothing later can tell them apart: the order of these operations is not a detail.'],
+  ['after filling holes',(v,p,m)=>v>m['Overlap of the raw mask']+0.02,'Filling the holes has improved the overlap appreciably. Holes inside objects come from the threshold, not from the sample, and leaving them in biases every area.'],
+  ['Objects touching the border',v=>v>0,'Objects touch the border, and a border object is cut off: its area and shape are not measurable. Dropping them is honest and it biases the size distribution against large objects, so the count has to be area-corrected.']]});
+
+A('distance-transform',{page:'micro_segment',
+ try:'push the objects together and watch the peaks of the distance map merge.',
+ ok:'One peak for each object, and the distance map measures their radius directly.',
+ start:'One peak for each object, even where the mask has joined them. The distance transform turns a touching pair into two hills with a saddle, which is what makes splitting possible at all. The largest distance equals the radius, as it must: the deepest point of a disc is its centre. This is how a distance map measures thickness.',
+ rules:[
+  ['Peaks of the distance map',(v,p,m)=>v===m['Objects drawn'],'One peak for each object, even where the mask has joined them. The distance transform turns a touching pair into two hills with a saddle, which is what makes splitting possible at all.'],
+  ['Peaks of the distance map',(v,p,m)=>v>m['Objects drawn'],'More peaks than objects. The distance map is noisy at this smoothing, and every spurious peak becomes a spurious object once the watershed runs.'],
+  ['Largest distance in the picture (pixels)',(v,p,m)=>Math.abs(v-m['True radius'])<1,'The largest distance equals the radius, as it must: the deepest point of a disc is its centre. This is how a distance map measures thickness.'],
+  ['Mean width from the distance map (pixels)',(v,p,m)=>Math.abs(v-m['Mean width from the area'])>0.15*v,'The width from the distance map and the width from the area disagree, which means the objects are not round: the two agree only for discs.']]});
+
+A('watershed-splitting',{page:'micro_segment',
+ try:'lower the smallest distance between peaks and watch single objects split in two.',
+ ok:'Every touching object separated correctly, with nothing over-split.',
+ start:'Every object recovered. Worth noting how much of that depends on the objects being round and similar in size, which is the case the distance-based watershed is built for.',
+ rules:[
+  ['Extra pieces (over-splitting)',v=>v>0,'Objects have been split that should not have been. Over-splitting comes from extra peaks in the distance map: more smoothing, or a larger minimum distance between peaks, is the usual answer.'],
+  ['Still merged with a neighbour',v=>v>0,'Some objects are still joined. Where two objects overlap deeply there is no saddle in the distance map to cut at, and no amount of tuning will find one.'],
+  ['Share of the objects recovered (%)',v=>v>99,'Every object recovered. Worth noting how much of that depends on the objects being round and similar in size, which is the case the distance-based watershed is built for.'],
+  ['Smallest distance between peaks used',(v,p,m)=>v>1.5*m['Radius of the objects'],'The minimum distance between peaks is larger than the objects themselves, so neighbouring objects cannot each keep a peak: they will be merged by construction.']]});
+
+A('seeded-watershed',{page:'micro_segment',
+ try:'raise the leak into the background and watch the cell boundaries wander outwards.',
+ ok:'One piece per nucleus, with a mean overlap near nine tenths against the true cells.',
+ start:'Exactly one piece per seed, which is the property that makes this the standard approach: the nuclei decide how many cells there are, and the cell channel only decides where the boundaries fall.',
+ rules:[
+  ['Pieces after the seeded watershed',(v,p,m)=>v===m['Nuclei found'],'Exactly one piece per seed, which is the property that makes this the standard approach: the nuclei decide how many cells there are, and the cell channel only decides where the boundaries fall.'],
+  ['Nuclei found',(v,p,m)=>v!==m['Cells drawn'],'The seeds are already wrong, so the cell count is wrong whatever the watershed does afterwards. A seeded method is only as good as its seeds.'],
+  ['Worst cell',v=>v<0.6,'At least one cell is badly wrong even though the count is right. A good mean overlap hides it, which is why the worst case is worth reporting alongside.'],
+  ['Share of the field inside the cell mask (%)',(v,p)=>p.leak>50,'The cell channel leaks heavily into the background, so the mask spreads over the field: the boundaries now sit where the leak fades, not where the cells end.']]});
+
+A('pixel-classification',{page:'micro_segment',
+ try:'paint only a handful of pixels and watch the classifier overfit them.',
+ ok:'The learned mask clearly beats a plain threshold on this textured background.',
+ start:'The classifier beats a threshold by a wide margin, because it sees texture and scale as well as brightness. On a picture where brightness alone separates the classes it would not.',
+ rules:[
+  ['Overlap of the learned mask',(v,p,m)=>v>m['Overlap of a plain threshold']+0.1,'The classifier beats a threshold by a wide margin, because it sees texture and scale as well as brightness. On a picture where brightness alone separates the classes it would not.'],
+  ['Overlap of the learned mask',(v,p,m)=>v<m['Overlap of a plain threshold'],'The classifier is doing worse than a threshold. With too few painted pixels it fits what was painted rather than what distinguishes the classes.'],
+  ['Share of pixels labelled object (%)',(v,p,m)=>Math.abs(v-m['True share (%)'])>0.4*m['True share (%)'],'The fraction labelled object is well off the truth, so the classifier is biased rather than merely noisy. Painting more background, and painting it where mistakes happen, is what fixes that.'],
+  ['Best number of scales here',(v,p)=>p.sc<v,'More filter scales would help here. The scales decide what the classifier can see; brightness alone cannot separate a textured background from an object of the same mean.']]});
+
+A('active-contour',{page:'micro_segment',
+ try:'open a gap in the edge and watch stiffness decide whether the contour bridges it.',
+ ok:'The contour has settled on the edge, with its stiffness carrying it across the gap.',
+ start:'The contour has settled on the edge, with its stiffness carrying it across the gap.',
+ rules:[
+  ['Overlap of the contour',(v,p,m)=>v>m['of a plain threshold']+0.05,'The contour beats a threshold, which is what it is for: it carries an assumption about smoothness across the places where the edge is missing.'],
+  ['Error of the radius (pixels)',v=>Math.abs(v)>0.15*40,'The contour has settled well inside or outside the true boundary. A stiff contour shrinks, because curvature always pulls inwards unless something balances it.'],
+  ['Roughness of the contour (pixels, RMS)',v=>v>5,'A rough contour, following the noise in the edge. That is the stiffness being too low for these photon counts.'],
+  ['Size of the gap in the edge (\u00b0)',(v,p)=>v>90&&p.alpha<0.2,'A large gap in the edge and almost no stiffness: the contour has nothing to hold it together there and will leak out through the opening.']]});
+
+A('flow-based-instances',{page:'micro_segment',
+ try:'elongate the cells and watch the watershed struggle where following the arrows does not.',
+ ok:'Every cell recovered by following the predicted flow to its centre.',
+ start:'The watershed has made more pieces than there are cells, splitting elongated ones at their waists: an elongated object has several maxima in its distance map.',
+ rules:[
+  ['Share recovered (%)',(v,p,m)=>v>m['Share recovered by the watershed (%)']+5,'Following the flow beats the watershed here. The flow field points towards each cell\u2019s own centre, so it does not care about shape, while a distance-based watershed assumes something round.'],
+  ['Share recovered (%)',v=>v<70,'Most cells were not recovered. Either the predicted directions are too noisy to follow, or there are too few steps to reach the centres.'],
+  ['Error put into the directions (\u00b0)',(v,p,m)=>v>40,'The predicted directions are badly wrong, which is what a network does on data unlike its training set. The method is only as good as the flow it is given.'],
+  ['Pieces from a watershed instead',(v,p,m)=>v>m['Cells drawn'],'The watershed has made more pieces than there are cells, splitting elongated ones at their waists: an elongated object has several maxima in its distance map.']]});
+
+A('validation-measures',{page:'micro_segment',
+ try:'merge neighbours and watch the pixel scores stay high while the object scores fall.',
+ ok:'Pixel overlap near three quarters, with object precision and recall telling a sharper story.',
+ start:'The worst boundary distance is many times the mean, so there is at least one badly placed object. A mean over objects hides exactly the failures a reader would care about. Neighbours have been merged. A merge costs one object from the count and leaves a double-sized object in the size distribution, so it damages two measurements at once.',
+ rules:[
+  ['Pixel overlap (intersection over union)',(v,p,m)=>v>0.7&&m['Object F score']<0.8,'The pixel scores look respectable and the object scores do not. Merged neighbours barely cost any pixels and cost one whole object each, which is why a count needs object-level scoring.'],
+  ['Object recall',(v,p,m)=>v<m['Object precision']-0.1,'Recall is well below precision: the segmentation misses objects rather than inventing them. Which of the two matters more is a question about the biology, not the algorithm.'],
+  ['Worst distance',(v,p,m)=>v>5*m['Mean distance of the predicted boundary (pixels)'],'The worst boundary distance is many times the mean, so there is at least one badly placed object. A mean over objects hides exactly the failures a reader would care about.'],
+  ['Neighbours merged',v=>v>0,'Neighbours have been merged. A merge costs one object from the count and leaves a double-sized object in the size distribution, so it damages two measurements at once.']]});
+
+A('errors-reach-the-answer',{page:'micro_segment',
+ try:'grow the mask by a pixel or two and watch the measured difference move.',
+ ok:'The measured difference between the groups is close to the true one, and steady across thresholds.',
+ start:'The measured areas are well off the truth, chiefly from the threshold and the dilation. A ratio between groups can still survive that; an absolute size cannot. A fifth of the objects or more are never measured, dropped by the minimum size or at the border. That is a selection, and it is not random with respect to size.',
+ rules:[
+  ['Error of the difference (% of itself)',v=>Math.abs(v)>25,'The difference between the groups is out by a quarter or more. Segmentation choices do not cancel between groups unless the groups are segmented identically, and brightness differences make even identical settings behave differently.'],
+  ['Spread of the measured difference over thresholds (%)',(v,p,m)=>v>0.3*Math.abs(m['True difference (%)']),'The answer moves a great deal as the threshold moves, which is the test worth running on any pipeline: if the conclusion depends on the threshold, the threshold is part of the result.'],
+  ['Mean area, group A (pixels)',(v,p,m)=>Math.abs(v-m['True area'])>0.2*m['True area'],'The measured areas are well off the truth, chiefly from the threshold and the dilation. A ratio between groups can still survive that; an absolute size cannot.'],
+  ['Objects measured, group A',(v,p,m)=>v<0.8*m['True number in each'],'A fifth of the objects or more are never measured, dropped by the minimum size or at the border. That is a selection, and it is not random with respect to size.']]});
 })();
