@@ -6456,4 +6456,126 @@ A('fluorescence-correlation',{page:'photo_techniques',
   ['Molecules in the spot',v=>v<0.1,'Fewer than a tenth of a molecule on average, so the trace is mostly empty and the statistics are poor. Longer measurements help, slowly.'],
   ['Diffusion time of the slow ones (\u00b5s)',(v,p,m)=>p.f>0.1&&v<4*m['Diffusion time (\u00b5s)'],'The two diffusion times are within a factor of four, which is not enough to separate them: the diffusion coefficient goes as the cube root of the mass, so a twofold change in time means an eightfold change in size.'],
   ['Count rate (kHz)',(v,p,m)=>p.bg>0.3*p.B,'The background is a large part of the count rate, which lowers the apparent amplitude and makes the number of molecules read high. The brightness per molecule is what this technique lives on.']]});
+
+/* Magnetism Academy: the radical-pair compass */
+
+A('compass-dynamics',{page:'mag_radical',
+ try:'turn the second direction towards the first and watch the difference vanish.',
+ ok:'A difference of nearly a fifth between the two directions, from fifty microtesla.',
+ start:'A contrast of a sixth or more between the two directions. The energy involved is a millionth of kT, and the pair notices it because the singlet and triplet states are nearly degenerate and the nuclei break that degeneracy anisotropically. The hyperfine oscillation is far faster than the Larmor turn, which is the ordinary situation: the nuclei dominate the local field and the Earth’s field is a small anisotropic perturbation on it.',
+ rules:[
+  ['Difference / mean (%)',v=>v>15,'A contrast of a sixth or more between the two directions. The energy involved is a millionth of kT, and the pair notices it because the singlet and triplet states are nearly degenerate and the nuclei break that degeneracy anisotropically.'],
+  ['Difference / mean (%)',v=>v<1,'Almost no difference between the directions, so there is no compass here. Either the field is too weak against the hyperfine couplings, the lifetime too short for the spins to turn, or the two directions are too similar.'],
+  ['Turn time of a free electron spin (ns)',(v,p)=>p.t*1000<v,'The pair does not live long enough for the electron spin to make a single turn in this field. Without that turn there is nothing for the field direction to act on.'],
+  ['Fast hyperfine oscillation of N5 (ns)',(v,p,m)=>v<0.05*m['Turn time of a free electron spin (ns)'],'The hyperfine oscillation is far faster than the Larmor turn, which is the ordinary situation: the nuclei dominate the local field and the Earth\u2019s field is a small anisotropic perturbation on it.']]});
+
+A('partner-radical',{page:'mag_radical',
+ try:'compare the three partners and watch the spinless one win.',
+ ok:'A radical without nuclear spins gives the largest contrast of the three.',
+ start:'The partner without nuclear spins gives the best contrast, which is why superoxide has been proposed for the role: an unpaired electron with no hyperfine coupling leaves the anisotropy of the flavin undiluted. The spinless partner beats the tryptophan with two couplings by half again. Every extra nucleus on either radical adds isotropic mixing that competes with the directional effect.',
+ rules:[
+  ['Best partner',v=>typeof v==='string'&&v.indexOf('without')>=0,'The partner without nuclear spins gives the best contrast, which is why superoxide has been proposed for the role: an unpaired electron with no hyperfine coupling leaves the anisotropy of the flavin undiluted.'],
+  ['Contrast, radical without nuclear spins (%)',(v,p,m)=>v>1.5*m['Contrast, tryptophan (N1, H\u03b2) (%)'],'The spinless partner beats the tryptophan with two couplings by half again. Every extra nucleus on either radical adds isotropic mixing that competes with the directional effect.'],
+  ['Contrast, tryptophan (N1) (%)',(v,p,m)=>v>m['Contrast, tryptophan (N1, H\u03b2) (%)'],'Adding the beta proton to the tryptophan costs contrast. Note that superoxide has a problem of its own: fast spin relaxation, which the next experiments show is just as damaging.'],
+  ['Contrast, tryptophan (N1) (%)',(v,p)=>typeof p.f==='string'&&p.f.indexOf('H6')>=0,'Three nuclei on the flavin as well. The real FAD radical has more than this, and the fact that a compass survives at all is part of what makes the mechanism interesting.']]});
+
+A('nuclei-number',{page:'mag_radical',
+ try:'compare one nucleus with five and watch the contrast fall fivefold.',
+ ok:'Five nuclei cost a factor of five in contrast against a single one.',
+ start:'Several times less contrast with five nuclei than with one. Each nucleus adds its own precession, and the directional part of the mixing is averaged away among them. Over a quarter with a single nucleus, which is the textbook ideal case. It is also not any molecule anyone has found.',
+ rules:[
+  ['Loss by the five nuclei (factor)',v=>v>3,'Several times less contrast with five nuclei than with one. Each nucleus adds its own precession, and the directional part of the mixing is averaged away among them.'],
+  ['Contrast with five nuclei (%)',v=>v<3,'Barely any contrast left. This is the central difficulty of the mechanism: a real flavin radical has many nuclei, and the simple models that give large effects have few.'],
+  ['Absolute change of the yield, five nuclei',v=>v<0.01,'An absolute change in yield of under a per cent. Whatever reads this signal has to do so against the shot noise of however many pairs there are, which is what the receptor-noise experiment is about.'],
+  ['Contrast with one nucleus (%)',v=>v>25,'Over a quarter with a single nucleus, which is the textbook ideal case. It is also not any molecule anyone has found.']]});
+
+A('sky-pattern',{page:'mag_radical',
+ try:'look along the field line and watch the pattern go flat.',
+ ok:'Looking north at a steep inclination: a fifth of a change across the field of view.',
+ start:'Nearly all the available contrast falls inside the field of view, so the bird would see the whole pattern at once rather than having to scan.',
+ rules:[
+  ['Angle between view and field line (\u00b0)',v=>v<10||v>170,'Looking almost straight along the field line, where the pattern is at an extreme and changes slowly with direction. A compass reads best where the gradient is largest, not where the signal is.'],
+  ['Largest change inside the view (%)',(v,p,m)=>v>0.9*m['Contrast over all directions (%)'],'Nearly all the available contrast falls inside the field of view, so the bird would see the whole pattern at once rather than having to scan.'],
+  ['Field line leaves the ground at (\u00b0)',v=>Math.abs(v)<10,'Near the magnetic equator, where the field line is horizontal. An inclination compass cannot tell north from south there, which is exactly what the equator-crossing experiments test.'],
+  ['Contrast over all directions (%)',v=>v<5,'Little contrast in any direction. Worth remembering that the pattern is axial: it has no north and south, only an angle to the field line.']]});
+
+A('compass-lifetime',{page:'mag_radical',
+ try:'shorten the lifetime below the Larmor period and watch the signal disappear.',
+ ok:'A microsecond lifetime: several Larmor turns, and most of the available contrast.',
+ start:'Close to the largest change the lifetime sweep can give, so this pair lives long enough. Longer would not help much and would expose it to more relaxation.',
+ rules:[
+  ['Lifetime for half of the largest change (\u00b5s)',(v,p)=>p.t<v,'The pair is shorter-lived than it needs to be for half the available signal. In the Earth\u2019s field the electron takes about seven hundred nanoseconds to turn once, and the pair has to outlive that.'],
+  ['Change of the yield',(v,p,m)=>v>0.9*m['Largest change of the yield in the sweep'],'Close to the largest change the lifetime sweep can give, so this pair lives long enough. Longer would not help much and would expose it to more relaxation.'],
+  ['Contrast (%)',v=>v<2,'Almost no contrast. A microsecond is the scale that matters here, and it is an awkward one: long enough for relaxation to bite, short enough that most radical pairs do not reach it.'],
+  ['One turn of a free electron spin (\u00b5s)',(v,p)=>p.t<v,'The lifetime is shorter than a single Larmor turn. The field has not had time to do anything to the spins before the pair reacts.']]});
+
+A('quantum-needle',{page:'mag_radical',
+ try:'lengthen the lifetime and watch the spike sharpen.',
+ ok:'A narrow spike a few degrees wide, carrying a tenth of the total change.',
+ start:'A feature only a few degrees wide. This is the quantum needle: with a long-lived pair the avoided crossing produces a sharp directional feature that the smooth anisotropy alone would not.',
+ rules:[
+  ['Width of the spike at half height (\u00b0)',v=>v<5,'A feature only a few degrees wide. This is the quantum needle: with a long-lived pair the avoided crossing produces a sharp directional feature that the smooth anisotropy alone would not.'],
+  ['Height / all of the change (%)',v=>v>20,'The spike carries a fifth of the whole directional change, so it is not a curiosity but the main signal. It needs a lifetime long against the inverse of the hyperfine splitting.'],
+  ['Uncertainty limit of the energy, k/2\u03c0 (kHz)',(v,p)=>v>50,'The lifetime broadens the levels by tens of kilohertz, which is enough to wash out the needle: the feature is only as sharp as the level width allows.'],
+  ['Height of the spike above the value at 75\u00b0',v=>Math.abs(v)<0.002,'Almost no spike. A short lifetime or many nuclei both smear it, and it is the first thing lost when the model is made realistic.']]});
+
+A('field-window',{page:'mag_radical',
+ try:'change the field by a third and watch whether the pattern keeps its shape.',
+ ok:'The pattern survives a thirty per cent change in strength almost unaltered.',
+ start:'The pattern keeps its shape under a large change of field strength, which fits the behaviour of real birds: they adjust to a new intensity over a few days rather than failing outright.',
+ rules:[
+  ['Likeness of the pattern, weaker field',v=>v>0.99,'The pattern keeps its shape under a large change of field strength, which fits the behaviour of real birds: they adjust to a new intensity over a few days rather than failing outright.'],
+  ['Likeness of the pattern, stronger field',v=>v<0.9,'The pattern changes shape with the field strength, which would mean a compass that has to be recalibrated. The functional window of a radical-pair compass is one of its testable predictions.'],
+  ['Contrast at the weaker field (%)',(v,p,m)=>Math.abs(v-m['Contrast at the usual field (%)'])>0.3*m['Contrast at the usual field (%)'],'The contrast itself changes appreciably with strength even where the pattern does not. Intensity and direction are separate questions, and only the direction is the compass.'],
+  ['Contrast at the usual field (%)',(v,p)=>p.B>500,'Far above the Earth\u2019s field. The low-field effect and the high-field effect have opposite signs, and somewhere between them the directional signal passes through nothing.']]});
+
+A('rf-resonances',{page:'mag_radical',
+ try:'look at the strength of the lines below five megahertz.',
+ ok:'Transitions up to about sixty-five megahertz, with real strength in the low-frequency lines.',
+ start:'Appreciable strength in the lines below five megahertz, which is where the disorientation experiments operate: a 1.4 MHz field is the Larmor frequency of a free electron in the Earth’s field and disrupts birds at nanotesla amplitudes. The free-electron Larmor frequency is far below the hyperfine transitions, which is why the effectiveness of a 1.4 MHz field is so striking: it is resonant with the Zeeman splitting, not with the hyperfine structure.',
+ rules:[
+  ['Strength of flavin lines below 5 MHz',v=>v>0.15,'Appreciable strength in the lines below five megahertz, which is where the disorientation experiments operate: a 1.4 MHz field is the Larmor frequency of a free electron in the Earth\u2019s field and disrupts birds at nanotesla amplitudes.'],
+  ['Frequency of a free electron spin (MHz)',(v,p,m)=>v<0.05*m['Highest frequency, partner (MHz)'],'The free-electron Larmor frequency is far below the hyperfine transitions, which is why the effectiveness of a 1.4 MHz field is so striking: it is resonant with the Zeeman splitting, not with the hyperfine structure.'],
+  ['Highest frequency, partner (MHz)',(v,p,m)=>v>m['Highest frequency, flavin (MHz)'],'The partner reaches higher frequencies than the flavin, so a broadband radio field acts on both but a narrow one can be chosen to hit either.'],
+  ['Number of levels',(v,p)=>typeof p.f==='string'&&p.f.indexOf('H6')>=0,'Three nuclei on the flavin multiply the levels and the transitions with them. A real radical pair has a dense spectrum rather than a few lines.']]});
+
+A('rf-disorientation',{page:'mag_radical',
+ try:'turn the radio field parallel to the static one and watch the effect disappear.',
+ ok:'Five hundred nanotesla at the Larmor frequency leaves a sixth of the signal.',
+ start:'Most of the compass signal is destroyed. This is the experiment that pointed hardest at a radical pair: no other proposed magnetoreceptor should care about a nanotesla radio field, and birds demonstrably do. The radio field cannot turn the spins within the pair’s lifetime, so the amplitude is too small to matter at this lifetime.',
+ rules:[
+  ['Part of the signal that is left (%)',v=>v<30,'Most of the compass signal is destroyed. This is the experiment that pointed hardest at a radical pair: no other proposed magnetoreceptor should care about a nanotesla radio field, and birds demonstrably do.'],
+  ['Part of the signal that is left (%)',(v,p)=>v>90&&p.a<10,'With the radio field parallel to the static one there is almost no effect, because a parallel field cannot drive the transitions. That dependence on angle is itself a test.'],
+  ['Time for a half turn by the alternating field (\u00b5s)',(v,p)=>v>p.t,'The radio field cannot turn the spins within the pair\u2019s lifetime, so the amplitude is too small to matter at this lifetime.'],
+  ['Contrast with the alternating field, \u0394\u03a6',(v,p)=>p.f>20,'Far above the Larmor frequency and the main hyperfine lines, where a radio field should do little. The frequency dependence is as diagnostic as the amplitude.']]});
+
+A('compass-relaxation',{page:'mag_radical',
+ try:'shorten the relaxation time and watch the directional signal die before the pair does.',
+ ok:'Relaxation on the same timescale as the lifetime: a third of the signal survives.',
+ start:'Relaxation is faster than the point where half the signal survives, so the spins are losing coherence faster than the field can act on them.',
+ rules:[
+  ['Signal left (%)',v=>v<30,'Relaxation has taken most of the signal. This is the strongest objection to superoxide as the partner: a radical with no nuclear spins also has nothing to slow its spin relaxation, which is fast for a species with orbital degeneracy.'],
+  ['Relaxation time for half of the signal, about (\u00b5s)',(v,p)=>p.x<v,'Relaxation is faster than the point where half the signal survives, so the spins are losing coherence faster than the field can act on them.'],
+  ['Signal left (%)',v=>v>90,'Relaxation is slow enough to be ignored here, which is the comfortable assumption most models make and the hardest one to justify in a protein at body temperature.'],
+  ['Change of the yield with relaxation, \u0394\u03a6',(v,p)=>typeof p.w==='string'&&p.w.indexOf('only')>=0,'Only one radical is relaxing, and that is enough: coherence is a property of the pair, so either partner can destroy it.']]});
+
+A('radical-distance',{page:'mag_radical',
+ try:'tune the exchange against the dipolar coupling and watch them cancel.',
+ ok:'Near the cancellation condition, where the two couplings offset each other.',
+ start:'Close to the condition where exchange and dipolar couplings cancel. That cancellation is what makes a compass possible at a distance where the couplings alone would be far larger than the Earth’s field. The Earth’s field is a small fraction of the dipolar coupling, so without cancellation the singlet and triplet are split far too much for a fifty microtesla field to matter.',
+ rules:[
+  ['J for the best cancellation (mT)',(v,p)=>Math.abs(p.j-v)<0.02*Math.abs(v)+0.002,'Close to the condition where exchange and dipolar couplings cancel. That cancellation is what makes a compass possible at a distance where the couplings alone would be far larger than the Earth\u2019s field.'],
+  ['Earth\u2019s field / dipolar coupling (%)',v=>v<20,'The Earth\u2019s field is a small fraction of the dipolar coupling, so without cancellation the singlet and triplet are split far too much for a fifty microtesla field to matter.'],
+  ['Signal compared with uncoupled radicals (%)',v=>v<30,'The couplings have suppressed the compass. This is the distance problem: close enough to be a pair, far enough that the field can compete, and the window is narrow.'],
+  ['Distance where D equals the field (nm)',(v,p)=>p.r<v,'Closer than the distance at which the dipolar coupling matches the Earth\u2019s field, so the pair is strongly coupled and needs the exchange to cancel it.']]});
+
+A('molecular-alignment',{page:'mag_radical',
+ try:'open the wobble cone and watch the contrast average away.',
+ ok:'A thirty-degree cone keeps about four fifths of the fixed-molecule contrast.',
+ start:'A well-ordered arrangement, which is what the cryptochrome-in-the-outer-segment picture requires. Measuring that order in a real retina is still an open problem.',
+ rules:[
+  ['Signal left (%)',v=>v<40,'Most of the directional signal has been averaged away by disorder. The anisotropy belongs to the molecular frame, so the receptor molecules have to be held in the tissue: a compass of tumbling molecules is no compass.'],
+  ['Order parameter S',v=>v>0.8,'A well-ordered arrangement, which is what the cryptochrome-in-the-outer-segment picture requires. Measuring that order in a real retina is still an open problem.'],
+  ['Signal left (%)',v=>v>90,'Nearly all the contrast survives this much disorder, which is encouraging: perfect alignment is not needed, only enough.'],
+  ['Contrast with this order (%)',(v,p)=>typeof p.m==='string'&&p.m.indexOf('right angles')>=0,'Two populations at right angles, which can preserve a pattern while averaging the overall contrast. How the molecules are arranged matters as much as how well.']]});
 })();
