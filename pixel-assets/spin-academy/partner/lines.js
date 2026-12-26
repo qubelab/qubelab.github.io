@@ -8605,4 +8605,126 @@ A('crystal-slip',{page:'solid_crystals',
   ['Barrier for moving it by one step (meV)',v=>v<10,'A Peierls barrier of a few millielectronvolts, so the dislocation glides almost freely and the metal is soft. Covalent crystals have barriers thousands of times larger, which is why silicon is brittle instead.'],
   ['Width of the misfit (atoms)',v=>v<3,'A narrow dislocation, which means a large Peierls barrier: the core has to be reconstructed at each step. Width and mobility are inversely related, and that one relation separates ductile metals from brittle ceramics.'],
   ['Energy of the misfit (meV)',(v,p,m)=>Math.abs(v-m['Formula for a wide misfit (meV)'])<0.05*Math.abs(v),'The numerical energy matches the continuum formula, so the Frenkel-Kontorova chain is in its wide-dislocation limit. The model is a one-dimensional caricature that nonetheless gets the scaling of real dislocation cores right.']]});
+
+/* EM Academy: charges and fields */
+
+A('coulomb-field',{page:'em_charges',
+ try:'switch to two equal charges and look for the point where the field vanishes.',
+ ok:'A dipole: the potential is zero on the midplane but the field is not.',
+ start:'The potential is zero here while the field is not, which catches most people out: the field is the gradient of the potential, so a zero potential on a surface only means the field has no component along it. On the midplane of a dipole the field points straight across. There is no null between opposite charges: their fields add there rather than cancel. Equal charges give a null at the midpoint, and unequal ones give it outside the smaller charge.',
+ rules:[
+  ['Potential at the test point (V)',(v,p,m)=>Math.abs(v)<1e-9&&m['Field at the test point (kV/m)']>0.001,'The potential is zero here while the field is not, which catches most people out: the field is the gradient of the potential, so a zero potential on a surface only means the field has no component along it. On the midplane of a dipole the field points straight across.'],
+  ['Field vanishes on the axis at x (cm)',v=>typeof v==='string','There is no null between opposite charges: their fields add there rather than cancel. Equal charges give a null at the midpoint, and unequal ones give it outside the smaller charge.'],
+  ['Energy of the pair (\u00b5J)',v=>v<0,'A negative interaction energy, so work must be done to pull the charges apart. That same energy is what a bound ion pair owes to its lattice, and it is the whole of the Madelung problem.'],
+  ['Force between the charges (\u00b5N, positive pushes apart)',v=>v>0,'The charges repel. The inverse-square law was tested by Cavendish and then Maxwell to a part in 10^5 by the null-field-inside-a-shell method, not by weighing forces directly; the exponent is now known to be two to within 10^-16.']]});
+
+A('gauss-law',{page:'em_charges',
+ try:'move the point charge outside the box and watch the flux go to zero.',
+ ok:'All the flux through the box, a third of it through the nearest wall.',
+ start:'All the flux through the box, a third of it through the nearest wall.',
+ rules:[
+  ['Flux through the box / (charge / \u03b5\u2080)',v=>Math.abs(v)<0.01,'The charge is outside the box, so the net flux is zero: whatever enters leaves. Gauss\u2019s law is a statement about enclosed charge and nothing else, and it holds whatever the shape of the surface.'],
+  ['Part through the nearest wall',v=>v>0.5,'Most of the flux goes through the nearest wall, because the charge is close to it. Symmetry is what makes Gauss\u2019s law useful, and this is a case where there is none: the law still holds but gives no shortcut to the field.'],
+  ['Share of the charge inside this distance',v=>v<1,'Only part of the charge is enclosed, so the field is smaller than a point charge would give. Inside a uniform ball the field rises linearly with radius; inside a hollow shell it vanishes entirely.'],
+  ['Field at this distance (V/m)',(v,p)=>typeof p.s==='string'&&p.s.indexOf('Large plate')>=0,'The field of a large plate does not fall off at all with distance, since the flux spreads over no extra area. A wire falls as one over distance and a point as one over distance squared: the power counts the dimensions.']]});
+
+A('multipole-expansion',{page:'em_charges',
+ try:'cut the expansion to its lowest term and watch the error grow.',
+ ok:'Two terms give the potential of a dipole to half a per cent.',
+ start:'A dipole moment of several debye, which is the scale of a strongly polar bond: water is 1.85 D. The debye itself is defined as a pair of electron charges 0.208 Å apart, which tells you the unit was built for molecules.',
+ rules:[
+  ['Error of the terms used (% of the exact value)',v=>v>5,'The truncated expansion is well off, because the field point is not far enough out or too few terms are kept. Each term falls one power faster, so the series only converges usefully outside the charges.'],
+  ['Series works beyond (\u00c5)',(v,p)=>p.r<1.5*v,'Close to the convergence radius of the expansion, where it is slow and unreliable. Inside the charge distribution the multipole series diverges outright, which is why molecular electrostatics uses distributed multipoles rather than one centre.'],
+  ['First term that is not zero falls as 1 / distance to the power',v=>v>=3,'The leading term falls as the cube of the distance or faster, because the lower moments all vanish. A neutral, dipole-free molecule like benzene interacts through its quadrupole, and that is why benzene stacks the way it does.'],
+  ['Dipole moment (D)',v=>Math.abs(v)>1.5,'A dipole moment of several debye, which is the scale of a strongly polar bond: water is 1.85 D. The debye itself is defined as a pair of electron charges 0.208 \u00c5 apart, which tells you the unit was built for molecules.']]});
+
+A('image-charge',{page:'em_charges',
+ try:'swap the metal for glass and watch the image charge shrink.',
+ ok:'A full image charge in a metal, pulling with 58 piconewtons.',
+ start:'The image attraction is many times the thermal energy, so an ion near a metal surface is firmly bound. This is the main term in electrochemical double-layer theory and in why ions avoid oil-water interfaces. The image energy is half that of two real charges at the same separation. The factor of a half comes from the work done as the induced charge builds up with the approach, and forgetting it is the classic error here.',
+ rules:[
+  ['Image charge (elementary charges)',(v,p)=>Math.abs(v)<0.5*Math.abs(p.q),'A partial image charge, since the surface is a dielectric rather than a conductor: only the polarization of the medium responds. The factor is (eps-1)/(eps+1), which goes to one for a metal and to zero for vacuum.'],
+  ['Energy / thermal energy at 300 K',v=>Math.abs(v)>10,'The image attraction is many times the thermal energy, so an ion near a metal surface is firmly bound. This is the main term in electrochemical double-layer theory and in why ions avoid oil-water interfaces.'],
+  ['Energy of two real charges in place of charge and image (meV)',(v,p,m)=>Math.abs(v)>1.9*Math.abs(m['Energy at this distance (meV)']),'The image energy is half that of two real charges at the same separation. The factor of a half comes from the work done as the induced charge builds up with the approach, and forgetting it is the classic error here.'],
+  ['Share of the induced charge inside the disc (%)',v=>v<60,'The induced surface charge spreads out well beyond the disc: half of it lies further away than the distance to the surface. That slow spread is why image forces reach so far.']]});
+
+A('sphere-in-field',{page:'em_charges',
+ try:'make the ball less polarizable than its surroundings and watch the force reverse.',
+ ok:'A metal ball: no field inside and three times the field at its poles.',
+ start:'Three times the applied field at the poles of a conducting ball, which is the largest enhancement a sphere can give. Sharper shapes do far better, which is why breakdown always starts at a point. No field inside, which is what makes a conductor a shield. The surface charge rearranges in about 10^-18 seconds in a metal, so the screening is effectively instantaneous.',
+ rules:[
+  ['Strength factor (Clausius\u2013Mossotti, \u2212\u00bd to 1)',v=>v<0,'A negative factor, so the ball is pulled towards the weak field rather than the strong one. Negative dielectrophoresis is exactly this, and it is how cells are held in field cages without touching an electrode.'],
+  ['Largest field just outside / applied field',v=>v>2.5,'Three times the applied field at the poles of a conducting ball, which is the largest enhancement a sphere can give. Sharper shapes do far better, which is why breakdown always starts at a point.'],
+  ['Field inside / applied field',v=>v<0.01,'No field inside, which is what makes a conductor a shield. The surface charge rearranges in about 10^-18 seconds in a metal, so the screening is effectively instantaneous.'],
+  ['Force / weight of the same volume of water',v=>v>1,'The dielectrophoretic force exceeds the particle\u2019s own weight, so it can be levitated and sorted. The force goes as the cube of the radius and the gradient of the field squared, which is why these devices use very fine electrodes.']]});
+
+A('finite-capacitor',{page:'em_charges',
+ try:'widen the gap until the fringing fields dominate.',
+ ok:'A real capacitor holding thirty per cent more charge than the formula says.',
+ start:'The real capacitance exceeds the parallel-plate formula appreciably, because the fringing field outside the gap stores charge too. The formula is the limit of a gap much smaller than the plates, and here it is not. A single plate still has capacitance, to infinity: capacitance is not a property of a pair of conductors but of a configuration. That self-capacitance is what an isolated sphere or an antenna has.',
+ rules:[
+  ['Solved / formula',v=>v>1.2,'The real capacitance exceeds the parallel-plate formula appreciably, because the fringing field outside the gap stores charge too. The formula is the limit of a gap much smaller than the plates, and here it is not.'],
+  ['Solved / formula',v=>v<1.05,'The plates are close enough that the simple formula is good to a few per cent. Kirchhoff worked out the first correction in 1877, and it is logarithmic in the gap-to-size ratio.'],
+  ['One plate alone',(v,p)=>typeof v==='string','A single plate still has capacitance, to infinity: capacitance is not a property of a pair of conductors but of a configuration. That self-capacitance is what an isolated sphere or an antenna has.'],
+  ['Pull between the plates, formula',(v,p)=>typeof v==='string','The plates attract whatever the sign of the voltage, since the force goes as the square of the field. That is what a capacitive microphone and every MEMS actuator work on, and why they pull in and stick at a third of the gap.']]});
+
+A('dielectric-force',{page:'em_charges',
+ try:'compare the energy the source supplied with the energy now stored.',
+ ok:'The liquid rises 15 mm, held up by the field at its surface.',
+ start:'The battery supplied less energy than is now stored, with the rest coming from the work the field did lifting the liquid. Keeping track of which energy is held fixed is the whole difficulty of forces in dielectrics. The electrical force exactly balances the weight of the raised liquid, which is how the height is set. Measuring that height is a classical way of getting the permittivity of a liquid.',
+ rules:[
+  ['Energy delivered by the source while the liquid rose (mJ)',(v,p,m)=>typeof m['Stored energy (mJ)']==='number'&&v<m['Stored energy (mJ)'],'The battery supplied less energy than is now stored, with the rest coming from the work the field did lifting the liquid. Keeping track of which energy is held fixed is the whole difficulty of forces in dielectrics.'],
+  ['Weight of the lifted liquid (mN)',(v,p,m)=>Math.abs(v-m['Upward force (mN)'])<0.01*v,'The electrical force exactly balances the weight of the raised liquid, which is how the height is set. Measuring that height is a classical way of getting the permittivity of a liquid.'],
+  ['Field in the gap (kV/mm)',v=>v>10,'Above ten kilovolts per millimetre, which is near the breakdown strength of most insulating liquids. Transformer oil manages about 15, and water far less because of dissolved ions.'],
+  ['Rise of the liquid (mm)',(v,p)=>v>10*p.H,'The liquid would climb past the top of the plates, so the geometry no longer applies. The rise goes as the square of the voltage over the gap, and it saturates when the plates are full.']]});
+
+A('polar-liquids',{page:'em_charges',
+ try:'see what the Mossotti-Debye formula predicts for water.',
+ ok:'Onsager gets within a factor of three of water; Debye diverges completely.',
+ start:'The Clausius-Mossotti formula diverges, predicting a spontaneously polarized liquid. That catastrophe is real in the mathematics and absent in nature: Onsager fixed it in 1936 by letting the molecule react back on its own cavity field. A Kirkwood factor well above one, so neighbouring dipoles point the same way: water is strongly structured by its hydrogen bonds. Onsager’s theory assumes no such correlation, which is why it still underestimates water by a factor of three.',
+ rules:[
+  ['Mossotti and Debye formula',v=>typeof v==='string','The Clausius-Mossotti formula diverges, predicting a spontaneously polarized liquid. That catastrophe is real in the mathematics and absent in nature: Onsager fixed it in 1936 by letting the molecule react back on its own cavity field.'],
+  ['Order of neighbouring dipoles (Kirkwood factor)',v=>v>2,'A Kirkwood factor well above one, so neighbouring dipoles point the same way: water is strongly structured by its hydrogen bonds. Onsager\u2019s theory assumes no such correlation, which is why it still underestimates water by a factor of three.'],
+  ['From the polarizability alone',(v,p,m)=>typeof m['Square of the refractive index']==='number'&&Math.abs(v-m['Square of the refractive index'])<0.1*v,'The electronic part alone matches the square of the refractive index, as it must: at optical frequencies the dipoles cannot follow and only the electrons respond. The gap between that and the static value is the orientational part.'],
+  ['Molecules aligned at 1 V/nm (%)',v=>v>20,'A volt per nanometre aligns a sizeable fraction of the dipoles, which is a field only found in a double layer or next to an ion. In such fields water saturates and its permittivity drops towards the optical value.']]});
+
+A('field-at-a-tip',{page:'em_charges',
+ try:'sharpen the tip until electrons start to tunnel out of it.',
+ ok:'A lightning rod: 150 times the field, not yet enough to break down air.',
+ start:'A lightning rod: 150 times the field, not yet enough to break down air.',
+ rules:[
+  ['Width of the barrier for electrons (nm)',v=>typeof v==='number'&&v<3,'The barrier is thin enough for electrons to tunnel out: this is field emission, which needs a few volts per nanometre. Fowler and Nordheim worked out the current in 1928, and it is how a field emission gun and a field ion microscope both work.'],
+  ['Air breaks down at the tip (needs about 3 kV/mm)',v=>typeof v==='string'&&v.indexOf('yes')>=0,'The air at the tip has broken down, which is the corona a lightning rod relies on: it bleeds charge away continuously rather than waiting for a strike. Franklin had the mechanism roughly right.'],
+  ['Field at the tip / field far away',v=>v>1000,'An enhancement of over a thousand, which only a very slender object gives. Carbon nanotubes reach tens of thousands, which is the whole basis of their use as electron sources.'],
+  ['Height / tip radius',v=>v<20,'A blunt object, which barely enhances the field at all. The enhancement scales roughly with the aspect ratio, so it is the slenderness that matters and not the absolute size.']]});
+
+A('paul-trap',{page:'em_charges',
+ try:'raise the voltage until the stability number q passes 0.9.',
+ ok:'A trapped calcium ion, oscillating slowly at 760 kHz.',
+ start:'The small-q approximation has started to fail, as q is no longer small. The pseudopotential picture is a first-order result; beyond about q = 0.4 the exact Mathieu solution is needed. A trap depth of tens of electronvolts, which is enormous compared with any thermal energy. That is why trapped-ion work can hold a single ion for days, and why those ions make the best clocks and some of the best qubits.',
+ rules:[
+  ['Trapped',v=>typeof v==='string'&&v.indexOf('yes')<0,'The ion is lost: the stability numbers lie outside the Mathieu stability region. A Paul trap holds nothing at all with static fields, since Earnshaw\u2019s theorem forbids it, and the alternating field is what creates an effective well.'],
+  ['Estimate for small q (kHz)',(v,p,m)=>typeof m['Slow oscillation, x direction (kHz)']==='number'&&Math.abs(v-m['Slow oscillation, x direction (kHz)'])>0.05*v,'The small-q approximation has started to fail, as q is no longer small. The pseudopotential picture is a first-order result; beyond about q = 0.4 the exact Mathieu solution is needed.'],
+  ['Depth of the trap (eV)',v=>v>10,'A trap depth of tens of electronvolts, which is enormous compared with any thermal energy. That is why trapped-ion work can hold a single ion for days, and why those ions make the best clocks and some of the best qubits.'],
+  ['Lowest mass that is held at a = 0 (u)',(v,p)=>p.m<2*v,'Close to the low-mass cutoff of these settings, which is exactly how a quadrupole mass filter works: the stability region in q selects a mass window, and sweeping the voltage sweeps the mass.']]});
+
+A('millikan-drop',{page:'em_charges',
+ try:'turn off the small-drop friction correction and watch the answer drift.',
+ ok:'The charge unit recovered to within a hundredth of a per cent.',
+ start:'The charges cluster tightly on multiples of one unit, far better than chance would give. That clustering, not any single drop, is the proof that charge is quantized.',
+ rules:[
+  ['Friction is lower than the simple law by (%)',(v,p)=>typeof p.c==='string'&&p.c.indexOf('Not')>=0&&v>5,'Without the slip correction the drops are assumed more viscous-dragged than they are, so their radii and charges come out wrong. Millikan used the wrong viscosity of air, and his value of e was about 0.6 per cent low for decades because of it.'],
+  ['Difference (%)',v=>v>1,'The recovered unit is off by more than a per cent, from timing noise or too few drops. The method depends on finding a common divisor, which is only as sharp as the worst measurement.'],
+  ['Mean remainder (share of the unit, chance gives 0.29)',v=>v<0.1,'The charges cluster tightly on multiples of one unit, far better than chance would give. That clustering, not any single drop, is the proof that charge is quantized.'],
+  ['Time to fall 1 mm (s)',v=>v>30,'A very slow drop, which is what makes the experiment possible at all: the drop reaches terminal velocity almost immediately, so the speed measures the force directly.']]});
+
+A('paschen-breakdown',{page:'em_charges',
+ try:'lower the pressure past the Paschen minimum and watch the breakdown voltage rise again.',
+ ok:'Air at one atmosphere needs 5 kV across a millimetre.',
+ start:'A few hundred volts at the minimum, whatever the pressure and gap separately, since only their product matters. That similarity law is Paschen’s 1889 result and it holds over many decades.',
+ rules:[
+  ['Gap for the lowest voltage at this pressure (mm)',(v,p)=>p.d<v,'Below the Paschen minimum, where the breakdown voltage rises as the gap shrinks: the electrons reach the anode before they have ionized anything. That rise is why vacuum insulates, and why a very small gap can hold off more voltage than a larger one.'],
+  ['Lowest voltage that can ever break this gas (V)',v=>v<400,'A few hundred volts at the minimum, whatever the pressure and gap separately, since only their product matters. That similarity law is Paschen\u2019s 1889 result and it holds over many decades.'],
+  ['Spark at the applied voltage',v=>typeof v==='string'&&v.indexOf('yes')>=0,'A self-sustaining discharge: each avalanche releases enough ions to start the next one at the cathode. The Townsend criterion is that condition, and below it the current dies away however many electrons are injected.'],
+  ['Electrons needed for a self-fed discharge',v=>v>1000,'A thousand-fold multiplication is needed, because the cathode releases so few electrons per ion. That secondary coefficient depends on the electrode material, which is why Paschen curves are not quite universal.']]});
 })();
