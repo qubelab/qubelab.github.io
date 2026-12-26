@@ -1,4 +1,4 @@
-/* Literature list. Records with a DOI were checked against Crossref; the 59 without one are books or older journals. */
+/* Literature list. Records with a DOI were checked against Crossref; the 58 without one are books or older journals. */
 Object.assign(QSeq.refs,{
 "ajdari":{"a": "A. Ajdari, J. Prost", "t": "Mouvement induit par un potentiel périodique de basse symétrie: diélectrophorèse pulsée", "j": "Comptes Rendus de l’Académie des Sciences, Série II", "v": "315", "p": "1635–1639", "y": 1992},
 "anderson":{"a": "M. H. Anderson, J. R. Ensher, M. R. Matthews et al.", "t": "Observation of Bose-Einstein Condensation in a Dilute Atomic Vapor", "j": "Science", "v": "269", "p": "198–201", "y": 1995, "d": "10.1126/science.269.5221.198"},
@@ -157,7 +157,7 @@ Object.assign(QSeq.refs,{
 "michaelis":{"a": "K. A. Johnson, R. S. Goody", "t": "The Original Michaelis Constant: Translation of the 1913 Michaelis–Menten Paper", "j": "Biochemistry", "v": "50", "p": "8264–8269", "y": 2011, "d": "10.1021/bi201284u"},
 "mizuno":{"a": "D. Mizuno, C. Tardin, C. F. Schmidt et al.", "t": "Nonequilibrium Mechanics of Active Cytoskeletal Networks", "j": "Science", "v": "315", "p": "370–373", "y": 2007, "d": "10.1126/science.1134404"},
 "montrollweiss":{"a": "E. W. Montroll, G. H. Weiss", "t": "Random Walks on Lattices. II", "j": "Journal of Mathematical Physics", "v": "6", "p": "167–181", "y": 1965, "d": "10.1063/1.1704269"},
-"moore":{"a": "T. A. Moore, D. V. Schroeder", "t": "A different approach to introducing statistical mechanics", "j": "American Journal of Physics", "v": "65", "p": "26–36", "y": 1997},
+"moore":{"a": "T. A. Moore, D. V. Schroeder", "t": "A different approach to introducing statistical mechanics", "j": "American Journal of Physics", "v": "65", "p": "26–36", "y": 1997, "d": "10.1119/1.18490"},
 "murray":{"a": "J. D. Murray", "t": "Mathematical Biology II: Spatial Models and Biomedical Applications, 3rd edition", "j": "Springer, New York", "y": 2003},
 "mwc":{"a": "J. Monod, J. Wyman, J.-P. Changeux", "t": "On the nature of allosteric transitions: A plausible model", "j": "Journal of Molecular Biology", "v": "12", "p": "88–118", "y": 1965, "d": "10.1016/s0022-2836(65)80285-6"},
 "natterer":{"a": "J. Natterer, J. Bargon", "t": "Parahydrogen induced polarization", "j": "Progress in Nuclear Magnetic Resonance Spectroscopy", "v": "31", "p": "293–315", "y": 1997, "d": "10.1016/s0079-6565(97)00007-1"},

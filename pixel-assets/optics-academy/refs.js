@@ -13,7 +13,7 @@ Object.assign(QSeq.refs,{
 "berry1977":{"a": "H. G. Berry, G. Gabrielse, A. E. Livingston", "t": "Measurement of the Stokes parameters of light", "j": "Applied Optics", "v": "16", "p": "3200", "y": 1977, "d": "10.1364/ao.16.003200"},
 "berry1996":{"a": "M. V. Berry, S. Klein", "t": "Integer, fractional and fractal Talbot effects", "j": "Journal of Modern Optics", "v": "43", "p": "2139–2164", "y": 1996, "d": "10.1080/09500349608232876"},
 "berry2013":{"a": "M. V. Berry", "t": "Raman and the mirage revisited: confusions and a rediscovery", "j": "European Journal of Physics", "v": "34", "p": "1423–1437", "y": 2013, "d": "10.1088/0143-0807/34/6/1423"},
-"bornwolf":{"a": "M. Born, E. Wolf", "t": "Principles of Optics, 7th edition", "j": "Cambridge University Press", "v": "", "p": "", "y": 1999, "d": "10.1017/cbo9781139644181"},
+"bornwolf":{"a": "M. Born, E. Wolf", "t": "Principles of Optics, 7th edition", "j": "Cambridge University Press", "y": 1999, "d": "10.1017/cbo9781139644181"},
 "bracewell":{"a": "R. N. Bracewell", "t": "The Fourier Transform and Its Applications, 3rd edition", "j": "McGraw-Hill", "v": "", "p": "", "y": 2000},
 "campbell1965":{"a": "F. W. Campbell, D. G. Green", "t": "Optical and retinal factors affecting visual resolution.", "j": "The Journal of Physiology", "v": "181", "p": "576–593", "y": 1965, "d": "10.1113/jphysiol.1965.sp007784"},
 "caves1981":{"a": "C. M. Caves", "t": "Quantum-mechanical noise in an interferometer", "j": "Physical Review D", "v": "23", "p": "1693–1708", "y": 1981, "d": "10.1103/physrevd.23.1693"},

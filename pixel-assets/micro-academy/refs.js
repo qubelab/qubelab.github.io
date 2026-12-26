@@ -18,7 +18,7 @@ Object.assign(QSeq.refs,{
 "beucher1993":{"a": "S. Beucher, F. Meyer", "t": "The Morphological Approach to Segmentation: The Watershed Transformation", "j": "Mathematical Morphology in Image Processing", "p": "433–481", "y": 2018, "d": "10.1201/9781482277234-12"},
 "bolte2006":{"a": "S. Bolte, F. P. Cordelières", "t": "A guided tour into subcellular colocalization analysis in light microscopy", "j": "Journal of Microscopy", "v": "224", "p": "213–232", "y": 2006, "d": "10.1111/j.1365-2818.2006.01706.x"},
 "borgefors1986":{"a": "G. Borgefors", "t": "Distance transformations in digital images", "j": "Computer Vision, Graphics, and Image Processing", "v": "34", "p": "344–371", "y": 1986, "d": "10.1016/s0734-189x(86)80047-0"},
-"born1999":{"a": "M. Born, E. Wolf, A. B. Bhatia et al.", "t": "Principles of Optics", "j": "Cambridge University Press", "y": 1999, "d": "10.1017/cbo9781139644181"},
+"born1999":{"a": "M. Born, E. Wolf", "t": "Principles of Optics, 7th edition", "j": "Cambridge University Press", "y": 1999, "d": "10.1017/cbo9781139644181"},
 "bradley2007":{"a": "D. Bradley, G. Roth", "t": "Adaptive Thresholding using the Integral Image", "j": "Journal of Graphics Tools", "v": "12", "p": "13–21", "y": 2007, "d": "10.1080/2151237x.2007.10129236"},
 "breiman2001":{"a": "L. Breiman", "t": "Random Forests", "j": "Machine Learning", "v": "45", "p": "5–32", "y": 2001, "d": "10.1023/a:1010933404324"},
 "bria2012":{"a": "A. Bria, G. Iannello", "t": "TeraStitcher - A tool for fast automatic 3D-stitching of teravoxel-sized microscopy images", "j": "BMC Bioinformatics", "v": "13", "p": "316", "y": 2012, "d": "10.1186/1471-2105-13-316"},
