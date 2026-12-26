@@ -5544,4 +5544,146 @@ A('hole-burning',{page:'photo_absorption',
   ['Measured hole width (cm\u207b\u00b9)',(v,p,m)=>v>3*m['Homogeneous width (cm\u207b\u00b9)'],'The hole is much wider than twice the homogeneous width, which is power broadening: too much burning dose saturates the centre and eats outwards.'],
   ['Independent frequencies in the band',v=>v>100,'Hundreds of independent frequencies hide inside this band. The inhomogeneous width is a distribution over sites, and burning a hole is how you look past it.'],
   ['Hole depth (%)',v=>v<5,'A very shallow hole, which will be hard to detect above the noise on a strong band. Depth and width trade against each other through the dose.']]});
+
+/* Photochemistry Academy: emission */
+
+A('jablonski',{page:'photo_emission',
+ try:'raise the internal conversion rate and watch every yield below it fall.',
+ ok:'A fluorescence yield of 0.6 with a 4 ns lifetime: a respectable dye.',
+ start:'The yield is the measured lifetime divided by the radiative one, which is the most useful identity on this diagram: two measurements give the third. Plenty of triplets and almost no phosphorescence, because the triplet decays non-radiatively long before it emits. At room temperature in solution that is what usually happens.',
+ rules:[
+  ['Fluorescence quantum yield',(v,p,m)=>Math.abs(v-m['Fluorescence lifetime (ns)']/m['Radiative lifetime (ns)'])<0.01,'The yield is the measured lifetime divided by the radiative one, which is the most useful identity on this diagram: two measurements give the third.'],
+  ['Fluorescence quantum yield',v=>v<0.05,'Almost no fluorescence. The non-radiative channels are faster than emission, which is the normal case: a bright molecule is the exception, not the rule.'],
+  ['Phosphorescence quantum yield',(v,p,m)=>v<0.01&&m['Triplet quantum yield']>0.1,'Plenty of triplets and almost no phosphorescence, because the triplet decays non-radiatively long before it emits. At room temperature in solution that is what usually happens.'],
+  ['Triplet lifetime (\u00b5s)',v=>v>1000,'A triplet lifetime of milliseconds, which is a long time for a reactive species: that is why triplets do photochemistry and singlets mostly emit.']]});
+
+A('kasha-rule',{page:'photo_emission',
+ try:'widen the S2-S1 gap and watch the upper state start to emit.',
+ ok:'Kasha obeyed: effectively all the emission comes from the lowest excited singlet.',
+ start:'Essentially all the light is from S1, however the molecule was excited. That is why excitation spectra look like absorption spectra, and why the emission wavelength is independent of the excitation.',
+ rules:[
+  ['Kasha\u2019s rule',v=>typeof v==='string'&&v.indexOf('obeyed')<0,'Kasha\u2019s rule is broken here. A large S2-S1 gap slows internal conversion by the energy gap law, which is why azulene emits from S2 and almost nothing else does.'],
+  ['Share of S\u2081 in all emitted light (%)',v=>v>99.9,'Essentially all the light is from S1, however the molecule was excited. That is why excitation spectra look like absorption spectra, and why the emission wavelength is independent of the excitation.'],
+  ['S\u2082 lifetime (ps)',v=>v<0.5,'A sub-picosecond upper state. Internal conversion between close-lying states is among the fastest processes in photochemistry.'],
+  ['Emission yield from S\u2082',v=>v>0.01,'A per cent or more of the emission from the upper state, which is already enough to see as a separate band at shorter wavelength.']]});
+
+A('energy-gap-law',{page:'photo_emission',
+ try:'shrink the gap towards the infrared and watch the non-radiative rate explode.',
+ ok:'A large gap and weak coupling: emission wins, and deuteration would barely matter.',
+ start:'A large deuterium isotope effect, which is the signature of the energy gap law: the C-H stretch is the best acceptor available, and C-D needs more quanta to span the same gap.',
+ rules:[
+  ['Isotope effect k_H/k_D',v=>v>5,'A large deuterium isotope effect, which is the signature of the energy gap law: the C-H stretch is the best acceptor available, and C-D needs more quanta to span the same gap.'],
+  ['Emission yield, C\u2013H',v=>v<0.1,'The yield has collapsed, because the gap is small enough for the vibrations to carry it away. This is why near-infrared emitters are so hard to make bright.'],
+  ['Vibrational quanta needed (C\u2013H)',v=>v>8,'Eight or more quanta are needed to absorb the gap, and each extra one costs an order of magnitude in rate. That exponential is the energy gap law.'],
+  ['Emission yield, C\u2013D',(v,p,m)=>v>2*m['Emission yield, C\u2013H'],'Deuteration more than doubles the yield. Perdeuterated and perfluorinated ligands are the standard trick for near-infrared emitters, for exactly this reason.']]});
+
+A('radiative-rate',{page:'photo_emission',
+ try:'shorten the measured lifetime and watch the consistency check fail.',
+ ok:'The Strickler-Berg radiative lifetime agrees with the measurement: a consistent set.',
+ start:'A predicted yield near unity, which means the measured lifetime is essentially the radiative one. Such molecules exist and are worth checking twice.',
+ rules:[
+  ['Check',v=>typeof v==='string'&&v.indexOf('consistent')<0,'The numbers do not hang together: the measured lifetime, the absorption strength and the yield cannot all be right. Strickler-Berg assumes the same state absorbs and emits, with little geometry change, so a failure often means that assumption is wrong.'],
+  ['Predicted quantum yield',v=>v>0.95,'A predicted yield near unity, which means the measured lifetime is essentially the radiative one. Such molecules exist and are worth checking twice.'],
+  ['Predicted quantum yield',v=>v<0.05,'The radiative rate accounts for only a few per cent of the decay, so the state is almost entirely quenched by other routes.'],
+  ['Radiative lifetime (ns)',(v,p)=>Math.abs(p.la-p.lf)>120,'A very large Stokes shift. Strickler-Berg relates absorption and emission of the same transition, and a large geometry change between them is where it starts to fail.']]});
+
+A('relative-yield',{page:'photo_emission',
+ try:'raise both absorbances past a tenth and watch the simple ratio of A break down.',
+ ok:'Low absorbances: the simple ratio is good to a per cent, with the index correction applied.',
+ start:'Omitting the refractive-index correction costs an appreciable error. It goes as the square of the index, so comparing a sample in water with a standard in ethanol matters. Using the true absorbed fraction recovers the yield to within a per cent. That form is correct at any absorbance, so there is little reason to use the linear one.',
+ rules:[
+  ['Error of the simple ratio (%)',v=>Math.abs(v)>5,'The simple ratio of absorbances is out by more than a twentieth. It is a first-order approximation to the absorbed fraction, and it needs absorbances below about a tenth.'],
+  ['Yield without index correction',(v,p,m)=>Math.abs(v-m['True yield'])>0.02*m['True yield'],'Omitting the refractive-index correction costs an appreciable error. It goes as the square of the index, so comparing a sample in water with a standard in ethanol matters.'],
+  ['Yield with absorbed fraction 1 \u2212 10\u207b\u1d2c',(v,p,m)=>Math.abs(v-m['True yield'])<0.01*m['True yield'],'Using the true absorbed fraction recovers the yield to within a per cent. That form is correct at any absorbance, so there is little reason to use the linear one.'],
+  ['True yield',(v,p)=>p.qr<0.1,'A standard of low yield. The uncertainty of the standard enters the answer directly, which is why the usual standards are bright and well characterized.']]});
+
+A('tcspc',{page:'photo_emission',
+ try:'fit one lifetime to a two-component decay and watch chi-squared report the failure.',
+ ok:'Two components recovered, with a reduced chi-squared near one.',
+ start:'One lifetime does not fit and two do, which is exactly what chi-squared is for. The single-exponential value lies between the two and means nothing physical. The two averages differ appreciably, and they answer different questions: the amplitude average is the one for quenching and energy transfer, the intensity average is what a steady-state measurement sees.',
+ rules:[
+  ['Reduced \u03c7\u00b2, one lifetime',(v,p,m)=>v>1.3&&m['Reduced \u03c7\u00b2, two lifetimes']<1.3,'One lifetime does not fit and two do, which is exactly what chi-squared is for. The single-exponential value lies between the two and means nothing physical.'],
+  ['Two-lifetime fit, short (ns)',(v,p,m)=>Math.abs(p.t2/p.t1)<1.5,'The two lifetimes are within half of each other, which is about the limit of what counting statistics can separate: below a factor of about two the fit becomes degenerate.'],
+  ['Amplitude-averaged lifetime (ns)',(v,p,m)=>Math.abs(v-m['Intensity-averaged lifetime (ns)'])>0.2*v,'The two averages differ appreciably, and they answer different questions: the amplitude average is the one for quenching and energy transfer, the intensity average is what a steady-state measurement sees.'],
+  ['Reduced \u03c7\u00b2, two lifetimes',(v,p)=>p.t1<2*p.s,'A lifetime comparable with the instrument response. Deconvolution can go a little below it, and not far: this is where upconversion or streak methods take over.']]});
+
+A('phase-modulation',{page:'photo_emission',
+ try:'put the modulation frequency near one over the lifetime and watch the sensitivity peak.',
+ ok:'Phase and modulation lifetimes disagree, which is how this method detects a mixture.',
+ start:'Phase and modulation give different lifetimes, which cannot happen for a single exponential. That inequality is the test, and it needs no fitting at all.',
+ rules:[
+  ['Decay',v=>typeof v==='string'&&v.indexOf('several')>=0,'Phase and modulation give different lifetimes, which cannot happen for a single exponential. That inequality is the test, and it needs no fitting at all.'],
+  ['Lifetime from the phase (ns)',(v,p,m)=>Math.abs(v-m['Lifetime from the modulation (ns)'])<0.05*v,'The two agree, so a single exponential describes this decay. For one lifetime the phasor lies on the universal semicircle, which is the quickest way to see it.'],
+  ['Phase shift (\u00b0)',v=>v<10||v>80,'The phase shift is near an end of its range, where the measurement is least sensitive. The frequency should be chosen so that the shift is in the middle, near one over the lifetime.'],
+  ['Modulation ratio',v=>v<0.1,'Almost no modulation left, so the frequency is far above one over the lifetime: the emission can no longer follow the light.']]});
+
+A('fluorescence-anisotropy',{page:'photo_emission',
+ try:'raise the viscosity and watch the anisotropy climb towards its limit.',
+ ok:'Rotation and emission on comparable timescales, which is where anisotropy is most informative.',
+ start:'Rotation and emission on comparable timescales, which is where anisotropy is most informative.',
+ rules:[
+  ['Steady-state anisotropy',(v,p,m)=>v>0.9*m['Fundamental anisotropy r\u2080'],'The anisotropy is near its fundamental value, so the molecule hardly rotates before it emits. Nothing about the binding can be read here: the measurement has saturated.'],
+  ['Steady-state anisotropy',v=>v<0.02,'The anisotropy has gone, which means rotation is far faster than emission. A small probe on a long lifetime gives exactly this and tells you nothing.'],
+  ['Best sensitivity when \u03b8 equals \u03c4',(v,p,m)=>Math.abs(m['Rotational correlation time (ns)']/p.tau-1)<0.5,'Rotation and lifetime are matched, which is where a change in size moves the anisotropy most. Choosing the probe lifetime to suit the target is half the design of such an assay.'],
+  ['Fundamental anisotropy r\u2080',v=>v<0.2,'A reduced fundamental anisotropy, because the absorption and emission dipoles are not parallel. The whole dynamic range of the measurement shrinks with it.']]});
+
+A('solvent-relaxation',{page:'photo_emission',
+ try:'slow the solvent to the lifetime and watch the spectrum move while it emits.',
+ ok:'Relaxation mostly finished before emission, with a visible shift during the decay.',
+ start:'The spectrum moves during the emission, so the decay is not a single exponential at any wavelength: the blue edge decays fast and the red edge rises. Fitting such data without that in mind produces lifetimes that are artefacts.',
+ rules:[
+  ['Spectrum',v=>typeof v==='string'&&v.indexOf('moves')>=0,'The spectrum moves during the emission, so the decay is not a single exponential at any wavelength: the blue edge decays fast and the red edge rises. Fitting such data without that in mind produces lifetimes that are artefacts.'],
+  ['Relaxation finished before emission (%)',v=>v>99,'Relaxation is complete long before emission, so the spectrum is static and the Stokes shift is at its full value. This is the ordinary case in fluid solvents at room temperature.'],
+  ['Relaxation finished before emission (%)',v=>v<20,'Hardly any relaxation before the molecule emits, which is a glass or a very viscous medium: the emission comes from an unrelaxed environment and is correspondingly blue.'],
+  ['Total shift (cm\u207b\u00b9)',v=>v>5000,'A shift of more than half an electronvolt from solvent reorganization alone. That energy is lost on every cycle and it is the reason polar dyes are so Stokes-shifted.']]});
+
+A('intersystem-crossing',{page:'photo_emission',
+ try:'switch the coupling to an n-pi* pair and watch the triplet yield jump.',
+ ok:'Weak pi-pi* coupling: a modest triplet yield of about a fifth.',
+ start:'The gap matches the reorganization energy, which is the top of the Marcus curve: the crossing is as fast as this coupling allows.',
+ rules:[
+  ['Triplet yield',v=>v>0.8,'Nearly every excited molecule crosses to the triplet. El-Sayed\u2019s rule or a heavy atom will do this: the crossing has to change orbital type to borrow spin-orbit coupling, or else borrow it from a heavy nucleus.'],
+  ['Triplet yield',v=>v<0.02,'Almost no triplet. The spin-orbit coupling is small and the crossing cannot compete with fluorescence, which is the comfortable case for a dye and the useless one for a sensitizer.'],
+  ['Intersystem crossing rate (s\u207b\u00b9)',(v,p)=>Math.abs(p.dE-p.l)<0.05,'The gap matches the reorganization energy, which is the top of the Marcus curve: the crossing is as fast as this coupling allows.'],
+  ['Reverse crossing at equilibrium (s\u207b\u00b9, three sublevels)',v=>v>1e4,'Reverse crossing is fast enough to matter, so the triplet feeds back into the singlet. That is the basis of delayed fluorescence, and it needs a small gap.']]});
+
+A('phosphorescence',{page:'photo_emission',
+ try:'warm from 77 K to room temperature and watch the thermal channel take over.',
+ ok:'At 77 K in a glass: seconds of triplet lifetime and a useful phosphorescence yield.',
+ start:'A triplet lifetime of seconds. The transition is spin-forbidden, so the radiative rate is tiny and anything else that can happen, will.',
+ rules:[
+  ['Lost to oxygen (%)',v=>v>50,'Oxygen is taking most of the triplets. A millisecond triplet in air-saturated solution is quenched at nearly every encounter, which is why phosphorescence needs degassing or a rigid matrix.'],
+  ['Temperature where thermal decay equals the rest (K)',(v,p)=>p.T>v,'Above the temperature where the activated channel takes over, so the lifetime is falling steeply with heat. That is why these measurements are made at 77 K.'],
+  ['Triplet lifetime (ms)',v=>v>1000,'A triplet lifetime of seconds. The transition is spin-forbidden, so the radiative rate is tiny and anything else that can happen, will.'],
+  ['Phosphorescence yield',v=>v<0.001,'Essentially no phosphorescence. Colder, more rigid, and free of oxygen are the three things that help, in that order.']]});
+
+A('tadf',{page:'photo_emission',
+ try:'widen the singlet-triplet gap and watch the delayed component disappear.',
+ ok:'A 60 meV gap: a prompt and a delayed component, and over ninety per cent in total.',
+ start:'A high yield even with only a quarter of the excitations arriving as singlets, because the triplets are recycled. That is the point of this mechanism: it breaks the 25 per cent ceiling without a heavy metal.',
+ rules:[
+  ['Total yield, electrical excitation (25 % singlets)',v=>v>0.8,'A high yield even with only a quarter of the excitations arriving as singlets, because the triplets are recycled. That is the point of this mechanism: it breaks the 25 per cent ceiling without a heavy metal.'],
+  ['Delayed yield',(v,p,m)=>v<0.1*m['Prompt yield'],'Almost no delayed component. The gap is too large for thermal repopulation, so the triplets are lost and an electrically driven device would waste three quarters of its excitations.'],
+  ['Delayed lifetime (\u00b5s)',v=>v>100,'A delayed lifetime of hundreds of microseconds. Long-lived excited states are what cause efficiency roll-off in a device, because they annihilate each other at high current.'],
+  ['Reverse crossing rate (10\u00b3 s\u207b\u00b9)',(v,p)=>p.dE<10,'A very small gap, which makes reverse crossing fast and also mixes the states: at that point the singlet and triplet are no longer meaningfully separate.']]});
+
+A('purcell',{page:'photo_emission',
+ try:'detune the cavity by a few line widths and watch the enhancement vanish.',
+ ok:'On resonance in a small mode volume: forty times the radiative rate, and the yield rescued.',
+ start:'The cavity has raised the yield by speeding the radiative channel past the non-radiative one. Nothing about the molecule has changed; the density of photon modes has. Nearly all the emission goes into the cavity mode, which is what makes this useful for single-photon sources: the photon comes out where you can collect it.',
+ rules:[
+  ['Quantum yield in the cavity',(v,p,m)=>v>2*m['Quantum yield outside'],'The cavity has raised the yield by speeding the radiative channel past the non-radiative one. Nothing about the molecule has changed; the density of photon modes has.'],
+  ['Purcell factor on resonance',v=>v>100,'A hundredfold enhancement, which needs a high quality factor and a mode volume near a cubic wavelength. Those two pull against each other in every real cavity.'],
+  ['Effective factor with detuning',(v,p,m)=>v<0.5*m['Purcell factor on resonance'],'Detuning has cost most of the enhancement. The effect follows a Lorentzian in frequency, so the emitter and the cavity have to be tuned to each other.'],
+  ['Light sent into the cavity mode (%)',v=>v>90,'Nearly all the emission goes into the cavity mode, which is what makes this useful for single-photon sources: the photon comes out where you can collect it.']]});
+
+A('inner-filter',{page:'photo_emission',
+ try:'drop the excitation absorbance below a tenth and watch the loss go away.',
+ ok:'A loss of nearly two thirds from the inner filter, which the standard correction undoes.',
+ start:'More than half the signal lost to the inner filter. The front of the cuvette absorbs the excitation before it reaches the observed region, and the emission is reabsorbed on its way out. The standard correction recovers the signal to within a couple of per cent. It assumes a uniformly illuminated centre of the cell, which is why the geometry matters as much as the absorbance.',
+ rules:[
+  ['Loss (%)',v=>v>50,'More than half the signal lost to the inner filter. The front of the cuvette absorbs the excitation before it reaches the observed region, and the emission is reabsorbed on its way out.'],
+  ['Remaining error (%)',(v,p,m)=>Math.abs(v)<2&&m['Loss (%)']>20,'The standard correction recovers the signal to within a couple of per cent. It assumes a uniformly illuminated centre of the cell, which is why the geometry matters as much as the absorbance.'],
+  ['Absorbance with the brightest signal',(v,p)=>Math.abs(p.ex-v)>0.3,'The absorbance is away from the one that gives the most signal. There is an optimum: too little absorbs no light, too much absorbs it all at the front face.'],
+  ['Remaining error (%)',v=>Math.abs(v)>10,'The correction is not working here, which happens at high absorbance or when the observed region is not central. Diluting is more reliable than correcting.']]});
 })();
