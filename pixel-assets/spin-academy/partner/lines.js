@@ -7424,4 +7424,96 @@ A('molecular-symmetry',{page:'qchem_bonds',
   ['Lines in both spectra',v=>v===0,'No vibration appears in both spectra, which is the rule of mutual exclusion: it holds for every centrosymmetric molecule and is the quickest experimental test for a centre of inversion.'],
   ['Different frequencies',(v,p,m)=>v<m['Vibrations 3N \u2212 6'],'Fewer distinct frequencies than vibrations, because symmetry makes some of them degenerate. Counting the lines in a spectrum is how the point group is confirmed.'],
   ['Number of operations',v=>v>12,'A large symmetry group, which brings both degeneracies and selection rules. High symmetry simplifies the calculation and the spectrum at the same time.']]});
+
+/* Quantum Chemistry Academy: electron correlation */
+
+A('dissociation-correlation',{page:'qchem_correlation',
+ try:'stretch the bond and watch the main configuration lose its weight.',
+ ok:'Already stretched: the second natural orbital carries a fifth of an electron.',
+ start:'MP2 is now below the unrestricted result, which is a warning rather than an improvement: perturbation theory diverges when the reference is poor, and the apparent accuracy is accidental. More than a hundred kilojoules of correlation energy, which is a chemical bond’s worth. The mean-field answer is not approximately right here; it is qualitatively wrong.',
+ rules:[
+  ['Weight of the main configuration (%)',v=>v<80,'The single-determinant picture has broken down: one configuration no longer dominates. This is static correlation, and no amount of perturbation theory on top of the wrong reference will fix it.'],
+  ['Occupation of the two main natural orbitals',(v,p)=>p.R>2,'The two natural orbitals are approaching equal occupation, which is the signature of a broken bond. A method that assumes one leading determinant has nothing left to perturb around.'],
+  ['MP2 (eV)',(v,p,m)=>v<m['UHF (eV)'],'MP2 is now below the unrestricted result, which is a warning rather than an improvement: perturbation theory diverges when the reference is poor, and the apparent accuracy is accidental.'],
+  ['Correlation energy here (kJ/mol)',v=>Math.abs(v)>120,'More than a hundred kilojoules of correlation energy, which is a chemical bond\u2019s worth. The mean-field answer is not approximately right here; it is qualitatively wrong.']]});
+
+A('angular-correlation',{page:'qchem_correlation',
+ try:'use s functions only and watch two fifths of the correlation appear.',
+ ok:'With s and p functions, nine tenths of the correlation energy.',
+ start:'Only a fraction of the correlation energy from s functions alone. The electrons also avoid each other in angle, and describing that needs high angular momentum: this is why correlation converges so slowly with basis set. Under half a kilojoule at l = 6, but the remaining error falls only as the inverse cube of the highest angular momentum. That slow tail is what extrapolation schemes are built to estimate.',
+ rules:[
+  ['Share of the correlation energy with s (%)',v=>v<50,'Only a fraction of the correlation energy from s functions alone. The electrons also avoid each other in angle, and describing that needs high angular momentum: this is why correlation converges so slowly with basis set.'],
+  ['Error left at l = 6 (kJ/mol)',v=>v<0.5,'Under half a kilojoule at l = 6, but the remaining error falls only as the inverse cube of the highest angular momentum. That slow tail is what extrapolation schemes are built to estimate.'],
+  ['Share with s and p (%)',v=>v>90,'Over ninety per cent with s and p, and the last few per cent costing more than all the rest. The cusp in the wavefunction where two electrons meet is what cannot be built from products of smooth functions.'],
+  ['Extrapolated from s and p (hartree)',(v,p,m)=>Math.abs(v-m['Exact (hartree)'])<0.002,'The extrapolation lands close to the exact value, which is why basis-set extrapolation is standard practice: the convergence is slow but its form is known.']]});
+
+A('perturbation-series',{page:'qchem_correlation',
+ try:'stretch the bond and watch the series stop converging.',
+ ok:'A well-behaved series: MP2 gets seven tenths and the remainder shrinks fast.',
+ start:'Each order is several times smaller than the last, so the series converges quickly and MP2 is a reliable approximation. That is the comfortable regime where most of chemistry happens.',
+ rules:[
+  ['Ratio of the last two terms',v=>v>0.8,'Successive terms are barely shrinking, so the perturbation series is not converging. The expansion assumes the Hartree-Fock determinant is a good zeroth order, and here it is not.'],
+  ['Ratio of the last two terms',v=>v<0.2,'Each order is several times smaller than the last, so the series converges quickly and MP2 is a reliable approximation. That is the comfortable regime where most of chemistry happens.'],
+  ['HOMO\u2013LUMO gap (eV)',v=>v<5,'A small gap, which is exactly what makes the denominators in the perturbation expansion small and the series badly behaved. The gap is the diagnostic to check before trusting any MP result.'],
+  ['MP2, share of the correlation energy (%)',v=>v>80,'MP2 recovers most of the correlation energy here. It is the cheapest correlated method and, when the reference is good, remarkably effective for its cost.']]});
+
+A('size-consistency',{page:'qchem_correlation',
+ try:'add more molecules and watch truncated CI fall further behind.',
+ ok:'Coupled cluster is exact for ten separated molecules; truncated CI is not.',
+ start:'Truncated configuration interaction misses a growing share as the system grows: doubles on the whole system cannot describe simultaneous doubles on each molecule. The energy of ten molecules is not ten times the energy of one, which is a defect of the method rather than of the physics. Coupled cluster gets it exactly right, because its exponential ansatz generates the products of separate excitations automatically. That is the single strongest argument for coupled cluster over truncated CI.',
+ rules:[
+  ['Share recovered by CI (%)',v=>v<95,'Truncated configuration interaction misses a growing share as the system grows: doubles on the whole system cannot describe simultaneous doubles on each molecule. The energy of ten molecules is not ten times the energy of one, which is a defect of the method rather than of the physics.'],
+  ['Coupled cluster with doubles (kJ/mol)',(v,p,m)=>Math.abs(v-m['Exact for 10 molecules (kJ/mol)'])<0.01*Math.abs(v),'Coupled cluster gets it exactly right, because its exponential ansatz generates the products of separate excitations automatically. That is the single strongest argument for coupled cluster over truncated CI.'],
+  ['With Davidson correction (kJ/mol)',(v,p,m)=>Math.abs(v-m['Exact for 10 molecules (kJ/mol)'])<0.1*Math.abs(v),'The Davidson correction repairs most of the size-consistency error, which is why it was universally applied to truncated CI. It is an estimate rather than a derivation.'],
+  ['MP2 (kJ/mol)',(v,p,m)=>Math.abs(v)<0.8*Math.abs(m['Exact for 10 molecules (kJ/mol)']),'MP2 is size-consistent but incomplete: it misses a fixed share of the correlation whatever the size. Size consistency and accuracy are separate virtues.']]});
+
+A('quantum-monte-carlo',{page:'qchem_correlation',
+ try:'switch to diffusion Monte Carlo and watch the energy drop to the exact value.',
+ ok:'A variational calculation recovering a third of the correlation energy.',
+ start:'Only part of the correlation recovered, which is the variational method’s limit: it can do no better than the trial function allows. The explicit electron-electron term in the trial function is what buys most of it.',
+ rules:[
+  ['Share of the correlation energy (%)',v=>v>90,'Nearly all the correlation energy. Diffusion Monte Carlo is exact for a system with no nodes to fix, and helium is the case where that is true: the ground state wavefunction is everywhere positive.'],
+  ['Statistical error (hartree)',v=>v>0.003,'The statistical error is large enough to matter. Monte Carlo error falls as one over the root of the sampling, so a tenfold improvement costs a hundredfold more work: that is the method\u2019s central trade.'],
+  ['Accepted moves (%)',v=>v<60,'Few moves accepted, so the walkers are barely exploring. The step size needs tuning, and an unbalanced acceptance rate biases the sampling as well as slowing it.'],
+  ['Share of the correlation energy (%)',v=>v<40,'Only part of the correlation recovered, which is the variational method\u2019s limit: it can do no better than the trial function allows. The explicit electron-electron term in the trial function is what buys most of it.']]});
+
+A('electron-gas',{page:'qchem_correlation',
+ try:'spread the gas out and watch exchange and correlation change places.',
+ ok:'Near the density of sodium: exchange dominating, correlation a fifth of it.',
+ start:'Close to the most stable density, which for the uniform gas lands near the valence electron density of the alkali metals. This model is the reference system from which every local density functional is built.',
+ rules:[
+  ['Most stable r\u209b',(v,p)=>Math.abs(p.r-v)<0.3,'Close to the most stable density, which for the uniform gas lands near the valence electron density of the alkali metals. This model is the reference system from which every local density functional is built.'],
+  ['Correlation energy (eV)',(v,p,m)=>Math.abs(v)>0.5*Math.abs(m['Exchange energy (eV)']),'Correlation is becoming comparable with exchange, which happens at low density. In that limit the electrons eventually crystallize into a Wigner lattice, and no mean-field description survives.'],
+  ['Kinetic energy (eV)',(v,p,m)=>v>Math.abs(m['Exchange energy (eV)']+m['Correlation energy (eV)']),'Kinetic energy dominates, which is the high-density limit where the gas behaves almost ideally. Exchange and correlation matter most where the electrons are sparse.'],
+  ['Fully polarized minus unpolarized (eV)',v=>v<0,'The polarized gas is lower in energy, which is the Bloch ferromagnetic instability. It appears at low density in this model, and whether it survives a better treatment is an old question.']]});
+
+A('kohn-sham-atom',{page:'qchem_correlation',
+ try:'turn correlation off and watch the energy move the wrong way.',
+ ok:'Neon: half a per cent from the exact energy, with a good ionization energy.',
+ start:'Within one per cent of the exact total energy, which sounds impressive and is nearly meaningless: chemistry needs tens of kilojoules out of hundreds of thousands, so relative errors in the total energy are the wrong measure. The ionization energy from two total energies comes out close to experiment. Energy differences are where density functional theory earns its reputation, not total energies.',
+ rules:[
+  ['Error of this method (%)',v=>v<1,'Within one per cent of the exact total energy, which sounds impressive and is nearly meaningless: chemistry needs tens of kilojoules out of hundreds of thousands, so relative errors in the total energy are the wrong measure.'],
+  ['Ionization energy from two calculations (eV)',(v,p,m)=>Math.abs(v-m['Measured ionization energy (eV)'])<0.8,'The ionization energy from two total energies comes out close to experiment. Energy differences are where density functional theory earns its reputation, not total energies.'],
+  ['Negative energy of the highest orbital (eV)',(v,p,m)=>Math.abs(v-m['Measured ionization energy (eV)'])>3,'The highest orbital energy is far from the ionization energy, which it should equal for the exact functional. The gap is the self-interaction error, and the next experiment takes it apart.'],
+  ['Total energy (hartree)',(v,p,m)=>v>m['Hartree\u2013Fock (hartree)'],'The energy is above the Hartree-Fock value, so this functional is not even recovering exchange properly. Density functional energies are not variational bounds on the exact energy in the way Hartree-Fock energies are.']]});
+
+A('fractional-electrons',{page:'qchem_correlation',
+ try:'remove half an electron and compare the curve with the straight line.',
+ ok:'A volt and a third of deviation from the straight line at half an electron.',
+ start:'The energy should be piecewise linear between integer electron numbers, and it is not. That convexity is the delocalization error: it is why approximate functionals spread charge too widely, underestimate barriers and give wrong charge-transfer excitations. A real self-interaction error: the single electron is repelling itself and the exchange term does not cancel it exactly. For one-electron systems the right answer is known exactly, which makes this the cleanest possible test of a functional.',
+ rules:[
+  ['Error of the curve at one half (eV)',v=>Math.abs(v)>0.5,'The energy should be piecewise linear between integer electron numbers, and it is not. That convexity is the delocalization error: it is why approximate functionals spread charge too widely, underestimate barriers and give wrong charge-transfer excitations.'],
+  ['Self-interaction error (eV)',v=>Math.abs(v)>0.3,'A real self-interaction error: the single electron is repelling itself and the exchange term does not cancel it exactly. For one-electron systems the right answer is known exactly, which makes this the cleanest possible test of a functional.'],
+  ['Slope at the neutral atom = \u2212\u03b5 (eV)',(v,p,m)=>Math.abs(v-m['Ionization energy (eV)'])>2,'The slope at the neutral atom should equal the ionization energy, and it does not. For the exact functional these are the same number, so the difference measures how far the approximation is from exact.'],
+  ['Error of the curve at one half (eV)',v=>Math.abs(v)<0.1,'Almost linear, which is what a self-interaction-corrected or range-separated treatment achieves. Getting this right is the main design goal of modern functionals.']]});
+
+A('dispersion-force',{page:'qchem_correlation',
+ try:'compare London\u2019s estimate of C6 with the real value.',
+ ok:'Two coupled oscillators reproduce the inverse sixth power almost exactly.',
+ start:'London’s formula lands within a few tens of per cent of the true coefficient, from nothing but a polarizability and an excitation energy. It is the right order for the right reason: dispersion is correlated charge fluctuation. The coupled-oscillator model reproduces the inverse sixth power exactly at long range. That agreement is the derivation of the dispersion law rather than an analogy to it.',
+ rules:[
+  ['London\u2019s estimate of C\u2086',(v,p,m)=>Math.abs(v-m['C\u2086 (hartree a\u2080\u2076)'])<0.4*m['C\u2086 (hartree a\u2080\u2076)'],'London\u2019s formula lands within a few tens of per cent of the true coefficient, from nothing but a polarizability and an excitation energy. It is the right order for the right reason: dispersion is correlated charge fluctuation.'],
+  ['Coupled oscillators at this distance (meV)',(v,p,m)=>Math.abs(v-m['\u2212C\u2086/R\u2076 (meV)'])<0.05*Math.abs(v),'The coupled-oscillator model reproduces the inverse sixth power exactly at long range. That agreement is the derivation of the dispersion law rather than an analogy to it.'],
+  ['Measured well depth (meV)',(v,p,m)=>Math.abs(m['\u2212C\u2086/R\u2076 at the measured distance (meV)'])>1.2*v,'At the equilibrium distance the inverse sixth power overshoots the real well depth, because exchange repulsion has already set in. The asymptotic form is only asymptotic.'],
+  ['Coupled oscillators at this distance (meV)',(v,p)=>p.R>7,'At long range the attraction is a fraction of a millielectronvolt, well below kT at room temperature. Dispersion matters because it accumulates over many atom pairs, not because any one pair is strong.']]});
 })();
