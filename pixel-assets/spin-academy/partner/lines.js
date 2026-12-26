@@ -6456,4 +6456,798 @@ A('fluorescence-correlation',{page:'photo_techniques',
   ['Molecules in the spot',v=>v<0.1,'Fewer than a tenth of a molecule on average, so the trace is mostly empty and the statistics are poor. Longer measurements help, slowly.'],
   ['Diffusion time of the slow ones (\u00b5s)',(v,p,m)=>p.f>0.1&&v<4*m['Diffusion time (\u00b5s)'],'The two diffusion times are within a factor of four, which is not enough to separate them: the diffusion coefficient goes as the cube root of the mass, so a twofold change in time means an eightfold change in size.'],
   ['Count rate (kHz)',(v,p,m)=>p.bg>0.3*p.B,'The background is a large part of the count rate, which lowers the apparent amplitude and makes the number of molecules read high. The brightness per molecule is what this technique lives on.']]});
+
+/* Magnetism Academy: the radical-pair compass */
+
+A('compass-dynamics',{page:'mag_radical',
+ try:'turn the second direction towards the first and watch the difference vanish.',
+ ok:'A difference of nearly a fifth between the two directions, from fifty microtesla.',
+ start:'A contrast of a sixth or more between the two directions. The energy involved is a millionth of kT, and the pair notices it because the singlet and triplet states are nearly degenerate and the nuclei break that degeneracy anisotropically. The hyperfine oscillation is far faster than the Larmor turn, which is the ordinary situation: the nuclei dominate the local field and the Earth’s field is a small anisotropic perturbation on it.',
+ rules:[
+  ['Difference / mean (%)',v=>v>15,'A contrast of a sixth or more between the two directions. The energy involved is a millionth of kT, and the pair notices it because the singlet and triplet states are nearly degenerate and the nuclei break that degeneracy anisotropically.'],
+  ['Difference / mean (%)',v=>v<1,'Almost no difference between the directions, so there is no compass here. Either the field is too weak against the hyperfine couplings, the lifetime too short for the spins to turn, or the two directions are too similar.'],
+  ['Turn time of a free electron spin (ns)',(v,p)=>p.t*1000<v,'The pair does not live long enough for the electron spin to make a single turn in this field. Without that turn there is nothing for the field direction to act on.'],
+  ['Fast hyperfine oscillation of N5 (ns)',(v,p,m)=>v<0.05*m['Turn time of a free electron spin (ns)'],'The hyperfine oscillation is far faster than the Larmor turn, which is the ordinary situation: the nuclei dominate the local field and the Earth\u2019s field is a small anisotropic perturbation on it.']]});
+
+A('partner-radical',{page:'mag_radical',
+ try:'compare the three partners and watch the spinless one win.',
+ ok:'A radical without nuclear spins gives the largest contrast of the three.',
+ start:'The partner without nuclear spins gives the best contrast, which is why superoxide has been proposed for the role: an unpaired electron with no hyperfine coupling leaves the anisotropy of the flavin undiluted. The spinless partner beats the tryptophan with two couplings by half again. Every extra nucleus on either radical adds isotropic mixing that competes with the directional effect.',
+ rules:[
+  ['Best partner',v=>typeof v==='string'&&v.indexOf('without')>=0,'The partner without nuclear spins gives the best contrast, which is why superoxide has been proposed for the role: an unpaired electron with no hyperfine coupling leaves the anisotropy of the flavin undiluted.'],
+  ['Contrast, radical without nuclear spins (%)',(v,p,m)=>v>1.5*m['Contrast, tryptophan (N1, H\u03b2) (%)'],'The spinless partner beats the tryptophan with two couplings by half again. Every extra nucleus on either radical adds isotropic mixing that competes with the directional effect.'],
+  ['Contrast, tryptophan (N1) (%)',(v,p,m)=>v>m['Contrast, tryptophan (N1, H\u03b2) (%)'],'Adding the beta proton to the tryptophan costs contrast. Note that superoxide has a problem of its own: fast spin relaxation, which the next experiments show is just as damaging.'],
+  ['Contrast, tryptophan (N1) (%)',(v,p)=>typeof p.f==='string'&&p.f.indexOf('H6')>=0,'Three nuclei on the flavin as well. The real FAD radical has more than this, and the fact that a compass survives at all is part of what makes the mechanism interesting.']]});
+
+A('nuclei-number',{page:'mag_radical',
+ try:'compare one nucleus with five and watch the contrast fall fivefold.',
+ ok:'Five nuclei cost a factor of five in contrast against a single one.',
+ start:'Several times less contrast with five nuclei than with one. Each nucleus adds its own precession, and the directional part of the mixing is averaged away among them. Over a quarter with a single nucleus, which is the textbook ideal case. It is also not any molecule anyone has found.',
+ rules:[
+  ['Loss by the five nuclei (factor)',v=>v>3,'Several times less contrast with five nuclei than with one. Each nucleus adds its own precession, and the directional part of the mixing is averaged away among them.'],
+  ['Contrast with five nuclei (%)',v=>v<3,'Barely any contrast left. This is the central difficulty of the mechanism: a real flavin radical has many nuclei, and the simple models that give large effects have few.'],
+  ['Absolute change of the yield, five nuclei',v=>v<0.01,'An absolute change in yield of under a per cent. Whatever reads this signal has to do so against the shot noise of however many pairs there are, which is what the receptor-noise experiment is about.'],
+  ['Contrast with one nucleus (%)',v=>v>25,'Over a quarter with a single nucleus, which is the textbook ideal case. It is also not any molecule anyone has found.']]});
+
+A('sky-pattern',{page:'mag_radical',
+ try:'look along the field line and watch the pattern go flat.',
+ ok:'Looking north at a steep inclination: a fifth of a change across the field of view.',
+ start:'Nearly all the available contrast falls inside the field of view, so the bird would see the whole pattern at once rather than having to scan.',
+ rules:[
+  ['Angle between view and field line (\u00b0)',v=>v<10||v>170,'Looking almost straight along the field line, where the pattern is at an extreme and changes slowly with direction. A compass reads best where the gradient is largest, not where the signal is.'],
+  ['Largest change inside the view (%)',(v,p,m)=>v>0.9*m['Contrast over all directions (%)'],'Nearly all the available contrast falls inside the field of view, so the bird would see the whole pattern at once rather than having to scan.'],
+  ['Field line leaves the ground at (\u00b0)',v=>Math.abs(v)<10,'Near the magnetic equator, where the field line is horizontal. An inclination compass cannot tell north from south there, which is exactly what the equator-crossing experiments test.'],
+  ['Contrast over all directions (%)',v=>v<5,'Little contrast in any direction. Worth remembering that the pattern is axial: it has no north and south, only an angle to the field line.']]});
+
+A('compass-lifetime',{page:'mag_radical',
+ try:'shorten the lifetime below the Larmor period and watch the signal disappear.',
+ ok:'A microsecond lifetime: several Larmor turns, and most of the available contrast.',
+ start:'Close to the largest change the lifetime sweep can give, so this pair lives long enough. Longer would not help much and would expose it to more relaxation.',
+ rules:[
+  ['Lifetime for half of the largest change (\u00b5s)',(v,p)=>p.t<v,'The pair is shorter-lived than it needs to be for half the available signal. In the Earth\u2019s field the electron takes about seven hundred nanoseconds to turn once, and the pair has to outlive that.'],
+  ['Change of the yield',(v,p,m)=>v>0.9*m['Largest change of the yield in the sweep'],'Close to the largest change the lifetime sweep can give, so this pair lives long enough. Longer would not help much and would expose it to more relaxation.'],
+  ['Contrast (%)',v=>v<2,'Almost no contrast. A microsecond is the scale that matters here, and it is an awkward one: long enough for relaxation to bite, short enough that most radical pairs do not reach it.'],
+  ['One turn of a free electron spin (\u00b5s)',(v,p)=>p.t<v,'The lifetime is shorter than a single Larmor turn. The field has not had time to do anything to the spins before the pair reacts.']]});
+
+A('quantum-needle',{page:'mag_radical',
+ try:'lengthen the lifetime and watch the spike sharpen.',
+ ok:'A narrow spike a few degrees wide, carrying a tenth of the total change.',
+ start:'A feature only a few degrees wide. This is the quantum needle: with a long-lived pair the avoided crossing produces a sharp directional feature that the smooth anisotropy alone would not.',
+ rules:[
+  ['Width of the spike at half height (\u00b0)',v=>v<5,'A feature only a few degrees wide. This is the quantum needle: with a long-lived pair the avoided crossing produces a sharp directional feature that the smooth anisotropy alone would not.'],
+  ['Height / all of the change (%)',v=>v>20,'The spike carries a fifth of the whole directional change, so it is not a curiosity but the main signal. It needs a lifetime long against the inverse of the hyperfine splitting.'],
+  ['Uncertainty limit of the energy, k/2\u03c0 (kHz)',(v,p)=>v>50,'The lifetime broadens the levels by tens of kilohertz, which is enough to wash out the needle: the feature is only as sharp as the level width allows.'],
+  ['Height of the spike above the value at 75\u00b0',v=>Math.abs(v)<0.002,'Almost no spike. A short lifetime or many nuclei both smear it, and it is the first thing lost when the model is made realistic.']]});
+
+A('field-window',{page:'mag_radical',
+ try:'change the field by a third and watch whether the pattern keeps its shape.',
+ ok:'The pattern survives a thirty per cent change in strength almost unaltered.',
+ start:'The pattern keeps its shape under a large change of field strength, which fits the behaviour of real birds: they adjust to a new intensity over a few days rather than failing outright.',
+ rules:[
+  ['Likeness of the pattern, weaker field',v=>v>0.99,'The pattern keeps its shape under a large change of field strength, which fits the behaviour of real birds: they adjust to a new intensity over a few days rather than failing outright.'],
+  ['Likeness of the pattern, stronger field',v=>v<0.9,'The pattern changes shape with the field strength, which would mean a compass that has to be recalibrated. The functional window of a radical-pair compass is one of its testable predictions.'],
+  ['Contrast at the weaker field (%)',(v,p,m)=>Math.abs(v-m['Contrast at the usual field (%)'])>0.3*m['Contrast at the usual field (%)'],'The contrast itself changes appreciably with strength even where the pattern does not. Intensity and direction are separate questions, and only the direction is the compass.'],
+  ['Contrast at the usual field (%)',(v,p)=>p.B>500,'Far above the Earth\u2019s field. The low-field effect and the high-field effect have opposite signs, and somewhere between them the directional signal passes through nothing.']]});
+
+A('rf-resonances',{page:'mag_radical',
+ try:'look at the strength of the lines below five megahertz.',
+ ok:'Transitions up to about sixty-five megahertz, with real strength in the low-frequency lines.',
+ start:'Appreciable strength in the lines below five megahertz, which is where the disorientation experiments operate: a 1.4 MHz field is the Larmor frequency of a free electron in the Earth’s field and disrupts birds at nanotesla amplitudes. The free-electron Larmor frequency is far below the hyperfine transitions, which is why the effectiveness of a 1.4 MHz field is so striking: it is resonant with the Zeeman splitting, not with the hyperfine structure.',
+ rules:[
+  ['Strength of flavin lines below 5 MHz',v=>v>0.15,'Appreciable strength in the lines below five megahertz, which is where the disorientation experiments operate: a 1.4 MHz field is the Larmor frequency of a free electron in the Earth\u2019s field and disrupts birds at nanotesla amplitudes.'],
+  ['Frequency of a free electron spin (MHz)',(v,p,m)=>v<0.05*m['Highest frequency, partner (MHz)'],'The free-electron Larmor frequency is far below the hyperfine transitions, which is why the effectiveness of a 1.4 MHz field is so striking: it is resonant with the Zeeman splitting, not with the hyperfine structure.'],
+  ['Highest frequency, partner (MHz)',(v,p,m)=>v>m['Highest frequency, flavin (MHz)'],'The partner reaches higher frequencies than the flavin, so a broadband radio field acts on both but a narrow one can be chosen to hit either.'],
+  ['Number of levels',(v,p)=>typeof p.f==='string'&&p.f.indexOf('H6')>=0,'Three nuclei on the flavin multiply the levels and the transitions with them. A real radical pair has a dense spectrum rather than a few lines.']]});
+
+A('rf-disorientation',{page:'mag_radical',
+ try:'turn the radio field parallel to the static one and watch the effect disappear.',
+ ok:'Five hundred nanotesla at the Larmor frequency leaves a sixth of the signal.',
+ start:'Most of the compass signal is destroyed. This is the experiment that pointed hardest at a radical pair: no other proposed magnetoreceptor should care about a nanotesla radio field, and birds demonstrably do. The radio field cannot turn the spins within the pair’s lifetime, so the amplitude is too small to matter at this lifetime.',
+ rules:[
+  ['Part of the signal that is left (%)',v=>v<30,'Most of the compass signal is destroyed. This is the experiment that pointed hardest at a radical pair: no other proposed magnetoreceptor should care about a nanotesla radio field, and birds demonstrably do.'],
+  ['Part of the signal that is left (%)',(v,p)=>v>90&&p.a<10,'With the radio field parallel to the static one there is almost no effect, because a parallel field cannot drive the transitions. That dependence on angle is itself a test.'],
+  ['Time for a half turn by the alternating field (\u00b5s)',(v,p)=>v>p.t,'The radio field cannot turn the spins within the pair\u2019s lifetime, so the amplitude is too small to matter at this lifetime.'],
+  ['Contrast with the alternating field, \u0394\u03a6',(v,p)=>p.f>20,'Far above the Larmor frequency and the main hyperfine lines, where a radio field should do little. The frequency dependence is as diagnostic as the amplitude.']]});
+
+A('compass-relaxation',{page:'mag_radical',
+ try:'shorten the relaxation time and watch the directional signal die before the pair does.',
+ ok:'Relaxation on the same timescale as the lifetime: a third of the signal survives.',
+ start:'Relaxation is faster than the point where half the signal survives, so the spins are losing coherence faster than the field can act on them.',
+ rules:[
+  ['Signal left (%)',v=>v<30,'Relaxation has taken most of the signal. This is the strongest objection to superoxide as the partner: a radical with no nuclear spins also has nothing to slow its spin relaxation, which is fast for a species with orbital degeneracy.'],
+  ['Relaxation time for half of the signal, about (\u00b5s)',(v,p)=>p.x<v,'Relaxation is faster than the point where half the signal survives, so the spins are losing coherence faster than the field can act on them.'],
+  ['Signal left (%)',v=>v>90,'Relaxation is slow enough to be ignored here, which is the comfortable assumption most models make and the hardest one to justify in a protein at body temperature.'],
+  ['Change of the yield with relaxation, \u0394\u03a6',(v,p)=>typeof p.w==='string'&&p.w.indexOf('only')>=0,'Only one radical is relaxing, and that is enough: coherence is a property of the pair, so either partner can destroy it.']]});
+
+A('radical-distance',{page:'mag_radical',
+ try:'tune the exchange against the dipolar coupling and watch them cancel.',
+ ok:'Near the cancellation condition, where the two couplings offset each other.',
+ start:'Close to the condition where exchange and dipolar couplings cancel. That cancellation is what makes a compass possible at a distance where the couplings alone would be far larger than the Earth’s field. The Earth’s field is a small fraction of the dipolar coupling, so without cancellation the singlet and triplet are split far too much for a fifty microtesla field to matter.',
+ rules:[
+  ['J for the best cancellation (mT)',(v,p)=>Math.abs(p.j-v)<0.02*Math.abs(v)+0.002,'Close to the condition where exchange and dipolar couplings cancel. That cancellation is what makes a compass possible at a distance where the couplings alone would be far larger than the Earth\u2019s field.'],
+  ['Earth\u2019s field / dipolar coupling (%)',v=>v<20,'The Earth\u2019s field is a small fraction of the dipolar coupling, so without cancellation the singlet and triplet are split far too much for a fifty microtesla field to matter.'],
+  ['Signal compared with uncoupled radicals (%)',v=>v<30,'The couplings have suppressed the compass. This is the distance problem: close enough to be a pair, far enough that the field can compete, and the window is narrow.'],
+  ['Distance where D equals the field (nm)',(v,p)=>p.r<v,'Closer than the distance at which the dipolar coupling matches the Earth\u2019s field, so the pair is strongly coupled and needs the exchange to cancel it.']]});
+
+A('molecular-alignment',{page:'mag_radical',
+ try:'open the wobble cone and watch the contrast average away.',
+ ok:'A thirty-degree cone keeps about four fifths of the fixed-molecule contrast.',
+ start:'A well-ordered arrangement, which is what the cryptochrome-in-the-outer-segment picture requires. Measuring that order in a real retina is still an open problem.',
+ rules:[
+  ['Signal left (%)',v=>v<40,'Most of the directional signal has been averaged away by disorder. The anisotropy belongs to the molecular frame, so the receptor molecules have to be held in the tissue: a compass of tumbling molecules is no compass.'],
+  ['Order parameter S',v=>v>0.8,'A well-ordered arrangement, which is what the cryptochrome-in-the-outer-segment picture requires. Measuring that order in a real retina is still an open problem.'],
+  ['Signal left (%)',v=>v>90,'Nearly all the contrast survives this much disorder, which is encouraging: perfect alignment is not needed, only enough.'],
+  ['Contrast with this order (%)',(v,p)=>typeof p.m==='string'&&p.m.indexOf('right angles')>=0,'Two populations at right angles, which can preserve a pattern while averaging the overall contrast. How the molecules are arranged matters as much as how well.']]});
+
+/* Magnetism Academy: magnetic field effects on chemistry */
+
+A('energy-comparison',{page:'mag_effects',
+ try:'raise the field until the spin energy matches kT and see how large it has to be.',
+ ok:'The spin energy is ten million times smaller than kT, and the chemistry still notices.',
+ start:'Hundreds of tesla would be needed for the spin energy to match kT at this temperature. This is the whole paradox of magnetic field effects, and the resolution is kinetic rather than thermodynamic: the field changes a rate, not an equilibrium. The spin energy is a millionth of kT or less. Nothing about populations can change; what changes is the coherent evolution of a pair of spins that is not yet in equilibrium with anything.',
+ rules:[
+  ['Field for an electron spin energy of 1 kT (T)',v=>v>100,'Hundreds of tesla would be needed for the spin energy to match kT at this temperature. This is the whole paradox of magnetic field effects, and the resolution is kinetic rather than thermodynamic: the field changes a rate, not an equilibrium.'],
+  ['Electron spin energy / heat energy',v=>v<1e-5,'The spin energy is a millionth of kT or less. Nothing about populations can change; what changes is the coherent evolution of a pair of spins that is not yet in equilibrium with anything.'],
+  ['Magnetite chain / heat energy',v=>v>1,'A magnetite chain does beat kT, which is exactly why it is the other candidate mechanism: a permanent moment large enough to be turned by the Earth\u2019s field needs no quantum coherence at all.'],
+  ['Magnetite chain / heat energy',v=>v<1,'Even the magnetite chain now falls below kT, so thermal buffeting would scramble it. The size of the crystal chain is not incidental: it is what makes the mechanism work.']]});
+
+A('field-ranges',{page:'mag_effects',
+ try:'raise the field to ten tesla and watch the g-value mechanism take over.',
+ ok:'Several regimes at once: a low-field effect, a half-field feature and a g-value effect above.',
+ start:'The g-value mechanism needs a much larger field than the hyperfine one, which is why the two show up in different experiments: millitesla for hyperfine, tesla for g values. The lifetime limit is only a few microtesla, so a pair this long-lived can respond to the Earth’s field. That limit, not the hyperfine coupling, is what sets the smallest useful field.',
+ rules:[
+  ['Field where different g values start to matter (mT)',(v,p,m)=>v>3*m['Half field from the hyperfine couplings (mT)'],'The g-value mechanism needs a much larger field than the hyperfine one, which is why the two show up in different experiments: millitesla for hyperfine, tesla for g values.'],
+  ['Field for the lifetime limit, 1/(\u03b3\u03c4) (mT)',v=>v<0.01,'The lifetime limit is only a few microtesla, so a pair this long-lived can respond to the Earth\u2019s field. That limit, not the hyperfine coupling, is what sets the smallest useful field.'],
+  ['Change at 10 mT (%)',(v,p,m)=>Math.abs(v-m['Change at 10 T (%)'])<1,'The effect has saturated well below ten millitesla, so everything above is the same plateau. A difference between ten millitesla and ten tesla would mean a g-value contribution.'],
+  ['Half field from the hyperfine couplings (mT)',v=>v>5,'Large hyperfine couplings push the half field well above the Earth\u2019s field. A pair like this responds to laboratory fields and not to geomagnetic ones.']]});
+
+A('semiclassical-spins',{page:'mag_effects',
+ try:'reduce the nuclei to one and watch the semiclassical picture fail.',
+ ok:'Four protons each: the semiclassical and exact curves agree closely.',
+ start:'The exact calculation is already at thirty-two levels per radical, and it grows as a power of the number of nuclei. That growth is why the semiclassical shortcut was invented. The applied field is well below the random hyperfine field, which is the low-field regime where the field can only perturb the mixing rather than control it.',
+ rules:[
+  ['Typical difference of the curves',v=>v<0.02,'The semiclassical and exact treatments agree, which is the useful result: with enough nuclei the hyperfine field behaves as a classical random vector and the quantum calculation can be skipped.'],
+  ['Typical difference of the curves',v=>v>0.06,'The two treatments disagree appreciably. With few nuclei the hyperfine field is not a smooth distribution and the discrete level structure matters: that is where the low-field effect and the quantum needle live.'],
+  ['Levels in the exact calculation',(v,p)=>p.n>=4,'The exact calculation is already at thirty-two levels per radical, and it grows as a power of the number of nuclei. That growth is why the semiclassical shortcut was invented.'],
+  ['Random field of radical 1, one axis (mT)',(v,p)=>Math.abs(p.B)<v/10,'The applied field is well below the random hyperfine field, which is the low-field regime where the field can only perturb the mixing rather than control it.']]});
+
+A('half-field',{page:'mag_effects',
+ try:'lengthen the lifetime and watch the low-field effect appear below the half field.',
+ ok:'A half field near 1.4 millitesla, close to the hyperfine estimate.',
+ start:'The calculated half field is close to the simple hyperfine estimate, which is why the estimate is worth knowing: the field at which half the effect appears is set by the size of the couplings, not by anything about the kinetics. A low-field effect of opposite sign to the high-field one. It comes from the level crossings that a weak field lifts, and it is the reason a weak field can do the opposite of a strong one.',
+ rules:[
+  ['Half field, calculated (mT)',(v,p,m)=>Math.abs(v-m['Estimate from the hyperfine couplings (mT)'])<0.3*v,'The calculated half field is close to the simple hyperfine estimate, which is why the estimate is worth knowing: the field at which half the effect appears is set by the size of the couplings, not by anything about the kinetics.'],
+  ['Largest low-field effect (%)',(v,p,m)=>Math.abs(v)>2&&v*m['Change of the yield at strong field (%)']<0,'A low-field effect of opposite sign to the high-field one. It comes from the level crossings that a weak field lifts, and it is the reason a weak field can do the opposite of a strong one.'],
+  ['Extra width from the lifetime, 1/(\u03b3\u03c4) (mT)',(v,p,m)=>v>0.3*m['Half field, calculated (mT)'],'The lifetime broadening is a sizeable fraction of the half field, so the measured curve is wider than the hyperfine couplings alone would make it. Short-lived pairs give blurred field dependences.'],
+  ['Change of the yield at strong field (%)',v=>Math.abs(v)<2,'Barely any effect at strong field. With couplings this small or a lifetime this short there is nothing for the field to act on.']]});
+
+A('micelle-cage',{page:'mag_effects',
+ try:'shorten the correlation time and watch relaxation stop limiting the escape.',
+ ok:'A fourfold change in escape between zero field and two hundred millitesla.',
+ start:'The field more than doubles the escape yield. Micelles give the largest field effects in solution chemistry precisely because the cage holds the pair together long enough for the spins to evolve. A large effect, well beyond anything a thermodynamic argument allows. The field is not changing an energy; it is closing two of the four spin channels back to the singlet.',
+ rules:[
+  ['Ratio',v=>v>2,'The field more than doubles the escape yield. Micelles give the largest field effects in solution chemistry precisely because the cage holds the pair together long enough for the spins to evolve.'],
+  ['Relaxation of T\u208a and T\u208b in the field (1/\u00b5s)',(v,p,m)=>v>1,'Relaxation of the outer triplet levels is fast, which refills the channel the field was meant to close. This is why the field effect in micelles passes through a maximum and then falls at high field.'],
+  ['Escaped radicals in the field (%)',(v,p,m)=>v>4*m['Escaped radicals without a field (%)'],'A large effect, well beyond anything a thermodynamic argument allows. The field is not changing an energy; it is closing two of the four spin channels back to the singlet.'],
+  ['Ratio',v=>v<1.2,'Almost no effect. Either escape is too fast for the spins to evolve, or relaxation is fast enough to keep all four states in communication.']]});
+
+A('reaction-centre',{page:'mag_effects',
+ try:'raise the field to thirty tesla and watch the triplet yield climb again.',
+ ok:'The field halves the triplet yield, with a half field of a few millitesla.',
+ start:'The maximum sits where the field matches twice the exchange coupling, which is the level crossing of the singlet with one triplet sublevel. That is how J is measured in a reaction centre: from the field at which the triplet yield peaks. At tens of tesla the triplet yield rises again, because the difference in g values takes over from the hyperfine mechanism. Both regimes were measured in bacterial reaction centres in the 1970s and 80s.',
+ rules:[
+  ['Field of the largest triplet yield (mT)',(v,p)=>Math.abs(2*p.J-v)<0.5||Math.abs(v-2*Math.abs(p.J))<0.5,'The maximum sits where the field matches twice the exchange coupling, which is the level crossing of the singlet with one triplet sublevel. That is how J is measured in a reaction centre: from the field at which the triplet yield peaks.'],
+  ['Triplet yield at 30 T (%)',(v,p,m)=>v>2*m['Triplet yield at the largest field (%)'],'At tens of tesla the triplet yield rises again, because the difference in g values takes over from the hyperfine mechanism. Both regimes were measured in bacterial reaction centres in the 1970s and 80s.'],
+  ['Ratio to zero field',v=>v<0.6,'The field nearly halves the triplet yield. This is one of the best-characterized magnetic field effects in biology, and it is also why the reaction centre is cited as proof that the mechanism can work in a protein.'],
+  ['Mean lifetime, singlet and triplet (ns)',(v,p)=>p.t>10*p.s,'The triplet pair returns much faster than the singlet, so the yield is set by a race the triplet usually loses. The field changes who enters that race, not how it is run.']]});
+
+A('enzyme-field-effect',{page:'mag_effects',
+ try:'lower the substrate and watch the effect move from kcat to kcat over KM.',
+ ok:'A field change in the pair\u2019s return propagates to a large change in kcat.',
+ start:'A large change in the catalytic rate from a modest change in the pair’s return. The enzyme amplifies, because the field acts on a step that is partly rate-limiting: that is the claim behind field effects on B12 enzymes and on cryptochrome-related kinetics. Only a small fraction of pairs go forward, so the return is dominant and the field has something to work with. A step that already goes forward every time cannot be helped.',
+ rules:[
+  ['Change of k_cat (%)',v=>Math.abs(v)>30,'A large change in the catalytic rate from a modest change in the pair\u2019s return. The enzyme amplifies, because the field acts on a step that is partly rate-limiting: that is the claim behind field effects on B12 enzymes and on cryptochrome-related kinetics.'],
+  ['Pairs that go forward at zero field (%)',v=>v<20,'Only a small fraction of pairs go forward, so the return is dominant and the field has something to work with. A step that already goes forward every time cannot be helped.'],
+  ['Change of k_cat (%)',v=>Math.abs(v)<5,'Almost no change in kcat, even though the pair\u2019s chemistry responds. The step the field acts on is not rate-limiting here, and the amplification is lost.'],
+  ['Change of the rate at this substrate level (%)',(v,p,m)=>Math.abs(v-m['Change of k_cat (%)'])>10,'The effect on the rate at this substrate concentration differs from the effect on kcat, which is worth remembering when comparing experiments: whether a field effect is seen can depend on how the assay was run.']]});
+
+A('reactive-oxygen',{page:'mag_effects',
+ try:'shorten the relaxation time of superoxide and watch the effect disappear.',
+ ok:'Four fifths superoxide, and a few per cent of field dependence in the split.',
+ start:'A field effect of several per cent on the peroxide yield. Measured changes in reactive oxygen species under weak fields are reported, and whether they come from a radical pair is still argued.',
+ rules:[
+  ['Change of superoxide without a field (%, against 50 \u00b5T)',v=>Math.abs(v)<0.5,'Essentially no field dependence in the product split. If the fast relaxation of superoxide is included honestly, this is usually the answer, and it is the main objection to the superoxide version of the mechanism.'],
+  ['Change of peroxide without a field (%, against 50 \u00b5T)',v=>Math.abs(v)>3,'A field effect of several per cent on the peroxide yield. Measured changes in reactive oxygen species under weak fields are reported, and whether they come from a radical pair is still argued.'],
+  ['Superoxide (% of the pairs)',v=>v>90,'Nearly all the pairs end as superoxide, so the branch the field could act on carries almost no flux. The effect lives in the minority channel.'],
+  ['Change of superoxide without a field (%, against 50 \u00b5T)',(v,p)=>p.x<10,'A relaxation time of a few nanoseconds, which is realistic for superoxide and leaves no time for the field to act. Spin-orbit coupling in a species with orbital degeneracy is what does it.']]});
+
+A('lipid-peroxidation',{page:'mag_effects',
+ try:'remove the vitamin E and watch the chain run unchecked.',
+ ok:'A ten per cent change in termination becomes five per cent in the peroxide formed.',
+ start:'A thousand propagation steps for each initiation, which is the amplification a chain reaction gives: a small change in one radical step becomes a large change in product.',
+ rules:[
+  ['Chain length without vitamin E',v=>v>1000,'A thousand propagation steps for each initiation, which is the amplification a chain reaction gives: a small change in one radical step becomes a large change in product.'],
+  ['Change (%)',(v,p)=>Math.abs(v)>Math.abs(p.f),'The change in product exceeds the change in the termination step itself, which is the point of the chain: the square-root dependence on termination still leaves an amplifier.'],
+  ['Protection time by vitamin E (h)',(v,p)=>p.h<v,'Still inside the protected period, where the antioxidant is consuming the chain-carrying radicals. Nothing much happens until it is used up, and then it happens quickly.'],
+  ['Change (%)',v=>Math.abs(v)<1,'Almost no change in the peroxide. Chain amplification is not automatic: it needs the field to act on a step that controls the chain length.']]});
+
+A('switch-amplifier',{page:'mag_effects',
+ try:'move the signal away from the tipping point and watch the amplification vanish.',
+ ok:'A five per cent signal change becomes a two-hundred per cent change in state.',
+ start:'Tenfold amplification or more, because the system sits near its tipping point. This is the standard answer to the objection that the primary field effect is too small to matter: biology is full of switches. The system is bistable, so a small push can flip it between two states and it will stay there. That is amplification and memory in one, and it needs no further machinery.',
+ rules:[
+  ['Amplification',v=>v>10,'Tenfold amplification or more, because the system sits near its tipping point. This is the standard answer to the objection that the primary field effect is too small to matter: biology is full of switches.'],
+  ['Stable states without a field',v=>v>1,'The system is bistable, so a small push can flip it between two states and it will stay there. That is amplification and memory in one, and it needs no further machinery.'],
+  ['Tipping point of the signal',(v,p)=>Math.abs(p.s-v)>0.1,'The signal is well away from the tipping point, so the response is nearly linear and the amplification is gone. Living near a bifurcation is what buys the gain, and it is also what makes the system noisy.'],
+  ['Change of the state (%)',v=>Math.abs(v)<10,'The state barely moves. A switch only amplifies in the narrow region where it is about to flip.']]});
+
+A('oxygen-gradient',{page:'mag_effects',
+ try:'raise the field to tens of tesla and watch how little the enrichment changes.',
+ ok:'Oxygen is paramagnetic and the field still does essentially nothing to it.',
+ start:'The enrichment is a thousandth of a per cent. Oxygen is the most paramagnetic common molecule and a 1.5 tesla field still cannot concentrate it against diffusion: this is the arithmetic that disposes of many claims about magnets and oxygen in tissue. The magnetic drift moves a molecule a tiny fraction of how far diffusion carries it in the same second. Any ordering the field imposes is erased immediately.',
+ rules:[
+  ['Enrichment at the strong end in equilibrium (%)',v=>Math.abs(v)<0.1,'The enrichment is a thousandth of a per cent. Oxygen is the most paramagnetic common molecule and a 1.5 tesla field still cannot concentrate it against diffusion: this is the arithmetic that disposes of many claims about magnets and oxygen in tissue.'],
+  ['Drift speed of one molecule at the strong end (nm/s)',(v,p,m)=>v*1e-3<0.01*m['Diffusion distance in one second (\u00b5m)'],'The magnetic drift moves a molecule a tiny fraction of how far diffusion carries it in the same second. Any ordering the field imposes is erased immediately.'],
+  ['Magnetic energy of one molecule / heat energy',v=>v>0.01,'The magnetic energy is approaching a per cent of kT, which needs a field of tens of tesla. Even then the enrichment is small, and such fields exist in a handful of laboratories.'],
+  ['Molar susceptibility of O\u2082 (10\u207b\u2076 cm\u00b3/mol, cgs)',v=>v>1000,'Oxygen\u2019s susceptibility is a thousand times a typical diamagnetic molecule\u2019s, which is why magnetic levitation of liquid oxygen is easy and why pulling dissolved oxygen about still is not.']]});
+
+A('equilibrium-shift',{page:'mag_effects',
+ try:'raise the field to a hundred tesla and watch the equilibrium barely move.',
+ ok:'Ten tesla moves the equilibrium constant by a fifth of a per cent.',
+ start:'Under one per cent, at ten tesla, for a reaction that makes four unpaired electrons. Thermodynamic magnetic effects on chemical equilibria are real and negligible, which is exactly why the kinetic radical-pair route is the interesting one. A few joules per mole, against the kilojoules that ordinary chemistry deals in. No equilibrium of consequence moves on this.',
+ rules:[
+  ['Change of the equilibrium constant (%)',v=>Math.abs(v)<1,'Under one per cent, at ten tesla, for a reaction that makes four unpaired electrons. Thermodynamic magnetic effects on chemical equilibria are real and negligible, which is exactly why the kinetic radical-pair route is the interesting one.'],
+  ['Change of the free energy (J/mol)',v=>Math.abs(v)<100,'A few joules per mole, against the kilojoules that ordinary chemistry deals in. No equilibrium of consequence moves on this.'],
+  ['Part of the unpaired electrons (J/mol)',(v,p,m)=>Math.abs(v)>10*Math.abs(m['Diamagnetic part (J/mol)']),'The paramagnetic term dominates the diamagnetic one, as it must: unpaired electrons respond to a field far more strongly than closed shells do.'],
+  ['Change of the equilibrium constant (%)',(v,p)=>p.T<20,'At a few kelvin the paramagnetic term scales as one over temperature and the effect becomes real. Magnetochemistry at low temperature is a different subject from magnetochemistry at body temperature.']]});
+
+A('ion-cyclotron-claim',{page:'mag_effects',
+ try:'lengthen the time between collisions and see what it would take for a resonance to survive.',
+ ok:'A trillion collisions per orbit: the proposed resonance cannot exist.',
+ start:'The ion is scattered more than a trillion times before completing one orbit, so there is no orbit and no resonance. Ion cyclotron resonance in cells is not a small effect; it is a category error, and this calculation is how to show it. The ion turns through a billionth of a degree between collisions. The cyclotron picture needs a free ion in a vacuum, which is not what a cell contains.',
+ rules:[
+  ['Can there be a resonance?',v=>typeof v==='string'&&v.indexOf('no')>=0,'The ion is scattered more than a trillion times before completing one orbit, so there is no orbit and no resonance. Ion cyclotron resonance in cells is not a small effect; it is a category error, and this calculation is how to show it.'],
+  ['Turn between two collisions (\u00b0)',v=>v<1e-6,'The ion turns through a billionth of a degree between collisions. The cyclotron picture needs a free ion in a vacuum, which is not what a cell contains.'],
+  ['Collisions during one full turn',v=>v<1,'Fewer than one collision per orbit, which is the vacuum limit the mechanism assumes. It needs a time between collisions no solution at any temperature provides.'],
+  ['Magnetic energy scale \u0127\u03c9 / heat energy',v=>v<1e-9,'The quantum of the cyclotron motion is a billionth of kT or less. Even without collisions there would be nothing to resolve.']]});
+
+/* Magnetism Academy: cryptochrome */
+
+A('flavin-absorption',{page:'mag_crypto',
+ try:'move the light to the blue and compare how much the radical absorbs.',
+ ok:'Blue light at 450 nm: a photon every seven hours for each flavin.',
+ start:'More than an hour between photons for each molecule. That is the real condition at dawn and dusk, and it is why a receptor needs millions of molecules rather than a bright signal from a few. The oxidized flavin absorbs this light far better than the radical does, which is what makes blue the natural excitation: it starts the photocycle without re-exciting what the photocycle makes.',
+ rules:[
+  ['Mean waiting time for a photon (s)',v=>v>3600,'More than an hour between photons for each molecule. That is the real condition at dawn and dusk, and it is why a receptor needs millions of molecules rather than a bright signal from a few.'],
+  ['Oxidized / radical absorption at this light',v=>v>5,'The oxidized flavin absorbs this light far better than the radical does, which is what makes blue the natural excitation: it starts the photocycle without re-exciting what the photocycle makes.'],
+  ['Oxidized / radical absorption at this light',v=>v<0.5,'The radical absorbs better than the oxidized flavin here, which is the red and near-infrared region. Light there drives the radical onwards rather than making a pair, and that is used experimentally to probe the photocycle.'],
+  ['Photons absorbed per molecule and hour',v=>v>10,'Several photons an hour per molecule, which is bright daylight rather than twilight. Birds orient best at low light, which fits the slow-photon picture.']]});
+
+A('tunnelling-distance',{page:'mag_crypto',
+ try:'make the whole distance in one jump and compare it with three hops.',
+ ok:'A 0.4 nm hop in seven picoseconds; the chain beats a single long jump.',
+ start:'A single jump across the whole distance takes microseconds or longer, while the chain of hops takes picoseconds. That is the entire argument for a tryptophan chain: tunnelling falls off exponentially, so several short steps beat one long one by many orders of magnitude. Each additional angstrom costs roughly a factor of four in rate. This is the exponential decay of electron tunnelling, and it is why distances in these proteins are quoted to a tenth of a nanometre.',
+ rules:[
+  ['One jump over the whole way',(v,p,m)=>typeof v==='string'&&typeof m['The same way in several hops']==='string'&&/\u00b5s|ms|s$/.test(v),'A single jump across the whole distance takes microseconds or longer, while the chain of hops takes picoseconds. That is the entire argument for a tryptophan chain: tunnelling falls off exponentially, so several short steps beat one long one by many orders of magnitude.'],
+  ['Slowing for each 0.1 nm more (factor)',v=>v>3,'Each additional angstrom costs roughly a factor of four in rate. This is the exponential decay of electron tunnelling, and it is why distances in these proteins are quoted to a tenth of a nanometre.'],
+  ['Rate, log\u2081\u2080 (1/s)',(v,p)=>v<6,'A rate under a microsecond-inverse, which is too slow to compete with anything else the excited flavin can do. Either the distance or the driving force has to improve.'],
+  ['Mean time of the hop',(v,p)=>Math.abs(p.g)>p.l,'The driving force now exceeds the reorganization energy, which puts the hop in the Marcus inverted region: more driving force makes it slower, not faster.']]});
+
+A('tryptophan-chain',{page:'mag_crypto',
+ try:'replace one tryptophan and watch the chain stop before the last pair.',
+ ok:'The chain reaches the fourth tryptophan and lives about a microsecond.',
+ start:'The pair lives about the microsecond the compass needs. The fourth tryptophan was the addition that made the lifetime long enough, and it is present in bird cryptochrome 4 and not in every homologue. Two nanometres between the radicals, which is far enough that the exchange coupling is small and the Earth’s field can compete. That distance is not an accident of the structure.',
+ rules:[
+  ['Fits the compass (needs about 1 \u00b5s)?',v=>typeof v==='string'&&v.indexOf('yes')>=0,'The pair lives about the microsecond the compass needs. The fourth tryptophan was the addition that made the lifetime long enough, and it is present in bird cryptochrome 4 and not in every homologue.'],
+  ['Fits the compass (needs about 1 \u00b5s)?',v=>typeof v==='string'&&v.indexOf('yes')<0,'The pair does not live long enough for a compass. Mutating a tryptophan in the chain does exactly this, and that is the experiment that tests the mechanism in a real protein.'],
+  ['Charge separation left after 1 \u00b5s (%)',v=>v<10,'Almost nothing survives to a microsecond. Whatever spin chemistry happens is over before the Earth\u2019s field has turned the spins once.'],
+  ['Distance of the last pair, about (nm)',v=>v>1.8,'Two nanometres between the radicals, which is far enough that the exchange coupling is small and the Earth\u2019s field can compete. That distance is not an accident of the structure.']]});
+
+A('transient-absorption-field',{page:'mag_crypto',
+ try:'average more traces and watch the difference signal emerge from the noise.',
+ ok:'A twenty per cent field effect on the radical concentration, well above the noise.',
+ start:'A field effect of more than ten per cent on the radical yield. Effects of this size have been measured in isolated cryptochrome in a 28 millitesla field, which is the proof that the protein is magnetically sensitive at all.',
+ rules:[
+  ['Signal / noise at one time point',v=>v<5,'The difference signal is barely above the noise. This is the practical difficulty of the measurement: the effect is a fraction of a per cent of absorbance, and it is found by averaging thousands of alternating field-on and field-off traces.'],
+  ['Field effect on the radicals after 12 \u00b5s (%)',v=>Math.abs(v)>10,'A field effect of more than ten per cent on the radical yield. Effects of this size have been measured in isolated cryptochrome in a 28 millitesla field, which is the proof that the protein is magnetically sensitive at all.'],
+  ['Radicals left after 20 \u00b5s without a field (%)',v=>v<20,'Few radicals survive to twenty microseconds, so there is little left to measure. The field effect is read on the surviving population, not on the pairs.'],
+  ['Largest difference signal (10\u207b\u00b3)',v=>v<1,'A difference of under a milli-absorbance unit. Worth remembering when comparing published effects: the size depends as much on the concentration and path as on the physics.']]});
+
+A('photocycle',{page:'mag_crypto',
+ try:'tune the excitation rate to its best value and watch the difference grow.',
+ ok:'Thirty per cent of the molecules active, with a small steady-state difference.',
+ start:'The excitation rate is away from the value that maximizes the steady-state difference. Too slow and few molecules are active; too fast and they are all saturated, which flattens the difference between directions. The steady state passes on only part of the change in yield, because saturation compresses it. The primary spin effect is not the same as what the cell can read.',
+ rules:[
+  ['Best excitation rate (1/h)',(v,p)=>Math.abs(p.q-v)>0.5*v,'The excitation rate is away from the value that maximizes the steady-state difference. Too slow and few molecules are active; too fast and they are all saturated, which flattens the difference between directions.'],
+  ['Relative difference / change of the yield',v=>v<0.6,'The steady state passes on only part of the change in yield, because saturation compresses it. The primary spin effect is not the same as what the cell can read.'],
+  ['Active molecules, direction 1 (%)',v=>v>80,'Most molecules are already active, so the system is saturated and a change in yield has little room to show. A compass wants to sit on the steep part of this curve.'],
+  ['Difference (% of all molecules)',v=>v<0.2,'Under a fifth of a per cent difference in the active population, which is what the receptor-noise experiment has to work with.']]});
+
+A('light-dark-cycles',{page:'mag_crypto',
+ try:'make the dark reoxidation the sensitive step and watch the light phase stop mattering.',
+ ok:'Only the light step is sensitive here, so the effect tracks the light phase.',
+ start:'The field does nothing in the dark, because the sensitive step only happens under light. Flickering-light experiments are designed to tell exactly this apart: which half of the photocycle the field acts on.',
+ rules:[
+  ['Effect of the field in the dark (%)',v=>Math.abs(v)<0.01,'The field does nothing in the dark, because the sensitive step only happens under light. Flickering-light experiments are designed to tell exactly this apart: which half of the photocycle the field acts on.'],
+  ['Effect of the field in the light (%)',v=>Math.abs(v)<0.01,'The field does nothing during the light phase, so the sensitivity is in the dark reoxidation. A radical pair formed during reoxidation is a real proposal and makes different predictions about light requirements.'],
+  ['Mean active share: no field (%)',(v,p)=>p.D>5*p.L,'A long dark phase against a short light one, so the active state mostly decays between flashes. The duty cycle, not the intensity, is what sets the steady state here.'],
+  ['Effect of the field in the light (%)',(v,p,m)=>Math.abs(v)>0.01&&Math.abs(m['Effect of the field in the dark (%)'])>0.01,'Both steps respond, which is the hardest case to interpret: the light dependence then looks the same whichever step dominates.']]});
+
+A('fluorescence-field',{page:'mag_crypto',
+ try:'raise the field well above the half field and watch the change saturate.',
+ ok:'A four per cent change in fluorescence, with the counting error far below it.',
+ start:'The change is well above the counting error, so this measurement is feasible. Field effects on cellular autofluorescence have been reported this way, and the statistics are the whole argument.',
+ rules:[
+  ['Signal / error',v=>v>20,'The change is well above the counting error, so this measurement is feasible. Field effects on cellular autofluorescence have been reported this way, and the statistics are the whole argument.'],
+  ['Signal / error',v=>v<3,'The change is comparable with the photon counting error. A larger field, more photons or a longer measurement are the only remedies, and the first saturates.'],
+  ['Change of the fluorescence (%)',(v,p,m)=>Math.abs(v)>0.9*Math.abs(m['Largest possible change at high field (%)']),'Near the saturated effect, so raising the field further will not help. The half field is a property of the hyperfine couplings and cannot be tuned by the experimenter.'],
+  ['Molecules in the dark state (%)',v=>v>80,'Most molecules are sitting in the dark state, which both reduces the fluorescence and limits how much the field can change. Lower excitation would give a smaller but cleaner signal.']]});
+
+A('photoselection',{page:'mag_crypto',
+ try:'order the molecules and watch polarized light recover some of the contrast.',
+ ok:'Polarized light on disordered molecules keeps only a fifth of the contrast.',
+ start:'Most of the contrast is lost. Photoselection can pick out a subset of orientations from a disordered sample, but it picks a cone rather than a direction, and the averaging over that cone costs nearly everything. Fixed molecules give several times the contrast that photoselection recovers. The ordering has to be in the tissue, not in the light.',
+ rules:[
+  ['Signal left (%)',v=>v<30,'Most of the contrast is lost. Photoselection can pick out a subset of orientations from a disordered sample, but it picks a cone rather than a direction, and the averaging over that cone costs nearly everything.'],
+  ['Signal left (%)',v=>v>60,'Most of the contrast survives, which needs real molecular order as well as polarized light. Light alone cannot substitute for holding the molecules still.'],
+  ['Contrast with polarized light (%)',v=>v<1,'Essentially no contrast. This is the answer to the suggestion that polarized skylight could supply the direction a disordered receptor lacks.'],
+  ['Contrast of fixed, equal molecules (%)',(v,p,m)=>v>5*m['Contrast with polarized light (%)'],'Fixed molecules give several times the contrast that photoselection recovers. The ordering has to be in the tissue, not in the light.']]});
+
+A('receptor-noise',{page:'mag_crypto',
+ try:'reduce the number of molecules and watch the heading accuracy collapse.',
+ ok:'Four degrees of accuracy from five million molecules in ten thousand cells.',
+ start:'Better than ten degrees, which is about what a bird achieves. The accuracy comes from counting statistics over a very large number of molecules, and this calculation is how the numbers are checked. A single cell carries no directional information at all. The signal exists only in the average over the whole receptor, which is why these estimates run to millions of molecules.',
+ rules:[
+  ['Best possible accuracy of the heading (\u00b0)',v=>v<10,'Better than ten degrees, which is about what a bird achieves. The accuracy comes from counting statistics over a very large number of molecules, and this calculation is how the numbers are checked.'],
+  ['Best possible accuracy of the heading (\u00b0)',v=>v>30,'Worse than thirty degrees, which is no use as a compass. More molecules, more time or more contrast: the accuracy improves only as the square root of the first two.'],
+  ['Contrast needed for 5\u00b0 (%)',(v,p)=>p.c<v,'The contrast is below what five degrees of accuracy needs at this number of molecules. The primary effect and the receptor size trade against each other, and both have to be plausible at once.'],
+  ['Accuracy of one cell (\u00b0)',v=>typeof v==='string','A single cell carries no directional information at all. The signal exists only in the average over the whole receptor, which is why these estimates run to millions of molecules.']]});
+
+A('signal-cascade',{page:'mag_crypto',
+ try:'add a cascade step and watch the amplification compound.',
+ ok:'Two cooperative steps turn a five per cent difference into sixteen.',
+ start:'The difference is smaller than the cell-to-cell scatter, so no single cell can report the direction. Amplification does not remove noise; it amplifies that too.',
+ rules:[
+  ['Amplification',v=>v>5,'Fivefold amplification or more from cooperativity alone. Each step with a Hill coefficient above one multiplies the relative difference, which is how a small primary effect becomes a usable signal.'],
+  ['Signal / scatter of one cell',v=>v<2,'The difference is smaller than the cell-to-cell scatter, so no single cell can report the direction. Amplification does not remove noise; it amplifies that too.'],
+  ['Cells to average for signal / scatter = 5',v=>v>100,'A hundred cells or more must be averaged. That is not a problem for a retina, and it is a reason the receptor is expected to be an array rather than a single detector.'],
+  ['Scatter of one cell from the number of proteins (% of the output)',v=>v>20,'Large scatter from the finite number of proteins in a cell. Cooperative steps are sensitive to this, because they amplify fluctuations in the input as faithfully as they amplify the signal.']]});
+
+/* Magnetism Academy: magnetite */
+
+A('domain-size',{page:'mag_magnetite',
+ try:'shrink the crystal below twenty nanometres and watch it stop remembering.',
+ ok:'Fifty nanometres: a stable single domain, which is what biology builds.',
+ start:'A stable single domain, which is the only size that works as a permanent needle. Magnetotactic bacteria grow crystals in precisely this window, and so does every magnetite particle proposed as a receptor. A single crystal of this size has less than kT of energy in the Earth’s field, which is why bacteria build chains rather than relying on one crystal.',
+ rules:[
+  ['State of the crystal',v=>typeof v==='string'&&v.indexOf('stable single domain')>=0,'A stable single domain, which is the only size that works as a permanent needle. Magnetotactic bacteria grow crystals in precisely this window, and so does every magnetite particle proposed as a receptor.'],
+  ['State of the crystal',v=>typeof v==='string'&&v.indexOf('super')>=0,'Superparamagnetic: the moment flips by itself, so the crystal has no memory and cannot act as a needle. It can still respond to a field, which is the basis of the alternative receptor designs.'],
+  ['State of the crystal',v=>typeof v==='string'&&(v.indexOf('vortex')>=0||v.indexOf('several')>=0),'Too large: the crystal breaks into domains that partly cancel, so the moment per unit volume falls. The useful window is only a few tens of nanometres wide.'],
+  ['Energy in 50 \u00b5T / heat energy',v=>v<1,'A single crystal of this size has less than kT of energy in the Earth\u2019s field, which is why bacteria build chains rather than relying on one crystal.']]});
+
+A('stoner-wohlfarth',{page:'mag_magnetite',
+ try:'set the field at forty-five degrees and find the easiest switching angle.',
+ ok:'Thirty degrees off the axis: switching at half the along-axis field.',
+ start:'The switching field is hundreds of times the Earth’s field, so a geomagnetic field can turn a crystal but never remagnetize it. That separation is what the pulse experiments exploit. Close to the easiest angle, where switching takes half the along-axis field. The astroid shape of this dependence is the signature of coherent rotation in a single domain.',
+ rules:[
+  ['Switching field / Earth\u2019s field',v=>v>100,'The switching field is hundreds of times the Earth\u2019s field, so a geomagnetic field can turn a crystal but never remagnetize it. That separation is what the pulse experiments exploit.'],
+  ['Switching field at this angle (mT)',(v,p,m)=>Math.abs(v-m['Smallest switching field, at 45\u00b0 (mT)'])<0.05*v,'Close to the easiest angle, where switching takes half the along-axis field. The astroid shape of this dependence is the signature of coherent rotation in a single domain.'],
+  ['Remaining magnetization / largest value',v=>v>0.9,'Nearly all the magnetization is retained when the field is removed, which is what makes the crystal a permanent needle.'],
+  ['Largest switching field, along the axis (mT)',(v,p)=>p.B<v,'The applied field never reaches the switching field, so the loop will not close. Worth raising the field range to see the whole hysteresis.']]});
+
+A('superparamagnetism',{page:'mag_magnetite',
+ try:'lower the temperature below blocking and watch the flipping stop.',
+ ok:'Above the blocking temperature: the moment flips freely on this timescale.',
+ start:'The moment flips faster than the measurement, so the particle looks non-magnetic on average. Blocking is a statement about timescales, not about the material: the same particle is blocked in a faster measurement. Flipping in under a microsecond, which is fast enough to show up in EPR or Mossbauer and not in a magnetometer. Which technique is used decides what the particle appears to be.',
+ rules:[
+  ['State in this measurement',v=>typeof v==='string'&&v.indexOf('flips freely')>=0,'The moment flips faster than the measurement, so the particle looks non-magnetic on average. Blocking is a statement about timescales, not about the material: the same particle is blocked in a faster measurement.'],
+  ['Barrier / heat energy',v=>v>25,'A barrier of more than twenty-five kT, which is the usual criterion for stability over laboratory times. Below that the moment leaks away by thermal flipping.'],
+  ['Time between flips at this temperature (s)',v=>typeof v==='number'&&v<1e-6,'Flipping in under a microsecond, which is fast enough to show up in EPR or Mossbauer and not in a magnetometer. Which technique is used decides what the particle appears to be.'],
+  ['Blocking temperature (K)',(v,p)=>p.T<v,'Below the blocking temperature, so the moment is frozen for this measurement. Zero-field-cooled and field-cooled curves diverge at exactly this point, which is how it is measured.']]});
+
+A('langevin-magnetization',{page:'mag_magnetite',
+ try:'drop to the Earth\u2019s field and watch the alignment become almost nothing.',
+ ok:'Twenty millitesla gives half alignment; the Earth\u2019s field gives a thousandth.',
+ start:'Loose particles are barely aligned by the Earth’s field: under a per cent. A free particle is not a compass, which is why the bacterial chain is held rigidly by a protein filament. Tens of thousands of Bohr magnetons in one particle, which is what makes nanoparticle magnetism so different from molecular magnetism: the moments add coherently inside a single domain.',
+ rules:[
+  ['Alignment in the Earth\u2019s field',v=>v<0.01,'Loose particles are barely aligned by the Earth\u2019s field: under a per cent. A free particle is not a compass, which is why the bacterial chain is held rigidly by a protein filament.'],
+  ['Magnetic energy / heat energy',v=>v>5,'Well into saturation, where the Langevin function flattens. Raising the field further cannot align the particles any better.'],
+  ['Field where both energies are equal (mT)',(v,p)=>p.B<v/10,'The field is far below the point where magnetic and thermal energies match, so the response is linear and small: this is the susceptibility regime.'],
+  ['Moment of one particle (Bohr magnetons)',v=>v>1e4,'Tens of thousands of Bohr magnetons in one particle, which is what makes nanoparticle magnetism so different from molecular magnetism: the moments add coherently inside a single domain.']]});
+
+A('magnetosome-chain',{page:'mag_magnetite',
+ try:'shorten the chain and watch the alignment fall away.',
+ ok:'Twenty crystals: fourteen kT in the Earth\u2019s field and a firm alignment.',
+ start:'Ten kT or more in the Earth’s field, which is what the chain is for: it adds the moments of many crystals so that one cell can be turned by a fifty microtesla field. Fewer than ten crystals suffice for a usable alignment, and real bacteria build twenty to forty. The margin is deliberate: the chain also has to survive division.',
+ rules:[
+  ['Magnetic energy / heat energy',v=>v>10,'Ten kT or more in the Earth\u2019s field, which is what the chain is for: it adds the moments of many crystals so that one cell can be turned by a fifty microtesla field.'],
+  ['Crystals for an alignment of 0.67 in 50 \u00b5T',v=>v<10,'Fewer than ten crystals suffice for a usable alignment, and real bacteria build twenty to forty. The margin is deliberate: the chain also has to survive division.'],
+  ['Typical angle to the field (\u00b0)',v=>v>40,'The cell wanders far from the field direction, so this chain is too short or the field too weak. Magnetotaxis needs the alignment to beat rotational diffusion.'],
+  ['Energy that holds the chain / heat energy',v=>v>1000,'The chain is held together thousands of times more strongly than thermal energy could break it, which is why the crystals stay in line and the cell can be a rigid needle.']]});
+
+A('magnetotaxis',{page:'mag_magnetite',
+ try:'turn the field off and watch the cells forget which way they were going.',
+ ok:'Forty-five microns a second along the field, close to the theory.',
+ start:'The cell turns into the field faster than diffusion can randomize it, which is the condition for magnetotaxis. Both times are of order a second, which is why the moment has to be as large as it is. The simulated speed matches the Langevin prediction, which is a useful check: the alignment statistics of a swimming cell are the same as those of a particle in a field.',
+ rules:[
+  ['Time to turn into the field (s)',(v,p,m)=>v<m['Time to forget the direction without a field (s)'],'The cell turns into the field faster than diffusion can randomize it, which is the condition for magnetotaxis. Both times are of order a second, which is why the moment has to be as large as it is.'],
+  ['Mean speed along the field, simulation (\u00b5m/s)',(v,p,m)=>Math.abs(v-m['Theory: v \u00b7 L(MB/kT) (\u00b5m/s)'])<0.1*v,'The simulated speed matches the Langevin prediction, which is a useful check: the alignment statistics of a swimming cell are the same as those of a particle in a field.'],
+  ['Magnetic energy / heat energy',v=>v<1,'Less than kT, so the cells are barely aligned and swim nearly at random. Magnetotaxis is not a sense of direction here; it is a bias.'],
+  ['Mean speed along the field, simulation (\u00b5m/s)',(v,p)=>p.B===0,'With no field the net speed along any axis averages to nothing, however fast the cells swim. The experiment that shows magnetotaxis is this one with the magnet taken away.']]});
+
+A('torque-channel',{page:'mag_magnetite',
+ try:'lengthen the lever arm and watch the force on the gate grow.',
+ ok:'A hundred and twenty piconewton-nanometres of torque: enough to bias a channel.',
+ start:'More than ten kT of torque in the Earth’s field, which is the attraction of the magnetite hypothesis: it needs no coherence, no light and no quantum argument, only a crystal and a lever. The thermal fluctuation of the tether exceeds the magnetic force on the gate, so a single channel cannot report the direction. Averaging over many channels is what recovers it.',
+ rules:[
+  ['Torque / heat energy',v=>v>10,'More than ten kT of torque in the Earth\u2019s field, which is the attraction of the magnetite hypothesis: it needs no coherence, no light and no quantum argument, only a crystal and a lever.'],
+  ['Heat trembling of the tether (pN)',(v,p,m)=>v>m['Largest force on the gate (pN)'],'The thermal fluctuation of the tether exceeds the magnetic force on the gate, so a single channel cannot report the direction. Averaging over many channels is what recovers it.'],
+  ['Smallest direction change that all channels can report (\u00b0)',v=>v<5,'Better than five degrees from a thousand channels, which would be a serviceable compass. The averaging, not the primary torque, is doing most of the work.'],
+  ['Change of the open share between the extremes (%)',v=>v<2,'Only a couple of per cent change in opening between the two extreme orientations. A stiffer tether or a longer lever would help, and both have anatomical limits.']]});
+
+A('intensity-receptor',{page:'mag_magnetite',
+ try:'reduce the cells and watch the detectable change in field grow.',
+ ok:'Twenty nanotesla detectable: a magnetic map would need about seven kilometres.',
+ start:'Better than a thousandth of the field, which is the sensitivity a magnetic map would require. Birds are reported to detect changes of this order, and this is the arithmetic of whether that is plausible. Within twenty kilometres, which would make a usable positional signal against the natural gradient of the field. Anything much coarser and the map is no map.',
+ rules:[
+  ['As a share of the field (%)',v=>v<0.1,'Better than a thousandth of the field, which is the sensitivity a magnetic map would require. Birds are reported to detect changes of this order, and this is the arithmetic of whether that is plausible.'],
+  ['Distance for this change at 3 nT/km (km)',v=>v<20,'Within twenty kilometres, which would make a usable positional signal against the natural gradient of the field. Anything much coarser and the map is no map.'],
+  ['Smallest change for one cell (nT)',(v,p,m)=>v>100*m['Smallest change of the field that all cells can report (nT)'],'A single cell is a hundred times worse than the array, because the noise averages down as the square root of the number of independent measurements.'],
+  ['Mean alignment',v=>v>0.95,'Nearly fully aligned, which is bad for an intensity receptor: a saturated response has no sensitivity left. The best place to sit is on the steep part of the Langevin curve.']]});
+
+A('pulse-experiment',{page:'mag_magnetite',
+ try:'reduce the pulse below the switching field and watch the reversals stop.',
+ ok:'A hundred millitesla pulse reverses nearly half the crystals.',
+ start:'Nearly half the crystals reversed, which is what a strong pulse does to a randomly oriented population. Pulse remagnetization changes the behaviour of birds, and nothing but magnetite should care about it. The population is left with a large net moment where it had none, which is the magnetic signature the behavioural experiments are built on.',
+ rules:[
+  ['Pulse against the switching field',v=>v<1,'The pulse is weaker than the typical switching field, so few crystals reverse and the experiment has no effect to interpret. The strong-pulse experiments use fields of a hundred millitesla for exactly this reason.'],
+  ['Crystals reversed by the pulse (%)',v=>v>40,'Nearly half the crystals reversed, which is what a strong pulse does to a randomly oriented population. Pulse remagnetization changes the behaviour of birds, and nothing but magnetite should care about it.'],
+  ['Pulse for 90 % of the possible reversals (mT)',(v,p)=>p.B<v,'The pulse is below what would reverse nine tenths of the crystals, so the treatment is partial. A dose-response in pulse strength is the cleanest version of this experiment.'],
+  ['Net moment after',v=>Math.abs(v)>0.8,'The population is left with a large net moment where it had none, which is the magnetic signature the behavioural experiments are built on.']]});
+
+A('iron-protein-limits',{page:'mag_magnetite',
+ try:'switch to magnetite of the same size and watch the factor of ten thousand appear.',
+ ok:'Ferritin is ten thousand times short of one kT: no receptor here.',
+ start:'Short of kT by a factor of a hundred or more. Ferritin and iron-sulfur clusters are often proposed as magnetoreceptors, and this is why they do not work: the iron is antiferromagnetically ordered, so the moments cancel instead of adding. Two such proteins attract each other a millionth of kT or less, so they will not assemble into anything. Whatever iron-rich structures are seen in tissue, this rules out their being held together magnetically.',
+ rules:[
+  ['Factor missing to 1 kT',v=>v>100,'Short of kT by a factor of a hundred or more. Ferritin and iron-sulfur clusters are often proposed as magnetoreceptors, and this is why they do not work: the iron is antiferromagnetically ordered, so the moments cancel instead of adding.'],
+  ['Factor missing to 1 kT',v=>v<2,'Within reach of kT, which only happens for ferrimagnetic ordering: the same iron atoms in magnetite rather than in ferritin. Ordering, not the amount of iron, is what decides.'],
+  ['Magnetic moment in this field (Bohr magnetons)',v=>v>1000,'Thousands of Bohr magnetons, which means the moments are adding coherently. That is magnetite, not a protein with iron in it.'],
+  ['Attraction of two proteins / heat energy',v=>v<1e-6,'Two such proteins attract each other a millionth of kT or less, so they will not assemble into anything. Whatever iron-rich structures are seen in tissue, this rules out their being held together magnetically.']]});
+
+A('cluster-membrane',{page:'mag_magnetite',
+ try:'soften the cluster and watch the field deform it.',
+ ok:'A slight elongation: the magnetic Bond number is of order one.',
+ start:'Less than kT even for a micron-sized cluster, so thermal motion dominates its shape. The soft-cluster proposals need the energy to beat kT before anything else about them matters. The deformation gains a hundredth of kT, so it will be swamped by thermal fluctuations of the same interface. The signal and the noise come from the same softness.',
+ rules:[
+  ['Magnetic energy / heat energy',v=>v<1,'Less than kT even for a micron-sized cluster, so thermal motion dominates its shape. The soft-cluster proposals need the energy to beat kT before anything else about them matters.'],
+  ['Magnetic Bond number',v=>v>1,'Magnetic stress exceeds surface tension, so the cluster really does deform in the field. That is the premise of the deformable-cluster receptor, and it needs a very soft interface.'],
+  ['Length / width in the field',v=>v>1.2,'A twenty per cent elongation, which a cell could plausibly detect through its membrane. Whether anything in a cell is this soft is the open question.'],
+  ['Energy gained by the change of shape / heat energy',v=>v<0.01,'The deformation gains a hundredth of kT, so it will be swamped by thermal fluctuations of the same interface. The signal and the noise come from the same softness.']]});
+
+/* Magnetism Academy: behavioural experiments */
+
+A('rayleigh-test',{page:'mag_behaviour',
+ try:'send half the animals the opposite way and watch the mean vector collapse.',
+ ok:'Oriented: a mean vector long enough to beat chance at twenty animals.',
+ start:'Oriented: a mean vector long enough to beat chance at twenty animals.',
+ rules:[
+  ['Result',v=>typeof v==='string'&&v.indexOf('oriented')<0,'Not oriented by this test. Note what that does and does not mean: the Rayleigh test asks whether the headings have a single preferred direction, and a bimodal or axial distribution fails it while being perfectly non-random.'],
+  ['p-value for an axis',(v,p,m)=>typeof v==='number'&&typeof m['p-value of the Rayleigh test']==='number'&&v<m['p-value of the Rayleigh test'],'The doubled-angle test beats the ordinary one, so the distribution is axial rather than unimodal. An inclination compass is axial by nature, which makes this the right test for it.'],
+  ['Length r of the mean vector',v=>v<0.3,'A short mean vector, so the headings are widely scattered. With fifteen or twenty animals that usually means no significant orientation whatever the mean direction looks like.'],
+  ['95 % range of the mean (\u00b1 \u00b0)',v=>v>40,'A confidence interval wider than forty degrees, so the mean direction is barely pinned down even if the test is significant. Significance and precision are separate questions.']]});
+
+A('group-comparison',{page:'mag_behaviour',
+ try:'scatter the treatment group and watch the test lose its power.',
+ ok:'The groups differ: a hundred and twenty degree turn, clear by both tests.',
+ start:'The parametric test gives a much smaller p-value than the permutation test, which is a warning: the Watson-Williams test assumes both groups are concentrated and equally so, and it is optimistic when they are not.',
+ rules:[
+  ['Result',v=>typeof v==='string'&&v.indexOf('no ')>=0,'No detectable difference between the groups. With fifteen animals each and this much scatter, a real turn of forty or fifty degrees would often be missed: the sample-size experiment makes that explicit.'],
+  ['p-value, Watson\u2013Williams F-test',(v,p,m)=>typeof v==='number'&&typeof m['p-value from shuffling']==='number'&&v<0.3*m['p-value from shuffling'],'The parametric test gives a much smaller p-value than the permutation test, which is a warning: the Watson-Williams test assumes both groups are concentrated and equally so, and it is optimistic when they are not.'],
+  ['r, control and treatment',(v,p)=>Math.min(p.k,p.j)<0.7,'One group is barely oriented, so a comparison of mean directions is on thin ground. The question becomes whether the treatment abolished the orientation rather than turned it.'],
+  ['Difference (\u00b0)',(v,p)=>Math.abs(Math.abs(v)-Math.abs(p.d))>30,'The measured turn is well off the true one, which is sampling noise on circular data. Reporting a mean turn without its confidence interval hides exactly this.']]});
+
+A('orientation-cage',{page:'mag_behaviour',
+ try:'compare the two p-values and see what pseudoreplication buys you.',
+ ok:'Twelve birds, three nights each, analysed one value per bird.',
+ start:'A long second-order vector, so the birds agree with each other as well as with themselves. That is the result an Emlen funnel experiment is looking for.',
+ rules:[
+  ['p-value if every night is counted as independent (wrong)',(v,p,m)=>v!==m['p-value, one value per bird'],'The two p-values differ, and the lower one is wrong. Several nights from one bird are not independent observations: the second-order analysis, one mean vector per bird, is the honest one, and the literature contains both.'],
+  ['Birds with enough activity',(v,p)=>typeof v==='number'&&v<p.b,'Some birds did not scratch enough to be counted. Where that threshold is set is a real analytical choice, and it is rarely pre-registered.'],
+  ['Second-order vector length',v=>v>0.7,'A long second-order vector, so the birds agree with each other as well as with themselves. That is the result an Emlen funnel experiment is looking for.'],
+  ['r of the birds',v=>v<0.4,'The birds disagree with one another. Averaging within birds and then across them is what separates individual consistency from group orientation, and here only the first could be present.']]});
+
+A('sample-size',{page:'mag_behaviour',
+ try:'read off how many animals eighty per cent power would need.',
+ ok:'Fifteen animals give a forty per cent chance of detecting this orientation.',
+ start:'Less than an even chance of detecting an orientation that is really there. Much of this literature runs at this power, which means both failures to replicate and inflated published effects are expected. Fewer animals than eighty per cent power needs. For magnetoreception that matters more than usual, because the experiments are slow and the effects are weak.',
+ rules:[
+  ['Chance to detect the direction (%)',v=>v<50,'Less than an even chance of detecting an orientation that is really there. Much of this literature runs at this power, which means both failures to replicate and inflated published effects are expected.'],
+  ['Animals for a chance of 80 %, about',(v,p)=>p.n<v,'Fewer animals than eighty per cent power needs. For magnetoreception that matters more than usual, because the experiments are slow and the effects are weak.'],
+  ['Mean vector length of the successful tests',(v,p,m)=>v>1.2*m['True vector length'],'The significant experiments overstate the effect, because only the lucky samples pass the threshold. This is the winner\u2019s curse, and the replication experiment follows it through.'],
+  ['Chance to detect the direction (%)',v=>v>90,'Well powered, which is the condition under which a failure to replicate actually means something.']]});
+
+A('field-control',{page:'mag_behaviour',
+ try:'shrink the coils and watch the usable volume shrink with them.',
+ ok:'A thirty-centimetre usable ball with a one per cent field tolerance.',
+ start:'The uniform region is less than half the coil radius, which is the usual geometry: a Helmholtz pair is uniform only near its centre, and the animal has to stay in that part.',
+ rules:[
+  ['Radius of the usable ball (m)',(v,p)=>v<0.5*p.R,'The uniform region is less than half the coil radius, which is the usual geometry: a Helmholtz pair is uniform only near its centre, and the animal has to stay in that part.'],
+  ['Largest error of the total field there (nT)',v=>v>500,'More than half a microtesla of variation across the usable volume, which is larger than many of the field changes these experiments are testing. The control has to be finer than the effect.'],
+  ['Currents: north, east, vertical (A)',(v,p)=>p.f>100,'A field well above the Earth\u2019s, which needs large currents and brings heat and vibration with it. Those are the confounds a double-blind design has to exclude.'],
+  ['Wire for one pair (m)',v=>v>1000,'A kilometre of wire per pair. Worth noting that the coils themselves are an experimental object: their noise, their warmth and their visibility all have to be controlled for.']]});
+
+A('radio-screening',{page:'mag_behaviour',
+ try:'make the gaps larger and watch them set the shielding, not the metal.',
+ ok:'Sixty decibels of damping, set by the gaps rather than the aluminium.',
+ start:'The gaps, not the metal, set the shielding. This is the practical lesson of screened-hut experiments: a seam or a cable entry undoes any amount of thickness. The static field passes through almost unchanged, which is what these screens are for: they remove radio-frequency noise while leaving the geomagnetic field for the bird to use.',
+ rules:[
+  ['Limit set by the gaps (dB)',(v,p,m)=>v<=m['Damping (dB)']+0.01,'The gaps, not the metal, set the shielding. This is the practical lesson of screened-hut experiments: a seam or a cable entry undoes any amount of thickness.'],
+  ['Steady field inside / outside',v=>v>0.99,'The static field passes through almost unchanged, which is what these screens are for: they remove radio-frequency noise while leaving the geomagnetic field for the bird to use.'],
+  ['Skin depth (mm)',(v,p)=>v>p.d,'The skin depth exceeds the thickness, so the screen is thin at this frequency and the damping is poor. Low frequencies are the hard ones to shield.'],
+  ['Damping starts at about (Hz)',v=>v>1000,'The screen only begins to work above a kilohertz. Experiments that report effects of broadband noise from tens of kilohertz upwards are testing a range this kind of screen does cover.']]});
+
+A('clock-shift',{page:'mag_behaviour',
+ try:'set the sun compass weight to zero and watch the shifted birds stop deviating.',
+ ok:'A six-hour clock shift turns the birds by thirty degrees, implying a mixed compass.',
+ start:'A large predicted deviation if the sun compass were used alone. The clock shift is the classic dissociation experiment: a bird on a magnetic compass is unaffected by it, and a bird on a sun compass is not.',
+ rules:[
+  ['Weight of the sun from the data (%)',(v,p)=>Math.abs(v-p.w)>25,'The weight recovered from the data is well off the true one, which is ordinary sampling noise on fifteen birds. Clock-shift experiments need large groups for this reason.'],
+  ['Expected error with the sun compass alone (\u00b0)',v=>Math.abs(v)>60,'A large predicted deviation if the sun compass were used alone. The clock shift is the classic dissociation experiment: a bird on a magnetic compass is unaffected by it, and a bird on a sun compass is not.'],
+  ['Measured difference of the groups (\u00b0)',v=>Math.abs(v)<10,'Almost no deviation, which points to a magnetic rather than a solar compass on this release. The same birds often shift in one season and not another.'],
+  ['Height of the sun (\u00b0)',v=>v>70,'The sun is nearly overhead, where its azimuth moves very fast and the compass is least reliable. Clock shifts near noon are hard to interpret for this reason.']]});
+
+A('virtual-displacement',{page:'mag_behaviour',
+ try:'reduce the displacement until the animals can no longer notice it.',
+ ok:'A thousand-kilometre virtual move: every animal notices and the group turns.',
+ start:'Declination changes much more than inclination over this displacement. Which component the animal reads is the interesting question, and a displacement that moves them together cannot answer it.',
+ rules:[
+  ['Animals that notice the change (%)',v=>v<50,'Fewer than half the animals can resolve the change, so a null result would say nothing about whether they use a magnetic map. The displacement has to exceed the sensory threshold before the test means anything.'],
+  ['Change of the declination (\u00b0)',(v,p,m)=>Math.abs(v)>2*Math.abs(m['Change of the inclination (\u00b0)']),'Declination changes much more than inclination over this displacement. Which component the animal reads is the interesting question, and a displacement that moves them together cannot answer it.'],
+  ['Measured turn of the group (\u00b0)',v=>Math.abs(v)<15,'The group barely turned, which is the outcome that distinguishes a magnetic map from a magnetic compass: compass-only animals keep their inherited course wherever the field says they are.'],
+  ['Change of the field strength (\u00b5T)',v=>Math.abs(v)<0.2,'A very small change in intensity. Worth checking against the animal\u2019s reported threshold before reading anything into the result.']]});
+
+A('vector-migration',{page:'mag_behaviour',
+ try:'add a side wind and watch the whole cohort miss the goal.',
+ ok:'Two fifths of the birds reach the goal area on an inherited course alone.',
+ start:'The scatter matches the random-walk estimate, which is the point: night-to-night error adds in quadrature, so twenty legs give about four and a half times the error of one.',
+ rules:[
+  ['Birds that reach the goal area (%)',v=>v<25,'Most birds miss. A clock-and-compass programme with no correction accumulates error as the square root of the number of legs, which is why first-year birds scatter and experienced ones do not.'],
+  ['Sideways scatter at the end (km)',(v,p,m)=>Math.abs(v-m['Sideways scatter, simple estimate (km)'])<0.2*v,'The scatter matches the random-walk estimate, which is the point: night-to-night error adds in quadrature, so twenty legs give about four and a half times the error of one.'],
+  ['Mean sideways shift (km)',v=>Math.abs(v)>200,'A large systematic shift, from wind drift or from a constant error in the inherited course. Systematic error does not average out over the journey; it accumulates in proportion to it.'],
+  ['Progress along the course / way flown',v=>v<0.85,'Much of the flying is wasted on the sideways component. A compass error costs distance as well as accuracy.']]});
+
+A('natal-homing',{page:'mag_behaviour',
+ try:'drift the field since birth and watch the arrivals shift along the coast.',
+ ok:'Most turtles arrive within fifty kilometres of the natal beach.',
+ start:'A tight arrival distribution, which needs both a fine inclination sense and a steady gradient to read it against.',
+ rules:[
+  ['Shift expected from the drift of the field (km)',v=>Math.abs(v)>50,'The field has drifted since the animal imprinted, which would move the remembered contour along the coast. Turtle nesting distributions do shift with secular variation, which is among the better evidence for magnetic imprinting.'],
+  ['Within 50 km of the beach (%)',v=>v<50,'Fewer than half arrive near the beach. A single contour gives a line rather than a point, so a one-coordinate strategy is always approximate.'],
+  ['Turtles that reach the coast (%)',v=>v<80,'Many do not reach the coast at all within the time allowed. Worth checking whether the limit is the sensory error or simply the swimming speed over this distance.'],
+  ['Scatter along the coast (km)',v=>v<30,'A tight arrival distribution, which needs both a fine inclination sense and a steady gradient to read it against.']]});
+
+A('choice-test',{page:'mag_behaviour',
+ try:'add a hidden cue and watch the detection rate rise without any magnetic sense.',
+ ok:'Five of eight animals pass, with less than a third of a false positive expected.',
+ start:'Five of eight animals pass, with less than a third of a false positive expected.',
+ rules:[
+  ['Expected above the limit by chance alone',(v,p,m)=>typeof m['Animals above this limit']==='string'&&v>1,'More than one animal is expected to pass by chance, so counting successful individuals is not evidence by itself. Conditioning experiments in magnetoreception have a long history of exactly this problem.'],
+  ['Detection rate from the data (%)',(v,p)=>p.b>0&&v>p.t,'The apparent detection rate exceeds the true one, because a hidden cue is doing part of the work. Unintended cues are the standard explanation for conditioning results that will not replicate.'],
+  ['Correct answers, all animals (%)',(v,p,m)=>v-m['Chance level (%)']<5,'Barely above chance overall. Conditioning animals to a magnetic stimulus has succeeded only rarely, and the successes are the ones with the most careful cue control.'],
+  ['Chance that one animal succeeds (%)',v=>v<30,'Any single animal is unlikely to pass even with a real sense, so a study reporting a few successes out of many animals needs the group analysis, not the individual one.']]});
+
+A('replication',{page:'mag_behaviour',
+ try:'increase the analyses tried per study and watch the published truth rate fall.',
+ ok:'Only a quarter of positive reports are true, and repeats rarely succeed.',
+ start:'Most published positive results are false. With few true hypotheses, low power and some analytical flexibility, that is the arithmetic rather than a complaint: Ioannidis made this argument in 2005 and magnetoreception has the ingredients in full. Published effects are inflated well above the real size, because only the large sample estimates clear significance. A replication powered on the published effect is therefore underpowered for the real one.',
+ rules:[
+  ['Positive reports that are true (%)',v=>v<50,'Most published positive results are false. With few true hypotheses, low power and some analytical flexibility, that is the arithmetic rather than a complaint: Ioannidis made this argument in 2005 and magnetoreception has the ingredients in full.'],
+  ['Published size of true effects / real size',v=>v>1.5,'Published effects are inflated well above the real size, because only the large sample estimates clear significance. A replication powered on the published effect is therefore underpowered for the real one.'],
+  ['Chance that a repeat with the same size succeeds (%)',v=>v<30,'A direct repeat at the same sample size usually fails, even where the effect is real. That is a statement about power, not about the original finding.'],
+  ['Chance to find a true effect (%)',v=>v<50,'Under half the true effects are found at all. Raising the sample size does more for this field than any amount of argument about mechanism.']]});
+
+/* Magnetism Academy: the Earth's field */
+
+A('dipole-field',{page:'mag_earth',
+ try:'move to the magnetic equator and watch the inclination go to zero.',
+ ok:'Fifty degrees of latitude: a steep inclination and a weak horizontal field.',
+ start:'Fifty degrees of latitude: a steep inclination and a weak horizontal field.',
+ rules:[
+  ['Inclination (\u00b0)',v=>Math.abs(v)<5,'Near the magnetic equator, where the field line is horizontal. An inclination compass gives no information about which way is poleward here, and birds crossing the equator have to solve that.'],
+  ['Inclination (\u00b0)',v=>Math.abs(v)>80,'Nearly vertical field, so the horizontal component is tiny and an ordinary compass is useless. Both effects matter: polar navigation is hard for instruments and for animals.'],
+  ['Horizontal part (\u00b5T)',(v,p,m)=>v<0.3*m['Total field (\u00b5T)'],'The horizontal component is a small part of the total, which is what a steep inclination means. An inclination compass reads the angle to the field line and does not need the horizontal part at all.'],
+  ['Total field (\u00b5T)',(v,p,m)=>Math.abs(v-2*m['Field at the equator (\u00b5T)'])<1,'Twice the equatorial value, which is the dipole formula at the pole: the field is strongest where the lines converge.']]});
+
+A('field-elements',{page:'mag_earth',
+ try:'compare the real field with the dipole part alone.',
+ ok:'Frankfurt in 2025: 49 microtesla, 66 degrees of inclination, a small declination.',
+ start:'Frankfurt in 2025: 49 microtesla, 66 degrees of inclination, a small declination.',
+ rules:[
+  ['Dipole part alone: F (\u00b5T)',(v,p,m)=>Math.abs(v-m['Total field F (\u00b5T)'])>2,'The real field differs from the dipole by more than two microtesla, which is the non-dipole part. It is what makes a magnetic map possible at all: a pure dipole gives latitude and nothing else.'],
+  ['Change of F per year (nT)',v=>Math.abs(v)>50,'The field here is changing by more than fifty nanotesla a year. An animal that imprints on a magnetic address and returns years later arrives at a shifted place, which the secular-drift experiment follows up.'],
+  ['Declination D (\u00b0, east positive)',v=>Math.abs(v)>15,'A large declination, so magnetic and true north differ noticeably. Anyone using a magnetic compass for real navigation has to correct for it, and it changes from year to year.'],
+  ['Horizontal field H (\u00b5T)',v=>v<15,'A weak horizontal field, which makes a compass needle sluggish and an inclination compass comparatively better off.']]});
+
+A('world-map',{page:'mag_earth',
+ try:'switch to the difference from the dipole and look at the South Atlantic.',
+ ok:'A field from 22 to 67 microtesla, with the poles well away from the geographic ones.',
+ start:'The weakest field sits over the South Atlantic, where the anomaly brings the inner radiation belt low enough to disturb satellites. The same anomaly is the largest departure from a dipole anywhere. The north dip pole has moved hundreds of kilometres in recent decades, fast enough that aviation charts are reissued for it. That drift is the secular variation an imprinting animal would face.',
+ rules:[
+  ['Place of the weakest field',(v,p)=>typeof v==='string'&&typeof p.w==='string'&&p.w.indexOf('Total')>=0,'The weakest field sits over the South Atlantic, where the anomaly brings the inner radiation belt low enough to disturb satellites. The same anomaly is the largest departure from a dipole anywhere.'],
+  ['Magnetic pole in the north (I = 90\u00b0)',(v,p)=>p.y>2000,'The north dip pole has moved hundreds of kilometres in recent decades, fast enough that aviation charts are reissued for it. That drift is the secular variation an imprinting animal would face.'],
+  ['Dipole moment (10\u00b2\u00b2 A m\u00b2)',(v,p)=>p.y<1950,'The dipole moment was larger a century ago: it has been falling by about five per cent a century, which is part of what prompts the recurring talk of a reversal.'],
+  ['Strongest field (\u00b5T)',(v,p)=>p.h>1000,'High above the surface the field is weaker and smoother, because the non-dipole terms fall off faster with distance than the dipole does.']]});
+
+A('inclination-compass',{page:'mag_earth',
+ try:'reverse the vertical component alone and watch the two compasses disagree.',
+ ok:'In the natural field a polarity and an inclination compass agree.',
+ start:'In the natural field a polarity and an inclination compass agree.',
+ rules:[
+  ['Do both agree?',v=>typeof v==='string'&&v.indexOf('yes')<0,'The two compasses now disagree, which is the diagnostic experiment: reverse the vertical component alone and a bird with an inclination compass turns round while a bird with a polarity compass does not. Wiltschko did this in 1972, and it is why birds are said to have an inclination compass.'],
+  ['Inclination in the test (\u00b0)',v=>Math.abs(v)<5,'A horizontal field, where an inclination compass has no axis to work with. Birds are disoriented in a horizontal field, which fits.'],
+  ['Heading with an inclination compass',(v,p)=>typeof p.v==='string'&&p.v.indexOf('Horizon')>=0,'With the field laid horizontal the inclination compass fails entirely, while a polarity compass would still work. The two predictions separate cleanly here.'],
+  ['Vertical part, down positive (\u00b5T)',v=>v<0,'The vertical component points upwards, which happens naturally in the southern hemisphere. An inclination compass reads "poleward" either way, which is exactly its virtue and its limitation.']]});
+
+A('magnetic-map',{page:'mag_earth',
+ try:'narrow the angle between the gradients and watch the position error explode.',
+ ok:'A bicoordinate fix good to tens of kilometres north-south, hundreds east-west.',
+ start:'The two gradients are nearly parallel, so the fix is badly conditioned: the animal knows its position along one line and hardly at all across it. Intensity and inclination both increase polewards, which is the fundamental problem with a magnetic map.',
+ rules:[
+  ['Angle between the two gradients (\u00b0)',v=>v<20,'The two gradients are nearly parallel, so the fix is badly conditioned: the animal knows its position along one line and hardly at all across it. Intensity and inclination both increase polewards, which is the fundamental problem with a magnetic map.'],
+  ['Position error east\u2013west (km)',(v,p,m)=>v>5*m['Position error north\u2013south (km)'],'The east-west error is many times the north-south one, for exactly that reason. A magnetic map gives latitude well and longitude poorly, which matches what animals appear to do.'],
+  ['Position error north\u2013south (km)',v=>v<20,'Better than twenty kilometres north-south, which would be a useful fix. It needs a sensory resolution of a fraction of a degree in inclination.'],
+  ['Gradient of the field (nT/km)',v=>v<1,'A gradient under a nanotesla per kilometre, so a hundred-nanotesla sense resolves only hundreds of kilometres. The gradient, not the sensitivity alone, sets what is possible.']]});
+
+A('secular-drift',{page:'mag_earth',
+ try:'lengthen the time before the return and watch the address drift further.',
+ ok:'A twenty-year absence moves the magnetic address nearly sixty kilometres.',
+ start:'The magnetic address has moved tens of kilometres while the animal was away. Turtle nesting distributions shift with the field in just this way, which is among the better pieces of evidence that the imprint is magnetic. Inclination and intensity drift the same way here, so they cannot be used to correct one another. Where they drift oppositely the animal could in principle hold its position.',
+ rules:[
+  ['Shift of the point with the same I and F (km)',v=>v>50,'The magnetic address has moved tens of kilometres while the animal was away. Turtle nesting distributions shift with the field in just this way, which is among the better pieces of evidence that the imprint is magnetic.'],
+  ['Shift per year (km)',v=>v>3,'More than three kilometres a year, which is fast enough that a long-lived animal has to update its imprint or accept the error. Either answer is interesting.'],
+  ['North\u2013south shift of the inclination alone (km)',(v,p,m)=>v*m['North\u2013south shift of the field strength alone (km)']>0,'Inclination and intensity drift the same way here, so they cannot be used to correct one another. Where they drift oppositely the animal could in principle hold its position.'],
+  ['Change of the inclination at the birthplace (\u00b0)',v=>Math.abs(v)>1,'More than a degree of inclination change at the birthplace, which is far larger than the sensory thresholds these animals are credited with.']]});
+
+A('magnetic-anomaly',{page:'mag_earth',
+ try:'bury the body deeper and watch the anomaly broaden and fade.',
+ ok:'A 170 nanotesla anomaly, about a third of a per cent of the Earth\u2019s field.',
+ start:'The width of the anomaly recovers the depth, which is the basic rule of magnetic prospecting: a buried body cannot be narrower than it is deep, so the half-width is a depth estimate.',
+ rules:[
+  ['Depth from the width, about (m)',(v,p)=>Math.abs(v-p.d)<0.3*p.d,'The width of the anomaly recovers the depth, which is the basic rule of magnetic prospecting: a buried body cannot be narrower than it is deep, so the half-width is a depth estimate.'],
+  ['Share of the Earth\u2019s field (%)',v=>v>1,'More than a per cent of the Earth\u2019s field, which is a strong anomaly. Natural anomalies of this size exist over iron ore and disrupt both compasses and, reportedly, homing pigeons.'],
+  ['Largest change of the inclination (\u00b0)',v=>v>0.5,'The anomaly tilts the field by more than half a degree, which is larger than the resolution a magnetic map would need. Local geology is the noise floor of any map hypothesis.'],
+  ['Highest value (nT)',v=>v<10,'Under ten nanotesla, which is below the daily variation and would be lost in it without careful base-station correction.']]});
+
+A('daily-variation',{page:'mag_earth',
+ try:'add a magnetic storm and watch the position error grow by a factor of ten.',
+ ok:'Forty nanotesla of quiet daily change: about six kilometres of position error.',
+ start:'The field is much quieter at night, which is where the ionospheric current system goes. Night migration is better for a magnetic map as well as safer from predators, and that coincidence is often noted. The ordinary daily variation is worth more than ten kilometres of position. Any map sense has to average over hours or correct for the time of day.',
+ rules:[
+  ['Typical error at night (km)',(v,p,m)=>v<0.2*m['Typical error of the position (km)'],'The field is much quieter at night, which is where the ionospheric current system goes. Night migration is better for a magnetic map as well as safer from predators, and that coincidence is often noted.'],
+  ['Largest error of the position (km)',v=>v>50,'More than fifty kilometres of apparent position error, which is a storm rather than a quiet day. Homing performance does degrade during magnetic storms, and that is one of the field\u2019s more robust observations.'],
+  ['Distance equal to the quiet daily change (km)',v=>v>10,'The ordinary daily variation is worth more than ten kilometres of position. Any map sense has to average over hours or correct for the time of day.'],
+  ['Typical error of the position (km)',(v,p)=>p.w>12,'Averaging over half a day or more would smooth the daily variation, at the price of not knowing where you are until the following day.']]});
+
+A('compass-needle',{page:'mag_earth',
+ try:'shrink the needle until thermal trembling matters.',
+ ok:'A three-second swing, and thermal trembling a hundred-thousandth of a degree.',
+ start:'A three-second swing, and thermal trembling a hundred-thousandth of a degree.',
+ rules:[
+  ['Turning energy / heat energy, mB/kT',v=>v<100,'The needle is small enough that thermal energy is within a hundredfold of the magnetic energy, so it trembles visibly. This is the bridge between a laboratory compass and a magnetosome chain: the same physics, a factor of a trillion apart in size.'],
+  ['Trembling from heat (\u00b0 rms)',v=>v>1,'More than a degree of thermal trembling, so the needle cannot resolve a direction better than that. No amount of better bearings helps.'],
+  ['Period from this start angle, no friction (s)',(v,p,m)=>v>1.2*m['Period of small swings (s)'],'The large starting angle lengthens the period well beyond the small-swing value, which is the pendulum\u2019s anharmonicity. Compass needles are read at rest for this reason.'],
+  ['Period of small swings (s)',(v,p)=>p.Q<2,'Very little damping, so the needle will swing for a long time before settling. Real compasses are damped close to critical, which is a compromise between settling time and overshoot.']]});
+
+A('dynamo-reversals',{page:'mag_earth',
+ try:'nudge the starting value by a millionth and watch the two runs diverge.',
+ ok:'Thirty-five reversals, at irregular intervals, from a deterministic model.',
+ start:'Two runs differing by a millionth separate completely well before the end. That is chaos, and it is why the next reversal cannot be predicted: the equations are deterministic and the behaviour is not forecastable.',
+ rules:[
+  ['Two runs differ clearly after',(v,p)=>typeof v==='number'&&p.t>2*v,'Two runs differing by a millionth separate completely well before the end. That is chaos, and it is why the next reversal cannot be predicted: the equations are deterministic and the behaviour is not forecastable.'],
+  ['Mean time between reversals',(v,p,m)=>m['Longest time without a reversal']>3*v,'The longest quiet interval is several times the mean, which is the character of the real record too: superchrons of tens of millions of years sit among reversals every few hundred thousand.'],
+  ['Reversals',v=>v===0,'No reversals in this run. Whether a dynamo reverses depends on where it sits in parameter space, and the Earth\u2019s has done both.'],
+  ['Steady currents',(v,p)=>p.a<1,'With little difference between the disc rates the dynamo settles to steady currents rather than reversing. The asymmetry is what drives the oscillation.']]});
+
+A('paleomagnetism',{page:'mag_earth',
+ try:'flatten the inclination as sediments do and watch the latitude come out wrong.',
+ ok:'Twenty samples give the palaeolatitude to within a few degrees.',
+ start:'Twenty samples give the palaeolatitude to within a few degrees.',
+ rules:[
+  ['Latitude from the mean (\u00b0)',(v,p,m)=>Math.abs(v-m['True latitude (\u00b0)'])<3,'The palaeolatitude comes back within a few degrees. The dipole formula connecting inclination to latitude is what makes the whole subject possible, and it assumes the field averages to an axial dipole over time.'],
+  ['Latitude from the mean (\u00b0)',(v,p,m)=>Math.abs(v-m['True latitude (\u00b0)'])>8,'The recovered latitude is well off. Inclination flattening in sediments does exactly this, and it biased early reconstructions towards the equator until it was understood.'],
+  ['Radius of the 95 % circle (\u00b0)',v=>v>15,'A confidence circle wider than fifteen degrees, which is too coarse for a tectonic reconstruction. More samples or better-behaved rock are the only remedies.'],
+  ['Mean declination (\u00b0)',(v,p)=>Math.abs(p.d)>10&&Math.abs(v-p.d)<4,'The declination recovers the rotation of the block closely, which is information the inclination cannot give: one component for latitude, the other for rotation.']]});
+
+/* Magnetism Academy: induction and strong fields */
+
+A('shark-induction',{page:'mag_induction',
+ try:'swim north instead of east and watch the sideways signal vanish.',
+ ok:'Fifty times the electrical threshold from swimming at one metre a second.',
+ start:'Ten times the electroreceptive threshold, which is why induction is a serious proposal for elasmobranchs and not for anything else: they already have the most sensitive electric sense known, and motion through the Earth’s field generates a usable voltage for free.',
+ rules:[
+  ['Signal / threshold',v=>v>10,'Ten times the electroreceptive threshold, which is why induction is a serious proposal for elasmobranchs and not for anything else: they already have the most sensitive electric sense known, and motion through the Earth\u2019s field generates a usable voltage for free.'],
+  ['Signal / threshold',v=>v<1,'Below the electrical threshold, so this would not work as a compass. The signal is proportional to speed, and a slow animal gets nothing.'],
+  ['Lowest speed for a compass (cm/s)',(v,p)=>p.v*100<v,'Swimming too slowly for the induced field to clear the threshold. A sedentary electroreceptive fish cannot use this mechanism.'],
+  ['Vertical field from the water current (nV/cm)',v=>Math.abs(v)>50,'The water current generates its own induced field, which the animal cannot distinguish from its own motion. Ocean currents are the systematic error of this mechanism.']]});
+
+A('canal-cable',{page:'mag_induction',
+ try:'raise the frequency and watch the canal stop passing the signal.',
+ ok:'Ninety-nine per cent of the external voltage reaches the sensor cells.',
+ start:'Almost all the external voltage reaches the sensor cells, which is what the long jelly-filled canal is for: it is a low-resistance cable that brings a distant potential to the receptor without loss.',
+ rules:[
+  ['Share that reaches the sensor cells (%)',v=>v>90,'Almost all the external voltage reaches the sensor cells, which is what the long jelly-filled canal is for: it is a low-resistance cable that brings a distant potential to the receptor without loss.'],
+  ['Share that reaches the sensor cells (%)',v=>v<50,'Most of the signal is lost down the canal. The jelly has an exceptionally low resistivity, close to sea water, and nothing else about the organ would work without it.'],
+  ['Frequency at 70 % of the steady value (Hz)',(v,p)=>p.f>v,'Above the cut-off, so the canal is attenuating. These receptors respond best below a few hertz, which is the band that the animal\u2019s own motion and nearby prey occupy.'],
+  ['Heat noise of the jelly (nV/\u221aHz)',(v,p,m)=>v>0.5*m['Voltage at the sensor cells (nV)'],'Johnson noise in the jelly is comparable with the signal, so the receptor is working near its thermal limit. That is an unusual place for a sense organ to operate and part of why these thresholds are so remarkable.']]});
+
+A('semicircular-canal',{page:'mag_induction',
+ try:'raise the field to a few tesla and watch the induced signal clear the noise.',
+ ok:'A twelve nanovolt loop voltage, well below the thermal noise of the fluid.',
+ start:'The induced voltage is below the thermal noise of the fluid itself, so there is nothing to detect. Induction in the inner ear in the Earth’s field fails on this calculation, whatever else is true of it. Above the shark’s electrical threshold, which sounds promising until the thermal noise of the fluid is included: a shark’s canal is long and narrow, and this one is not.',
+ rules:[
+  ['Signal / heat noise',v=>v<1,'The induced voltage is below the thermal noise of the fluid itself, so there is nothing to detect. Induction in the inner ear in the Earth\u2019s field fails on this calculation, whatever else is true of it.'],
+  ['Signal / heat noise',v=>v>3,'Now the signal clears the noise, which needs a field thousands of times the Earth\u2019s. In a 7 tesla scanner this effect is real and is one explanation offered for the vertigo people report there.'],
+  ['Compared with the threshold of a shark, 5 nV/cm',v=>v>1,'Above the shark\u2019s electrical threshold, which sounds promising until the thermal noise of the fluid is included: a shark\u2019s canal is long and narrow, and this one is not.'],
+  ['Largest voltage around the ring (nV)',(v,p)=>p.w>2000,'A very fast head turn. The induced voltage scales with the turning rate, and even implausible rates do not rescue the mechanism at geomagnetic field strengths.']]});
+
+A('blood-flow',{page:'mag_induction',
+ try:'drop to the Earth\u2019s field and compare the voltage.',
+ ok:'Seventy-five millivolts across the aorta in a three tesla scanner.',
+ start:'In the Earth’s field the same flow generates a microvolt or so, far below anything physiological. The effect is real and it is a scanner effect, not a geomagnetic one. Tens of millivolts, which shows up as a raised T wave in the ECG of anyone inside a scanner. It is a known artefact and not a hazard at these field strengths.',
+ rules:[
+  ['Voltage in the Earth\u2019s field, 50 \u00b5T (\u00b5V)',v=>v<10,'In the Earth\u2019s field the same flow generates a microvolt or so, far below anything physiological. The effect is real and it is a scanner effect, not a geomagnetic one.'],
+  ['Largest voltage across the vessel (mV)',v=>v>40,'Tens of millivolts, which shows up as a raised T wave in the ECG of anyone inside a scanner. It is a known artefact and not a hazard at these field strengths.'],
+  ['Hartmann number',v=>v>1,'The magnetic force is beginning to affect the flow itself rather than just generating a voltage. That needs very strong fields, and it is why magnetohydrodynamic braking of blood is discussed only for fields far above clinical ones.'],
+  ['Electric field in the vessel (V/m)',v=>v>5,'Several volts per metre, approaching the range where nerve stimulation is considered. This is the physics behind the safety limits on how fast a scanner may switch its gradients.']]});
+
+A('induced-currents',{page:'mag_induction',
+ try:'raise the frequency and watch the induced field rise in proportion.',
+ ok:'A thousandth of the public exposure limit under a power line.',
+ start:'Under one per cent of the exposure limit. Everyday magnetic fields induce electric fields thousands of times below anything that affects a nerve, which is the quantitative answer to most power-line worries.',
+ rules:[
+  ['Share of the basic limit for the public, 400 mV/m (%)',v=>v<1,'Under one per cent of the exposure limit. Everyday magnetic fields induce electric fields thousands of times below anything that affects a nerve, which is the quantitative answer to most power-line worries.'],
+  ['Share of a typical nerve threshold, 6 V/m (%)',v=>v>10,'Within a factor of ten of a nerve threshold, which happens inside a scanner\u2019s gradient coils and nowhere in ordinary life. Peripheral nerve stimulation is the limit that caps how fast gradients can switch.'],
+  ['Electric field at the edge of the loop (mV/m)',(v,p)=>p.f<1,'At very low frequency almost nothing is induced, because induction depends on the rate of change rather than on the field. A static field, however strong, induces nothing in a stationary body.'],
+  ['Rate of change of the field, peak (T/s)',v=>v>1,'More than a tesla a second, which is scanner territory. The same number governs both the usefulness of the gradients and the twitching they cause.']]});
+
+A('nerve-stimulation',{page:'mag_induction',
+ try:'raise the coil above the scalp and watch the field fall away.',
+ ok:'Two hundred and forty volts per metre at two centimetres: above threshold.',
+ start:'Above the firing threshold, which is transcranial magnetic stimulation working: a kiloamp pulse in a small coil induces enough electric field inside the skull to fire cortical neurons, through bone, without an electrode.',
+ rules:[
+  ['Result',v=>typeof v==='string'&&v.indexOf('can fire')>=0,'Above the firing threshold, which is transcranial magnetic stimulation working: a kiloamp pulse in a small coil induces enough electric field inside the skull to fire cortical neurons, through bone, without an electrode.'],
+  ['Result',v=>typeof v==='string'&&v.indexOf('can fire')<0,'Below threshold. Depth is the limiting factor: the induced field falls steeply, which is why this technique reaches cortex and not deep structures.'],
+  ['Field on the axis at this depth (T)',v=>v>1,'More than a tesla at the target, momentarily. The static field of a scanner is comparable and does nothing, because what fires the nerve is the rate of change, not the field.'],
+  ['Threshold for this rise time (V/m)',(v,p,m)=>v>m['Mean field during the rise (V/m)'],'The pulse is too slow for its amplitude: the strength-duration curve means a long rise needs a larger field. Chronaxie is a few hundred microseconds for these cells, and the pulse is shaped around it.']]});
+
+A('magnetic-levitation',{page:'mag_induction',
+ try:'switch to graphite and watch how much less field it needs.',
+ ok:'A sixteen tesla magnet floats water: the force exceeds gravity by half.',
+ start:'It floats. Diamagnetic levitation of water, and of a live frog, has been done in a sixteen tesla bore magnet: everything is diamagnetic, and with enough field and gradient everything can be levitated.',
+ rules:[
+  ['Result',v=>typeof v==='string'&&v.indexOf('float')>=0,'It floats. Diamagnetic levitation of water, and of a live frog, has been done in a sixteen tesla bore magnet: everything is diamagnetic, and with enough field and gradient everything can be levitated.'],
+  ['Result',v=>typeof v==='string'&&v.indexOf('float')<0,'Not enough field and gradient to float this. The requirement is on the product of field and its gradient, so a strong uniform field is useless.'],
+  ['Smallest field in the centre for floating (T)',v=>v<5,'Under five tesla, which is within reach of ordinary superconducting magnets. Pyrolytic graphite floats over permanent magnets on a desk for the same reason.'],
+  ['Largest force / weight',v=>v>3,'Several times the weight, so the object is strongly confined rather than marginally floating. The stability of the trapped position matters as much as the force.']]});
+
+A('field-alignment',{page:'mag_induction',
+ try:'drop to the Earth\u2019s field and compare the energies.',
+ ok:'A red cell in four tesla: a couple of kT and a partial alignment.',
+ start:'In the Earth’s field the alignment energy is a millionth of kT or less. Diamagnetic alignment is a strong-field laboratory effect and cannot be a biological sense: the energy goes as the square of the field.',
+ rules:[
+  ['Energy in the Earth\u2019s field / heat energy',v=>v<1e-6,'In the Earth\u2019s field the alignment energy is a millionth of kT or less. Diamagnetic alignment is a strong-field laboratory effect and cannot be a biological sense: the energy goes as the square of the field.'],
+  ['Order parameter S',v=>v>0.5,'Substantially aligned, which needs several tesla. Red cells, collagen and microtubules all align in strong fields, and it is used deliberately to orient samples for structure work.'],
+  ['Magnetic energy / heat energy',v=>v<0.5,'Below kT, so thermal motion wins and the alignment is slight. The anisotropy of the susceptibility, not its size, is what matters here.'],
+  ['Time to turn, about (s)',v=>v>60,'More than a minute to align, because the object is small and the medium viscous. Experiments on alignment have to allow for this, and a brief exposure shows nothing.']]});
+
+A('heart-field',{page:'mag_induction',
+ try:'switch to the brain and watch how many averages it takes.',
+ ok:'Twenty picotesla from the heart: four hundred times the sensor noise.',
+ start:'The Earth’s field is a hundred thousand times the signal or more, which is why biomagnetic measurements need shielded rooms and gradiometers. The sensitivity is not the hard part; the rejection is. The spacing of the two extrema recovers the depth of the current dipole, which is the simplest form of source localization: the field pattern above the body encodes where the current is.',
+ rules:[
+  ['Earth\u2019s field / signal',v=>v>1e5,'The Earth\u2019s field is a hundred thousand times the signal or more, which is why biomagnetic measurements need shielded rooms and gradiometers. The sensitivity is not the hard part; the rejection is.'],
+  ['Events needed for signal / noise = 3',v=>v>100,'Hundreds of averaged events are needed, which is ordinary for evoked responses and impossible for a single heartbeat. What can be measured in one shot and what needs averaging is the practical divide in this field.'],
+  ['Depth from this distance (cm)',(v,p)=>Math.abs(v-p.d)<0.3*p.d,'The spacing of the two extrema recovers the depth of the current dipole, which is the simplest form of source localization: the field pattern above the body encodes where the current is.'],
+  ['Signal / noise',v=>v<3,'Below a usable signal-to-noise. More averaging, a quieter sensor or a shallower source are the options, and only the first is usually available.']]});
 })();
