@@ -6294,4 +6294,166 @@ A('sunscreen',{page:'photo_materials',
   ['Critical wavelength (nm)',v=>v<370,'Below the 370 nm criterion for broad-spectrum protection. A high SPF with a low critical wavelength protects against burning and not against the UVA that reaches the dermis.'],
   ['UVA protection factor (320\u2013400 nm)',(v,p,m)=>v<m['Sun protection factor']/3,'The UVA factor is far below the SPF, which is the common imbalance: UVB filters are easier to make, and burning is what the number on the bottle measures.'],
   ['Time to redness without cream (min)',v=>v<15,'Under a quarter of an hour to redness unprotected. That is the figure the whole index is built on, and it varies by a factor of five between skin types.']]});
+
+/* Photochemistry Academy: techniques */
+
+A('flash-photolysis',{page:'photo_techniques',
+ try:'lower the pulse energy and watch second-order decay give way to first.',
+ ok:'A strong transient signal, decaying mostly by second-order recombination.',
+ start:'Most of the early decay is second order, which means the transients are finding each other. The lifetime measured here is a property of the pulse energy, not of the molecule: lower the energy until the decay stops changing.',
+ rules:[
+  ['Second-order share of the decay at the start (%)',v=>v>50,'Most of the early decay is second order, which means the transients are finding each other. The lifetime measured here is a property of the pulse energy, not of the molecule: lower the energy until the decay stops changing.'],
+  ['Second-order share of the decay at the start (%)',v=>v<10,'Essentially clean first-order decay, so the measured lifetime is the molecule\u2019s own. That is the condition to establish before quoting any triplet lifetime.'],
+  ['Signal to noise',v=>v<10,'A weak signal against the noise. More pulse energy would help and would also push the decay second order, which is the standard bind of this experiment.'],
+  ['Transient concentration after the pulse (\u00b5M)',v=>v>50,'Tens of micromolar of transient, which is a large fraction of a typical sample and quite enough for the transients to react with each other rather than decay.']]});
+
+A('transient-absorption',{page:'photo_techniques',
+ try:'look at the emission band and watch stimulated emission follow the excited state alone.',
+ ok:'A clean bleach at the ground-state band, with the product appearing in a few picoseconds.',
+ start:'Stimulated emission reports on the excited state alone, which is why that band is the cleanest kinetic trace in the spectrum: the bleach and the excited-state absorption both overlap other species.',
+ rules:[
+  ['Decay seen at the emission band',v=>typeof v==='string'&&v.indexOf('excited state only')>=0,'Stimulated emission reports on the excited state alone, which is why that band is the cleanest kinetic trace in the spectrum: the bleach and the excited-state absorption both overlap other species.'],
+  ['Time resolution (ps)',(v,p)=>v>0.5*p.t1,'The lifetime being measured is close to the instrument response, so most of what is seen is the response itself. Deconvolution helps a little; a shorter pulse helps properly.'],
+  ['Product formed after 3 lifetimes (%)',(v,p)=>v<50,'Less than half the molecules reach the product, so most return to the ground state directly. The yield is not visible in the kinetics; it is visible in the amplitudes.'],
+  ['Bleach maximum (nm)',(v,p)=>p.ch>2,'Several picoseconds of chirp across the probe. Without correcting it, the apparent time zero differs across the spectrum and early kinetics are simply wrong.']]});
+
+A('global-analysis',{page:'photo_techniques',
+ try:'raise the noise and watch the third component disappear into it.',
+ ok:'Two components cleanly above the noise, with both lifetimes recovered.',
+ start:'Both lifetimes come back accurately. Global analysis works because the whole spectrum shares the same time constants, so the wavelengths constrain each other.',
+ rules:[
+  ['Components above the noise',v=>v<2,'Only one component is above the noise, so a two-lifetime fit is not justified by the data. The singular values are the honest test: anything below the noise floor is fitting scatter.'],
+  ['Fitted lifetime of A (ps)',(v,p)=>Math.abs(v-p.t1)<0.1*p.t1,'Both lifetimes come back accurately. Global analysis works because the whole spectrum shares the same time constants, so the wavelengths constrain each other.'],
+  ['Largest singular values',(v,p)=>p.d<10,'The two spectra barely differ, so their singular values are not separable and the decomposition is nearly degenerate. Global analysis needs the species to look different, not only to decay differently.'],
+  ['Fitted lifetime of B (ps)',(v,p)=>p.t2<3*p.t1,'The two lifetimes are within a factor of three, which is about where a global fit begins to struggle: the exponentials are no longer distinguishable over any practical time window.']]});
+
+A('fluorescence-upconversion',{page:'photo_techniques',
+ try:'thicken the crystal and watch the group-velocity mismatch spoil the resolution.',
+ ok:'About a hundred femtoseconds of response, mostly from the pulses themselves.',
+ start:'About a hundred femtoseconds of response, mostly from the pulses themselves.',
+ rules:[
+  ['Crystal part (fs)',(v,p,m)=>v>m['Pulse part (fs)'],'The crystal, not the pulses, now limits the time resolution: the two colours travel at different speeds through it. Thinner crystals buy resolution and cost signal.'],
+  ['Shortest lifetime that can be seen (fs)',(v,p)=>v>p.t1,'The fast component is shorter than anything this setup can resolve, so its amplitude will be absorbed into the instrument response.'],
+  ['Phase-matched spectral width (THz)',v=>v<5,'A narrow phase-matching bandwidth, so only part of the fluorescence spectrum is upconverted at any crystal angle. Reconstructing a spectrum then means scanning the angle.'],
+  ['Instrument response (fs)',v=>v<100,'Under a hundred femtoseconds, which is what makes this technique worth its difficulty: it reaches the timescale of solvation and of internal conversion.']]});
+
+A('vibrational-wavepacket',{page:'photo_techniques',
+ try:'lengthen the pulse past the vibrational period and watch the wavepacket fail to start.',
+ ok:'A short pulse that launches most of the motion: nine oscillations before dephasing.',
+ start:'The pulse starts almost all of the available motion, which is the impulsive limit. The oscillation that follows is a direct view of nuclear motion on the excited surface.',
+ rules:[
+  ['Pulse',v=>typeof v==='string'&&v.indexOf('short enough')<0,'The pulse is longer than the vibrational period, so it cannot launch a wavepacket: the excitation is spread over a whole cycle and the motion averages away. Impulsive excitation means short compared with the period, and nothing else.'],
+  ['Share of the motion that the pulse can start (%)',v=>v>90,'The pulse starts almost all of the available motion, which is the impulsive limit. The oscillation that follows is a direct view of nuclear motion on the excited surface.'],
+  ['Oscillations before the phase is lost',v=>v<3,'Only a couple of oscillations before dephasing, which is all that is usually seen in solution. The beat frequency is still measurable; the beat spectrum is simply broad.'],
+  ['Vibrational period (fs)',v=>v<30,'A period of tens of femtoseconds, which needs a pulse of a few femtoseconds to launch. High-frequency modes are the hardest to see this way.']]});
+
+A('two-dimensional',{page:'photo_techniques',
+ try:'lengthen the waiting time and watch the diagonal elongation disappear.',
+ ok:'A clear cross peak below the diagonal, with most of the frequency memory still intact.',
+ start:'A strong cross peak below the diagonal, which means downhill transfer or coupling between the two states. Its growth with waiting time is the transfer rate, read directly. A beat period of tens of femtoseconds. Oscillations this fast in a 2D map are what the debate over coherence in photosynthesis was about, and vibrational modes can mimic them.',
+ rules:[
+  ['Frequency memory left (%)',v=>v<20,'The frequency memory has gone, so the peaks are round rather than elongated along the diagonal. That loss of memory is spectral diffusion, and watching it is one of the main uses of this experiment.'],
+  ['Cross peak below the diagonal, relative',v=>v>0.3,'A strong cross peak below the diagonal, which means downhill transfer or coupling between the two states. Its growth with waiting time is the transfer rate, read directly.'],
+  ['Beat period of a coherence between the states (fs)',v=>v<100,'A beat period of tens of femtoseconds. Oscillations this fast in a 2D map are what the debate over coherence in photosynthesis was about, and vibrational modes can mimic them.'],
+  ['Mixing: share of the other site (%)',v=>v<2,'The two states are barely mixed, so they are effectively local rather than excitonic. Cross peaks then report on transfer, not on shared character.']]});
+
+A('transient-grating',{page:'photo_techniques',
+ try:'widen the angle between the pumps and watch diffusion take over the decay.',
+ ok:'A grating of a couple of microns: diffusion is a sixth of the decay.',
+ start:'The diffusion coefficient comes back accurately. The method works because the grating period is known exactly from the geometry.',
+ rules:[
+  ['Diffusion part of the decay (%)',v=>v>60,'Diffusion now dominates the decay, which is the regime to work in: a short grating period makes the measurement sensitive to transport rather than to lifetime.'],
+  ['Diffusion part of the decay (%)',v=>v<10,'Diffusion contributes almost nothing, so this experiment is measuring the lifetime. Varying the angle and plotting against the squared grating vector is what separates the two.'],
+  ['Fitted diffusion coefficient (cm\u00b2/s)',(v,p)=>Math.abs(v-p.D)<0.05*p.D,'The diffusion coefficient comes back accurately. The method works because the grating period is known exactly from the geometry.'],
+  ['Grating period (\u00b5m)',v=>v<0.5,'A sub-micron grating, which needs a large crossing angle and gives the strongest diffusion signal. It is also where the signal is weakest.']]});
+
+A('integrating-sphere',{page:'photo_techniques',
+ try:'raise the reabsorption and watch the uncorrected yield fall below the truth.',
+ ok:'The three-measurement method with reabsorption correction recovers the yield.',
+ start:'The corrected value matches the truth. Reabsorption inside the sphere always biases an absolute yield downwards, and the correction needs the overlap of absorption and emission.',
+ rules:[
+  ['Quantum yield with correction for reabsorption',(v,p,m)=>Math.abs(v-m['True quantum yield'])<0.01,'The corrected value matches the truth. Reabsorption inside the sphere always biases an absolute yield downwards, and the correction needs the overlap of absorption and emission.'],
+  ['Quantum yield, three measurements',(v,p,m)=>Math.abs(v-m['True quantum yield'])>0.05*m['True quantum yield'],'The uncorrected yield is appreciably low, which is reabsorption: emitted photons that are absorbed again are counted as never emitted.'],
+  ['Absorbed fraction from the data',v=>v<0.05,'Very little light is absorbed, so the yield is a ratio of two nearly equal large numbers. Sphere measurements need an absorbance of at least a few per cent.'],
+  ['Quantum yield, two measurements',(v,p,m)=>Math.abs(v-m['Quantum yield, three measurements'])>0.02,'The two- and three-measurement methods disagree, which means scattered light is being absorbed as well as the direct beam. The third measurement exists for exactly that.']]});
+
+A('excitation-emission-matrix',{page:'photo_techniques',
+ try:'raise the absorbance and watch the inner filter eat the short-wavelength corner.',
+ ok:'Two components clearly separated in the map, with the Raman line identifiable.',
+ start:'Two components clearly separated in the map, with the Raman line identifiable.',
+ rules:[
+  ['Signal lost by absorption at 280 nm (%)',v=>v>20,'A fifth of the signal or more is lost to the inner filter at the blue end of the map. In an excitation-emission matrix this distorts the shape as well as the size, because the loss depends on both axes.'],
+  ['Water Raman line for 350 nm excitation (nm)',(v,p)=>p.ra>2,'Strong scattered and Raman light. The Raman line sits at a fixed energy shift from the excitation, so it runs diagonally across the map and is easily mistaken for a component.'],
+  ['Tryptophan, excitation/emission (nm)',(v,p)=>typeof p.x==='string'&&p.x.indexOf('Humic')>=0,'Humic material gives a broad, featureless hill that overlaps everything. Separating protein from it is the standard problem in water monitoring.'],
+  ['NADH, excitation/emission (nm)',(v,p)=>p.w>15,'Wide slits blur the map and merge neighbouring peaks. Resolution and sensitivity trade here as everywhere, and a matrix needs enough of the first to be worth collecting.']]});
+
+A('frap',{page:'photo_techniques',
+ try:'set the mobile fraction below one and watch the recovery stop short.',
+ ok:'The fit recovers both the diffusion coefficient and the mobile fraction.',
+ start:'The diffusion coefficient comes back within a tenth. The half-time formula and the full fit agree here, which they do when the bleach is a clean disc and shallow enough.',
+ rules:[
+  ['Fitted D (\u00b5m\u00b2/s)',(v,p)=>Math.abs(v-p.D)<0.1*p.D,'The diffusion coefficient comes back within a tenth. The half-time formula and the full fit agree here, which they do when the bleach is a clean disc and shallow enough.'],
+  ['Fitted mobile fraction',(v,p)=>v<0.6,'A large immobile fraction: part of the population never exchanges. That number is often the interesting one, and it is the part of a FRAP curve most sensitive to bleaching during the recovery.'],
+  ['Half-time of the recovery (s)',(v,p)=>v<0.05,'Recovery in tens of milliseconds, which is faster than most confocal scans. Diffusion that fast is partly complete before the first post-bleach frame.'],
+  ['Final intensity',(v,p)=>p.ph>10,'Bleaching during the observation is pulling the whole curve down, which reads as an immobile fraction that is not there. Correcting against a reference region is the standard fix.']]});
+
+A('flim',{page:'photo_techniques',
+ try:'drop the photons per pixel and watch the lifetime error grow past the difference you want.',
+ ok:'Three hundred photons a pixel: enough for a few per cent on the lifetime.',
+ start:'Fewer photons than five per cent precision needs. Binning pixels or lengthening the dwell both help, and both cost resolution or time. A large apparent transfer efficiency. Lifetime is the cleanest FRET measurement because it needs no intensity calibration, but a shorter lifetime has other causes: quenching, pH and viscosity among them.',
+ rules:[
+  ['Best relative error of a lifetime (%)',(v,p,m)=>v>10,'More than a tenth of error on the lifetime, which is more than most FRET changes amount to. The precision goes as one over the root of the photons, so this is a photon budget problem.'],
+  ['Photons per pixel for 5 % error',(v,p)=>p.N<v,'Fewer photons than five per cent precision needs. Binning pixels or lengthening the dwell both help, and both cost resolution or time.'],
+  ['Best modulation frequency for this lifetime (MHz)',(v,p)=>Math.abs(p.F-v)>0.5*v,'The repetition rate is away from the best frequency for this lifetime. Too low and the phasor crowds the origin; too high and the fluorescence cannot follow.'],
+  ['FRET efficiency there, if caused by transfer',(v,p)=>v>0.3,'A large apparent transfer efficiency. Lifetime is the cleanest FRET measurement because it needs no intensity calibration, but a shorter lifetime has other causes: quenching, pH and viscosity among them.']]});
+
+A('single-molecule-blinking',{page:'photo_techniques',
+ try:'coarsen the bin time past the dark periods and watch the blinking disappear.',
+ ok:'Bright about seventy per cent of the time, with both times recovered from the trace.',
+ start:'Bright about seventy per cent of the time, with both times recovered from the trace.',
+ rules:[
+  ['Mean bright time in the trace (ms)',(v,p)=>Math.abs(v-p.on)>0.3*p.on,'The recovered bright time is well off the true one, which happens when the bin time is comparable with the blinking: short events are averaged away and the surviving ones look longer.'],
+  ['Signal to noise per bin',v=>v<3,'Too little signal per bin to call bright from dark reliably. The threshold then invents transitions, and the kinetics come from the analysis rather than the molecule.'],
+  ['Bleached at (s)',v=>typeof v==='number','The molecule bleached during the recording. The total photons before bleaching is the figure that matters for localization work, and it is a property of the dye and the oxygen scavenging.'],
+  ['Bright share of the time (%)',v=>v<20,'Dark most of the time, which is what localization microscopy wants and single-molecule tracking does not. The same photophysics is a feature or a fault depending on the experiment.']]});
+
+A('sted',{page:'photo_techniques',
+ try:'let a little light into the ring centre and watch the resolution stop improving.',
+ ok:'A spot under thirty nanometres, which is a tenth of the confocal limit.',
+ start:'The simulated spot departs from the square-root formula, which is what residual light in the centre does: the formula assumes a perfect zero.',
+ rules:[
+  ['Two molecules',v=>typeof v==='string'&&v.indexOf('not')>=0,'The two molecules are not separated. More depletion power would help, in proportion to the square root: the resolution improves slowly and the photodamage does not.'],
+  ['Signal left in the centre (%)',v=>v<30,'Most of the signal is being depleted along with the resolution. Imperfect zero in the ring centre is what causes that, and it puts a floor under the achievable resolution.'],
+  ['Width of the simulated spot (nm)',(v,p,m)=>Math.abs(v-m['STED formula d/\u221a(1 + I/I_s) (nm)'])>0.3*v,'The simulated spot departs from the square-root formula, which is what residual light in the centre does: the formula assumes a perfect zero.'],
+  ['STED formula d/\u221a(1 + I/I_s) (nm)',(v,p)=>p.I>1000,'A thousand times the saturation intensity. The resolution gain is only about thirtyfold, because it goes as the square root: power is an expensive way to buy resolution here.']]});
+
+A('localization-microscopy',{page:'photo_techniques',
+ try:'thin out the labels and watch density, not precision, set the resolution.',
+ ok:'Six nanometres of precision, with label density the limiting factor overall.',
+ start:'Six nanometres of precision, with label density the limiting factor overall.',
+ rules:[
+  ['Resolution from label density (nm)',(v,p,m)=>v>m['Resolution from precision, 2.35 \u03c3 (nm)'],'The labels, not the localizations, are what limit this image. Nyquist applies to sampling a structure as much as to sampling a signal: a feature needs several labels across it to exist in the reconstruction.'],
+  ['Localization precision \u03c3 (nm)',v=>v>20,'Precision worse than twenty nanometres, which is barely super-resolution. More photons per molecule is the only real fix, and that means better dyes and better buffers.'],
+  ['Lines',v=>typeof v==='string'&&v.indexOf('not')>=0,'The two lines are not separated. Worth checking which limit is binding before changing anything: precision, density, or simply the distance being too small for either.'],
+  ['Localization precision \u03c3 (nm)',(v,p)=>p.a>1.5*p.s,'The pixel is much larger than the spot, which costs precision: there is an optimum pixel size near the standard width of the point-spread function.']]});
+
+A('photoacoustic-calorimetry',{page:'photo_techniques',
+ try:'move the triplet lifetime outside the detector window and watch the slow heat vanish.',
+ ok:'Prompt and slow heat separated, and the triplet energy recovered two ways.',
+ start:'The triplet energy comes back from the heat alone, which is what makes this technique valuable: it measures the energy of a state that does not emit.',
+ rules:[
+  ['Triplet energy from the slow heat (kJ/mol)',(v,p,m)=>Math.abs(v-m['True triplet energy (kJ/mol)'])<0.05*m['True triplet energy (kJ/mol)'],'The triplet energy comes back from the heat alone, which is what makes this technique valuable: it measures the energy of a state that does not emit.'],
+  ['Slow heat fraction (fit)',(v,p,m)=>v<0.05,'Almost no slow heat is resolved, because the triplet decays outside the detector window. Only processes between about a tenth of a microsecond and a few microseconds are separable here.'],
+  ['Prompt heat fraction (fit)',v=>v>0.9,'Nearly all the energy appears as prompt heat, so there is little left stored. That is the usual case and the reason the technique needs careful reference measurements.'],
+  ['Triplet energy from the energy balance (kJ/mol)',(v,p,m)=>Math.abs(v-m['Triplet energy from the slow heat (kJ/mol)'])>0.1*v,'The two routes to the triplet energy disagree, which means the yields assumed in the balance are wrong, or some other product is storing energy.']]});
+
+A('fluorescence-correlation',{page:'photo_techniques',
+ try:'raise the concentration and watch the amplitude fall away.',
+ ok:'About one molecule in the spot: a large amplitude and a clean diffusion time.',
+ start:'About one molecule in the spot: a large amplitude and a clean diffusion time.',
+ rules:[
+  ['Molecules in the spot',v=>v>20,'Too many molecules in the spot. The amplitude is one over their number, so the fluctuations vanish into the mean: this technique wants nanomolar, which is the opposite of most spectroscopy.'],
+  ['Molecules in the spot',v=>v<0.1,'Fewer than a tenth of a molecule on average, so the trace is mostly empty and the statistics are poor. Longer measurements help, slowly.'],
+  ['Diffusion time of the slow ones (\u00b5s)',(v,p,m)=>p.f>0.1&&v<4*m['Diffusion time (\u00b5s)'],'The two diffusion times are within a factor of four, which is not enough to separate them: the diffusion coefficient goes as the cube root of the mass, so a twofold change in time means an eightfold change in size.'],
+  ['Count rate (kHz)',(v,p,m)=>p.bg>0.3*p.B,'The background is a large part of the count rate, which lowers the apparent amplitude and makes the number of molecules read high. The brightness per molecule is what this technique lives on.']]});
 })();
