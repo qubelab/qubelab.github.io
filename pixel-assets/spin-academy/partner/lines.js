@@ -9317,4 +9317,116 @@ A('periodic-line',{page:'em_guides',
   ['Power passed by this line (%)',(v,p)=>p.s>20&&v<60,'Scatter in the components has spoiled the pass band, which is Anderson localization in miniature: disorder in a periodic structure localizes the waves and kills transmission. The band edges blur first.'],
   ['Speed of long waves / speed on the empty line',v=>v<0.6,'Long waves travel far slower than on the bare line, because the loading capacitors add to the line capacitance. That is a slow-wave structure, and travelling-wave tubes use the same trick to keep light in step with an electron beam.'],
   ['Phase per cell (\u00b0)',v=>v>150,'Approaching 180 degrees per cell, which is the Bragg condition and the edge of the first band. The analogy with the Brillouin zone boundary is exact, which is why this is the clearest demonstration of a band gap there is.']]});
+
+/* EM Academy: relativity */
+
+A('magnetism-from-motion',{page:'em_relativity',
+ try:'compare the magnetic force with the electric force in the moving frame.',
+ ok:'The two forces agree exactly: magnetism is electricity seen from a moving frame.',
+ start:'The electric force in the moving frame equals the magnetic force in the wire frame, exactly. There is only one field: the moving observer sees the wire as charged because the Lorentz contraction of the ions and the electrons differ, and that tiny imbalance is the whole of magnetism. The net charge the moving observer sees is a fantastically small fraction of the charge present, something like a part in 10^18. Magnetism is a relativistic correction of that size, and it is strong only because electric forces are so enormous.',
+ rules:[
+  ['Electric / magnetic force',v=>Math.abs(v-1)<1e-6,'The electric force in the moving frame equals the magnetic force in the wire frame, exactly. There is only one field: the moving observer sees the wire as charged because the Lorentz contraction of the ions and the electrons differ, and that tiny imbalance is the whole of magnetism.'],
+  ['Same / charge of the electrons in the wire',v=>typeof v==='string','The net charge the moving observer sees is a fantastically small fraction of the charge present, something like a part in 10^18. Magnetism is a relativistic correction of that size, and it is strong only because electric forces are so enormous.'],
+  ['Force if the ions were not there / magnetic force',(v,p)=>typeof v==='string','Without the compensating ions the electric force would be 10^17 times the magnetic one. That is why a wire has to be neutral for magnetism to be the visible effect at all.'],
+  ['Drift speed of the electrons (mm/s)',v=>v<1,'The electrons drift at under a millimetre a second, slower than a snail. The signal travels at nearly light speed while the carriers barely move, which is the standard surprise about electrical conduction.']]});
+
+A('changing-observers',{page:'em_relativity',
+ try:'find the speed at which the electric field disappears.',
+ ok:'A magnetic-type field: some observer sees no electric field at all.',
+ start:'This field is magnetic in character: there is a frame in which the electric part vanishes entirely. Which of the two can be transformed away is decided by the invariants, not by appearances. The first invariant is unchanged, as it must be: every observer agrees on it however different their fields look. Together with E dot B it decides what kind of field this is.',
+ rules:[
+  ['Kind of field',v=>typeof v==='string'&&v.indexOf('magnetic')>=0,'This field is magnetic in character: there is a frame in which the electric part vanishes entirely. Which of the two can be transformed away is decided by the invariants, not by appearances.'],
+  ['c\u00b2B\u00b2 \u2212 E\u00b2, after ((MV/m)\u00b2)',(v,p,m)=>typeof m['c\u00b2B\u00b2 \u2212 E\u00b2, before ((MV/m)\u00b2)']==='number'&&Math.abs(v-m['c\u00b2B\u00b2 \u2212 E\u00b2, before ((MV/m)\u00b2)'])<1e-6*Math.max(1,Math.abs(v)),'The first invariant is unchanged, as it must be: every observer agrees on it however different their fields look. Together with E dot B it decides what kind of field this is.'],
+  ['E \u00b7 B, after (MV T/m)',v=>Math.abs(v)>1e-6,'The fields are not perpendicular, and no observer can make either vanish: that is what a nonzero E dot B means. A plane wave has both invariants zero, which is why light looks like light to everyone.'],
+  ['Speed at which the electric field vanishes',(v,p)=>typeof v==='number'&&Math.abs(v)>0.9,'The frame that removes the electric field is itself nearly light speed, so the field is only just of magnetic type. As the invariant approaches zero the required speed approaches c, and at zero no such frame exists.']]});
+
+A('time-and-simultaneity',{page:'em_relativity',
+ try:'compare the muons that arrive with what classical physics expects.',
+ ok:'Ten per cent of the muons reach the ground, against a billionth classically.',
+ start:'The two events are spacelike separated, so their time order depends on the observer: there is no fact of the matter about which came first. Nothing can connect them causally, which is why no paradox follows.',
+ rules:[
+  ['Expected without relativity (%)',(v,p,m)=>typeof v==='number'&&typeof m['Share of the particles that arrive (%)']==='number'&&m['Share of the particles that arrive (%)']>1000*v,'Classically almost no muons would reach the ground; relativistically a tenth do. Rossi and Hall measured exactly this in 1941 on Mount Washington, and it is still the cleanest everyday evidence for time dilation.'],
+  ['Relation to the origin',v=>typeof v==='string'&&v.indexOf('depends')>=0,'The two events are spacelike separated, so their time order depends on the observer: there is no fact of the matter about which came first. Nothing can connect them causally, which is why no paradox follows.'],
+  ['Factor \u03b3',v=>v>100,'A gamma above a hundred, where a second of proper time is minutes outside. The energy needed grows with gamma, which is why the last few per cent of light speed cost so much.'],
+  ['time\u00b2 \u2212 place\u00b2 for both observers',v=>v>0,'A timelike interval, so every observer agrees which event came first and a signal could connect them. The sign of this one number divides causally connected events from the rest.']]});
+
+A('field-of-a-fast-charge',{page:'em_relativity',
+ try:'raise the speed and watch the field flatten into a pancake.',
+ ok:'At 0.9c the sideways field is more than doubled and the forward field is gone.',
+ start:'The total flux is unchanged however the field is squashed, because charge is a relativistic invariant. Gauss’s law holds in every frame, and that is a stronger statement than it looks. The field pulse lasts attoseconds, so its spectrum reaches into the X-ray range. That is why a fast charged particle can excite inner-shell transitions as light would.',
+ rules:[
+  ['Field beside / field of a resting charge',v=>v>5,'The transverse field is boosted by gamma while the forward field is reduced by gamma squared: the Coulomb field has collapsed into a thin disc. That pancake is why a passing relativistic charge acts like a pulse of light, which is the Weizsacker-Williams method.'],
+  ['Flux through a closed surface / charge',v=>Math.abs(v-1)<1e-6,'The total flux is unchanged however the field is squashed, because charge is a relativistic invariant. Gauss\u2019s law holds in every frame, and that is a stronger statement than it looks.'],
+  ['Duration of the flash (s)',v=>typeof v==='string'&&(v.indexOf('10\u207b\u00b9\u2078')>=0||v.indexOf('10\u207b\u00b9\u2079')>=0||v.indexOf('10\u207b\u00b2')>=0),'The field pulse lasts attoseconds, so its spectrum reaches into the X-ray range. That is why a fast charged particle can excite inner-shell transitions as light would.'],
+  ['Field ahead / field of a resting charge',v=>v<0.2,'Almost nothing ahead of the charge, because the forward field falls as one over gamma squared. A relativistic bunch is electrically invisible along its own direction of travel.']]});
+
+A('fast-electrons',{page:'em_relativity',
+ try:'raise the voltage until the classical formula exceeds the speed of light.',
+ ok:'300 kV: 0.78c, where the classical answer already breaks down.',
+ start:'The classical formula gives more than the speed of light, which is where it plainly fails. Bertozzi’s 1964 experiment measured electron speeds against energy and showed the saturation directly; it remains the clearest demonstration. A de Broglie wavelength of picometres, which is what makes electron microscopy possible: the resolution limit of a 300 kV instrument is set by lens aberrations rather than by wavelength.',
+ rules:[
+  ['Classical speed / speed of light',v=>v>1,'The classical formula gives more than the speed of light, which is where it plainly fails. Bertozzi\u2019s 1964 experiment measured electron speeds against energy and showed the saturation directly; it remains the clearest demonstration.'],
+  ['Factor \u03b3',v=>v>10,'A gamma above ten, so the electron is more than ten times as hard to accelerate as at rest. Momentum rather than speed is what keeps growing, and a magnetic spectrometer measures that.'],
+  ['Wavelength of the particle (pm)',v=>v<5,'A de Broglie wavelength of picometres, which is what makes electron microscopy possible: the resolution limit of a 300 kV instrument is set by lens aberrations rather than by wavelength.'],
+  ['Missing to the speed of light (m/s)',v=>v<1e6,'Within a million metres a second of light speed, which is a thousandth of c. At a synchrotron the electrons are closer still, and the remaining difference is measured in parts per billion.']]});
+
+A('doppler-and-aberration',{page:'em_relativity',
+ try:'look at the light emitted sideways in the source frame.',
+ ok:'A source at half light speed: ultraviolet, and five times brighter.',
+ start:'Light emitted exactly sideways in the source frame is still shifted, which is the transverse Doppler effect: pure time dilation with no line-of-sight motion at all. Ives and Stilwell measured it in 1938 and it has no classical counterpart. The apparent brightness is boosted several times over, by the combination of beaming, Doppler shift and time compression. Relativistic beaming is why blazars outshine their host galaxies.',
+ rules:[
+  ['Frequency straight from the side',v=>Math.abs(v-1)>0.05,'Light emitted exactly sideways in the source frame is still shifted, which is the transverse Doppler effect: pure time dilation with no line-of-sight motion at all. Ives and Stilwell measured it in 1938 and it has no classical counterpart.'],
+  ['Half of all light lies within (\u00b0)',v=>v<30,'Half the light is beamed into a cone of under thirty degrees, which is relativistic headlight beaming. That is what makes a relativistic jet pointed at us appear so extraordinarily bright.'],
+  ['Received / sent brightness',v=>v>3,'The apparent brightness is boosted several times over, by the combination of beaming, Doppler shift and time compression. Relativistic beaming is why blazars outshine their host galaxies.'],
+  ['Shift of a traffic radar (Hz)',v=>v>1000,'Kilohertz of Doppler shift from a car, which is entirely classical: at 120 km/h the relativistic correction is a part in 10^16. The same instrument measures a relativistic jet and a speeding motorist with the same formula.']]});
+
+A('light-in-moving-water',{page:'em_relativity',
+ try:'compare Fresnel\u2019s drag coefficient with relativistic velocity addition.',
+ ok:'A drag coefficient of 0.437, exactly Fresnel\u2019s 1 minus 1 over n squared.',
+ start:'The dragged fraction is exactly Fresnel’s coefficient, which he guessed in 1818 from an aether argument and which falls out of relativistic velocity addition without any aether at all. Fizeau measured it in 1851 before anyone could explain it. Dispersion adds a correction to the drag, which Lorentz derived in 1895: the moving medium shifts the frequency the electrons see. Zeeman confirmed that extra term in 1914, which was a real test of the electron theory.',
+ rules:[
+  ['Value of Fresnel, 1 \u2212 1/n\u00b2',(v,p,m)=>typeof m['Share of the water speed that is added']==='number'&&Math.abs(v-m['Share of the water speed that is added'])<1e-6,'The dragged fraction is exactly Fresnel\u2019s coefficient, which he guessed in 1818 from an aether argument and which falls out of relativistic velocity addition without any aether at all. Fizeau measured it in 1851 before anyone could explain it.'],
+  ['With the effect of colour (Lorentz)',(v,p,m)=>typeof m['Value of Fresnel, 1 \u2212 1/n\u00b2']==='number'&&Math.abs(v-m['Value of Fresnel, 1 \u2212 1/n\u00b2'])>0.005,'Dispersion adds a correction to the drag, which Lorentz derived in 1895: the moving medium shifts the frequency the electrons see. Zeeman confirmed that extra term in 1914, which was a real test of the electron theory.'],
+  ['Shift of the fringes, both effects (fringes)',(v,p,m)=>typeof m['Shift if light were fully carried along (fringes)']==='number'&&v<0.6*m['Shift if light were fully carried along (fringes)'],'The water drags the light only partly, not fully: a complete drag would give twice this shift. That partial drag was the central puzzle of nineteenth-century optics and the first real evidence against a dragged aether.'],
+  ['Shift measured by Fizeau in his setup',(v,p,m)=>typeof m['Shift of the fringes, both effects (fringes)']==='number'&&Math.abs(m['Shift of the fringes, both effects (fringes)']-0.23)<0.04,'Fizeau measured about 0.23 fringes in 1851, which is what this setting predicts: close to the partial-drag value and against both a stationary and a fully dragged aether. Michelson and Morley repeated it in 1886 with better optics and got the same answer.']]});
+
+A('where-energy-flows',{page:'em_relativity',
+ try:'compare the field energy flow with voltage times current.',
+ ok:'The Poynting flux between the conductors equals 2300 W, exactly VI.',
+ start:'The energy flows in the space between the conductors, not in the metal, and integrating the Poynting vector there gives exactly VI. The wires guide the energy rather than carrying it, which is the single most counterintuitive thing in circuit theory. The sideways Poynting flux into the wire equals its ohmic heating exactly. Energy enters the conductor through its surface, which is also the honest way to see where resistive loss comes from.',
+ rules:[
+  ['Voltage \u00d7 current (W)',(v,p,m)=>typeof m['Power from the fields between the conductors (W)']==='number'&&Math.abs(v-m['Power from the fields between the conductors (W)'])<0.01*v,'The energy flows in the space between the conductors, not in the metal, and integrating the Poynting vector there gives exactly VI. The wires guide the energy rather than carrying it, which is the single most counterintuitive thing in circuit theory.'],
+  ['Heat in the wire, I\u00b2R (W/m)',(v,p,m)=>typeof m['Power flowing sideways into the wire (W/m)']==='number'&&Math.abs(v-m['Power flowing sideways into the wire (W/m)'])<0.01*Math.max(1e-12,v),'The sideways Poynting flux into the wire equals its ohmic heating exactly. Energy enters the conductor through its surface, which is also the honest way to see where resistive loss comes from.'],
+  ['Half of the power flows within (mm)',(v,p)=>v<0.5*p.b,'Most of the energy travels close to the inner conductor, where the fields are strongest. That is also where the loss is, which is why the inner conductor of a coaxial cable dominates its attenuation.'],
+  ['Momentum in the fields of the cable (kg m/s)',(v,p)=>typeof v==='string','The fields carry real momentum, small but not zero. That hidden momentum is what resolves several apparent paradoxes in electrodynamics, the Feynman disc among them.']]});
+
+A('field-stress',{page:'em_relativity',
+ try:'move the dividing plane and watch the stress integral stay put.',
+ ok:'The stress on the plane reproduces the direct force to a part in 10^5.',
+ start:'The Maxwell stress on a surface gives exactly the force on what is inside it, which is Faraday’s picture made quantitative: field lines pull along their length and push sideways. No action at a distance is needed, only a stress in the field. One tesla pulls on iron with about four atmospheres, which is the magnetic pressure B squared over two mu-zero. It is the number behind every magnetic clamp and every force calculation in a motor.',
+ rules:[
+  ['Ratio',v=>Math.abs(v-1)<0.001,'The Maxwell stress on a surface gives exactly the force on what is inside it, which is Faraday\u2019s picture made quantitative: field lines pull along their length and push sideways. No action at a distance is needed, only a stress in the field.'],
+  ['Ratio',v=>Math.abs(v-1)>0.02,'The stress integral disagrees with the direct force, because the surface has been cut off too close: the field falls as one over distance squared and the area grows as the square, so the tail converges slowly. Extending the plane fixes it.'],
+  ['Pull of 1 T on a surface (bar)',v=>v>3,'One tesla pulls on iron with about four atmospheres, which is the magnetic pressure B squared over two mu-zero. It is the number behind every magnetic clamp and every force calculation in a motor.'],
+  ['Force is',(v,p)=>typeof v==='string'&&v.indexOf('attraction')<0,'Repulsion, and the stress picture handles it as readily: the field lines between the objects now push rather than pull. The sign is in the geometry of the lines, not in any extra rule.']]});
+
+A('feynman-disc',{page:'em_relativity',
+ try:'switch off the coil and watch the disc pick up the field\u2019s angular momentum.',
+ ok:'The disc ends up with exactly the angular momentum the fields held.',
+ start:'An astronomical number of units of h-bar stored in the crossed electric and magnetic fields, and the disc ends up with exactly that. Feynman posed this as a paradox in his lectures: the resolution is that electromagnetic fields carry angular momentum, and it was there all along. One elementary charge and one superconducting flux quantum hold exactly half of h-bar of field angular momentum. The quantization is no accident: it is the same relation that makes the Aharonov-Bohm phase periodic.',
+ rules:[
+  ['Angular momentum / \u0127',v=>typeof v==='string','An astronomical number of units of h-bar stored in the crossed electric and magnetic fields, and the disc ends up with exactly that. Feynman posed this as a paradox in his lectures: the resolution is that electromagnetic fields carry angular momentum, and it was there all along.'],
+  ['One charge and one flux quantum h/2e hold (\u0127)',v=>typeof v==='string','One elementary charge and one superconducting flux quantum hold exactly half of h-bar of field angular momentum. The quantization is no accident: it is the same relation that makes the Aharonov-Bohm phase periodic.'],
+  ['Speed of the disc after (turns per hour)',v=>v<1,'Under a turn an hour, which is why the experiment is so hard: the effect is real and minute. Making it visible needs a very low friction suspension rather than a bigger field.'],
+  ['Voltage around the ring while switching (V)',(v,p)=>p.t<1&&Math.abs(v)>1,'Switching quickly induces a large voltage around the ring, which is what drives the disc. The final angular momentum does not depend on how fast the coil is switched, only on the flux that was there, which is the point of the paradox.']]});
+
+A('spin-in-a-storage-ring',{page:'em_relativity',
+ try:'tune the momentum to the magic value where the electric field does no harm.',
+ ok:'Muons at the magic momentum: the spin gains a full turn every 4.4 microseconds.',
+ start:'This is the magic momentum, 3.094 GeV/c for a muon, where the electric focusing field does not disturb the spin precession. Both the CERN and the Brookhaven and Fermilab g-2 experiments run there, and the whole measurement depends on it. The spin outruns the momentum at a few hundred kilohertz, and that difference frequency is proportional to g minus 2 alone. Measuring a small difference of two large numbers directly is what makes the muon anomaly known to parts per billion.',
+ rules:[
+  ['Momentum at which an electric field does no harm (GeV/c)',(v,p)=>Math.abs(p.P-v)<0.02*v,'This is the magic momentum, 3.094 GeV/c for a muon, where the electric focusing field does not disturb the spin precession. Both the CERN and the Brookhaven and Fermilab g-2 experiments run there, and the whole measurement depends on it.'],
+  ['Spin gains on the momentum with (kHz)',v=>v>100,'The spin outruns the momentum at a few hundred kilohertz, and that difference frequency is proportional to g minus 2 alone. Measuring a small difference of two large numbers directly is what makes the muon anomaly known to parts per billion.'],
+  ['Anomaly (g \u2212 2)/2',v=>Math.abs(v-0.00116592)<1e-7,'The muon anomaly, about 0.00116592: the electron\u2019s differs in the eighth decimal place, and the muon is more sensitive to heavy new particles by the square of the mass ratio. Whether the measured value departs from the Standard Model has been the central question in the field for twenty years.'],
+  ['Error of the frequency from counting alone (ppm)',v=>v<1,'Sub-part-per-million statistics, which needs enormous numbers of decays: the Fermilab experiment ran for years to reach 0.1 ppm. Systematic effects, above all the field calibration by proton NMR, then become the limit.']]});
 })();
