@@ -86,7 +86,7 @@ E('frequency-multiplication','Multiplying up to the frequency you need','','Mult
 E('mixers-and-sidebands','Mixers, images and the products nobody wanted','','A mixer multiplies, and multiplication makes sums and differences — of every harmonic of both inputs. Which of them lands in your intermediate frequency is a matter of arithmetic, done before the cable is plugged in.',
 'r:Signal frequency (MHz):9500:0.1:200000;l:Local oscillator (MHz):9000:0.1:200000;s:Side=Low side (LO below the signal)|High side (LO above the signal);c:Conversion loss (dB):7:0:30;i:Isolation, local oscillator to intermediate frequency (dB):35:5:80;P:Signal level (dBm):-30:-120:20;b:Bandwidth of the intermediate filter (MHz):50:0.01:10000;o:Suppression of the image filter (dB):20:0:90',
  p=>{const lo=p.s.indexOf('High')===0?p.r+Math.abs(p.l-p.r):p.l,IF=Math.abs(p.r-lo),img=lo>p.r?lo+IF:lo-IF;
- const out=p.P-p.c,leak=p.P*0+(-p.i),spurs=[];
+ const out=p.P-p.c,leak=-p.i,spurs=[];
  for(let m=1;m<=3;m++)for(let n=1;n<=3;n++){const f=Math.abs(m*lo-n*p.r);if(f<10*IF&&!(m===1&&n===1))spurs.push([m,n,f,-(12*(m+n-2)+p.c)]);}
  spurs.sort((a,b)=>Math.abs(a[2]-IF)-Math.abs(b[2]-IF));
  const near=spurs.filter(s=>Math.abs(s[2]-IF)<p.b/2),worst=near.length?Math.max(...near.map(s=>s[3])):-200;
@@ -102,7 +102,7 @@ E('iq-modulation','Quadrature modulation, images and carrier leakage','','Shaped
  p=>{const g=1+p.a/100,ph=p.f*PI/180,num=1+g*g+2*g*Math.cos(ph),den=1+g*g-2*g*Math.cos(ph);
  const irr=10*Math.log10(num/Math.max(den,1e-12)),carr=20*Math.log10(Math.max(p.o/100,1e-9));
  const dly=TAU*p.m*1e6*p.d*1e-12,irrD=10*Math.log10((1+1+2*Math.cos(dly))/Math.max(1+1-2*Math.cos(dly),1e-12));
- const both=-10*Math.log10(10**(-irr/10)+10**(-irrD/10)),phaseErr=Math.sqrt((p.a/100)**2+ph*ph)*0+Math.hypot(p.a/100,ph);
+ const both=-10*Math.log10(10**(-irr/10)+10**(-irrD/10)),phaseErr=Math.hypot(p.a/100,ph);
  const x=lin(0,20,200);
  return {metrics:[['Image suppression from amplitude and phase (dB)',irr],['Image suppression from the delay mismatch (dB)',irrD],['Image suppression in all (dB)',both],['Image level (dBm)',p.A-both],['Carrier leakage (dBc)',carr],['Carrier leakage (dBm)',p.A+carr],['Error vector magnitude (%)',100*Math.hypot(p.a/100/2,ph/2,p.o/100)],['Amplitude imbalance alone would give (dB)',20*Math.log10((2+p.a/100)/Math.max(p.a/100,1e-9))],['Phase error alone would give (dB)',20*Math.log10(2/Math.max(ph,1e-12))]],
  note:`Two per cent of amplitude imbalance or two degrees of phase error each put an image about forty decibels down; together they give ${irr.toFixed(1)} dB. The image appears mirrored about the carrier, at ${QSeq.fmt(p.F-p.m)} MHz for a sideband at ${QSeq.fmt(p.F+p.m)} MHz, and in a pulse experiment it is an excitation you did not ask for at a frequency you did not choose. Offset in the converters is a separate fault with a separate signature: it leaks the carrier itself, ${carr.toFixed(0)} dBc here, which shows up as a tone at the centre whether or not any pulse is playing.`,

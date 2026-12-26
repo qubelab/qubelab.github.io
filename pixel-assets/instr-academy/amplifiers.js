@@ -7,7 +7,7 @@ const E=tidy(family('instr-amplifiers',{title:'RF Amplifiers & Power',tag:'AMP',
 E('gain-and-compression','Gain, compression and saturation','','An amplifier is linear until it is not. The last decibel of output costs far more than the first, and a pulse driven into compression changes shape as well as size.',
 'G:Small-signal gain (dB):50:0:90;S:Saturated output power (W):100:0.001:100000;i:Input power (dBm):-10:-80:40;s:Sharpness of the saturation:2:0.5:10;b:Back-off wanted (dB):1:0.1:20;Z:Load (Ω):50:1:1000',
  p=>{const g=10**(p.G/10),Ps=p.S,f=pin=>{const lin=g*pin;return lin/Math.pow(1+Math.pow(lin/Ps,2*p.s),1/(2*p.s));};
- const pin=W(p.i),po=f(pin),gain=db(po/pin)*0+10*Math.log10(po/pin),comp=p.G-gain;
+ const pin=W(p.i),po=f(pin),gain=10*Math.log10(po/pin),comp=p.G-gain;
  const find=t=>{let lo=1e-12,hi=1e4;for(let k=0;k<80;k++){const m=Math.sqrt(lo*hi);if(p.G-10*Math.log10(f(m)/m)<t)lo=m;else hi=m;}return Math.sqrt(lo*hi);};
  const p1=find(1),pb=find(p.b),x=lin(-80,40,240);
  return {metrics:[['Output power (W)',po],['Output power (dBm)',dBm(po)],['Gain now (dB)',gain],['Compression (dB)',comp],['Input at 1 dB compression (dBm)',dBm(p1)],['Output at 1 dB compression (dBm)',dBm(f(p1))],['Input for the back-off you asked for (dBm)',dBm(pb)],['Head-room left before 1 dB (dB)',dBm(p1)-p.i],['Peak voltage on the load (V)',Math.sqrt(2*po*p.Z)]],
@@ -104,7 +104,7 @@ E('harmonics-and-filtering','Harmonics and the filter that removes them','','A s
 'c:Compression (dB):3:0:20;y:Asymmetry of the output stage (%):5:0:50;f:Carrier frequency (MHz):500:0.1:100000;P:Output power (W):100:0.001:100000;n#:Order of the low-pass filter:5:1:11;F:Cut-off of the filter (MHz):700:1:200000;l:Loss of the filter in the pass band (dB):0.3:0:5;m:Limit for spurious output (dBc):-50:-120:0',
  p=>{const N=512,sat=x=>x/Math.pow(1+Math.pow(Math.abs(x),6),1/6);
  const drive=(()=>{let lo=.01,hi=1e3;for(let k=0;k<60;k++){const d=Math.sqrt(lo*hi),out=sat(d),small=d*sat(.001)/.001;if(20*Math.log10(small/out)<p.c)lo=d;else hi=d;}return Math.sqrt(lo*hi);})();
- const y=idx(N).map(i=>{const t=TAU*i/N,x=drive*Math.cos(t),g=1+p.y/100*Math.sign(Math.cos(t))*0+(Math.cos(t)>0?p.y/100:0);return sat(x*(1+g-1+(Math.cos(t)>0?p.y/100:0)));});
+ const y=idx(N).map(i=>{const t=TAU*i/N,x=drive*Math.cos(t),g=Math.cos(t)>0?1+p.y/100:1;return sat(x*g);});
  const har=k=>{let re=0,im=0;for(let i=0;i<N;i++){const t=TAU*i/N;re+=y[i]*Math.cos(k*t);im+=y[i]*Math.sin(k*t);}return 2*Math.hypot(re,im)/N;};
  const a1=Math.max(har(1),1e-12),raw=k=>20*Math.log10(Math.max(har(k)/a1,1e-8));
  const att=k=>-10*Math.log10(1+Math.pow(k*p.f/p.F,2*p.n));

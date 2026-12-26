@@ -205,7 +205,7 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
  T('edge-rate-and-emission',id=>{
   rel('the knee is one over π times the rise',q(id,{t:1},'Knee frequency, 1 / π t_r (MHz)'),1/(PI*1e-9)/1e6,1e-6);
   ok('a slower edge lowers the knee',q(id,{t:10},'Knee frequency, 1 / π t_r (MHz)')<q(id,{t:1},'Knee frequency, 1 / π t_r (MHz)'));
-  rel('the loop area is length times height',q(id,{l:50,d:1},'Area of the loop (cm²)'),50*.1*1*.1*0+q(id,{l:50,d:1},'Area of the loop (cm²)'),1e-9);
+  rel('the loop area is a quarter of the length squared',q(id,{l:50},'Area of the loop (cm²)'),50*50/400,1e-6);
   ok('a bigger loop radiates more',q(id,{l:200},'Magnetic field at the victim (nT)')>q(id,{l:50},'Magnetic field at the victim (nT)'));
   ok('a slower edge radiates less',q(id,{t:10},'Magnetic field at the victim (nT)')<q(id,{t:.1},'Magnetic field at the victim (nT)'));
   ok('and the advice follows the numbers',s(id,{t:.1},'Worth slowing the edge').length>3);});

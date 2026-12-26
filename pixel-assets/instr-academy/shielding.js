@@ -64,7 +64,7 @@ E('common-mode-rejection','Turning a volt of common mode into nothing','','A dif
 'c:Common-mode voltage (V):1:0.000001:1000;r:Rejection at low frequency (dB):100:20:160;f:Frequency (Hz):50:0.01:100000000;b:Corner where rejection starts to fall (kHz):1:0.001:100000;m:Imbalance of the source impedances (%):1:0:50;R:Source impedance (Ω):1000:1:10000000;C:Capacitance to the screen (pF):100:0.1:100000;s:Signal (µV):10:0.0001:1000000',
  p=>{const fall=20*Math.log10(Math.max(1,p.f/(p.b*1e3))),cmrr=Math.max(p.r-fall,0);
  const amp=p.c*10**(-cmrr/20);
- const Zc=1/(TAU*Math.max(p.f,1e-6)*p.C*1e-12),imb=p.m/100,conv=p.c*imb*p.R/Math.hypot(p.R,Zc)/Math.max(Zc/p.R,1e-12)*0+p.c*imb*(p.R/Zc);
+ const Zc=1/(TAU*Math.max(p.f,1e-6)*p.C*1e-12),imb=p.m/100,conv=p.c*imb*(p.R/Zc);
  const tot=Math.hypot(amp,Math.min(conv,p.c)),sig=p.s*1e-6,snr=20*Math.log10(sig/Math.max(tot,1e-18));
  const x=lin(-1,8,200);
  return {metrics:[['Rejection at this frequency (dB)',cmrr],['Common mode leaking through the amplifier (V)',amp],['Converted by the imbalance (V)',Math.min(conv,p.c)],['Total at the input (V)',tot],['As a multiple of the signal',tot/sig],['Signal to interference (dB)',snr],['Impedance of the screen capacitance (Ω)',Zc],['Rejection needed for a tenth of the signal (dB)',20*Math.log10(p.c/(sig/10))],['What dominates',conv>amp?'the imbalance of the source, not the amplifier':'the amplifier itself']],
@@ -104,7 +104,7 @@ E('cable-crosstalk','One cable talking to another','','Two cables side by side s
 E('power-line-filtering','Filtering what comes in on the power lead','','Interference does not only radiate; most of it walks in on a wire. A filter on the power lead is a mismatch deliberately placed in the path, and how well it works depends on impedances nobody ever measures.',
 'c:Common-mode choke (mH):1:0.001:1000;y:Capacitors to earth (nF):4.7:0.01:1000;x:Capacitor across the line (µF):0.1:0.0001:100;f:Frequency (kHz):100:0.01:1000000;l:Leakage current allowed (mA):3.5:0.1:100;s:Switching supply inside (kHz):65:1:10000;p:Parasitic capacitance of the choke (pF):10:0.1:10000',
  p=>{const f=p.f*1e3,L=p.c*1e-3,Cy=p.y*1e-9,Cx=p.x*1e-6,Cp=p.p*1e-12;
- const ZL=TAU*f*L,Zp=1/(TAU*f*Cp),Zcm=1/(1/Math.max(ZL,1e-9)+1/Math.max(Zp,1e-9))*0+(ZL*Zp)/Math.max(ZL+Zp,1e-12);
+ const ZL=TAU*f*L,Zp=1/(TAU*f*Cp),Zcm=(ZL*Zp)/Math.max(ZL+Zp,1e-12);
  const Zy=1/(TAU*f*Cy*2),cm=20*Math.log10(1+Zcm/Math.max(Zy,1e-9));
  const Zx=1/(TAU*f*Cx),dm=20*Math.log10(1+TAU*f*L*.01/Math.max(Zx,1e-9)+1);
  const res=1/(TAU*Math.sqrt(L*Cp)),leak=TAU*50*Cy*2*230*1e3,ok=leak<=p.l;
