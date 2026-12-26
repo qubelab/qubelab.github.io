@@ -5,6 +5,8 @@ Object.assign(QSeq.refs,{
 "allan1966":{"a": "D. W. Allan", "t": "Statistics of atomic frequency standards", "j": "Proceedings of the IEEE", "v": "54", "p": "221\u2013230", "y": 1966, "d": "10.1109/proc.1966.4634"},
 "leeson1966":{"a": "D. B. Leeson", "t": "A simple model of feedback oscillator noise spectrum", "j": "Proceedings of the IEEE", "v": "54", "p": "329\u2013330", "y": 1966, "d": "10.1109/proc.1966.4682"},
 "rohde2021":{"a": "U. L. Rohde, E. Rubiola, J. C. Whitaker", "t": "Microwave and Wireless Synthesizers: Theory and Design, 2nd edition", "j": "Wiley", "y": 2021},
+"witte2006":{"a": "R. A. Witte", "t": "Spectrum and Network Measurements, 2nd edition", "j": "SciTech Publishing", "y": 2006},
+"keysight2021":{"a": "Keysight Technologies", "t": "Spectrum Analysis Basics (Application Note 150) and Network Analyzer Basics", "j": "Keysight Application Notes", "y": 2021},
 "cripps2006":{"a": "S. C. Cripps", "t": "RF Power Amplifiers for Wireless Communications, 2nd edition", "j": "Artech House", "y": 2006},
 "maas2003":{"a": "S. A. Maas", "t": "Nonlinear Microwave and RF Circuits, 2nd edition", "j": "Artech House", "y": 2003},
 "schweiger2001":{"a": "A. Schweiger, G. Jeschke", "t": "Principles of Pulse Electron Paramagnetic Resonance", "j": "Oxford University Press", "y": 2001},
