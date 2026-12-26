@@ -7158,4 +7158,96 @@ A('paleomagnetism',{page:'mag_earth',
   ['Latitude from the mean (\u00b0)',(v,p,m)=>Math.abs(v-m['True latitude (\u00b0)'])>8,'The recovered latitude is well off. Inclination flattening in sediments does exactly this, and it biased early reconstructions towards the equator until it was understood.'],
   ['Radius of the 95 % circle (\u00b0)',v=>v>15,'A confidence circle wider than fifteen degrees, which is too coarse for a tectonic reconstruction. More samples or better-behaved rock are the only remedies.'],
   ['Mean declination (\u00b0)',(v,p)=>Math.abs(p.d)>10&&Math.abs(v-p.d)<4,'The declination recovers the rotation of the block closely, which is information the inclination cannot give: one component for latitude, the other for rotation.']]});
+
+/* Magnetism Academy: induction and strong fields */
+
+A('shark-induction',{page:'mag_induction',
+ try:'swim north instead of east and watch the sideways signal vanish.',
+ ok:'Fifty times the electrical threshold from swimming at one metre a second.',
+ start:'Ten times the electroreceptive threshold, which is why induction is a serious proposal for elasmobranchs and not for anything else: they already have the most sensitive electric sense known, and motion through the Earth’s field generates a usable voltage for free.',
+ rules:[
+  ['Signal / threshold',v=>v>10,'Ten times the electroreceptive threshold, which is why induction is a serious proposal for elasmobranchs and not for anything else: they already have the most sensitive electric sense known, and motion through the Earth\u2019s field generates a usable voltage for free.'],
+  ['Signal / threshold',v=>v<1,'Below the electrical threshold, so this would not work as a compass. The signal is proportional to speed, and a slow animal gets nothing.'],
+  ['Lowest speed for a compass (cm/s)',(v,p)=>p.v*100<v,'Swimming too slowly for the induced field to clear the threshold. A sedentary electroreceptive fish cannot use this mechanism.'],
+  ['Vertical field from the water current (nV/cm)',v=>Math.abs(v)>50,'The water current generates its own induced field, which the animal cannot distinguish from its own motion. Ocean currents are the systematic error of this mechanism.']]});
+
+A('canal-cable',{page:'mag_induction',
+ try:'raise the frequency and watch the canal stop passing the signal.',
+ ok:'Ninety-nine per cent of the external voltage reaches the sensor cells.',
+ start:'Almost all the external voltage reaches the sensor cells, which is what the long jelly-filled canal is for: it is a low-resistance cable that brings a distant potential to the receptor without loss.',
+ rules:[
+  ['Share that reaches the sensor cells (%)',v=>v>90,'Almost all the external voltage reaches the sensor cells, which is what the long jelly-filled canal is for: it is a low-resistance cable that brings a distant potential to the receptor without loss.'],
+  ['Share that reaches the sensor cells (%)',v=>v<50,'Most of the signal is lost down the canal. The jelly has an exceptionally low resistivity, close to sea water, and nothing else about the organ would work without it.'],
+  ['Frequency at 70 % of the steady value (Hz)',(v,p)=>p.f>v,'Above the cut-off, so the canal is attenuating. These receptors respond best below a few hertz, which is the band that the animal\u2019s own motion and nearby prey occupy.'],
+  ['Heat noise of the jelly (nV/\u221aHz)',(v,p,m)=>v>0.5*m['Voltage at the sensor cells (nV)'],'Johnson noise in the jelly is comparable with the signal, so the receptor is working near its thermal limit. That is an unusual place for a sense organ to operate and part of why these thresholds are so remarkable.']]});
+
+A('semicircular-canal',{page:'mag_induction',
+ try:'raise the field to a few tesla and watch the induced signal clear the noise.',
+ ok:'A twelve nanovolt loop voltage, well below the thermal noise of the fluid.',
+ start:'The induced voltage is below the thermal noise of the fluid itself, so there is nothing to detect. Induction in the inner ear in the Earth’s field fails on this calculation, whatever else is true of it. Above the shark’s electrical threshold, which sounds promising until the thermal noise of the fluid is included: a shark’s canal is long and narrow, and this one is not.',
+ rules:[
+  ['Signal / heat noise',v=>v<1,'The induced voltage is below the thermal noise of the fluid itself, so there is nothing to detect. Induction in the inner ear in the Earth\u2019s field fails on this calculation, whatever else is true of it.'],
+  ['Signal / heat noise',v=>v>3,'Now the signal clears the noise, which needs a field thousands of times the Earth\u2019s. In a 7 tesla scanner this effect is real and is one explanation offered for the vertigo people report there.'],
+  ['Compared with the threshold of a shark, 5 nV/cm',v=>v>1,'Above the shark\u2019s electrical threshold, which sounds promising until the thermal noise of the fluid is included: a shark\u2019s canal is long and narrow, and this one is not.'],
+  ['Largest voltage around the ring (nV)',(v,p)=>p.w>2000,'A very fast head turn. The induced voltage scales with the turning rate, and even implausible rates do not rescue the mechanism at geomagnetic field strengths.']]});
+
+A('blood-flow',{page:'mag_induction',
+ try:'drop to the Earth\u2019s field and compare the voltage.',
+ ok:'Seventy-five millivolts across the aorta in a three tesla scanner.',
+ start:'In the Earth’s field the same flow generates a microvolt or so, far below anything physiological. The effect is real and it is a scanner effect, not a geomagnetic one. Tens of millivolts, which shows up as a raised T wave in the ECG of anyone inside a scanner. It is a known artefact and not a hazard at these field strengths.',
+ rules:[
+  ['Voltage in the Earth\u2019s field, 50 \u00b5T (\u00b5V)',v=>v<10,'In the Earth\u2019s field the same flow generates a microvolt or so, far below anything physiological. The effect is real and it is a scanner effect, not a geomagnetic one.'],
+  ['Largest voltage across the vessel (mV)',v=>v>40,'Tens of millivolts, which shows up as a raised T wave in the ECG of anyone inside a scanner. It is a known artefact and not a hazard at these field strengths.'],
+  ['Hartmann number',v=>v>1,'The magnetic force is beginning to affect the flow itself rather than just generating a voltage. That needs very strong fields, and it is why magnetohydrodynamic braking of blood is discussed only for fields far above clinical ones.'],
+  ['Electric field in the vessel (V/m)',v=>v>5,'Several volts per metre, approaching the range where nerve stimulation is considered. This is the physics behind the safety limits on how fast a scanner may switch its gradients.']]});
+
+A('induced-currents',{page:'mag_induction',
+ try:'raise the frequency and watch the induced field rise in proportion.',
+ ok:'A thousandth of the public exposure limit under a power line.',
+ start:'Under one per cent of the exposure limit. Everyday magnetic fields induce electric fields thousands of times below anything that affects a nerve, which is the quantitative answer to most power-line worries.',
+ rules:[
+  ['Share of the basic limit for the public, 400 mV/m (%)',v=>v<1,'Under one per cent of the exposure limit. Everyday magnetic fields induce electric fields thousands of times below anything that affects a nerve, which is the quantitative answer to most power-line worries.'],
+  ['Share of a typical nerve threshold, 6 V/m (%)',v=>v>10,'Within a factor of ten of a nerve threshold, which happens inside a scanner\u2019s gradient coils and nowhere in ordinary life. Peripheral nerve stimulation is the limit that caps how fast gradients can switch.'],
+  ['Electric field at the edge of the loop (mV/m)',(v,p)=>p.f<1,'At very low frequency almost nothing is induced, because induction depends on the rate of change rather than on the field. A static field, however strong, induces nothing in a stationary body.'],
+  ['Rate of change of the field, peak (T/s)',v=>v>1,'More than a tesla a second, which is scanner territory. The same number governs both the usefulness of the gradients and the twitching they cause.']]});
+
+A('nerve-stimulation',{page:'mag_induction',
+ try:'raise the coil above the scalp and watch the field fall away.',
+ ok:'Two hundred and forty volts per metre at two centimetres: above threshold.',
+ start:'Above the firing threshold, which is transcranial magnetic stimulation working: a kiloamp pulse in a small coil induces enough electric field inside the skull to fire cortical neurons, through bone, without an electrode.',
+ rules:[
+  ['Result',v=>typeof v==='string'&&v.indexOf('can fire')>=0,'Above the firing threshold, which is transcranial magnetic stimulation working: a kiloamp pulse in a small coil induces enough electric field inside the skull to fire cortical neurons, through bone, without an electrode.'],
+  ['Result',v=>typeof v==='string'&&v.indexOf('can fire')<0,'Below threshold. Depth is the limiting factor: the induced field falls steeply, which is why this technique reaches cortex and not deep structures.'],
+  ['Field on the axis at this depth (T)',v=>v>1,'More than a tesla at the target, momentarily. The static field of a scanner is comparable and does nothing, because what fires the nerve is the rate of change, not the field.'],
+  ['Threshold for this rise time (V/m)',(v,p,m)=>v>m['Mean field during the rise (V/m)'],'The pulse is too slow for its amplitude: the strength-duration curve means a long rise needs a larger field. Chronaxie is a few hundred microseconds for these cells, and the pulse is shaped around it.']]});
+
+A('magnetic-levitation',{page:'mag_induction',
+ try:'switch to graphite and watch how much less field it needs.',
+ ok:'A sixteen tesla magnet floats water: the force exceeds gravity by half.',
+ start:'It floats. Diamagnetic levitation of water, and of a live frog, has been done in a sixteen tesla bore magnet: everything is diamagnetic, and with enough field and gradient everything can be levitated.',
+ rules:[
+  ['Result',v=>typeof v==='string'&&v.indexOf('float')>=0,'It floats. Diamagnetic levitation of water, and of a live frog, has been done in a sixteen tesla bore magnet: everything is diamagnetic, and with enough field and gradient everything can be levitated.'],
+  ['Result',v=>typeof v==='string'&&v.indexOf('float')<0,'Not enough field and gradient to float this. The requirement is on the product of field and its gradient, so a strong uniform field is useless.'],
+  ['Smallest field in the centre for floating (T)',v=>v<5,'Under five tesla, which is within reach of ordinary superconducting magnets. Pyrolytic graphite floats over permanent magnets on a desk for the same reason.'],
+  ['Largest force / weight',v=>v>3,'Several times the weight, so the object is strongly confined rather than marginally floating. The stability of the trapped position matters as much as the force.']]});
+
+A('field-alignment',{page:'mag_induction',
+ try:'drop to the Earth\u2019s field and compare the energies.',
+ ok:'A red cell in four tesla: a couple of kT and a partial alignment.',
+ start:'In the Earth’s field the alignment energy is a millionth of kT or less. Diamagnetic alignment is a strong-field laboratory effect and cannot be a biological sense: the energy goes as the square of the field.',
+ rules:[
+  ['Energy in the Earth\u2019s field / heat energy',v=>v<1e-6,'In the Earth\u2019s field the alignment energy is a millionth of kT or less. Diamagnetic alignment is a strong-field laboratory effect and cannot be a biological sense: the energy goes as the square of the field.'],
+  ['Order parameter S',v=>v>0.5,'Substantially aligned, which needs several tesla. Red cells, collagen and microtubules all align in strong fields, and it is used deliberately to orient samples for structure work.'],
+  ['Magnetic energy / heat energy',v=>v<0.5,'Below kT, so thermal motion wins and the alignment is slight. The anisotropy of the susceptibility, not its size, is what matters here.'],
+  ['Time to turn, about (s)',v=>v>60,'More than a minute to align, because the object is small and the medium viscous. Experiments on alignment have to allow for this, and a brief exposure shows nothing.']]});
+
+A('heart-field',{page:'mag_induction',
+ try:'switch to the brain and watch how many averages it takes.',
+ ok:'Twenty picotesla from the heart: four hundred times the sensor noise.',
+ start:'The Earth’s field is a hundred thousand times the signal or more, which is why biomagnetic measurements need shielded rooms and gradiometers. The sensitivity is not the hard part; the rejection is. The spacing of the two extrema recovers the depth of the current dipole, which is the simplest form of source localization: the field pattern above the body encodes where the current is.',
+ rules:[
+  ['Earth\u2019s field / signal',v=>v>1e5,'The Earth\u2019s field is a hundred thousand times the signal or more, which is why biomagnetic measurements need shielded rooms and gradiometers. The sensitivity is not the hard part; the rejection is.'],
+  ['Events needed for signal / noise = 3',v=>v>100,'Hundreds of averaged events are needed, which is ordinary for evoked responses and impossible for a single heartbeat. What can be measured in one shot and what needs averaging is the practical divide in this field.'],
+  ['Depth from this distance (cm)',(v,p)=>Math.abs(v-p.d)<0.3*p.d,'The spacing of the two extrema recovers the depth of the current dipole, which is the simplest form of source localization: the field pattern above the body encodes where the current is.'],
+  ['Signal / noise',v=>v<3,'Below a usable signal-to-noise. More averaging, a quieter sensor or a shallower source are the options, and only the first is usually available.']]});
 })();
