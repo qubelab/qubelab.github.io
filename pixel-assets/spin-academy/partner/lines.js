@@ -6924,4 +6924,126 @@ A('cluster-membrane',{page:'mag_magnetite',
   ['Magnetic Bond number',v=>v>1,'Magnetic stress exceeds surface tension, so the cluster really does deform in the field. That is the premise of the deformable-cluster receptor, and it needs a very soft interface.'],
   ['Length / width in the field',v=>v>1.2,'A twenty per cent elongation, which a cell could plausibly detect through its membrane. Whether anything in a cell is this soft is the open question.'],
   ['Energy gained by the change of shape / heat energy',v=>v<0.01,'The deformation gains a hundredth of kT, so it will be swamped by thermal fluctuations of the same interface. The signal and the noise come from the same softness.']]});
+
+/* Magnetism Academy: behavioural experiments */
+
+A('rayleigh-test',{page:'mag_behaviour',
+ try:'send half the animals the opposite way and watch the mean vector collapse.',
+ ok:'Oriented: a mean vector long enough to beat chance at twenty animals.',
+ start:'Oriented: a mean vector long enough to beat chance at twenty animals.',
+ rules:[
+  ['Result',v=>typeof v==='string'&&v.indexOf('oriented')<0,'Not oriented by this test. Note what that does and does not mean: the Rayleigh test asks whether the headings have a single preferred direction, and a bimodal or axial distribution fails it while being perfectly non-random.'],
+  ['p-value for an axis',(v,p,m)=>typeof v==='number'&&typeof m['p-value of the Rayleigh test']==='number'&&v<m['p-value of the Rayleigh test'],'The doubled-angle test beats the ordinary one, so the distribution is axial rather than unimodal. An inclination compass is axial by nature, which makes this the right test for it.'],
+  ['Length r of the mean vector',v=>v<0.3,'A short mean vector, so the headings are widely scattered. With fifteen or twenty animals that usually means no significant orientation whatever the mean direction looks like.'],
+  ['95 % range of the mean (\u00b1 \u00b0)',v=>v>40,'A confidence interval wider than forty degrees, so the mean direction is barely pinned down even if the test is significant. Significance and precision are separate questions.']]});
+
+A('group-comparison',{page:'mag_behaviour',
+ try:'scatter the treatment group and watch the test lose its power.',
+ ok:'The groups differ: a hundred and twenty degree turn, clear by both tests.',
+ start:'The parametric test gives a much smaller p-value than the permutation test, which is a warning: the Watson-Williams test assumes both groups are concentrated and equally so, and it is optimistic when they are not.',
+ rules:[
+  ['Result',v=>typeof v==='string'&&v.indexOf('no ')>=0,'No detectable difference between the groups. With fifteen animals each and this much scatter, a real turn of forty or fifty degrees would often be missed: the sample-size experiment makes that explicit.'],
+  ['p-value, Watson\u2013Williams F-test',(v,p,m)=>typeof v==='number'&&typeof m['p-value from shuffling']==='number'&&v<0.3*m['p-value from shuffling'],'The parametric test gives a much smaller p-value than the permutation test, which is a warning: the Watson-Williams test assumes both groups are concentrated and equally so, and it is optimistic when they are not.'],
+  ['r, control and treatment',(v,p)=>Math.min(p.k,p.j)<0.7,'One group is barely oriented, so a comparison of mean directions is on thin ground. The question becomes whether the treatment abolished the orientation rather than turned it.'],
+  ['Difference (\u00b0)',(v,p)=>Math.abs(Math.abs(v)-Math.abs(p.d))>30,'The measured turn is well off the true one, which is sampling noise on circular data. Reporting a mean turn without its confidence interval hides exactly this.']]});
+
+A('orientation-cage',{page:'mag_behaviour',
+ try:'compare the two p-values and see what pseudoreplication buys you.',
+ ok:'Twelve birds, three nights each, analysed one value per bird.',
+ start:'A long second-order vector, so the birds agree with each other as well as with themselves. That is the result an Emlen funnel experiment is looking for.',
+ rules:[
+  ['p-value if every night is counted as independent (wrong)',(v,p,m)=>v!==m['p-value, one value per bird'],'The two p-values differ, and the lower one is wrong. Several nights from one bird are not independent observations: the second-order analysis, one mean vector per bird, is the honest one, and the literature contains both.'],
+  ['Birds with enough activity',(v,p)=>typeof v==='number'&&v<p.b,'Some birds did not scratch enough to be counted. Where that threshold is set is a real analytical choice, and it is rarely pre-registered.'],
+  ['Second-order vector length',v=>v>0.7,'A long second-order vector, so the birds agree with each other as well as with themselves. That is the result an Emlen funnel experiment is looking for.'],
+  ['r of the birds',v=>v<0.4,'The birds disagree with one another. Averaging within birds and then across them is what separates individual consistency from group orientation, and here only the first could be present.']]});
+
+A('sample-size',{page:'mag_behaviour',
+ try:'read off how many animals eighty per cent power would need.',
+ ok:'Fifteen animals give a forty per cent chance of detecting this orientation.',
+ start:'Less than an even chance of detecting an orientation that is really there. Much of this literature runs at this power, which means both failures to replicate and inflated published effects are expected. Fewer animals than eighty per cent power needs. For magnetoreception that matters more than usual, because the experiments are slow and the effects are weak.',
+ rules:[
+  ['Chance to detect the direction (%)',v=>v<50,'Less than an even chance of detecting an orientation that is really there. Much of this literature runs at this power, which means both failures to replicate and inflated published effects are expected.'],
+  ['Animals for a chance of 80 %, about',(v,p)=>p.n<v,'Fewer animals than eighty per cent power needs. For magnetoreception that matters more than usual, because the experiments are slow and the effects are weak.'],
+  ['Mean vector length of the successful tests',(v,p,m)=>v>1.2*m['True vector length'],'The significant experiments overstate the effect, because only the lucky samples pass the threshold. This is the winner\u2019s curse, and the replication experiment follows it through.'],
+  ['Chance to detect the direction (%)',v=>v>90,'Well powered, which is the condition under which a failure to replicate actually means something.']]});
+
+A('field-control',{page:'mag_behaviour',
+ try:'shrink the coils and watch the usable volume shrink with them.',
+ ok:'A thirty-centimetre usable ball with a one per cent field tolerance.',
+ start:'The uniform region is less than half the coil radius, which is the usual geometry: a Helmholtz pair is uniform only near its centre, and the animal has to stay in that part.',
+ rules:[
+  ['Radius of the usable ball (m)',(v,p)=>v<0.5*p.R,'The uniform region is less than half the coil radius, which is the usual geometry: a Helmholtz pair is uniform only near its centre, and the animal has to stay in that part.'],
+  ['Largest error of the total field there (nT)',v=>v>500,'More than half a microtesla of variation across the usable volume, which is larger than many of the field changes these experiments are testing. The control has to be finer than the effect.'],
+  ['Currents: north, east, vertical (A)',(v,p)=>p.f>100,'A field well above the Earth\u2019s, which needs large currents and brings heat and vibration with it. Those are the confounds a double-blind design has to exclude.'],
+  ['Wire for one pair (m)',v=>v>1000,'A kilometre of wire per pair. Worth noting that the coils themselves are an experimental object: their noise, their warmth and their visibility all have to be controlled for.']]});
+
+A('radio-screening',{page:'mag_behaviour',
+ try:'make the gaps larger and watch them set the shielding, not the metal.',
+ ok:'Sixty decibels of damping, set by the gaps rather than the aluminium.',
+ start:'The gaps, not the metal, set the shielding. This is the practical lesson of screened-hut experiments: a seam or a cable entry undoes any amount of thickness. The static field passes through almost unchanged, which is what these screens are for: they remove radio-frequency noise while leaving the geomagnetic field for the bird to use.',
+ rules:[
+  ['Limit set by the gaps (dB)',(v,p,m)=>v<=m['Damping (dB)']+0.01,'The gaps, not the metal, set the shielding. This is the practical lesson of screened-hut experiments: a seam or a cable entry undoes any amount of thickness.'],
+  ['Steady field inside / outside',v=>v>0.99,'The static field passes through almost unchanged, which is what these screens are for: they remove radio-frequency noise while leaving the geomagnetic field for the bird to use.'],
+  ['Skin depth (mm)',(v,p)=>v>p.d,'The skin depth exceeds the thickness, so the screen is thin at this frequency and the damping is poor. Low frequencies are the hard ones to shield.'],
+  ['Damping starts at about (Hz)',v=>v>1000,'The screen only begins to work above a kilohertz. Experiments that report effects of broadband noise from tens of kilohertz upwards are testing a range this kind of screen does cover.']]});
+
+A('clock-shift',{page:'mag_behaviour',
+ try:'set the sun compass weight to zero and watch the shifted birds stop deviating.',
+ ok:'A six-hour clock shift turns the birds by thirty degrees, implying a mixed compass.',
+ start:'A large predicted deviation if the sun compass were used alone. The clock shift is the classic dissociation experiment: a bird on a magnetic compass is unaffected by it, and a bird on a sun compass is not.',
+ rules:[
+  ['Weight of the sun from the data (%)',(v,p)=>Math.abs(v-p.w)>25,'The weight recovered from the data is well off the true one, which is ordinary sampling noise on fifteen birds. Clock-shift experiments need large groups for this reason.'],
+  ['Expected error with the sun compass alone (\u00b0)',v=>Math.abs(v)>60,'A large predicted deviation if the sun compass were used alone. The clock shift is the classic dissociation experiment: a bird on a magnetic compass is unaffected by it, and a bird on a sun compass is not.'],
+  ['Measured difference of the groups (\u00b0)',v=>Math.abs(v)<10,'Almost no deviation, which points to a magnetic rather than a solar compass on this release. The same birds often shift in one season and not another.'],
+  ['Height of the sun (\u00b0)',v=>v>70,'The sun is nearly overhead, where its azimuth moves very fast and the compass is least reliable. Clock shifts near noon are hard to interpret for this reason.']]});
+
+A('virtual-displacement',{page:'mag_behaviour',
+ try:'reduce the displacement until the animals can no longer notice it.',
+ ok:'A thousand-kilometre virtual move: every animal notices and the group turns.',
+ start:'Declination changes much more than inclination over this displacement. Which component the animal reads is the interesting question, and a displacement that moves them together cannot answer it.',
+ rules:[
+  ['Animals that notice the change (%)',v=>v<50,'Fewer than half the animals can resolve the change, so a null result would say nothing about whether they use a magnetic map. The displacement has to exceed the sensory threshold before the test means anything.'],
+  ['Change of the declination (\u00b0)',(v,p,m)=>Math.abs(v)>2*Math.abs(m['Change of the inclination (\u00b0)']),'Declination changes much more than inclination over this displacement. Which component the animal reads is the interesting question, and a displacement that moves them together cannot answer it.'],
+  ['Measured turn of the group (\u00b0)',v=>Math.abs(v)<15,'The group barely turned, which is the outcome that distinguishes a magnetic map from a magnetic compass: compass-only animals keep their inherited course wherever the field says they are.'],
+  ['Change of the field strength (\u00b5T)',v=>Math.abs(v)<0.2,'A very small change in intensity. Worth checking against the animal\u2019s reported threshold before reading anything into the result.']]});
+
+A('vector-migration',{page:'mag_behaviour',
+ try:'add a side wind and watch the whole cohort miss the goal.',
+ ok:'Two fifths of the birds reach the goal area on an inherited course alone.',
+ start:'The scatter matches the random-walk estimate, which is the point: night-to-night error adds in quadrature, so twenty legs give about four and a half times the error of one.',
+ rules:[
+  ['Birds that reach the goal area (%)',v=>v<25,'Most birds miss. A clock-and-compass programme with no correction accumulates error as the square root of the number of legs, which is why first-year birds scatter and experienced ones do not.'],
+  ['Sideways scatter at the end (km)',(v,p,m)=>Math.abs(v-m['Sideways scatter, simple estimate (km)'])<0.2*v,'The scatter matches the random-walk estimate, which is the point: night-to-night error adds in quadrature, so twenty legs give about four and a half times the error of one.'],
+  ['Mean sideways shift (km)',v=>Math.abs(v)>200,'A large systematic shift, from wind drift or from a constant error in the inherited course. Systematic error does not average out over the journey; it accumulates in proportion to it.'],
+  ['Progress along the course / way flown',v=>v<0.85,'Much of the flying is wasted on the sideways component. A compass error costs distance as well as accuracy.']]});
+
+A('natal-homing',{page:'mag_behaviour',
+ try:'drift the field since birth and watch the arrivals shift along the coast.',
+ ok:'Most turtles arrive within fifty kilometres of the natal beach.',
+ start:'A tight arrival distribution, which needs both a fine inclination sense and a steady gradient to read it against.',
+ rules:[
+  ['Shift expected from the drift of the field (km)',v=>Math.abs(v)>50,'The field has drifted since the animal imprinted, which would move the remembered contour along the coast. Turtle nesting distributions do shift with secular variation, which is among the better evidence for magnetic imprinting.'],
+  ['Within 50 km of the beach (%)',v=>v<50,'Fewer than half arrive near the beach. A single contour gives a line rather than a point, so a one-coordinate strategy is always approximate.'],
+  ['Turtles that reach the coast (%)',v=>v<80,'Many do not reach the coast at all within the time allowed. Worth checking whether the limit is the sensory error or simply the swimming speed over this distance.'],
+  ['Scatter along the coast (km)',v=>v<30,'A tight arrival distribution, which needs both a fine inclination sense and a steady gradient to read it against.']]});
+
+A('choice-test',{page:'mag_behaviour',
+ try:'add a hidden cue and watch the detection rate rise without any magnetic sense.',
+ ok:'Five of eight animals pass, with less than a third of a false positive expected.',
+ start:'Five of eight animals pass, with less than a third of a false positive expected.',
+ rules:[
+  ['Expected above the limit by chance alone',(v,p,m)=>typeof m['Animals above this limit']==='string'&&v>1,'More than one animal is expected to pass by chance, so counting successful individuals is not evidence by itself. Conditioning experiments in magnetoreception have a long history of exactly this problem.'],
+  ['Detection rate from the data (%)',(v,p)=>p.b>0&&v>p.t,'The apparent detection rate exceeds the true one, because a hidden cue is doing part of the work. Unintended cues are the standard explanation for conditioning results that will not replicate.'],
+  ['Correct answers, all animals (%)',(v,p,m)=>v-m['Chance level (%)']<5,'Barely above chance overall. Conditioning animals to a magnetic stimulus has succeeded only rarely, and the successes are the ones with the most careful cue control.'],
+  ['Chance that one animal succeeds (%)',v=>v<30,'Any single animal is unlikely to pass even with a real sense, so a study reporting a few successes out of many animals needs the group analysis, not the individual one.']]});
+
+A('replication',{page:'mag_behaviour',
+ try:'increase the analyses tried per study and watch the published truth rate fall.',
+ ok:'Only a quarter of positive reports are true, and repeats rarely succeed.',
+ start:'Most published positive results are false. With few true hypotheses, low power and some analytical flexibility, that is the arithmetic rather than a complaint: Ioannidis made this argument in 2005 and magnetoreception has the ingredients in full. Published effects are inflated well above the real size, because only the large sample estimates clear significance. A replication powered on the published effect is therefore underpowered for the real one.',
+ rules:[
+  ['Positive reports that are true (%)',v=>v<50,'Most published positive results are false. With few true hypotheses, low power and some analytical flexibility, that is the arithmetic rather than a complaint: Ioannidis made this argument in 2005 and magnetoreception has the ingredients in full.'],
+  ['Published size of true effects / real size',v=>v>1.5,'Published effects are inflated well above the real size, because only the large sample estimates clear significance. A replication powered on the published effect is therefore underpowered for the real one.'],
+  ['Chance that a repeat with the same size succeeds (%)',v=>v<30,'A direct repeat at the same sample size usually fails, even where the effect is real. That is a statement about power, not about the original finding.'],
+  ['Chance to find a true effect (%)',v=>v<50,'Under half the true effects are found at all. Raising the sample size does more for this field than any amount of argument about mechanism.']]});
 })();
