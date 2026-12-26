@@ -4314,4 +4314,156 @@ A('speckle',{page:'optics_diffraction',
   ['Contrast \u03c3/\u27e8I\u27e9',(v,p)=>v<0.3,'The speckle has been averaged away, at the cost of resolution or of time. This is why laser projectors shake their screens.'],
   ['Contrast \u03c3/\u27e8I\u27e9',(v,p)=>p.s<1&&v<0.5,'The surface is too smooth to randomize the phase, so there is little speckle: the reflection is specular rather than diffuse.'],
   ['Grain size 1.22 \u03bbL/D (mm)',v=>v<0.01,'The grains are ten microns or less, set by the illuminated area as if it were an aperture. A wider beam gives finer speckle, not less of it.']]});
+
+/* Optics Academy: Fourier optics */
+
+A('fourier-theorems',{page:'optics_fourier',
+ try:'shift the function sideways and watch the transform keep its magnitude.',
+ ok:'Parseval holds to a part in a billion, which is the arithmetic check on everything else here.',
+ start:'The energy in the two domains agrees exactly. Parseval’s theorem is not a property of this function but of the transform itself.',
+ rules:[
+  ['\u222b|F|\u00b2 d\u03bd (Parseval)',(v,p,m)=>Math.abs(v-m['\u222b|f|\u00b2 dx'])<1e-6*Math.abs(v),'The energy in the two domains agrees exactly. Parseval\u2019s theorem is not a property of this function but of the transform itself.'],
+  ['Area = F(0)',(v,p,m)=>Math.abs(v-m['\u222b|f|\u00b2 dx'])>1e-6*Math.abs(v),'The area and the energy differ, as they generally do: they agree only for a function that is its own square, which a slit of unit height is.'],
+  ['Area = F(0)',(v,p)=>Math.abs(p.x0)>0.1,'The function is shifted, and the transform has only changed in phase. A shift costs a linear phase ramp and nothing else, which is why a detector measuring intensity alone cannot see it.'],
+  ['Area = F(0)',(v,p)=>p.w<0.2,'A narrow function, whose transform is correspondingly wide: the product of the two widths is what the uncertainty relation is made of.']]});
+
+A('sampling',{page:'optics_fourier',
+ try:'push the signal past the Nyquist frequency and watch it come back as something slower.',
+ ok:'Correctly sampled: the frequency seen is the frequency there.',
+ start:'Close under the Nyquist limit, where sampling is formally correct and a few samples per cycle make for a poor picture of it.',
+ rules:[
+  ['Result',v=>typeof v==='string'&&v.indexOf('alias')>=0,'Aliased: the signal is above the Nyquist frequency and comes back as a lower one. Nothing downstream can tell the difference, which is why the filter has to go in front of the sampler.'],
+  ['Frequency seen (1/mm)',(v,p,m)=>Math.abs(v-p.nu)>0.01*p.nu,'The frequency seen is not the frequency sent. Sampling has folded it about the Nyquist limit.'],
+  ['Pixel contrast',v=>v<0.4,'The pixel is averaging most of the modulation away. Fill factor costs contrast at high frequencies even when the sampling is adequate.'],
+  ['Nyquist frequency (1/mm)',(v,p)=>p.nu>0.4*v&&p.nu<=v,'Close under the Nyquist limit, where sampling is formally correct and a few samples per cycle make for a poor picture of it.']]});
+
+A('lens-transform',{page:'optics_fourier',
+ try:'move the object away from the front focal plane and watch a curved phase appear.',
+ ok:'Object in the front focal plane: the focal plane holds the exact Fourier transform, phase and all.',
+ start:'No extra curvature: with the object exactly one focal length in front, the lens gives the true transform rather than one multiplied by a quadratic phase.',
+ rules:[
+  ['Extra curved phase at the edge (rad)',v=>Math.abs(v)<1e-9,'No extra curvature: with the object exactly one focal length in front, the lens gives the true transform rather than one multiplied by a quadratic phase.'],
+  ['Extra curved phase at the edge (rad)',v=>Math.abs(v)>1,'A radian or more of extra curvature. The intensity in the focal plane is still the power spectrum, but the phase is not the transform\u2019s, which matters as soon as anything is filtered.'],
+  ['Light in the zero order (%)',v=>v>50,'Most of the light is in the zero order, which is the average of the object. Blocking it is what dark-field imaging does.'],
+  ['Pixel in the focal plane (\u00b5m)',(v,p)=>v>50,'Coarse sampling of the spectrum, which limits how finely it can be filtered.']]});
+
+A('spatial-filtering',{page:'optics_fourier',
+ try:'swap the pinhole for a stop and watch the image turn inside out.',
+ ok:'A low-pass filter keeping about half the power: the fine detail has gone and the shapes remain.',
+ start:'A low-pass filter keeping about half the power: the fine detail has gone and the shapes remain.',
+ rules:[
+  ['Power passed (%)',v=>v<5,'Almost nothing is passed. A high-pass filter throws away the zero order, which carries most of the power, and keeps only the edges.'],
+  ['Smallest detail passed (pixels)',v=>v>20,'Detail finer than twenty pixels is gone. The filter radius in the Fourier plane sets the resolution of the image directly, which is the clearest statement of what a pupil does.'],
+  ['Highest image intensity',v=>v>2,'The image has brighter spots than the object itself, which filtering can do: removing frequencies changes the interference, not merely the detail.'],
+  ['Power passed (%)',(v,p)=>typeof p.fl==='string'&&p.fl.indexOf('None')>=0,'No filter: a 4f system with an open Fourier plane simply relays the object, inverted. Everything interesting in this experiment happens in that plane.']]});
+
+A('phase-contrast',{page:'optics_fourier',
+ try:'compare the methods on the same object and watch each one trade contrast for honesty.',
+ ok:'Zernike phase contrast turns an invisible phase object into a visible one.',
+ start:'Zernike phase contrast turns an invisible phase object into a visible one.',
+ rules:[
+  ['Contrast (max \u2212 min)/(max + min)',v=>v<0.02,'Almost no contrast: a pure phase object is invisible in bright field, however good the optics. Something has to convert phase into amplitude.'],
+  ['Contrast (max \u2212 min)/(max + min)',v=>v>0.5,'Strong contrast from a transparent object. Worth remembering that what is seen is not the phase itself: Zernike contrast is linear in phase only while the phase is small.'],
+  ['Background intensity',v=>v<0.2,'A dark background, which is dark field: the undiffracted light has been removed, so only what scatters is seen. Contrast is high and intensities mean little.'],
+  ['Highest intensity',(v,p)=>p.ph>3,'A large phase shift. Beyond about a radian the contrast stops following the phase and begins to reverse, which is how a thick object produces haloes.']]});
+
+A('abbe-imaging',{page:'optics_fourier',
+ try:'tilt the illumination and watch a grating that was invisible come back.',
+ ok:'Three orders collected, so the grating is resolved with nearly full contrast.',
+ start:'Three orders collected, so the grating is resolved with nearly full contrast.',
+ rules:[
+  ['Image',v=>typeof v==='string'&&v.indexOf('not')>=0,'The grating is not resolved: only one order reaches the objective, and one order carries no information about period. This is Abbe\u2019s point, and it is why a microscope\u2019s resolution is a property of its aperture.'],
+  ['Orders collected',(v,p,m)=>v>=2&&p.d<m['Limit, axial light \u03bb/NA (nm)'],'Finer than axial illumination would allow, yet resolved: tilting the light brings the first order back into the aperture, which buys a factor of two.'],
+  ['Contrast',(v,p)=>v<0.2&&Math.abs(p.z)>1,'The contrast has nearly gone with defocus, not with aperture. Out of focus the orders arrive with the wrong relative phase, and a resolved grating can still be invisible.'],
+  ['Orders collected',v=>v>=5,'Five orders or more: the image is a faithful copy rather than a sinusoid, because the harmonics are collected too.']]});
+
+A('coherent-imaging',{page:'optics_fourier',
+ try:'change the phase between the two points and watch coherent imaging decide whether they merge.',
+ ok:'Two points at the Rayleigh separation: resolved by an incoherent system, not by a coherent one.',
+ start:'The incoherent cut-off is exactly twice the coherent one, because intensity is the square of the field and the autocorrelation of the pupil is twice as wide as the pupil. Incoherently resolved and coherently not. Two points in phase add their amplitudes and fill the gap between them, which is why coherent illumination is not simply better.',
+ rules:[
+  ['Incoherent cut-off (cycles/field)',(v,p,m)=>Math.abs(v-2*m['Coherent cut-off (cycles/field)'])<1e-6,'The incoherent cut-off is exactly twice the coherent one, because intensity is the square of the field and the autocorrelation of the pupil is twice as wide as the pupil.'],
+  ['Dip between points, coherent (%)',(v,p,m)=>v<1&&m['Dip between points, incoherent (%)']>10,'Incoherently resolved and coherently not. Two points in phase add their amplitudes and fill the gap between them, which is why coherent illumination is not simply better.'],
+  ['Dip between points, coherent (%)',(v,p)=>v>50&&Math.abs(p.ph-180)<30,'Out of phase, the two points cancel between themselves and the dip goes to zero. Coherent resolution depends on the object, which makes a single resolution figure meaningless.'],
+  ['Dip between points, incoherent (%)',v=>v<2,'No dip at all: the points are closer than the system can separate however the light arrives.']]});
+
+A('transfer-function',{page:'optics_fourier',
+ try:'add defocus until the contrast reverses and watch fine bars come out inverted.',
+ ok:'Half a wave of defocus: the contrast at mid frequencies is well down from the diffraction limit.',
+ start:'The detector cuts off well below the lens, so the sampling is what limits this image: a sharper lens would only alias more.',
+ rules:[
+  ['Contrast reversed at some frequency',v=>typeof v==='string'&&v.indexOf('yes')>=0,'The transfer function goes negative somewhere, so bars of that spacing come out with black and white exchanged. Defocus and obstruction both do this, and no amount of sharpening will fix it.'],
+  ['Pixel Nyquist limit (lines/mm)',(v,p,m)=>v<0.5*m['Cut-off frequency (lines/mm)'],'The detector cuts off well below the lens, so the sampling is what limits this image: a sharper lens would only alias more.'],
+  ['Frequency at 50 % contrast (lines/mm)',(v,p,m)=>v>0.4*m['Cut-off frequency (lines/mm)'],'Half contrast is held out to a large fraction of the cut-off, which is close to the diffraction-limited curve.'],
+  ['Cut-off frequency (lines/mm)',(v,p)=>p.ob>0.4,'A large central obstruction: it raises the contrast at high frequencies and takes it out of the middle, which is why a reflecting telescope and a refractor of the same aperture do not look alike.']]});
+
+A('zernike-psf',{page:'optics_fourier',
+ try:'raise the aberration past a fifth of a wave and watch the Strehl ratio fall off a cliff.',
+ ok:'A Strehl ratio of about two thirds, which is visibly aberrated but still usable.',
+ start:'A Strehl ratio of about two thirds, which is visibly aberrated but still usable.',
+ rules:[
+  ['Strehl ratio',v=>v>0.8,'Above the Strehl criterion of 0.8, the usual boundary of diffraction-limited performance: about a fourteenth of a wave RMS.'],
+  ['Mar\u00e9chal estimate exp(\u2212(2\u03c0\u03c3)\u00b2)',(v,p,m)=>Math.abs(v-m['Strehl ratio'])>0.1,'The Maréchal estimate no longer matches the exact calculation, which is expected: it is an expansion for small aberrations, and this one is not small.'],
+  ['Strehl ratio',v=>v<0.3,'Severely aberrated. Past this point the light is not in a core with rings but spread into a halo, and the Strehl ratio stops being a useful summary.'],
+  ['Airy radius (\u00b5m)',(v,p)=>p.ob>0.5,'A heavily obstructed pupil narrows the core and throws light into the rings: the Strehl ratio falls even with no aberration at all.']]});
+
+A('holography',{page:'optics_fourier',
+ try:'lower the reference tilt towards two pixels a fringe and watch the orders overlap.',
+ ok:'A clean reconstruction: the carrier separates the orders and the object comes back faithfully.',
+ start:'The reconstruction matches the object closely. A hologram records phase as a fringe pattern, so one camera frame carries what an intensity image cannot.',
+ rules:[
+  ['Agreement with the object (correlation)',v=>v>0.95,'The reconstruction matches the object closely. A hologram records phase as a fringe pattern, so one camera frame carries what an intensity image cannot.'],
+  ['Agreement with the object (correlation)',v=>v<0.7,'A poor reconstruction. Either the carrier is too coarse to separate the orders, or the propagation distance is wrong.'],
+  ['Reference angle (\u00b0)',(v,p)=>p.t<3,'The reference tilt is close to the sampling limit of two pixels per fringe: any steeper and the camera cannot record the carrier at all.'],
+  ['Lateral resolution (\u00b5m)',(v,p)=>Math.abs(p.e)>5,'A focus error of millimetres. In digital holography that is repairable after the fact, by propagating the recorded field: the focus is a parameter, not a setting.']]});
+
+A('phase-retrieval',{page:'optics_fourier',
+ try:'add iterations and watch the error fall, then stall.',
+ ok:'The error has come down a long way from the first pass, though not to nothing.',
+ start:'The error has come down a long way from the first pass, though not to nothing.',
+ rules:[
+  ['Final amplitude error',(v,p,m)=>v<0.5*m['Error after one pass'],'The iteration has more than halved the error. Alternating projections recover phase from intensity alone, which looks impossible until the support constraint is counted as information.'],
+  ['Final amplitude error',(v,p,m)=>v>0.9*m['Error after one pass'],'Barely any progress. The algorithm has stagnated, which it does readily: a different random start or a tighter support is the usual escape.'],
+  ['Light inside the target (%)',v=>v<70,'Much of the light is outside the support, so the constraint is being violated rather than satisfied.'],
+  ['Final amplitude error',(v,p)=>p.it<5,'Only a few iterations. Error reduction is slow by design, and the first passes do the least.']]});
+
+A('optical-correlator',{page:'optics_fourier',
+ try:'rotate the targets and watch the matched filter stop recognizing them.',
+ ok:'Both targets found, with the false peaks well below the true ones.',
+ start:'Both targets found, with the false peaks well below the true ones.',
+ rules:[
+  ['Both targets found',v=>typeof v==='string'&&v.indexOf('no')>=0,'The targets are no longer found. A matched filter is a correlation, so it is sensitive to rotation and scale: this is why pattern recognition did not stay optical.'],
+  ['Highest false peak',(v,p,m)=>v>0.7*m['Peak at target 1'],'A false peak nearly as high as a true one. The discrimination has gone, and a threshold cannot be set that keeps one without the other.'],
+  ['Peak at target 2',(v,p)=>typeof p.ty==='string'&&p.ty.indexOf('Phase')>=0,'A phase-only filter gives sharper and brighter peaks than the true matched filter, which is optimal for signal to noise but not for discrimination.'],
+  ['Highest false peak',(v,p)=>p.n>2,'Heavy noise. The correlation peak stands above it in proportion to the root of the number of pixels, which is what makes the method work at all.']]});
+
+A('structured-illumination',{page:'optics_fourier',
+ try:'push the stripe frequency to the cut-off and watch the resolution gain approach two.',
+ ok:'Nearly twice the widefield resolution, from nine raw frames and no new optics.',
+ start:'Nearly twice the widefield resolution, from nine raw frames and no new optics.',
+ rules:[
+  ['Resolution gain',v=>v>1.9,'Close to the factor of two, which is the limit of linear structured illumination: the stripes themselves cannot be finer than the microscope can project.'],
+  ['Resolution gain',v=>v<1.3,'Little gain. The stripe frequency is well below the cut-off, so the extra information is being shifted in from a region already seen.'],
+  ['Resolution gain',(v,p)=>p.m<0.4,'Poor stripe contrast. The shifted copies of the spectrum come in weak, and the reconstruction amplifies noise along with them.'],
+  ['Raw frames',(v,p)=>p.w>0.1,'A heavy Wiener constant smooths the reconstruction and throws away part of the gain the frames paid for.']]});
+
+A('deconvolution',{page:'optics_fourier',
+ try:'raise the noise and watch the best regularization move with it.',
+ ok:'Restoration has cut the error appreciably below the blurred image.',
+ start:'Restoration has cut the error appreciably below the blurred image.',
+ rules:[
+  ['RMS error after restoration',(v,p,m)=>v<0.7*m['RMS error of the blurred image'],'A clear improvement on the blurred image. A Wiener filter divides by the blur where the signal is strong and leaves it alone where the noise is.'],
+  ['RMS error after restoration',(v,p,m)=>v>m['RMS error of the blurred image'],'The restoration is worse than the blur it was meant to remove, which is what happens when the regularization is too small: dividing by a small number amplifies noise without limit.'],
+  ['Best regularization tested (10^x)',(v,p)=>Math.abs(p.K-v)>1,'The regularization is an order of magnitude from the best value tested. It should track the noise-to-signal ratio, which is the whole content of the Wiener filter.'],
+  ['RMS error after restoration',(v,p)=>p.n>10,'Very noisy data. No deconvolution recovers detail the noise has buried; it can only avoid making things worse.']]});
+
+A('ptychography',{page:'optics_fourier',
+ try:'reduce the overlap and watch the reconstruction lose its grip.',
+ ok:'A faithful complex reconstruction: amplitude and phase from diffraction patterns alone.',
+ start:'Both amplitude and phase recovered to a couple of per cent, from intensity measurements alone. The redundancy of overlapping probes is what makes the phase problem solvable here.',
+ rules:[
+  ['RMS error of the complex object',v=>v<0.02,'Both amplitude and phase recovered to a couple of per cent, from intensity measurements alone. The redundancy of overlapping probes is what makes the phase problem solvable here.'],
+  ['RMS error of the complex object',v=>v>0.2,'The reconstruction has not converged. Overlap below about sixty per cent, too few photons or too few iterations will each do this.'],
+  ['Scan positions',(v,p)=>p.ov<30,'Too little overlap between neighbouring probes. Ptychography lives on that redundancy, and below about a third it stops being overdetermined.'],
+  ['Final Fourier error',(v,p)=>p.n<4,'Few photons per pattern. The algorithm can still converge, but to a noisier object: the information is in the counts.']]});
 })();
