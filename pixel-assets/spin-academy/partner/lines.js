@@ -7710,4 +7710,106 @@ A('bands-from-orbitals',{page:'qchem_excited',
   ['Gap at this filling, finite (meV)',v=>v<100,'The level spacing has dropped to under a tenth of an electronvolt, which at room temperature is already a continuum. That is how a band forms: not by any change in the physics, but by levels crowding below kT.'],
   ['Neighbours of each atom',v=>v>4,'More neighbours, so a wider band: the width goes as the coordination number times the coupling. That is why the same atom gives different band widths in different structures.'],
   ['Binding energy per atom from the band (eV)',(v,p)=>p.f>1.5,'A nearly full band, where the antibonding levels are occupied and the binding per atom falls. The parabola of cohesive energy across a transition series comes straight from this filling argument.']]});
+
+/* Quantum Chemistry Academy: potential energy surfaces */
+
+A('diatomic-constants',{page:'qchem_surfaces',
+ try:'switch to deuterium and watch the vibration drop by a factor of root two.',
+ ok:'Hydrogen fluoride: bond length and vibration both within half a per cent.',
+ start:'The anharmonicity is underestimated, which is the usual failing: Hartree-Fock curves rise too steeply and dissociate wrongly, so the far side of the well is too stiff. The harmonic frequency can be good while the shape is not. Within a hundredth of an angstrom, which is about as well as a small basis set does. Bond lengths are the most forgiving property in the subject; energies are not.',
+ rules:[
+  ['Anharmonicity \u03c9\u2091x\u2091 (cm\u207b\u00b9)',(v,p,m)=>v<0.85*m['Measured \u03c9\u2091x\u2091 (cm\u207b\u00b9)'],'The anharmonicity is underestimated, which is the usual failing: Hartree-Fock curves rise too steeply and dissociate wrongly, so the far side of the well is too stiff. The harmonic frequency can be good while the shape is not.'],
+  ['Bond length (\u00c5)',(v,p,m)=>Math.abs(v-m['Measured (\u00c5)'])<0.01,'Within a hundredth of an angstrom, which is about as well as a small basis set does. Bond lengths are the most forgiving property in the subject; energies are not.'],
+  ['Harmonic wavenumber (cm\u207b\u00b9)',(v,p,m)=>v>1.08*m['Measured (cm\u207b\u00b9)'],'The frequency is overestimated by several per cent, which is systematic enough that a scale factor near 0.9 is standard practice. The error is in the method, not in the molecule.'],
+  ['Fundamental 0 \u2192 1 (cm\u207b\u00b9)',(v,p,m)=>v<m['Harmonic wavenumber (cm\u207b\u00b9)']-50,'The fundamental sits well below the harmonic value, because the levels converge as the well widens. Comparing a computed harmonic frequency with a measured fundamental mixes two different quantities.']]});
+
+A('geometry-optimization',{page:'qchem_surfaces',
+ try:'compare the two algorithms from a distorted start.',
+ ok:'Quasi-Newton reaches the minimum in ten steps; steepest descent takes seventy.',
+ start:'Steepest descent takes several times as many steps, and it gets worse as the surface becomes more anisotropic: it zigzags across a narrow valley. Building up curvature information is what makes a quasi-Newton method converge. The optimized bond is a few hundredths from the measured value, which is the basis-set error rather than the algorithm’s. Optimizing harder converges to the right answer for this method, not to the right answer.',
+ rules:[
+  ['Steps, steepest descent',(v,p,m)=>v>4*m['Steps, quasi-Newton'],'Steepest descent takes several times as many steps, and it gets worse as the surface becomes more anisotropic: it zigzags across a narrow valley. Building up curvature information is what makes a quasi-Newton method converge.'],
+  ['Best O\u2013H distance (\u00c5)',(v,p,m)=>typeof m['Measured distance and angle']==='string'&&Math.abs(v-0.958)>0.025,'The optimized bond is a few hundredths from the measured value, which is the basis-set error rather than the algorithm\u2019s. Optimizing harder converges to the right answer for this method, not to the right answer.'],
+  ['Energy of the start (kJ/mol)',v=>v>300,'A start hundreds of kilojoules above the minimum, which is a long way up the repulsive wall. Optimizers are much less reliable there, and a bad starting geometry is the commonest cause of a failed optimization.'],
+  ['Steps, quasi-Newton',(v,p)=>p.s<0.1,'A small step length, which makes steepest descent crawl but hardly affects the quasi-Newton method: it chooses its own step from the curvature.']]});
+
+A('normal-modes',{page:'qchem_surfaces',
+ try:'switch to HDO and watch the two stretches stop mixing.',
+ ok:'The bend of water, scaled to within two per cent of experiment.',
+ start:'The scaled frequency is within a few per cent of the measured fundamental. The scale factor absorbs two errors at once: the overstiff Hartree-Fock potential and the neglect of anharmonicity. The angle is several degrees from the measured one, which propagates into the bending frequency. Frequencies are second derivatives, so they are more sensitive to the geometry than the energy is.',
+ rules:[
+  ['Change against H\u2082O (kJ/mol)',v=>Math.abs(v)>3,'The zero-point energy has shifted by several kilojoules on substitution, which is the whole origin of equilibrium isotope effects. The potential surface is identical; only the masses differ.'],
+  ['Scaled (cm\u207b\u00b9)',(v,p,m)=>Math.abs(v-m['Measured fundamental (cm\u207b\u00b9)'])<0.03*m['Measured fundamental (cm\u207b\u00b9)'],'The scaled frequency is within a few per cent of the measured fundamental. The scale factor absorbs two errors at once: the overstiff Hartree-Fock potential and the neglect of anharmonicity.'],
+  ['Calculated angle (\u00b0)',v=>Math.abs(v-104.5)>6,'The angle is several degrees from the measured one, which propagates into the bending frequency. Frequencies are second derivatives, so they are more sensitive to the geometry than the energy is.'],
+  ['Mode shown',(v,p)=>typeof v==='string'&&typeof p.m==='string'&&p.m.indexOf('HDO')>=0,'In HDO the symmetric and antisymmetric stretches become two separate O-H and O-D stretches, because the symmetry that mixed them is gone. Isotopic substitution is how mode assignments are confirmed.']]});
+
+A('ammonia-inversion',{page:'qchem_surfaces',
+ try:'switch to ND3 and watch the tunnelling splitting collapse.',
+ ok:'A 24 kilojoule barrier and a splitting of 24 gigahertz.',
+ start:'A splitting of tens of gigahertz from tunnelling through the barrier. This is the transition that ran the first maser, in 1954, and the first atomic clock standard: a molecule turning itself inside out twenty billion times a second. The splitting grows rapidly for the higher levels, since they sit closer to the top of the barrier. The pattern of splittings is what maps the barrier shape.',
+ rules:[
+  ['Splitting as a frequency (GHz)',v=>v>10,'A splitting of tens of gigahertz from tunnelling through the barrier. This is the transition that ran the first maser, in 1954, and the first atomic clock standard: a molecule turning itself inside out twenty billion times a second.'],
+  ['Splitting of the lowest level (cm\u207b\u00b9)',(v,p)=>typeof p.i==='string'&&p.i.indexOf('ND\u2083')>=0&&v<0.2,'The splitting has collapsed on deuteration, because tunnelling depends exponentially on the mass. A factor of two in mass becomes more than a factor of ten in splitting.'],
+  ['Barrier (kJ/mol)',(v,p,m)=>Math.abs(v-24.2)>5,'The computed barrier is some way from the measured one, and the splitting depends on it exponentially. A few kilojoules of error in the barrier is an order of magnitude in the splitting.'],
+  ['Next levels (cm\u207b\u00b9)',(v,p,m)=>typeof v==='string','The splitting grows rapidly for the higher levels, since they sit closer to the top of the barrier. The pattern of splittings is what maps the barrier shape.']]});
+
+A('internal-rotation',{page:'qchem_surfaces',
+ try:'switch to hydrogen peroxide and watch the preferred angle leave sixty degrees.',
+ ok:'Ethane: a twelve kilojoule barrier, matching experiment closely.',
+ start:'Billions of flips a second, so the rotation is free on any chemical timescale. A barrier of a few kilojoules is no barrier at room temperature, which is why conformers interconvert and NMR sees their average. The torsional excitation matches experiment closely. That transition is how the barrier is actually measured: it appears in the far-infrared and in microwave splittings.',
+ rules:[
+  ['Best dihedral angle (\u00b0)',(v,p,m)=>Math.abs(v-60)>10,'Not staggered at sixty degrees, which is hydrogen peroxide\u2019s peculiarity: it sits near 115 degrees, balancing lone-pair repulsion against conjugation. Ethane\u2019s simple threefold potential is the exception rather than the rule.'],
+  ['Flips over the barrier at this temperature (s\u207b\u00b9)',v=>v>1e9,'Billions of flips a second, so the rotation is free on any chemical timescale. A barrier of a few kilojoules is no barrier at room temperature, which is why conformers interconvert and NMR sees their average.'],
+  ['First torsional excitation (cm\u207b\u00b9)',(v,p,m)=>Math.abs(v-m['Measured excitation (cm\u207b\u00b9)'])<15,'The torsional excitation matches experiment closely. That transition is how the barrier is actually measured: it appears in the far-infrared and in microwave splittings.'],
+  ['Flips over the barrier at this temperature (s\u207b\u00b9)',(v,p)=>p.T<120,'At low temperature the rotation freezes out and the conformers become distinct species. Matrix isolation exploits exactly this.']]});
+
+A('reaction-surface',{page:'qchem_surfaces',
+ try:'drop the collision energy below the barrier and watch the trajectory bounce back.',
+ ok:'Reaction, with a barrier of 0.42 eV: the H3 benchmark.',
+ start:'The barrier matches the accurate value for H3, which is the most carefully studied reaction in chemistry: three electrons, three nuclei, and a surface known to a fraction of a kilojoule. A sharp barrier, with an imaginary frequency above fifteen hundred wavenumbers. The narrower the barrier the more tunnelling matters, which the isotope-effect experiment follows up.',
+ rules:[
+  ['Result',v=>typeof v==='string'&&v.indexOf('no')>=0,'No reaction on this trajectory. Whether a single trajectory crosses depends on the phase of the vibration as much as on the energy, which is why reaction probabilities need many trajectories and not one.'],
+  ['Barrier (eV)',(v,p,m)=>Math.abs(v-m['Accurate barrier of H\u2083 (eV)'])<0.01,'The barrier matches the accurate value for H3, which is the most carefully studied reaction in chemistry: three electrons, three nuclei, and a surface known to a fraction of a kilojoule.'],
+  ['Error of the total energy (meV)',v=>v>5,'The integrator is losing energy, so the trajectory is not reliable. Conservation is the standard check on any classical trajectory, and it has to be verified rather than assumed.'],
+  ['Imaginary wavenumber at the barrier (cm\u207b\u00b9)',v=>v>1500,'A sharp barrier, with an imaginary frequency above fifteen hundred wavenumbers. The narrower the barrier the more tunnelling matters, which the isotope-effect experiment follows up.']]});
+
+A('isotope-effect',{page:'qchem_surfaces',
+ try:'remove the barrier curvature and watch the ratio fall to the zero-point value.',
+ ok:'A ratio of eleven: well above the semiclassical limit, from tunnelling.',
+ start:'A ratio above seven, which is beyond what zero-point energy alone can give: the semiclassical maximum for a C-H bond at room temperature is about seven, so anything larger is evidence of tunnelling. An inverted prefactor ratio, which the semiclassical theory cannot produce and tunnelling can. Together with a large isotope effect it is the strongest kinetic evidence available.',
+ rules:[
+  ['With an Eckart barrier',v=>v>7,'A ratio above seven, which is beyond what zero-point energy alone can give: the semiclassical maximum for a C-H bond at room temperature is about seven, so anything larger is evidence of tunnelling.'],
+  ['Swain\u2013Schaad exponent ln(H/T)/ln(H/D)',v=>v>1.5,'The Swain-Schaad exponent has broken its semiclassical value of about 1.44, which is the classical diagnostic for tunnelling in enzyme kinetics. Whether it is a reliable one has been argued over for thirty years.'],
+  ['Ratio of prefactors A_H/A_D',v=>v<0.7,'An inverted prefactor ratio, which the semiclassical theory cannot produce and tunnelling can. Together with a large isotope effect it is the strongest kinetic evidence available.'],
+  ['k_H/k_D from zero-point energy',(v,p)=>p.u>2000,'With the stretch largely retained in the transition state the isotope effect nearly vanishes, because the zero-point difference does not change on activation. A small isotope effect says the bond is not being broken at the transition state.']]});
+
+A('jahn-teller',{page:'qchem_surfaces',
+ try:'raise the quadratic coupling and watch the molecule settle into one minimum.',
+ ok:'A dynamic Jahn-Teller effect: three minima with a low barrier between them.',
+ start:'The electronic wavefunction changes sign on a circuit around the conical intersection, which is the geometric phase. Longuet-Higgins found it in 1958, twenty-six years before Berry’s general result, and it changes the vibrational level ordering measurably.',
+ rules:[
+  ['Kind',v=>typeof v==='string'&&v.indexOf('static')>=0,'Static: the molecule is trapped in one distorted minimum. The quadratic coupling has to beat the vibrational quantum before that happens, and whether a given complex is static or dynamic depends on temperature as well.'],
+  ['Sign change of the electronic wave around the cone',v=>typeof v==='string'&&v.indexOf('yes')>=0,'The electronic wavefunction changes sign on a circuit around the conical intersection, which is the geometric phase. Longuet-Higgins found it in 1958, twenty-six years before Berry\u2019s general result, and it changes the vibrational level ordering measurably.'],
+  ['Jahn\u2013Teller energy / quantum',v=>v<1,'The stabilization is smaller than a vibrational quantum, so the molecule does not localize in any minimum at all. There is a distortion in the potential and none in the wavefunction.'],
+  ['Barrier between the three minima (meV)',v=>v<10,'A barrier of a few millielectronvolts, well below room-temperature kT. The molecule moves freely around the moat, which is what makes the effect dynamic.']]});
+
+A('solvent-field',{page:'qchem_surfaces',
+ try:'enlarge the cavity and watch the solvation energy fall away.',
+ ok:'Water in water: the dipole rises a tenth, and thirty kilojoules of solvation.',
+ start:'The solvent has polarized the molecule by nearly a tenth, and that enhanced dipole then interacts more strongly with the solvent. The mutual polarization is why the calculation has to be solved self-consistently. Allowing the molecule to polarize gains several kilojoules over a rigid dipole. Half of that gain is spent distorting the molecule, which is the factor of two in the Onsager expression.',
+ rules:[
+  ['Increase (%)',v=>v>8,'The solvent has polarized the molecule by nearly a tenth, and that enhanced dipole then interacts more strongly with the solvent. The mutual polarization is why the calculation has to be solved self-consistently.'],
+  ['Electrostatic solvation energy (kJ/mol)',(v,p,m)=>Math.abs(v)>1.05*Math.abs(m['With an unchanged dipole (kJ/mol)']),'Allowing the molecule to polarize gains several kilojoules over a rigid dipole. Half of that gain is spent distorting the molecule, which is the factor of two in the Onsager expression.'],
+  ['Radius of the cavity (\u00c5)',(v,p)=>p.a>1.4,'A large cavity, and the solvation energy goes as the inverse cube of it. The cavity radius is the least defensible parameter in any continuum solvent model and the one the answer depends on most.'],
+  ['Electrostatic solvation energy (kJ/mol)',(v,p)=>p.e<5,'A nearly non-polar solvent, where the reaction field almost vanishes. The dependence on permittivity saturates quickly: most of the effect is already there by about twenty.']]});
+
+A('reaction-energy',{page:'qchem_surfaces',
+ try:'compare the error in the reaction energy with the error in an atomization energy.',
+ ok:'Hartree-Fock is thirty kilojoules out on the reaction, seven hundred on an atomization.',
+ start:'The atomization energy is out by many times the error in the reaction energy. Correlation errors cancel when the number and kind of bonds is preserved, which is the whole basis of isodesmic reaction schemes. MP2 is worse than Hartree-Fock here, which happens when the basis set is too small: correlation needs a larger basis than exchange does, and an unbalanced treatment can be worse than none.',
+ rules:[
+  ['Largest error of a Hartree\u2013Fock atomization energy (kJ/mol)',(v,p,m)=>Math.abs(v)>5*Math.abs(m['Error of Hartree\u2013Fock (kJ/mol)']),'The atomization energy is out by many times the error in the reaction energy. Correlation errors cancel when the number and kind of bonds is preserved, which is the whole basis of isodesmic reaction schemes.'],
+  ['Error of MP2 (kJ/mol)',(v,p,m)=>Math.abs(v)>Math.abs(m['Error of Hartree\u2013Fock (kJ/mol)']),'MP2 is worse than Hartree-Fock here, which happens when the basis set is too small: correlation needs a larger basis than exchange does, and an unbalanced treatment can be worse than none.'],
+  ['Error of Hartree\u2013Fock (kJ/mol)',v=>Math.abs(v)<20,'Within twenty kilojoules, which is good for a method with no correlation at all. It is cancellation rather than accuracy, and it fails as soon as the bonding changes character.'],
+  ['From measurements (kJ/mol)',(v,p,m)=>v*m['Hartree\u2013Fock (kJ/mol)']<0,'The computed and measured reaction energies have opposite signs, so the calculation gets the direction of the reaction wrong. Worth checking the basis before anything else.']]});
 })();
