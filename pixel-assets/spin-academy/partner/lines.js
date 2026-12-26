@@ -5828,4 +5828,126 @@ A('excimer',{page:'photo_transfer',
   ['Ratio excimer/monomer',v=>v<0.1,'Almost no excimer. Below the half-value concentration the monomer decays before a partner arrives, which is why the ratio is used as a concentration or proximity sensor.'],
   ['Half-value concentration (mM)',(v,p)=>v<0.1,'The half-value concentration is below a hundred micromolar, which is what a long monomer lifetime does: excimers form at concentrations where most molecules are far apart.'],
   ['Rise time of the excimer (ns)',(v,p,m)=>v>0.5*p.te,'The excimer rises almost as slowly as it decays, so its time profile is a difference of two similar exponentials. Fitting those separately is harder than it looks.']]});
+
+/* Photochemistry Academy: electron transfer */
+
+A('rehm-weller',{page:'photo_electron',
+ try:'make the donor harder to oxidize and watch the quenching fall off a cliff.',
+ ok:'Downhill by half an electronvolt: quenching at the diffusion limit.',
+ start:'Most of the photon energy is still stored in the separated charges, which is what a good photosynthetic or photovoltaic step needs: little driving force spent, much energy kept.',
+ rules:[
+  ['Transfer',v=>typeof v==='string'&&v.indexOf('uphill')>=0,'Charge separation is uphill, so quenching will be slow and thermally gated. The Rehm-Weller plot flattens on the exothermic side and falls steeply on this one.'],
+  ['Coulomb term (eV)',(v,p)=>Math.abs(v)>0.2,'The Coulomb attraction of the ion pair is a substantial part of the driving force, which happens in a nonpolar solvent. In water it is almost negligible; in benzene it decides the outcome.'],
+  ['Energy stored in the ion pair (eV)',(v,p,m)=>v>0.8*p.E0,'Most of the photon energy is still stored in the separated charges, which is what a good photosynthetic or photovoltaic step needs: little driving force spent, much energy kept.'],
+  ['With the Marcus barrier (10\u2079 M\u207b\u00b9 s\u207b\u00b9)',(v,p,m)=>v<0.5*m['Quenching constant (10\u2079 M\u207b\u00b9 s\u207b\u00b9)'],'The Marcus barrier slows this appreciably below the Rehm-Weller estimate. The difference between the two is the inverted region, which Rehm-Weller\u2019s empirical form deliberately leaves out.']]});
+
+A('marcus-theory',{page:'photo_electron',
+ try:'push the driving force past the reorganization energy and watch the rate fall.',
+ ok:'In the normal region: more driving force would still make this faster.',
+ start:'In the normal region: more driving force would still make this faster.',
+ rules:[
+  ['Region',v=>typeof v==='string'&&v.indexOf('inverted')>=0,'The inverted region: the reaction is so exothermic that it has slowed down again. It took thirty years to see experimentally, and it is why charge recombination can be slower than charge separation.'],
+  ['Activation energy (eV)',v=>v<0.005,'Essentially barrierless, which happens when the driving force matches the reorganization energy. That is the top of the Marcus parabola, and every natural photosynthetic step sits near it.'],
+  ['Rate (s\u207b\u00b9)',(v,p,m)=>v<0.01*m['Highest rate, at \u2212\u0394G = \u03bb (s\u207b\u00b9)'],'A hundredfold below what this coupling could manage, because the driving force is far from the reorganization energy on one side or the other.'],
+  ['Time constant (ps)',(v,p)=>v<0.1&&p.V>200,'Sub-picosecond transfer, with a coupling so strong that the reaction is no longer in the non-adiabatic regime the formula assumes: the rate then saturates at the rate of nuclear motion.']]});
+
+A('marcus-jortner',{page:'photo_electron',
+ try:'turn the vibrational reorganization down to zero and watch the classical rate return.',
+ ok:'In the inverted region, the quantum mode speeds the transfer several times over.',
+ start:'The quantum vibration speeds the reaction several times over a classical treatment. In the inverted region the product can be made in a vibrationally excited state, which removes much of the barrier.',
+ rules:[
+  ['Speed-up',v=>v>3,'The quantum vibration speeds the reaction several times over a classical treatment. In the inverted region the product can be made in a vibrationally excited state, which removes much of the barrier.'],
+  ['Speed-up',v=>v<1.2,'Hardly any quantum enhancement, which is the normal region: there the classical and quantum treatments agree, and the vibrations only shift the effective reorganization energy.'],
+  ['Main vibrational channel',v=>v>5,'The reaction proceeds mainly through a highly excited vibrational level of the product, which is the signature of a deeply inverted process: the energy has to go somewhere, and a C=C or C=O stretch is the best acceptor available.'],
+  ['Huang\u2013Rhys factor S',v=>v>3,'A large Huang-Rhys factor for the quantum mode, so the geometry changes a great deal along it. That is what makes the high vibrational channels accessible.']]});
+
+A('distance-decay',{page:'photo_electron',
+ try:'stretch the bridge past thirty ångström and watch hopping take over from tunnelling.',
+ ok:'Fourteen ångström through protein: tunnelling, a hundredth of a microsecond.',
+ start:'The rate falls by more than a factor of two per ångström. This is why biological electron transfer is built from cofactors spaced within about fourteen ångström of each other, and no further.',
+ rules:[
+  ['Main mechanism',v=>typeof v==='string'&&v.indexOf('hopping')>=0,'Hopping has taken over. Tunnelling falls exponentially with distance and hopping only linearly, so beyond some length the charge is better off visiting the bridge than tunnelling past it.'],
+  ['Fall of tunnelling per 1 \u00c5 (factor)',v=>v>2.5,'The rate falls by more than a factor of two per ångström. This is why biological electron transfer is built from cofactors spaced within about fourteen ångström of each other, and no further.'],
+  ['Change to hopping at (\u00c5)',v=>v<15,'Hopping takes over at a short distance, because the bridge is easy to occupy. A conjugated bridge or a low-lying bridge state does that, and it is how molecular wires are made.'],
+  ['Tunnelling rate (s\u207b\u00b9)',(v,p)=>v<1e3,'Tunnelling has become too slow to matter on any photochemical timescale. At this distance the excited state will simply decay.']]});
+
+A('intervalence',{page:'photo_electron',
+ try:'raise the coupling and watch the system cross from class II to class III.',
+ ok:'Class II: partly localized, with a broad intervalence band in the near infrared.',
+ start:'The band maximum sits at the reorganization energy, which is the Hush result: the optical transition measures directly what the thermal reaction has to overcome.',
+ rules:[
+  ['Robin\u2013Day class',v=>typeof v==='string'&&v.indexOf('III')>=0,'Class III: the coupling is large enough that the charge is delocalized over both sites. There is no barrier left, and the band narrows and stops following the Hush relation.'],
+  ['Robin\u2013Day class',v=>typeof v==='string'&&v.indexOf('I')>=0&&v.indexOf('II')<0,'Class I: the sites are effectively uncoupled, so there is no intervalence band at all. The two oxidation states behave as separate molecules.'],
+  ['Band maximum (cm\u207b\u00b9)',(v,p)=>Math.abs(v-p.l*8065.5)<0.05*v,'The band maximum sits at the reorganization energy, which is the Hush result: the optical transition measures directly what the thermal reaction has to overcome.'],
+  ['Thermal barrier (eV)',(v,p,m)=>v<0.05,'The thermal barrier has almost vanished, which is what strong coupling does. The optical and thermal processes stop being distinguishable at that point.']]});
+
+A('low-temperature',{page:'photo_electron',
+ try:'cool below the change-over temperature and watch the rate stop falling.',
+ ok:'Below the classical regime: nuclear tunnelling keeps the rate ten times above Marcus.',
+ start:'Nuclear tunnelling is keeping the rate far above the classical prediction. The nuclei do not have to climb the barrier; they can tunnel through it, and below the change-over temperature that is all they do.',
+ rules:[
+  ['Rate with nuclear tunnelling (s\u207b\u00b9)',(v,p,m)=>v>3*m['Classical Marcus rate (s\u207b\u00b9)'],'Nuclear tunnelling is keeping the rate far above the classical prediction. The nuclei do not have to climb the barrier; they can tunnel through it, and below the change-over temperature that is all they do.'],
+  ['Rate with nuclear tunnelling (s\u207b\u00b9)',(v,p,m)=>Math.abs(v-m['Limit at 0 K (s\u207b\u00b9)'])<0.1*v,'The rate has reached its zero-temperature limit, so cooling further changes nothing. DeVault and Chance saw exactly this in Chromatium in 1966, and it is where this whole field began.'],
+  ['Change-over temperature \u0127\u03c9/2k (K)',(v,p)=>p.T>2*v,'Well above the change-over temperature, so the classical treatment is adequate here and the rate follows Arrhenius.'],
+  ['Classical barrier (eV)',v=>v<0.01,'An almost vanishing barrier, so there is little for tunnelling to help with: the quantum and classical rates agree at any temperature.']]});
+
+A('reaction-centre',{page:'photo_electron',
+ try:'slow the first step and watch the excited state decay before it separates.',
+ ok:'Each step outruns its own recombination: a total yield above ninety-five per cent.',
+ start:'Better than ninety-five per cent overall, which is what a reaction centre achieves. Every step is faster than its recombination by orders of magnitude, and each one moves the charge further apart. A final state living for a substantial fraction of a second, which is an eternity next to the picoseconds that made it. That separation of timescales is the whole trick of photosynthesis.',
+ rules:[
+  ['Total quantum yield',v=>v>0.95,'Better than ninety-five per cent overall, which is what a reaction centre achieves. Every step is faster than its recombination by orders of magnitude, and each one moves the charge further apart.'],
+  ['Total quantum yield',v=>v<0.5,'Half the excitations or more are lost. One step in the chain has become slower than the loss that competes with it, and the cascade only works while every link holds.'],
+  ['Energy kept in the last state (%)',v=>v<30,'Less than a third of the photon energy is left in the final charge-separated state. Each step pays for its speed with driving force, and this is the bill.'],
+  ['Lifetime of the final state (s)',v=>v>0.1,'A final state living for a substantial fraction of a second, which is an eternity next to the picoseconds that made it. That separation of timescales is the whole trick of photosynthesis.']]});
+
+A('photoredox',{page:'photo_electron',
+ try:'ask for the harder redox step and watch the first step go uphill.',
+ ok:'A downhill first step and efficient quenching: a closed catalytic cycle.',
+ start:'A downhill first step and efficient quenching: a closed catalytic cycle.',
+ rules:[
+  ['First step',v=>typeof v==='string'&&v.indexOf('uphill')>=0,'The first electron-transfer step is uphill, so the catalyst cannot do this directly. A different catalyst, or a sacrificial partner to reach the other redox state, is what such a scheme needs.'],
+  ['Quenching efficiency',v=>v<0.3,'Most excited catalysts decay before meeting a substrate. More substrate, or a longer-lived excited state, is the fix: this is why so many photocatalysts are triplet emitters with microsecond lifetimes.'],
+  ['Quantum yield of product',v=>v>1,'A quantum yield above one, which means a chain: each photon triggers more than one turnover. It is good news for the synthesis and bad news for any mechanistic conclusion drawn from the yield.'],
+  ['Time for full conversion (h, constant light)',v=>v>24,'More than a day under this light. Photoredox reactions are limited by photons as much as by chemistry, and the usual remedy is a thinner vessel, not a bigger lamp.']]});
+
+A('forster-cycle',{page:'photo_electron',
+ try:'move the two 0-0 bands apart and watch the excited-state pKa swing.',
+ ok:'Six units more acidic in the excited state, which is a typical photoacid.',
+ start:'Several units more acidic on excitation. Excitation moves charge away from the hydroxyl, which is why naphthols and pyranine are photoacids: the proton is no longer wanted. The ground state is protonated and the excited state is not, which is the whole of photoacidity: the pH of the solution has not changed, only what the molecule wants.',
+ rules:[
+  ['Change of pK\u2090',v=>v<-4,'Several units more acidic on excitation. Excitation moves charge away from the hydroxyl, which is why naphthols and pyranine are photoacids: the proton is no longer wanted.'],
+  ['Change of pK\u2090',v=>v>2,'More basic in the excited state, which happens when excitation moves charge towards the basic site. Acridine and quinoline do this.'],
+  ['Shift of the 0\u20130 band (cm\u207b\u00b9)',v=>Math.abs(v)<300,'A small shift between the acid and base bands, so the Forster cycle gives little change in pKa. The cycle is only as good as the 0-0 energies, which are the hardest part of a spectrum to locate.'],
+  ['Excited state deprotonated at equilibrium (%)',(v,p,m)=>v>90&&m['Ground state deprotonated (%)']<10,'The ground state is protonated and the excited state is not, which is the whole of photoacidity: the pH of the solution has not changed, only what the molecule wants.']]});
+
+A('proton-transfer',{page:'photo_electron',
+ try:'switch to heavy water and watch the release slow threefold.',
+ ok:'Nearly all the emission from the deprotonated form: release in a hundred picoseconds.',
+ start:'Almost all the light comes from the deprotonated form, so release is complete well inside the lifetime. The acid band survives only as a weak shoulder.',
+ rules:[
+  ['Photons emitted by the base (%)',v=>v>90,'Almost all the light comes from the deprotonated form, so release is complete well inside the lifetime. The acid band survives only as a weak shoulder.'],
+  ['Release time (ps)',v=>v>1000,'Release takes a nanosecond or more, comparable with the lifetime, so both bands will be seen. The ratio of the two is then a clock rather than an equilibrium.'],
+  ['pH where both emit equally',(v,p)=>Math.abs(p.pH-v)<0.5,'Close to the pH where the two bands are equal, which is the most informative place to work: both species are observable and the kinetics are not yet one-sided.'],
+  ['Excited-state pK\u2090 from the rates',(v,p,m)=>m['Photons emitted by the base (%)']<10,'Hardly any deprotonation in the excited lifetime, so the kinetic pKa cannot be measured here even if the thermodynamic one is favourable: the molecule emits before the proton leaves.']]});
+
+A('dual-fluorescence',{page:'photo_electron',
+ try:'move to a nonpolar solvent and watch the twisted band disappear.',
+ ok:'A polar solvent stabilizes the twisted state: most of the light comes from it.',
+ start:'Most of the emission is from the twisted charge-transfer state, far to the red. Its large dipole is stabilized by the polar solvent, which is why the dual emission of DMABN appears only in polar media.',
+ rules:[
+  ['Light from the twisted state (%)',v=>v>80,'Most of the emission is from the twisted charge-transfer state, far to the red. Its large dipole is stabilized by the polar solvent, which is why the dual emission of DMABN appears only in polar media.'],
+  ['Light from the planar state (%)',v=>v>80,'Almost all the light from the planar state. Either the solvent is too nonpolar to stabilize the twisted form, or the barrier is too high to cross within the lifetime.'],
+  ['Twisting time (ps)',(v,p)=>v>1000,'Twisting takes a nanosecond or more, comparable with the lifetime: the molecule emits before it can rearrange, so the red band is weak whatever the energetics.'],
+  ['Energy of twisted minus planar state (eV)',v=>v>0.1,'The twisted state lies above the planar one, so it is thermally inaccessible: no amount of time will populate it.']]});
+
+A('dye-sensitized',{page:'photo_electron',
+ try:'thicken the film past the diffusion length and watch collection fall as absorption rises.',
+ ok:'An external quantum efficiency above ninety per cent: every stage is near unity.',
+ start:'Over ninety per cent of incident photons become collected electrons, which is what a well-made dye cell achieves at its absorption maximum.',
+ rules:[
+  ['Best thickness in the plot (\u00b5m)',(v,p)=>Math.abs(p.d-v)>0.3*v,'The film is away from its best thickness. Thicker absorbs more light and collects less of it, and the optimum sits where those two curves cross.'],
+  ['Collection yield (%)',v=>v<80,'A fifth of the injected electrons or more are lost on their way out. The diffusion length is short next to the film, which is the central compromise of this device.'],
+  ['Injection yield (%)',v=>v<90,'Injection is leaking: the excited dye decays before it can inject. Picoseconds against nanoseconds is the usual margin, and here it has narrowed.'],
+  ['External quantum efficiency, IPCE (%)',v=>v>90,'Over ninety per cent of incident photons become collected electrons, which is what a well-made dye cell achieves at its absorption maximum.']]});
 })();
