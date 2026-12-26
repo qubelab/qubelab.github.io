@@ -9083,4 +9083,116 @@ A('radar-absorber',{page:'em_waves',
   ['Width of this band / best frequency',v=>v>0.5,'A broad absorbing band, which is what extra graded sheets buy: a Jaumann absorber trades thickness for bandwidth. There is a hard limit on how thin a broadband absorber can be, which Rozanov derived in 2000.'],
   ['Reflected power at this frequency (dB)',v=>v>-10,'Barely any absorption at this frequency: the quarter-wave condition is not met, or the sheet resistance is wrong. A screen designed for 10 GHz does very little at 5.'],
   ['Reflected power at this frequency (dB)',v=>v<-40,'Forty decibels down, which means a ten-thousandth of the power comes back. Measuring that is itself difficult, which is why anechoic chambers are built the way they are.']]});
+
+/* EM Academy: radiation */
+
+A('small-dipole',{page:'em_radiation',
+ try:'move in to a hundredth of a wavelength and watch the near field take over.',
+ ok:'One wavelength out: the field ratio is already near the free-space value.',
+ start:'About 790 ohms times the squared length in wavelengths, which is the classic short-dipole result. A short antenna therefore has a tiny radiation resistance, and matching it without losing everything to ohmic loss is the hard part of low-frequency transmitting.',
+ rules:[
+  ['Electric / magnetic field (\u03a9, free wave 376.7)',v=>Math.abs(v-376.7)>100,'The field ratio is far from the free-space impedance, so this is the near field: energy is stored here rather than radiated. The near zone ends at about a sixth of a wavelength, and antenna measurements have to be made well beyond it.'],
+  ['Electric field along the line of sight (V/m)',(v,p,m)=>Math.abs(v)>0.1*Math.abs(m['Electric field, across the line of sight (V/m)']),'There is a field component along the line of sight, which a radiation field cannot have: that longitudinal part belongs to the near field and falls faster. Only the transverse part survives to infinity.'],
+  ['Radiation resistance per (length / wavelength)\u00b2 (\u03a9)',v=>Math.abs(v-789)<20,'About 790 ohms times the squared length in wavelengths, which is the classic short-dipole result. A short antenna therefore has a tiny radiation resistance, and matching it without losing everything to ohmic loss is the hard part of low-frequency transmitting.'],
+  ['Mean intensity here (W/m\u00b2)',(v,p)=>p.a<10||p.a>170,'Almost nothing is radiated along the axis of the dipole: the pattern goes as the square of the sine of the angle. An antenna does not radiate off its own ends, which is why a vertical whip hears nothing from straight overhead.']]});
+
+A('wire-antenna',{page:'em_radiation',
+ try:'trim the wire until the reactance at the feed goes to zero.',
+ ok:'A half-wave dipole at 74 ohms, four per cent reflected into the cable.',
+ start:'A half-wave dipole at 74 ohms, four per cent reflected into the cable.',
+ rules:[
+  ['Reactance at the feed (\u03a9)',v=>Math.abs(v)>30,'A large reactance at the feed, so the antenna is off resonance and the cable sees a bad match. Trimming the wire slightly shorter than half a wavelength is what cancels it, which is why real dipoles are about 0.47 wavelengths.'],
+  ['Power reflected into the cable (%)',v=>v>20,'A fifth of the power or more comes straight back down the cable. A transmitter does not like that, which is why a standing wave ratio above about 2 trips the protection in most of them.'],
+  ['Resistance at the feed (\u03a9)',v=>v>500,'A very high feed resistance, which is what a full-wave or end-fed antenna gives: the current at the feed point is near a node. Matching it takes a transformer rather than a cable.'],
+  ['Directivity, best direction (dBi)',v=>v>4,'More than four decibels of directivity, so the wire is long enough to break into multiple lobes. A longer wire concentrates power but splits it into cones, which is why a long wire is a poor substitute for an array.']]});
+
+A('antenna-array',{page:'em_radiation',
+ try:'space the elements more than half a wavelength and watch a second beam appear.',
+ ok:'Eight elements, steered 20 degrees, with a 14 degree beam.',
+ start:'Eight elements, steered 20 degrees, with a 14 degree beam.',
+ rules:[
+  ['Second full beam (grating lobe)',v=>typeof v==='string'&&v.indexOf('no')<0,'A grating lobe has appeared: the elements are too far apart for this steering angle, so the array radiates strongly in a second direction. The spacing limit tightens as the beam is steered, which is why phased arrays use about half a wavelength.'],
+  ['Largest side lobe (dB)',v=>v>-10,'Side lobes within ten decibels of the main beam, which is what uniform illumination always gives: minus 13.2 dB for a long array. Tapering the amplitudes pushes them down at the cost of a wider beam.'],
+  ['Largest side lobe (dB)',v=>v<-25,'Side lobes well suppressed by tapering, which is what a radar needs to avoid seeing clutter through its own sidelobes. Dolph worked out the optimal taper in 1946.'],
+  ['Width of the beam at half power (\u00b0)',(v,p)=>p.e>20||p.b>0&&p.b<4,'The beam is degraded by phase errors or coarse phase shifters. Three bits of phase resolution is about the practical minimum, and random errors raise the sidelobe floor rather than widening the beam.']]});
+
+A('radio-link',{page:'em_radiation',
+ try:'switch to the Voyager probe and look at the received power.',
+ ok:'Wi-Fi across a house: 31 dB of signal to noise, 211 Mbit/s available.',
+ start:'Wi-Fi across a house: 31 dB of signal to noise, 211 Mbit/s available.',
+ rules:[
+  ['Received power',v=>typeof v==='string'&&v.indexOf('10\u207b')>=0,'A received power of 10^-18 watts or less, which is the deep space regime: Voyager’s 20 watt transmitter delivers about that to a 70 metre dish from twenty billion kilometres. That it works at all is down to a cold receiver and very slow coding.'],
+  ['Signal to noise (dB)',v=>v<0,'The signal is below the noise, which is not fatal: spread spectrum and error coding work well below 0 dB in this bandwidth, and that is exactly how deep space links and GPS operate.'],
+  ['Loss of the way alone (dB)',v=>v>200,'Over 200 decibels of free-space loss. It is not absorption: the power simply spreads over a sphere, and the frequency enters only through the receiving antenna\u2019s collecting area.'],
+  ['Largest possible data rate',(v,p)=>typeof v==='string'&&v.indexOf('bit/s')>=0&&p.s>0,'A radar return rather than a link, where the echo falls as the fourth power of range: the wave has to get there and come back. Doubling the range costs sixteen times the power.']]});
+
+A('field-of-a-kick',{page:'em_radiation',
+ try:'raise the speed towards light and watch the radiation sweep forward.',
+ ok:'A shell of radiation moving out at light speed, with a sharp kink.',
+ start:'The transverse field in the shell is many times the static field at the same distance, because the kink is where the field lines have to catch up. Thomson’s 1903 picture of radiation as a kink in the field lines is exactly this, and it gets the Larmor formula right. Over a hundred keV of kinetic energy, so this is a hard X-ray bremsstrahlung problem. The spectrum of an X-ray tube is exactly these kinks, one per electron stopping in the anode.',
+ rules:[
+  ['Direction of the strongest radiation at full speed (\u00b0 to the motion)',v=>v<20,'The radiation has swept forward into a narrow cone, which is the relativistic beaming that makes synchrotron light so bright and so directional. The cone half-angle is roughly the rest energy over the total energy.'],
+  ['Field across, inside the shell / field of rest at the same distance, at 90\u00b0',v=>v>5,'The transverse field in the shell is many times the static field at the same distance, because the kink is where the field lines have to catch up. Thomson\u2019s 1903 picture of radiation as a kink in the field lines is exactly this, and it gets the Larmor formula right.'],
+  ['Thickness of the shell of radiation (length units)',v=>v<0.15,'A thin shell, because the kick was brief: the shorter the acceleration, the broader the spectrum it radiates. That is the whole content of bremsstrahlung, and why a hard X-ray tube needs a sudden stop rather than a strong one.'],
+  ['Energy of motion lost, electron (keV)',v=>v>100,'Over a hundred keV of kinetic energy, so this is a hard X-ray bremsstrahlung problem. The spectrum of an X-ray tube is exactly these kinks, one per electron stopping in the anode.']]});
+
+A('synchrotron-light',{page:'em_radiation',
+ try:'switch the particle to a proton and watch the radiation vanish.',
+ ok:'SPring-8: a 29 keV critical energy and 900 kW radiated by the beam.',
+ start:'The light is emitted into a cone a tenth of a milliradian wide, which is what gives a synchrotron its brilliance. That collimation, not the total power, is what makes the source useful.',
+ rules:[
+  ['Energy lost per turn and particle',(v,p)=>typeof p.M==='string'&&p.M.indexOf('Proton')>=0,'A proton radiates almost nothing: the loss goes as the inverse fourth power of the mass, so a proton at the same energy loses about 10^13 times less than an electron. That is why the LHC is a proton machine and why LEP had to stop at about 100 GeV per beam.'],
+  ['Loss / energy of the particle per turn (%)',v=>v>1,'The beam loses a per cent of its energy every turn, which the radiofrequency cavities must replace continuously. At LEP that reached 3 per cent per turn and set the end of the machine.'],
+  ['Critical photon energy',(v,p)=>typeof v==='string'&&(v.indexOf('MeV')>=0||v.indexOf('GeV')>=0),'A critical energy in the MeV range, which is gamma-ray territory. The critical energy divides the spectrum into equal radiated power above and below, and it goes as the square of the beam energy times the field.'],
+  ['Opening angle of the light (mrad)',v=>v<0.1,'The light is emitted into a cone a tenth of a milliradian wide, which is what gives a synchrotron its brilliance. That collimation, not the total power, is what makes the source useful.']]});
+
+A('undulator',{page:'em_radiation',
+ try:'raise the strength parameter past one and watch the harmonics appear.',
+ ok:'A 5 keV first harmonic, one per cent wide, from a hundred periods.',
+ start:'The electrons swing further than the natural opening angle of the radiation, so the cones from successive wiggles do not fully overlap: this is the wiggler regime, with a broad spectrum and many harmonics. Below that the device is a true undulator with narrow lines. Brilliance of order 10^18, which is a modern undulator beamline: the coherent addition over N periods gives N squared on axis rather than N. That is the whole reason undulators replaced bending magnets.',
+ rules:[
+  ['Width of the line (%)',(v,p)=>v>2,'The line is broadened well beyond the one-over-N limit, by the energy spread of the beam or by looking off axis. An undulator line is only as narrow as the electron beam is cold, which is why storage rings fight so hard for small emittance.'],
+  ['Largest angle of the path (\u00b5rad)',(v,p,m)=>typeof m['Opening angle of the line (\u00b5rad)']==='number'&&v>3*m['Opening angle of the line (\u00b5rad)'],'The electrons swing further than the natural opening angle of the radiation, so the cones from successive wiggles do not fully overlap: this is the wiggler regime, with a broad spectrum and many harmonics. Below that the device is a true undulator with narrow lines.'],
+  ['Photons on the axis (per s, mrad\u00b2, 0.1 % band)',(v,p)=>typeof v==='string','Brilliance of order 10^18, which is a modern undulator beamline: the coherent addition over N periods gives N squared on axis rather than N. That is the whole reason undulators replaced bending magnets.'],
+  ['Total power (kW)',v=>v>5,'Kilowatts of power in a beam millimetres across, which is a serious engineering problem: the first optical element has to survive it. Water-cooled diamond and glancing-incidence mirrors exist for this reason.']]});
+
+A('blue-sky',{page:'em_radiation',
+ try:'put the Sun on the horizon and watch the red light survive.',
+ ok:'Blue scattered four and a half times as strongly as red.',
+ start:'Blue is scattered four times more than red, which is the fourth-power law Rayleigh derived in 1871. Strutt also showed that this gives the right molecular number density, which was among the first good measurements of Avogadro’s number. Strongly polarised, because scattering at right angles to the Sun polarises almost completely. Bees and many insects navigate by that pattern, and a polarising filter deepens a blue sky for the same reason.',
+ rules:[
+  ['Scattered at 450 nm / at 650 nm',v=>v>4,'Blue is scattered four times more than red, which is the fourth-power law Rayleigh derived in 1871. Strutt also showed that this gives the right molecular number density, which was among the first good measurements of Avogadro\u2019s number.'],
+  ['Direct sunlight that arrives, this colour (%)',v=>v<20,'Most of this colour has been scattered out of the direct beam, which is what reddens a low Sun: the blue is removed, not the red added. The path length through the atmosphere is what does it.'],
+  ['Polarisation of the sky light here (%)',v=>v>80,'Strongly polarised, because scattering at right angles to the Sun polarises almost completely. Bees and many insects navigate by that pattern, and a polarising filter deepens a blue sky for the same reason.'],
+  ['Light falls to 37 % after (km)',(v,p)=>typeof p.g==='string'&&p.g.indexOf('Xenon')>=0,'Xenon scatters far more strongly than air, because the cross-section goes as the square of the polarizability. A heavy noble gas has a visibly blue column where air of the same density would look clear.']]});
+
+A('light-scattering-spheres',{page:'em_radiation',
+ try:'shrink the sphere well below the wavelength and watch Rayleigh take over.',
+ ok:'A fat droplet in milk, scattering about its geometric area.',
+ start:'The Rayleigh formula is not valid here: the sphere is comparable with the wavelength, so the full Mie solution is needed. Mie solved it in 1908 for exactly this problem, colloidal gold, and the series is still how it is computed. Scattering strongly forward, which is what a particle larger than the wavelength does. That is why fog is bright around the Sun and why milk looks white rather than blue: the size, not the material, decides the colour.',
+ rules:[
+  ['Small-ball formula for the scattering',v=>typeof v==='string','The Rayleigh formula is not valid here: the sphere is comparable with the wavelength, so the full Mie solution is needed. Mie solved it in 1908 for exactly this problem, colloidal gold, and the series is still how it is computed.'],
+  ['Mean cosine of the scattering angle',v=>v>0.8,'Scattering strongly forward, which is what a particle larger than the wavelength does. That is why fog is bright around the Sun and why milk looks white rather than blue: the size, not the material, decides the colour.'],
+  ['Absorption area / area of the ball',v=>v>0.5,'The sphere absorbs comparably to its own cross-section, which gold and soot both do. Gold nanoparticles absorb at their plasmon resonance, and that is what makes ruby glass red and what photothermal therapy uses.'],
+  ['Direction is lost after',(v,p)=>typeof v==='string'&&(v.indexOf('\u00b5m')>=0||v.indexOf('mm')>=0),'The direction randomizes within millimetres, so beyond that the light diffuses rather than travels. The transport mean free path, not the scattering one, is what sets that: forward scattering has to happen many times before the direction is lost.']]});
+
+A('cherenkov-light',{page:'em_radiation',
+ try:'lower the momentum below threshold and watch the light stop.',
+ ok:'Cherenkov light at 41 degrees: three thousand photons over ten centimetres.',
+ start:'The angle is measured to a few hundredths of a degree by averaging over the photons, which is how a ring imaging detector separates pions from kaons at high momentum. The resolution improves as the square root of the photon count.',
+ rules:[
+  ['Light',v=>typeof v==='string'&&v.indexOf('yes')<0,'Below threshold: the particle is slower than light in the medium, so there is no coherent wavefront and no light. That sharp threshold is what makes these detectors so good at identifying particles.'],
+  ['Error of the angle for one photon signal of 1\u00b0 (\u00b0)',v=>v<0.05,'The angle is measured to a few hundredths of a degree by averaging over the photons, which is how a ring imaging detector separates pions from kaons at high momentum. The resolution improves as the square root of the photon count.'],
+  ['Photons in this range of colours',v=>v<100,'Fewer than a hundred photons, which makes the ring hard to reconstruct. The Frank-Tamm yield goes as one over the wavelength squared, so these detectors always want ultraviolet sensitivity.'],
+  ['Threshold momentum (MeV/c)',v=>v>1000,'A high threshold, which is what a gas radiator gives: the index barely exceeds one, so only the fastest particles light up. Choosing the index is how a threshold counter is tuned to a particular mass.']]});
+
+A('antenna-over-ground',{page:'em_radiation',
+ try:'lower the antenna towards the ground and watch the low-angle radiation die.',
+ ok:'Half a wavelength up over perfect ground: 6 dB of gain at 30 degrees.',
+ start:'Six decibels from the ground reflection, which is the image antenna adding in phase: twice the field and four times the power. A horizontal antenna half a wavelength up puts its first lobe at 30 degrees, which is why that height is a standard choice. The field at the receiver is far below free space, because the direct and reflected rays nearly cancel at a low grazing angle. That two-ray cancellation makes the field fall as the square of distance rather than linearly, and it is why ground-level links fade so quickly.',
+ rules:[
+  ['Same in decibels',v=>v>5,'Six decibels from the ground reflection, which is the image antenna adding in phase: twice the field and four times the power. A horizontal antenna half a wavelength up puts its first lobe at 30 degrees, which is why that height is a standard choice.'],
+  ['Lowest beam at (\u00b0)',v=>v>45,'The lowest lobe is steep, so this antenna talks to nearby stations and not to distant ones. A low horizontal antenna is a cloud-warmer: for long paths it has to be high, or vertical over a good ground.'],
+  ['Reflection of the ground here, amplitude',v=>v<0.5,'The ground is absorbing much of the reflected wave rather than returning it, which costs the low-angle gain. Sea water is nearly a perfect mirror and dry soil is poor, which is why coastal stations have an advantage.'],
+  ['Field at the receiver / free space',v=>v<0.05,'The field at the receiver is far below free space, because the direct and reflected rays nearly cancel at a low grazing angle. That two-ray cancellation makes the field fall as the square of distance rather than linearly, and it is why ground-level links fade so quickly.']]});
 })();
