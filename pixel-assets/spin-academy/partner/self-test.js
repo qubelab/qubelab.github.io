@@ -11,7 +11,7 @@ const pages={};function family(page){if(pages[page])return pages[page];const h=f
 const sentence=s=>typeof s==='string'&&s.length>25&&!/ {2}/.test(s);
 const wired=new Set();
 const ONLY=process.env.QPONLY?new Set(process.env.QPONLY.split(',')):null;
-for(const [id,e] of Object.entries(E)){if(ONLY&&!ONLY.has(id))continue;const w='partner '+id;
+for(const [key,e] of Object.entries(E)){const id=key.slice(key.indexOf('#')+1);if(ONLY&&!ONLY.has(id)&&!ONLY.has(key))continue;const w='partner '+key;
  ok(e.page&&e.try&&e.ok&&e.start&&Array.isArray(e.rules)&&e.rules.length>=3,w+': entry is incomplete');if(!e.page)continue;
  const h=fs.readFileSync(path.join(T,e.page+'.html'),'utf8');wired.add(e.page);
  ok(h.includes('partner/partner.js')&&h.includes('partner/lines.js')&&h.includes('partner/partner.css'),w+': '+e.page+' does not load the partner');
@@ -24,7 +24,7 @@ for(const [id,e] of Object.entries(E)){if(ONLY&&!ONLY.has(id))continue;const w='
  /* Some models take seconds a run at the ends of their ranges (Monte Carlo, variational loops,
     deep circuits), so the probe runs below are given a time budget rather than a count: whatever
     fits in a couple of seconds, plus the first run whatever it costs. */
- let spent=0;const budget=600+3*cost;
+ let spent=0;const budget=1000+6*cost;
  /* Probe runs keep a number within a few times its default: a setting at the end of its range can
     be a hundred times dearer to run (more qubits, more shots, more steps), and the sweep of
     settings above already reaches those ends with the outputs stood in for. */
@@ -34,7 +34,7 @@ for(const [id,e] of Object.entries(E)){if(ONLY&&!ONLY.has(id))continue;const w='
     rounded value can be the one that breaks it. */
  const whole=q=>Number.isInteger(q.def)&&Number.isInteger(q.min)&&Number.isInteger(q.max)&&q.max-q.min<=64;
  const near=(q,v)=>typeof v==='number'&&whole(q)?Math.round(v):v;
- const probe1=S=>{if(spent>budget)return null;for(const q of exp.params)S[q.key]=near(q,S[q.key]);const a=Date.now();
+ const probe1=(S,must)=>{if(spent>budget&&!must)return null;for(const q of exp.params)S[q.key]=near(q,S[q.key]);const a=Date.now();
   try{const mm=Object.create(null);for(const [k,x] of exp.run(S).metrics||[])mm[k]=x;spent+=Date.now()-a;return [S,mm];}
   catch(err){spent+=Date.now()-a;return null;}};
  ok(Object.keys(m).length,w+': the experiment reports no outputs');
@@ -46,8 +46,11 @@ for(const [id,e] of Object.entries(E)){if(ONLY&&!ONLY.has(id))continue;const w='
  for(const q of exp.params){if(!q.options||real.length>=9)continue;
   for(const v of q.options.slice(0,4)){if(v===P[q.key]||real.length>=9)continue;
    const r=probe1(Object.assign({},P,{[q.key]:v}));if(r)real.push(r);}}
- let edged=null;const edges=()=>edged||(edged=exp.params.filter(q=>!q.options).slice(0,8)
-  .flatMap(q=>[q.min,q.max].map(v=>probe1(Object.assign({},P,{[q.key]:v})))).filter(Boolean));
+ /* Both ends of every number, whatever they cost: this runs only for a rule that has not fired yet,
+    and the setting that turns one on is as often the last number in the list as the first. */
+ const nums=exp.params.filter(q=>!q.options).slice(0,8);
+ let edged=null;const edges=()=>edged||(edged=[...nums.map(q=>[q,q.max]),...nums.map(q=>[q,q.min])]
+  .map(([q,v])=>probe1(Object.assign({},P,{[q.key]:v}),true)).filter(Boolean));
  const seen=new Set();
  for(const [name,test,line] of e.rules){
   ok(name in m,`${w}: no output "${name}"`);
@@ -87,7 +90,7 @@ for(const [id,e] of Object.entries(E)){if(ONLY&&!ONLY.has(id))continue;const w='
     the page's own selection logic. A changed default, here or in the experiment, breaks this: read the
     new line, make sure it is true of the new starting values, and only then write it into `start`. */
  if(process.env.QPTIME)console.error((Date.now()-TSTART)+' ms  '+id);
- const said=window.QPartner.linesFor(id,P,m).join(' ');
+ const said=window.QPartner.linesFor(id,P,m,e.page).join(' ');
  ok(said===e.start,`${w}: at the starting values it says\n    ${said}\n  but the entry claims\n    ${e.start}`);
  ok(sentence(e.start)&&/[.!?]$/.test(e.start),w+': the recorded starting line is not a sentence');}
 for(const p of wired)ok(fs.readFileSync(path.join(T,p+'.html'),'utf8').includes('data-library='),p+': not an experiment page');

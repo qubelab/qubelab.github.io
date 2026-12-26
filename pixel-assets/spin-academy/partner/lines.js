@@ -3534,4 +3534,1038 @@ A('zero-noise-extrapolation',{page:'qis_algorithms',
   ['Exponential',v=>v>1.02,'The extrapolation has overshot past the true value. Mitigation amplifies the statistical error along with the signal, and the overshoot is how that shows.'],
   ['Unmitigated \u27e8O\u27e9 (true value 1)',v=>v<0.3,'Little signal is left to extrapolate from. Beyond this point mitigation needs an impractical number of shots.'],
   ['Unmitigated \u27e8O\u27e9 (true value 1)',(v,p)=>p.n<2000,'Few shots. Zero-noise extrapolation multiplies the variance of what it is given, so it is expensive in exactly this resource.']]});
+
+/* Optics Academy: rays */
+
+A('snell',{page:'optics_rays',
+ try:'raise the angle of incidence and watch the paraxial estimate drift away from the exact answer.',
+ ok:'A clean refraction, with only a few per cent of the light turned back at the surface.',
+ start:'There is no critical angle going this way: light entering the denser medium always finds a refracted direction. The critical angle exists only on the way out.',
+ rules:[
+  ['Critical angle (\u00b0)',v=>typeof v==='string'&&v.indexOf('none')>=0,'There is no critical angle going this way: light entering the denser medium always finds a refracted direction. The critical angle exists only on the way out.'],
+  ['Paraxial estimate (\u00b0)',(v,p,m)=>Math.abs(v-m['Refraction angle (\u00b0)'])>2,'The small-angle estimate is now off by more than two degrees. Replacing the sine by the angle is what paraxial optics does, and this is where that approximation begins to cost.'],
+  ['Reflected, unpolarized (%)',v=>v>20,'A fifth of the light or more is reflected rather than refracted. Near grazing incidence a surface becomes a mirror, whatever it is made of.'],
+  ['Refraction angle (\u00b0)',(v,p)=>p.n2<p.n1,'Going from dense to rare, so the ray bends away from the normal and there is an angle beyond which it cannot leave at all.']]});
+
+A('fermat',{page:'optics_rays',
+ try:'move the crossing point by hand and watch every other path take longer.',
+ ok:'The path that the light takes is the quickest one, and Snell\u2019s law falls out of it.',
+ start:'The two invariants agree to six figures. Snell’s law is not an extra assumption here: it is what minimizing the travel time gives. The bent path beats the straight one. The straight line is shorter in distance but spends more of itself in the slow medium.',
+ rules:[
+  ['n\u2082 sin \u03b8\u2082',(v,p,m)=>Math.abs(v-m['n\u2081 sin \u03b8\u2081'])<1e-6,'The two invariants agree to six figures. Snell\u2019s law is not an extra assumption here: it is what minimizing the travel time gives.'],
+  ['Travel time (ps)',(v,p,m)=>v<m['Straight line (ps)'],'The bent path beats the straight one. The straight line is shorter in distance but spends more of itself in the slow medium.'],
+  ['Crossing point (mm)',(v,p)=>v<0.1*p.d||v>0.9*p.d,'The crossing has moved close to one end, which happens when the two media differ strongly or the geometry is lopsided.'],
+  ['Travel time (ps)',(v,p)=>Math.abs(p.n1-p.n2)<0.01,'With the two indices almost equal there is nothing to bend for, and the quickest path is very nearly the straight one.']]});
+
+A('total-internal-reflection',{page:'optics_rays',
+ try:'close the gap towards nothing and watch the frustrated reflection hand the light across.',
+ ok:'Beyond the critical angle, yet a quarter of the light still crosses the gap: the evanescent wave reaches the far side.',
+ start:'The reflection is total and light crosses the gap all the same. The field outside does not stop at the surface; it falls away over a fraction of a wavelength, and a second surface inside that reach picks it up.',
+ rules:[
+  ['Tunnelled through the gap, s (%)',(v,p,m)=>v>10&&p.th>m['Critical angle (\u00b0)'],'The reflection is total and light crosses the gap all the same. The field outside does not stop at the surface; it falls away over a fraction of a wavelength, and a second surface inside that reach picks it up.'],
+  ['Tunnelled through the gap, p (%)',(v,p,m)=>Math.abs(v-m['Tunnelled through the gap, s (%)'])>5,'The two polarizations cross the gap by noticeably different amounts, which is what makes frustrated reflection useful for polarizing beam splitters.'],
+  ['Intensity penetration depth (nm)',(v,p)=>p.g>4*v,'The gap is several penetration depths wide, so almost nothing gets across: the transmission falls exponentially with the gap.'],
+  ['Critical angle (\u00b0)',(v,p)=>p.th<v,'Below the critical angle, so this is ordinary refraction and the reflection is not total at all.']]});
+
+A('plane-plate',{page:'optics_rays',
+ try:'tilt the plate further and watch the small-angle estimate fall behind.',
+ ok:'A tilted plate shifts the beam sideways without changing its direction.',
+ start:'The small-angle estimate is more than a fifth out. It assumes the tilt is gentle, and at this angle the exact expression is the one to use. A plate in a converging beam pushes the focus back by about a third of its thickness, and that shift carries spherical aberration with it.',
+ rules:[
+  ['Small-angle estimate (mm)',(v,p,m)=>Math.abs(v-m['Lateral displacement (mm)'])>0.2*v,'The small-angle estimate is more than a fifth out. It assumes the tilt is gentle, and at this angle the exact expression is the one to use.'],
+  ['Lateral displacement (mm)',(v,p)=>v>0.5*p.t,'The sideways shift is a large fraction of the plate thickness, which is the regime where a tilted window stops being a harmless piece of glass in a beam path.'],
+  ['Focus shift, paraxial (mm)',(v,p)=>v>0.3*p.t,'A plate in a converging beam pushes the focus back by about a third of its thickness, and that shift carries spherical aberration with it.'],
+  ['Refractive index',(v,p)=>p.th<5,'Almost normal incidence: the plate shifts the focus but hardly displaces the beam.']]});
+
+A('prism',{page:'optics_rays',
+ try:'sweep the angle of incidence and watch the deviation pass through its minimum.',
+ ok:'Working within a degree of minimum deviation, where the ray passes symmetrically through the prism.',
+ start:'Within a twentieth of a degree of minimum deviation. This is where the prism is least sensitive to how it is aligned, which is why spectrometers are set up here. A low Abbe number means strong dispersion: this glass spreads the spectrum widely, which is what a dispersing prism wants and what a lens does not.',
+ rules:[
+  ['Deviation at 587.6 nm (\u00b0)',(v,p,m)=>Math.abs(v-m['Minimum deviation (\u00b0)'])<0.05,'Within a twentieth of a degree of minimum deviation. This is where the prism is least sensitive to how it is aligned, which is why spectrometers are set up here.'],
+  ['Deviation at 587.6 nm (\u00b0)',(v,p,m)=>v>m['Minimum deviation (\u00b0)']+2,'More than two degrees above the minimum, so the prism is being used off its symmetric setting and the beam is distorted as well as deviated.'],
+  ['Abbe number',v=>v<30,'A low Abbe number means strong dispersion: this glass spreads the spectrum widely, which is what a dispersing prism wants and what a lens does not.'],
+  ['Index n_d',(v,p)=>p.A>Math.asin(1/v)*2*180/Math.PI-1,'The apex angle is close to the limit for this glass. Beyond it the ray strikes the second face past its critical angle and never leaves.']]});
+
+A('spherical-mirror',{page:'optics_rays',
+ try:'bring the object inside the focal length and watch the image turn virtual.',
+ ok:'A real inverted image, half the size, formed between the focus and the centre of curvature.',
+ start:'A real inverted image, half the size, formed between the focus and the centre of curvature.',
+ rules:[
+  ['Image',v=>typeof v==='string'&&v.indexOf('virtual')>=0,'A virtual image: the rays diverge after the mirror and only appear to come from behind it. No screen will catch this one.'],
+  ['Magnification',v=>Math.abs(v)>2,'The image is more than twice the object. A concave mirror used this close is a magnifier, and the price is that the image is virtual or very far away.'],
+  ['Image distance (mm)',(v,p)=>Math.abs(v)>5000,'The image has run off almost to infinity, which means the object is sitting very near the focal point.'],
+  ['Focal length (mm)',(v,p)=>p.H>0.3*Math.abs(p.R),'The aperture is a large fraction of the radius, so the paraxial focal length is only part of the story: the outer rays of a spherical mirror cross nearer the surface.']]});
+
+A('thin-lens',{page:'optics_rays',
+ try:'move the object inside the focal length and watch the magnifier appear.',
+ ok:'A real inverted image, reduced, at the distance the thin-lens equation gives.',
+ start:'A real inverted image, reduced, at the distance the thin-lens equation gives.',
+ rules:[
+  ['Image',(v,p)=>typeof v==='string'&&v.indexOf('virtual')>=0&&p.so<p.f,'Inside the focal length the image is virtual, upright and enlarged. This is the magnifying glass, and the eye does the rest of the work.'],
+  ['Magnification',(v,p)=>Math.abs(Math.abs(v)-1)<0.02,'Unit magnification, which happens when object and image each sit two focal lengths away: the shortest possible distance between them for a single lens.'],
+  ['Power (dioptre)',v=>Math.abs(v)>50,'A very short focal length. Such a lens bends the light hard, and with it comes aberration out of all proportion to its size.'],
+  ['Image distance (mm)',(v,p)=>typeof p.ty==='string'&&p.ty.indexOf('Diverging')>=0,'A diverging lens gives a virtual, upright, reduced image wherever the object is: there is no case in which it forms a real one from a real object.']]});
+
+A('ray-matrices',{page:'optics_rays',
+ try:'separate the lenses by the sum of their focal lengths and watch the system become a telescope.',
+ ok:'A two-lens system with its principal planes well outside the glass, which is what a telephoto does.',
+ start:'The focus sits much closer than the effective focal length suggests, which is the telephoto trick: a long focal length in a short barrel. The principal plane is a long way from the glass. It is a construction, not a place: rays do not bend there, but the thin-lens formulas work if measured from it.',
+ rules:[
+  ['Determinant',v=>Math.abs(v-1)>1e-6,'The determinant has drifted from one, which should not happen in air: the matrix of any lossless system between media of the same index has unit determinant.'],
+  ['Effective focal length (mm)',(v,p)=>!Number.isFinite(v)||Math.abs(v)>1e5,'The system has no focus: parallel light leaves parallel. Separating the lenses by the sum of their focal lengths makes an afocal telescope.'],
+  ['Back focal distance (mm)',(v,p,m)=>Math.abs(v)<0.5*Math.abs(m['Effective focal length (mm)']),'The focus sits much closer than the effective focal length suggests, which is the telephoto trick: a long focal length in a short barrel.'],
+  ['Rear principal plane from lens 2 (mm)',v=>Math.abs(v)>100,'The principal plane is a long way from the glass. It is a construction, not a place: rays do not bend there, but the thin-lens formulas work if measured from it.']]});
+
+A('thick-lens',{page:'optics_rays',
+ try:'thicken the lens and watch the thin-lens value drift away from the real focal length.',
+ ok:'A thick lens whose focal length differs from the thin-lens formula by a couple of per cent.',
+ start:'A thick lens whose focal length differs from the thin-lens formula by a couple of per cent.',
+ rules:[
+  ['Thin-lens value (mm)',(v,p,m)=>Math.abs(v-m['Focal length (mm)'])>0.05*v,'The thin-lens formula is more than five per cent out. The centre thickness matters once it is no longer small next to the radii.'],
+  ['Exact, lowest ray (mm)',(v,p,m)=>Math.abs(v-m['Back focal distance (mm)'])>0.01*Math.abs(v),'The real ray crosses the axis away from the paraxial focus, which is spherical aberration: the outer zones of a single lens focus short.'],
+  ['Focal length (mm)',(v,p)=>Math.abs(v)>1000,'A nearly flat lens with very little power, where small errors in the radii change the focal length enormously.'],
+  ['Refractive index',(v,p)=>p.R1>0&&p.R2>0||p.R1<0&&p.R2<0,'Both surfaces curve the same way, so this is a meniscus. Its power comes from the difference between the radii, which makes it a gentle corrector rather than a strong lens.']]});
+
+A('spherical-aberration',{page:'optics_rays',
+ try:'find the best shape factor and watch the spot shrink without changing the focal length.',
+ ok:'A lens close to its best bending, though still far from the diffraction limit at this aperture.',
+ start:'The spot is an order of magnitude larger than the Airy disc: this is a geometrical blur, and no amount of refocusing will remove it.',
+ rules:[
+  ['Smallest RMS spot radius (\u00b5m)',(v,p,m)=>v<2*m['Airy radius (\u00b5m)'],'The spot is within a factor of two of the diffraction limit, so this lens is nearly as good as its aperture allows.'],
+  ['Smallest RMS spot radius (\u00b5m)',(v,p,m)=>v>10*m['Airy radius (\u00b5m)'],'The spot is an order of magnitude larger than the Airy disc: this is a geometrical blur, and no amount of refocusing will remove it.'],
+  ['Best shape factor',(v,p)=>Math.abs(p.q-v)>0.5,'The lens is bent well away from its best shape. Bending a lens changes its aberration without changing its power, which is the cheapest correction there is.'],
+  ['Longitudinal aberration at the edge (mm)',(v,p)=>Math.abs(v)>0.02*p.f,'The edge of the beam focuses a long way from the centre of it, which is why fast single lenses are stopped down before they are trusted.']]});
+
+A('chromatic-aberration',{page:'optics_rays',
+ try:'pair the glasses differently and watch the doublet\u2019s colour error vanish.',
+ ok:'An achromatic pair: the blue and red foci are brought together, and the focal length is unchanged.',
+ start:'The doublet has cancelled the colour error of the singlet almost entirely. Two glasses of different dispersion, one positive and one negative, is all it takes. The singlet’s blue and red foci differ by more than a per cent of the focal length, which is visible as coloured fringes on anything with contrast.',
+ rules:[
+  ['Doublet focus shift F\u2013C (mm)',(v,p,m)=>Math.abs(v)<0.01*Math.abs(m['Singlet focus shift F\u2013C (mm)']),'The doublet has cancelled the colour error of the singlet almost entirely. Two glasses of different dispersion, one positive and one negative, is all it takes.'],
+  ['Singlet focus shift F\u2013C (mm)',(v,p)=>Math.abs(v)>0.01*p.f,'The singlet\u2019s blue and red foci differ by more than a per cent of the focal length, which is visible as coloured fringes on anything with contrast.'],
+  ['Abbe number, crown',(v,p,m)=>v-m['Abbe number, flint']<20,'The two glasses are too alike in dispersion: achromatizing them needs strong, opposite powers, and those bring their own aberrations.'],
+  ['Flint focal length (mm)',(v,p)=>Math.abs(v)<Math.abs(p.f),'The negative element is stronger than the pair as a whole, which is normal: the achromat works by overcorrecting with the flint and letting the crown win on power.']]});
+
+A('seidel-aberrations',{page:'optics_rays',
+ try:'add defocus to a spherically aberrated wavefront and watch the spot tighten.',
+ ok:'A wavefront error of about half a wave, which is around the limit of what the eye calls sharp.',
+ start:'A wavefront error of about half a wave, which is around the limit of what the eye calls sharp.',
+ rules:[
+  ['RMS wavefront error (waves)',v=>v<0.075,'Inside the Mar\u00e9chal criterion of a fourteenth of a wave: this system is diffraction-limited, and the spot is set by the aperture rather than by the aberration.'],
+  ['RMS spot radius (\u00b5m)',(v,p,m)=>v<m['Airy radius (\u00b5m)'],'The geometrical spot is smaller than the Airy disc, so ray tracing no longer describes what is seen: the diffraction pattern does.'],
+  ['Centroid shift (\u00b5m)',v=>Math.abs(v)>1,'The spot has moved off axis as well as spread, which is the signature of coma and distortion rather than spherical aberration.'],
+  ['RMS spot radius (\u00b5m)',(v,p)=>Math.abs(p.W)>8,'A large wavefront coefficient. The primary aberrations are a low-order description, and at this size the higher orders matter too.']]});
+
+A('grin-lens',{page:'optics_rays',
+ try:'set the length to a quarter pitch and watch the rod collimate from its own face.',
+ ok:'A quarter-pitch rod: light from the front face leaves collimated, which is why these are used on fibre ends.',
+ start:'The working distance is zero, so the focus sits on the end face itself. That is the quarter-pitch condition, and it is why these rods butt straight against a fibre.',
+ rules:[
+  ['Working distance (mm)',v=>Math.abs(v)<1e-6,'The working distance is zero, so the focus sits on the end face itself. That is the quarter-pitch condition, and it is why these rods butt straight against a fibre.'],
+  ['NA on axis (approx.)',v=>v>0.5,'A high numerical aperture for a rod of this kind, which gathers light well and limits how far the gradient stays parabolic.'],
+  ['Rod length (mm)',(v,p)=>p.P>0.5,'More than half a pitch: the ray has crossed the axis and is on its way back, so the rod relays an image rather than forming one.'],
+  ['Focal length (mm)',(v,p)=>p.g*p.R>1,'The gradient times the radius is large, so the outer rays see a profile that is no longer well described by the parabolic approximation.']]});
+
+A('mirage',{page:'optics_rays',
+ try:'raise the temperature excess at the ground and watch the mirage come closer.',
+ ok:'A hot layer deep enough to turn grazing rays back up: the road ahead carries a reflection of the sky.',
+ start:'The mirage begins well inside the distance shown, which is what makes the far road look wet on a hot day.',
+ rules:[
+  ['Mirage starts at about (m)',(v,p)=>v<0.5*p.d,'The mirage begins well inside the distance shown, which is what makes the far road look wet on a hot day.'],
+  ['Largest grazing angle reflected (\u00b0)',v=>v<0.1,'Only rays within a tenth of a degree of horizontal are turned back. A mirage is always a grazing effect, which is why it vanishes as you walk up to it.'],
+  ['Index drop at the ground (10\u207b\u2076)',(v,p)=>p.dT<2,'With almost no temperature excess there is no index gradient to bend the rays, and the road looks like a road.'],
+  ['Mirage starts at about (m)',(v,p)=>v>p.d,'The mirage would start beyond the distance shown: either the ground is not hot enough or the eye is too high.']]});
+
+A('rainbow',{page:'optics_rays',
+ try:'add a second internal reflection and watch the secondary bow appear, wider and reversed.',
+ ok:'The primary bow at about forty-two degrees, two degrees wide across the visible spectrum.',
+ start:'The familiar forty-two degrees. The angle comes from the ray that is stationary against the impact parameter, which is why the light piles up there at all.',
+ rules:[
+  ['Bow radius from the antisolar point (\u00b0)',(v,p)=>p.k===1&&Math.abs(v-42)<1,'The familiar forty-two degrees. The angle comes from the ray that is stationary against the impact parameter, which is why the light piles up there at all.'],
+  ['Bow radius from the antisolar point (\u00b0)',(v,p)=>p.k===2,'The secondary bow, near fifty-one degrees and with its colours reversed. The extra reflection costs light, which is why it is the fainter one.'],
+  ['Width 400\u2013700 nm (\u00b0)',v=>v>3,'A wide bow: with this many reflections the dispersion has been multiplied and the colours are spread over several degrees.'],
+  ['Impact parameter of the bow ray',v=>v>0.95,'The bow ray strikes very near the edge of the drop, where the geometry is most sensitive and very little light is involved.']]});
+
+/* Optics Academy: beams and lasers */
+
+A('gaussian-beam',{page:'optics_beams',
+ try:'spoil the beam quality and watch the divergence grow while the waist stays put.',
+ ok:'A beam some way past its Rayleigh range, spreading into the far field.',
+ start:'A beam some way past its Rayleigh range, spreading into the far field.',
+ rules:[
+  ['Radius at the distance (mm)',(v,p,m)=>p.z>3*m['Rayleigh range (m)'],'Well into the far field, where the beam has forgotten its waist and simply spreads at a fixed angle.'],
+  ['Beam parameter product (mm mrad)',(v,p)=>p.M2>2,'The beam parameter product has grown with M², which is the whole point of that number: a poor beam cannot be focused as tightly as a good one, however good the lens.'],
+  ['Gouy phase (\u00b0)',v=>Math.abs(v)>80,'The Gouy phase has nearly reached its ninety degrees, the half-turn of extra phase a focused beam picks up on its way through the waist.'],
+  ['Rayleigh range (m)',(v,p)=>p.z<0.3*v,'Still inside the Rayleigh range, where the beam is close to collimated and the wavefront is nearly flat.']]});
+
+A('beam-focusing',{page:'optics_beams',
+ try:'move the input waist closer to the lens and watch the focus move off the focal plane.',
+ ok:'A tight focus about one focal length behind the lens, close to the simple estimate.',
+ start:'A tight focus about one focal length behind the lens, close to the simple estimate.',
+ rules:[
+  ['Power lost at the lens edge (%)',v=>v>1,'More than a per cent of the beam is clipped by the lens. Truncation costs power and adds diffraction rings, and the usual rule is an aperture of at least twice the beam diameter.'],
+  ['Simple estimate \u03bbf/\u03c0w (\u00b5m)',(v,p,m)=>Math.abs(v-m['Focused waist radius (\u00b5m)'])>0.1*v,'The simple estimate is more than a tenth out, because it assumes the lens is far beyond the Rayleigh range of the input beam.'],
+  ['Depth of focus 2z_R (mm)',v=>v<0.1,'A depth of focus under a tenth of a millimetre: at this numerical aperture, focusing is a matter of microns.'],
+  ['Focused waist radius (\u00b5m)',(v,p)=>p.M2>2,'The focus is larger than a perfect beam would give, in proportion to M². Beam quality is the one thing a lens cannot fix.']]});
+
+A('beam-expander',{page:'optics_beams',
+ try:'shrink the pinhole and watch the ripple go, taking some of the main beam with it.',
+ ok:'A tenfold expansion with the pinhole cleaning the beam and almost all the power through.',
+ start:'The pinhole has removed the ripple: a spatial filter works because structure on the beam lands away from the axis at the focus, where an aperture can take it out.',
+ rules:[
+  ['Ripple after the filter',v=>typeof v==='string'&&v.indexOf('removed')>=0,'The pinhole has removed the ripple: a spatial filter works because structure on the beam lands away from the axis at the focus, where an aperture can take it out.'],
+  ['Main beam passed (%)',v=>v<90,'A tenth of the beam is being lost at the pinhole. That is too small a hole: it diffracts the main beam as well as cleaning it.'],
+  ['Ripple focused at (\u00b5m off axis)',(v,p)=>v<p.ph/2,'The ripple focuses inside the pinhole, so it passes straight through. A finer ripple lands further out and is easier to remove.'],
+  ['Expansion',(v,p)=>typeof p.ty==='string'&&p.ty.indexOf('Galilean')>=0,'A Galilean expander has no internal focus, so it cannot be spatially filtered, but it also will not break down the air at high power.']]});
+
+A('knife-edge',{page:'optics_beams',
+ try:'raise the noise and watch the fitted radius wander away from the true one.',
+ ok:'The fit recovers the beam radius to better than a per cent.',
+ start:'The sixteen to eighty-four per cent distance equals the beam radius for a Gaussian, which is why that odd-looking pair of levels is the one to measure. The ten to ninety distance is about 1.28 times the radius, not equal to it. Mixing the two conventions is a common way to misreport a beam size.',
+ rules:[
+  ['Fitted radius (\u00b5m)',(v,p,m)=>Math.abs(v-m['True radius (\u00b5m)'])>0.05*m['True radius (\u00b5m)'],'The fit is more than five per cent out. The knife-edge method is robust, but noise on the power reading translates directly into an error on the width.'],
+  ['16\u201384 % distance (\u00b5m)',(v,p,m)=>Math.abs(v-m['True radius (\u00b5m)'])<0.02*m['True radius (\u00b5m)'],'The sixteen to eighty-four per cent distance equals the beam radius for a Gaussian, which is why that odd-looking pair of levels is the one to measure.'],
+  ['10\u201390 % distance (\u00b5m)',(v,p,m)=>v>1.2*m['16\u201384 % distance (\u00b5m)'],'The ten to ninety distance is about 1.28 times the radius, not equal to it. Mixing the two conventions is a common way to misreport a beam size.'],
+  ['Fitted centre (\u00b5m)',(v,p)=>p.N<15,'Few positions measured. The fit has little to work with, and the width is the parameter that suffers first.']]});
+
+A('hermite-gauss',{page:'optics_beams',
+ try:'raise one order and watch M² grow with it in that direction only.',
+ ok:'A rectangular mode whose beam quality is worse than a fundamental beam in both directions.',
+ start:'The horizontal order is higher, so the beam is worse in that direction alone. A Hermite-Gauss mode carries its quality separately in each axis.',
+ rules:[
+  ['M\u00b2 horizontal',(v,p,m)=>v>m['M\u00b2 vertical'],'The horizontal order is higher, so the beam is worse in that direction alone. A Hermite-Gauss mode carries its quality separately in each axis.'],
+  ['M\u00b2 horizontal',v=>v===1,'Fundamental in the horizontal direction, with M² of one there whatever the other axis does: a mode can be perfect in one direction and poor in the other.'],
+  ['Gouy phase factor',v=>v>6,'A high-order mode picks up several times the Gouy phase of the fundamental, which is what separates the transverse modes of a cavity in frequency.'],
+  ['Width 2\u03c3 horizontal (mm)',(v,p)=>p.x0>1.5,'A Gaussian offset this far from the axis is mostly higher-order modes, which is how a misaligned cavity ends up oscillating on them.']]});
+
+A('laguerre-gauss',{page:'optics_beams',
+ try:'change the sign of the azimuthal index and watch the fork in the interferogram flip.',
+ ok:'A ring-shaped mode carrying two units of orbital angular momentum for every photon.',
+ start:'The ring sits exactly where the simple expression puts it, which holds only when the radial index is zero.',
+ rules:[
+  ['Angular momentum per photon (\u0127)',v=>v===0,'No orbital angular momentum: with the azimuthal index at zero there is no phase screw and no dark core on the axis.'],
+  ['Angular momentum per photon (\u0127)',v=>Math.abs(v)>4,'A steep phase screw. The hole on the axis grows with it, because no amplitude can survive where the phase is undefined.'],
+  ['Radius of the brightest ring (mm)',(v,p,m)=>p.p===0&&Math.abs(v-m['Value for p = 0, w\u221a(l/2) (mm)'])<0.01*v,'The ring sits exactly where the simple expression puts it, which holds only when the radial index is zero.'],
+  ['M\u00b2',(v,p)=>p.p>0,'A radial index above zero adds rings, and each one costs beam quality: M² counts both indices.']]});
+
+A('bessel-beam',{page:'optics_beams',
+ try:'put an obstacle in the core and watch the beam rebuild itself behind it.',
+ ok:'A focal line hundreds of times longer than a Gaussian spot of the same size would allow.',
+ start:'The focal line is tens of times longer than the Rayleigh range of an equivalent Gaussian spot. That is the bargain an axicon offers: depth of focus bought with power spread into rings.',
+ rules:[
+  ['Length of the focal line (mm)',(v,p,m)=>v>50*m['Rayleigh range of a similar Gaussian spot (mm)'],'The focal line is tens of times longer than the Rayleigh range of an equivalent Gaussian spot. That is the bargain an axicon offers: depth of focus bought with power spread into rings.'],
+  ['Self-healing distance behind the obstacle (mm)',(v,p)=>p.ob>0&&v<0.5*p.w,'The beam rebuilds itself within a short distance of the obstacle, because the core is continually refilled by light travelling in from the cone.'],
+  ['Core radius to first zero (\u00b5m)',v=>v<5,'A very fine core, which is what makes these beams useful for writing and for light-sheet work.'],
+  ['Cone angle (\u00b0)',(v,p)=>p.a<0.5,'A shallow axicon gives a narrow cone, so the focal line is long and the core wide.']]});
+
+A('resonator-stability',{page:'optics_beams',
+ try:'push the mirrors towards the edge of the stability diagram and watch the mode swell.',
+ ok:'A stable resonator well inside the diagram, with a waist a fraction of a millimetre across.',
+ start:'Close to the edge of the stability range, where the mode size changes very fast with alignment and length. Useful for a large mode, uncomfortable to keep.',
+ rules:[
+  ['Resonator',v=>typeof v==='string'&&v.indexOf('unstable')>=0,'Unstable: the ray walks out of the cavity instead of returning. Such resonators are used on purpose for high gain, where the escaping beam is the output.'],
+  ['g\u2081g\u2082',v=>v<0.05||v>0.95,'Close to the edge of the stability range, where the mode size changes very fast with alignment and length. Useful for a large mode, uncomfortable to keep.'],
+  ['g\u2081g\u2082',v=>Math.abs(v-0.25)<0.05,'Near the middle of the stability range, which is where a resonator is least fussy about its mirrors.'],
+  ['Waist radius (mm)',(v,p)=>v>0.5,'A large waist, which fills more of the gain medium and extracts more power, at the cost of holding higher-order modes too.']]});
+
+A('cavity-modes',{page:'optics_beams',
+ try:'narrow the gain and watch the laser drop to a single longitudinal mode.',
+ ok:'Three longitudinal modes above threshold, spaced by the free spectral range.',
+ start:'Three longitudinal modes above threshold, spaced by the free spectral range.',
+ rules:[
+  ['Modes above threshold',v=>v===1,'A single longitudinal mode: the gain is narrow enough, or the cavity short enough, that only one fits.'],
+  ['Modes above threshold',v=>v>10,'Many modes oscillate at once. A broad gain over a long cavity is exactly the condition for mode locking, if their phases can be tied together.'],
+  ['Transverse mode spacing (GHz)',(v,p,m)=>v>0.4*m['Free spectral range (GHz)'],'The transverse modes fall close to halfway between the longitudinal ones, so the spectrum looks denser than the free spectral range suggests.'],
+  ['Mode linewidth (MHz)',(v,p)=>p.F>1000,'A high finesse gives a linewidth far below the mode spacing, which is what a reference cavity needs.']]});
+
+A('laser-threshold',{page:'optics_beams',
+ try:'pump harder and watch the relaxation oscillation rise in frequency.',
+ ok:'Well above threshold, with a relaxation oscillation in the tens of kilohertz.',
+ start:'A spiking turn-on: the inversion overshoots before the field can catch up, and the first spike is many times the steady output. Shortening the photon lifetime makes it worse. The inversion settles at threshold whatever the pump, which is the clamping that makes a laser’s output linear in the pump above it.',
+ rules:[
+  ['Highest spike / steady value',v=>v>5,'A spiking turn-on: the inversion overshoots before the field can catch up, and the first spike is many times the steady output. Shortening the photon lifetime makes it worse.'],
+  ['Relaxation oscillation (kHz)',(v,p)=>p.r<1.05,'At or below threshold there is no oscillation to speak of: the output is spontaneous emission, and it responds to the pump without ringing.'],
+  ['Relaxation oscillation (kHz)',v=>v>500,'A fast relaxation oscillation, which is typical of a semiconductor laser: short photon lifetime and short upper-state lifetime together.'],
+  ['Final inversion / threshold',v=>Math.abs(v-1)<0.02,'The inversion settles at threshold whatever the pump, which is the clamping that makes a laser\u2019s output linear in the pump above it.']]});
+
+A('q-switching',{page:'optics_beams',
+ try:'raise the initial inversion and watch the pulse shorten and the peak power climb.',
+ ok:'Nearly all the stored energy extracted in a pulse of about ten nanoseconds.',
+ start:'The simulation matches the analytic peak, which is reassuring: the Q-switch equations have a closed form for exactly this quantity. The pulse is only a few photon lifetimes long, which is as short as this cavity can make it.',
+ rules:[
+  ['Peak photon number, simulated',(v,p,m)=>Math.abs(v-m['Peak photon number, analytic'])<0.01*v,'The simulation matches the analytic peak, which is reassuring: the Q-switch equations have a closed form for exactly this quantity.'],
+  ['Energy extraction (%)',v=>v<60,'Less than two thirds of the stored energy comes out. The initial inversion is too close to threshold, and the pulse cannot drive it far below.'],
+  ['Pulse width, FWHM (ns)',(v,p)=>v<3*p.tc,'The pulse is only a few photon lifetimes long, which is as short as this cavity can make it.'],
+  ['Peak power (MW)',v=>v>100,'Over a hundred megawatts. This is where optics starts to damage itself, and why such lasers are built around large, clean apertures.']]});
+
+A('mode-locking',{page:'optics_beams',
+ try:'randomize the phases and watch the pulse collapse into noise of the same spectrum.',
+ ok:'Locked phases: a pulse near the transform limit, repeating once per cavity round trip.',
+ start:'Close to the transform limit, which is the best a pulse of this bandwidth can do. The peak is a large fraction of the number of modes times the average, which is the signature of properly locked phases: N modes in step give N times the power.',
+ rules:[
+  ['Time\u2013bandwidth product',(v,p,m)=>v>2*m['Gaussian limit'],'Several times the transform limit, so this is not a clean pulse: the phases are not doing what mode locking requires.'],
+  ['Time\u2013bandwidth product',(v,p,m)=>Math.abs(v-m['Gaussian limit'])<0.3*m['Gaussian limit'],'Close to the transform limit, which is the best a pulse of this bandwidth can do.'],
+  ['Peak / average power',(v,p)=>v>0.5*p.N,'The peak is a large fraction of the number of modes times the average, which is the signature of properly locked phases: N modes in step give N times the power.'],
+  ['Peak / average power',v=>v<3,'Hardly any peak at all. With the phases unrelated the modes beat into noise rather than a pulse, though the spectrum looks the same.']]});
+
+A('pulse-dispersion',{page:'optics_beams',
+ try:'dial in the compressor until the pulse comes back to its original width.',
+ ok:'A short pulse stretched by group-velocity dispersion to about half again its width.',
+ start:'A short pulse stretched by group-velocity dispersion to about half again its width.',
+ rules:[
+  ['Output width, FWHM (fs)',(v,p)=>Math.abs(v-p.t)<0.02*p.t,'The pulse comes out as it went in: the compressor has cancelled the material dispersion exactly.'],
+  ['Output width, FWHM (fs)',(v,p)=>v>3*p.t,'The pulse has stretched several times over. Dispersion costs nothing in energy and everything in peak power, which is why chirped-pulse amplification stretches on purpose.'],
+  ['Dispersion length (mm)',(v,p)=>p.L>3*v,'The glass is several dispersion lengths thick, so the pulse leaves it strongly chirped whatever happens next.'],
+  ['Group-velocity dispersion (fs\u00b2/mm)',v=>v<0,'Anomalous dispersion: the red travels slower than the blue here, which is the regime where a pulse and self-phase modulation can balance into a soliton.']]});
+
+A('autocorrelation',{page:'optics_beams',
+ try:'chirp the pulse and watch the autocorrelation stay narrow while the pulse is not.',
+ ok:'An autocorrelation about 1.41 times the pulse width, as a Gaussian should give.',
+ start:'The classic eight-to-one ratio of an interferometric autocorrelation: anything else means the interferometer is not balanced.',
+ rules:[
+  ['Pulse width recovered (fs)',(v,p,m)=>Math.abs(v-m['Bandwidth-limited width for this spectrum (fs)'])>0.1*v,'The recovered width is well above what the spectrum allows, so the pulse is chirped: an autocorrelation alone cannot tell you that, which is why FROG and similar methods exist.'],
+  ['Expected ratio to the pulse width',(v,p)=>typeof p.ty==='string'&&p.ty.indexOf('Sech')>=0,'A sech² pulse has a deconvolution factor of 1.54, not 1.41. Assuming the wrong shape is a standard way to misreport a pulse width by ten per cent.'],
+  ['Peak to background, interferometric',v=>Math.abs(v-8)<0.01,'The classic eight-to-one ratio of an interferometric autocorrelation: anything else means the interferometer is not balanced.'],
+  ['Autocorrelation width (fs)',(v,p)=>Math.abs(p.ch)>5,'A strongly chirped pulse. Its autocorrelation narrows as the chirp grows in one sense and broadens in the other, which is deceptive on its own.']]});
+
+A('second-harmonic',{page:'optics_beams',
+ try:'detune the phase matching and watch the conversion collapse into its oscillation.',
+ ok:'A well-matched crystal converting most of the fundamental, where the undepleted formula no longer applies.',
+ start:'The undepleted-pump formula has passed a hundred per cent, which is its way of saying it no longer applies: the real conversion saturates as the fundamental is used up. Exactly the hyperbolic-tangent form of perfect phase matching, which is the depleted-pump solution.',
+ rules:[
+  ['Low-depletion formula (%)',v=>v>100,'The undepleted-pump formula has passed a hundred per cent, which is its way of saying it no longer applies: the real conversion saturates as the fundamental is used up.'],
+  ['Conversion efficiency (%)',(v,p,m)=>Math.abs(v-m['Perfect matching, tanh\u00b2 (%)'])<0.01,'Exactly the hyperbolic-tangent form of perfect phase matching, which is the depleted-pump solution.'],
+  ['Conversion efficiency (%)',(v,p)=>Math.abs(p.dk)>10&&v<10,'The phase mismatch has killed the conversion. Fundamental and harmonic slip out of step, and the light already converted turns back into the fundamental.'],
+  ['Poling period 2\u03c0/\u0394k (\u00b5m)',(v,p)=>typeof p.qp==='string'&&p.qp.indexOf('Quasi')>=0,'Quasi-phase matching reverses the crystal every coherence length, so the mismatch is reset before it can undo the conversion. It costs a factor of about 0.4 in efficiency and buys any wavelength the material transmits.']]});
+
+A('optical-tweezers',{page:'optics_beams',
+ try:'lower the power and watch the trap depth fall towards what Brownian motion can beat.',
+ ok:'A trap tens of thermal energies deep, holding the particle to a few tens of nanometres.',
+ start:'A trap tens of thermal energies deep, holding the particle to a few tens of nanometres.',
+ rules:[
+  ['Trap depth (k_BT)',v=>v<10,'Below the usual rule of ten thermal energies, so the particle will escape on its own before long. Trap depth is what decides whether a trap holds, not stiffness.'],
+  ['Trap along the axis',v=>typeof v==='string'&&v.indexOf('pushed')>=0,'The axial gradient cannot overcome the scattering force, so the particle is pushed out along the beam. This is the usual failure of a trap at too low a numerical aperture.'],
+  ['Position spread \u221a(k_BT/\u03ba) (nm)',(v,p)=>v>p.a,'The particle wanders further than its own radius, which makes position measurements hard and says the trap is soft for this size.'],
+  ['Corner frequency in water (Hz)',v=>v>5000,'A high corner frequency: the particle follows the trap quickly, and the detector must be faster still to see its motion.']]});
+
+A('fibre-coupling',{page:'optics_beams',
+ try:'offset the beam by a micron at a time and watch the coupling fall away.',
+ ok:'Over ninety per cent coupled, close to the limit the mode sizes allow.',
+ start:'Almost everything the mode mismatch allows is being coupled, so alignment is no longer what limits this.',
+ rules:[
+  ['Coupling efficiency (%)',(v,p,m)=>v>0.95*m['Limit from mode sizes (%)'],'Almost everything the mode mismatch allows is being coupled, so alignment is no longer what limits this.'],
+  ['Loss (dB)',v=>v>3,'More than half the light is lost. At this point it is worth checking the mode size before touching the alignment further.'],
+  ['Offset for 1 dB extra loss (\u00b5m)',v=>v<1,'A micron of movement costs a decibel. Single-mode coupling is a sub-micron business, which is why these things are glued.'],
+  ['Limit from mode sizes (%)',v=>v<80,'The mode sizes are too different for good coupling, however well aligned: a lens of the right magnification is the fix, not a finer stage.']]});
+
+/* Optics Academy: components */
+
+A('metal-mirror',{page:'optics_components',
+ try:'turn the mirror towards grazing incidence and watch the two polarizations separate.',
+ ok:'A good metal mirror: over ninety-eight per cent in both polarizations, with some retardance between them.',
+ start:'A good metal mirror: over ninety-eight per cent in both polarizations, with some retardance between them.',
+ rules:[
+  ['Retardance between p and s (\u00b0)',v=>Math.abs(v)>30,'A large phase difference between the polarizations. A metal mirror at a steep angle turns linear light elliptical, which is why periscopes are built in pairs that undo each other.'],
+  ['Reflectance p (%)',(v,p,m)=>m['Reflectance s (%)']-v>3,'The two polarizations now differ by several per cent, so the mirror is partly a polarizer as well.'],
+  ['Reflectance s (%)',v=>v<80,'Less than four fifths reflected. At this wavelength the metal is a poor mirror, and most of what is lost ends up as heat in the first few nanometres.'],
+  ['1/e intensity depth (nm)',(v,p)=>p.d<3*v,'The film is only a few skin depths thick, so an appreciable amount leaks through: a mirror this thin is partly a beamsplitter.']]});
+
+A('parabolic-mirror',{page:'optics_components',
+ try:'move off axis by a degree and watch the parabola\u2019s perfect focus break up.',
+ ok:'On axis a parabola focuses perfectly, with the spot set by diffraction alone.',
+ start:'The geometrical spot is far smaller than the Airy disc, so this focus is diffraction-limited: a parabola has no spherical aberration at all. A very fast mirror. There is no spherical aberration to worry about, but the alignment tolerances tighten as the square of the speed.',
+ rules:[
+  ['RMS width in the focal plane (\u00b5m)',(v,p,m)=>v<0.2*m['Airy radius (\u00b5m)'],'The geometrical spot is far smaller than the Airy disc, so this focus is diffraction-limited: a parabola has no spherical aberration at all.'],
+  ['RMS width in the focal plane (\u00b5m)',(v,p,m)=>v>3*m['Airy radius (\u00b5m)'],'Several times the Airy radius. Off axis a parabola suffers coma badly, which is why off-axis instruments use more than one mirror.'],
+  ['f-number',v=>v<1.5,'A very fast mirror. There is no spherical aberration to worry about, but the alignment tolerances tighten as the square of the speed.'],
+  ['RMS width in the focal plane (\u00b5m)',(v,p)=>typeof p.ty==='string'&&p.ty.indexOf('Spherical')>=0&&v>0,'A sphere, not a parabola: the outer zones focus short, and that difference is spherical aberration.']]});
+
+A('beamsplitter',{page:'optics_components',
+ try:'change the relative phase of the two inputs and watch the power swap between the ports.',
+ ok:'An even split with the power conserved between the two outputs.',
+ start:'Full visibility: the two inputs are matched in power, so they can cancel completely at one port and add at the other.',
+ rules:[
+  ['Sum (mW)',(v,p)=>Math.abs(v-(p.I1+p.I2))>0.01*(p.I1+p.I2)&&p.l>0,'Power is missing from the outputs, which is the loss you specified. A lossless splitter must conserve it, whatever the phase.'],
+  ['Visibility at port A',v=>v>0.99,'Full visibility: the two inputs are matched in power, so they can cancel completely at one port and add at the other.'],
+  ['Visibility at port A',v=>v<0.5,'Poor visibility, because the two inputs are unequal or the split is uneven. Interference needs the interfering amplitudes to match, not merely to meet.'],
+  ['Port A (mW)',(v,p,m)=>Math.abs(v-m['Port B (mW)'])>0.5*Math.max(v,m['Port B (mW)']),'Almost everything has gone to one port. That is interference, not splitting: the phase decides which port, and the other one goes dark.']]});
+
+A('ar-coating',{page:'optics_components',
+ try:'switch between the coating designs and watch what each one costs in reflectance.',
+ ok:'A single layer taking the surface from four per cent down to about one.',
+ start:'The outer layer is not at the ideal index, which is the square root of the substrate’s. Magnesium fluoride at 1.38 is the usual compromise, because nothing durable sits lower.',
+ rules:[
+  ['Reflectance at design wavelength, 0\u00b0 (%)',v=>v<0.1,'Under a tenth of a per cent: as good as a coating gets at one wavelength, which is what a V-coat is for.'],
+  ['Ideal single-layer index',(v,p,m)=>Math.abs(p.n1-v)>0.1,'The outer layer is not at the ideal index, which is the square root of the substrate\u2019s. Magnesium fluoride at 1.38 is the usual compromise, because nothing durable sits lower.'],
+  ['Reflectance at design wavelength, 0\u00b0 (%)',(v,p,m)=>v>=m['Bare surface (%)'],'The coating is making the surface worse than bare glass, which a quarter-wave layer of too high an index will do.'],
+  ['Reflectance at design wavelength, 0\u00b0 (%)',(v,p)=>p.th>45,'At this angle the layers no longer look a quarter wave thick, and the coating drifts away from its design. Coatings are specified for an angle as much as a wavelength.']]});
+
+A('bragg-mirror',{page:'optics_components',
+ try:'add pairs and watch the reflectance climb towards one while the stop band stays put.',
+ ok:'Eight pairs give better than 99.9 per cent, over a stop band some two hundred nanometres wide.',
+ start:'Eight pairs give better than 99.9 per cent, over a stop band some two hundred nanometres wide.',
+ rules:[
+  ['Peak reflectance (%)',v=>v>99.99,'Better than any metal mirror can manage. The reflectance approaches one geometrically with the number of pairs, which is how cavity mirrors reach parts per million of loss.'],
+  ['Peak reflectance (%)',v=>v<90,'Too few pairs, or too little contrast between the indices: both enter the same ratio, and the reflectance follows it.'],
+  ['Analytic value (%)',(v,p,m)=>Math.abs(v-m['Peak reflectance (%)'])>0.01,'The layer-by-layer calculation and the analytic formula no longer agree, which happens away from normal incidence or the design wavelength.'],
+  ['Total thickness (\u00b5m)',(v,p)=>p.N>25,'A thick stack. Each pair adds reflectance and also stress and absorption, so very high reflectors are a balance rather than a count.']]});
+
+A('bandpass-filter',{page:'optics_components',
+ try:'tilt the filter and watch the pass band walk towards the blue.',
+ ok:'A narrow pass band a few nanometres wide, with most of the light through at the peak.',
+ start:'A narrow pass band a few nanometres wide, with most of the light through at the peak.',
+ rules:[
+  ['Peak wavelength at the tilt (nm)',(v,p)=>p.nm-v>2,'Tilting has moved the band to the blue, and it only ever moves that way. This is the standard trick for fine-tuning a filter, and the standard trap when one is used in a converging beam.'],
+  ['Line width, FWHM (nm)',v=>v<1,'A sub-nanometre pass band. The mirrors are highly reflective and the spacer is thin, which is a Fabry-Perot in all but name.'],
+  ['Peak transmission at 0\u00b0 (%)',v=>v<80,'A fifth of the light is lost at the peak. Narrowing the band with more pairs always costs peak transmission.'],
+  ['Line width, FWHM (nm)',(v,p)=>p.m>4,'A high-order spacer narrows the band and brings its neighbours closer: the free spectral range falls as the order rises.']]});
+
+A('polarizer',{page:'optics_components',
+ try:'remove the middle polarizer and watch the light that was getting through disappear.',
+ ok:'The middle polarizer lets an eighth of the unpolarized light through a crossed pair.',
+ start:'The middle polarizer lets an eighth of the unpolarized light through a crossed pair.',
+ rules:[
+  ['Transmission of unpolarized light (%)',(v,p,m)=>typeof p.mid==='string'&&p.mid.indexOf('Removed')>=0,'With the middle polarizer gone, the crossed pair blocks almost everything. Adding a polarizer between them lets light through, which no classical picture of filters would allow.'],
+  ['Ideal value (%)',(v,p,m)=>Math.abs(v-m['Transmission of unpolarized light (%)'])>0.5,'The measured transmission is noticeably below the ideal value, which is the finite extinction of real polarizers showing up.'],
+  ['Leakage of crossed pair (%)',v=>v>0.1,'A tenth of a per cent leaks through the crossed pair. For imaging that is enough to wash out the contrast, which is why extinction ratios are quoted in powers of ten.'],
+  ['Transmission of unpolarized light (%)',(v,p)=>Math.abs(Math.abs(p.a2-p.a1)-45)>20&&p.mid.indexOf('Present')>=0,'The middle polarizer is away from forty-five degrees, which is where the three-polarizer trick works best: each step turns the polarization halfway.']]});
+
+A('wave-plate',{page:'optics_components',
+ try:'use the plate away from its design wavelength and watch the circular light go elliptical.',
+ ok:'A quarter-wave plate at forty-five degrees: linear light in, circular light out.',
+ start:'Exactly circular, which needs both a quarter wave of retardance and a fast axis at forty-five degrees. Either one wrong and the light is elliptical.',
+ rules:[
+  ['Orientation of ellipse (\u00b0)',v=>typeof v==='string'&&v.indexOf('circular')>=0,'Exactly circular, which needs both a quarter wave of retardance and a fast axis at forty-five degrees. Either one wrong and the light is elliptical.'],
+  ['Retardance at used wavelength (waves)',(v,p)=>Math.abs(v-0.25)>0.03&&Math.abs(v-0.5)>0.03&&Math.abs(v-Math.round(v))>0.03,'The retardance is not a useful fraction at this wavelength. A plate is cut for one colour, and a high-order plate drifts fastest.'],
+  ['Plate thickness (\u00b5m)',(v,p)=>p.m>0&&v>200,'A thick, high-order plate. It is easier to make and far more sensitive to wavelength and temperature than a true zero-order one.'],
+  ['Power still in input polarization (%)',(v,p)=>v>95&&Math.abs(p.th)<5,'With the fast axis along the input polarization the plate does nothing at all: retardance needs both components to act on.']]});
+
+A('fresnel-rhomb',{page:'optics_components',
+ try:'move the internal angle to the maximum and watch the retardance peak.',
+ ok:'Two internal reflections giving ninety degrees of retardance, a quarter-wave plate made of glass alone.',
+ start:'Within two degrees of a quarter wave, and unlike a wave plate this is nearly independent of wavelength: the retardance comes from total internal reflection, not from a thickness.',
+ rules:[
+  ['Total retardance (\u00b0)',v=>Math.abs(v-90)<2,'Within two degrees of a quarter wave, and unlike a wave plate this is nearly independent of wavelength: the retardance comes from total internal reflection, not from a thickness.'],
+  ['Retardance per reflection (\u00b0)',(v,p,m)=>Math.abs(v-m['Largest per reflection (\u00b0)'])<0.5,'Working at the maximum, where the retardance is least sensitive to the angle of the rhomb.'],
+  ['Critical angle (\u00b0)',(v,p)=>p.th<v,'Below the critical angle there is no total internal reflection, so the light simply leaves and there is no retardance to speak of.'],
+  ['Largest per reflection (\u00b0)',(v,p)=>p.N*v<90,'Even at its best this glass cannot reach a quarter wave in this many reflections: a higher index or another bounce is needed.']]});
+
+A('diffraction-grating',{page:'optics_components',
+ try:'widen the illuminated patch and watch the resolving power grow with the number of grooves.',
+ ok:'A first-order spectrum with a resolving power of fifteen thousand across this width.',
+ start:'A first-order spectrum with a resolving power of fifteen thousand across this width.',
+ rules:[
+  ['Resolving power, order 1',v=>v>100000,'A resolving power above a hundred thousand, which is set by nothing more than the number of illuminated grooves times the order.'],
+  ['Smallest line separation (nm)',v=>v<0.01,'Separating lines a hundredth of a nanometre apart: this is the regime of atomic spectroscopy.'],
+  ['Littrow blaze wavelength (nm)',(v,p)=>Math.abs(v-p.nm)>0.3*p.nm,'The grating is blazed well away from the wavelength in use, so most of the light goes into orders you are not looking at.'],
+  ['First-order angle (\u00b0)',(v,p)=>p.g*p.nm*1e-6>1,'The groove spacing is close to the wavelength: the first order is near grazing and the higher orders have gone altogether.']]});
+
+A('optical-fibre',{page:'optics_components',
+ try:'widen the core and watch the fibre stop being single-mode.',
+ ok:'A single-mode fibre at this wavelength, with three quarters of the power inside the core.',
+ start:'Single mode: the V number is below 2.405, so only the fundamental is guided and the fibre has no modal dispersion at all.',
+ rules:[
+  ['Guided LP modes',v=>v===1,'Single mode: the V number is below 2.405, so only the fundamental is guided and the fibre has no modal dispersion at all.'],
+  ['Guided LP modes',v=>v>5,'Several modes are guided. A multimode fibre carries more light and smears a pulse, because each mode travels its own path length.'],
+  ['Power in the core (%)',v=>v<60,'Much of the light travels in the cladding, which happens near cut-off: the mode is weakly bound and sensitive to bending.'],
+  ['Single-mode above (nm)',(v,p)=>p.nm<v,'Below the cut-off wavelength this fibre is no longer single-mode, however it is spliced.']]});
+
+A('optical-isolator',{page:'optics_components',
+ try:'detune the field and watch the isolation collapse while the forward path barely notices.',
+ ok:'Forty decibels of isolation with almost no insertion loss: a one-way street for light.',
+ start:'Better than thirty-five decibels backwards. Faraday rotation is not reciprocal, so the return path adds to the rotation instead of undoing it.',
+ rules:[
+  ['Isolation (dB)',v=>v>35,'Better than thirty-five decibels backwards. Faraday rotation is not reciprocal, so the return path adds to the rotation instead of undoing it.'],
+  ['Isolation (dB)',v=>v<25,'Poor isolation. Either the rotation is off forty-five degrees or the polarizers cannot extinguish what reaches them.'],
+  ['Faraday rotation (\u00b0)',v=>Math.abs(Math.abs(v)-45)>3,'The rotation has drifted from forty-five degrees, which is the one angle at which the output polarizer can pass the forward beam and block the return.'],
+  ['Insertion loss (dB)',v=>v>0.5,'Half a decibel lost going forward, which matters when an isolator sits inside a cavity or in front of an amplifier.']]});
+
+A('acousto-optic',{page:'optics_components',
+ try:'shorten the interaction length and watch the Bragg regime turn into Raman-Nath.',
+ ok:'The Bragg regime, with most of the light in a single first order and shifted by the drive frequency.',
+ start:'The drive is well past what full diffraction needs, so the light is being driven back out of the first order.',
+ rules:[
+  ['Regime',v=>typeof v==='string'&&v.indexOf('Raman')>=0,'The Raman-Nath regime: the sound column is thin, so the light sees a phase grating and spreads into many orders rather than one.'],
+  ['Efficiency at the Bragg angle (%)',v=>v>90,'Nearly all the light is deflected. Driving past this point pumps it back into the zero order, which is why the acoustic power has a best value rather than a biggest one.'],
+  ['Rise time 10\u201390 % (ns)',(v,p)=>v>200,'A slow modulator: the switching time is the sound\u2019s crossing of the optical beam, so a tighter focus is what makes one fast.'],
+  ['Power for full diffraction (W)',(v,p)=>p.P>1.5*v,'The drive is well past what full diffraction needs, so the light is being driven back out of the first order.']]});
+
+A('electro-optic',{page:'optics_components',
+ try:'move the bias away from the quadrature point and watch the second harmonic appear.',
+ ok:'Biased at quadrature, where the modulation is linear and the mean transmission is a half.',
+ start:'Sitting at quadrature, the steepest and most linear part of the curve. This is where an amplitude modulator is biased and held. A high half-wave voltage. In the longitudinal geometry it does not depend on the crystal length at all, which is why a transverse device is used when volts matter.',
+ rules:[
+  ['Mean transmission',v=>Math.abs(v-0.5)<0.01,'Sitting at quadrature, the steepest and most linear part of the curve. This is where an amplitude modulator is biased and held.'],
+  ['Third to first harmonic',v=>v>0.05,'Visible distortion: the drive is a large fraction of the half-wave voltage, and a sinusoidal curve cannot follow it linearly.'],
+  ['Half-wave voltage (V)',(v,p)=>v>2000&&typeof p.ty==='string'&&p.ty.indexOf('Longitudinal')>=0,'A high half-wave voltage. In the longitudinal geometry it does not depend on the crystal length at all, which is why a transverse device is used when volts matter.'],
+  ['Modulation depth',v=>v<0.05,'Barely any modulation. Below a few per cent the drive is doing little more than dithering the transmission.']]});
+
+A('slm',{page:'optics_components',
+ try:'drop to a handful of phase levels and watch the light leak into the other orders.',
+ ok:'Eight phase levels put most of the light into the first order, close to the quantization limit.',
+ start:'Eight phase levels put most of the light into the first order, close to the quantization limit.',
+ rules:[
+  ['First-order efficiency (%)',(v,p,m)=>v>0.95*m['Quantized-step limit sinc\u00b2(1/M) (%)'],'Almost everything the quantization allows is going into the wanted order; the number of phase levels is now what limits it.'],
+  ['Undiffracted light (%)',v=>v>5,'A noticeable zero order. An incomplete phase stroke leaves light undeflected, and it lands in the middle of the pattern where it is least welcome.'],
+  ['First-order efficiency (%)',(v,p)=>p.q<=2,'Two phase levels is a binary grating: it cannot tell the first order from the minus-first, so at best a fifth of the light goes where you want.'],
+  ['Steering angle (\u00b0)',(v,p)=>p.P<4,'Only a few pixels per period, which is the steepest grating this pitch allows and the least efficient one.']]});
+
+A('microlens-array',{page:'optics_components',
+ try:'add defocus until the spots leave their cells and watch the fit break down.',
+ ok:'The spot shifts stay well inside their cells, and the fitted wavefront matches what went in.',
+ start:'The spot shifts stay well inside their cells, and the fitted wavefront matches what went in.',
+ rules:[
+  ['Largest spot shift (\u00b5m)',(v,p,m)=>v>0.5*m['Dynamic range (\u00b5m)'],'The spots have moved more than halfway to their cell boundaries. Beyond the boundary a Shack-Hartmann sensor cannot tell which lenslet a spot came from, and the measurement fails outright.'],
+  ['RMS wavefront error, fit (\u00b5m)',(v,p)=>Math.abs(v-Math.hypot(p.Wd,p.Wa,p.Wc))>0.2*Math.max(1e-9,Math.hypot(p.Wd,p.Wa,p.Wc)),'The fitted wavefront differs from what was put in by more than a fifth, so the sampling or the noise is limiting what this sensor can see.'],
+  ['Fresnel number of a lenslet',v=>v<1,'A Fresnel number below one: the lenslet is diffracting rather than focusing, and the spot fills much of its cell.'],
+  ['RMS wavefront error, fit (\u00b5m)',(v,p)=>p.s>1,'Centroid noise of a micron or more. The wavefront error follows it directly, because a Shack-Hartmann sensor measures nothing but spot positions.']]});
+
+A('retroreflector',{page:'optics_components',
+ try:'spoil one of the right angles and watch the returned beam split away from the source.',
+ ok:'Three reflections send the light back where it came from, with an error of a few arcseconds.',
+ start:'The deviation follows the rule of thumb: an angle error is multiplied by about 1.6 in the returned beam, whichever face carries it.',
+ rules:[
+  ['Largest deviation from retroreflection (arcsec)',(v,p,m)=>Math.abs(v-m['Estimate 2\u00b7\u221a(2/3)\u00b7\u03b5 (arcsec)'])<0.2*m['Estimate 2\u00b7\u221a(2/3)\u00b7\u03b5 (arcsec)'],'The deviation follows the rule of thumb: an angle error is multiplied by about 1.6 in the returned beam, whichever face carries it.'],
+  ['Offset at the given distance (m)',(v,p)=>v>0.1*p.D*1e-3,'The return beam misses the source by a long way. Over the distance to the Moon, a corner cube made to arcsecond tolerances spreads its return over kilometres.'],
+  ['Largest deviation from retroreflection (arcsec)',v=>Math.abs(v)<2,'A couple of arcseconds: the beam comes back along itself whatever direction it arrived from, which is the whole purpose of the thing.'],
+  ['Offset at the given distance (m)',(v,p)=>Math.abs(p.a)>25||Math.abs(p.b)>25,'Near the edge of the acceptance angle. Beyond it a ray misses one of the three faces and does not come back at all.']]});
+
+A('photodetector',{page:'optics_components',
+ try:'raise the load resistance and watch thermal noise give way to the shot noise of the light.',
+ ok:'Forty decibels of signal to noise, limited by the thermal noise of the load.',
+ start:'Forty decibels of signal to noise, limited by the thermal noise of the load.',
+ rules:[
+  ['Limited by',v=>typeof v==='string'&&v.indexOf('shot')>=0,'Shot-noise limited: the noise now comes from the arrival statistics of the photons themselves, which is as quiet as direct detection gets.'],
+  ['Limited by',v=>typeof v==='string'&&v.indexOf('dark')>=0,'The dark current dominates. Cooling the detector is the usual answer, and it is why low-light detectors are cold.'],
+  ['Signal-to-noise ratio (dB)',v=>v<0,'The noise exceeds the signal. Narrowing the bandwidth buys signal to noise as its square root, which is why slow measurements see faint things.'],
+  ['Responsivity (A/W)',(v,p)=>p.nm>1100&&v<0.1,'Little response left at this wavelength: beyond the band gap the photon cannot make a pair, whatever the quantum efficiency says.']]});
+
+/* Optics Academy: interference, coherence and polarization */
+
+A('double-slit',{page:'optics_interference',
+ try:'widen the source and watch the fringes fade without the pattern moving.',
+ ok:'Full visibility: two matched slits, a point source, and fringes a couple of millimetres apart.',
+ start:'Full visibility: two matched slits, a point source, and fringes a couple of millimetres apart.',
+ rules:[
+  ['Visibility',(v,p)=>v<0.5&&p.s>0,'The source is too wide for these slits. Each point of it makes its own fringe pattern in a slightly different place, and the sum washes them out: this is spatial coherence, not a fault of the slits.'],
+  ['Visibility',(v,p)=>v<0.9&&p.r<0.5,'The two slits pass unequal amounts of light, so the dark fringes can no longer be dark. Visibility needs matched amplitudes, not merely two paths.'],
+  ['Fringes in the central peak',v=>v<3,'Only a couple of fringes fit under the single-slit envelope, because the slits are wide next to their separation. The envelope is diffraction, the fringes interference, and the two are never separable.'],
+  ['Fresnel number d\u00b2/\u03bbL',v=>v>1,'The screen is close enough that this is no longer a far-field pattern, so the simple fringe spacing is an approximation here.']]});
+
+A('michelson',{page:'optics_interference',
+ try:'broaden the line and watch the fringes vanish as the path difference passes the coherence length.',
+ ok:'Crisp fringes: the path difference is a tiny fraction of the coherence length.',
+ start:'Crisp fringes: the path difference is a tiny fraction of the coherence length.',
+ rules:[
+  ['Visibility',(v,p,m)=>v<0.5&&p.d*2>0.5*m['Coherence length (\u00b5m)'],'The path difference is approaching the coherence length, and the fringes are going with it. This is how a Michelson measures a spectrum: the visibility against path is its Fourier transform.'],
+  ['Tilt fringes across the beam',v=>v>5,'Several straight fringes across the beam, which means the mirrors are tilted rather than parallel. Those fringes are useful for alignment and a nuisance for anything else.'],
+  ['Rings in the view',v=>v>10,'Many circular fringes. With parallel mirrors the pattern is rings of equal inclination, and their number grows with the path difference.'],
+  ['Coherence length (\u00b5m)',(v,p)=>p.dl>1,'A broad line, so the coherence length is short: white light gives fringes only within a few microns of zero path, which is what makes that position findable at all.']]});
+
+A('mach-zehnder',{page:'optics_interference',
+ try:'bias the interferometer at quadrature and watch the sensitivity to the sample peak.',
+ ok:'Biased at quadrature, with the shot-noise limit on the index change a part in a hundred million.',
+ start:'A part in a hundred thousand of a part per million. An interferometer measures phase, and phase is the quantity optics does best.',
+ rules:[
+  ['Smallest index change (10\u207b\u2076)',v=>v<1e-5,'A part in a hundred thousand of a part per million. An interferometer measures phase, and phase is the quantity optics does best.'],
+  ['Phase from the sample (rad)',v=>Math.abs(v)>Math.PI,'More than a half turn of phase: the output has wrapped, and a single reading can no longer say which fringe it is on.'],
+  ['Balanced signal A \u2212 B (mW)',(v,p)=>Math.abs(p.b)<10||Math.abs(Math.abs(p.b)-180)<10,'Biased at a fringe peak, where the output is flat against phase. The signal is largest here and the sensitivity is worst: quadrature is the place to sit.'],
+  ['Shot-noise phase error, balanced (rad)',(v,p)=>p.V<0.8,'Visibility well below one. Everything the interferometer can resolve scales with it, so the fringe contrast is worth more than extra power.']]});
+
+A('sagnac',{page:'optics_interference',
+ try:'add fibre turns and watch the rotation sensitivity grow with the enclosed area.',
+ ok:'A fibre gyroscope that resolves hundredths of a degree per hour in a second of averaging.',
+ start:'Better than a hundredth of a degree an hour, which is navigation grade: good enough to find north from the Earth’s own rotation.',
+ rules:[
+  ['Shot-noise resolution (\u00b0/h)',v=>v<0.01,'Better than a hundredth of a degree an hour, which is navigation grade: good enough to find north from the Earth\u2019s own rotation.'],
+  ['Phase shift (rad)',v=>Math.abs(v)>Math.PI,'Past half a turn of phase, so the reading has wrapped. A gyroscope at this rate needs its fringe counted, not merely measured.'],
+  ['Fibre length (m)',v=>v>2000,'Kilometres of fibre. The Sagnac phase grows with length times diameter, which is why these coils are wound rather than widened.'],
+  ['Shot-noise resolution (\u00b0/h)',(v,p)=>p.t<0.01,'A very short averaging time. The resolution improves as its square root, so a gyroscope is quoted in degrees per hour per root hertz for good reason.']]});
+
+A('fabry-perot',{page:'optics_interference',
+ try:'raise the reflectance and watch the finesse and the resolving power climb together.',
+ ok:'A finesse of sixty: narrow transmission peaks spaced by thirty gigahertz.',
+ start:'A finesse of sixty: narrow transmission peaks spaced by thirty gigahertz.',
+ rules:[
+  ['Resolving power',v=>v>1e6,'A resolving power above a million, which is what a cavity can do and a grating cannot: the light makes hundreds of passes instead of one.'],
+  ['Peak transmission',v=>v<0.5,'Half the light or more is lost at the peak. Absorption in the mirrors costs transmission in proportion to the finesse, which is why a high-finesse cavity needs very clean mirrors.'],
+  ['Finesse',v=>v<10,'A low finesse: the peaks are broad and overlap, and the cavity is behaving more like a thick etalon than a spectrometer.'],
+  ['Photon lifetime (ns)',v=>v>100,'The light stays inside for hundreds of nanoseconds, which is tens of metres of path in a cavity a few centimetres long.']]});
+
+A('newton-rings',{page:'optics_interference',
+ try:'lift the lens off the flat and watch the dark centre turn bright.',
+ ok:'A dark centre and rings that grow as the square root of their order.',
+ start:'The squared radii fall exactly on a straight line against order, with a slope of the wavelength times the radius of curvature. That is how the curvature is measured from the rings.',
+ rules:[
+  ['Radius of dark ring 1 (mm)',(v,p)=>p.g>0&&p.g<300,'The centre is no longer dark: a gap of a fraction of a wavelength is enough to change the order at the middle, which is how this test measures flatness to nanometres.'],
+  ['Slope r\u00b2 against m (mm\u00b2)',(v,p,m)=>Math.abs(v-p.nm*1e-6*p.R*1e3/p.n)<0.01*v,'The squared radii fall exactly on a straight line against order, with a slope of the wavelength times the radius of curvature. That is how the curvature is measured from the rings.'],
+  ['Dark rings in the view',v=>v>40,'Dozens of rings crowd the view, which happens with a shallow curve: they bunch towards the edge and become hard to count.'],
+  ['Dark rings in the view',v=>v<3,'Barely any rings. The surfaces are too flat, or the view too small, to build up a wavelength of gap.']]});
+
+A('thin-film',{page:'optics_interference',
+ try:'thin the film towards nothing and watch a soap film go black before it breaks.',
+ ok:'A film a few hundred nanometres thick, reflecting one colour strongly out of the white.',
+ start:'One reflection flips in phase and the other does not, which adds half a wave to the sum. A film much thinner than the wavelength is then dark, not bright: that is why a draining soap film goes black just before it bursts.',
+ rules:[
+  ['Extra half-wave from the surfaces',v=>typeof v==='string'&&v.indexOf('yes')>=0,'One reflection flips in phase and the other does not, which adds half a wave to the sum. A film much thinner than the wavelength is then dark, not bright: that is why a draining soap film goes black just before it bursts.'],
+  ['Extra half-wave from the surfaces',v=>typeof v==='string'&&v.indexOf('no')>=0,'Both reflections behave the same way, so there is no extra half wave and a vanishingly thin film is bright. Oil on water and oxide on silicon differ in exactly this.'],
+  ['Highest reflectance (%)',v=>v>20,'A strongly reflecting film, which is the regime where the two-beam picture starts to understate the reflectance: later round trips matter too.'],
+  ['Optical path difference (nm)',(v,p)=>p.th>60,'At this angle the path through the film is much shorter than at normal incidence, which is why the colours of a film shift towards the blue as it is tilted.']]});
+
+A('temporal-coherence',{page:'optics_interference',
+ try:'choose two lines and watch the visibility come back after it has gone.',
+ ok:'A coherence time of some ninety femtoseconds: about forty fringes before the contrast is lost.',
+ start:'A coherence time of some ninety femtoseconds: about forty fringes before the contrast is lost.',
+ rules:[
+  ['Path between visibility minima (\u00b5m)',v=>typeof v==='number','The visibility recovers at a regular path difference: two lines beat against each other, so the fringes die and return rather than simply fading.'],
+  ['Fringes within the coherence time',v=>v<5,'Only a few fringes before coherence is lost. This is white-light interferometry, where finding zero path difference is the measurement.'],
+  ['Coherence length c\u00b7\u03c4 (\u00b5m)',v=>v>1000,'A coherence length of millimetres or more, which is a narrow line by any standard and the minimum for comfortable interferometry.'],
+  ['Bandwidth (THz)',(v,p)=>typeof p.ty==='string'&&p.ty.indexOf('Lorentzian')>=0,'A Lorentzian line gives an exponential decay of coherence, with wings that persist far longer than a Gaussian of the same width.']]});
+
+A('spatial-coherence',{page:'optics_interference',
+ try:'lengthen the baseline to the first zero and watch the fringes disappear.',
+ ok:'Partial visibility at this baseline, which is what gives the angular size of the source.',
+ start:'Partial visibility at this baseline, which is what gives the angular size of the source.',
+ rules:[
+  ['Visibility at the baseline',v=>v<0.05,'The fringes have gone. The baseline has reached the first zero of the visibility, and that zero is the measurement: it gives the angular diameter directly.'],
+  ['Visibility at the baseline',v=>v>0.95,'Nearly full visibility, so the source is unresolved at this baseline. A longer one is needed before its size can be seen at all.'],
+  ['First zero of visibility (m)',v=>v>1000,'A baseline of kilometres would be needed, which is why radio astronomy resolves what optical interferometry cannot.'],
+  ['Coherence area, \u03bb\u00b2/\u03a9 (m\u00b2)',(v,p)=>v<1e-6,'A coherence area smaller than a square millimetre: this source is wide, and its light cannot interfere across a pinhole pair of any useful spacing.']]});
+
+A('fresnel-equations',{page:'optics_interference',
+ try:'sweep the angle through Brewster\u2019s and watch the p reflection vanish.',
+ ok:'At Brewster\u2019s angle the p reflection is gone and what comes back is purely s polarized.',
+ start:'The p reflection has vanished while the s reflection has not. At Brewster’s angle the reflected and refracted rays are at right angles, and a dipole cannot radiate along its own axis. The reflected light is essentially fully polarized, which is how a pile of plates or a window becomes a polarizer, and why glare off water yields to sunglasses.',
+ rules:[
+  ['Reflectance p (%)',(v,p,m)=>v<0.01&&m['Reflectance s (%)']>1,'The p reflection has vanished while the s reflection has not. At Brewster\u2019s angle the reflected and refracted rays are at right angles, and a dipole cannot radiate along its own axis.'],
+  ['Polarization of the reflected light (%)',v=>v>99,'The reflected light is essentially fully polarized, which is how a pile of plates or a window becomes a polarizer, and why glare off water yields to sunglasses.'],
+  ['Reflectance s (%)',(v,p)=>p.th>85,'Near grazing incidence almost everything reflects, in both polarizations: any surface becomes a mirror if you look along it.'],
+  ['Brewster angle (\u00b0)',(v,p)=>p.k>0.5,'With an absorbing medium there is no true Brewster angle, only a pseudo-Brewster minimum that never reaches zero.']]});
+
+A('stokes-mueller',{page:'optics_interference',
+ try:'add a depolarizer and watch the degree of polarization fall while the direction stays.',
+ ok:'A fully polarized output, turned by the wave plate into circular light.',
+ start:'Completely polarized: the three components fill the sphere exactly, which is the Poincaré surface rather than its interior.',
+ rules:[
+  ['Degree of polarization',v=>v<0.5,'More than half of this light is unpolarized. The Stokes vector handles that naturally, which is the advantage it has over Jones vectors.'],
+  ['Output S\u2083',v=>Math.abs(v)>0.95,'Essentially circular. The third Stokes parameter is the circular component, and a quarter-wave plate at forty-five degrees is what fills it.'],
+  ['Degree of polarization',v=>v>0.999,'Completely polarized: the three components fill the sphere exactly, which is the Poincaré surface rather than its interior.'],
+  ['Output S\u2081',(v,p)=>typeof p.ty==='string'&&p.ty.indexOf('Unpolarized')>=0,'Unpolarized light in: no wave plate can change that, because retardance acts on a phase relation that is not there.']]});
+
+A('liquid-crystal',{page:'optics_interference',
+ try:'tune the cell gap to the first Gooch-Tarry minimum and watch the leakage fall away.',
+ ok:'A twisted cell that guides the polarization through ninety degrees and passes almost everything.',
+ start:'The cell is not comfortably in the adiabatic regime, so the polarization does not simply follow the twist: the leakage depends on wavelength, which is what makes cheap displays coloured at the edges. Essentially all the light is passed. The polarization is guided by the twist, which is the waveguiding regime a display relies on.',
+ rules:[
+  ['Mauguin limit',v=>typeof v==='string'&&v.indexOf('not')>=0,'The cell is not comfortably in the adiabatic regime, so the polarization does not simply follow the twist: the leakage depends on wavelength, which is what makes cheap displays coloured at the edges.'],
+  ['Transmission without voltage',v=>v>0.99,'Essentially all the light is passed. The polarization is guided by the twist, which is the waveguiding regime a display relies on.'],
+  ['Transmission without voltage',v=>v<0.9,'A tenth of the light or more is lost. The cell gap is away from a Gooch-Tarry minimum, where the residual ellipticity cancels.'],
+  ['First minimum of leakage, u = \u221a3: d (\u00b5m)',(v,p)=>Math.abs(p.d-v)>0.5,'The gap is half a micron or more from the first minimum, and the display\u2019s dark state suffers for it.']]});
+
+A('optical-activity',{page:'optics_interference',
+ try:'raise the concentration and watch the rotation grow while the dissymmetry stays fixed.',
+ ok:'A few degrees of rotation and a dissymmetry factor of a few parts in ten thousand, which is typical.',
+ start:'The band is almost opaque. Above an absorbance of about two the measurement runs out of light, and the dichroism signal with it.',
+ rules:[
+  ['Dissymmetry factor g',v=>Math.abs(v)>0.01,'An unusually large dissymmetry. Most molecules manage a few parts in ten thousand, which is why circular dichroism needs a modulator and lock-in detection.'],
+  ['Peak absorbance',v=>v>2,'The band is almost opaque. Above an absorbance of about two the measurement runs out of light, and the dichroism signal with it.'],
+  ['Rotation at the sodium line (\u00b0)',v=>Math.abs(v)>180,'More than a half turn, so the rotation has wrapped: a polarimeter cannot tell this from the same angle less a hundred and eighty degrees without changing the path or the concentration.'],
+  ['Rotation at the sodium line (\u00b0)',(v,p)=>p.C<0.005,'Very dilute. The rotation is proportional to concentration and path, so a longer cell buys exactly what more sample would.']]});
+
+A('photoelasticity',{page:'optics_interference',
+ try:'switch to a plane polariscope and watch the isoclinic bands appear across the fringes.',
+ ok:'A circular polariscope showing the stress fringes alone, almost three orders at the centre.',
+ start:'The vertical compression is about three times the horizontal tension at the centre, which is the classic result for a disk squeezed across a diameter.',
+ rules:[
+  ['Fringe order at the centre',v=>v>10,'Ten or more orders: the fringes crowd together and the pattern becomes hard to count, which is where a lower-sensitivity material or a thinner sample helps.'],
+  ['Fringe order at the centre',v=>v<0.5,'Less than half an order, so there is hardly a fringe to see. Photoelasticity needs either more load or a more sensitive material.'],
+  ['Vertical stress at the centre (MPa)',(v,p,m)=>Math.abs(v)>2.5*Math.abs(m['Horizontal stress at the centre (MPa)']),'The vertical compression is about three times the horizontal tension at the centre, which is the classic result for a disk squeezed across a diameter.'],
+  ['Fringe order at the centre',(v,p)=>typeof p.po==='string'&&p.po.indexOf('Plane')>=0,'A plane polariscope shows the isoclinics as well: dark bands where the principal stress follows the polarizer. They tell you the directions, and they get in the way of counting orders.']]});
+
+A('fourier-spectroscopy',{page:'optics_interference',
+ try:'shorten the scan and watch the two lines merge into one.',
+ ok:'A scan long enough to resolve the two lines, with the instrument width well below their separation.',
+ start:'With no apodization the line shape is a sinc, whose side lobes ring either side of every feature. Apodizing removes them and widens the line, which is the trade.',
+ rules:[
+  ['Instrument width, FWHM (cm\u207b\u00b9)',(v,p,m)=>v>0.8*m['Line separation (cm\u207b\u00b9)'],'The instrument is as wide as the separation, so the two lines are no longer resolved. In a Fourier spectrometer the resolution is simply the reciprocal of the scan length.'],
+  ['Instrument width, FWHM (cm\u207b\u00b9)',(v,p)=>typeof p.ap==='string'&&p.ap.indexOf('None')>=0,'With no apodization the line shape is a sinc, whose side lobes ring either side of every feature. Apodizing removes them and widens the line, which is the trade.'],
+  ['Samples',v=>v>100000,'A very long interferogram. The scan length sets the resolution and the sampling sets the highest wavenumber, and both have to be paid for in points.'],
+  ['Largest wavenumber (cm\u207b\u00b9)',(v,p)=>v<Math.max(p.a,p.b),'The sampling cannot reach the lines themselves, so they will alias into the spectrum at the wrong place.']]});
+
+A('photon-correlation',{page:'optics_interference',
+ try:'add background and watch the antibunching dip fill in.',
+ ok:'Clearly antibunched: the correlation at zero delay is well under a half, so this is one emitter.',
+ start:'Under a half, which no classical light can manage: the source emits one photon at a time, and a beamsplitter cannot send one photon both ways.',
+ rules:[
+  ['Single emitter criterion < 0.5',v=>typeof v==='string'&&v.indexOf('not')<0,'Under a half, which no classical light can manage: the source emits one photon at a time, and a beamsplitter cannot send one photon both ways.'],
+  ['Single emitter criterion < 0.5',v=>typeof v==='string'&&v.indexOf('not')>=0,'Above a half, so a single emitter can no longer be claimed. Background and detector jitter both push this number up, and neither is a property of the source.'],
+  ['g\u207d\u00b2\u207e(0) with jitter',(v,p,m)=>v>m['g\u207d\u00b2\u207e(0), ideal']+0.1,'Jitter has filled the dip appreciably. The detector is averaging over a time comparable with the emitter\u2019s lifetime, and the dip is not resolved.'],
+  ['Statistics',v=>typeof v==='string'&&v.indexOf('bunched')>=0&&v.indexOf('anti')<0,'Bunched: photons arrive in clumps, which is what thermal light does and what a laser does not.']]});
+
+A('hong-ou-mandel',{page:'optics_interference',
+ try:'spoil the mode overlap and watch the dip rise past the classical limit.',
+ ok:'A dip far below the classical limit: the two photons leave together whichever port they choose.',
+ start:'Above the classical bound of a half. Two indistinguishable photons meeting at a balanced splitter always leave by the same port, and no classical light does that.',
+ rules:[
+  ['Dip visibility',(v,p,m)=>v>m['Classical limit'],'Above the classical bound of a half. Two indistinguishable photons meeting at a balanced splitter always leave by the same port, and no classical light does that.'],
+  ['Dip visibility',(v,p,m)=>v<=m['Classical limit'],'At or below the classical limit, which distinguishable photons or an unbalanced splitter will give. The quantum part of the effect has gone.'],
+  ['Dip width in path (\u00b5m)',v=>v<50,'A dip only tens of microns wide in path, which is set by the filter: the narrower the spectrum, the longer the photons and the wider the dip.'],
+  ['Dip visibility',(v,p)=>Math.abs(p.R-50)>10,'The splitter is away from balance. The dip depth depends on it quadratically, so a sixty-forty splitter already costs a visible amount.']]});
+
+/* Optics Academy: diffraction */
+
+A('single-slit',{page:'optics_diffraction',
+ try:'narrow the slit and watch the pattern spread the other way.',
+ ok:'A far-field pattern: a central peak a few millimetres wide with weak side maxima.',
+ start:'The first side lobe is 4.7 per cent of the peak, which is a property of the sinc function and of nothing else: it does not depend on the slit, the wavelength or the distance.',
+ rules:[
+  ['First side maximum (%)',v=>Math.abs(v-4.72)<0.1,'The first side lobe is 4.7 per cent of the peak, which is a property of the sinc function and of nothing else: it does not depend on the slit, the wavelength or the distance.'],
+  ['Fresnel number',v=>v>1,'The Fresnel number has passed one, so this is no longer the far field. The pattern here is the slit\u2019s shadow with fringes, not its Fourier transform.'],
+  ['First minimum (\u00b0)',v=>v>30,'The pattern has spread over tens of degrees. The slit is only a few wavelengths wide, which is where diffraction stops being a correction and becomes the whole story.'],
+  ['First minimum on the screen (mm)',(v,p)=>p.a>1000,'A wide slit casts a nearly geometric shadow, and the diffraction is confined to its edges.']]});
+
+A('n-slits',{page:'optics_diffraction',
+ try:'add slits and watch the orders sharpen while their positions stay put.',
+ ok:'Five slits: the orders are where two slits would put them, but narrower, with three side maxima between.',
+ start:'There are always two fewer side maxima than slits between neighbouring orders. Counting them is a way of counting the slits. A low order is missing, because a zero of the single-slit envelope falls exactly on it. The ratio of spacing to width decides which, and no amount of light will bring it back.',
+ rules:[
+  ['Side maxima between orders',(v,p)=>v===p.N-2,'There are always two fewer side maxima than slits between neighbouring orders. Counting them is a way of counting the slits.'],
+  ['Order missing',(v,p)=>typeof v==='number'&&v<=12,'A low order is missing, because a zero of the single-slit envelope falls exactly on it. The ratio of spacing to width decides which, and no amount of light will bring it back.'],
+  ['Resolving power, order 1',(v,p)=>v>=100,'A resolving power of a hundred or more, which is the number of slits times the order and nothing else.'],
+  ['Peak width \u03bb/(N d) (\u00b0)',(v,p,m)=>v<0.05*m['First order (\u00b0)'],'The orders are now very narrow next to their spacing, which is what a grating is for: many slits make sharp lines, two slits make broad fringes.']]});
+
+A('aperture-diffraction',{page:'optics_diffraction',
+ try:'change the shape and watch the pattern take on its symmetry.',
+ ok:'A circular aperture gives the Airy pattern, with 84 per cent of the power in the first disc.',
+ start:'About 84 per cent of the light falls inside the first dark ring, which is the familiar figure for a circular aperture and the reason the Airy radius is used as a resolution.',
+ rules:[
+  ['Power inside that radius (%)',v=>Math.abs(v-83.8)<3,'About 84 per cent of the light falls inside the first dark ring, which is the familiar figure for a circular aperture and the reason the Airy radius is used as a resolution.'],
+  ['Fresnel number without a lens',v=>v>1,'Without a lens this distance is inside the near field, so what is drawn here needs a lens to be the true far field.'],
+  ['Airy radius for a circle of this size (mm)',(v,p)=>typeof p.sh==='string'&&p.sh.indexOf('Circle')<0,'A shape other than a circle: the pattern keeps the symmetry of the aperture, with a lobe along each direction the edge is straight. The Airy radius is only a scale for comparison here.'],
+  ['Airy radius for a circle of this size (mm)',(v,p)=>p.a<20,'A very small aperture spreads the light widely, which is how a pinhole camera trades sharpness against brightness.']]});
+
+A('fresnel-edge',{page:'optics_diffraction',
+ try:'move in close to the edge and watch the fringes crowd towards it.',
+ ok:'A quarter of the intensity at the geometric edge, with fringes just inside the lit region.',
+ start:'Exactly a quarter at the shadow boundary, whatever the distance or wavelength: half the amplitude, squared. It is the one number in edge diffraction that never moves. The first fringe is brighter than the unobstructed beam by nearly forty per cent. Blocking half the wave makes part of the screen brighter than no obstacle at all.',
+ rules:[
+  ['Intensity at the geometric edge',v=>Math.abs(v-0.25)<0.01,'Exactly a quarter at the shadow boundary, whatever the distance or wavelength: half the amplitude, squared. It is the one number in edge diffraction that never moves.'],
+  ['Highest intensity',v=>v>1.3,'The first fringe is brighter than the unobstructed beam by nearly forty per cent. Blocking half the wave makes part of the screen brighter than no obstacle at all.'],
+  ['Fresnel length \u221a(\u03bbz) (mm)',v=>v<0.05,'The fringes are packed within a few tens of microns of the edge, which is what makes near-field diffraction hard to see without magnification.'],
+  ['Position of first maximum (mm)',(v,p)=>p.z>10000,'Metres from the edge, so the fringes are spread wide and easy to see, but faint.']]});
+
+A('fresnel-slit',{page:'optics_diffraction',
+ try:'take the Fresnel number past ten and watch the pattern become a shadow with fringes.',
+ ok:'A Fresnel number of one: the awkward middle ground where neither limit applies.',
+ start:'A Fresnel number of one: the awkward middle ground where neither limit applies.',
+ rules:[
+  ['Region',v=>typeof v==='string'&&v.indexOf('far field')>=0,'The far field, where the pattern is the Fourier transform of the slit and only its scale changes with distance.'],
+  ['Region',v=>typeof v==='string'&&v.indexOf('near field')>=0,'Deep in the near field: the pattern is the slit\u2019s shadow with fringes near its edges, and the two edges hardly know about each other.'],
+  ['Distance shown (mm)',(v,p)=>p.F<0.2,'A Fresnel number well below one, which is the far field by any definition: the distance is many times the slit\u2019s own diffraction length.'],
+  ['Distance with F = 1 (mm)',v=>v>1000,'The transition to the far field happens metres away, because the aperture is wide next to the wavelength.']]});
+
+A('arago-spot',{page:'optics_diffraction',
+ try:'change the disk for a hole and watch the bright centre become a dark one.',
+ ok:'A bright spot in the middle of the disk\u2019s shadow, at the full intensity of the unobstructed beam.',
+ start:'The centre of the shadow is as bright as no obstacle at all. Poisson produced this as a reductio against the wave theory, and Arago went and saw it.',
+ rules:[
+  ['Intensity in the centre',(v,p)=>typeof p.ty==='string'&&p.ty.indexOf('disk')>=0&&v>0.9,'The centre of the shadow is as bright as no obstacle at all. Poisson produced this as a reductio against the wave theory, and Arago went and saw it.'],
+  ['Intensity in the centre',(v,p,m)=>Math.abs(v-m['Analytic value'])>0.05,'The computed centre differs from the analytic value, which happens when the geometry strays from the idealization behind it.'],
+  ['Fresnel number',v=>v>20,'A large Fresnel number: the spot is tiny and the shadow nearly geometric, which is why the effect needs a clean, round edge to be seen at all.'],
+  ['Spot radius to first dark ring (mm)',v=>v<0.05,'A spot of a few tens of microns. The real experiment needs the disk truly circular, because a rough edge smears it away.']]});
+
+A('angular-spectrum',{page:'optics_diffraction',
+ try:'propagate past the sampling limit and watch the grid begin to lie.',
+ ok:'A well-sampled propagation with almost all the power still on the grid.',
+ start:'Past the distance this grid can represent: the transfer function now oscillates faster than the sampling, which aliases into artefacts that look like real structure.',
+ rules:[
+  ['Power on the grid (%)',v=>v<95,'Light is leaving the computational window, and in a Fourier method it wraps round to the other side rather than disappearing. The window needs to be wider than the diffraction.'],
+  ['Distance well sampled up to (mm)',(v,p)=>p.z>v,'Past the distance this grid can represent: the transfer function now oscillates faster than the sampling, which aliases into artefacts that look like real structure.'],
+  ['Fresnel number',v=>v<0.5,'Effectively the far field, where the angular-spectrum result and the simple Fourier transform agree.'],
+  ['Pixel size (\u00b5m)',(v,p)=>v>p.a/4,'Only a handful of pixels across the aperture itself, which is too coarse to represent its edges.']]});
+
+A('zone-plate',{page:'optics_diffraction',
+ try:'change to a phase plate and watch the efficiency jump fourfold.',
+ ok:'An amplitude zone plate: a real focus, at about a tenth of the light in first order.',
+ start:'An amplitude zone plate: a real focus, at about a tenth of the light in first order.',
+ rules:[
+  ['Efficiency, first order (%)',v=>v>35,'About forty per cent, which is what a phase zone plate manages against roughly ten for an amplitude one: nothing is absorbed, it is only redirected.'],
+  ['Focus at used wavelength (mm)',(v,p)=>Math.abs(v-p.f)>0.05*p.f,'The focus has moved, because a zone plate\u2019s focal length is inversely proportional to the wavelength. Its chromatic aberration is enormous, which is why it is used with monochromatic light, and in X-ray optics where lenses do not exist.'],
+  ['Resolution 1.22 \u0394r (\u00b5m)',v=>v<1,'Sub-micron resolution, set by the width of the outermost zone alone. Making that zone narrower is the whole business of X-ray zone-plate fabrication.'],
+  ['Focus intensity (incident = 1)',(v,p)=>p.n<=1,'A single zone is a pinhole, not a lens: there is no focus to speak of, only a diffracted blur.']]});
+
+A('talbot',{page:'optics_diffraction',
+ try:'step to half a Talbot length and watch the image reappear shifted by half a period.',
+ ok:'Halfway along the Talbot length, where the grating reappears displaced by half a period.',
+ start:'The half-Talbot plane, where the self-image returns shifted by half a period. Between these planes lie the fractional images, with two, three or more lines for every one of the grating.',
+ rules:[
+  ['Distance shown (mm)',(v,p)=>Math.abs(p.z-Math.round(p.z))<0.02&&p.z>0,'A whole Talbot length: the grating has imaged itself exactly, with no lens anywhere. The effect is pure interference between the diffracted orders.'],
+  ['Distance shown (mm)',(v,p)=>Math.abs(p.z-0.5)<0.02,'The half-Talbot plane, where the self-image returns shifted by half a period. Between these planes lie the fractional images, with two, three or more lines for every one of the grating.'],
+  ['Talbot length 2d\u00b2/\u03bb (mm)',v=>v>500,'A Talbot length of half a metre or more, which a coarse grating gives: the effect scales with the square of the period.'],
+  ['First-order angle (\u00b0)',(v,p)=>p.d<5,'A fine grating diffracts widely, so few orders propagate and the self-images are correspondingly simple.']]});
+
+A('speckle',{page:'optics_diffraction',
+ try:'average a few independent patterns and watch the contrast fall as one over the root.',
+ ok:'Fully developed speckle: the contrast is one, as a random walk of phasors demands.',
+ start:'The contrast follows one over the root of the number of patterns averaged. Speckle is not noise on the light; it is the light, and only independent realizations average it down.',
+ rules:[
+  ['Contrast \u03c3/\u27e8I\u27e9',(v,p,m)=>Math.abs(v-m['Theory for full speckle, 1/\u221aM'])<0.1,'The contrast follows one over the root of the number of patterns averaged. Speckle is not noise on the light; it is the light, and only independent realizations average it down.'],
+  ['Contrast \u03c3/\u27e8I\u27e9',(v,p)=>v<0.3,'The speckle has been averaged away, at the cost of resolution or of time. This is why laser projectors shake their screens.'],
+  ['Contrast \u03c3/\u27e8I\u27e9',(v,p)=>p.s<1&&v<0.5,'The surface is too smooth to randomize the phase, so there is little speckle: the reflection is specular rather than diffuse.'],
+  ['Grain size 1.22 \u03bbL/D (mm)',v=>v<0.01,'The grains are ten microns or less, set by the illuminated area as if it were an aperture. A wider beam gives finer speckle, not less of it.']]});
+
+/* Optics Academy: Fourier optics */
+
+A('fourier-theorems',{page:'optics_fourier',
+ try:'shift the function sideways and watch the transform keep its magnitude.',
+ ok:'Parseval holds to a part in a billion, which is the arithmetic check on everything else here.',
+ start:'The energy in the two domains agrees exactly. Parseval’s theorem is not a property of this function but of the transform itself.',
+ rules:[
+  ['\u222b|F|\u00b2 d\u03bd (Parseval)',(v,p,m)=>Math.abs(v-m['\u222b|f|\u00b2 dx'])<1e-6*Math.abs(v),'The energy in the two domains agrees exactly. Parseval\u2019s theorem is not a property of this function but of the transform itself.'],
+  ['Area = F(0)',(v,p,m)=>Math.abs(v-m['\u222b|f|\u00b2 dx'])>1e-6*Math.abs(v),'The area and the energy differ, as they generally do: they agree only for a function that is its own square, which a slit of unit height is.'],
+  ['Area = F(0)',(v,p)=>Math.abs(p.x0)>0.1,'The function is shifted, and the transform has only changed in phase. A shift costs a linear phase ramp and nothing else, which is why a detector measuring intensity alone cannot see it.'],
+  ['Area = F(0)',(v,p)=>p.w<0.2,'A narrow function, whose transform is correspondingly wide: the product of the two widths is what the uncertainty relation is made of.']]});
+
+A('sampling',{page:'optics_fourier',
+ try:'push the signal past the Nyquist frequency and watch it come back as something slower.',
+ ok:'Correctly sampled: the frequency seen is the frequency there.',
+ start:'Close under the Nyquist limit, where sampling is formally correct and a few samples per cycle make for a poor picture of it.',
+ rules:[
+  ['Result',v=>typeof v==='string'&&v.indexOf('alias')>=0,'Aliased: the signal is above the Nyquist frequency and comes back as a lower one. Nothing downstream can tell the difference, which is why the filter has to go in front of the sampler.'],
+  ['Frequency seen (1/mm)',(v,p,m)=>Math.abs(v-p.nu)>0.01*p.nu,'The frequency seen is not the frequency sent. Sampling has folded it about the Nyquist limit.'],
+  ['Pixel contrast',v=>v<0.4,'The pixel is averaging most of the modulation away. Fill factor costs contrast at high frequencies even when the sampling is adequate.'],
+  ['Nyquist frequency (1/mm)',(v,p)=>p.nu>0.4*v&&p.nu<=v,'Close under the Nyquist limit, where sampling is formally correct and a few samples per cycle make for a poor picture of it.']]});
+
+A('lens-transform',{page:'optics_fourier',
+ try:'move the object away from the front focal plane and watch a curved phase appear.',
+ ok:'Object in the front focal plane: the focal plane holds the exact Fourier transform, phase and all.',
+ start:'No extra curvature: with the object exactly one focal length in front, the lens gives the true transform rather than one multiplied by a quadratic phase.',
+ rules:[
+  ['Extra curved phase at the edge (rad)',v=>Math.abs(v)<1e-9,'No extra curvature: with the object exactly one focal length in front, the lens gives the true transform rather than one multiplied by a quadratic phase.'],
+  ['Extra curved phase at the edge (rad)',v=>Math.abs(v)>1,'A radian or more of extra curvature. The intensity in the focal plane is still the power spectrum, but the phase is not the transform\u2019s, which matters as soon as anything is filtered.'],
+  ['Light in the zero order (%)',v=>v>50,'Most of the light is in the zero order, which is the average of the object. Blocking it is what dark-field imaging does.'],
+  ['Pixel in the focal plane (\u00b5m)',(v,p)=>v>50,'Coarse sampling of the spectrum, which limits how finely it can be filtered.']]});
+
+A('spatial-filtering',{page:'optics_fourier',
+ try:'swap the pinhole for a stop and watch the image turn inside out.',
+ ok:'A low-pass filter keeping about half the power: the fine detail has gone and the shapes remain.',
+ start:'A low-pass filter keeping about half the power: the fine detail has gone and the shapes remain.',
+ rules:[
+  ['Power passed (%)',v=>v<5,'Almost nothing is passed. A high-pass filter throws away the zero order, which carries most of the power, and keeps only the edges.'],
+  ['Smallest detail passed (pixels)',v=>v>20,'Detail finer than twenty pixels is gone. The filter radius in the Fourier plane sets the resolution of the image directly, which is the clearest statement of what a pupil does.'],
+  ['Highest image intensity',v=>v>2,'The image has brighter spots than the object itself, which filtering can do: removing frequencies changes the interference, not merely the detail.'],
+  ['Power passed (%)',(v,p)=>typeof p.fl==='string'&&p.fl.indexOf('None')>=0,'No filter: a 4f system with an open Fourier plane simply relays the object, inverted. Everything interesting in this experiment happens in that plane.']]});
+
+A('phase-contrast',{page:'optics_fourier',
+ try:'compare the methods on the same object and watch each one trade contrast for honesty.',
+ ok:'Zernike phase contrast turns an invisible phase object into a visible one.',
+ start:'Zernike phase contrast turns an invisible phase object into a visible one.',
+ rules:[
+  ['Contrast (max \u2212 min)/(max + min)',v=>v<0.02,'Almost no contrast: a pure phase object is invisible in bright field, however good the optics. Something has to convert phase into amplitude.'],
+  ['Contrast (max \u2212 min)/(max + min)',v=>v>0.5,'Strong contrast from a transparent object. Worth remembering that what is seen is not the phase itself: Zernike contrast is linear in phase only while the phase is small.'],
+  ['Background intensity',v=>v<0.2,'A dark background, which is dark field: the undiffracted light has been removed, so only what scatters is seen. Contrast is high and intensities mean little.'],
+  ['Highest intensity',(v,p)=>p.ph>3,'A large phase shift. Beyond about a radian the contrast stops following the phase and begins to reverse, which is how a thick object produces haloes.']]});
+
+A('abbe-imaging',{page:'optics_fourier',
+ try:'tilt the illumination and watch a grating that was invisible come back.',
+ ok:'Three orders collected, so the grating is resolved with nearly full contrast.',
+ start:'Three orders collected, so the grating is resolved with nearly full contrast.',
+ rules:[
+  ['Image',v=>typeof v==='string'&&v.indexOf('not')>=0,'The grating is not resolved: only one order reaches the objective, and one order carries no information about period. This is Abbe\u2019s point, and it is why a microscope\u2019s resolution is a property of its aperture.'],
+  ['Orders collected',(v,p,m)=>v>=2&&p.d<m['Limit, axial light \u03bb/NA (nm)'],'Finer than axial illumination would allow, yet resolved: tilting the light brings the first order back into the aperture, which buys a factor of two.'],
+  ['Contrast',(v,p)=>v<0.2&&Math.abs(p.z)>1,'The contrast has nearly gone with defocus, not with aperture. Out of focus the orders arrive with the wrong relative phase, and a resolved grating can still be invisible.'],
+  ['Orders collected',v=>v>=5,'Five orders or more: the image is a faithful copy rather than a sinusoid, because the harmonics are collected too.']]});
+
+A('coherent-imaging',{page:'optics_fourier',
+ try:'change the phase between the two points and watch coherent imaging decide whether they merge.',
+ ok:'Two points at the Rayleigh separation: resolved by an incoherent system, not by a coherent one.',
+ start:'The incoherent cut-off is exactly twice the coherent one, because intensity is the square of the field and the autocorrelation of the pupil is twice as wide as the pupil. Incoherently resolved and coherently not. Two points in phase add their amplitudes and fill the gap between them, which is why coherent illumination is not simply better.',
+ rules:[
+  ['Incoherent cut-off (cycles/field)',(v,p,m)=>Math.abs(v-2*m['Coherent cut-off (cycles/field)'])<1e-6,'The incoherent cut-off is exactly twice the coherent one, because intensity is the square of the field and the autocorrelation of the pupil is twice as wide as the pupil.'],
+  ['Dip between points, coherent (%)',(v,p,m)=>v<1&&m['Dip between points, incoherent (%)']>10,'Incoherently resolved and coherently not. Two points in phase add their amplitudes and fill the gap between them, which is why coherent illumination is not simply better.'],
+  ['Dip between points, coherent (%)',(v,p)=>v>50&&Math.abs(p.ph-180)<30,'Out of phase, the two points cancel between themselves and the dip goes to zero. Coherent resolution depends on the object, which makes a single resolution figure meaningless.'],
+  ['Dip between points, incoherent (%)',v=>v<2,'No dip at all: the points are closer than the system can separate however the light arrives.']]});
+
+A('transfer-function',{page:'optics_fourier',
+ try:'add defocus until the contrast reverses and watch fine bars come out inverted.',
+ ok:'Half a wave of defocus: the contrast at mid frequencies is well down from the diffraction limit.',
+ start:'The detector cuts off well below the lens, so the sampling is what limits this image: a sharper lens would only alias more.',
+ rules:[
+  ['Contrast reversed at some frequency',v=>typeof v==='string'&&v.indexOf('yes')>=0,'The transfer function goes negative somewhere, so bars of that spacing come out with black and white exchanged. Defocus and obstruction both do this, and no amount of sharpening will fix it.'],
+  ['Pixel Nyquist limit (lines/mm)',(v,p,m)=>v<0.5*m['Cut-off frequency (lines/mm)'],'The detector cuts off well below the lens, so the sampling is what limits this image: a sharper lens would only alias more.'],
+  ['Frequency at 50 % contrast (lines/mm)',(v,p,m)=>v>0.4*m['Cut-off frequency (lines/mm)'],'Half contrast is held out to a large fraction of the cut-off, which is close to the diffraction-limited curve.'],
+  ['Cut-off frequency (lines/mm)',(v,p)=>p.ob>0.4,'A large central obstruction: it raises the contrast at high frequencies and takes it out of the middle, which is why a reflecting telescope and a refractor of the same aperture do not look alike.']]});
+
+A('zernike-psf',{page:'optics_fourier',
+ try:'raise the aberration past a fifth of a wave and watch the Strehl ratio fall off a cliff.',
+ ok:'A Strehl ratio of about two thirds, which is visibly aberrated but still usable.',
+ start:'A Strehl ratio of about two thirds, which is visibly aberrated but still usable.',
+ rules:[
+  ['Strehl ratio',v=>v>0.8,'Above the Strehl criterion of 0.8, the usual boundary of diffraction-limited performance: about a fourteenth of a wave RMS.'],
+  ['Mar\u00e9chal estimate exp(\u2212(2\u03c0\u03c3)\u00b2)',(v,p,m)=>Math.abs(v-m['Strehl ratio'])>0.1,'The Maréchal estimate no longer matches the exact calculation, which is expected: it is an expansion for small aberrations, and this one is not small.'],
+  ['Strehl ratio',v=>v<0.3,'Severely aberrated. Past this point the light is not in a core with rings but spread into a halo, and the Strehl ratio stops being a useful summary.'],
+  ['Airy radius (\u00b5m)',(v,p)=>p.ob>0.5,'A heavily obstructed pupil narrows the core and throws light into the rings: the Strehl ratio falls even with no aberration at all.']]});
+
+A('holography',{page:'optics_fourier',
+ try:'lower the reference tilt towards two pixels a fringe and watch the orders overlap.',
+ ok:'A clean reconstruction: the carrier separates the orders and the object comes back faithfully.',
+ start:'The reconstruction matches the object closely. A hologram records phase as a fringe pattern, so one camera frame carries what an intensity image cannot.',
+ rules:[
+  ['Agreement with the object (correlation)',v=>v>0.95,'The reconstruction matches the object closely. A hologram records phase as a fringe pattern, so one camera frame carries what an intensity image cannot.'],
+  ['Agreement with the object (correlation)',v=>v<0.7,'A poor reconstruction. Either the carrier is too coarse to separate the orders, or the propagation distance is wrong.'],
+  ['Reference angle (\u00b0)',(v,p)=>p.t<3,'The reference tilt is close to the sampling limit of two pixels per fringe: any steeper and the camera cannot record the carrier at all.'],
+  ['Lateral resolution (\u00b5m)',(v,p)=>Math.abs(p.e)>5,'A focus error of millimetres. In digital holography that is repairable after the fact, by propagating the recorded field: the focus is a parameter, not a setting.']]});
+
+A('phase-retrieval',{page:'optics_fourier',
+ try:'add iterations and watch the error fall, then stall.',
+ ok:'The error has come down a long way from the first pass, though not to nothing.',
+ start:'The error has come down a long way from the first pass, though not to nothing.',
+ rules:[
+  ['Final amplitude error',(v,p,m)=>v<0.5*m['Error after one pass'],'The iteration has more than halved the error. Alternating projections recover phase from intensity alone, which looks impossible until the support constraint is counted as information.'],
+  ['Final amplitude error',(v,p,m)=>v>0.9*m['Error after one pass'],'Barely any progress. The algorithm has stagnated, which it does readily: a different random start or a tighter support is the usual escape.'],
+  ['Light inside the target (%)',v=>v<70,'Much of the light is outside the support, so the constraint is being violated rather than satisfied.'],
+  ['Final amplitude error',(v,p)=>p.it<5,'Only a few iterations. Error reduction is slow by design, and the first passes do the least.']]});
+
+A('optical-correlator',{page:'optics_fourier',
+ try:'rotate the targets and watch the matched filter stop recognizing them.',
+ ok:'Both targets found, with the false peaks well below the true ones.',
+ start:'Both targets found, with the false peaks well below the true ones.',
+ rules:[
+  ['Both targets found',v=>typeof v==='string'&&v.indexOf('no')>=0,'The targets are no longer found. A matched filter is a correlation, so it is sensitive to rotation and scale: this is why pattern recognition did not stay optical.'],
+  ['Highest false peak',(v,p,m)=>v>0.7*m['Peak at target 1'],'A false peak nearly as high as a true one. The discrimination has gone, and a threshold cannot be set that keeps one without the other.'],
+  ['Peak at target 2',(v,p)=>typeof p.ty==='string'&&p.ty.indexOf('Phase')>=0,'A phase-only filter gives sharper and brighter peaks than the true matched filter, which is optimal for signal to noise but not for discrimination.'],
+  ['Highest false peak',(v,p)=>p.n>2,'Heavy noise. The correlation peak stands above it in proportion to the root of the number of pixels, which is what makes the method work at all.']]});
+
+A('structured-illumination',{page:'optics_fourier',
+ try:'push the stripe frequency to the cut-off and watch the resolution gain approach two.',
+ ok:'Nearly twice the widefield resolution, from nine raw frames and no new optics.',
+ start:'Nearly twice the widefield resolution, from nine raw frames and no new optics.',
+ rules:[
+  ['Resolution gain',v=>v>1.9,'Close to the factor of two, which is the limit of linear structured illumination: the stripes themselves cannot be finer than the microscope can project.'],
+  ['Resolution gain',v=>v<1.3,'Little gain. The stripe frequency is well below the cut-off, so the extra information is being shifted in from a region already seen.'],
+  ['Resolution gain',(v,p)=>p.m<0.4,'Poor stripe contrast. The shifted copies of the spectrum come in weak, and the reconstruction amplifies noise along with them.'],
+  ['Raw frames',(v,p)=>p.w>0.1,'A heavy Wiener constant smooths the reconstruction and throws away part of the gain the frames paid for.']]});
+
+A('deconvolution',{page:'optics_fourier',
+ try:'raise the noise and watch the best regularization move with it.',
+ ok:'Restoration has cut the error appreciably below the blurred image.',
+ start:'Restoration has cut the error appreciably below the blurred image.',
+ rules:[
+  ['RMS error after restoration',(v,p,m)=>v<0.7*m['RMS error of the blurred image'],'A clear improvement on the blurred image. A Wiener filter divides by the blur where the signal is strong and leaves it alone where the noise is.'],
+  ['RMS error after restoration',(v,p,m)=>v>m['RMS error of the blurred image'],'The restoration is worse than the blur it was meant to remove, which is what happens when the regularization is too small: dividing by a small number amplifies noise without limit.'],
+  ['Best regularization tested (10^x)',(v,p)=>Math.abs(p.K-v)>1,'The regularization is an order of magnitude from the best value tested. It should track the noise-to-signal ratio, which is the whole content of the Wiener filter.'],
+  ['RMS error after restoration',(v,p)=>p.n>10,'Very noisy data. No deconvolution recovers detail the noise has buried; it can only avoid making things worse.']]});
+
+A('ptychography',{page:'optics_fourier',
+ try:'reduce the overlap and watch the reconstruction lose its grip.',
+ ok:'A faithful complex reconstruction: amplitude and phase from diffraction patterns alone.',
+ start:'Both amplitude and phase recovered to a couple of per cent, from intensity measurements alone. The redundancy of overlapping probes is what makes the phase problem solvable here.',
+ rules:[
+  ['RMS error of the complex object',v=>v<0.02,'Both amplitude and phase recovered to a couple of per cent, from intensity measurements alone. The redundancy of overlapping probes is what makes the phase problem solvable here.'],
+  ['RMS error of the complex object',v=>v>0.2,'The reconstruction has not converged. Overlap below about sixty per cent, too few photons or too few iterations will each do this.'],
+  ['Scan positions',(v,p)=>p.ov<30,'Too little overlap between neighbouring probes. Ptychography lives on that redundancy, and below about a third it stops being overdetermined.'],
+  ['Final Fourier error',(v,p)=>p.n<4,'Few photons per pattern. The algorithm can still converge, but to a noisier object: the information is in the counts.']]});
+
+/* Optics Academy: instruments */
+
+A('eye',{page:'optics_instruments',
+ try:'compare the spectacle and contact lens powers and watch the vertex distance matter.',
+ ok:'A short-sighted eye: the far point is a third of a metre, and three dioptres put it back to infinity.',
+ start:'A short-sighted eye: the far point is a third of a metre, and three dioptres put it back to infinity.',
+ rules:[
+  ['Spectacle power (dioptre)',(v,p,m)=>Math.abs(v-m['Contact lens power (dioptre)'])>0.25,'Spectacle and contact lens powers differ by more than a quarter of a dioptre, because a lens held away from the eye works at a different distance. The stronger the correction, the larger that difference.'],
+  ['Near point (m)',(v,p)=>p.A<2,'Almost no accommodation left, which is presbyopia: the near point has gone out beyond arm\u2019s length and reading glasses are what bring it back.'],
+  ['Blur of distant objects (arcmin)',v=>v>60,'More than a degree of blur, which is severe: the letters on a chart at six metres subtend only a few minutes each.'],
+  ['Far point (m)',(v,p)=>p.e>0,'A long-sighted eye has no far point in front of it at all: its relaxed focus falls behind the retina, and accommodation is spent on distance before any is left for near work.']]});
+
+A('magnifier',{page:'optics_instruments',
+ try:'push the virtual image out to infinity and watch the magnification settle at 250 over f.',
+ ok:'Sixfold magnification with the image at the near point, which is the comfortable way to use a lens.',
+ start:'One more than the catalogue figure, which is what you get with the image at the near point instead of at infinity. It is the same lens; the eye is doing the extra work.',
+ rules:[
+  ['Angular magnification',(v,p,m)=>Math.abs(v-m['With image at infinity, 250/f'])<0.1,'The magnification has settled at 250 over the focal length, which is the figure quoted on a magnifier: the image is at infinity and the eye is relaxed.'],
+  ['Angular magnification',(v,p,m)=>v>m['With image at infinity, 250/f']+0.5,'One more than the catalogue figure, which is what you get with the image at the near point instead of at infinity. It is the same lens; the eye is doing the extra work.'],
+  ['Angular magnification',v=>v>20,'Above about twenty, a simple lens cannot be made to work: the aberrations grow faster than the magnification, which is why this is where microscopes start.'],
+  ['Visual angle (\u00b0)',(v,p)=>p.l>50,'The eye is held well back from the lens, which costs field of view: the whole point of an eyepiece is to put the pupil where the rays are.']]});
+
+A('compound-microscope',{page:'optics_instruments',
+ try:'close the condenser and watch the Abbe limit fall back to the objective alone.',
+ ok:'A high-aperture objective resolving a third of a micron, at four hundred times.',
+ start:'The camera undersamples what the optics deliver. Nyquist wants about two and a half pixels across the resolution, and anything less throws away resolution that the objective has already paid for.',
+ rules:[
+  ['Camera sampling',v=>typeof v==='string'&&v.indexOf('coarse')>=0,'The camera undersamples what the optics deliver. Nyquist wants about two and a half pixels across the resolution, and anything less throws away resolution that the objective has already paid for.'],
+  ['Total visual magnification',(v,p,m)=>typeof m['Useful range']==='string'&&v>parseFloat(String(m['Useful range']).split('\u2013')[1]),'Beyond the useful range: this is empty magnification, making the image bigger without putting anything more into it.'],
+  ['Abbe limit with condenser (nm)',(v,p)=>p.NAc<0.2,'With the condenser nearly closed the illumination is almost axial, and the resolution falls back towards lambda over NA. Closing it raises contrast and costs resolution, which is the oldest trade in microscopy.'],
+  ['Depth of field (\u00b5m)',v=>v<0.5,'A depth of field under half a micron. At this aperture focusing is a continuous occupation, which is what drove the move to confocal sectioning.']]});
+
+A('telescope',{page:'optics_instruments',
+ try:'raise the magnification until the exit pupil is smaller than the eye can use.',
+ ok:'Twenty times, with an exit pupil of three millimetres: comfortable for a daylight eye.',
+ start:'Twenty times, with an exit pupil of three millimetres: comfortable for a daylight eye.',
+ rules:[
+  ['Exit pupil diameter (mm)',v=>v>7,'The exit pupil is wider than a dark-adapted eye, so some of the aperture is wasted: the eye becomes the stop rather than the objective.'],
+  ['Exit pupil diameter (mm)',v=>v<0.7,'A very small exit pupil. The eye\u2019s own floaters and diffraction become visible, which is the practical limit on magnification whatever the aperture.'],
+  ['Image',(v,p)=>typeof p.ty==='string'&&p.ty.indexOf('Galilean')>=0,'A Galilean telescope gives an upright image and a short tube, and its exit pupil lies inside the instrument where the eye cannot reach it: that is why the field is so narrow.'],
+  ['Diffraction limit (arcsec)',(v,p)=>Math.abs(p.f1/p.f2)>0.5*p.D,'The magnification is past about half the aperture in millimetres, which is the usual ceiling: beyond it the view is bigger and no sharper.']]});
+
+A('camera',{page:'optics_instruments',
+ try:'stop down until diffraction catches up with the depth of field you gained.',
+ ok:'A depth of field of under a metre at three, with diffraction still below the circle of confusion.',
+ start:'A depth of field of under a metre at three, with diffraction still below the circle of confusion.',
+ rules:[
+  ['Airy disk diameter (\u00b5m)',(v,p)=>v>p.c,'Diffraction now exceeds the circle of confusion, so stopping down further costs sharpness everywhere to buy depth of field. This is the diffraction limit of the aperture, not of the lens.'],
+  ['Far limit (m)',(v,p,m)=>!Number.isFinite(v)||v>1000,'The far limit has run to infinity, because the focus is at or beyond the hyperfocal distance. Focusing there is the old landscape trick.'],
+  ['Near limit (m)',(v,p,m)=>m['Far limit (m)']-v<0.1,'A depth of field of a few centimetres. Close focus and a wide aperture together leave almost nothing sharp.'],
+  ['Hyperfocal distance (m)',v=>v>100,'A hyperfocal distance of a hundred metres or more: a long lens at a wide aperture has effectively no depth of field at infinity.']]});
+
+A('spectrometer',{page:'optics_instruments',
+ try:'narrow the slit until diffraction, not geometry, sets the resolution.',
+ ok:'A resolution of about a seventh of a nanometre, dominated by the slit width.',
+ start:'The slit dominates. Narrowing it buys resolution directly until diffraction or the pixels take over, and it costs light in proportion.',
+ rules:[
+  ['Combined resolution (nm)',(v,p,m)=>m['Slit contribution (nm)']>2*Math.max(m['Diffraction contribution (nm)'],m['Pixel contribution (nm)']),'The slit dominates. Narrowing it buys resolution directly until diffraction or the pixels take over, and it costs light in proportion.'],
+  ['Combined resolution (nm)',(v,p,m)=>m['Pixel contribution (nm)']>m['Slit contribution (nm)'],'The detector is now the limit, not the slit. A narrower slit would only throw light away.'],
+  ['Resolving power',(v,p,m)=>v>0.8*p.g*p.W,'Close to the theoretical resolving power of the grating, which is the number of illuminated grooves: this instrument is being used as well as it can be.'],
+  ['Combined resolution (nm)',(v,p)=>v>p.dl,'The two lines are closer than the instrument can separate. Either the slit must close, the grating grow, or the focal length lengthen.']]});
+
+A('confocal',{page:'optics_instruments',
+ try:'open the pinhole past an Airy unit and watch the sectioning go before the resolution does.',
+ ok:'A one-Airy pinhole: slightly better lateral resolution than widefield, and genuine optical sectioning.',
+ start:'A little better than widefield. The famous root-two improvement needs a pinhole closed so far that almost no light passes; at one Airy unit the gain is a few per cent, and the sectioning is the real prize.',
+ rules:[
+  ['Lateral FWHM (nm)',(v,p,m)=>v<0.95*m['Widefield lateral FWHM, 0.51 \u03bb/NA (nm)'],'A little better than widefield. The famous root-two improvement needs a pinhole closed so far that almost no light passes; at one Airy unit the gain is a few per cent, and the sectioning is the real prize.'],
+  ['Axial FWHM (nm)',(v,p)=>p.ph>3,'With the pinhole this wide there is hardly any sectioning left: the microscope is collecting out-of-focus light much as a widefield one would.'],
+  ['Axial FWHM (nm)',(v,p,m)=>v<3*m['Lateral FWHM (nm)'],'The axial resolution is within three times the lateral, which is about as isotropic as a single objective can manage.'],
+  ['Pinhole radius in the sample (nm)',(v,p)=>p.ph<0.3,'A pinhole far inside the Airy disc. The resolution is at its best and the signal is tiny, which is a poor bargain for anything that bleaches.']]});
+
+A('light-sheet',{page:'optics_instruments',
+ try:'match the sheet thickness to the field of view and watch the edges come into focus.',
+ ok:'A thin sheet over the central region, spreading towards the edges of this field.',
+ start:'The sheet is more than twice as thick at the edge of the field as in the middle. A Gaussian sheet cannot be thin and long at once, which is why these instruments use Bessel or lattice beams, or scan. The sheet is away from the best thickness for this field of view. Thinner sections better in the middle and worse at the edges, and the optimum is the compromise.',
+ rules:[
+  ['Sheet FWHM at the edge (\u00b5m)',(v,p,m)=>v>2*m['Sheet FWHM at the centre (\u00b5m)'],'The sheet is more than twice as thick at the edge of the field as in the middle. A Gaussian sheet cannot be thin and long at once, which is why these instruments use Bessel or lattice beams, or scan.'],
+  ['Best w\u2080 for this field (\u00b5m)',(v,p)=>Math.abs(p.w-v)>0.5,'The sheet is away from the best thickness for this field of view. Thinner sections better in the middle and worse at the edges, and the optimum is the compromise.'],
+  ['Uniform range 2z_R (\u00b5m)',(v,p)=>v<0.5*p.L,'The uniform part of the sheet covers less than half the field, so the outer regions are illuminated by a much thicker sheet than the centre.'],
+  ['Axial resolution at the centre (\u00b5m)',(v,p,m)=>v<m['Detection depth, FWHM (\u00b5m)'],'The sheet is thinner than the detection objective\u2019s own depth of field, so the illumination is what sections the sample: that is the point of the geometry.']]});
+
+A('ellipsometer',{page:'optics_instruments',
+ try:'pass the thickness through a period and watch the same angles come back.',
+ ok:'A measurement good to a tenth of a nanometre in thickness, from two angles alone.',
+ start:'Better than a fifth of a nanometre. Ellipsometry measures a ratio of amplitudes and a phase difference, both of which are insensitive to the lamp and the detector.',
+ rules:[
+  ['Thickness error (nm)',v=>v<0.2,'Better than a fifth of a nanometre. Ellipsometry measures a ratio of amplitudes and a phase difference, both of which are insensitive to the lamp and the detector.'],
+  ['Thickness error (nm)',v=>v>2,'An uncertainty of nanometres. Near a multiple of the thickness period the measurement loses its grip, because the same angles recur.'],
+  ['Thickness period (nm)',(v,p)=>p.d>v,'The film is thicker than one period, so this thickness cannot be told from one a period thinner. A second wavelength or angle resolves the ambiguity.'],
+  ['\u03a8 (\u00b0)',(v,p)=>Math.abs(p.th-Math.atan(p.ns)*180/Math.PI)<3,'Close to the substrate\u2019s Brewster angle, which is where ellipsometry is most sensitive and where it is usually done.']]});
+
+A('oct',{page:'optics_instruments',
+ try:'broaden the source and watch the depth resolution improve while the range stays put.',
+ ok:'Four microns of depth resolution over nearly a millimetre of range, with the layers resolved.',
+ start:'Four microns of depth resolution over nearly a millimetre of range, with the layers resolved.',
+ rules:[
+  ['Layers 1 and 2',v=>typeof v==='string'&&v.indexOf('not')>=0,'The two layers are not resolved. In OCT the depth resolution comes from the bandwidth alone, not from the lens: a broader source is the only fix.'],
+  ['Mirror terms',v=>typeof v==='string'&&v.indexOf('none')<0,'A mirror artefact falls inside the range. Fourier-domain OCT measures a real spectrum, so it cannot tell a layer in front of the reference from one behind it unless the phase is resolved as well.'],
+  ['Largest depth (\u00b5m)',(v,p)=>Math.max(p.z1,p.z2,p.z3)>v,'A layer lies beyond the depth the spectrometer can reach, which is set by the number of spectral pixels: it will fold back into the image.'],
+  ['Depth resolution in the sample (\u00b5m)',v=>v<3,'Better than three microns, which is cellular-scale sectioning and why OCT became an ophthalmic instrument.']]});
 })();
