@@ -7332,4 +7332,96 @@ A('integral-screening',{page:'qchem_scf',
   ['Share that must be computed (%)',v=>v<20,'Under a fifth of the integrals are needed. In a large enough molecule the count becomes quadratic and then linear, which is the basis of every linear-scaling method.'],
   ['Share that must be computed (%)',v=>v>80,'Almost every integral survives, because the atoms are packed closely or the threshold is tight. Screening only helps once the system is larger than the range of the overlap.'],
   ['Largest neglected integral is below',(v,p)=>p.t>-6,'A loose threshold. Screening errors accumulate across millions of integrals, so a threshold that looks safe for one can spoil the total energy.']]});
+
+/* Quantum Chemistry Academy: bonds and orbitals */
+
+A('h2-plus',{page:'qchem_bonds',
+ try:'let the orbital contract and watch the bond energy improve.',
+ ok:'A bond energy of 1.76 eV against the true 2.79: the simplest bond, roughly.',
+ start:'The model recovers only part of the true bond energy. Two unmodified atomic orbitals are not enough: the electron needs to contract towards the midpoint, which is why letting the exponent vary helps so much. The antibonding level is raised more than the bonding one is lowered, which is the overlap asymmetry. It is why He2 does not exist and why filling an antibonding orbital costs more than the bonding one gained.',
+ rules:[
+  ['Bond energy of this model (eV)',(v,p,m)=>v<0.75*m['Exact bond energy (eV)'],'The model recovers only part of the true bond energy. Two unmodified atomic orbitals are not enough: the electron needs to contract towards the midpoint, which is why letting the exponent vary helps so much.'],
+  ['Effective charge \u03b6',v=>v>1.1,'The orbital has contracted beyond the free atom, which lowers the energy substantially. That contraction is a real physical effect and the first correction any minimal model needs.'],
+  ['Overlap S',v=>v>0.6,'A large overlap, so the two atomic orbitals are far from independent. Much of the apparent simplicity of this model comes from quietly ignoring that non-orthogonality.'],
+  ['Energy of the antibonding state (eV)',(v,p,m)=>v>Math.abs(m['Energy of the bonding state (eV)']),'The antibonding level is raised more than the bonding one is lowered, which is the overlap asymmetry. It is why He2 does not exist and why filling an antibonding orbital costs more than the bonding one gained.']]});
+
+A('molecular-orbital-valence-bond',{page:'qchem_bonds',
+ try:'stretch the bond and watch the molecular-orbital energy fail.',
+ ok:'At equilibrium all three descriptions agree within half an electronvolt.',
+ start:'The molecular-orbital wavefunction is fixed at fifty per cent ionic, whatever the distance. That is its defect: at dissociation it still puts both electrons on one atom half the time, which is why it gives the wrong energy for a stretched bond. Configuration interaction has reduced the ionic weight below the molecular-orbital value, which is left-right correlation: the electrons avoid being on the same atom, and that is most of the correlation energy of a single bond.',
+ rules:[
+  ['Ionic share, MO (%)',v=>Math.abs(v-50)<0.1,'The molecular-orbital wavefunction is fixed at fifty per cent ionic, whatever the distance. That is its defect: at dissociation it still puts both electrons on one atom half the time, which is why it gives the wrong energy for a stretched bond.'],
+  ['Bond energy MO / VB / CI (eV)',(v,p)=>p.R>1.5,'Far from equilibrium the three descriptions separate. Valence bond dissociates correctly and describes the bonded region less well; configuration interaction gets both right by mixing the two configurations.'],
+  ['Ionic share, CI (%)',(v,p,m)=>v<45,'Configuration interaction has reduced the ionic weight below the molecular-orbital value, which is left-right correlation: the electrons avoid being on the same atom, and that is most of the correlation energy of a single bond.'],
+  ['Overlap S',v=>v>0.6,'A large overlap at this distance, where the two pictures are closest. The historical argument between them was about which is the better starting point, and the answer depends entirely on the geometry.']]});
+
+A('diatomic-orbitals',{page:'qchem_bonds',
+ try:'switch to O2 and look at the unpaired electrons.',
+ ok:'Nitrogen: a triple bond, diamagnetic, with a deep HOMO.',
+ start:'A bond order near three, which is the strongest ordinary covalent bonding. Nitrogen’s triple bond is why the molecule is so inert and why fixing it costs so much energy.',
+ rules:[
+  ['Magnetism',v=>typeof v==='string'&&v.indexOf('para')>=0,'Paramagnetic, with two unpaired electrons in degenerate antibonding orbitals. Liquid oxygen sticking to a magnet is the standard demonstration, and it is the fact that Lewis structures cannot explain.'],
+  ['Bond order (Mayer)',v=>v>2.5,'A bond order near three, which is the strongest ordinary covalent bonding. Nitrogen\u2019s triple bond is why the molecule is so inert and why fixing it costs so much energy.'],
+  ['Bond order (Mayer)',v=>v<0.6,'A bond order well under one. The antibonding orbitals are cancelling most of the bonding, which is the molecular-orbital explanation of why some diatomics barely hold together.'],
+  ['Dipole moment (D)',v=>Math.abs(v)>1,'A real dipole, so this is a heteronuclear molecule and the orbitals are no longer equal mixtures. Carbon monoxide is the awkward case: a small dipole with the negative end on carbon, against every simple argument.']]});
+
+A('huckel-molecules',{page:'qchem_bonds',
+ try:'switch to cyclobutadiene and watch the delocalization energy disappear.',
+ ok:'Naphthalene: a large delocalization energy and bond orders between a half and three quarters.',
+ start:'Naphthalene: a large delocalization energy and bond orders between a half and three quarters.',
+ rules:[
+  ['Unpaired \u03c0 electrons',v=>v>0,'Unpaired electrons in the pi system. For cyclobutadiene this is the Hückel result that the 4n rule describes: a square ring of four pi electrons has two singly occupied degenerate orbitals and is not aromatic.'],
+  ['Delocalization energy (\u03b2)',v=>v<0.5,'Almost no delocalization energy, so there is nothing aromatic about this system. The whole value of Hückel theory is that it gets this distinction right with arithmetic a person can do by hand.'],
+  ['Largest spin density',v=>v>0.3,'A large spin density on one position, which is directly measurable: it sets the hyperfine coupling in the EPR spectrum of the radical, through the McConnell relation.'],
+  ['HOMO\u2013LUMO gap (eV)',v=>v<1.5,'A small gap, which means a low-energy absorption and usually a reactive molecule. Hückel gaps are crude but they order a series correctly.']]});
+
+A('walsh-diagram',{page:'qchem_bonds',
+ try:'switch to beryllium hydride and watch the preferred angle go to 180 degrees.',
+ ok:'Eight valence electrons and a bent molecule, close to the measured angle.',
+ start:'Within a few degrees of the measured angle, from an argument about which orbitals are occupied. Walsh produced these diagrams in 1953 with no calculation at all.',
+ rules:[
+  ['Best angle (\u00b0)',v=>v>170,'Linear, which is what the Walsh diagram predicts for four valence electrons: the orbital that favours bending is empty. The count of valence electrons decides the shape, and that is the whole point of the diagram.'],
+  ['Best angle (\u00b0)',(v,p,m)=>Math.abs(v-m['Measured angle (\u00b0)'])<8,'Within a few degrees of the measured angle, from an argument about which orbitals are occupied. Walsh produced these diagrams in 1953 with no calculation at all.'],
+  ['Highest occupied orbital',(v,p)=>typeof v==='string'&&v.indexOf('a\u2081')>=0,'The highest occupied orbital is the one that stabilizes on bending, which is why the molecule bends. Follow that single orbital across the diagram and the geometry follows.'],
+  ['Energy to straighten (kJ/mol)',v=>v<60,'Only a few tens of kilojoules to straighten, so the molecule is floppy. Singlet and triplet methylene differ in exactly this way, and the triplet is much the flatter.']]});
+
+A('electron-density',{page:'qchem_bonds',
+ try:'switch to lithium fluoride and watch the Laplacian change sign.',
+ ok:'Shared electrons: a large density at the critical point and a negative Laplacian.',
+ start:'A strongly negative Laplacian, so charge is concentrated between the nuclei. That is the density-based definition of a covalent bond, and it needs no reference to a basis set.',
+ rules:[
+  ['Kind of bond',v=>typeof v==='string'&&v.indexOf('shared')<0,'A closed-shell interaction: low density at the critical point and a positive Laplacian, meaning charge is depleted there rather than concentrated. Bader\u2019s classification separates ionic and covalent from the density alone, with no orbitals involved.'],
+  ['Laplacian there (e/a\u2080\u2075)',v=>v<-1,'A strongly negative Laplacian, so charge is concentrated between the nuclei. That is the density-based definition of a covalent bond, and it needs no reference to a basis set.'],
+  ['Added density there (e/a\u2080\u00b3)',v=>v<0.02,'Almost no density is added relative to free atoms. A difference map is the honest way to see where bonding actually changes anything: most of the density is atomic and does not move.'],
+  ['Number of electrons',(v,p,m)=>Math.abs(v-Math.round(v))>0.01,'The integrated density misses the electron count, which is a numerical grid error rather than physics. Worth checking before reading anything into the map.']]});
+
+A('population-analysis',{page:'qchem_bonds',
+ try:'compare the Mulliken and Löwdin charges with the one from the dipole.',
+ ok:'Three definitions of the charge on oxygen, differing by a factor of nearly two.',
+ start:'The Mulliken charge varies by several tenths of an electron between basis sets. Atomic charge is not an observable: Mulliken’s partition splits the overlap evenly between atoms, which is arbitrary and basis-dependent by construction. The charge inferred from the dipole disagrees with the population analysis, as it must: the dipole is measurable and the partition is not. When they are quoted together, only one of them is data.',
+ rules:[
+  ['Spread of the Mulliken charge',v=>v>0.3,'The Mulliken charge varies by several tenths of an electron between basis sets. Atomic charge is not an observable: Mulliken\u2019s partition splits the overlap evenly between atoms, which is arbitrary and basis-dependent by construction.'],
+  ['Charge of O from the dipole (size)',(v,p,m)=>Math.abs(v-Math.abs(m['Mulliken charge of O, 6-31G']))>0.1,'The charge inferred from the dipole disagrees with the population analysis, as it must: the dipole is measurable and the partition is not. When they are quoted together, only one of them is data.'],
+  ['Dipole moment, 6-31G (D)',(v,p,m)=>v>1.2*m['Measured dipole moment (D)'],'The computed dipole overshoots the measured one, which is the usual Hartree-Fock bias towards an over-ionic wavefunction. Correlation pulls it back.'],
+  ['Bond order, 6-31G',v=>v<0.5,'A low bond order, pointing to an ionic rather than a shared-electron description. Bond orders are less arbitrary than charges but still not observables.']]});
+
+A('localized-orbitals',{page:'qchem_bonds',
+ try:'look at the total energy before and after localizing.',
+ ok:'Water as one core, two bonds and two lone pairs, with the energy unchanged.',
+ start:'The localization sum has increased severalfold, which is what the transformation maximizes. Any unitary mixing of the occupied orbitals leaves the determinant and the energy alone, so this is a change of viewpoint rather than of physics. Two equivalent lone pairs, which is the rabbit-ears picture of water. The canonical orbitals give one in the plane and one out of it, and the photoelectron spectrum agrees with the canonical ones: both are correct descriptions of the same wavefunction.',
+ rules:[
+  ['Localization sum after (a\u2080\u00b2)',(v,p,m)=>v>3*m['Localization sum before (a\u2080\u00b2)'],'The localization sum has increased severalfold, which is what the transformation maximizes. Any unitary mixing of the occupied orbitals leaves the determinant and the energy alone, so this is a change of viewpoint rather than of physics.'],
+  ['Orbitals: cores, bonds, lone pairs',(v,p)=>typeof v==='string'&&typeof p.m==='string'&&p.m.indexOf('H\u2082O')>=0,'Two equivalent lone pairs, which is the rabbit-ears picture of water. The canonical orbitals give one in the plane and one out of it, and the photoelectron spectrum agrees with the canonical ones: both are correct descriptions of the same wavefunction.'],
+  ['Orbital shown',(v,p)=>typeof v==='string'&&v.indexOf('lone')>=0,'A lone pair, which is where the chemical intuition lives even though nothing in the wavefunction singles it out. Localized orbitals exist to recover the language of Lewis structures from a delocalized calculation.'],
+  ['Distance of its centre from the first atom (\u00c5)',(v,p,m)=>typeof m['Orbital shown']==='string'&&m['Orbital shown'].indexOf('core')>=0,'A core orbital, sitting almost exactly on its nucleus and essentially unchanged from the free atom. The energy is identical to the canonical result throughout: localization changes no observable, so any argument that turns on which orbitals are used is an argument about language.']]});
+
+A('molecular-symmetry',{page:'qchem_bonds',
+ try:'switch to benzene and watch lines disappear from both spectra.',
+ ok:'Water in C2v: three vibrations, all of them infrared and Raman active.',
+ start:'Water in C2v: three vibrations, all of them infrared and Raman active.',
+ rules:[
+  ['Silent frequencies',v=>v>0,'Some vibrations appear in neither spectrum. Symmetry forbids them outright, and no amount of signal averaging recovers a transition whose matrix element is zero.'],
+  ['Lines in both spectra',v=>v===0,'No vibration appears in both spectra, which is the rule of mutual exclusion: it holds for every centrosymmetric molecule and is the quickest experimental test for a centre of inversion.'],
+  ['Different frequencies',(v,p,m)=>v<m['Vibrations 3N \u2212 6'],'Fewer distinct frequencies than vibrations, because symmetry makes some of them degenerate. Counting the lines in a spectrum is how the point group is confirmed.'],
+  ['Number of operations',v=>v>12,'A large symmetry group, which brings both degeneracies and selection rules. High symmetry simplifies the calculation and the spectrum at the same time.']]});
 })();
