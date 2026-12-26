@@ -4690,4 +4690,126 @@ A('photobleaching',{page:'micro_pixels',
   ['after correcting for bleaching (%)',(v,p,m)=>Math.abs(v-m['True change (%)'])<5,'With the decay fitted and divided out, the true change comes back. The fit needs a region that should not be changing, which is the part of the protocol worth arguing about.'],
   ['Photons left in the last frame (%)',v=>v<20,'Four fifths of the signal is gone by the end of the series. Beyond that point the later frames are mostly noise, whatever the correction does to their mean.'],
   ['Rate found from the curve',(v,p,m)=>Math.abs(v-m['Bleaching rate put in (per frame)'])>0.3*m['Bleaching rate put in (per frame)']+0.002,'The fitted rate does not match the real one, usually because a fraction never bleaches: a single exponential cannot describe two populations.']]});
+
+/* Microscopy Academy: filters */
+
+A('convolution-and-kernels',{page:'micro_filters',
+ try:'switch to the Laplacian and watch the mean go to nothing while the edges come out.',
+ ok:'A smoothing kernel whose weights sum to one: the mean is untouched and the noise is down.',
+ start:'The noise changes by the root of the summed squared weights, exactly. That one number tells you what any linear filter will do to independent noise, before you run it. The weights sum to one, which is what keeps the brightness honest: smoothing changes where the photons sit, not how many there are.',
+ rules:[
+  ['Noise changed by a factor of',(v,p,m)=>Math.abs(v-m['Square root of the sum of the squared weights'])<0.05,'The noise changes by the root of the summed squared weights, exactly. That one number tells you what any linear filter will do to independent noise, before you run it.'],
+  ['Noise changed by a factor of',v=>v>1.5,'This kernel amplifies noise, as any sharpening or difference kernel must: its weights have opposite signs, so the squares add while the signal partly cancels.'],
+  ['Sum of the kernel',v=>Math.abs(v)<0.01,'The weights sum to zero, so a flat region comes out at zero: this kernel measures change, not brightness. There is no meaningful intensity in its output.'],
+  ['Sum of the kernel',v=>Math.abs(v-1)<1e-6,'The weights sum to one, which is what keeps the brightness honest: smoothing changes where the photons sit, not how many there are.']]});
+
+A('gaussian-smoothing',{page:'micro_filters',
+ try:'blur well past the size of the objects and watch the error rise while the ratio keeps climbing.',
+ ok:'A modest blur: several times better signal to noise and the objects still their own size.',
+ start:'A modest blur: several times better signal to noise and the objects still their own size.',
+ rules:[
+  ['Gain',(v,p,m)=>p.sig>m['Blur with the smallest error (pixels)']*1.5,'Past the blur that minimizes the error. Signal to noise keeps improving as the objects are smeared together, which is why it is a poor thing to optimize on its own.'],
+  ['Blur with the smallest error (pixels)',(v,p,m)=>Math.abs(p.sig-v)<0.3,'Close to the blur that minimizes the error against the truth: about the size of the features, which is the useful rule in practice.'],
+  ['Pixels averaged, about 4\u03c0\u03c3\u00b2',v=>v>150,'The filter is averaging over a hundred pixels or more, so anything smaller than the objects has gone. This is a measurement of the background with the objects removed.'],
+  ['Gain',(v,p)=>p.sig<0.3,'Almost no blur, so almost no gain: the photons are where they fell. Smoothing only helps because neighbouring pixels see the same object.']]});
+
+A('median-filter',{page:'micro_filters',
+ try:'compare with the Gaussian of equal area and watch the spikes survive it.',
+ ok:'The median has removed the spikes almost completely, and left the edges standing.',
+ start:'The median has kept the edge sharper than the Gaussian did. That is its other virtue: it replaces a pixel with a value that actually occurs nearby, rather than a blend.',
+ rules:[
+  ['after the median filter',(v,p,m)=>v<0.4*m['after the comparison filter'],'The median beats the linear filter of the same size by a long way. A spike is an outlier, and a mean is not robust to outliers while a median is: no amount of averaging turns one into the other.'],
+  ['Sharpest edge in the picture, raw',(v,p,m)=>m['after the median filter']>1.2*m['after the comparison filter'],'The median has kept the edge sharper than the Gaussian did. That is its other virtue: it replaces a pixel with a value that actually occurs nearby, rather than a blend.'],
+  ['Pixels in the median window',v=>v>40,'A large window. The median gets slower and blunter as it grows, and it starts removing small real objects along with the spikes.'],
+  ['Spike pixels put in (%)',v=>v>10,'More than a tenth of the pixels are spikes, which is past what a median window can outvote: at this density the spikes are the majority in some windows.']]});
+
+A('edge-detection',{page:'micro_filters',
+ try:'drop the threshold to a few per cent and watch the noise become edges.',
+ ok:'Most of the true edge found, and most of what was found is really edge.',
+ start:'The threshold is a long way from the best compromise here, which the experiment has worked out by trying them all. In real data there is no truth to compare with, which is why this is a judgement and not a calculation.',
+ rules:[
+  ['Share of found pixels that are really edges (%)',v=>v<60,'Most of what was found is not edge. The threshold is below what the noise produces, and the gradient of noise is everywhere.'],
+  ['Share of the true edge that was found (%)',v=>v<60,'Most of the real edge was missed, so the threshold is too high or the smoothing too heavy. Detection always trades these two shares against each other.'],
+  ['Best threshold by both measures (%)',(v,p)=>Math.abs(p.th-v)>20,'The threshold is a long way from the best compromise here, which the experiment has worked out by trying them all. In real data there is no truth to compare with, which is why this is a judgement and not a calculation.'],
+  ['Gradient of the noise alone',(v,p,m)=>v>0.1*m['Largest gradient in the picture'],'The noise gradient is a tenth of the real one, so there is not much room between them. Smoothing first is what buys that room, at the cost of edge position.']]});
+
+A('laplacian-of-gaussian',{page:'micro_filters',
+ try:'move the filter scale away from the spot size and watch the detections fall off.',
+ ok:'Every spot found and correctly placed, with no false ones.',
+ start:'The scale with the strongest response matches the spot radius, which is what the Laplacian of a Gaussian is for: it is a matched filter for blobs, and its peak over scale measures their size. Every spot found and every one in the right place. That is what this detector does when its scale matches the objects and the photons are sufficient.',
+ rules:[
+  ['Ratio of the two',v=>Math.abs(v-1)<0.1,'The scale with the strongest response matches the spot radius, which is what the Laplacian of a Gaussian is for: it is a matched filter for blobs, and its peak over scale measures their size.'],
+  ['False ones',(v,p,m)=>v>0.2*m['Spots drawn'],'A fifth of the detections or more are false. The filter is answering to noise, which happens when the scale is small: a narrow filter averages over few pixels.'],
+  ['Spots found',(v,p,m)=>v<0.7*m['Spots drawn'],'Most of the spots were missed, because the filter scale is far from their size. A blob detector is deaf to the scales it is not tuned to, which is why real ones sweep several.'],
+  ['Correctly placed',(v,p,m)=>v===m['Spots found']&&v===m['Spots drawn'],'Every spot found and every one in the right place. That is what this detector does when its scale matches the objects and the photons are sufficient.']]});
+
+A('unsharp-mask',{page:'micro_filters',
+ try:'push the strength past two and watch the haloes become features.',
+ ok:'Sharpening at unit strength: more apparent detail, double the noise, and a halo appearing.',
+ start:'A dark halo has appeared beside the objects, and there is nothing like it in the data. Anyone measuring background next to a cell on this image would measure the halo. The sharpened picture is further from the true sharp picture than the blurred one was. Sharpening does not undo blur; deconvolution tries to, and it needs a point-spread function to do it.',
+ rules:[
+  ['Noise multiplied by',v=>v>2,'The noise has more than doubled. Sharpening is a high-pass filter, and the noise is mostly high frequencies: there is nothing to be had here for free.'],
+  ['after sharpening',(v,p,m)=>v>5*Math.max(1,m['Deepest dip beside an object, raw (counts)']),'A dark halo has appeared beside the objects, and there is nothing like it in the data. Anyone measuring background next to a cell on this image would measure the halo.'],
+  ['after',(v,p,m)=>v>m['Error against the sharp truth before (RMS counts)'],'The sharpened picture is further from the true sharp picture than the blurred one was. Sharpening does not undo blur; deconvolution tries to, and it needs a point-spread function to do it.'],
+  ['Strength',v=>v<0.1,'Effectively no sharpening, which is the honest setting for anything to be measured: what looks better on screen and what measures correctly are different requests.']]});
+
+A('fourier-filtering',{page:'micro_filters',
+ try:'band stop the stripe frequency and watch the pattern disappear without touching the rest.',
+ ok:'The stripes are gone and most of the picture is untouched: a band stop at their own frequency.',
+ start:'The stripes are gone. A periodic artefact is a point in the Fourier plane, so it can be removed with almost no effect on anything else: that is the one case where Fourier filtering is clearly the right tool.',
+ rules:[
+  ['after filtering',(v,p,m)=>v<0.1*m['Stripe left in the raw picture'],'The stripes are gone. A periodic artefact is a point in the Fourier plane, so it can be removed with almost no effect on anything else: that is the one case where Fourier filtering is clearly the right tool.'],
+  ['after',(v,p,m)=>v>m['Error against the clean picture before (RMS counts)'],'The filter has made the picture worse against the clean truth, which a low or high pass will do if it removes more signal than noise.'],
+  ['Share of the Fourier plane kept (%)',v=>v<20,'Most of the Fourier plane is gone, so a great deal more than the artefact has been removed. Ringing around every edge is the usual price.'],
+  ['Smallest detail kept (pixels)',v=>v>8,'Nothing finer than eight pixels survives. This is a blur expressed in the other domain, with sharper edges to the filter and therefore more ringing.']]});
+
+A('rolling-ball-background',{page:'micro_filters',
+ try:'use a ball smaller than the objects and watch it eat into them.',
+ ok:'The rolling ball has taken the glow off and left the brightnesses nearly right.',
+ start:'The correction has removed most of the error the glow caused. An additive background is the easiest systematic error to fix and one of the commonest to leave in. The spread between cells has collapsed once the glow is gone. Most of what looked like variation between cells was their position in the field.',
+ rules:[
+  ['with the rolling ball',(v,p,m)=>Math.abs(v)<0.3*Math.abs(m['Mean brightness error without correction (counts)']),'The correction has removed most of the error the glow caused. An additive background is the easiest systematic error to fix and one of the commonest to leave in.'],
+  ['Ball radius used',(v,p,m)=>v<1.5*m['Radius of the objects'],'The ball is not much larger than the objects, so it rolls up over them and removes part of their signal as if it were background. It must be larger than anything you want to keep.'],
+  ['Best ball radius here',(v,p)=>Math.abs(p.rad-v)>0.5*v,'A long way from the best radius for this picture. Too small eats the objects, too large leaves the glow: the radius is the whole of this method.'],
+  ['after correction (%)',(v,p,m)=>v<0.2*m['Spread of the measured brightness, raw (%)'],'The spread between cells has collapsed once the glow is gone. Most of what looked like variation between cells was their position in the field.']]});
+
+A('edge-preserving-smoothing',{page:'micro_filters',
+ try:'widen the brightness width and watch the bilateral filter turn into a plain blur.',
+ ok:'The bilateral filter beats the Gaussian: quieter inside the objects and sharper at their edges.',
+ start:'The bilateral filter is beating the Gaussian, because it averages only over pixels of similar brightness: the edge is not averaged across, so it survives. Notice the edge count as well as the error: the Gaussian has smeared the steep edges into many shallow ones, and the bilateral filter has not.',
+ rules:[
+  ['after the bilateral filter',(v,p,m)=>v<0.8*m['after a plain Gaussian'],'The bilateral filter is beating the Gaussian, because it averages only over pixels of similar brightness: the edge is not averaged across, so it survives.'],
+  ['after the bilateral filter',(v,p,m)=>v>0.95*m['after a plain Gaussian'],'No better than a plain blur. With a brightness width much larger than the contrast, every neighbour counts as similar and the filter is a Gaussian.'],
+  ['after a plain Gaussian',(v,p,m)=>m['after the bilateral filter']<0.8*v,'Notice the edge count as well as the error: the Gaussian has smeared the steep edges into many shallow ones, and the bilateral filter has not.'],
+  ['Error against the truth, raw (RMS counts)',(v,p)=>p.si<10,'A very narrow brightness width: almost nothing counts as a neighbour, so the filter barely smooths at all and the noise stays.']]});
+
+A('averaging-and-denoising',{page:'micro_filters',
+ try:'average sixteen frames and watch the error follow the square root law exactly.',
+ ok:'Averaging follows the square root law, and the patch filter is worth several frames on its own.',
+ start:'The error follows the square root law, which is what independent noise does. Nothing about the microscope is being improved; the same photons are simply being counted more times. The patch filter is worth several frames of averaging, from a single frame. It works by finding repeated structure in the picture itself, so it does well on textures and badly on anything unique.',
+ rules:[
+  ['after averaging the frames',(v,p,m)=>Math.abs(v-m['expected from the square root law'])<0.1*v,'The error follows the square root law, which is what independent noise does. Nothing about the microscope is being improved; the same photons are simply being counted more times.'],
+  ['Frames the patch filter is worth',v=>v>3,'The patch filter is worth several frames of averaging, from a single frame. It works by finding repeated structure in the picture itself, so it does well on textures and badly on anything unique.'],
+  ['Agreement of the patch filter with the truth',(v,p,m)=>v>m['of a plain blur'],'The patch filter agrees with the truth better than a blur of similar strength, and it keeps the edges. What it can invent on data with no repeating structure is the thing to watch for.'],
+  ['Error of one frame (RMS counts)',(v,p)=>p.fr<2,'A single frame. Everything here is about using the redundancy between frames or within one; with neither, only the photons speak.']]});
+
+A('variance-stabilisation',{page:'micro_filters',
+ try:'compare the noise in the dark and bright parts before and after the transform.',
+ ok:'After the transform the noise is the same everywhere, which is what the filters assume.',
+ start:'After the Anscombe transform the noise is even across the picture. Almost every denoising method assumes noise of constant size, which photon noise never is: this is how the assumption is made true. The bright parts are several times noisier than the dark ones, in absolute terms. That is counting statistics, and it means a single filter strength cannot be right everywhere.',
+ rules:[
+  ['Ratio after the transform',v=>Math.abs(v-1)<0.15,'After the Anscombe transform the noise is even across the picture. Almost every denoising method assumes noise of constant size, which photon noise never is: this is how the assumption is made true.'],
+  ['Ratio of the two',v=>v>3,'The bright parts are several times noisier than the dark ones, in absolute terms. That is counting statistics, and it means a single filter strength cannot be right everywhere.'],
+  ['of smoothing after the transform',(v,p,m)=>v<0.9*m['Error of plain smoothing (RMS counts)'],'Smoothing after the transform does better than smoothing the raw picture, and the difference is free: it is a change of variable, not of information.'],
+  ['Spread after the transform, dark parts',(v,p)=>p.read>8,'With this much read noise the simple transform no longer stabilizes the dark parts: a generalized version, which knows the read noise, is what handles that case.']]});
+
+A('contrast-and-display',{page:'micro_filters',
+ try:'turn the gamma down and watch the apparent ratio of two cells change while the data do not.',
+ ok:'The display shows a ratio of several times what the numbers say: the screen is not the data.',
+ start:'The ratio on screen is not the ratio in the data. Black point, white point and gamma all change what the eye reads and none of them changes a single stored number, which is why display settings belong in the figure legend.',
+ rules:[
+  ['from what the screen shows',(v,p,m)=>Math.abs(v-m['Brightest cell over dimmest, from the numbers'])>0.3*m['Brightest cell over dimmest, from the numbers'],'The ratio on screen is not the ratio in the data. Black point, white point and gamma all change what the eye reads and none of them changes a single stored number, which is why display settings belong in the figure legend.'],
+  ['Pixels shown as pure white (%)',v=>v>5,'Pixels are shown saturated that are not saturated in the data. A viewer cannot tell that kind of white from real clipping, and neither can a reader of the figure.'],
+  ['Pixels shown as pure black (%)',v=>v>5,'A noticeable part of the picture is crushed to black. Faint real signal has been made invisible by the display alone, which is the commonest way a figure misleads without anyone intending it.'],
+  ['Mean of the data, unchanged by any of this',(v,p)=>typeof p.eq==='string'&&p.eq.indexOf('Yes')>=0,'Histogram equalization makes every brightness equally common, so the picture shows rank rather than intensity. It is excellent for seeing faint structure and useless for comparing two images.']]});
 })();
