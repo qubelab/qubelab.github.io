@@ -9549,4 +9549,667 @@ A('scope-fft',{page:'instr_scope',
   ['Weak tone above the floor (dB)',v=>v<6,'The weaker tone is at or below the floor of the converter. More bits, a longer record or an analogue filter ahead of the input will find it; a scope will still lose to a swept spectrum analyser by tens of decibels.'],
   ['Highest side lobe of this window (dB)',v=>v>-20,'This window leaks badly: side lobes only 13 decibels down will bury anything weaker sitting beside a strong tone. Hann or Blackman costs a little resolution and buys thirty to sixty decibels of it.']]});
 
+
+A('generator-rise-time',{page:'instr_pulses',
+ try:'ask for a faster edge than the generator can make and watch the overshoot appear.',
+ ok:'The generator is comfortably faster than the pulse you are asking it to make.',
+ start:'The generator is comfortably faster than the pulse you are asking it to make.',
+ rules:[
+  ['Overshoot (%)',v=>v>10,'That much overshoot is the generator, not your circuit. A fast edge is bought by peaking the response, and what the peaking costs is a lie about the top of every pulse.'],
+  ['Error of the amplitude on this load (%)',v=>Math.abs(v)>10,'The load is not what the generator assumes, so the amplitude on the screen is wrong by more than a tenth. A generator calibrated into fifty ohms says nothing useful about what it delivers into anything else.'],
+  ['Rise time of the generator (ns)',v=>v>20,'The edge takes tens of nanoseconds, which is slower than most things you would want to trigger with it. Bandwidth is what buys an edge, and there is no way round that.'],
+  ['Shortest pulse with a flat top (ns)',v=>v>100,'Nothing shorter than this has a flat top at all: the rise and the fall meet in the middle, and the pulse becomes a bump whose height depends on its length.']]});
+
+A('pulse-shaping',{page:'instr_pulses',
+ try:'switch between a rectangle and a Gaussian and watch the side lobes disappear.',
+ ok:'The shape and the length are a reasonable compromise between bandwidth and peak power.',
+ start:'The side lobes are barely twenty decibels down, so this pulse excites a long way from where you aimed it. That is what a sharp edge in time costs in frequency.',
+ rules:[
+  ['Highest side lobe (dB)',v=>v>-20,'The side lobes are barely twenty decibels down, so this pulse excites a long way from where you aimed it. That is what a sharp edge in time costs in frequency.'],
+  ['Peak power, relative to a rectangle of the same area',v=>v>3,'A shaped pulse needs several times the peak power of a rectangle to do the same turning, and the amplifier has to supply it. Clean excitation is not free.'],
+  ['Bandwidth × length',v=>v>1,'The product of bandwidth and length is well above the limit a rectangle sets, which means this shape is buying its smoothness with bandwidth you may not have.'],
+  ['Bandwidth at −3 dB (MHz)',v=>v>500,'Hundreds of megahertz of excitation bandwidth asks a great deal of the resonator and the amplifier, both of which are narrower than they look.']]});
+
+A('timing-jitter-sources',{page:'instr_pulses',
+ try:'lengthen the delay through the system and watch the random part grow as its square root.',
+ ok:'The jitter is small against the pulses it is timing, from both causes.',
+ start:'The jitter is small against the pulses it is timing, from both causes.',
+ rules:[
+  ['Total jitter at this error rate (ps)',v=>v>200,'Two hundred picoseconds and more of total jitter will be visible in any phase-sensitive experiment: at ten gigahertz that is several degrees of carrier phase, shot to shot.'],
+  ['Of that, accumulated along the delay (ps)',v=>v>10,'Most of the random jitter is being picked up along the chain rather than coming from the source, so a better oscillator would change nothing. Shorten the chain or re-clock at the end of it.'],
+  ['Jitter as a share of a 1 ns pulse (%)',v=>v>20,'The jitter is a fifth of a nanosecond pulse or more, which is no longer a timing error but a shape error.'],
+  ['Deterministic jitter, peak to peak (ps)',v=>v>100,'Deterministic jitter this large has a cause you can find: supply ripple, crosstalk from a neighbouring channel, or a divider alternating between two delays. Look for two humps in the histogram.']]});
+
+A('delay-and-skew',{page:'instr_pulses',
+ try:'match the two cable lengths and watch the skew collapse to the gate delays alone.',
+ ok:'The two channels arrive together to within the tolerance you set.',
+ start:'The two channels arrive together to within the tolerance you set.',
+ rules:[
+  ['Skew between them (ps)',v=>Math.abs(v)>2000,'Two nanoseconds of skew is ten centimetres of cable or more, and it will shift every delay you measure. Skew is calibrated, not estimated.'],
+  ['Cable to add to the early channel (mm)',v=>v>1000,'More than a metre of cable would be needed to match these channels, which usually means the mismatch is in the electronics rather than the cabling.'],
+  ['Delay per metre of cable (ns)',v=>v>6,'A slow cable is a long delay: six nanoseconds a metre or more, so every change of routing moves the timing.'],
+  ['Delay of channel A (ns)',v=>v>500,'Hundreds of nanoseconds of delay in one channel is a long cable or a slow chain, and either way the trigger has to be issued that much earlier.']]});
+
+A('duty-cycle-and-droop',{page:'instr_pulses',
+ try:'lower the high-pass corner of the chain and watch the flat top come back.',
+ ok:'The top stays flat and the average power is inside the rating.',
+ start:'The top stays flat and the average power is inside the rating.',
+ rules:[
+  ['Droop over the pulse (%)',v=>v>5,'The top of the pulse falls by more than a twentieth over its length, so the turning angle at the end is not the one at the start. A lower high-pass corner is the only cure.'],
+  ['Duty cycle (%)',v=>v>10,'A duty cycle above a tenth makes the average power, not the peak, the thing that decides what survives.'],
+  ['Within the rating of the amplifier',v=>typeof v==='string'&&v.indexOf('no')===0,'The average power is above what the amplifier can dissipate. Duty cycle, not peak power, is what burns output stages.'],
+  ['Flat top left after the droop (%)',v=>v<80,'Less than four fifths of the pulse is flat, which means the pulse is longer than the coupling can hold.']]});
+
+A('levels-and-termination',{page:'instr_pulses',
+ try:'terminate the receiver in the cable impedance and watch the reflection disappear.',
+ ok:'The levels and the termination both leave margin to spare.',
+ start:'The reflection arrives after the edge and crosses the threshold again, which is a second trigger nobody asked for. Terminate the far end.',
+ rules:[
+  ['Smaller of the two (V)',v=>v<0,'One of the noise margins has gone negative: the driver does not reach the threshold it has to cross. This circuit does not work at all, whatever the cable does.'],
+  ['Margin in units of the noise',v=>v<5,'Less than five times the noise of margin is not enough for a trigger line. Errors here are rare, silent and infuriating.'],
+  ['There and back on this cable (ns)',v=>v>100,'A long cable means the reflection comes back long after the edge, so it arrives as a second, later trigger rather than as a distortion of the first.'],
+  ['Double triggering likely',v=>typeof v==='string'&&v.indexOf('yes')===0,'The reflection arrives after the edge and crosses the threshold again, which is a second trigger nobody asked for. Terminate the far end.']]});
+
+A('arbitrary-waveform',{page:'instr_pulses',
+ try:'push the output frequency towards half the clock and watch the sinc roll-off bite.',
+ ok:'The waveform is sampled finely enough and its images are filtered away.',
+ start:'The waveform is sampled finely enough and its images are filtered away.',
+ rules:[
+  ['Points per period',v=>v<4,'Fewer than four points a period is not a waveform, it is a staircase: the shape you asked for is mostly in the images now.'],
+  ['Sinc roll-off at this frequency (dB)',v=>v<-2,'The sample-and-hold is already costing more than two decibels at this frequency, and it costs it smoothly, so nothing on the screen announces it.'],
+  ['After the reconstruction filter (dB)',v=>v>-40,'The first image is less than forty decibels down after filtering, which in a pulse experiment is an excitation at a frequency you did not choose.'],
+  ['Spurious-free range of the converter (dB)',v=>v<50,'Under fifty decibels of spurious-free range leaves spurs that a spectrum of the pulse will show plainly.']]});
+
+A('trigger-distribution',{page:'instr_pulses',
+ try:'add instruments to the tree and watch the jitter and the delay grow together.',
+ ok:'The trigger reaches every instrument on time and clean enough to use as it is.',
+ start:'The trigger reaches every instrument on time and clean enough to use as it is.',
+ rules:[
+  ['Total added jitter (ps)',v=>v>100,'The distribution is adding more than a hundred picoseconds of jitter on its own, which is the usual argument for re-clocking the trigger locally at each instrument.'],
+  ['Crosstalk as a share of the noise',v=>v>5,'Crosstalk between channels is several times the noise, so one instrument is hearing another trigger. That is how a sequence acquires a pulse nobody programmed.'],
+  ['Delay through the tree (ns)',v=>v>100,'A hundred nanoseconds through the tree has to come out of the pre-trigger somewhere, and it is a fixed offset in every time axis until it does.'],
+  ['Spread of arrival between instruments (ps)',v=>v>500,'Half a nanosecond of spread between outputs is a skew between instruments, and it is fixed: measure it once and subtract it.']]});
+
+A('pulse-sequence-timing',{page:'instr_pulses',
+ try:'ask for a delay the clock cannot divide and watch the rounding error appear.',
+ ok:'The sequencer can make these delays exactly and the carrier phase stays coherent.',
+ start:'The sequencer can make these delays exactly and the carrier phase stays coherent.',
+ rules:[
+  ['Worst rounding error (ns)',v=>v>50,'Half a clock tick is tens of nanoseconds here, so most delays you ask for will not be the delays you get. A faster sequencer clock is the only fix.'],
+  ['Error of that delay (ns)',v=>Math.abs(v)>1,'This particular delay is rounded by more than a nanosecond, which in an echo sequence moves the echo and distorts what you fit.'],
+  ['Carrier phase is coherent with the clock',v=>typeof v==='string'&&v.indexOf('no')===0,'The carrier is not a multiple of the sequencer clock, so each pulse starts at whatever phase the clock happens to leave it at. Phase cycling cannot repair what is random shot to shot.'],
+  ['Time for the whole experiment (s)',v=>v>3600,'The sequence as programmed takes more than an hour, which is long enough that drift, not noise, becomes the thing that limits it.']]});
+
+A('edge-rate-and-emission',{page:'instr_pulses',
+ try:'slow the edge down and watch the knee frequency and the radiated field fall together.',
+ ok:'The edge is no faster than it needs to be and the loop it drives is small.',
+ start:'The edge is no faster than it needs to be and the loop it drives is small.',
+ rules:[
+  ['Magnetic field at the victim (nT)',v=>v>1,'A nanotesla or more of stray field at the victim is a real interference problem: at these frequencies that is easily a microvolt in a sensitive input.'],
+  ['Electric field at the victim (µV/m)',v=>v>10000,'The radiated electric field is in the tens of millivolts a metre, which is the level at which neighbouring instruments start to notice each other.'],
+  ['Area of the loop (cm²)',v=>v>100,'The current loop is over a hundred square centimetres. Radiation goes as the area, so routing the return beside the signal is worth more than any amount of screening.'],
+  ['Knee frequency, 1 / π t_r (MHz)',v=>v>1000,'A knee above a gigahertz means the edge has real energy well into the microwave band, where everything in the rack is an antenna.']]});
+
+A('gating-and-blanking',{page:'instr_pulses',
+ try:'raise the isolation of the switch and watch what reaches the preamplifier fall.',
+ ok:'The switch keeps the transmitter out and the dead time is set by the resonator, as it should be.',
+ start:'The switch keeps the transmitter out and the dead time is set by the resonator, as it should be.',
+ rules:[
+  ['Preamplifier survives it',v=>typeof v==='string'&&v.indexOf('no')===0,'What leaks through the switch is above what the preamplifier can take. More isolation, or a limiter, before anything else is tried.'],
+  ['Leakage above the noise floor (dB)',v=>v>120,'The leakage is more than a hundred and twenty decibels above the noise floor, so even when it does no damage it blinds the receiver for as long as it takes to recover.'],
+  ['Dead time in all (µs)',v=>v>10,'Tens of microseconds of dead time rules out everything that decays quickly, which is most of what is interesting in a pulsed experiment.'],
+  ['That is (dBm)',v=>v>10,'Tens of milliwatts at the receiver input is not a signal, it is a transmitter. Nothing downstream will behave linearly until it has gone.']]});
+
+A('gain-and-compression',{page:'instr_amplifiers',
+ try:'raise the drive until the gain falls by a decibel and read the compression point off.',
+ ok:'The amplifier is working in its linear region with head-room to spare.',
+ start:'The amplifier is working in its linear region with head-room to spare.',
+ rules:[
+  ['Compression (dB)',v=>v>1,'The amplifier is past its one-decibel point, so the output no longer follows the input and every pulse is shorter in effect than it looks.'],
+  ['Head-room left before 1 dB (dB)',v=>v<3,'Less than three decibels of head-room is not enough for a pulse with any shape to it: the peaks will compress even if the average does not.'],
+  ['Peak voltage on the load (V)',v=>v>50,'Tens of volts on the load is a reminder that this is real power: connectors, cables and switches all have limits that are easy to exceed by accident.'],
+  ['Gain now (dB)',v=>v<20,'The gain has fallen well below what the amplifier is specified to give, which means the drive, not the amplifier, is what sets the output now.']]});
+
+A('intermodulation',{page:'instr_amplifiers',
+ try:'back the output off a few decibels and watch the third-order products fall three times as fast.',
+ ok:'The products sit far enough below the tones to be out of the way.',
+ start:'The products sit far enough below the tones to be out of the way.',
+ rules:[
+  ['Third-order products, below each tone (dBc)',v=>v<40,'The third-order products are less than forty decibels below the tones, and they land right beside them where no filter can reach. Back off, or find a more linear amplifier.'],
+  ['Spurious-free dynamic range (dB)',v=>v<60,'Under sixty decibels between the noise and the products leaves very little room for a spectrum with any dynamic range to it.'],
+  ['Back-off for products 60 dB down (dB)',v=>v>5,'Getting the products sixty decibels down would need several decibels more back-off than you are using, which is power you have paid for and cannot use.'],
+  ['Peak envelope power of two tones (dBm)',v=>v>45,'The peak envelope power of two tones is well above the average, and it is the peak that compresses: a two-tone test is harsher than it looks.']]});
+
+A('noise-figure-cascade',{page:'instr_amplifiers',
+ try:'remove the loss in front of the amplifier and watch the whole receiver get quieter.',
+ ok:'The first stage dominates, which is what a well-arranged receiver looks like.',
+ start:'More than a decibel of the noise figure is the loss in front of the amplifier, and no later stage can recover it. A switch, a limiter or a cable here is paid for twice.',
+ rules:[
+  ['What the loss alone costs (dB)',v=>v>1,'More than a decibel of the noise figure is the loss in front of the amplifier, and no later stage can recover it. A switch, a limiter or a cable here is paid for twice.'],
+  ['Share from everything after it (%)',v=>v>10,'More than a tenth of the noise comes from behind the first amplifier, which means it has too little gain. Ten decibels more in front makes the rest almost irrelevant.'],
+  ['Noise figure of the system (dB)',v=>v>3,'Three decibels of noise figure halves the sensitivity, and at the front of a spin spectrometer that is the difference between seeing a sample and not.'],
+  ['Noise temperature of the system (K)',v=>v>600,'A noise temperature in the hundreds of kelvin is worth comparing with the sample temperature: cooling the sample is pointless while the receiver is this hot.']]});
+
+A('power-and-heat',{page:'instr_amplifiers',
+ try:'raise the duty cycle until the junction temperature reaches its limit.',
+ ok:'The junction stays within its rating at this duty cycle.',
+ start:'The junction stays within its rating at this duty cycle.',
+ rules:[
+  ['Safe',v=>typeof v==='string'&&v.indexOf('no')===0,'The junction is above its rated temperature. Duty cycle, not peak power, is what destroys output stages, and it does so quietly until it does so suddenly.'],
+  ['Margin left (K)',v=>v<20,'Under twenty kelvin of margin to the junction limit is no margin at all once the room warms up or a fan slows down.'],
+  ['Temperature rise above the air (K)',v=>v>60,'Sixty kelvin above ambient is a hot device: the thermal resistance of the mounting, not the heatsink, is usually what is left to improve.'],
+  ['Duty cycle (%)',v=>v>5,'A duty cycle above a twentieth is high for a pulsed amplifier, and the average power follows it directly.']]});
+
+A('mismatch-and-reflections',{page:'instr_amplifiers',
+ try:'add an isolator and watch the power coming back to the amplifier collapse.',
+ ok:'The match is good enough that little comes back and the ripple is small.',
+ start:'Several watts are coming back into the output stage. Without an isolator that is dissipated where the data sheet never promised it would be.',
+ rules:[
+  ['Power coming back to the amplifier (W)',v=>v>5,'Several watts are coming back into the output stage. Without an isolator that is dissipated where the data sheet never promised it would be.'],
+  ['Reverse power within the rating',v=>typeof v==='string'&&v.indexOf('no')===0,'The reflected power is above what the amplifier is rated to absorb, which is how output stages fail on a mistuned resonator.'],
+  ['Mismatch loss (dB)',v=>v>1,'More than a decibel never gets into the load at all. It is not lost in the cable: it simply never goes in.'],
+  ['Gain ripple from the double reflection (dB)',v=>v>.5,'The double reflection between the two mismatches ripples the gain, which puts a ghost after every pulse at the delay of the round trip.']]});
+
+A('class-and-efficiency',{page:'instr_amplifiers',
+ try:'shorten the conduction angle and watch efficiency and harmonics rise together.',
+ ok:'The class chosen balances efficiency against linearity for this job.',
+ start:'Tens of amperes of peak current puts the supply decoupling, not the transistor, in charge of the pulse shape.',
+ rules:[
+  ['Efficiency (%)',v=>v<40,'Under forty per cent efficiency means more heat than output, which is why a class A stage at kilowatt level is a rare and expensive thing.'],
+  ['Second harmonic, below the fundamental (dB)',v=>v>-15,'The second harmonic is within fifteen decibels of the carrier. That is what short conduction buys you, and it has to be filtered before anything leaves the rack.'],
+  ['Heat to get rid of (W)',v=>v>100,'More than a hundred watts of heat needs a real cooling path, and the path, not the device, usually sets the duty cycle you may use.'],
+  ['Peak current in the device (A)',v=>v>10,'Tens of amperes of peak current puts the supply decoupling, not the transistor, in charge of the pulse shape.']]});
+
+A('gain-ripple-and-ghosts',{page:'instr_amplifiers',
+ try:'change the ripple spacing and watch the ghost move in time.',
+ ok:'The ripple is small enough that the ghost it makes is harmless.',
+ start:'The ripple is small enough that the ghost it makes is harmless.',
+ rules:[
+  ['Ghost pulse, below the main one (dB)',v=>v>-30,'The ghost is within thirty decibels of the pulse, which in a sequence is an extra pulse at an extra delay, exciting things you did not mean to excite.'],
+  ['Flip-angle error from the ripple (%)',v=>v>5,'The ripple changes the effective flip angle by more than a twentieth across the pulse spectrum, so a calibrated pulse is calibrated only at one frequency.'],
+  ['Ghost falls inside the pulse',v=>typeof v==='string'&&v.indexOf('yes')===0,'The ghost arrives while the pulse is still on, so it adds to it rather than following it: the result is a distorted pulse rather than a second one.'],
+  ['Amplitude error across the pulse spectrum (%)',v=>v>10,'A tenth of amplitude error across the bandwidth of the pulse means the edges of the excitation are not the centre, which shows up as a lineshape artefact.']]});
+
+A('harmonics-and-filtering',{page:'instr_amplifiers',
+ try:'raise the order of the low-pass filter until the harmonics fall under your limit.',
+ ok:'The harmonics leaving the rack are below the limit you set.',
+ start:'The third harmonic is within twenty decibels of the fundamental, which is what compression does: a saturated amplifier makes a square wave, and a square wave is mostly harmonics. Several watts are being dissipated in the filter itself, which at these power levels means a filter that gets hot and drifts.',
+ rules:[
+  ['Within the limit you set',v=>typeof v==='string'&&v.indexOf('no')===0,'Some harmonic is still above the limit you set. A higher-order filter or a lower cut-off is needed before this output leaves the rack.'],
+  ['Worst harmonic after the filter (dBc)',v=>v>-40,'The worst harmonic is within forty decibels of the carrier even after filtering, which in a resonant system can excite a mode you never intended.'],
+  ['Third harmonic before the filter (dBc)',v=>v>-20,'The third harmonic is within twenty decibels of the fundamental, which is what compression does: a saturated amplifier makes a square wave, and a square wave is mostly harmonics.'],
+  ['Power lost in the filter (W)',v=>v>5,'Several watts are being dissipated in the filter itself, which at these power levels means a filter that gets hot and drifts.']]});
+
+A('power-combining',{page:'instr_amplifiers',
+ try:'detune the phase of one amplifier and watch the power vanish into the isolation resistor.',
+ ok:'The amplifiers agree closely enough that almost all their power reaches the load.',
+ start:'A tenth or more of the power is going into the isolation resistor rather than the load. Phase matching, not amplifier quality, is what combining is about. Losing one amplifier costs more than three decibels, so this combiner has no graceful degradation worth the name.',
+ rules:[
+  ['Combining efficiency (%)',v=>v<90,'A tenth or more of the power is going into the isolation resistor rather than the load. Phase matching, not amplifier quality, is what combining is about.'],
+  ['Lost to the isolation resistor (W)',v=>v>10,'Over ten watts in the isolation resistor is both a loss and a thermal problem: that resistor is often the smallest component in the assembly.'],
+  ['Output drop if one fails (dB)',v=>Math.abs(v)>3,'Losing one amplifier costs more than three decibels, so this combiner has no graceful degradation worth the name.'],
+  ['Power in the resistor if one fails (W)',v=>v>50,'If one amplifier fails, the resistor takes tens of watts. Whether it survives that is worth knowing before it happens.']]});
+
+A('amplifier-recovery',{page:'instr_amplifiers',
+ try:'blank the stage harder and watch the recovery time fall by a time constant for every few decibels.',
+ ok:'The stage is back inside tolerance before the measurement window opens.',
+ start:'The stage is still recovering when the window opens, so the first part of every trace has the wrong gain. It averages beautifully and it is entirely spurious. The gain is still wrong by more than a per cent when the window opens, which is a baseline artefact in every averaged trace.',
+ rules:[
+  ['Fits in the dead time',v=>typeof v==='string'&&v.indexOf('no')===0,'The stage is still recovering when the window opens, so the first part of every trace has the wrong gain. It averages beautifully and it is entirely spurious.'],
+  ['Overload above saturation (dB)',v=>v>20,'The stage is more than twenty decibels into overload. Recovery from that is not a time constant but a story about charge trapped where it should not be.'],
+  ['Gain error at the start of the window (%)',v=>v>1,'The gain is still wrong by more than a per cent when the window opens, which is a baseline artefact in every averaged trace.'],
+  ['Time to settle inside your tolerance (µs)',v=>v>5,'Several microseconds of recovery is long for a pulsed experiment: it is dead time that no resonator and no sequence can shorten.']]});
+
+A('power-to-nutation',{page:'instr_amplifiers',
+ try:'halve the resonator volume and watch the pulse you need get shorter for the same power.',
+ ok:'The power, the resonator and the pulse length agree with one another.',
+ start:'The power, the resonator and the pulse length agree with one another.',
+ rules:[
+  ['90° pulse (ns)',v=>v>50,'Fifty nanoseconds and more for a ninety-degree pulse means a narrow excitation bandwidth: anything broader than a few megahertz will be excited unevenly.'],
+  ['Excitation bandwidth (MHz)',v=>v<10,'Under ten megahertz of excitation bandwidth is narrow for a broad spectrum, and the parts you do not excite are parts you do not see.'],
+  ['Power for a 16 ns 90° pulse (W)',v=>v>1000,'A kilowatt or more would be needed for a sixteen-nanosecond pulse here, which is the point at which a smaller resonator becomes cheaper than a bigger amplifier.'],
+  ['Ring-down of this resonator (ns)',v=>v>200,'Hundreds of nanoseconds of ring-down is dead time you pay on every shot, and it is the price of the quality factor that gave you the field.']]});
+
+
+A('oscillator-phase-noise',{page:'instr_sources',
+ try:'raise the loaded quality factor and watch the whole curve drop by twenty decibels a decade.',
+ ok:'The oscillator is quiet enough at the offsets this experiment cares about.',
+ start:'The resonator corner is above a megahertz, so the one-over-frequency-squared region extends a long way out and the noise close in is dominated by the loop rather than the resonator.',
+ rules:[
+  ['Phase noise at this offset (dBc/Hz)',v=>v>-100,'Worse than a hundred decibels per hertz at this offset is noisy for anything phase-sensitive. The quality factor enters squared, so the resonator is where to look first.'],
+  ['Corner of the resonator, f₀/2Q (kHz)',v=>v>1000,'The resonator corner is above a megahertz, so the one-over-frequency-squared region extends a long way out and the noise close in is dominated by the loop rather than the resonator.'],
+  ['Far-out floor (dBc/Hz)',v=>v>-150,'The far-out floor is high, which is a matter of power in the resonator and noise figure in the amplifier, not of the resonator itself.'],
+  ['Slope at this offset (dB/decade)',v=>v<-25,'The slope here is steeper than twenty decibels a decade, so you are inside the flicker region where only the device, not the circuit, decides the noise.']]});
+
+A('phase-noise-to-jitter',{page:'instr_sources',
+ try:'move the lower integration limit and watch how much of the jitter was hiding close in.',
+ ok:'The integrated jitter is small compared with the periods it has to time.',
+ start:'Half the jitter comes from below a kilohertz, which means the close-in noise dominates: a better resonator or a narrower loop, not a quieter buffer.',
+ rules:[
+  ['Jitter (ps, rms)',v=>v>10,'Ten picoseconds and more of jitter is enough to matter at microwave frequencies, where a picosecond is already a degree or so of carrier phase.'],
+  ['Half the jitter comes from below (kHz)',v=>v<1,'Half the jitter comes from below a kilohertz, which means the close-in noise dominates: a better resonator or a narrower loop, not a quieter buffer.'],
+  ['In degrees (rms)',v=>v>1,'More than a degree of integrated phase error will show as scatter between shots in any phase-cycled sequence.'],
+  ['Decades integrated',v=>v>7,'Seven decades of integration is a very wide definition of jitter. Quote the limits with the number, or it means nothing at all.']]});
+
+A('crystal-and-ovens',{page:'instr_sources',
+ try:'move the averaging time and watch noise, flicker and ageing take over in turn.',
+ ok:'The reference is stable enough over the times this measurement averages for.',
+ start:'More than ten degrees of phase slip in a second means this reference cannot hold phase across an experiment, whatever its specification says about a day.',
+ rules:[
+  ['As a frequency error (Hz)',v=>v>1,'More than a hertz of frequency error at the carrier is a real offset: in a sweep it shifts the line, and between instruments it breaks coherence.'],
+  ['Phase slip over 1 s (°)',v=>v>10,'More than ten degrees of phase slip in a second means this reference cannot hold phase across an experiment, whatever its specification says about a day.'],
+  ['Best averaging time (s)',v=>v<10,'The best averaging time is only a few seconds, after which drift takes over: averaging for longer than that makes the answer worse, not better.'],
+  ['Frequency error from the temperature change (fractional)',v=>v>1e-8,'Temperature alone moves the frequency by more than a part in a hundred million, which for most work is worse than the noise and the ageing together.']]});
+
+A('pll-loop',{page:'instr_sources',
+ try:'move the loop bandwidth through the crossover and watch which curve you inherit.',
+ ok:'The loop bandwidth sits near the crossover, which is the best place for it.',
+ start:'Thirty decibels or more of multiplication: the reference phase noise is being multiplied by the division ratio, and twenty decibels a decade of ratio is the hardest fact in synthesis.',
+ rules:[
+  ['Noise multiplication (dB)',v=>v>30,'Thirty decibels or more of multiplication: the reference phase noise is being multiplied by the division ratio, and twenty decibels a decade of ratio is the hardest fact in synthesis.'],
+  ['Phase noise at this offset (dBc/Hz)',v=>v>-100,'The output is noisier than a hundred decibels per hertz at this offset, which for a pulsed experiment is a phase that wanders between shots.'],
+  ['Lock time, roughly (µs)',v=>v>100,'A hundred microseconds to lock means this loop cannot retune inside a sequence; a digital synthesizer can, and that is usually why one is there.'],
+  ['Reference spur at the comparison frequency (dBc)',v=>v>-60,'Reference spurs within sixty decibels of the carrier are coherent sidebands on every pulse, and no amount of averaging removes them.']]});
+
+A('dds-spurs',{page:'instr_sources',
+ try:'keep fewer bits of the phase word and watch the spurs climb six decibels a bit.',
+ ok:'The resolution is fine, the spurs are low and the images are filtered away.',
+ start:'The resolution is fine, the spurs are low and the images are filtered away.',
+ rules:[
+  ['Worst spur from phase truncation (dBc)',v=>v>-60,'Phase truncation spurs within sixty decibels of the carrier: six decibels a retained bit is the rule, and the bits you throw away come back as tones.'],
+  ['Error from the wanted frequency (Hz)',v=>Math.abs(v)>1,'The frequency produced is more than a hertz from the one asked for, which in a phase-coherent sequence accumulates as a phase error through the experiment.'],
+  ['Image after the filter (dBc)',v=>v>-40,'The image is within forty decibels of the carrier after the reconstruction filter, which is an excitation mirrored about the clock that nobody asked for.'],
+  ['Noise floor of the converter (dBc)',v=>v>-60,'The converter floor is high enough to matter: more bits, or more dither, is the only way down.']]});
+
+A('frequency-multiplication',{page:'instr_sources',
+ try:'raise the multiplication and watch the phase noise rise twenty decibels a decade.',
+ ok:'The chain adds little, so the source is what decides the phase noise at the output.',
+ start:'The multiplier stages are adding more than a decibel of their own, so the limit is the chain rather than the source: a better crystal would change nothing. Twenty decibels or more of amplification is needed just to recover the level, and every amplifier in that chain adds noise of its own.',
+ rules:[
+  ['Penalty from the stages (dB)',v=>v>1,'The multiplier stages are adding more than a decibel of their own, so the limit is the chain rather than the source: a better crystal would change nothing.'],
+  ['Phase noise at the output (dBc/Hz)',v=>v>-120,'The output is noisier than a hundred and twenty decibels per hertz, which is what multiplication does: the phase deviation multiplies with the frequency.'],
+  ['Amplification needed to get back to the input level (dB)',v=>v>20,'Twenty decibels or more of amplification is needed just to recover the level, and every amplifier in that chain adds noise of its own.'],
+  ['Noise multiplication (dB)',v=>v>40,'Forty decibels of multiplication means the source has to be forty decibels quieter than the specification you want at the output.']]});
+
+A('mixers-and-sidebands',{page:'instr_sources',
+ try:'swap between low-side and high-side mixing and watch the image move.',
+ ok:'The intermediate frequency is clear of low-order products and the image is filtered.',
+ start:'The intermediate frequency is clear of low-order products and the image is filtered.',
+ rules:[
+  ['Spurious-free as it stands',v=>typeof v==='string'&&v.indexOf('no')===0,'A low-order product lands inside the intermediate filter, which is why a receiver has a birdie at one particular setting and not at the next. The cure is arithmetic, not filtering.'],
+  ['Local oscillator leaking to the output (dBm)',v=>v>-30,'The local oscillator leaks through at more than a microwatt, and in a pulsed instrument that is a tone sitting on the baseline of every trace.'],
+  ['Image rejection from the filter (dB)',v=>v<20,'Under twenty decibels of image rejection means anything at the image frequency arrives with the signal and with equal right. Only a filter before the mixer can stop it.'],
+  ['Intermediate frequency (MHz)',v=>v<10,'A very low intermediate frequency puts the image close to the signal, where no realistic filter separates them.']]});
+
+A('iq-modulation',{page:'instr_sources',
+ try:'balance the two channels and watch the image on the other side of the carrier disappear.',
+ ok:'The two channels are matched well enough to keep the image and the carrier down.',
+ start:'The two channels are matched well enough to keep the image and the carrier down.',
+ rules:[
+  ['Image suppression in all (dB)',v=>v<30,'Under thirty decibels of image suppression puts a real excitation on the wrong side of the carrier, at a frequency you did not choose.'],
+  ['Carrier leakage (dBc)',v=>v>-40,'The carrier leaks at more than a hundredth of the signal, which appears as a tone at the centre whether or not a pulse is playing: that is converter offset, not imbalance.'],
+  ['Error vector magnitude (%)',v=>v>5,'A few per cent of error vector magnitude is enough to distort a shaped pulse noticeably, and it does so differently at each frequency in the pulse.'],
+  ['Image suppression from the delay mismatch (dB)',v=>v<40,'The delay mismatch alone limits the image suppression, which is a wiring problem rather than a trim-potentiometer one.']]});
+
+A('reference-distribution',{page:'instr_sources',
+ try:'warm the laboratory a few degrees and watch the phase at the working frequency move.',
+ ok:'The distribution holds phase well enough for instruments to stay coherent.',
+ start:'The distribution holds phase well enough for instruments to stay coherent.',
+ rules:[
+  ['Phase change at the working frequency (°)',v=>Math.abs(v)>10,'More than ten degrees of phase wander at the working frequency, from temperature alone, is enough to move an echo between the morning and the afternoon.'],
+  ['Coherent over a day',v=>typeof v==='string'&&v.indexOf('no')===0,'The phase between instruments will not hold over a day. Phase-stable cable, shorter runs or a steadier room are the three cures, in that order of cost.'],
+  ['Change of delay over the swing (ps)',v=>v>10,'Tens of picoseconds of delay change: harmless at ten megahertz, serious once multiplied up to the working frequency, because the multiplier multiplies the error too.'],
+  ['Crosstalk between outputs',v=>v>.01,'Crosstalk above a hundredth between ports lets one instrument hear another, which is how a sequence acquires a tone at a neighbour frequency.']]});
+
+A('synthesizer-settling',{page:'instr_sources',
+ try:'switch to digital synthesis and watch the settling time fall to a few clock cycles.',
+ ok:'The source settles well inside the time available between pulses.',
+ start:'The source has not settled before the next pulse. That is a hard limit on the sequence, not a nuisance: widen the loop, shrink the hop, or use digital synthesis. Tens of microseconds to settle is long enough to rule out retuning inside a sequence, which is exactly what a digital synthesizer was invented to fix.',
+ rules:[
+  ['Fits between the pulses',v=>typeof v==='string'&&v.indexOf('no')===0,'The source has not settled before the next pulse. That is a hard limit on the sequence, not a nuisance: widen the loop, shrink the hop, or use digital synthesis.'],
+  ['Settling to the frequency tolerance (µs)',v=>v>10,'Tens of microseconds to settle is long enough to rule out retuning inside a sequence, which is exactly what a digital synthesizer was invented to fix.'],
+  ['Overshoot of the loop (%)',v=>v>20,'The loop overshoots by a fifth or more, so after each hop the frequency goes past where it is going and comes back, often more than once.'],
+  ['Time left over (µs)',v=>v<0,'There is no time left at all: the pulse arrives while the source is still moving, and its phase and frequency are both wrong.']]});
+
+A('phase-noise-and-echoes',{page:'instr_sources',
+ try:'lengthen the echo time and watch the filter move down to where the oscillator is noisier.',
+ ok:'The source contributes almost nothing to this echo, which is the answer you want.',
+ start:'The source contributes almost nothing to this echo, which is the answer you want.',
+ rules:[
+  ['Loss of signal (%)',v=>v>1,'The source alone is costing more than a per cent of the echo, which is the kind of loss that gets blamed on the sample.'],
+  ['In degrees',v=>v>5,'More than five degrees of phase error across the echo, from the oscillator alone, will show up as scatter between shots and as a loss on averaging.'],
+  ['Echo time at which the source alone kills the echo (µs)',v=>v<100,'Beyond a hundred microseconds the source destroys the echo by itself, which puts a ceiling on any coherence measurement this spectrometer can make.'],
+  ['Phase noise there (dBc/Hz)',v=>v>-110,'At the offset the echo is most sensitive to, the oscillator is noisier than a hundred and ten decibels per hertz, and that is the number to compare between sources.']]});
+
+A('swept-analyser',{page:'instr_analysers',
+ try:'narrow the resolution bandwidth and watch the floor fall and the sweep time rise as its square.',
+ ok:'The sweep is slow enough for the filters to settle and the floor is where it should be.',
+ start:'The sweep is too fast for the resolution filter, so lines read low and look wide. Nothing on the display says so, which is why this is the classic way to miss a spur. Lines appear at least twice as wide as they are, purely because the filter never settles. Resolution measured this way is fiction.',
+ rules:[
+  ['Amplitude error from sweeping too fast (dB)',v=>v<-1,'The sweep is too fast for the resolution filter, so lines read low and look wide. Nothing on the display says so, which is why this is the classic way to miss a spur.'],
+  ['Apparent widening of a line (×)',v=>v>2,'Lines appear at least twice as wide as they are, purely because the filter never settles. Resolution measured this way is fiction.'],
+  ['Sweep time needed (ms)',v=>v>5000,'Several seconds a sweep is the price of this resolution: span over the square of the bandwidth, and there is no way round it on a swept instrument.'],
+  ['Displayed noise floor (dBm)',v=>v>-90,'The floor is high for this kind of measurement. A narrower resolution bandwidth lowers it ten decibels a decade, at the usual cost in time.']]});
+
+A('dynamic-range',{page:'instr_analysers',
+ try:'move the attenuator to the best mixer level and watch the dynamic range peak.',
+ ok:'The mixer level is close to the one that buys the most dynamic range.',
+ start:'The mixer level is close to the one that buys the most dynamic range.',
+ rules:[
+  ['Mixer within its compression limit',v=>typeof v==='string'&&v.indexOf('no')===0,'The first mixer is over-driven, so the products on the screen are the analyser making them, not the signal having them. More attenuation.'],
+  ['Third-order products, below the signal (dB)',v=>v<60,'The analyser is making third-order products within sixty decibels of the signal, which is not enough range to trust a two-tone measurement.'],
+  ['Attenuation that would give it (dB)',v=>v>20,'More than twenty decibels of attenuation is needed to reach the best level, which costs sensitivity: narrow the resolution bandwidth to get it back.'],
+  ['Dynamic range as set (dB)',v=>v<60,'Under sixty decibels of usable range as set, when the instrument could give more at the right attenuator setting.']]});
+
+A('resolution-and-shape',{page:'instr_analysers',
+ try:'switch to a digital filter and watch the weak tone climb out of its neighbour’s skirt.',
+ ok:'The filter separates these two tones at this spacing and this level difference.',
+ start:'A shape factor above three means gentle skirts, and gentle skirts hide small signals beside big ones however narrow the nominal bandwidth is.',
+ rules:[
+  ['The weaker tone is visible',v=>typeof v==='string'&&v.indexOf('no')===0,'The weaker tone is inside the skirt of the stronger one. A narrower filter, or one with a better shape factor, is the only way to see it.'],
+  ['Shape factor, 60 dB over 3 dB',v=>v>3,'A shape factor above three means gentle skirts, and gentle skirts hide small signals beside big ones however narrow the nominal bandwidth is.'],
+  ['Sweep time penalty of that narrower filter (×)',v=>v>4,'Resolving this pair would cost four times the sweep time or more, which is the quiet arithmetic behind every slow measurement.'],
+  ['Separation needed for this pair (kHz)',v=>v>50,'This pair needs tens of kilohertz of separation at this filter setting, which is a long way from the nominal resolution bandwidth.']]});
+
+A('measuring-phase-noise',{page:'instr_analysers',
+ try:'lower the analyser’s own phase noise and watch when the reading starts to mean something.',
+ ok:'The source is well clear of the analyser, so the reading can be believed.',
+ start:'You are reading the analyser, not the source. A dedicated phase-noise instrument, or a cross-correlation measurement, is the only way on from here. The source is within ten decibels of the analyser, so its own contribution has to be subtracted and the answer carries a real uncertainty.',
+ rules:[
+  ['Can this be believed',v=>typeof v==='string'&&v.indexOf('no')===0,'You are reading the analyser, not the source. A dedicated phase-noise instrument, or a cross-correlation measurement, is the only way on from here.'],
+  ['Source above the analyser (dB)',v=>v<10,'The source is within ten decibels of the analyser, so its own contribution has to be subtracted and the answer carries a real uncertainty.'],
+  ['Detector correction applied (dB)',v=>v>2,'A logarithmic averaging detector reads about two and a half decibels low, and the correction is being applied here: forgetting it is the commonest error in this measurement.'],
+  ['Scatter of the reading (dB)',v=>v>2,'The reading scatters by more than two decibels, so average more before quoting a number from it.']]});
+
+A('swept-or-fft',{page:'instr_analysers',
+ try:'narrow the resolution and watch the transform overtake the sweep.',
+ ok:'The architecture in use is the faster of the two for this span and resolution.',
+ start:'One architecture is a hundred times faster than the other here. On most instruments this choice is left on automatic, and it is worth knowing which way it went. Ten seconds a sweep, which is where people start reaching for a transform instead.',
+ rules:[
+  ['Speed advantage (×)',v=>v>100,'One architecture is a hundred times faster than the other here. On most instruments this choice is left on automatic, and it is worth knowing which way it went.'],
+  ['Dynamic range of the transform (dB)',v=>v<70,'Under seventy decibels of range from the transform, which is where a swept instrument with a good first mixer still wins.'],
+  ['Record length for a transform (points)',v=>v>1e6,'A record of more than a million points is a lot of memory and a lot of arithmetic for one measurement.'],
+  ['Sweep time of a swept analyser (ms)',v=>v>10000,'Ten seconds a sweep, which is where people start reaching for a transform instead.']]});
+
+A('s-parameters',{page:'instr_analysers',
+ try:'sweep the frequency and watch a reactive element go from transparent to a short circuit.',
+ ok:'The component behaves as its nominal value says it should at this frequency.',
+ start:'More than three decibels through the part: half the power never arrives, and in a receiver front end that is half the sensitivity. A fifth of the power is absorbed rather than reflected, so this is a resistive part and it will get warm at any real power level.',
+ rules:[
+  ['Return loss (dB)',v=>v<6,'Under six decibels of return loss means most of the wave comes back. Whether that matters depends on what is behind it, which is why isolators exist.'],
+  ['Insertion loss (dB)',v=>v>3,'More than three decibels through the part: half the power never arrives, and in a receiver front end that is half the sensitivity.'],
+  ['Power lost in the element (%)',v=>v>20,'A fifth of the power is absorbed rather than reflected, so this is a resistive part and it will get warm at any real power level.'],
+  ['Standing wave ratio',v=>v>3,'A standing wave ratio above three is a serious mismatch: amplifiers behind it see a load they were not designed for.']]});
+
+A('calibration-and-error',{page:'instr_analysers',
+ try:'improve the residual directivity and watch what the measurement can resolve.',
+ ok:'The calibration is good enough to quote this return loss from.',
+ start:'The uncertainty is more than a decibel, which is too much to quote a number from. Re-calibrate, and do not flex the cables afterwards. Over a decibel of uncertainty: the better the device is matched, the worse this gets, because directivity is a fixed reflection added to everything.',
+ rules:[
+  ['Worth re-calibrating',v=>typeof v==='string'&&v.indexOf('yes')===0,'The uncertainty is more than a decibel, which is too much to quote a number from. Re-calibrate, and do not flex the cables afterwards.'],
+  ['Uncertainty on the return loss (dB)',v=>v>1,'Over a decibel of uncertainty: the better the device is matched, the worse this gets, because directivity is a fixed reflection added to everything.'],
+  ['Largest return loss this calibration can measure (dB)',v=>v<30,'This calibration cannot measure better than thirty decibels of return loss at all. Beyond that the instrument is reading itself.'],
+  ['Contribution of the cable flexing',v=>v>.003,'Cable flexing after calibration is contributing a measurable part of the error, which is the most common laboratory sin in this measurement.']]});
+
+A('reading-a-reflection',{page:'instr_analysers',
+ try:'add the opposite reactance and watch the point move onto the real axis.',
+ ok:'The load is close enough to the reference impedance to leave as it is.',
+ start:'A reflection above a third is a real mismatch: a tenth of the power or more never gets in, and what comes back has to go somewhere. There are tens of ohms of reactance left. Cancelling it with the opposite element is the first step of any match, and it costs one component.',
+ rules:[
+  ['Reflection coefficient',v=>v>.3,'A reflection above a third is a real mismatch: a tenth of the power or more never gets in, and what comes back has to go somewhere.'],
+  ['Reactance to tune out (Ω)',v=>Math.abs(v)>10,'There are tens of ohms of reactance left. Cancelling it with the opposite element is the first step of any match, and it costs one component.'],
+  ['Transformation ratio still needed',v=>v>1.5||v<.67,'The resistance is still well away from the reference, so a transformer, a quarter-wave section or an L network is needed after the reactance has gone.'],
+  ['Mismatch loss (dB)',v=>v>1,'More than a decibel never enters the load. In a transmit chain that is power you paid for; in a receive chain it is sensitivity.']]});
+
+A('resonator-coupling',{page:'instr_analysers',
+ try:'move the coupling through unity and watch the dip deepen and then fill in again.',
+ ok:'The coupling is close to what this kind of experiment wants.',
+ start:'The coupling is close to what this kind of experiment wants.',
+ rules:[
+  ['Depth of the dip (dB)',v=>v<6,'A shallow dip means little of the power is getting in. Either the coupler is too far out, or the resonator is loaded by something lossy.'],
+  ['Ring-down (ns)',v=>v>500,'Hundreds of nanoseconds of ring-down is dead time on every shot: overcoupling trades signal for the dead time back, which is the oldest bargain in pulsed resonance.'],
+  ['Loaded quality factor',v=>v>5000,'A loaded quality factor in the thousands gives signal and costs bandwidth and dead time in the same proportion.'],
+  ['Width of the dip (MHz)',v=>v<2,'A dip only a megahertz or two wide is narrower than many pulses: the resonator will filter the excitation whether you want it to or not.']]});
+
+A('time-domain-gating',{page:'instr_analysers',
+ try:'widen the frequency span and watch two nearby reflections separate in time.',
+ ok:'The fault is inside the range and resolved well enough to locate.',
+ start:'The fault is inside the range and resolved well enough to locate.',
+ rules:[
+  ['Fault within range',v=>typeof v==='string'&&v.indexOf('no')===0,'The fault is beyond the unambiguous range and will appear folded back to a wrong, shorter distance. That is the usual cause of a phantom fault.'],
+  ['Resolution in distance (mm)',v=>v>100,'Only a tenth of a metre of resolution: two connectors closer together than that appear as one feature, and gating cannot separate them.'],
+  ['Error if the loss is ignored (dB)',v=>v>3,'The cable loss attenuates the echo twice, so this fault reads several decibels smaller than it is. A distant fault always looks milder than it turns out to be.'],
+  ['Span needed for 10 mm resolution (GHz)',v=>v>15,'Resolving to a centimetre would need more than fifteen gigahertz of span, which is a different instrument rather than a different setting.']]});
+
+A('group-delay',{page:'instr_analysers',
+ try:'shorten the pulse until it is wider than the resonator and watch it stretch.',
+ ok:'The pulse passes with its shape intact and simply arrives late.',
+ start:'The pulse is wider in frequency than the device, so its edges are cut off: what comes out is longer and softer than what went in. The pulse leaves more than a fifth longer than it arrived, which changes the turning angle and the excitation bandwidth together.',
+ rules:[
+  ['The pulse is wider than the device',v=>typeof v==='string'&&v.indexOf('yes')===0,'The pulse is wider in frequency than the device, so its edges are cut off: what comes out is longer and softer than what went in.'],
+  ['Stretching (×)',v=>v>1.2,'The pulse leaves more than a fifth longer than it arrived, which changes the turning angle and the excitation bandwidth together.'],
+  ['Aperture fine enough to see the shape',v=>typeof v==='string'&&v.indexOf('no')===0,'The measurement aperture is wider than the feature, so the group delay shape is being smoothed away. The reading is real but it is not the device.'],
+  ['Group delay here (ns)',v=>v>50,'Tens of nanoseconds of group delay is the same number as the ring-down, seen from the frequency side, and it costs the same dead time.']]});
+
+
+A('ground-loops',{page:'instr_shielding',
+ try:'shrink the loop, then break it, and watch the pickup fall by orders of magnitude.',
+ ok:'The loop is small enough, or broken, so the pickup stays under the signal.',
+ start:'The interference is not twenty decibels below the signal, so it will be visible on every trace. The area of the loop is the whole of the problem. The pickup is more than a tenth of the signal. Twisting halves the area turn by turn; a single earth leaves no loop at all; isolation leaves no conductor.',
+ rules:[
+  ['Clean enough',v=>typeof v==='string'&&v.indexOf('no')===0,'The interference is not twenty decibels below the signal, so it will be visible on every trace. The area of the loop is the whole of the problem.'],
+  ['As a fraction of the signal (%)',v=>v>10,'The pickup is more than a tenth of the signal. Twisting halves the area turn by turn; a single earth leaves no loop at all; isolation leaves no conductor.'],
+  ['Area of the loop (m²)',v=>v>1,'A loop of more than a square metre is an antenna for everything in the building, and no cable quality changes that.'],
+  ['Current circulating in the ground (A)',v=>v>.01,'Tens of milliamperes are circulating in the ground conductor. That current is what turns a shared earth into a shared signal.']]});
+
+A('shielding-effectiveness',{page:'instr_shielding',
+ try:'switch the source to a nearby loop and watch the reflection term almost vanish.',
+ ok:'The sheet gives plenty of shielding at this frequency, and nothing is undoing it.',
+ start:'The sheet gives plenty of shielding at this frequency, and nothing is undoing it.',
+ rules:[
+  ['What limits it',v=>typeof v==='string'&&v.indexOf('the hole')===0,'A hole or a cable, not the metal, is what limits this enclosure. That is the usual answer, and it is why shielding is a carpentry problem as much as a materials one.'],
+  ['Thickness in skin depths',v=>v<1,'The sheet is thinner than a skin depth, so absorption contributes almost nothing and only reflection is left.'],
+  ['Shielding effectiveness (dB)',v=>v<40,'Under forty decibels of shielding is modest: a factor of a hundred in field, which a sensitive input will still notice.'],
+  ['Field left inside (%)',v=>v>1,'More than a per cent of the field gets in. For a magnetic source at low frequency that is normal, and the cure is permeability rather than conductivity.']]});
+
+A('magnetic-shielding',{page:'instr_shielding',
+ try:'add a second shell with a gap and watch the factors multiply rather than add.',
+ ok:'The shield keeps the slow field out with margin, and the metal is not saturating.',
+ start:'More than a hundred nanotesla inside is a real field for a sensitive experiment: at an electron gyromagnetic ratio that is several kilohertz of linewidth.',
+ rules:[
+  ['Material saturating',v=>typeof v==='string'&&v.indexOf('yes')===0,'The wall is saturating, so the permeability collapses and the shield is worse than useless until it is degaussed.'],
+  ['Field inside (nT)',v=>v>100,'More than a hundred nanotesla inside is a real field for a sensitive experiment: at an electron gyromagnetic ratio that is several kilohertz of linewidth.'],
+  ['Shielding factor in all',v=>v<50,'A shielding factor under fifty is weak for mu-metal. Nesting multiplies where thickness only adds, so a second shell with a gap is the better spend.'],
+  ['In decibels',v=>v>60,'More than sixty decibels of magnetic shielding is serious work: annealing, degaussing and handling discipline all start to matter more than the catalogue number.']]});
+
+A('mains-hum',{page:'instr_shielding',
+ try:'swap the balance of magnetic and capacitive pickup and watch which harmonic leads.',
+ ok:'The hum sits far enough below the signal to leave alone.',
+ start:'The hum is within twenty decibels of the signal. Averaging will not help: it is locked to the mains and adds coherently, shot after shot. Averaging is doing nothing here, which is the signature of coherent interference rather than noise. Either break the lock to the mains or remove the route.',
+ rules:[
+  ['Signal to hum (dB)',v=>v<20,'The hum is within twenty decibels of the signal. Averaging will not help: it is locked to the mains and adds coherently, shot after shot.'],
+  ['Averaging helps',v=>typeof v==='string'&&v.indexOf('no')===0,'Averaging is doing nothing here, which is the signature of coherent interference rather than noise. Either break the lock to the mains or remove the route.'],
+  ['Strongest harmonic',v=>v>2,'The strongest line is a harmonic rather than the fundamental, which points at the power lead or a rectifier rather than at a loop or a stray wire.'],
+  ['Notch cost at the signal frequency (dB)',v=>v>.2,'The notch is taking a measurable bite out of the signal as well as the hum, and it rings for a long time after every pulse.']]});
+
+A('common-mode-rejection',{page:'instr_shielding',
+ try:'balance the two source impedances and watch the converted part disappear.',
+ ok:'The common mode is rejected well enough to stay under the signal.',
+ start:'What gets through is more than a tenth of the signal, which is a baseline that moves with everything happening on the mains. More than a hundred decibels of rejection would be needed, which no ordinary differential amplifier gives: reduce the common mode instead.',
+ rules:[
+  ['What dominates',v=>typeof v==='string'&&v.indexOf('the imbalance')===0,'The imbalance of the source, not the amplifier, is converting common mode into difference. A better amplifier buys nothing here; balancing the source does.'],
+  ['As a multiple of the signal',v=>v>.1,'What gets through is more than a tenth of the signal, which is a baseline that moves with everything happening on the mains.'],
+  ['Rejection at this frequency (dB)',v=>v<60,'Under sixty decibels of rejection at this frequency. A hundred decibels at direct current is no promise at all once the frequency rises.'],
+  ['Rejection needed for a tenth of the signal (dB)',v=>v>100,'More than a hundred decibels of rejection would be needed, which no ordinary differential amplifier gives: reduce the common mode instead.']]});
+
+A('screen-and-pigtail',{page:'instr_shielding',
+ try:'shorten the pigtail to nothing and watch the cable stop leaking.',
+ ok:'The screen is doing its job and the connection at the end is not undoing it.',
+ start:'A few centimetres of pigtail contribute more than the whole cable. A full circumferential clamp at the connector is the cheapest improvement in most installations. The interference getting in through the screen is within twenty decibels of the signal, which no amount of averaging will remove if it is mains-locked.',
+ rules:[
+  ['The pigtail is the problem',v=>typeof v==='string'&&v.indexOf('yes')===0,'A few centimetres of pigtail contribute more than the whole cable. A full circumferential clamp at the connector is the cheapest improvement in most installations.'],
+  ['Signal to interference (dB)',v=>v<20,'The interference getting in through the screen is within twenty decibels of the signal, which no amount of averaging will remove if it is mains-locked.'],
+  ['Total inside the cable (µV)',v=>v>10,'Over ten microvolts appearing on the inner conductor: a screen carries the interfering current, and the transfer impedance says how much of it becomes a voltage.'],
+  ['Voltage from the pigtail (µV)',v=>v>5,'The pigtail alone contributes several microvolts, and it does so as an inductance, so it gets worse with frequency however good the braid is.']]});
+
+A('cable-crosstalk',{page:'instr_shielding',
+ try:'drop the victim impedance and watch the capacitive coupling fall away.',
+ ok:'The two cables are far enough apart, and the victim low enough in impedance, to ignore.',
+ start:'The near end is within thirty decibels of the aggressor, which for a trigger beside a signal line is a pulse nobody asked for. At the knee of the aggressor’s edge the coupling is half a volt or more: fast edges couple most, so slowing the edge helps as much as moving the cable.',
+ rules:[
+  ['Near-end crosstalk (dB)',v=>v>-30,'The near end is within thirty decibels of the aggressor, which for a trigger beside a signal line is a pulse nobody asked for.'],
+  ['Which dominates',v=>typeof v==='string'&&v.indexOf('capacitive')===0,'The capacitive path dominates, so the cure is a lower victim impedance rather than more separation.'],
+  ['At the knee of the edge (V)',v=>v>.5,'At the knee of the aggressor’s edge the coupling is half a volt or more: fast edges couple most, so slowing the edge helps as much as moving the cable.'],
+  ['Mutual capacitance (pF)',v=>v>30,'Tens of picofarads of mutual capacitance over this run. Height above a ground plane matters more than separation here: halving the height halves the coupling.']]});
+
+A('power-line-filtering',{page:'instr_shielding',
+ try:'push the frequency past the self-resonance and watch the filter stop working.',
+ ok:'The filter is doing its job at this frequency and the leakage current is within the limit.',
+ start:'Under twenty decibels of common-mode attenuation. A filter is a deliberate mismatch, and it works only while the choke is large compared with the capacitors.',
+ rules:[
+  ['Within the leakage limit',v=>typeof v==='string'&&v.indexOf('no')===0,'The capacitors to earth leak more current than is allowed. That is a safety limit rather than an electrical one, and it is why you cannot simply fit a bigger one.'],
+  ['Common-mode attenuation (dB)',v=>v<20,'Under twenty decibels of common-mode attenuation. A filter is a deliberate mismatch, and it works only while the choke is large compared with the capacitors.'],
+  ['Self-resonance of the choke (MHz)',v=>v<1,'The choke self-resonates below a megahertz, so above that it is a capacitor and the filter has stopped filtering. Every filter has such a frequency; this one is low.'],
+  ['At its ninth harmonic (dB)',v=>v<30,'The filter does little at the ninth harmonic of the switching frequency, which is exactly where a switching supply is loudest.']]});
+
+A('finding-the-source',{page:'instr_shielding',
+ try:'halve the distance and watch a near-field source jump eighteen decibels.',
+ ok:'The probe sees the source clearly enough to walk towards it.',
+ start:'The source is below the analyser floor as set. A bigger loop, a preamplifier, or a narrower resolution bandwidth, before concluding there is nothing there.',
+ rules:[
+  ['Visible',v=>typeof v==='string'&&v.indexOf('no')===0,'The source is below the analyser floor as set. A bigger loop, a preamplifier, or a narrower resolution bandwidth, before concluding there is nothing there.'],
+  ['Above the analyser floor (dB)',v=>v>40,'The source is forty decibels above the floor, which is plenty to use the distance law on: halve the distance and a near-field source rises eighteen decibels.'],
+  ['Field at the probe (µA/m)',v=>v>1000,'A field of a milliampere a metre or more is a strong interferer at close range, and it is worth finding before anything is blamed on the sample.'],
+  ['Level at the analyser (dBm)',v=>v>-20,'Tens of microwatts into the analyser from a sniffer loop is a very strong source: check the attenuator before believing the shape of the spectrum.']]});
+
+A('cage-and-apertures',{page:'instr_shielding',
+ try:'shorten the longest seam and watch the enclosure improve twenty decibels a decade.',
+ ok:'The enclosure is limited by nothing worse than its ventilation, which is as it should be.',
+ start:'Under forty decibels from the whole enclosure. The metal is almost never the limit: the longest seam, the vents and the cable entries are. The vents give less than twenty decibels on their own. Depth is what buys attenuation here, which is why honeycomb replaced mesh.',
+ rules:[
+  ['What limits it',v=>typeof v==='string'&&v.indexOf('the cable')===0,'A cable through a hole carries the interference straight past everything. The enclosure is then worth nothing at all, which is the most common failure in practice.'],
+  ['Shielding of the enclosure (dB)',v=>v<40,'Under forty decibels from the whole enclosure. The metal is almost never the limit: the longest seam, the vents and the cable entries are.'],
+  ['Slot as a fraction of half a wavelength',v=>v>.3,'The longest seam is a third of a half wavelength or more, which is close enough to resonance to radiate efficiently.'],
+  ['Attenuation of a vent hole as a waveguide (dB)',v=>v<20,'The vents give less than twenty decibels on their own. Depth is what buys attenuation here, which is why honeycomb replaced mesh.']]});
+
+A('instrument-noise-budget',{page:'instr_shielding',
+ try:'average harder and watch the random terms fall while the hum stays exactly where it is.',
+ ok:'The budget is dominated by a random term, so averaging still buys something.',
+ start:'The hum is the limit, and averaging will never remove it. The next hour belongs to a shielded cable, a single earth point or a repetition rate unrelated to the mains. Under twenty decibels of signal to noise even after averaging, which is not enough to fit anything with confidence.',
+ rules:[
+  ['What limits the measurement',v=>typeof v==='string'&&v.indexOf('the hum')===0,'The hum is the limit, and averaging will never remove it. The next hour belongs to a shielded cable, a single earth point or a repetition rate unrelated to the mains.'],
+  ['Signal to noise (dB)',v=>v<20,'Under twenty decibels of signal to noise even after averaging, which is not enough to fit anything with confidence.'],
+  ['Coherent hum, unchanged by averaging (nV)',v=>v>100,'More than a hundred nanovolts of coherent interference. It adds in phase shot after shot, so it is the one term that time cannot help with.'],
+  ['Random noise in one shot (nV)',v=>v>1000,'A microvolt of random noise in one shot means a great many shots before anything appears. Halving the bandwidth buys as much as four times the averaging.']]});
+
+A('receiver-budget',{page:'instr_spectrometer',
+ try:'remove the loss in front of the first amplifier and watch the whole receiver improve.',
+ ok:'The first stage dominates and the loss in front of it is small.',
+ start:'More than a decibel of the noise figure is the switch, limiter or cable in front of the amplifier, and nothing downstream can recover it.',
+ rules:[
+  ['What that loss costs (dB)',v=>v>1,'More than a decibel of the noise figure is the switch, limiter or cable in front of the amplifier, and nothing downstream can recover it.'],
+  ['Noise figure of the receiver (dB)',v=>v>3,'Three decibels of noise figure halves the sensitivity of the instrument, which at the front of a spectrometer is the difference between a sample and no sample.'],
+  ['Total gain (dB)',v=>v<40,'Under forty decibels of gain in the chain risks letting the digitizer contribute: the rule is enough gain that it sees noise ten decibels above its own.'],
+  ['Signal lost to the first stage (%)',v=>v>30,'Nearly a third of the signal is lost before the first amplifier. That is sensitivity thrown away for the convenience of whatever is in the way.']]});
+
+A('dead-time',{page:'instr_spectrometer',
+ try:'lower the loaded quality factor and watch the ring-down and the dead time fall together.',
+ ok:'The receiver is back well before the decay you are trying to see.',
+ start:'The receiver is back well before the decay you are trying to see.',
+ rules:[
+  ['Can this decay be seen',v=>typeof v==='string'&&v.indexOf('no')===0,'The decay is gone before the receiver is back. Lower the quality factor, overcouple, or accept that this experiment needs a different resonator.'],
+  ['Signal lost during it (%)',v=>v>20,'A fifth of the signal has already decayed during the dead time, and what you fit afterwards is the tail of something you never saw the start of.'],
+  ['Total dead time (ns)',v=>v>1000,'A microsecond or more of dead time rules out most fast decays. It is the sum of four things, and it is worth knowing which one dominates.'],
+  ['Time to fall far enough (ns)',v=>v>500,'The resonator alone takes half a microsecond to empty far enough, so the electronics are not the problem here.']]});
+
+A('duty-and-heat',{page:'instr_spectrometer',
+ try:'shrink the resonator volume and watch the field rise for the same power.',
+ ok:'The pulse turns the spins about as far as intended without overheating anything.',
+ start:'The pulse turns the spins about as far as intended without overheating anything.',
+ rules:[
+  ['Turning angle actually produced (°)',v=>Math.abs(v-90)>20,'The pulse is not a ninety-degree pulse: either the length or the power needs adjusting before anything measured with it means much.'],
+  ['Temperature rise of a small aqueous sample (K/s)',v=>v>1,'A kelvin a second into a small aqueous sample is real heating, and it moves the resonance as well as the sample.'],
+  ['Average power (mW)',v=>v>1000,'More than a watt of average power into the resonator: the pulse power sets the turning angle, but it is this number that decides what melts.'],
+  ['Length of a π/2 pulse (ns)',v=>v>100,'A hundred nanoseconds for a ninety-degree pulse means an excitation bandwidth of a few megahertz, which is narrow for most spectra.']]});
+
+A('detection-and-cycling',{page:'instr_spectrometer',
+ try:'turn on a phase cycle with the receiver following the pulse and watch the image vanish.',
+ ok:'The detection is clean: image and offset are both well below the signal.',
+ start:'With a single step there is no cycle, so the detector offset and the image stay exactly as the hardware leaves them.',
+ rules:[
+  ['Cycle removes the offset',v=>typeof v==='string'&&v.indexOf('no')===0,'With a single step there is no cycle, so the detector offset and the image stay exactly as the hardware leaves them.'],
+  ['Image suppression in all (dB)',v=>v<30,'Under thirty decibels of image suppression puts a mirror excitation on the wrong side of the carrier. A cycle fixes in software what trimming never quite fixes in hardware.'],
+  ['Signal inside the detection bandwidth',v=>typeof v==='string'&&v.indexOf('no')===0,'The signal lies outside the detection bandwidth and will fold back to a wrong offset, whatever the cycling does.'],
+  ['Time cost of the cycle (×)',v=>v>8,'A cycle of eight steps or more multiplies the experiment time by the same factor, which is worth weighing against what it actually removes.']]});
+
+A('digitiser-settings',{page:'instr_spectrometer',
+ try:'add gain until the receiver noise is more than a bit and watch averaging start to work.',
+ ok:'The converter is dithered, filtered and filled well enough to keep what the chain delivers.',
+ start:'The converter is dithered, filtered and filled well enough to keep what the chain delivers.',
+ rules:[
+  ['Dithered properly',v=>typeof v==='string'&&v.indexOf('no')===0,'The receiver noise is less than a least significant bit, so the converter is quantizing rather than measuring. More gain in front, not more bits.'],
+  ['Aliasing',v=>typeof v==='string'&&v.indexOf('yes')===0,'The anti-alias filter passes above the Nyquist frequency, so anything up there folds in and cannot be removed afterwards.'],
+  ['Headroom to full scale (dB)',v=>v<6,'Less than six decibels to full scale leaves nothing for a transient: the first sample after a pulse is usually the biggest one.'],
+  ['Signal to noise in one shot (dB)',v=>v<0,'The signal is below the noise in a single shot, which is normal in this work but makes every setting on this page matter.']]});
+
+A('field-and-frequency',{page:'instr_spectrometer',
+ try:'lock the field and the frequency together and watch the residual collapse.',
+ ok:'Field and frequency are both stable enough for the line being measured.',
+ start:'More than ten milligauss of field drift: for an electron that is tens of kilohertz, and it is as bad as the same fraction on the source.',
+ rules:[
+  ['Good enough',v=>typeof v==='string'&&v.indexOf('no')===0,'The drift is more than a tenth of a linewidth, so lines will smear over the experiment and no averaging will sharpen them again.'],
+  ['As a fraction of the linewidth',v=>v>.1,'The residual drift is a measurable part of the linewidth. Over hours that is a broadening you will be tempted to interpret.'],
+  ['Position in a sweep this moves the line (%)',v=>v>1,'The drift moves the line by more than a per cent of the sweep width, which is enough to misread a splitting.'],
+  ['Field drift in gauss',v=>v>.01,'More than ten milligauss of field drift: for an electron that is tens of kilohertz, and it is as bad as the same fraction on the source.']]});
+
+A('timing-budget',{page:'instr_spectrometer',
+ try:'match the trigger path to the signal path and watch the skew go to zero.',
+ ok:'The skew is known and the jitter is inside the phase precision you asked for.',
+ start:'The jitter is outside the phase precision you asked for. At microwave frequencies a picosecond is well over a degree, so this is a demanding requirement. More than five degrees of carrier phase, shot to shot, from timing jitter alone. Phase cycling cannot repair what is random between shots.',
+ rules:[
+  ['Within it',v=>typeof v==='string'&&v.indexOf('no')===0,'The jitter is outside the phase precision you asked for. At microwave frequencies a picosecond is well over a degree, so this is a demanding requirement.'],
+  ['Jitter as a phase at the carrier (°)',v=>v>5,'More than five degrees of carrier phase, shot to shot, from timing jitter alone. Phase cycling cannot repair what is random between shots.'],
+  ['Skew between them (ns)',v=>Math.abs(v)>5,'Several nanoseconds of skew between the pulse and the trigger appears as an offset in every time axis you plot until it is measured and subtracted.'],
+  ['Delay to the resonator (ns)',v=>v>100,'More than a hundred nanoseconds from trigger to resonator, which has to come out of the pre-trigger somewhere.']]});
+
+A('spin-sensitivity',{page:'instr_spectrometer',
+ try:'cool the sample and watch the polarization, and with it the signal, rise.',
+ ok:'There is enough signal here to see in a single shot.',
+ start:'A microvolt of noise at the detector: either the bandwidth is wide or the receiver is hot, and both are easier to fix than the polarization.',
+ rules:[
+  ['Signal to noise in one shot',v=>v<1,'The signal is below the noise in a single shot, so everything depends on averaging, and averaging costs the square of what it buys.'],
+  ['Polarization',v=>v<1e-3,'Fewer than one spin in a thousand contributes at this temperature and frequency. Cooling is the single largest lever on this page.'],
+  ['Spins needed for a signal to noise of one',v=>v>1e12,'A million million spins for a signal to noise of one is a lot of sample. A smaller resonator concentrates the field and improves this directly.'],
+  ['Noise voltage (nV)',v=>v>1000,'A microvolt of noise at the detector: either the bandwidth is wide or the receiver is hot, and both are easier to fix than the polarization.']]});
+
+A('receiver-protection',{page:'instr_spectrometer',
+ try:'lower the leakage round through the resonator and watch what reaches the amplifier.',
+ ok:'The amplifier survives the pulse and stays linear, which is the goal.',
+ start:'The amplifier survives but is compressed, and a compressed amplifier is a blind one: that compression is dead time by another name. The path round through the resonator is carrying more than a tenth of a watt, which is the route people forget when they add isolation to the switch.',
+ rules:[
+  ['Amplifier survives',v=>typeof v==='string'&&v.indexOf('no')===0,'The amplifier does not survive this. More isolation, a second limiter stage, or no more pulses until the fault is found.'],
+  ['Amplifier stays linear',v=>typeof v==='string'&&v.indexOf('no')===0,'The amplifier survives but is compressed, and a compressed amplifier is a blind one: that compression is dead time by another name.'],
+  ['Margin to damage (dB)',v=>v<10,'Under ten decibels of margin to the damage level is not margin: one mistuned resonator or one failed switch and the input stage is gone.'],
+  ['Leaking round through the resonator (dBm)',v=>v>20,'The path round through the resonator is carrying more than a tenth of a watt, which is the route people forget when they add isolation to the switch.']]});
+
+A('commissioning',{page:'instr_spectrometer',
+ try:'fix the first failing test and watch the ones below it become meaningful.',
+ ok:'Every acceptance test passes, so the instrument is ready for a sample whose answer you know.',
+ start:'The resonator is more than a part in ten thousand from where it should be. Nothing measured below this test means anything until it is retuned.',
+ rules:[
+  ['Resonance offset (ppm)',v=>Math.abs(v)>100,'The resonator is more than a part in ten thousand from where it should be. Nothing measured below this test means anything until it is retuned.'],
+  ['Power error implied by the pulse length (dB)',v=>Math.abs(v)>1,'The pulse length implies the power is more than a decibel from what it should be: either the amplifier is not delivering it or the resonator is not what you think.'],
+  ['Hum as a fraction of the signal (%)',v=>v>10,'Hum is more than a tenth of the signal, which will dominate anything you average. A ground loop or a screen earthed at both ends, in that order of likelihood.'],
+  ['Noise figure margin (dB)',v=>v<0,'The receiver noise figure is above three decibels, so the instrument starts out having thrown away half its sensitivity.']]});
+
+A('time-to-result',{page:'instr_spectrometer',
+ try:'improve the single-shot signal to noise and watch the experiment time fall as its square.',
+ ok:'The experiment fits in a reasonable stretch of time as it stands.',
+ start:'This experiment will not finish in a sensible time. Past a day or two, averaging is the wrong lever: cool the sample, shrink the resonator or narrow the bandwidth. More than a day of measurement, over which drift rather than noise usually becomes the thing that limits the answer.',
+ rules:[
+  ['Feasible',v=>typeof v==='string'&&v.indexOf('no')===0,'This experiment will not finish in a sensible time. Past a day or two, averaging is the wrong lever: cool the sample, shrink the resonator or narrow the bandwidth.'],
+  ['Time in all (hours)',v=>v>24,'More than a day of measurement, over which drift rather than noise usually becomes the thing that limits the answer.'],
+  ['Shots needed per point',v=>v>10000,'Ten thousand shots a point or more: signal to noise grows as the square root of time, which is why the last factor of two is always the expensive one.'],
+  ['Repetition delay (ms)',v=>v>100,'A repetition delay of a tenth of a second or more makes relaxation, not electronics, the thing that sets how long this takes.']]});
+
 })();
