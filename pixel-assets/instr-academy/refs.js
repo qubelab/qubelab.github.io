@@ -2,6 +2,12 @@
    manufacturers' primers, which carry none. */
 Object.assign(QSeq.refs,{
 "bennett1948":{"a": "W. R. Bennett", "t": "Spectra of Quantized Signals", "j": "Bell System Technical Journal", "v": "27", "p": "446–472", "y": 1948, "d": "10.1002/j.1538-7305.1948.tb01340.x"},
+"allan1966":{"a": "D. W. Allan", "t": "Statistics of atomic frequency standards", "j": "Proceedings of the IEEE", "v": "54", "p": "221\u2013230", "y": 1966, "d": "10.1109/proc.1966.4634"},
+"leeson1966":{"a": "D. B. Leeson", "t": "A simple model of feedback oscillator noise spectrum", "j": "Proceedings of the IEEE", "v": "54", "p": "329\u2013330", "y": 1966, "d": "10.1109/proc.1966.4682"},
+"rohde2021":{"a": "U. L. Rohde, E. Rubiola, J. C. Whitaker", "t": "Microwave and Wireless Synthesizers: Theory and Design, 2nd edition", "j": "Wiley", "y": 2021},
+"cripps2006":{"a": "S. C. Cripps", "t": "RF Power Amplifiers for Wireless Communications, 2nd edition", "j": "Artech House", "y": 2006},
+"maas2003":{"a": "S. A. Maas", "t": "Nonlinear Microwave and RF Circuits, 2nd edition", "j": "Artech House", "y": 2003},
+"schweiger2001":{"a": "A. Schweiger, G. Jeschke", "t": "Principles of Pulse Electron Paramagnetic Resonance", "j": "Oxford University Press", "y": 2001},
 "friis1944":{"a": "H. T. Friis", "t": "Noise Figures of Radio Receivers", "j": "Proceedings of the IRE", "v": "32", "p": "419–422", "y": 1944, "d": "10.1109/jrproc.1944.232049"},
 "harris1978":{"a": "F. J. Harris", "t": "On the use of windows for harmonic analysis with the discrete Fourier transform", "j": "Proceedings of the IEEE", "v": "66", "p": "51–83", "y": 1978, "d": "10.1109/proc.1978.10837"},
 "horowitz2015":{"a": "P. Horowitz, W. Hill", "t": "The Art of Electronics, 3rd edition", "j": "Cambridge University Press", "y": 2015},
