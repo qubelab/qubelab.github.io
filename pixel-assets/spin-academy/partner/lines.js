@@ -5290,4 +5290,116 @@ A('a-pipeline-that-can-be-run-again',{page:'micro_volumes',
   ['Attempts landing within 1 per cent (%)',v=>v<25,'Fewer than a quarter of the attempts land within one per cent of the original. Anyone trying to repeat this, including its own authors in a year, would get a different number.'],
   ['With the settings, spread (%)',(v,p,m)=>v<0.6*m['With nothing recorded, spread (%)']&&v>0,'Recording the settings helps a great deal and does not finish the job: software versions change behaviour, so the versions belong in the record too.'],
   ['Worst attempt (%)',v=>v>25,'The worst attempt is a quarter away from the original. A pipeline with this much slack can produce whichever answer the analyst expects, without anybody intending it.']]});
+
+/* Microscopy Academy: movies, tracking and dynamics */
+
+A('spot-detection',{page:'micro_movies',
+ try:'drop the threshold towards the best value and watch the missed spots come back.',
+ ok:'Nine spots in ten found and nothing false, which is a conservative threshold.',
+ start:'The threshold is well away from the best compromise here. There is no setting that finds everything and invents nothing; which way to err depends on what the tracks are for.',
+ rules:[
+  ['False',(v,p,m)=>v>0.1*m['Spots drawn'],'A tenth or more of the detections are false. In tracking, a false spot does more than add a point: it steals a link and breaks a track.'],
+  ['Found share of the real spots (%)',v=>v<70,'Nearly a third of the spots are missed. Missed frames become gaps, and gaps become two short tracks where there was one molecule.'],
+  ['Best threshold by both measures (%)',(v,p)=>Math.abs(p.th-v)>10,'The threshold is well away from the best compromise here. There is no setting that finds everything and invents nothing; which way to err depends on what the tracks are for.'],
+  ['Signal to noise of one spot',v=>v<5,'A weak spot against the background. Below about five, detection becomes a matter of how much noise you are willing to call signal.']]});
+
+A('localisation-precision',{page:'micro_movies',
+ try:'switch to the centre of mass and watch the precision fall behind the fit.',
+ ok:'A few nanometres of precision from five hundred photons: fifty times better than the spot width.',
+ start:'The measured precision matches the theory, which is the spot width over the root of the photons, with background added. Localization is not resolution: a single spot can be placed far more precisely than two can be separated. The molecule is placed more than twenty times finer than the spot it makes. Every super-resolution method built on single molecules rests on this one fact.',
+ rules:[
+  ['Precision measured (nm)',(v,p,m)=>Math.abs(v-m['Precision expected including background (nm)'])<0.3*v,'The measured precision matches the theory, which is the spot width over the root of the photons, with background added. Localization is not resolution: a single spot can be placed far more precisely than two can be separated.'],
+  ['Improvement over the spot width',v=>v>20,'The molecule is placed more than twenty times finer than the spot it makes. Every super-resolution method built on single molecules rests on this one fact.'],
+  ['Precision measured (nm)',(v,p,m)=>v>2*m['Precision expected including background (nm)'],'Worse than theory allows, which is what the centre of mass gives: it is pulled by the background in the corners of the window, while a fit is not.'],
+  ['Pixel in the sample (nm)',(v,p,m)=>v>m['Standard width of the spot (nm)'],'The pixel is larger than the standard width of the spot, so the position within the pixel is poorly determined: there is an optimum pixel size for localization, and it is about this width.']]});
+
+A('linking-frame-to-frame',{page:'micro_movies',
+ try:'allow a very large step and watch the links start going to the wrong molecule.',
+ ok:'Nineteen links in twenty are right, with the step well below the distance between molecules.',
+ start:'Nineteen links in twenty are right, with the step well below the distance between molecules.',
+ rules:[
+  ['Share of links that are right (%)',v=>v<90,'A tenth of the links are wrong, and a wrong link puts one molecule\u2019s path into another\u2019s track. Diffusion coefficients from mixed tracks come out too large.'],
+  ['Step divided by that distance',v=>v>0.3,'The step between frames is a sizeable fraction of the distance between molecules, which is the regime where linking stops being solvable. The fix is a faster frame rate or a sparser sample, not a cleverer algorithm.'],
+  ['Largest step allowed (\u00b5m)',(v,p,m)=>v>4*m['Typical step between frames (\u00b5m)'],'The search radius is several times the typical step, so the tracker is free to choose distant partners: generosity here buys wrong links rather than longer tracks.'],
+  ['Spots left unlinked',(v,p,m)=>v>0.1*m['Links made correctly'],'Many spots are left unlinked, which usually means the search radius is too small for the fastest molecules: the slow ones link and the fast ones are lost, which biases the result.']]});
+
+A('gap-closing',{page:'micro_movies',
+ try:'allow gaps of several frames and watch the tracks join up again.',
+ ok:'Three quarters of the tracks hold a single molecule, with gaps of one frame bridged.',
+ start:'Several times more tracks than molecules, which is a movie cut into pieces. Any statistic computed per track is then a statistic about blinking.',
+ rules:[
+  ['Tracks holding only one molecule (%)',v=>v<70,'Nearly a third of the tracks mix molecules. Bridging gaps generously joins the wrong pieces, and the joins are invisible once the track is drawn.'],
+  ['Mean length of a track (frames)',(v,p,m)=>v<0.5*m['Longest piece of each molecule, on average (frames)'],'The tracks are far shorter than the molecules\u2019 own unbroken pieces, so gap closing is not bridging what it could. Short tracks bias everything: long tracks belong to slow molecules.'],
+  ['Frames a gap may span',(v,p,m)=>v===0&&m['Chance of missing a spot (%)']>10,'No gaps allowed while a fifth of the spots are missed. Every miss ends a track, and the track-length distribution then measures the detector rather than the molecule.'],
+  ['Tracks built',(v,p,m)=>v>2*m['Molecules'],'Several times more tracks than molecules, which is a movie cut into pieces. Any statistic computed per track is then a statistic about blinking.']]});
+
+A('mean-squared-displacement',{page:'micro_movies',
+ try:'fit forty lags instead of four and watch the estimate get noisier, not better.',
+ ok:'The diffusion coefficient comes back within a few per cent from the first four lags.',
+ start:'Within a tenth of the true coefficient. The first few lags carry almost all the information, because the long lags are averages over very few independent steps. The single-track values scatter by a quarter or more about their mean, and that is not a biological spread: a track of this length cannot estimate a coefficient better than that, even for identical molecules.',
+ rules:[
+  ['Error (%)',v=>Math.abs(v)<10,'Within a tenth of the true coefficient. The first few lags carry almost all the information, because the long lags are averages over very few independent steps.'],
+  ['Relative spread (%)',v=>v>25,'The single-track values scatter by a quarter or more about their mean, and that is not a biological spread: a track of this length cannot estimate a coefficient better than that, even for identical molecules.'],
+  ['Lags used in the fit',(v,p,m)=>v>0.25*p.len,'Fitting a large fraction of the available lags. The long lags are strongly correlated with each other and nearly empty of new information, so they add noise and bias rather than precision.'],
+  ['Points behind the longest lag',v=>v<30,'Few independent displacements behind the longest lag used. That point looks like data and is mostly accident.']]});
+
+A('localisation-error-in-msd',{page:'micro_movies',
+ try:'take the first lag alone with no correction and watch it read low.',
+ ok:'The fitted slope is right; the first lag alone would be a quarter low.',
+ start:'The uncorrected first lag is well off and the fitted slope is right. Two errors act here: localization noise adds to the displacement and motion during the exposure subtracts from it, and their sum sits in the intercept. A negative intercept, which is not an error: motion blur during the exposure removes more than the localization noise adds. It is the clearest sign that the exposure is a large part of the frame.',
+ rules:[
+  ['Error of the uncorrected answer (%)',(v,p,m)=>Math.abs(v)>10&&Math.abs(m['Error of the fitted slope (%)'])<5,'The uncorrected first lag is well off and the fitted slope is right. Two errors act here: localization noise adds to the displacement and motion during the exposure subtracts from it, and their sum sits in the intercept.'],
+  ['Intercept measured (\u00b5m\u00b2)',(v,p,m)=>typeof v==='number'&&v<0,'A negative intercept, which is not an error: motion blur during the exposure removes more than the localization noise adds. It is the clearest sign that the exposure is a large part of the frame.'],
+  ['Intercept measured (\u00b5m\u00b2)',(v,p,m)=>typeof v==='number'&&typeof m['Intercept expected, noise minus blur (\u00b5m\u00b2)']==='number'&&Math.abs(v-m['Intercept expected, noise minus blur (\u00b5m\u00b2)'])>0.5*Math.abs(v),'The intercept does not match what noise and blur predict, so something else is in it: confinement or a second population will both do that.'],
+  ['Localisation error (nm)',(v,p)=>v>0.3*Math.sqrt(2*p.D*p.dt)*1000,'The localization error is approaching the step between frames. In that regime the displacement is mostly noise and the diffusion coefficient is mostly a measurement of the microscope.']]});
+
+A('confined-and-directed',{page:'micro_movies',
+ try:'choose confined motion and watch the curve flatten into a plateau.',
+ ok:'Free diffusion: the curve is straight, with an exponent of one.',
+ start:'The plateau implies a corral of quite the wrong size. A plateau fitted from few long lags is a poor estimator, and tracks shorter than the confinement time do not show one at all. The long lags imply a drift that is not there. Any finite set of random walks shows an apparent direction, which is why directed motion needs a test, not an eye.',
+ rules:[
+  ['Exponent of the curve',v=>v<0.8,'An exponent well below one. Confinement, crowding and obstacles all do this, and the mean squared displacement alone cannot say which: they differ in how the curve bends, not in that it bends.'],
+  ['Exponent of the curve',v=>v>1.2,'An exponent above one, which means directed motion: flow, or a motor, or an uncorrected drift of the stage. The third of those is the one to rule out first.'],
+  ['Corral size that plateau would imply (\u00b5m)',(v,p,m)=>typeof m['Corral size put in']==='number'&&m['Corral size put in']>0&&Math.abs(v-m['Corral size put in'])>0.5*m['Corral size put in'],'The plateau implies a corral of quite the wrong size. A plateau fitted from few long lags is a poor estimator, and tracks shorter than the confinement time do not show one at all.'],
+  ['Speed the longest lags would imply (\u00b5m/s)',(v,p,m)=>v>0.1&&m['Speed put in']===0,'The long lags imply a drift that is not there. Any finite set of random walks shows an apparent direction, which is why directed motion needs a test, not an eye.']]});
+
+A('cell-tracking-divisions',{page:'micro_movies',
+ try:'forbid the tracks to split and watch the lineage break at every division.',
+ ok:'Most divisions found, with almost every link correct and no cell left unconnected.',
+ start:'Most divisions found, with almost every link correct and no cell left unconnected.',
+ rules:[
+  ['Share of divisions found (%)',v=>v<70,'Nearly a third of the divisions are missed, so the lineage is wrong wherever that happened. A missed division turns a mother and daughter into one continuing cell and leaves the other as a new arrival.'],
+  ['Divisions found',(v,p)=>typeof p.split==='string'&&p.split.indexOf('No')>=0,'Splitting is not allowed, so a division cannot be represented at all: the tracker must either drop one daughter or start a new track. Lineage work needs a tracker that can branch.'],
+  ['Links to the wrong cell',(v,p,m)=>v>0.02*m['Links made correctly'],'More than a fiftieth of the links go to the wrong cell. In a lineage an error does not stay local: everything after it belongs to the wrong ancestor.'],
+  ['Doubling time (frames)',(v,p,m)=>v<m['Cells at the start'],'A doubling time of only a few frames, so the population changes faster than the tracker is sampling it: cells divide between frames and their identity cannot be followed.']]});
+
+A('drift-correction',{page:'micro_movies',
+ try:'turn the correction off and watch the drift become a diffusion coefficient.',
+ ok:'The markers recover the drift to within a tenth of a pixel, and the coefficient is right.',
+ start:'The drift is recovered to within half a pixel. Fixed markers are the reliable way: the whole-picture method works only while the sample itself is not moving. A fast drift. Over a long movie that is many spot widths, and a drift of one spot width is already enough to ruin a localization measurement.',
+ rules:[
+  ['Error of the coefficient (%)',v=>Math.abs(v)>15,'The diffusion coefficient is out by more than a sixth. Uncorrected drift adds a directed component to every track, and it inflates the coefficient while looking like motion.'],
+  ['Drift found in the last frame (pixels)',(v,p,m)=>Math.abs(v-m['True drift in the last frame (pixels)'])<0.5,'The drift is recovered to within half a pixel. Fixed markers are the reliable way: the whole-picture method works only while the sample itself is not moving.'],
+  ['Markers used',(v,p)=>v===0&&typeof p.meth==='string'&&p.meth.indexOf('Markers')>=0,'Marker correction with no markers in the field. Beads on the coverslip cost nothing and are the difference between a measured drift and a guessed one.'],
+  ['Drift speed (\u00b5m/s)',(v,p,m)=>v>0.3,'A fast drift. Over a long movie that is many spot widths, and a drift of one spot width is already enough to ruin a localization measurement.']]});
+
+A('intensity-steps',{page:'micro_movies',
+ try:'raise the photons per fluorophore and watch the steps separate from the noise.',
+ ok:'Only some of the bleaching steps are resolved, so the count from steps is low.',
+ start:'Not every bleaching step is found, so the count comes out low. Counting by steps is biased downwards whenever two bleach together or a step hides in the noise. The step is only a few times the noise. Step counting needs a clear margin, which is why the method is limited to a handful of molecules rather than dozens.',
+ rules:[
+  ['Steps found',(v,p,m)=>v<m['Steps that really happened'],'Not every bleaching step is found, so the count comes out low. Counting by steps is biased downwards whenever two bleach together or a step hides in the noise.'],
+  ['Step divided by noise',v=>v<4,'The step is only a few times the noise. Step counting needs a clear margin, which is why the method is limited to a handful of molecules rather than dozens.'],
+  ['Molecules counted from the steps',(v,p,m)=>v===m['Fluorophores put in'],'The count is exactly right, which is what this method can do when the steps are clean. It has the advantage over brightness that it does not depend on how bright one fluorophore is.'],
+  ['Molecules from the brightness of the first frames',(v,p,m)=>Math.abs(v-m['Molecules counted from the steps'])>1,'The two counts disagree, and that disagreement is the useful part: brightness needs a calibration for one molecule, steps need them to bleach one at a time.']]});
+
+A('recovery-after-bleaching',{page:'micro_movies',
+ try:'make part of the population immobile and watch the recovery stop short of full.',
+ ok:'The half time gives the diffusion coefficient back, and the plateau gives the mobile fraction.',
+ start:'The plateau recovers the mobile fraction. That is what the incomplete recovery means: the part that never returns was never free to move.',
+ rules:[
+  ['from the plateau (%)',(v,p,m)=>Math.abs(v-m['Share that can move, put in (%)'])<10,'The plateau recovers the mobile fraction. That is what the incomplete recovery means: the part that never returns was never free to move.'],
+  ['Frames before the half time',v=>v<5,'Only a few frames before half the recovery is over, so the fast part of the curve is barely sampled. A faster frame rate, or a larger bleached spot, is what measures this properly.'],
+  ['Error (%)',v=>Math.abs(v)>20,'The coefficient is well off. Recovery analysis assumes the bleaching was instantaneous and the spot sharply defined, and both assumptions fail for fast diffusion.'],
+  ['Brightness just after bleaching (share)',v=>v>0.6,'A shallow bleach. There is little contrast to recover, so the fitted half time rests on a small difference between large numbers.']]});
 })();
