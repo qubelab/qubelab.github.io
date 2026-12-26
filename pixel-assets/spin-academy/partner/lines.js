@@ -7250,4 +7250,566 @@ A('heart-field',{page:'mag_induction',
   ['Events needed for signal / noise = 3',v=>v>100,'Hundreds of averaged events are needed, which is ordinary for evoked responses and impossible for a single heartbeat. What can be measured in one shot and what needs averaging is the practical divide in this field.'],
   ['Depth from this distance (cm)',(v,p)=>Math.abs(v-p.d)<0.3*p.d,'The spacing of the two extrema recovers the depth of the current dipole, which is the simplest form of source localization: the field pattern above the body encodes where the current is.'],
   ['Signal / noise',v=>v<3,'Below a usable signal-to-noise. More averaging, a quieter sensor or a shallower source are the options, and only the first is usually available.']]});
+
+/* Quantum Chemistry Academy: the self-consistent field */
+
+A('gaussian-basis',{page:'qchem_scf',
+ try:'drop to one Gaussian and look at the density at the nucleus.',
+ ok:'Three Gaussians: eight kilojoules out, and the cusp still missing.',
+ start:'The density at the nucleus is well short, because a sum of Gaussians is flat there while the true orbital has a cusp. No number of Gaussians fixes that, which is why properties at the nucleus — hyperfine couplings among them — need specially built basis sets. Better than 0.999 overlap, which is why the Gaussian approximation is tolerated at all. The shape is right nearly everywhere; it is wrong exactly where the cusp is.',
+ rules:[
+  ['Density at the nucleus, share of the exact (%)',v=>v<90,'The density at the nucleus is well short, because a sum of Gaussians is flat there while the true orbital has a cusp. No number of Gaussians fixes that, which is why properties at the nucleus — hyperfine couplings among them — need specially built basis sets.'],
+  ['Error (kJ/mol)',v=>v<2,'Within a couple of kilojoules of the exact energy. The energy is forgiving: it is an integral over all space, so the small region near the nucleus where the fit is worst contributes little.'],
+  ['Overlap with the exact orbital',v=>v>0.999,'Better than 0.999 overlap, which is why the Gaussian approximation is tolerated at all. The shape is right nearly everywhere; it is wrong exactly where the cusp is.'],
+  ['Error (kJ/mol)',v=>v>50,'Tens of kilojoules out. One or two Gaussians cannot reproduce both the peak and the tail of an exponential, and chemistry happens in the tail.']]});
+
+A('hartree-fock',{page:'qchem_scf',
+ try:'stretch the bond by half and watch the virial ratio drift from two.',
+ ok:'Water in 6-31G: thirteen basis functions and a dipole well above experiment.',
+ start:'Hartree-Fock overestimates the dipole of water: 1.85 debye is the measured value. Neglecting correlation makes the wavefunction too ionic, and that bias runs through most Hartree-Fock properties. A positive LUMO energy, which is normal for Hartree-Fock in a small basis: the virtual orbital describes an electron added to the neutral molecule’s field rather than an anion, so it is not an electron affinity.',
+ rules:[
+  ['Virial ratio \u2212V/T',v=>Math.abs(v-2)>0.01,'The virial ratio has drifted from two, which means the geometry is not at the variational minimum for this basis. At equilibrium a well-converged calculation gives exactly two, so this is a useful check that nothing has gone wrong.'],
+  ['Dipole moment (D)',(v,p)=>typeof p.m==='string'&&p.m.indexOf('H\u2082O')>=0&&v>2.2,'Hartree-Fock overestimates the dipole of water: 1.85 debye is the measured value. Neglecting correlation makes the wavefunction too ionic, and that bias runs through most Hartree-Fock properties.'],
+  ['Two-electron integrals',v=>v>100000,'More than a hundred thousand integrals, growing as the fourth power of the basis. That scaling is what the screening experiment is about and what made early quantum chemistry an exercise in disk management.'],
+  ['LUMO (eV)',v=>v>0,'A positive LUMO energy, which is normal for Hartree-Fock in a small basis: the virtual orbital describes an electron added to the neutral molecule\u2019s field rather than an anion, so it is not an electron affinity.']]});
+
+A('scf-convergence',{page:'qchem_scf',
+ try:'compare the plain iteration with DIIS at a stretched geometry.',
+ ok:'Plain iteration fails in sixty cycles; DIIS converges in fourteen.',
+ start:'The plain iteration does not converge at all. It oscillates between two densities, each the best answer to the other, and that is the ordinary failure mode of a bare self-consistent field at a stretched geometry. DIIS converges several times faster than damping. It extrapolates from the error vectors of past iterations rather than slowing the step, which is why it has been the default since Pulay introduced it in 1980.',
+ rules:[
+  ['Cycles, plain',v=>typeof v==='string'&&v.indexOf('not')>=0,'The plain iteration does not converge at all. It oscillates between two densities, each the best answer to the other, and that is the ordinary failure mode of a bare self-consistent field at a stretched geometry.'],
+  ['Cycles, DIIS',(v,p,m)=>Number(v)>0&&Number(m['Cycles, damped'])>0&&Number(v)<0.5*Number(m['Cycles, damped']),'DIIS converges several times faster than damping. It extrapolates from the error vectors of past iterations rather than slowing the step, which is why it has been the default since Pulay introduced it in 1980.'],
+  ['HOMO\u2013LUMO gap (eV)',v=>v<3,'A small gap, which is the real reason for the trouble: nearly degenerate occupied and virtual orbitals make the iteration unstable, and the fix is a better algorithm or a better starting guess.'],
+  ['Swing of the plain iteration at the end (hartree)',v=>v>0.1,'The plain iteration is swinging by more than a tenth of a hartree between cycles. Worth looking at which orbitals are swapping: this is usually two levels trading occupancy.']]});
+
+A('basis-set-limit',{page:'qchem_scf',
+ try:'reduce the basis to two functions and watch the error grow a hundredfold.',
+ ok:'A kilojoule from the Hartree-Fock limit, and a hundred still missing.',
+ start:'The correlation energy is far larger than the remaining basis-set error, which is the central fact of the subject: converging Hartree-Fock perfectly still leaves the harder problem untouched.',
+ rules:[
+  ['Correlation energy (kJ/mol)',(v,p,m)=>Math.abs(v)>50*Math.abs(m['Error of the largest set (kJ/mol)']),'The correlation energy is far larger than the remaining basis-set error, which is the central fact of the subject: converging Hartree-Fock perfectly still leaves the harder problem untouched.'],
+  ['Error of the largest set (kJ/mol)',v=>v>20,'Twenty kilojoules or more from the Hartree-Fock limit, so the basis is the limiting error here rather than the method. Both have to be converged, and in that order.'],
+  ['Ratio of the exponents',v=>v>5,'A wide spacing between exponents, which leaves gaps in the radial description. Even-tempered sets use a ratio nearer two or three for this reason.'],
+  ['Error of the largest set (kJ/mol)',v=>v<0.5,'Essentially at the Hartree-Fock limit. For an atom with a few s functions that is achievable; for a molecule it is not, which is why extrapolation schemes exist.']]});
+
+A('superposition-error',{page:'qchem_scf',
+ try:'switch to the smaller basis and watch the false attraction grow.',
+ ok:'A thirteen kilojoule binding that is entirely superposition error.',
+ start:'The superposition error exceeds the apparent binding, so the uncorrected curve is a basis-set artefact rather than a bond. Each monomer borrows the other’s functions and lowers its own energy, and nothing physical has happened. The corrected and uncorrected minima sit at different distances, so the error changes the geometry as well as the energy. Counterpoise correction has to be applied along the whole curve, not at one point.',
+ rules:[
+  ['Superposition error (kJ/mol)',(v,p,m)=>Math.abs(v)>Math.abs(m['Binding, uncorrected (kJ/mol)']),'The superposition error exceeds the apparent binding, so the uncorrected curve is a basis-set artefact rather than a bond. Each monomer borrows the other\u2019s functions and lowers its own energy, and nothing physical has happened.'],
+  ['Distances of these points (\u00c5)',(v,p)=>typeof v==='string','The corrected and uncorrected minima sit at different distances, so the error changes the geometry as well as the energy. Counterpoise correction has to be applied along the whole curve, not at one point.'],
+  ['Binding, corrected (kJ/mol)',v=>v<0,'After correction there is no binding at all. For a dispersion-bound pair that is expected at this level: Hartree-Fock has no dispersion, so a correct calculation of it gives nothing.'],
+  ['Superposition error (kJ/mol)',v=>Math.abs(v)<1,'Barely any superposition error, which means the basis is large enough that neither monomer needs its partner\u2019s functions. That is the only real cure.']]});
+
+A('koopmans',{page:'qchem_scf',
+ try:'compare the orbital energy with the actual energy difference.',
+ ok:'Koopmans is a volt too high; the energy difference is a volt and a half too low.',
+ start:'More than one and a half volts of orbital relaxation, which is what Koopmans’ theorem neglects by assuming the remaining orbitals do not move. It makes the ionization energy too large, and correlation error pushes the other way. Koopmans does better than the explicit energy difference, which happens more often than it should: relaxation and correlation errors have opposite signs and partly cancel. The agreement is a cancellation, not an accuracy.',
+ rules:[
+  ['Relaxation energy of the ion (eV)',v=>v>1.5,'More than one and a half volts of orbital relaxation, which is what Koopmans\u2019 theorem neglects by assuming the remaining orbitals do not move. It makes the ionization energy too large, and correlation error pushes the other way.'],
+  ['Error of Koopmans (eV)',(v,p,m)=>Math.abs(v)<Math.abs(m['Error of the energy difference (eV)']),'Koopmans does better than the explicit energy difference, which happens more often than it should: relaxation and correlation errors have opposite signs and partly cancel. The agreement is a cancellation, not an accuracy.'],
+  ['Error of Koopmans (eV)',v=>Math.abs(v)>2,'More than two volts out. Koopmans is a guide to the ordering of photoelectron bands rather than to their positions, and for some molecules it gets even the ordering wrong.'],
+  ['Different valence levels',v=>v>5,'Several distinct valence levels, which is what a photoelectron spectrum resolves. Assigning those bands to orbitals is the historical use of this theorem.']]});
+
+A('broken-symmetry',{page:'qchem_scf',
+ try:'come in below the Coulson-Fischer point and watch the two solutions merge.',
+ ok:'Past the Coulson-Fischer point: the unrestricted solution is lower and spin-contaminated.',
+ start:'The unrestricted solution is spin-contaminated: it is not an eigenfunction of total spin. That is the price of breaking symmetry to get the dissociation right, and it is the same trick used for antiferromagnetic coupling in the exchange experiment. The restricted curve underestimates the bond energy, and at long range it fails completely: it keeps the electrons paired and dissociates to ions. This is the classic illustration of why a single determinant is not enough.',
+ rules:[
+  ['\u27e8S\u00b2\u27e9 at this distance',v=>v>0.2,'The unrestricted solution is spin-contaminated: it is not an eigenfunction of total spin. That is the price of breaking symmetry to get the dissociation right, and it is the same trick used for antiferromagnetic coupling in the exchange experiment.'],
+  ['Coulson\u2013Fischer point (\u00c5)',(v,p,m)=>typeof m['\u27e8S\u00b2\u27e9 at this distance']==='number'&&m['\u27e8S\u00b2\u27e9 at this distance']<0.01,'Still inside the Coulson-Fischer point, where the restricted and unrestricted solutions are identical. The symmetry breaks only when the bond is stretched enough that the paired solution stops being a minimum.'],
+  ['Bond energy, RHF curve (eV)',(v,p,m)=>v<0.85*m['Measured bond energy (eV)'],'The restricted curve underestimates the bond energy, and at long range it fails completely: it keeps the electrons paired and dissociates to ions. This is the classic illustration of why a single determinant is not enough.'],
+  ['Triplet share (%)',v=>v>40,'Nearly half triplet character. At full dissociation the broken-symmetry solution is an equal mixture of singlet and triplet, which gives the right energy and the wrong wavefunction.']]});
+
+A('integral-screening',{page:'qchem_scf',
+ try:'lengthen the chain and compare the two growth exponents.',
+ ok:'Only a quarter of the integrals survive the threshold at sixteen atoms.',
+ start:'The significant integrals grow more slowly than the formal fourth power, which is what makes large calculations possible at all: overlap falls off exponentially with distance, so most integrals in an extended system are negligible by construction.',
+ rules:[
+  ['Growth of the important ones: power of N',(v,p,m)=>v<m['Growth of all integrals: power of N']-1,'The significant integrals grow more slowly than the formal fourth power, which is what makes large calculations possible at all: overlap falls off exponentially with distance, so most integrals in an extended system are negligible by construction.'],
+  ['Share that must be computed (%)',v=>v<20,'Under a fifth of the integrals are needed. In a large enough molecule the count becomes quadratic and then linear, which is the basis of every linear-scaling method.'],
+  ['Share that must be computed (%)',v=>v>80,'Almost every integral survives, because the atoms are packed closely or the threshold is tight. Screening only helps once the system is larger than the range of the overlap.'],
+  ['Largest neglected integral is below',(v,p)=>p.t>-6,'A loose threshold. Screening errors accumulate across millions of integrals, so a threshold that looks safe for one can spoil the total energy.']]});
+
+/* Quantum Chemistry Academy: bonds and orbitals */
+
+A('h2-plus',{page:'qchem_bonds',
+ try:'let the orbital contract and watch the bond energy improve.',
+ ok:'A bond energy of 1.76 eV against the true 2.79: the simplest bond, roughly.',
+ start:'The model recovers only part of the true bond energy. Two unmodified atomic orbitals are not enough: the electron needs to contract towards the midpoint, which is why letting the exponent vary helps so much. The antibonding level is raised more than the bonding one is lowered, which is the overlap asymmetry. It is why He2 does not exist and why filling an antibonding orbital costs more than the bonding one gained.',
+ rules:[
+  ['Bond energy of this model (eV)',(v,p,m)=>v<0.75*m['Exact bond energy (eV)'],'The model recovers only part of the true bond energy. Two unmodified atomic orbitals are not enough: the electron needs to contract towards the midpoint, which is why letting the exponent vary helps so much.'],
+  ['Effective charge \u03b6',v=>v>1.1,'The orbital has contracted beyond the free atom, which lowers the energy substantially. That contraction is a real physical effect and the first correction any minimal model needs.'],
+  ['Overlap S',v=>v>0.6,'A large overlap, so the two atomic orbitals are far from independent. Much of the apparent simplicity of this model comes from quietly ignoring that non-orthogonality.'],
+  ['Energy of the antibonding state (eV)',(v,p,m)=>v>Math.abs(m['Energy of the bonding state (eV)']),'The antibonding level is raised more than the bonding one is lowered, which is the overlap asymmetry. It is why He2 does not exist and why filling an antibonding orbital costs more than the bonding one gained.']]});
+
+A('molecular-orbital-valence-bond',{page:'qchem_bonds',
+ try:'stretch the bond and watch the molecular-orbital energy fail.',
+ ok:'At equilibrium all three descriptions agree within half an electronvolt.',
+ start:'The molecular-orbital wavefunction is fixed at fifty per cent ionic, whatever the distance. That is its defect: at dissociation it still puts both electrons on one atom half the time, which is why it gives the wrong energy for a stretched bond. Configuration interaction has reduced the ionic weight below the molecular-orbital value, which is left-right correlation: the electrons avoid being on the same atom, and that is most of the correlation energy of a single bond.',
+ rules:[
+  ['Ionic share, MO (%)',v=>Math.abs(v-50)<0.1,'The molecular-orbital wavefunction is fixed at fifty per cent ionic, whatever the distance. That is its defect: at dissociation it still puts both electrons on one atom half the time, which is why it gives the wrong energy for a stretched bond.'],
+  ['Bond energy MO / VB / CI (eV)',(v,p)=>p.R>1.5,'Far from equilibrium the three descriptions separate. Valence bond dissociates correctly and describes the bonded region less well; configuration interaction gets both right by mixing the two configurations.'],
+  ['Ionic share, CI (%)',(v,p,m)=>v<45,'Configuration interaction has reduced the ionic weight below the molecular-orbital value, which is left-right correlation: the electrons avoid being on the same atom, and that is most of the correlation energy of a single bond.'],
+  ['Overlap S',v=>v>0.6,'A large overlap at this distance, where the two pictures are closest. The historical argument between them was about which is the better starting point, and the answer depends entirely on the geometry.']]});
+
+A('diatomic-orbitals',{page:'qchem_bonds',
+ try:'switch to O2 and look at the unpaired electrons.',
+ ok:'Nitrogen: a triple bond, diamagnetic, with a deep HOMO.',
+ start:'A bond order near three, which is the strongest ordinary covalent bonding. Nitrogen’s triple bond is why the molecule is so inert and why fixing it costs so much energy.',
+ rules:[
+  ['Magnetism',v=>typeof v==='string'&&v.indexOf('para')>=0,'Paramagnetic, with two unpaired electrons in degenerate antibonding orbitals. Liquid oxygen sticking to a magnet is the standard demonstration, and it is the fact that Lewis structures cannot explain.'],
+  ['Bond order (Mayer)',v=>v>2.5,'A bond order near three, which is the strongest ordinary covalent bonding. Nitrogen\u2019s triple bond is why the molecule is so inert and why fixing it costs so much energy.'],
+  ['Bond order (Mayer)',v=>v<0.6,'A bond order well under one. The antibonding orbitals are cancelling most of the bonding, which is the molecular-orbital explanation of why some diatomics barely hold together.'],
+  ['Dipole moment (D)',v=>Math.abs(v)>1,'A real dipole, so this is a heteronuclear molecule and the orbitals are no longer equal mixtures. Carbon monoxide is the awkward case: a small dipole with the negative end on carbon, against every simple argument.']]});
+
+A('huckel-molecules',{page:'qchem_bonds',
+ try:'switch to cyclobutadiene and watch the delocalization energy disappear.',
+ ok:'Naphthalene: a large delocalization energy and bond orders between a half and three quarters.',
+ start:'Naphthalene: a large delocalization energy and bond orders between a half and three quarters.',
+ rules:[
+  ['Unpaired \u03c0 electrons',v=>v>0,'Unpaired electrons in the pi system. For cyclobutadiene this is the Hückel result that the 4n rule describes: a square ring of four pi electrons has two singly occupied degenerate orbitals and is not aromatic.'],
+  ['Delocalization energy (\u03b2)',v=>v<0.5,'Almost no delocalization energy, so there is nothing aromatic about this system. The whole value of Hückel theory is that it gets this distinction right with arithmetic a person can do by hand.'],
+  ['Largest spin density',v=>v>0.3,'A large spin density on one position, which is directly measurable: it sets the hyperfine coupling in the EPR spectrum of the radical, through the McConnell relation.'],
+  ['HOMO\u2013LUMO gap (eV)',v=>v<1.5,'A small gap, which means a low-energy absorption and usually a reactive molecule. Hückel gaps are crude but they order a series correctly.']]});
+
+A('walsh-diagram',{page:'qchem_bonds',
+ try:'switch to beryllium hydride and watch the preferred angle go to 180 degrees.',
+ ok:'Eight valence electrons and a bent molecule, close to the measured angle.',
+ start:'Within a few degrees of the measured angle, from an argument about which orbitals are occupied. Walsh produced these diagrams in 1953 with no calculation at all.',
+ rules:[
+  ['Best angle (\u00b0)',v=>v>170,'Linear, which is what the Walsh diagram predicts for four valence electrons: the orbital that favours bending is empty. The count of valence electrons decides the shape, and that is the whole point of the diagram.'],
+  ['Best angle (\u00b0)',(v,p,m)=>Math.abs(v-m['Measured angle (\u00b0)'])<8,'Within a few degrees of the measured angle, from an argument about which orbitals are occupied. Walsh produced these diagrams in 1953 with no calculation at all.'],
+  ['Highest occupied orbital',(v,p)=>typeof v==='string'&&v.indexOf('a\u2081')>=0,'The highest occupied orbital is the one that stabilizes on bending, which is why the molecule bends. Follow that single orbital across the diagram and the geometry follows.'],
+  ['Energy to straighten (kJ/mol)',v=>v<60,'Only a few tens of kilojoules to straighten, so the molecule is floppy. Singlet and triplet methylene differ in exactly this way, and the triplet is much the flatter.']]});
+
+A('electron-density',{page:'qchem_bonds',
+ try:'switch to lithium fluoride and watch the Laplacian change sign.',
+ ok:'Shared electrons: a large density at the critical point and a negative Laplacian.',
+ start:'A strongly negative Laplacian, so charge is concentrated between the nuclei. That is the density-based definition of a covalent bond, and it needs no reference to a basis set.',
+ rules:[
+  ['Kind of bond',v=>typeof v==='string'&&v.indexOf('shared')<0,'A closed-shell interaction: low density at the critical point and a positive Laplacian, meaning charge is depleted there rather than concentrated. Bader\u2019s classification separates ionic and covalent from the density alone, with no orbitals involved.'],
+  ['Laplacian there (e/a\u2080\u2075)',v=>v<-1,'A strongly negative Laplacian, so charge is concentrated between the nuclei. That is the density-based definition of a covalent bond, and it needs no reference to a basis set.'],
+  ['Added density there (e/a\u2080\u00b3)',v=>v<0.02,'Almost no density is added relative to free atoms. A difference map is the honest way to see where bonding actually changes anything: most of the density is atomic and does not move.'],
+  ['Number of electrons',(v,p,m)=>Math.abs(v-Math.round(v))>0.01,'The integrated density misses the electron count, which is a numerical grid error rather than physics. Worth checking before reading anything into the map.']]});
+
+A('population-analysis',{page:'qchem_bonds',
+ try:'compare the Mulliken and Löwdin charges with the one from the dipole.',
+ ok:'Three definitions of the charge on oxygen, differing by a factor of nearly two.',
+ start:'The Mulliken charge varies by several tenths of an electron between basis sets. Atomic charge is not an observable: Mulliken’s partition splits the overlap evenly between atoms, which is arbitrary and basis-dependent by construction. The charge inferred from the dipole disagrees with the population analysis, as it must: the dipole is measurable and the partition is not. When they are quoted together, only one of them is data.',
+ rules:[
+  ['Spread of the Mulliken charge',v=>v>0.3,'The Mulliken charge varies by several tenths of an electron between basis sets. Atomic charge is not an observable: Mulliken\u2019s partition splits the overlap evenly between atoms, which is arbitrary and basis-dependent by construction.'],
+  ['Charge of O from the dipole (size)',(v,p,m)=>Math.abs(v-Math.abs(m['Mulliken charge of O, 6-31G']))>0.1,'The charge inferred from the dipole disagrees with the population analysis, as it must: the dipole is measurable and the partition is not. When they are quoted together, only one of them is data.'],
+  ['Dipole moment, 6-31G (D)',(v,p,m)=>v>1.2*m['Measured dipole moment (D)'],'The computed dipole overshoots the measured one, which is the usual Hartree-Fock bias towards an over-ionic wavefunction. Correlation pulls it back.'],
+  ['Bond order, 6-31G',v=>v<0.5,'A low bond order, pointing to an ionic rather than a shared-electron description. Bond orders are less arbitrary than charges but still not observables.']]});
+
+A('localized-orbitals',{page:'qchem_bonds',
+ try:'look at the total energy before and after localizing.',
+ ok:'Water as one core, two bonds and two lone pairs, with the energy unchanged.',
+ start:'The localization sum has increased severalfold, which is what the transformation maximizes. Any unitary mixing of the occupied orbitals leaves the determinant and the energy alone, so this is a change of viewpoint rather than of physics. Two equivalent lone pairs, which is the rabbit-ears picture of water. The canonical orbitals give one in the plane and one out of it, and the photoelectron spectrum agrees with the canonical ones: both are correct descriptions of the same wavefunction.',
+ rules:[
+  ['Localization sum after (a\u2080\u00b2)',(v,p,m)=>v>3*m['Localization sum before (a\u2080\u00b2)'],'The localization sum has increased severalfold, which is what the transformation maximizes. Any unitary mixing of the occupied orbitals leaves the determinant and the energy alone, so this is a change of viewpoint rather than of physics.'],
+  ['Orbitals: cores, bonds, lone pairs',(v,p)=>typeof v==='string'&&typeof p.m==='string'&&p.m.indexOf('H\u2082O')>=0,'Two equivalent lone pairs, which is the rabbit-ears picture of water. The canonical orbitals give one in the plane and one out of it, and the photoelectron spectrum agrees with the canonical ones: both are correct descriptions of the same wavefunction.'],
+  ['Orbital shown',(v,p)=>typeof v==='string'&&v.indexOf('lone')>=0,'A lone pair, which is where the chemical intuition lives even though nothing in the wavefunction singles it out. Localized orbitals exist to recover the language of Lewis structures from a delocalized calculation.'],
+  ['Distance of its centre from the first atom (\u00c5)',(v,p,m)=>typeof m['Orbital shown']==='string'&&m['Orbital shown'].indexOf('core')>=0,'A core orbital, sitting almost exactly on its nucleus and essentially unchanged from the free atom. The energy is identical to the canonical result throughout: localization changes no observable, so any argument that turns on which orbitals are used is an argument about language.']]});
+
+A('molecular-symmetry',{page:'qchem_bonds',
+ try:'switch to benzene and watch lines disappear from both spectra.',
+ ok:'Water in C2v: three vibrations, all of them infrared and Raman active.',
+ start:'Water in C2v: three vibrations, all of them infrared and Raman active.',
+ rules:[
+  ['Silent frequencies',v=>v>0,'Some vibrations appear in neither spectrum. Symmetry forbids them outright, and no amount of signal averaging recovers a transition whose matrix element is zero.'],
+  ['Lines in both spectra',v=>v===0,'No vibration appears in both spectra, which is the rule of mutual exclusion: it holds for every centrosymmetric molecule and is the quickest experimental test for a centre of inversion.'],
+  ['Different frequencies',(v,p,m)=>v<m['Vibrations 3N \u2212 6'],'Fewer distinct frequencies than vibrations, because symmetry makes some of them degenerate. Counting the lines in a spectrum is how the point group is confirmed.'],
+  ['Number of operations',v=>v>12,'A large symmetry group, which brings both degeneracies and selection rules. High symmetry simplifies the calculation and the spectrum at the same time.']]});
+
+/* Quantum Chemistry Academy: electron correlation */
+
+A('dissociation-correlation',{page:'qchem_correlation',
+ try:'stretch the bond and watch the main configuration lose its weight.',
+ ok:'Already stretched: the second natural orbital carries a fifth of an electron.',
+ start:'MP2 is now below the unrestricted result, which is a warning rather than an improvement: perturbation theory diverges when the reference is poor, and the apparent accuracy is accidental. More than a hundred kilojoules of correlation energy, which is a chemical bond’s worth. The mean-field answer is not approximately right here; it is qualitatively wrong.',
+ rules:[
+  ['Weight of the main configuration (%)',v=>v<80,'The single-determinant picture has broken down: one configuration no longer dominates. This is static correlation, and no amount of perturbation theory on top of the wrong reference will fix it.'],
+  ['Occupation of the two main natural orbitals',(v,p)=>p.R>2,'The two natural orbitals are approaching equal occupation, which is the signature of a broken bond. A method that assumes one leading determinant has nothing left to perturb around.'],
+  ['MP2 (eV)',(v,p,m)=>v<m['UHF (eV)'],'MP2 is now below the unrestricted result, which is a warning rather than an improvement: perturbation theory diverges when the reference is poor, and the apparent accuracy is accidental.'],
+  ['Correlation energy here (kJ/mol)',v=>Math.abs(v)>120,'More than a hundred kilojoules of correlation energy, which is a chemical bond\u2019s worth. The mean-field answer is not approximately right here; it is qualitatively wrong.']]});
+
+A('angular-correlation',{page:'qchem_correlation',
+ try:'use s functions only and watch two fifths of the correlation appear.',
+ ok:'With s and p functions, nine tenths of the correlation energy.',
+ start:'Only a fraction of the correlation energy from s functions alone. The electrons also avoid each other in angle, and describing that needs high angular momentum: this is why correlation converges so slowly with basis set. Under half a kilojoule at l = 6, but the remaining error falls only as the inverse cube of the highest angular momentum. That slow tail is what extrapolation schemes are built to estimate.',
+ rules:[
+  ['Share of the correlation energy with s (%)',v=>v<50,'Only a fraction of the correlation energy from s functions alone. The electrons also avoid each other in angle, and describing that needs high angular momentum: this is why correlation converges so slowly with basis set.'],
+  ['Error left at l = 6 (kJ/mol)',v=>v<0.5,'Under half a kilojoule at l = 6, but the remaining error falls only as the inverse cube of the highest angular momentum. That slow tail is what extrapolation schemes are built to estimate.'],
+  ['Share with s and p (%)',v=>v>90,'Over ninety per cent with s and p, and the last few per cent costing more than all the rest. The cusp in the wavefunction where two electrons meet is what cannot be built from products of smooth functions.'],
+  ['Extrapolated from s and p (hartree)',(v,p,m)=>Math.abs(v-m['Exact (hartree)'])<0.002,'The extrapolation lands close to the exact value, which is why basis-set extrapolation is standard practice: the convergence is slow but its form is known.']]});
+
+A('perturbation-series',{page:'qchem_correlation',
+ try:'stretch the bond and watch the series stop converging.',
+ ok:'A well-behaved series: MP2 gets seven tenths and the remainder shrinks fast.',
+ start:'Each order is several times smaller than the last, so the series converges quickly and MP2 is a reliable approximation. That is the comfortable regime where most of chemistry happens.',
+ rules:[
+  ['Ratio of the last two terms',v=>v>0.8,'Successive terms are barely shrinking, so the perturbation series is not converging. The expansion assumes the Hartree-Fock determinant is a good zeroth order, and here it is not.'],
+  ['Ratio of the last two terms',v=>v<0.2,'Each order is several times smaller than the last, so the series converges quickly and MP2 is a reliable approximation. That is the comfortable regime where most of chemistry happens.'],
+  ['HOMO\u2013LUMO gap (eV)',v=>v<5,'A small gap, which is exactly what makes the denominators in the perturbation expansion small and the series badly behaved. The gap is the diagnostic to check before trusting any MP result.'],
+  ['MP2, share of the correlation energy (%)',v=>v>80,'MP2 recovers most of the correlation energy here. It is the cheapest correlated method and, when the reference is good, remarkably effective for its cost.']]});
+
+A('size-consistency',{page:'qchem_correlation',
+ try:'add more molecules and watch truncated CI fall further behind.',
+ ok:'Coupled cluster is exact for ten separated molecules; truncated CI is not.',
+ start:'Truncated configuration interaction misses a growing share as the system grows: doubles on the whole system cannot describe simultaneous doubles on each molecule. The energy of ten molecules is not ten times the energy of one, which is a defect of the method rather than of the physics. Coupled cluster gets it exactly right, because its exponential ansatz generates the products of separate excitations automatically. That is the single strongest argument for coupled cluster over truncated CI.',
+ rules:[
+  ['Share recovered by CI (%)',v=>v<95,'Truncated configuration interaction misses a growing share as the system grows: doubles on the whole system cannot describe simultaneous doubles on each molecule. The energy of ten molecules is not ten times the energy of one, which is a defect of the method rather than of the physics.'],
+  ['Coupled cluster with doubles (kJ/mol)',(v,p,m)=>Math.abs(v-m['Exact for 10 molecules (kJ/mol)'])<0.01*Math.abs(v),'Coupled cluster gets it exactly right, because its exponential ansatz generates the products of separate excitations automatically. That is the single strongest argument for coupled cluster over truncated CI.'],
+  ['With Davidson correction (kJ/mol)',(v,p,m)=>Math.abs(v-m['Exact for 10 molecules (kJ/mol)'])<0.1*Math.abs(v),'The Davidson correction repairs most of the size-consistency error, which is why it was universally applied to truncated CI. It is an estimate rather than a derivation.'],
+  ['MP2 (kJ/mol)',(v,p,m)=>Math.abs(v)<0.8*Math.abs(m['Exact for 10 molecules (kJ/mol)']),'MP2 is size-consistent but incomplete: it misses a fixed share of the correlation whatever the size. Size consistency and accuracy are separate virtues.']]});
+
+A('quantum-monte-carlo',{page:'qchem_correlation',
+ try:'switch to diffusion Monte Carlo and watch the energy drop to the exact value.',
+ ok:'A variational calculation recovering a third of the correlation energy.',
+ start:'Only part of the correlation recovered, which is the variational method’s limit: it can do no better than the trial function allows. The explicit electron-electron term in the trial function is what buys most of it.',
+ rules:[
+  ['Share of the correlation energy (%)',v=>v>90,'Nearly all the correlation energy. Diffusion Monte Carlo is exact for a system with no nodes to fix, and helium is the case where that is true: the ground state wavefunction is everywhere positive.'],
+  ['Statistical error (hartree)',v=>v>0.003,'The statistical error is large enough to matter. Monte Carlo error falls as one over the root of the sampling, so a tenfold improvement costs a hundredfold more work: that is the method\u2019s central trade.'],
+  ['Accepted moves (%)',v=>v<60,'Few moves accepted, so the walkers are barely exploring. The step size needs tuning, and an unbalanced acceptance rate biases the sampling as well as slowing it.'],
+  ['Share of the correlation energy (%)',v=>v<40,'Only part of the correlation recovered, which is the variational method\u2019s limit: it can do no better than the trial function allows. The explicit electron-electron term in the trial function is what buys most of it.']]});
+
+A('electron-gas',{page:'qchem_correlation',
+ try:'spread the gas out and watch exchange and correlation change places.',
+ ok:'Near the density of sodium: exchange dominating, correlation a fifth of it.',
+ start:'Close to the most stable density, which for the uniform gas lands near the valence electron density of the alkali metals. This model is the reference system from which every local density functional is built.',
+ rules:[
+  ['Most stable r\u209b',(v,p)=>Math.abs(p.r-v)<0.3,'Close to the most stable density, which for the uniform gas lands near the valence electron density of the alkali metals. This model is the reference system from which every local density functional is built.'],
+  ['Correlation energy (eV)',(v,p,m)=>Math.abs(v)>0.5*Math.abs(m['Exchange energy (eV)']),'Correlation is becoming comparable with exchange, which happens at low density. In that limit the electrons eventually crystallize into a Wigner lattice, and no mean-field description survives.'],
+  ['Kinetic energy (eV)',(v,p,m)=>v>Math.abs(m['Exchange energy (eV)']+m['Correlation energy (eV)']),'Kinetic energy dominates, which is the high-density limit where the gas behaves almost ideally. Exchange and correlation matter most where the electrons are sparse.'],
+  ['Fully polarized minus unpolarized (eV)',v=>v<0,'The polarized gas is lower in energy, which is the Bloch ferromagnetic instability. It appears at low density in this model, and whether it survives a better treatment is an old question.']]});
+
+A('kohn-sham-atom',{page:'qchem_correlation',
+ try:'turn correlation off and watch the energy move the wrong way.',
+ ok:'Neon: half a per cent from the exact energy, with a good ionization energy.',
+ start:'Within one per cent of the exact total energy, which sounds impressive and is nearly meaningless: chemistry needs tens of kilojoules out of hundreds of thousands, so relative errors in the total energy are the wrong measure. The ionization energy from two total energies comes out close to experiment. Energy differences are where density functional theory earns its reputation, not total energies.',
+ rules:[
+  ['Error of this method (%)',v=>v<1,'Within one per cent of the exact total energy, which sounds impressive and is nearly meaningless: chemistry needs tens of kilojoules out of hundreds of thousands, so relative errors in the total energy are the wrong measure.'],
+  ['Ionization energy from two calculations (eV)',(v,p,m)=>Math.abs(v-m['Measured ionization energy (eV)'])<0.8,'The ionization energy from two total energies comes out close to experiment. Energy differences are where density functional theory earns its reputation, not total energies.'],
+  ['Negative energy of the highest orbital (eV)',(v,p,m)=>Math.abs(v-m['Measured ionization energy (eV)'])>3,'The highest orbital energy is far from the ionization energy, which it should equal for the exact functional. The gap is the self-interaction error, and the next experiment takes it apart.'],
+  ['Total energy (hartree)',(v,p,m)=>v>m['Hartree\u2013Fock (hartree)'],'The energy is above the Hartree-Fock value, so this functional is not even recovering exchange properly. Density functional energies are not variational bounds on the exact energy in the way Hartree-Fock energies are.']]});
+
+A('fractional-electrons',{page:'qchem_correlation',
+ try:'remove half an electron and compare the curve with the straight line.',
+ ok:'A volt and a third of deviation from the straight line at half an electron.',
+ start:'The energy should be piecewise linear between integer electron numbers, and it is not. That convexity is the delocalization error: it is why approximate functionals spread charge too widely, underestimate barriers and give wrong charge-transfer excitations. A real self-interaction error: the single electron is repelling itself and the exchange term does not cancel it exactly. For one-electron systems the right answer is known exactly, which makes this the cleanest possible test of a functional.',
+ rules:[
+  ['Error of the curve at one half (eV)',v=>Math.abs(v)>0.5,'The energy should be piecewise linear between integer electron numbers, and it is not. That convexity is the delocalization error: it is why approximate functionals spread charge too widely, underestimate barriers and give wrong charge-transfer excitations.'],
+  ['Self-interaction error (eV)',v=>Math.abs(v)>0.3,'A real self-interaction error: the single electron is repelling itself and the exchange term does not cancel it exactly. For one-electron systems the right answer is known exactly, which makes this the cleanest possible test of a functional.'],
+  ['Slope at the neutral atom = \u2212\u03b5 (eV)',(v,p,m)=>Math.abs(v-m['Ionization energy (eV)'])>2,'The slope at the neutral atom should equal the ionization energy, and it does not. For the exact functional these are the same number, so the difference measures how far the approximation is from exact.'],
+  ['Error of the curve at one half (eV)',v=>Math.abs(v)<0.1,'Almost linear, which is what a self-interaction-corrected or range-separated treatment achieves. Getting this right is the main design goal of modern functionals.']]});
+
+A('dispersion-force',{page:'qchem_correlation',
+ try:'compare London\u2019s estimate of C6 with the real value.',
+ ok:'Two coupled oscillators reproduce the inverse sixth power almost exactly.',
+ start:'London’s formula lands within a few tens of per cent of the true coefficient, from nothing but a polarizability and an excitation energy. It is the right order for the right reason: dispersion is correlated charge fluctuation. The coupled-oscillator model reproduces the inverse sixth power exactly at long range. That agreement is the derivation of the dispersion law rather than an analogy to it.',
+ rules:[
+  ['London\u2019s estimate of C\u2086',(v,p,m)=>Math.abs(v-m['C\u2086 (hartree a\u2080\u2076)'])<0.4*m['C\u2086 (hartree a\u2080\u2076)'],'London\u2019s formula lands within a few tens of per cent of the true coefficient, from nothing but a polarizability and an excitation energy. It is the right order for the right reason: dispersion is correlated charge fluctuation.'],
+  ['Coupled oscillators at this distance (meV)',(v,p,m)=>Math.abs(v-m['\u2212C\u2086/R\u2076 (meV)'])<0.05*Math.abs(v),'The coupled-oscillator model reproduces the inverse sixth power exactly at long range. That agreement is the derivation of the dispersion law rather than an analogy to it.'],
+  ['Measured well depth (meV)',(v,p,m)=>Math.abs(m['\u2212C\u2086/R\u2076 at the measured distance (meV)'])>1.2*v,'At the equilibrium distance the inverse sixth power overshoots the real well depth, because exchange repulsion has already set in. The asymptotic form is only asymptotic.'],
+  ['Coupled oscillators at this distance (meV)',(v,p)=>p.R>7,'At long range the attraction is a fraction of a millielectronvolt, well below kT at room temperature. Dispersion matters because it accumulates over many atom pairs, not because any one pair is strong.']]});
+
+/* Quantum Chemistry Academy: magnetic properties */
+
+A('hyperfine-coupling',{page:'qchem_magnetic',
+ try:'compare the unprojected coupling with the measured one.',
+ ok:'Methyl: the raw coupling is three times too large, and projection repairs it.',
+ start:'The raw coupling is more than twice the measured value. Hyperfine couplings are the hardest common property to compute: they sample the density at a single point, where a Gaussian basis is weakest and spin contamination is worst. The projected proton coupling has the right sign and roughly the right size. The negative sign is the point: there is no spin on the hydrogen at all, and the coupling comes from spin polarization of the C-H bond.',
+ rules:[
+  ['\u27e8S\u00b2\u27e9 (pure doublet: 0.75)',v=>v>0.78,'Spin contamination in the doublet, which inflates the hyperfine couplings badly. The unrestricted wavefunction mixes in quartet character, and the Fermi contact term is exquisitely sensitive to it.'],
+  ['\u00b9\u00b3C: unrestricted Hartree\u2013Fock (mT)',(v,p,m)=>Math.abs(v)>2*Math.abs(m['\u00b9\u00b3C: measured (mT)']),'The raw coupling is more than twice the measured value. Hyperfine couplings are the hardest common property to compute: they sample the density at a single point, where a Gaussian basis is weakest and spin contamination is worst.'],
+  ['\u00b9H: after spin projection (mT)',(v,p,m)=>v*m['\u00b9H: measured (mT)']>0&&Math.abs(Math.abs(v)-Math.abs(m['\u00b9H: measured (mT)']))<0.8,'The projected proton coupling has the right sign and roughly the right size. The negative sign is the point: there is no spin on the hydrogen at all, and the coupling comes from spin polarization of the C-H bond.'],
+  ['Unpaired spin on the first atom, Mulliken',v=>v>1.2,'More than one unpaired electron on a single atom in a doublet, which is spin polarization showing up as a population artefact: alpha and beta electrons have different spatial orbitals, and the excess has to be compensated elsewhere.']]});
+
+A('spin-density-aromatic',{page:'qchem_magnetic',
+ try:'set McLachlan\u2019s lambda to zero and watch the negative spin densities vanish.',
+ ok:'Naphthalene anion: couplings within a few per cent of the measured ones.',
+ start:'A negative spin density, which simple Hückel theory cannot produce: a squared coefficient is never negative. McLachlan’s correction adds the spin polarization that makes it possible, and the experiment demands it. Within a few hundredths of a millitesla of the measured coupling, from a model with one empirical constant. The McConnell relation connecting spin density to coupling is why EPR reads out pi systems so directly.',
+ rules:[
+  ['Smallest spin density',v=>v<-0.01,'A negative spin density, which simple Hückel theory cannot produce: a squared coefficient is never negative. McLachlan\u2019s correction adds the spin polarization that makes it possible, and the experiment demands it.'],
+  ['Coupling of 4 H, position 1 (mT)',(v,p,m)=>Math.abs(v-m['Measured, position 1 (mT)'])<0.05,'Within a few hundredths of a millitesla of the measured coupling, from a model with one empirical constant. The McConnell relation connecting spin density to coupling is why EPR reads out pi systems so directly.'],
+  ['Number of lines',v=>v>40,'Dozens of lines, which is why these spectra were historically simulated rather than assigned by hand. The pattern is set entirely by the sets of equivalent protons.'],
+  ['Sum of the spin densities',v=>Math.abs(v-1)>0.01,'The spin densities no longer sum to one, which they must for one unpaired electron. That is a diagnostic of the parameterization rather than of the molecule.']]});
+
+A('g-values',{page:'qchem_magnetic',
+ try:'reduce the covalency and watch g move further from the free-electron value.',
+ ok:'Copper(II): g parallel at 2.32, well above the free-electron value.',
+ start:'g lies above the free-electron value, which identifies a more than half-filled shell: a hole rather than an electron. The sign of the g shift is the first thing read from an EPR spectrum, and it fixes the electron count.',
+ rules:[
+  ['Spin\u2013orbit level mixing',v=>typeof v==='string'&&v.indexOf('above')>=0,'g lies above the free-electron value, which identifies a more than half-filled shell: a hole rather than an electron. The sign of the g shift is the first thing read from an EPR spectrum, and it fixes the electron count.'],
+  ['g\u2225',(v,p,m)=>Math.abs(v-m['g\u2225 from perturbation theory'])>0.02,'The exact diagonalization and the perturbation formula disagree, which happens when the spin-orbit coupling is not small against the ligand-field splitting. The familiar g = 2.0023 + 8\u03bb/\u0394 expression is first order only.'],
+  ['g\u2225',(v,p,m)=>Math.abs(v-m['Free electron'])<0.02,'g is almost at the free-electron value, which means little orbital angular momentum: either a light atom, or an orbitally non-degenerate ground state well separated from everything else. Organic radicals sit here.'],
+  ['Resonance fields \u2225 and \u22a5 (mT)',(v,p)=>p.f>20,'At high frequency the two features separate widely in field, which is exactly why high-field EPR resolves g anisotropy that X-band cannot. The g difference is a ratio, so the field splitting grows with frequency.']]});
+
+A('tanabe-sugano',{page:'qchem_magnetic',
+ try:'reduce the ligand field and watch the ground state change spin.',
+ ok:'Chromium(III) at a large field strength: three spin-allowed bands.',
+ start:'A large field-to-repulsion ratio, which puts this ion on the strong-field side of the diagram. Where the ground state changes along that axis is the spin crossover the next experiments explore. A spin-forbidden line below the first allowed band, which is the ruby R line: narrow, long-lived and almost independent of the ligand field. That insensitivity is what made the ruby laser possible.',
+ rules:[
+  ['Ground state',(v,p,m)=>typeof v==='string'&&m['\u0394 / B']>20,'A large field-to-repulsion ratio, which puts this ion on the strong-field side of the diagram. Where the ground state changes along that axis is the spin crossover the next experiments explore.'],
+  ['First spin-forbidden line (cm\u207b\u00b9)',(v,p,m)=>v<m['Spin-allowed band 1 (cm\u207b\u00b9)'],'A spin-forbidden line below the first allowed band, which is the ruby R line: narrow, long-lived and almost independent of the ligand field. That insensitivity is what made the ruby laser possible.'],
+  ['\u0394 / B',v=>v<10,'A weak field relative to the electron repulsion, so Hund\u2019s rules still govern the ground state. The Tanabe-Sugano diagram is a map of that competition and nothing else.'],
+  ['Spin-allowed band 1 (cm\u207b\u00b9)',(v,p,m)=>Math.abs(v-m['Ligand field \u0394 (cm\u207b\u00b9)'])<100,'The first band sits at the ligand field splitting itself, which is why this ion is the textbook case: one absorption maximum gives \u0394 directly, with no fitting.']]});
+
+A('zero-field-splitting',{page:'qchem_magnetic',
+ try:'reverse the distortion and watch the easy direction turn.',
+ ok:'Nickel(II): a few wavenumbers of splitting, with the spin preferring the plane.',
+ start:'More than a wavenumber of splitting, which is larger than an X-band quantum: the EPR transitions move out of reach and the spectrum must be taken at high frequency or in parallel mode.',
+ rules:[
+  ['Preferred direction',v=>typeof v==='string'&&v.indexOf('axis')>=0,'An easy axis rather than an easy plane, which is the requirement for a single-molecule magnet: the barrier to reversal exists only if the spin prefers one axis. The sign of D decides it, and a compression and an elongation give opposite signs.'],
+  ['Barrier against reversal |D|S\u00b2 (cm\u207b\u00b9)',v=>v>10,'A real barrier against spin reversal. Raising it is the whole design programme of single-molecule magnets, and it needs large spin, large anisotropy and both at once.'],
+  ['Zero-field splitting D (cm\u207b\u00b9)',v=>Math.abs(v)>1,'More than a wavenumber of splitting, which is larger than an X-band quantum: the EPR transitions move out of reach and the spectrum must be taken at high frequency or in parallel mode.'],
+  ['D (GHz)',(v,p,m)=>Math.abs(v)<10,'A splitting of a few gigahertz, comparable with the microwave quantum. This is the regime where the zero-field splitting and the Zeeman term compete and the spectrum is at its most informative.']]});
+
+A('exchange-coupling',{page:'qchem_magnetic',
+ try:'separate the atoms and watch the coupling fall off exponentially.',
+ ok:'Two hydrogen atoms at 2.6 angstroms: about a thousand wavenumbers of exchange.',
+ start:'The exchange falls by roughly an order of magnitude per angstrom. That steep decay is why the exchange coupling in a radical pair can be tuned against the dipolar coupling: one falls exponentially and the other as the inverse cube. The broken-symmetry estimate is within ten per cent of the exact splitting. That approach is how exchange couplings are computed for real magnetic molecules, where an exact treatment is out of reach.',
+ rules:[
+  ['Decay constant \u03b2 (\u00c5\u207b\u00b9)',v=>v>2,'The exchange falls by roughly an order of magnitude per angstrom. That steep decay is why the exchange coupling in a radical pair can be tuned against the dipolar coupling: one falls exponentially and the other as the inverse cube.'],
+  ['From broken symmetry, spin-projected (cm\u207b\u00b9)',(v,p,m)=>Math.abs(v-m['Triplet \u2212 singlet, exact in the basis (cm\u207b\u00b9)'])<0.1*Math.abs(m['Triplet \u2212 singlet, exact in the basis (cm\u207b\u00b9)']),'The broken-symmetry estimate is within ten per cent of the exact splitting. That approach is how exchange couplings are computed for real magnetic molecules, where an exact treatment is out of reach.'],
+  ['\u27e8S\u00b2\u27e9 of the broken-symmetry state',v=>v>0.9,'The broken-symmetry state is close to a fifty-fifty singlet-triplet mixture, which is the fully localized limit. Which projection formula to use depends on exactly this, and the two in the list differ by a factor approaching two.'],
+  ['The same as a frequency (GHz)',v=>v>1000,'Terahertz-scale exchange, which is enormous on the EPR scale: the singlet and triplet are separated far beyond anything a magnetic field can bridge. A compass needs this down in the microtesla range of coupling, which means a much longer distance.']]});
+
+A('spin-crossover',{page:'qchem_magnetic',
+ try:'remove the cooperativity and watch the hysteresis close.',
+ ok:'An abrupt transition with five kelvin of hysteresis.',
+ start:'Hysteresis, which needs cooperativity: the switching of one molecule has to help its neighbours switch. A crystal gives it through elastic strain, and a solution never does. The switching temperature is the enthalpy over the entropy, as it must be: the transition is entropy-driven, and the entropy comes mostly from the softer vibrations of the high-spin state rather than from the spin degeneracy.',
+ rules:[
+  ['Kind of transition',v=>typeof v==='string'&&v.indexOf('hysteresis')>=0,'Hysteresis, which needs cooperativity: the switching of one molecule has to help its neighbours switch. A crystal gives it through elastic strain, and a solution never does.'],
+  ['\u0393 needed for hysteresis: 2RT\u00bd (kJ/mol)',(v,p)=>p.G<v,'The cooperativity is below the threshold for hysteresis, so the transition is gradual however sharp it looks. The criterion is exactly the mean-field one, and it is the same algebra as any first-order transition.'],
+  ['Switching temperature T\u00bd (K)',(v,p,m)=>Math.abs(v-p.H*1000/p.S)<1,'The switching temperature is the enthalpy over the entropy, as it must be: the transition is entropy-driven, and the entropy comes mostly from the softer vibrations of the high-spin state rather than from the spin degeneracy.'],
+  ['Width from 20 % to 80 % (K)',v=>v>40,'A transition spread over tens of kelvin, which is the gradual, non-cooperative case: each molecule switches on its own and the ensemble follows a Boltzmann curve. A trapped fraction or a solution measurement looks like this.']]});
+
+A('ring-current',{page:'qchem_magnetic',
+ try:'move the proton above the plane and watch the shift change sign.',
+ ok:'A deshielding of 1.5 ppm, which puts benzene\u2019s protons near 7 ppm.',
+ start:'The simple ring-current model reproduces the measured shift to a few tenths of a ppm. It is a classical current loop and nothing more, which is why it survives as a working picture.',
+ rules:[
+  ['Effect',v=>typeof v==='string'&&v.indexOf('shielding')>=0&&v.indexOf('de')<0,'Shielded rather than deshielded, which is what happens above the ring: the induced field opposes the applied one there and reinforces it in the plane. The same current explains the aromatic protons at 7 ppm and the inner protons of [18]annulene at minus 3.'],
+  ['H1\u2013H6: \u03b4 = 5.6 + ring current (ppm)',(v,p,m)=>Math.abs(v-m['H1\u2013H6: measured \u03b4 (ppm)'])<0.4,'The simple ring-current model reproduces the measured shift to a few tenths of a ppm. It is a classical current loop and nothing more, which is why it survives as a working picture.'],
+  ['Shift from the ring current here (ppm)',v=>Math.abs(v)<0.2,'Almost no ring-current contribution at this position, so the shift would be set by local effects alone. The current\u2019s reach is short: it falls off as the inverse cube.'],
+  ['Shift from the ring current here (ppm)',v=>v>3,'A large deshielding, which is where the aromaticity criteria based on nucleus-independent chemical shift come from. Whether that makes a good definition of aromaticity is argued to this day.']]});
+
+A('diamagnetic-shielding',{page:'qchem_magnetic',
+ try:'raise the atomic number and watch the inner shell dominate.',
+ ok:'Carbon: 259 ppm of shielding, three quarters of it from the 1s shell.',
+ start:'Most of the shielding comes from the innermost shell, which is why the absolute shielding is almost a property of the atom rather than of its chemistry. Chemical shifts are the small remainder, and that is why they are measured relative to a reference. A valence electron contributes a small fraction of the total shielding. The shielding goes as the inverse radius, so the tightly bound electrons dominate and the chemistry lives in the parts per million.',
+ rules:[
+  ['Share of the inner 1s shell (%)',v=>v>70,'Most of the shielding comes from the innermost shell, which is why the absolute shielding is almost a property of the atom rather than of its chemistry. Chemical shifts are the small remainder, and that is why they are measured relative to a reference.'],
+  ['Contribution of one 2p electron (ppm)',(v,p,m)=>v<0.1*m['Diamagnetic shielding (ppm)'],'A valence electron contributes a small fraction of the total shielding. The shielding goes as the inverse radius, so the tightly bound electrons dominate and the chemistry lives in the parts per million.'],
+  ['Change against the neutral atom (ppm)',v=>Math.abs(v)>5,'Removing electrons has changed the shielding by several ppm, which is the entire range of a chemical shift scale for many nuclei. Oxidation state is visible in NMR for exactly this reason.'],
+  ['Reduction of the field at the nucleus (\u00b5T)',v=>v>1000,'More than a millitesla of reduction at the nucleus, in a field of a few tesla. The number is large in absolute terms and small in relative ones, which is why NMR needs such field stability.']]});
+
+A('karplus-curve',{page:'qchem_magnetic',
+ try:'add a second conformer and watch the measured coupling become an average.',
+ ok:'Five hertz, which a rigid model would assign to any of four angles.',
+ start:'One coupling is consistent with several angles, because the Karplus curve is not monotonic. A single coupling constrains the torsion and does not determine it: that is why structures are built from many couplings at once.',
+ rules:[
+  ['Angles that a rigid model would give (\u00b0)',v=>typeof v==='string'&&v.split(',').length>2,'One coupling is consistent with several angles, because the Karplus curve is not monotonic. A single coupling constrains the torsion and does not determine it: that is why structures are built from many couplings at once.'],
+  ['Observed coupling (Hz)',(v,p,m)=>p.w>20&&Math.abs(v-m['Coupling at this angle, rigid (Hz)'])>1,'The observed coupling is a population-weighted average over conformers, not the coupling of any one of them. An average of two states can read as a third angle that nothing in the molecule ever adopts.'],
+  ['Coupling at this angle, rigid (Hz)',(v,p,m)=>Math.abs(v-m['Smallest coupling of the curve (Hz)'])<0.5,'Near the minimum of the curve, around ninety degrees, where the coupling is least sensitive to the angle. Precision in the angle is worst exactly where the coupling is smallest.'],
+  ['Largest coupling of the curve (Hz)',(v,p,m)=>Math.abs(m['Observed coupling (Hz)']-v)<1,'Close to the maximum, at a trans arrangement. The anti conformer is the one a large coupling identifies with confidence, and it is the most useful single measurement of the set.']]});
+
+A('polarizability',{page:'qchem_magnetic',
+ try:'switch to the basis without diffuse functions and watch the polarizability fall.',
+ ok:'Water: a polarizability three quarters of the measured value.',
+ start:'The polarizability is well below the measured value, which is the usual symptom of a basis without diffuse functions: the response to a field happens in the outer tail of the density, and there are no functions out there to respond. The dipole is overestimated, as Hartree-Fock almost always overestimates it. Dipoles come out too large and polarizabilities too small, which is a consistent picture of a wavefunction that is too rigid and too ionic.',
+ rules:[
+  ['Mean polarizability (\u00c5\u00b3)',(v,p,m)=>v<0.85*m['Measured (\u00c5\u00b3)'],'The polarizability is well below the measured value, which is the usual symptom of a basis without diffuse functions: the response to a field happens in the outer tail of the density, and there are no functions out there to respond.'],
+  ['Dipole moment (D)',(v,p,m)=>v>1.15*m['Measured dipole moment (D)'],'The dipole is overestimated, as Hartree-Fock almost always overestimates it. Dipoles come out too large and polarizabilities too small, which is a consistent picture of a wavefunction that is too rigid and too ionic.'],
+  ['Anisotropy (\u00c5\u00b3)',(v,p,m)=>v>0.3*m['Mean polarizability (\u00c5\u00b3)'],'A strongly anisotropic polarizability, which is what makes a molecule align in a field and what sets the depolarization ratio in Raman scattering.'],
+  ['Induced dipole at the largest field (D)',(v,p,m)=>v>0.1*m['Dipole moment (D)'],'The induced dipole is a noticeable fraction of the permanent one, so the response is leaving the linear regime. Finite-field calculations have to use a field small enough that the higher polarizabilities do not contaminate the answer.']]});
+
+/* Quantum Chemistry Academy: excited states and bands */
+
+A('single-excitations',{page:'qchem_excited',
+ try:'step through the states and find one with real oscillator strength.',
+ ok:'Formaldehyde: a dark n to pi* state, with the triplet below it.',
+ start:'A dark state: the transition is forbidden by symmetry, so it carries no intensity whatever its energy. The lowest state of formaldehyde is the textbook case, and it is why the molecule absorbs so weakly near 300 nm.',
+ rules:[
+  ['Its oscillator strength',v=>v<1e-6,'A dark state: the transition is forbidden by symmetry, so it carries no intensity whatever its energy. The lowest state of formaldehyde is the textbook case, and it is why the molecule absorbs so weakly near 300 nm.'],
+  ['Singlet\u2013triplet gap (eV)',v=>v>1.5,'A large singlet-triplet gap, which means the two electrons share much of the same space. A small gap needs spatially separated orbitals, which is the design principle behind delayed-fluorescence emitters.'],
+  ['Lowest singlet (eV)',(v,p)=>typeof p.b==='string'&&p.b.indexOf('+')<0&&v>5,'Without diffuse functions the excited states come out too high, because many of them are partly Rydberg in character and have nowhere to go. Excited-state calculations need a larger basis than ground-state ones.'],
+  ['Its main excitation',v=>typeof v==='string'&&/\d\d\s?%/.test(v)&&parseInt(v.match(/(\d+)\s?%/)[1])<70,'This state is a mixture of several excitations rather than one. Single-excitation theory describes those least well, and a state with no dominant configuration is a warning about the method.']]});
+
+A('pi-electron-spectra',{page:'qchem_excited',
+ try:'compare the orbital gap with the lowest excitation energy.',
+ ok:'Benzene: three singlets, with the lowest of them forbidden.',
+ start:'The orbital gap is much larger than the excitation energy, because exciting an electron does not cost the full orbital difference: the electron-hole attraction pulls it back down. Confusing the two is the commonest error in reading an orbital diagram. The lowest band is forbidden while a higher one is strong, which is exactly benzene’s spectrum: the weak 260 nm absorption and the intense band in the far ultraviolet. Configuration interaction is what produces that pattern; orbital energies alone do not.',
+ rules:[
+  ['Orbital gap (eV)',(v,p,m)=>v>1.5*m['Lowest singlet (eV)'],'The orbital gap is much larger than the excitation energy, because exciting an electron does not cost the full orbital difference: the electron-hole attraction pulls it back down. Confusing the two is the commonest error in reading an orbital diagram.'],
+  ['Its oscillator strength',(v,p,m)=>v<1e-6&&m['Oscillator strength of this band']>0.5,'The lowest band is forbidden while a higher one is strong, which is exactly benzene\u2019s spectrum: the weak 260 nm absorption and the intense band in the far ultraviolet. Configuration interaction is what produces that pattern; orbital energies alone do not.'],
+  ['Singlet\u2013triplet gap (eV)',v=>v>2,'More than two electronvolts between singlet and triplet, which is why aromatic hydrocarbons make good triplet sensitizers: the triplet sits far below the singlet and is long-lived.'],
+  ['Strongest band (eV)',(v,p,m)=>Math.abs(v-m['Lowest singlet (eV)'])<0.5,'The strongest band is near the lowest one, which happens in the longer polyacenes: as the chain grows the intense band comes down in energy and the colour appears. Tetracene is orange for this reason.']]});
+
+A('peierls-distortion',{page:'qchem_excited',
+ try:'set the displacement to zero and watch the gap close.',
+ ok:'Alternating bonds open a 1.3 eV gap and lower the energy.',
+ start:'A real energy gain from distorting, which is Peierls’ theorem at work: a half-filled one-dimensional band is always unstable to a distortion that doubles the unit cell. Polyacetylene alternates for this reason and is a semiconductor rather than a metal. The bond lengths differ by more than eight hundredths of an angstrom, close to the measured alternation in polyacetylene. The distortion is small and its electronic consequence is not.',
+ rules:[
+  ['Gap at the best displacement (eV)',v=>v<0.1,'Almost no gap at the best displacement, so the chain stays metallic. That happens when the electronic gain is too small to pay for the strain, and it is the condition a Peierls distortion has to beat.'],
+  ['Energy gained per carbon (meV)',v=>v>5,'A real energy gain from distorting, which is Peierls\u2019 theorem at work: a half-filled one-dimensional band is always unstable to a distortion that doubles the unit cell. Polyacetylene alternates for this reason and is a semiconductor rather than a metal.'],
+  ['Difference of long and short bonds (\u00c5)',v=>v>0.08,'The bond lengths differ by more than eight hundredths of an angstrom, close to the measured alternation in polyacetylene. The distortion is small and its electronic consequence is not.'],
+  ['Orbital gap of 20 carbons (eV)',(v,p,m)=>v>1.2*m['Band gap at this displacement (eV)'],'The finite chain has a larger gap than the infinite one, which is simple confinement. Extrapolating a chain to infinity requires separating that from the Peierls gap.']]});
+
+A('graphene-bands',{page:'qchem_excited',
+ try:'make the two atoms inequivalent and watch a gap open at the cone.',
+ ok:'A gapless cone, with electrons moving at a three-hundredth of light speed.',
+ start:'The carriers are massless: the bands meet linearly rather than quadratically, so the usual effective-mass description does not apply at all. That linear dispersion is what makes graphene’s physics unusual. About a three-hundredth of the speed of light, which is graphene’s Fermi velocity. The electrons obey a Dirac equation with that velocity in place of c, which is why the material became a laboratory for relativistic quantum mechanics.',
+ rules:[
+  ['Gap (eV)',v=>v>0.05,'A gap has opened at the Dirac point, which needs the two sublattices to differ. Graphene on boron nitride does exactly this, and it is one of the few ways to make graphene a semiconductor.'],
+  ['Mass at the gap edge (m\u2091)',v=>v===0,'The carriers are massless: the bands meet linearly rather than quadratically, so the usual effective-mass description does not apply at all. That linear dispersion is what makes graphene\u2019s physics unusual.'],
+  ['Speed of light / this speed',v=>v>200&&v<500,'About a three-hundredth of the speed of light, which is graphene\u2019s Fermi velocity. The electrons obey a Dirac equation with that velocity in place of c, which is why the material became a laboratory for relativistic quantum mechanics.'],
+  ['Gap at the M point (eV)',(v,p,m)=>v>3&&m['Gap (eV)']<0.05,'A large gap at the M point and none at K, which is the whole structure of the graphene bands: they touch at only two inequivalent corners of the Brillouin zone and nowhere else.']]});
+
+A('nanotube-gap',{page:'qchem_excited',
+ try:'change the indices until n minus m is divisible by three.',
+ ok:'A zigzag semiconductor with a one electronvolt gap.',
+ start:'The simple inverse-diameter rule matches the calculated gap. It follows from quantizing graphene’s linear dispersion around the circumference, which is why the gap scales as one over the diameter and nothing else.',
+ rules:[
+  ['Metallic tube',v=>typeof v==='string'&&v.indexOf('no')<0,'A metallic tube, which happens whenever n minus m is divisible by three: the allowed lines through the Brillouin zone then pass through the Dirac point. A third of all tubes are metallic for this purely geometric reason.'],
+  ['Rule 2 t \u00b7 1.42 \u00c5 / diameter (eV)',(v,p,m)=>Math.abs(v-m['Band gap (eV)'])<0.1*v,'The simple inverse-diameter rule matches the calculated gap. It follows from quantizing graphene\u2019s linear dispersion around the circumference, which is why the gap scales as one over the diameter and nothing else.'],
+  ['Band gap (eV)',v=>v>1.2,'A gap above the visible threshold, which needs a tube under about half a nanometre. Those are strained and rare, and most semiconducting tubes absorb in the near infrared.'],
+  ['Shape',(v,p)=>typeof v==='string'&&v.indexOf('chiral')>=0,'A chiral tube, wrapped at an angle between the zigzag and armchair extremes. The chiral angle fixes both the electronic character and the appearance in a microscope, and armchair tubes are the ones that are metallic whatever their diameter.']]});
+
+A('ionic-covalent',{page:'qchem_excited',
+ try:'raise the speed of separation and watch the molecule stay ionic.',
+ ok:'A crossing at nine angstroms: the pair splits almost evenly between channels.',
+ start:'A crossing far out, where it is set by the balance of the ionization energy, the electron affinity and the Coulomb attraction. That simple arithmetic predicts the crossing distance of every alkali halide. Essentially fully ionic at the minimum, which is what makes the dipole so large. The molecule is ionic where it is bound and covalent where it dissociates, and the crossing is where it changes its mind.',
+ rules:[
+  ['Probability to end as neutral atoms (%)',v=>v>80,'The system mostly jumps to the covalent curve, which is the diabatic limit: fast passage through a narrow avoided crossing follows the diabatic state. Landau and Zener wrote this down in 1932 and it governs every non-adiabatic process.'],
+  ['Probability to follow the ionic curve through (%)',v=>v>80,'The system follows the adiabatic curve, which is slow passage through a strong coupling. The same crossing gives opposite outcomes depending only on the speed.'],
+  ['Crossing distance (\u00c5)',v=>v>7,'A crossing far out, where it is set by the balance of the ionization energy, the electron affinity and the Coulomb attraction. That simple arithmetic predicts the crossing distance of every alkali halide.'],
+  ['Ionic share at the bottom (%)',v=>v>99,'Essentially fully ionic at the minimum, which is what makes the dipole so large. The molecule is ionic where it is bound and covalent where it dissociates, and the crossing is where it changes its mind.']]});
+
+A('core-levels',{page:'qchem_excited',
+ try:'compare the orbital energy with the two-calculation result.',
+ ok:'Neon: a 1s binding energy of 863 eV, seven below the measured value.',
+ start:'Koopmans fails badly for a core level, far worse than for a valence one. Removing a core electron lets every remaining electron contract sharply, and that relaxation is tens of electronvolts. Slater’s transition state, with half an electron removed, does better than either integer calculation. It is a neat trick: the derivative at the midpoint approximates the finite difference.',
+ rules:[
+  ['Negative orbital energy (eV)',(v,p,m)=>Math.abs(v-m['Measured (eV)'])>2*Math.abs(m['1s binding energy from two calculations (eV)']-m['Measured (eV)']),'Koopmans fails badly for a core level, far worse than for a valence one. Removing a core electron lets every remaining electron contract sharply, and that relaxation is tens of electronvolts.'],
+  ['Transition state with half a hole (eV)',(v,p,m)=>Math.abs(v-m['Measured (eV)'])<Math.abs(m['Negative orbital energy (eV)']-m['Measured (eV)']),'Slater\u2019s transition state, with half an electron removed, does better than either integer calculation. It is a neat trick: the derivative at the midpoint approximates the finite difference.'],
+  ['Effective charge for the 1s electron, \u221a(E/13.6 eV)',(v,p)=>v<p.Z-0.5,'The effective charge seen by the 1s electron is below the nuclear charge by about the Slater screening constant. Even a core electron is partly screened, by the other one in the same shell.'],
+  ['K\u03b1 X-ray energy (eV)',(v,p,m)=>v<m['1s binding energy from two calculations (eV)'],'The Kalpha energy is less than the binding energy, since it is the difference between two hole states rather than the depth of one. Moseley\u2019s law describes its dependence on atomic number and gave the periodic table its ordering principle.']]});
+
+A('bands-from-orbitals',{page:'qchem_excited',
+ try:'add atoms and watch the discrete levels fill into a band.',
+ ok:'Eight atoms in a chain: the width is already most of the infinite band.',
+ start:'The finite chain already spans most of the infinite bandwidth, which converges quickly. The band width is set by the coupling to the nearest neighbours and their number, not by the size of the system.',
+ rules:[
+  ['Width of the finite system (eV)',(v,p,m)=>v>0.9*m['Width of the endless band (eV)'],'The finite chain already spans most of the infinite bandwidth, which converges quickly. The band width is set by the coupling to the nearest neighbours and their number, not by the size of the system.'],
+  ['Gap at this filling, finite (meV)',v=>v<100,'The level spacing has dropped to under a tenth of an electronvolt, which at room temperature is already a continuum. That is how a band forms: not by any change in the physics, but by levels crowding below kT.'],
+  ['Neighbours of each atom',v=>v>4,'More neighbours, so a wider band: the width goes as the coordination number times the coupling. That is why the same atom gives different band widths in different structures.'],
+  ['Binding energy per atom from the band (eV)',(v,p)=>p.f>1.5,'A nearly full band, where the antibonding levels are occupied and the binding per atom falls. The parabola of cohesive energy across a transition series comes straight from this filling argument.']]});
+
+/* Quantum Chemistry Academy: potential energy surfaces */
+
+A('diatomic-constants',{page:'qchem_surfaces',
+ try:'switch to deuterium and watch the vibration drop by a factor of root two.',
+ ok:'Hydrogen fluoride: bond length and vibration both within half a per cent.',
+ start:'The anharmonicity is underestimated, which is the usual failing: Hartree-Fock curves rise too steeply and dissociate wrongly, so the far side of the well is too stiff. The harmonic frequency can be good while the shape is not. Within a hundredth of an angstrom, which is about as well as a small basis set does. Bond lengths are the most forgiving property in the subject; energies are not.',
+ rules:[
+  ['Anharmonicity \u03c9\u2091x\u2091 (cm\u207b\u00b9)',(v,p,m)=>v<0.85*m['Measured \u03c9\u2091x\u2091 (cm\u207b\u00b9)'],'The anharmonicity is underestimated, which is the usual failing: Hartree-Fock curves rise too steeply and dissociate wrongly, so the far side of the well is too stiff. The harmonic frequency can be good while the shape is not.'],
+  ['Bond length (\u00c5)',(v,p,m)=>Math.abs(v-m['Measured (\u00c5)'])<0.01,'Within a hundredth of an angstrom, which is about as well as a small basis set does. Bond lengths are the most forgiving property in the subject; energies are not.'],
+  ['Harmonic wavenumber (cm\u207b\u00b9)',(v,p,m)=>v>1.08*m['Measured (cm\u207b\u00b9)'],'The frequency is overestimated by several per cent, which is systematic enough that a scale factor near 0.9 is standard practice. The error is in the method, not in the molecule.'],
+  ['Fundamental 0 \u2192 1 (cm\u207b\u00b9)',(v,p,m)=>v<m['Harmonic wavenumber (cm\u207b\u00b9)']-50,'The fundamental sits well below the harmonic value, because the levels converge as the well widens. Comparing a computed harmonic frequency with a measured fundamental mixes two different quantities.']]});
+
+A('geometry-optimization',{page:'qchem_surfaces',
+ try:'compare the two algorithms from a distorted start.',
+ ok:'Quasi-Newton reaches the minimum in ten steps; steepest descent takes seventy.',
+ start:'Steepest descent takes several times as many steps, and it gets worse as the surface becomes more anisotropic: it zigzags across a narrow valley. Building up curvature information is what makes a quasi-Newton method converge. The optimized bond is a few hundredths from the measured value, which is the basis-set error rather than the algorithm’s. Optimizing harder converges to the right answer for this method, not to the right answer.',
+ rules:[
+  ['Steps, steepest descent',(v,p,m)=>v>4*m['Steps, quasi-Newton'],'Steepest descent takes several times as many steps, and it gets worse as the surface becomes more anisotropic: it zigzags across a narrow valley. Building up curvature information is what makes a quasi-Newton method converge.'],
+  ['Best O\u2013H distance (\u00c5)',(v,p,m)=>typeof m['Measured distance and angle']==='string'&&Math.abs(v-0.958)>0.025,'The optimized bond is a few hundredths from the measured value, which is the basis-set error rather than the algorithm\u2019s. Optimizing harder converges to the right answer for this method, not to the right answer.'],
+  ['Energy of the start (kJ/mol)',v=>v>300,'A start hundreds of kilojoules above the minimum, which is a long way up the repulsive wall. Optimizers are much less reliable there, and a bad starting geometry is the commonest cause of a failed optimization.'],
+  ['Steps, quasi-Newton',(v,p)=>p.s<0.1,'A small step length, which makes steepest descent crawl but hardly affects the quasi-Newton method: it chooses its own step from the curvature.']]});
+
+A('normal-modes',{page:'qchem_surfaces',
+ try:'switch to HDO and watch the two stretches stop mixing.',
+ ok:'The bend of water, scaled to within two per cent of experiment.',
+ start:'The scaled frequency is within a few per cent of the measured fundamental. The scale factor absorbs two errors at once: the overstiff Hartree-Fock potential and the neglect of anharmonicity. The angle is several degrees from the measured one, which propagates into the bending frequency. Frequencies are second derivatives, so they are more sensitive to the geometry than the energy is.',
+ rules:[
+  ['Change against H\u2082O (kJ/mol)',v=>Math.abs(v)>3,'The zero-point energy has shifted by several kilojoules on substitution, which is the whole origin of equilibrium isotope effects. The potential surface is identical; only the masses differ.'],
+  ['Scaled (cm\u207b\u00b9)',(v,p,m)=>Math.abs(v-m['Measured fundamental (cm\u207b\u00b9)'])<0.03*m['Measured fundamental (cm\u207b\u00b9)'],'The scaled frequency is within a few per cent of the measured fundamental. The scale factor absorbs two errors at once: the overstiff Hartree-Fock potential and the neglect of anharmonicity.'],
+  ['Calculated angle (\u00b0)',v=>Math.abs(v-104.5)>6,'The angle is several degrees from the measured one, which propagates into the bending frequency. Frequencies are second derivatives, so they are more sensitive to the geometry than the energy is.'],
+  ['Mode shown',(v,p)=>typeof v==='string'&&typeof p.m==='string'&&p.m.indexOf('HDO')>=0,'In HDO the symmetric and antisymmetric stretches become two separate O-H and O-D stretches, because the symmetry that mixed them is gone. Isotopic substitution is how mode assignments are confirmed.']]});
+
+A('ammonia-inversion',{page:'qchem_surfaces',
+ try:'switch to ND3 and watch the tunnelling splitting collapse.',
+ ok:'A 24 kilojoule barrier and a splitting of 24 gigahertz.',
+ start:'A splitting of tens of gigahertz from tunnelling through the barrier. This is the transition that ran the first maser, in 1954, and the first atomic clock standard: a molecule turning itself inside out twenty billion times a second. The splitting grows rapidly for the higher levels, since they sit closer to the top of the barrier. The pattern of splittings is what maps the barrier shape.',
+ rules:[
+  ['Splitting as a frequency (GHz)',v=>v>10,'A splitting of tens of gigahertz from tunnelling through the barrier. This is the transition that ran the first maser, in 1954, and the first atomic clock standard: a molecule turning itself inside out twenty billion times a second.'],
+  ['Splitting of the lowest level (cm\u207b\u00b9)',(v,p)=>typeof p.i==='string'&&p.i.indexOf('ND\u2083')>=0&&v<0.2,'The splitting has collapsed on deuteration, because tunnelling depends exponentially on the mass. A factor of two in mass becomes more than a factor of ten in splitting.'],
+  ['Barrier (kJ/mol)',(v,p,m)=>Math.abs(v-24.2)>5,'The computed barrier is some way from the measured one, and the splitting depends on it exponentially. A few kilojoules of error in the barrier is an order of magnitude in the splitting.'],
+  ['Next levels (cm\u207b\u00b9)',(v,p,m)=>typeof v==='string','The splitting grows rapidly for the higher levels, since they sit closer to the top of the barrier. The pattern of splittings is what maps the barrier shape.']]});
+
+A('internal-rotation',{page:'qchem_surfaces',
+ try:'switch to hydrogen peroxide and watch the preferred angle leave sixty degrees.',
+ ok:'Ethane: a twelve kilojoule barrier, matching experiment closely.',
+ start:'Billions of flips a second, so the rotation is free on any chemical timescale. A barrier of a few kilojoules is no barrier at room temperature, which is why conformers interconvert and NMR sees their average. The torsional excitation matches experiment closely. That transition is how the barrier is actually measured: it appears in the far-infrared and in microwave splittings.',
+ rules:[
+  ['Best dihedral angle (\u00b0)',(v,p,m)=>Math.abs(v-60)>10,'Not staggered at sixty degrees, which is hydrogen peroxide\u2019s peculiarity: it sits near 115 degrees, balancing lone-pair repulsion against conjugation. Ethane\u2019s simple threefold potential is the exception rather than the rule.'],
+  ['Flips over the barrier at this temperature (s\u207b\u00b9)',v=>v>1e9,'Billions of flips a second, so the rotation is free on any chemical timescale. A barrier of a few kilojoules is no barrier at room temperature, which is why conformers interconvert and NMR sees their average.'],
+  ['First torsional excitation (cm\u207b\u00b9)',(v,p,m)=>Math.abs(v-m['Measured excitation (cm\u207b\u00b9)'])<15,'The torsional excitation matches experiment closely. That transition is how the barrier is actually measured: it appears in the far-infrared and in microwave splittings.'],
+  ['Flips over the barrier at this temperature (s\u207b\u00b9)',(v,p)=>p.T<120,'At low temperature the rotation freezes out and the conformers become distinct species. Matrix isolation exploits exactly this.']]});
+
+A('reaction-surface',{page:'qchem_surfaces',
+ try:'drop the collision energy below the barrier and watch the trajectory bounce back.',
+ ok:'Reaction, with a barrier of 0.42 eV: the H3 benchmark.',
+ start:'The barrier matches the accurate value for H3, which is the most carefully studied reaction in chemistry: three electrons, three nuclei, and a surface known to a fraction of a kilojoule. A sharp barrier, with an imaginary frequency above fifteen hundred wavenumbers. The narrower the barrier the more tunnelling matters, which the isotope-effect experiment follows up.',
+ rules:[
+  ['Result',v=>typeof v==='string'&&v.indexOf('no')>=0,'No reaction on this trajectory. Whether a single trajectory crosses depends on the phase of the vibration as much as on the energy, which is why reaction probabilities need many trajectories and not one.'],
+  ['Barrier (eV)',(v,p,m)=>Math.abs(v-m['Accurate barrier of H\u2083 (eV)'])<0.01,'The barrier matches the accurate value for H3, which is the most carefully studied reaction in chemistry: three electrons, three nuclei, and a surface known to a fraction of a kilojoule.'],
+  ['Error of the total energy (meV)',v=>v>5,'The integrator is losing energy, so the trajectory is not reliable. Conservation is the standard check on any classical trajectory, and it has to be verified rather than assumed.'],
+  ['Imaginary wavenumber at the barrier (cm\u207b\u00b9)',v=>v>1500,'A sharp barrier, with an imaginary frequency above fifteen hundred wavenumbers. The narrower the barrier the more tunnelling matters, which the isotope-effect experiment follows up.']]});
+
+A('isotope-effect',{page:'qchem_surfaces',
+ try:'remove the barrier curvature and watch the ratio fall to the zero-point value.',
+ ok:'A ratio of eleven: well above the semiclassical limit, from tunnelling.',
+ start:'A ratio above seven, which is beyond what zero-point energy alone can give: the semiclassical maximum for a C-H bond at room temperature is about seven, so anything larger is evidence of tunnelling. An inverted prefactor ratio, which the semiclassical theory cannot produce and tunnelling can. Together with a large isotope effect it is the strongest kinetic evidence available.',
+ rules:[
+  ['With an Eckart barrier',v=>v>7,'A ratio above seven, which is beyond what zero-point energy alone can give: the semiclassical maximum for a C-H bond at room temperature is about seven, so anything larger is evidence of tunnelling.'],
+  ['Swain\u2013Schaad exponent ln(H/T)/ln(H/D)',v=>v>1.5,'The Swain-Schaad exponent has broken its semiclassical value of about 1.44, which is the classical diagnostic for tunnelling in enzyme kinetics. Whether it is a reliable one has been argued over for thirty years.'],
+  ['Ratio of prefactors A_H/A_D',v=>v<0.7,'An inverted prefactor ratio, which the semiclassical theory cannot produce and tunnelling can. Together with a large isotope effect it is the strongest kinetic evidence available.'],
+  ['k_H/k_D from zero-point energy',(v,p)=>p.u>2000,'With the stretch largely retained in the transition state the isotope effect nearly vanishes, because the zero-point difference does not change on activation. A small isotope effect says the bond is not being broken at the transition state.']]});
+
+A('jahn-teller',{page:'qchem_surfaces',
+ try:'raise the quadratic coupling and watch the molecule settle into one minimum.',
+ ok:'A dynamic Jahn-Teller effect: three minima with a low barrier between them.',
+ start:'The electronic wavefunction changes sign on a circuit around the conical intersection, which is the geometric phase. Longuet-Higgins found it in 1958, twenty-six years before Berry’s general result, and it changes the vibrational level ordering measurably.',
+ rules:[
+  ['Kind',v=>typeof v==='string'&&v.indexOf('static')>=0,'Static: the molecule is trapped in one distorted minimum. The quadratic coupling has to beat the vibrational quantum before that happens, and whether a given complex is static or dynamic depends on temperature as well.'],
+  ['Sign change of the electronic wave around the cone',v=>typeof v==='string'&&v.indexOf('yes')>=0,'The electronic wavefunction changes sign on a circuit around the conical intersection, which is the geometric phase. Longuet-Higgins found it in 1958, twenty-six years before Berry\u2019s general result, and it changes the vibrational level ordering measurably.'],
+  ['Jahn\u2013Teller energy / quantum',v=>v<1,'The stabilization is smaller than a vibrational quantum, so the molecule does not localize in any minimum at all. There is a distortion in the potential and none in the wavefunction.'],
+  ['Barrier between the three minima (meV)',v=>v<10,'A barrier of a few millielectronvolts, well below room-temperature kT. The molecule moves freely around the moat, which is what makes the effect dynamic.']]});
+
+A('solvent-field',{page:'qchem_surfaces',
+ try:'enlarge the cavity and watch the solvation energy fall away.',
+ ok:'Water in water: the dipole rises a tenth, and thirty kilojoules of solvation.',
+ start:'The solvent has polarized the molecule by nearly a tenth, and that enhanced dipole then interacts more strongly with the solvent. The mutual polarization is why the calculation has to be solved self-consistently. Allowing the molecule to polarize gains several kilojoules over a rigid dipole. Half of that gain is spent distorting the molecule, which is the factor of two in the Onsager expression.',
+ rules:[
+  ['Increase (%)',v=>v>8,'The solvent has polarized the molecule by nearly a tenth, and that enhanced dipole then interacts more strongly with the solvent. The mutual polarization is why the calculation has to be solved self-consistently.'],
+  ['Electrostatic solvation energy (kJ/mol)',(v,p,m)=>Math.abs(v)>1.05*Math.abs(m['With an unchanged dipole (kJ/mol)']),'Allowing the molecule to polarize gains several kilojoules over a rigid dipole. Half of that gain is spent distorting the molecule, which is the factor of two in the Onsager expression.'],
+  ['Radius of the cavity (\u00c5)',(v,p)=>p.a>1.4,'A large cavity, and the solvation energy goes as the inverse cube of it. The cavity radius is the least defensible parameter in any continuum solvent model and the one the answer depends on most.'],
+  ['Electrostatic solvation energy (kJ/mol)',(v,p)=>p.e<5,'A nearly non-polar solvent, where the reaction field almost vanishes. The dependence on permittivity saturates quickly: most of the effect is already there by about twenty.']]});
+
+A('reaction-energy',{page:'qchem_surfaces',
+ try:'compare the error in the reaction energy with the error in an atomization energy.',
+ ok:'Hartree-Fock is thirty kilojoules out on the reaction, seven hundred on an atomization.',
+ start:'The atomization energy is out by many times the error in the reaction energy. Correlation errors cancel when the number and kind of bonds is preserved, which is the whole basis of isodesmic reaction schemes. MP2 is worse than Hartree-Fock here, which happens when the basis set is too small: correlation needs a larger basis than exchange does, and an unbalanced treatment can be worse than none.',
+ rules:[
+  ['Largest error of a Hartree\u2013Fock atomization energy (kJ/mol)',(v,p,m)=>Math.abs(v)>5*Math.abs(m['Error of Hartree\u2013Fock (kJ/mol)']),'The atomization energy is out by many times the error in the reaction energy. Correlation errors cancel when the number and kind of bonds is preserved, which is the whole basis of isodesmic reaction schemes.'],
+  ['Error of MP2 (kJ/mol)',(v,p,m)=>Math.abs(v)>Math.abs(m['Error of Hartree\u2013Fock (kJ/mol)']),'MP2 is worse than Hartree-Fock here, which happens when the basis set is too small: correlation needs a larger basis than exchange does, and an unbalanced treatment can be worse than none.'],
+  ['Error of Hartree\u2013Fock (kJ/mol)',v=>Math.abs(v)<20,'Within twenty kilojoules, which is good for a method with no correlation at all. It is cancellation rather than accuracy, and it fails as soon as the bonding changes character.'],
+  ['From measurements (kJ/mol)',(v,p,m)=>v*m['Hartree\u2013Fock (kJ/mol)']<0,'The computed and measured reaction energies have opposite signs, so the calculation gets the direction of the reaction wrong. Worth checking the basis before anything else.']]});
 })();
