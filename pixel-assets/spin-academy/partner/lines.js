@@ -7812,4 +7812,106 @@ A('reaction-energy',{page:'qchem_surfaces',
   ['Error of MP2 (kJ/mol)',(v,p,m)=>Math.abs(v)>Math.abs(m['Error of Hartree\u2013Fock (kJ/mol)']),'MP2 is worse than Hartree-Fock here, which happens when the basis set is too small: correlation needs a larger basis than exchange does, and an unbalanced treatment can be worse than none.'],
   ['Error of Hartree\u2013Fock (kJ/mol)',v=>Math.abs(v)<20,'Within twenty kilojoules, which is good for a method with no correlation at all. It is cancellation rather than accuracy, and it fails as soon as the bonding changes character.'],
   ['From measurements (kJ/mol)',(v,p,m)=>v*m['Hartree\u2013Fock (kJ/mol)']<0,'The computed and measured reaction energies have opposite signs, so the calculation gets the direction of the reaction wrong. Worth checking the basis before anything else.']]});
+
+/* Solid State Academy: spins in solids */
+
+A('hopping-transport',{page:'solid_spins',
+ try:'remove the disorder and watch the mobility climb by two orders of magnitude.',
+ ok:'Disorder costs a factor of a hundred and fifty in mobility.',
+ start:'The energetic disorder is several times kT, which is the regime where transport becomes dispersive: charges spend most of their time in the deep tail of the density of states and the mobility depends on field and temperature together. Disorder slows the transport by more than a factor of fifty. The Gaussian disorder model of Bassler explains organic semiconductor mobilities almost entirely this way, with the width of the distribution as the single parameter that matters.',
+ rules:[
+  ['Spread / thermal energy',v=>v>3,'The energetic disorder is several times kT, which is the regime where transport becomes dispersive: charges spend most of their time in the deep tail of the density of states and the mobility depends on field and temperature together.'],
+  ['Slower than without disorder by a factor',v=>v>50,'Disorder slows the transport by more than a factor of fifty. The Gaussian disorder model of Bassler explains organic semiconductor mobilities almost entirely this way, with the width of the distribution as the single parameter that matters.'],
+  ['Mean energy of the charges below the centre (meV)',(v,p,m)=>Math.abs(v-m['Equilibrium value (meV)'])>20,'The charges have not yet relaxed to their equilibrium energy, so the mobility is still falling with time. Time-of-flight experiments see exactly this as a dispersive transient.'],
+  ['Time to cross 100 nm (ns)',v=>v>500,'Hundreds of nanoseconds to cross a hundred nanometres, which is slow enough to matter for a device: the transit time has to beat the recombination lifetime or the charge never arrives.']]});
+
+A('space-charge-current',{page:'solid_spins',
+ try:'lower the voltage below the trap-filling point and watch the square law break.',
+ ok:'Limited by space charge: the current follows the square law.',
+ start:'The injected charge density now exceeds the equilibrium one by orders of magnitude, which is the condition for the Mott-Gurney law. The device is being driven far from equilibrium by injection alone.',
+ rules:[
+  ['Regime',v=>typeof v==='string'&&v.indexOf('space charge')<0,'Not yet space-charge limited: the intrinsic carriers carry more current than the injected ones. The square law only appears once the injected charge dominates, which is what makes this a measurement of mobility at all.'],
+  ['Voltage that fills all traps (V)',(v,p)=>p.V<v,'Below the trap-filling voltage, so most injected charge is immobile and the current is suppressed. The sharp rise at that voltage is how trap densities are measured.'],
+  ['Mean density of injected charges (per cm\u00b3)',(v,p)=>typeof v==='string','The injected charge density now exceeds the equilibrium one by orders of magnitude, which is the condition for the Mott-Gurney law. The device is being driven far from equilibrium by injection alone.'],
+  ['Time a charge needs to cross (\u00b5s)',v=>v>1,'More than a microsecond of transit time. In a light-emitting device that sets the switching speed, and in a solar cell it decides whether extraction beats recombination.']]});
+
+A('organic-spin-valve',{page:'solid_spins',
+ try:'thin the layer below the spin diffusion length and watch the signal appear.',
+ ok:'A three per cent effect: most of the spin memory is lost on the way across.',
+ start:'Fewer than a fifth of the spins survive the crossing, so most of the possible signal is gone. The layer is much thicker than the spin diffusion length, which is the usual situation in organic spin valves and the reason their reported effects are small and hard to reproduce. A negative magnetoresistance, because the two magnets have opposite polarisations. The sign is a property of the interfaces rather than of the organic layer, and it is one reason these experiments were argued over for years.',
+ rules:[
+  ['Spins that arrive unchanged (%)',v=>v<20,'Fewer than a fifth of the spins survive the crossing, so most of the possible signal is gone. The layer is much thicker than the spin diffusion length, which is the usual situation in organic spin valves and the reason their reported effects are small and hard to reproduce.'],
+  ['Change of the resistance (%)',(v,p,m)=>Math.abs(v)>0.5*Math.abs(m['Without any loss of spin (%)']),'Most of the available magnetoresistance survives, which means the transit is fast compared with the spin lifetime. Thin layers and high mobility both help, and organics rarely give either.'],
+  ['Drift beats diffusion above (V)',(v,p)=>Math.abs(p.V)>v,'Drift dominates diffusion at this voltage, so the spin travels further than the diffusion length suggests. Quoting a spin diffusion length without the field it was measured at means little.'],
+  ['Change of the resistance (%)',v=>v<0,'A negative magnetoresistance, because the two magnets have opposite polarisations. The sign is a property of the interfaces rather than of the organic layer, and it is one reason these experiments were argued over for years.']]});
+
+A('chiral-spin-filter',{page:'solid_spins',
+ try:'mix in the opposite handedness and watch the polarisation fall to nothing.',
+ ok:'A layer of right-handed molecules polarising the beam by nearly sixty per cent.',
+ start:'The mirror image gives exactly the opposite polarisation, which is the one unambiguous signature of chirality-induced spin selectivity. Any effect that does not reverse with handedness is an artefact of the contacts.',
+ rules:[
+  ['Opposite mirror image gives (%)',(v,p,m)=>v*m['Polarisation behind the layer (%)']<0,'The mirror image gives exactly the opposite polarisation, which is the one unambiguous signature of chirality-induced spin selectivity. Any effect that does not reverse with handedness is an artefact of the contacts.'],
+  ['Polarisation / error',v=>v<5,'The polarisation is barely above its statistical error, so this measurement would not be convincing. The counting statistics are the easy part of the problem; the systematic part is the detector asymmetry.'],
+  ['Measure of quality: polarisation\u00b2 \u00d7 transmission',v=>v<0.01,'A poor figure of merit. Polarisation and transmission trade against each other directly here, and a filter that blocks almost everything is no more useful than one that selects nothing.'],
+  ['Electrons that get through (%)',v=>v<5,'Almost nothing gets through. A long molecule polarises better and transmits worse, which is the central design tension of these experiments.']]});
+
+A('helix-spin-transport',{page:'solid_spins',
+ try:'switch the handedness and watch the polarisation change sign.',
+ ok:'A twenty per cent polarisation at this energy, from spin-orbit coupling in a helix.',
+ start:'The two magnet directions give identical conductance, which they must for a two-terminal measurement: Onsager reciprocity forbids a linear-response magnetoresistance in a two-terminal device. That theorem is the hardest obstacle for every simple model of this effect. Averaging over a realistic energy window cuts the polarisation substantially, because it changes sign across the band. An experiment at room temperature samples that whole window.',
+ rules:[
+  ['Difference of the two (%)',v=>Math.abs(v)<0.01,'The two magnet directions give identical conductance, which they must for a two-terminal measurement: Onsager reciprocity forbids a linear-response magnetoresistance in a two-terminal device. That theorem is the hardest obstacle for every simple model of this effect.'],
+  ['Polarisation averaged over \u00b1 0.3 around it (%)',(v,p,m)=>Math.abs(v)<0.5*Math.abs(m['Polarisation at this energy (%)']),'Averaging over a realistic energy window cuts the polarisation substantially, because it changes sign across the band. An experiment at room temperature samples that whole window.'],
+  ['Largest polarisation at any energy (%)',(v,p)=>v<5&&p.s>0.2,'Even with a generous spin-orbit coupling the model gives only a few per cent, against the tens of per cent reported in experiments. Closing that gap is the open problem of the field.'],
+  ['Polarisation at this energy (%)',(v,p)=>p.g>0.15,'Strong dephasing, which this model needs to produce any polarisation at all: a fully coherent two-terminal conductor gives none. That dependence on leakage to the environment is a real prediction and a testable one.']]});
+
+A('chiral-junction-statistics',{page:'solid_spins',
+ try:'put all the up-magnet curves first and watch the drift invent a polarisation.',
+ ok:'Thirty-six per cent, significant, from fifty curves for each direction.',
+ start:'The two averaging methods disagree by several standard errors. For log-normal data the mean of the logarithms and the logarithm of the mean are different quantities, and which one is reported changes the answer.',
+ rules:[
+  ['False polarisation from the drift (%)',v=>Math.abs(v)>5,'The drift alone produces several per cent of apparent polarisation. Measuring all of one magnet direction before the other converts any slow change in the junction into a signal, which is why alternating the order is not a refinement but a requirement.'],
+  ['Significant?',v=>typeof v==='string'&&v.indexOf('no')>=0,'Not significant at this number of curves. Single-molecule junction currents are log-normally distributed over orders of magnitude, so a handful of curves settles nothing.'],
+  ['Difference / standard error',v=>v>3,'The two averaging methods disagree by several standard errors. For log-normal data the mean of the logarithms and the logarithm of the mean are different quantities, and which one is reported changes the answer.'],
+  ['Curves needed for each direction',(v,p)=>p.n<v,'Fewer curves than the scatter requires. The number needed grows as the square of the spread, which for two decades of scatter is a serious experimental commitment.']]});
+
+A('defect-spectroscopy',{page:'solid_spins',
+ try:'change the gate times and watch the peak move in temperature.',
+ ok:'Gold in silicon: the rate window puts the peak at 318 kelvin.',
+ start:'The Arrhenius plot of rate window against peak temperature returns the trap depth. That is deep-level transient spectroscopy in one sentence, and it is why Lang’s 1974 method is still standard.',
+ rules:[
+  ['Depth found from the straight line (eV)',(v,p)=>Math.abs(v-p.E)<0.01,'The Arrhenius plot of rate window against peak temperature returns the trap depth. That is deep-level transient spectroscopy in one sentence, and it is why Lang\u2019s 1974 method is still standard.'],
+  ['Temperature of the peak (K)',v=>v<60,'A peak at very low temperature, which means a shallow trap. Shallow levels empty so fast that the measurement has to be made in a window of microseconds or less.'],
+  ['Height of the peak: change of the capacitance (%)',v=>v<0.05,'A tiny capacitance change, which is the practical limit of the technique: about one trap in a hundred thousand dopants. Below that the peak disappears into the baseline drift.'],
+  ['Mean time in the trap (ms)',(v,p)=>v>1000,'Seconds in the trap, which is slow enough that each temperature point takes a long time. Deep traps are the ones that matter for device lifetime and the ones that are slowest to characterise.']]});
+
+A('host-crystals',{page:'solid_spins',
+ try:'enrich the crystal and watch the coherence time climb.',
+ ok:'Diamond at natural abundance: a millisecond echo, limited by carbon-13.',
+ start:'The echo extends coherence more than a hundredfold over the free decay, because the nuclear bath is almost static on this timescale. Everything that makes a spin qubit work rests on that separation of timescales. Tens of kilohertz of inhomogeneous broadening from the nuclear bath. That sets the free-induction decay, and only an echo or dynamical decoupling recovers anything beyond it.',
+ rules:[
+  ['Gain from the echo',v=>v>100,'The echo extends coherence more than a hundredfold over the free decay, because the nuclear bath is almost static on this timescale. Everything that makes a spin qubit work rests on that separation of timescales.'],
+  ['Magnetic nuclei per nm\u00b3',v=>v<0.05,'Fewer than one magnetic nucleus in twenty cubic nanometres, which is what isotopic enrichment buys. Silicon-28 enriched to the parts-per-million level gives the longest electron coherence times measured in any solid.'],
+  ['Strongest contribution from',(v,p)=>typeof v==='string'&&v.indexOf('Ga')>=0||typeof v==='string'&&v.indexOf('As')>=0,'A host where every lattice site carries a nuclear spin, so there is no enrichment to be had. Gallium arsenide is excellent for optics and hopeless for coherence, and the two facts have the same origin.'],
+  ['Spread of the line, median (kHz)',v=>v>50,'Tens of kilohertz of inhomogeneous broadening from the nuclear bath. That sets the free-induction decay, and only an echo or dynamical decoupling recovers anything beyond it.']]});
+
+A('spin-lattice-relaxation',{page:'solid_spins',
+ try:'add a low-lying excited state and watch the Orbach process take over.',
+ ok:'The Raman process dominates: T1 near twenty microseconds at twenty kelvin.',
+ start:'A steep temperature dependence, around the seventh to ninth power, which is the signature of the Raman process. Fitting that exponent is how relaxation mechanisms are told apart. T1 is now long enough that it is not the limit: coherence will be cut short by the nuclear bath or by spectral diffusion instead. Cooling buys T1 and does nothing for T2.',
+ rules:[
+  ['Local vibration (%)',v=>v>50,'A single local vibration is doing most of the relaxation, which gives a temperature dependence that follows its own Bose factor rather than any power law. Identifying that mode is how relaxation in molecular qubits is now attacked: the slowest vibration coupled to the spin sets the ceiling.'],
+  ['Main process',v=>typeof v==='string'&&v.indexOf('Direct')>=0,'The direct process dominates, which happens at low temperature and high field: one phonon at the Zeeman frequency does the whole job. It goes as the field to the fourth power, so it is the reason high-field relaxation is fast.'],
+  ['Local exponent of the temperature',v=>v>6,'A steep temperature dependence, around the seventh to ninth power, which is the signature of the Raman process. Fitting that exponent is how relaxation mechanisms are told apart.'],
+  ['Longest possible coherence time, 2 T\u2081',v=>typeof v==='string'&&/ms|\bs\b/.test(v),'T1 is now long enough that it is not the limit: coherence will be cut short by the nuclear bath or by spectral diffusion instead. Cooling buys T1 and does nothing for T2.']]});
+
+A('molecular-magnets',{page:'solid_spins',
+ try:'sweep the field faster and watch the hysteresis loop widen.',
+ ok:'Mn12: a 56 kelvin barrier and steps in the loop from quantum tunnelling.',
+ start:'Tunnelling grows sharply at the higher steps, because the barrier is thinner near its top. The staircase in the magnetisation loop is the clearest macroscopic evidence of quantum tunnelling of a spin, found in Mn12 in 1996. The step spacing is the axial splitting divided by the g-factor, which is how D is read straight off a hysteresis loop. The steps occur where levels on opposite sides of the barrier cross.',
+ rules:[
+  ['Tunnelling at the third step (%)',(v,p,m)=>v>5*m['Tunnelling at the step at zero field (%)'],'Tunnelling grows sharply at the higher steps, because the barrier is thinner near its top. The staircase in the magnetisation loop is the clearest macroscopic evidence of quantum tunnelling of a spin, found in Mn12 in 1996.'],
+  ['Blocking temperature for 100 s (K)',(v,p)=>p.T>v,'Above the blocking temperature, so the magnetisation relaxes within the measurement and there is no hysteresis. Blocking is a statement about timescales, exactly as it is for a magnetite particle.'],
+  ['Distance of the steps in the loop (T)',(v,p,m)=>Math.abs(v-p.D/(p.g*0.6717))<0.05,'The step spacing is the axial splitting divided by the g-factor, which is how D is read straight off a hysteresis loop. The steps occur where levels on opposite sides of the barrier cross.'],
+  ['Barrier (K)',v=>v>100,'A barrier above a hundred kelvin, which is the target that lanthanide single-ion magnets eventually passed. A large barrier is necessary and not sufficient: tunnelling can short-circuit it entirely.']]});
 })();
