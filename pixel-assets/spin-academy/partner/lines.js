@@ -5168,4 +5168,126 @@ A('resolution-after-deconvolution',{page:'micro_restore',
   ['Gain in resolution',v=>v<1.15,'Hardly any gain. With few photons there is nothing to recover at the high frequencies: the information was never recorded, and a gain in sharpness would be fabrication.'],
   ['after deconvolution (nm)',(v,p,m)=>v<0.9*m['Resolution limit of Abbe (nm)'],'The two beads are separated below the Abbe limit. That is legitimate here because they are known to be two point objects: prior knowledge, not extra information in the data.'],
   ['after deconvolution (%)',(v,p,m)=>v>5*Math.max(1,m['Dip in the raw picture (%)']),'The dip between the beads has gone from almost nothing to clear. Worth asking, on real data, what tells you there are two objects rather than one with a dent in it.']]});
+
+/* Microscopy Academy: volumes, stacks and pipelines */
+
+A('z-stacks-and-sampling',{page:'micro_volumes',
+ try:'halve the step in depth and watch the axial spot become properly sampled.',
+ ok:'A 300 nm step: under-sampled along the axis, where the spot is nearly four times wider.',
+ start:'The step is larger than Nyquist allows along the axis, so the stack cannot represent what the objective delivers in depth. Deconvolution on an under-sampled stack produces artefacts rather than detail. The spot is three or more times longer along the axis than across it. Everything in a stack is elongated in depth, and no amount of processing changes that it was recorded that way.',
+ rules:[
+  ['Step in depth used (nm)',(v,p,m)=>v>m['Largest step that samples fully (nm)'],'The step is larger than Nyquist allows along the axis, so the stack cannot represent what the objective delivers in depth. Deconvolution on an under-sampled stack produces artefacts rather than detail.'],
+  ['Ratio, along over across',v=>v>3,'The spot is three or more times longer along the axis than across it. Everything in a stack is elongated in depth, and no amount of processing changes that it was recorded that way.'],
+  ['Voxel, is it a cube?',v=>Math.abs(v-1)>0.5,'The voxel is far from cubic, which most three-dimensional measurements and most display tools quietly assume. Either sample it as a cube or tell the software the spacing.'],
+  ['Points across the axial spot',v=>v<2,'Fewer than two samples across the axial spot. The stack is a set of pictures rather than a volume, and anything measured along the axis comes from interpolation.']]});
+
+A('axial-resolution',{page:'micro_volumes',
+ try:'put the same separation side by side instead of along the axis and watch it resolve.',
+ ok:'Six hundred nanometres along the axis: just resolved, where the same distance across would be easy.',
+ start:'Nearly four times blunter along the axis than across. This is the single most important fact about three-dimensional light microscopy, and it is set by the aperture angle. The objects are within one depth of field of each other, which is roughly the point at which the microscope stops distinguishing depth at all.',
+ rules:[
+  ['Separated at a dip of 0.26?',(v,p)=>!v&&typeof p.dir==='string'&&p.dir.indexOf('axis')>=0,'Not resolved along the axis. The same separation across the field would be resolved several times over: axial resolution is the poor relation, and it is poor by a factor of three or four.'],
+  ['Ratio of the two',v=>v>3.5,'Nearly four times blunter along the axis than across. This is the single most important fact about three-dimensional light microscopy, and it is set by the aperture angle.'],
+  ['Points between the two objects',v=>v<2,'Barely a sample or two between the objects, so the dip is not sampled even if the optics could produce it. Resolution and sampling are separate failures and they look alike.'],
+  ['Depth of field, 2n\u03bb/NA\u00b2 (nm)',(v,p,m)=>p.sep<v&&p.dir.indexOf('axis')>=0,'The objects are within one depth of field of each other, which is roughly the point at which the microscope stops distinguishing depth at all.']]});
+
+A('out-of-focus-light',{page:'micro_volumes',
+ try:'switch to confocal and watch the haze fall while the photons go with it.',
+ ok:'Widefield on a thin sample: the object still dominates, though the haze is building.',
+ start:'The optical section is as thick as the sample, so there is no sectioning at all: every slice contains the whole sample, differently blurred. Good contrast against the haze, which is what a thin sample or a closed pinhole buys. Worth checking how quickly this falls as the sample thickens.',
+ rules:[
+  ['Share of the brightness that is the object itself (%)',v=>v<60,'Most of what is measured here is light from other planes. In a thick widefield sample the haze can exceed the signal, and it varies with what happens to be above and below.'],
+  ['Optical section thickness (\u00b5m)',(v,p,m)=>v>=m['Thickness of the sample (\u00b5m)'],'The optical section is as thick as the sample, so there is no sectioning at all: every slice contains the whole sample, differently blurred.'],
+  ['Photons kept by the pinhole (%)',v=>v<40,'The pinhole is rejecting most of the light. That is the bargain: haze removed, photons lost, and the signal-to-noise can end up worse than widefield on a thin sample.'],
+  ['Contrast of the object over the haze',v=>v>10,'Good contrast against the haze, which is what a thin sample or a closed pinhole buys. Worth checking how quickly this falls as the sample thickens.']]});
+
+A('three-dimensional-deconvolution',{page:'micro_volumes',
+ try:'run no iterations at all and compare the axial width with the restored one.',
+ ok:'Twenty iterations: the axial width comes back to the truth and the counts are conserved.',
+ start:'The axial width has come back to the true one. Restoration helps most along the axis, because that is where the blur is worst and where there is most to undo.',
+ rules:[
+  ['after restoring (nm)',(v,p,m)=>Math.abs(v-m['True width along the axis (nm)'])<0.15*m['True width along the axis (nm)'],'The axial width has come back to the true one. Restoration helps most along the axis, because that is where the blur is worst and where there is most to undo.'],
+  ['Change in the total (%)',v=>Math.abs(v)>1,'The total counts have changed, so brightness measured on this restored stack is not comparable with the raw data.'],
+  ['Improvement',v=>v<1.05,'Barely any improvement. Either too few iterations, or a stack too coarsely sampled in depth for restoration to have anything to work with.'],
+  ['Spot width along the axis (nm)',(v,p)=>p.dz>0.5*v,'The step in depth is coarse next to the axial spot, and deconvolution of an under-sampled stack invents structure between the planes.']]});
+
+A('projections',{page:'micro_volumes',
+ try:'sum the stack instead of taking the maximum and watch brightness become measurable.',
+ ok:'A maximum projection: good to look at, and the reading no longer follows the true amount.',
+ start:'The maximum projection does not follow the amount of material and the sum does. A maximum reports the brightest voxel, which depends on the object’s shape and on the sampling, not on how much is there. Objects overlap in projection, so some of what looks like one object is two at different depths. A projection discards exactly the axis that would separate them.',
+ rules:[
+  ['Does the reading follow the true amount? (slope)',(v,p,m)=>Math.abs(v-1)>0.3&&Math.abs(m['The same for a sum projection']-1)<0.3,'The maximum projection does not follow the amount of material and the sum does. A maximum reports the brightest voxel, which depends on the object\u2019s shape and on the sampling, not on how much is there.'],
+  ['Objects that overlap when seen from above',v=>v>0,'Objects overlap in projection, so some of what looks like one object is two at different depths. A projection discards exactly the axis that would separate them.'],
+  ['Noise added by summing (times)',v=>v>3,'Summing adds the noise of every slice, including the ones with nothing in them. That is the cost of the sum projection\u2019s honesty about quantity.'],
+  ['Objects read apart from their neighbours',(v,p,m)=>v<m['Objects'],'Not every object can be read separately in the projection, so counts and brightnesses from this view are mixtures. The stack itself still holds the answer.']]});
+
+A('volumes-and-surfaces',{page:'micro_volumes',
+ try:'count the surface from the voxel faces and watch it come out forty per cent too large.',
+ ok:'The volume is good to a few per cent; the surface from voxel faces needs its correction.',
+ start:'Counting voxel faces overestimates the area badly, because a staircase surface is larger than the smooth one it approximates. The classical correction is about two thirds, and marching cubes is the modern answer. The correction brings the surface area back to within a few per cent. Volume is a robust quantity in a voxel grid and surface area is not: one counts voxels, the other counts boundaries.',
+ rules:[
+  ['Error of that area (%)',v=>v>25,'Counting voxel faces overestimates the area badly, because a staircase surface is larger than the smooth one it approximates. The classical correction is about two thirds, and marching cubes is the modern answer.'],
+  ['After the two thirds correction (%)',(v,p,m)=>Math.abs(v)<0.3*Math.abs(m['Error of that area (%)']),'The correction brings the surface area back to within a few per cent. Volume is a robust quantity in a voxel grid and surface area is not: one counts voxels, the other counts boundaries.'],
+  ['Error of the volume (%)',v=>Math.abs(v)>15,'The volume is out by more than a sixth, which at this voxel size is the threshold doing the work. Volume goes as the cube of a length, so a small bias in the boundary is a large one here.'],
+  ['Shape of the voxel, depth over width',v=>Math.abs(v-1)>1,'The voxel is far from cubic. Surface area in particular depends on that anisotropy, since the faces have different sizes in different directions.']]});
+
+A('segmentation-in-three-dimensions',{page:'micro_volumes',
+ try:'segment slice by slice instead and watch objects break into pieces.',
+ ok:'Segmenting in the volume: one piece per object and nothing joined to a neighbour.',
+ start:'Segmenting in the volume: one piece per object and nothing joined to a neighbour.',
+ rules:[
+  ['Pieces per object',v=>v>1.2,'Objects are breaking into several pieces, which is what happens when each slice is segmented on its own: a slice through the top of an object is faint, and nothing links the pieces afterwards.'],
+  ['Objects joined to a neighbour',v=>v>0,'Objects are merged with their neighbours. In depth they are elongated by the point-spread function, so two that are clearly apart laterally can touch along the axis.'],
+  ['Error of the volume (%)',v=>Math.abs(v)>20,'The volumes are out by a fifth or more, mostly from the threshold acting on an axially blurred edge: the error along the axis is the largest part of it.'],
+  ['Slices across one object',v=>v<3,'Only a couple of slices across each object, which is too few to call this a three-dimensional measurement: the shape along the axis is interpolation.']]});
+
+A('registration-rigid',{page:'micro_volumes',
+ try:'make the two channels look quite different and watch cross-correlation lose the shift.',
+ ok:'The refined shift is within a tenth of a pixel, and the correlation goes from nothing to high.',
+ start:'Sub-pixel accuracy from a whole-picture correlation plus a refinement. Alignment between channels has to be this good before colocalisation means anything. The correlation has gone from almost nothing to high. That rise is the alignment, and it is worth remembering it would also rise if the two channels were simply blurred together.',
+ rules:[
+  ['Error of the refined shift (pixels)',v=>v<0.3,'Sub-pixel accuracy from a whole-picture correlation plus a refinement. Alignment between channels has to be this good before colocalisation means anything.'],
+  ['Error of the refined shift (pixels)',v=>v>1,'The shift is more than a pixel out, which is enough to destroy any colocalisation measurement: the two channels are being compared at different places.'],
+  ['Correlation before lining up',(v,p,m)=>m['after']>5*Math.max(0.05,v),'The correlation has gone from almost nothing to high. That rise is the alignment, and it is worth remembering it would also rise if the two channels were simply blurred together.'],
+  ['Objects matched',(v,p)=>v<0.5*p.m,'Fewer than half the objects could be matched between the channels, so the point-based estimate rests on few pairs. With channels that look different, correlation of whole images is often the sturdier method.']]});
+
+A('registration-elastic',{page:'micro_volumes',
+ try:'drop the stiffness to nothing and watch the warp fit the noise.',
+ ok:'The warp improves the landmark error appreciably without following every local accident.',
+ start:'The landmarks, which the warp never saw, are appreciably closer afterwards. That is the only honest test of an elastic registration: the correlation it was optimizing will always improve. At least one control point is being driven by a region that does not match at all. Such points pull the whole field, and stiffness is what stops them.',
+ rules:[
+  ['Improvement at the landmarks',v=>v>1.5,'The landmarks, which the warp never saw, are appreciably closer afterwards. That is the only honest test of an elastic registration: the correlation it was optimizing will always improve.'],
+  ['Improvement at the landmarks',v=>v<1.1,'The landmarks have barely improved although the correlation has. The warp is fitting the images rather than the deformation, which is exactly what a flexible transform does when it is unconstrained.'],
+  ['Worst correlation of a control point',v=>v<0,'At least one control point is being driven by a region that does not match at all. Such points pull the whole field, and stiffness is what stops them.'],
+  ['Largest shift asked of the warp (pixels)',(v,p,m)=>v>2*p.warp,'The warp is moving things further than the true deformation does, which is over-fitting: a flexible enough transform can make any two pictures agree.']]});
+
+A('stitching-tiles',{page:'micro_volumes',
+ try:'set the overlap to nothing and watch the stage error accumulate across the mosaic.',
+ ok:'A tenth of overlap: the seams are measured and what is left is around a pixel.',
+ start:'Measuring the seams beats trusting the stage, which is the whole reason for the overlap. The stage error accumulates across the mosaic; the measured one does not. One seam is much worse than the rest, which is usually a tile whose overlap holds nothing to match: empty regions have no alignment information.',
+ rules:[
+  ['Error left at a seam (pixels)',(v,p,m)=>v<0.5*m['Drift if the seams are not measured (pixels)'],'Measuring the seams beats trusting the stage, which is the whole reason for the overlap. The stage error accumulates across the mosaic; the measured one does not.'],
+  ['Overlap (pixels)',v=>v<8,'Very little overlap in pixels. Below about ten there is not enough common structure to correlate, and the stitching falls back on the stage coordinates.'],
+  ['Worst seam (pixels)',(v,p,m)=>v>4*Math.max(0.5,m['Error left at a seam (pixels)']),'One seam is much worse than the rest, which is usually a tile whose overlap holds nothing to match: empty regions have no alignment information.'],
+  ['Brightness jump at a seam before shading correction (%)',v=>v>5,'A visible brightness step at the seams, because each tile is darker at its edge. Flat fielding each tile before stitching removes it; blending only hides it.']]});
+
+A('batches-and-blinding',{page:'micro_volumes',
+ try:'mix the groups within each day and watch the day-to-day difference stop mattering.',
+ ok:'All of one group then the other: the day difference is confounded with the real one.',
+ start:'No day holds both groups, so the difference between groups and the difference between days cannot be separated at all. No statistics can repair this; only the design can. The measured difference is wrong by several times the real effect, and it even has the wrong sign. That is a batch effect, and nothing in the images looks wrong.',
+ rules:[
+  ['Days holding both groups',v=>v===0,'No day holds both groups, so the difference between groups and the difference between days cannot be separated at all. No statistics can repair this; only the design can.'],
+  ['Error of the direct comparison (%)',(v,p,m)=>typeof v==='number'&&Math.abs(v)>2*Math.abs(m['True difference (%)']),'The measured difference is wrong by several times the real effect, and it even has the wrong sign. That is a batch effect, and nothing in the images looks wrong.'],
+  ['Day to day difference as a share of the true effect',v=>typeof v==='number'&&v>2,'The day-to-day variation is several times the effect being looked for. In that situation the design is the experiment: the groups must be interleaved.'],
+  ['Fields chosen',v=>typeof v==='string'&&v.indexOf('eye')>=0,'The fields were chosen by eye for clarity. That is a selection on the appearance of the thing being measured, and it biases the result in whichever direction the expectation points.']]});
+
+A('a-pipeline-that-can-be-run-again',{page:'micro_volumes',
+ try:'record the settings, versions and data and watch the spread go to zero.',
+ ok:'With nothing recorded, repeated attempts scatter by nearly a fifth.',
+ start:'Recording settings, versions and data makes the result exactly reproducible, and recording nothing leaves a spread of many per cent. The difference is not expertise; it is bookkeeping. Fewer than a quarter of the attempts land within one per cent of the original. Anyone trying to repeat this, including its own authors in a year, would get a different number.',
+ rules:[
+  ['With settings, versions and data, spread (%)',(v,p,m)=>v===0&&m['With nothing recorded, spread (%)']>5,'Recording settings, versions and data makes the result exactly reproducible, and recording nothing leaves a spread of many per cent. The difference is not expertise; it is bookkeeping.'],
+  ['Attempts landing within 1 per cent (%)',v=>v<25,'Fewer than a quarter of the attempts land within one per cent of the original. Anyone trying to repeat this, including its own authors in a year, would get a different number.'],
+  ['With the settings, spread (%)',(v,p,m)=>v<0.6*m['With nothing recorded, spread (%)']&&v>0,'Recording the settings helps a great deal and does not finish the job: software versions change behaviour, so the versions belong in the record too.'],
+  ['Worst attempt (%)',v=>v>25,'The worst attempt is a quarter away from the original. A pipeline with this much slack can produce whichever answer the analyst expects, without anybody intending it.']]});
 })();
