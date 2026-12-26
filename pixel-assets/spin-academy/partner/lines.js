@@ -8503,4 +8503,106 @@ A('thermoelectric',{page:'solid_semis',
   ['Figure of merit ZT',v=>v>1.5,'A ZT above 1.5, which is the research frontier. Raising it means cutting the lattice thermal conductivity without cutting the electrical one, which is why nanostructuring and phonon-glass electron-crystal materials are the whole strategy.'],
   ['Lorenz number (10\u207b\u2078 V\u00b2/K\u00b2)',v=>Math.abs(v-2.44)>0.5,'The Lorenz number departs from the Sommerfeld value, which happens when the carriers are non-degenerate. The Wiedemann-Franz law is a degenerate-metal result and thermoelectrics deliberately sit outside it.'],
   ['Efficiency (%)',(v,p,m)=>v<0.3*m['Limit of any heat engine (%)'],'The efficiency is well under a third of Carnot, which is the usual position: even a ZT of one gets nowhere near the thermodynamic limit. Thermoelectrics win on having no moving parts, not on efficiency.']]});
+
+/* Solid State Academy: crystals and phonons */
+
+A('reciprocal-lattice',{page:'solid_crystals',
+ try:'switch the lattice and watch the shape of the Brillouin zone change.',
+ ok:'A hexagonal lattice with a six-sided Brillouin zone.',
+ start:'The two cell areas multiply to four pi squared, exactly. Real and reciprocal space are reciprocal in the literal sense, and that identity is the quickest check on any reciprocal lattice. Six sides, which a hexagonal lattice gives and so does a close-packed layer. The zone is the Wigner-Seitz cell of the reciprocal lattice, built from the perpendicular bisectors of the shortest vectors.',
+ rules:[
+  ['Product of the areas divided by 4\u03c0\u00b2',v=>Math.abs(v-1)<0.001,'The two cell areas multiply to four pi squared, exactly. Real and reciprocal space are reciprocal in the literal sense, and that identity is the quickest check on any reciprocal lattice.'],
+  ['Sides of the Brillouin zone',v=>v===6,'Six sides, which a hexagonal lattice gives and so does a close-packed layer. The zone is the Wigner-Seitz cell of the reciprocal lattice, built from the perpendicular bisectors of the shortest vectors.'],
+  ['Largest distance, at a corner (\u00c5\u207b\u00b9)',(v,p,m)=>v>1.3*m['Shortest distance to the zone boundary (\u00c5\u207b\u00b9)'],'The corner is much further out than the nearest face, which is why a band gap opens at different energies in different directions. If the two overlap in energy, a material with a full band can still be a metal.'],
+  ['Electron energy at that corner, free electron (eV)',v=>v>5,'Several electronvolts at the zone corner, which is the natural scale of a band width. That is also why band structure needs ultraviolet photons or electrons to measure, not visible light.']]});
+
+A('madelung-constant',{page:'solid_crystals',
+ try:'compare the cube sum with the sphere sum and see one of them fail.',
+ ok:'The Madelung constant of rock salt, 1.7476, from an Ewald sum.',
+ start:'Summing over growing spheres gives the wrong answer, and not by a little: the series is conditionally convergent, so the result depends on the order of summation. Neutral groups of ions converge; charged shells do not. Neutral cubes converge quickly to the right value, with fractional weights for ions on the faces and edges. Evjen’s method is exactly this, and it was how the constant was first computed by hand.',
+ rules:[
+  ['Growing spheres give, at the end',(v,p,m)=>Math.abs(v-m['Madelung constant (Ewald sum)'])>0.5,'Summing over growing spheres gives the wrong answer, and not by a little: the series is conditionally convergent, so the result depends on the order of summation. Neutral groups of ions converge; charged shells do not.'],
+  ['Simple cubes of this size give',(v,p,m)=>Math.abs(v-m['Madelung constant (Ewald sum)'])<0.01,'Neutral cubes converge quickly to the right value, with fractional weights for ions on the faces and edges. Evjen\u2019s method is exactly this, and it was how the constant was first computed by hand.'],
+  ['Energy without the repulsion (kJ/mol)',(v,p,m)=>Math.abs(v)>1.1*Math.abs(m['Lattice energy (kJ/mol)']),'The short-range repulsion gives back about a ninth of the electrostatic energy, which is the Born exponent at work. That fraction is why the simple model gets lattice energies right to a few per cent.'],
+  ['Bulk modulus from this model (GPa)',v=>v>50,'A stiff crystal, and the model predicts the bulk modulus from the same two terms as the energy. Getting both from one pair of parameters is why the Born-Mayer picture survived.']]});
+
+A('crystal-vacancies',{page:'solid_crystals',
+ try:'cool the metal to room temperature and watch the vacancies vanish.',
+ ok:'One vacancy per 20 000 atoms at 1200 K, diffusing 20 microns in an hour.',
+ start:'At room temperature the equilibrium vacancy concentration is unmeasurably small. Quenching from high temperature traps them, which is how they were counted: the resistivity of a quenched wire against its length change. The activation energy for diffusion is the sum of the formation and migration energies, which is why an Arrhenius plot gives only their sum. Separating them needs the quenching experiment, and that was Simmons and Balluffi’s point.',
+ rules:[
+  ['Vacancies at 300 K in equilibrium, fraction',v=>typeof v==='string'||v<1e-10,'At room temperature the equilibrium vacancy concentration is unmeasurably small. Quenching from high temperature traps them, which is how they were counted: the resistivity of a quenched wire against its length change.'],
+  ['Activation energy of the diffusion (eV)',(v,p)=>Math.abs(v-(p.f+p.h))<0.01,'The activation energy for diffusion is the sum of the formation and migration energies, which is why an Arrhenius plot gives only their sum. Separating them needs the quenching experiment, and that was Simmons and Balluffi\u2019s point.'],
+  ['Jumps of one vacancy per second',v=>typeof v==='string',"Billions of jumps a second, so the vacancy is extremely mobile even though there are very few of them. Diffusion is slow because of the concentration, not the hopping rate."],
+  ['Distance diffused in this time',(v,p)=>typeof v==='string'&&v.indexOf('nm')>=0,'Only nanometres in this time, which is the useful regime for a shallow dopant profile and useless for homogenizing an alloy. The distance goes as the square root of time, so patience buys very little.']]});
+
+A('lattice-vibrations',{page:'solid_crystals',
+ try:'make the two masses equal and watch the gap between the branches close.',
+ ok:'An acoustic phonon with a sound speed of 4.2 km/s.',
+ start:'An acoustic phonon with a sound speed of 4.2 km/s.',
+ rules:[
+  ['Gap between the branches (THz)',(v,p)=>Math.abs(p.m1-p.m2)<0.05*p.m1&&v<0.2,'With equal masses the gap closes, because the cell is no longer really doubled: the optical branch is the acoustic branch of the smaller cell folded back. Zone folding is a bookkeeping change, not a physical one.'],
+  ['Wavenumber of infrared absorption (cm\u207b\u00b9)',v=>v>300,'An infrared-active mode at a few hundred wavenumbers, which is where ionic crystals absorb. It is the same mode that gives the reststrahlen band, and a dielectric mirror in the far infrared.'],
+  ['Shift of atom 2 relative to atom 1',(v,p)=>typeof p.b==='string'&&p.b.indexOf('Optical')>=0&&v<0,'In the optical branch the two atoms move against each other, which is what makes the mode couple to light: the oscillating dipole is the absorption. In the acoustic branch they move together and there is no dipole.'],
+  ['Speed of this wave packet (m/s)',(v,p,m)=>typeof m['Speed of sound (m/s)']==='number'&&v<0.5*m['Speed of sound (m/s)'],'The group velocity has fallen well below the sound speed, because the wave vector is approaching the zone boundary where the dispersion flattens. Phonons there carry little heat, which matters for thermal conductivity.']]});
+
+A('phonon-density',{page:'solid_crystals',
+ try:'cool the crystal and watch the heat capacity fall below the classical value.',
+ ok:'A Debye temperature of 540 K: 44 per cent of the classical heat capacity.',
+ start:'The Debye model and the real density of states disagree here. Debye gets the low-temperature limit exactly right by construction and the middle range only roughly, since it replaces the true spectrum with a linear one cut off.',
+ rules:[
+  ['Heat capacity at this temperature (share of the classical value)',v=>v<0.3,'Well below the Dulong-Petit value, because the high-frequency modes are frozen out. That failure of the classical law at low temperature was one of the first things quantum theory had to explain, and Einstein did it in 1907.'],
+  ['Heat capacity at this temperature (share of the classical value)',v=>v>0.95,'Essentially the classical value: three kB per atom, independent of the material. Every mode is thermally populated, and the heat capacity stops telling you anything about the vibrations.'],
+  ['Heat capacity in the Debye model of this dimension',(v,p,m)=>Math.abs(v-m['Heat capacity at this temperature (share of the classical value)'])>0.1,'The Debye model and the real density of states disagree here. Debye gets the low-temperature limit exactly right by construction and the middle range only roughly, since it replaces the true spectrum with a linear one cut off.'],
+  ['Zero-point energy per vibration (meV)',v=>v>20,'A substantial zero-point energy, which never leaves the crystal. In helium it is enough to prevent solidification at all at zero pressure, and in light elements it affects the lattice constant measurably.']]});
+
+A('impurity-vibration',{page:'solid_crystals',
+ try:'make the impurity heavier than its neighbours and watch the local mode disappear.',
+ ok:'A local mode above the band: a light impurity vibrating nearly alone.',
+ start:'The mode involves only a handful of atoms, which is what localized means. Infrared spectroscopy of such modes is how hydrogen and light dopants are detected in silicon, because the frequency is a fingerprint of the mass. The amplitude falls by more than half each atom, so the mode is tightly bound to the defect. The further the frequency sits above the band, the faster that decay.',
+ rules:[
+  ['Localized vibration?',v=>typeof v==='string'&&v.indexOf('yes')<0,'A heavy impurity produces no mode above the band: it gives a resonance inside it instead, where the impurity moves with a large amplitude at a low frequency. Light impurities localize, heavy ones resonate.'],
+  ['Atoms that take part in the highest vibration',v=>v<5,'The mode involves only a handful of atoms, which is what localized means. Infrared spectroscopy of such modes is how hydrogen and light dopants are detected in silicon, because the frequency is a fingerprint of the mass.'],
+  ['Decay from one atom to the next',v=>Math.abs(v)<0.4,'The amplitude falls by more than half each atom, so the mode is tightly bound to the defect. The further the frequency sits above the band, the faster that decay.'],
+  ['Atoms that take part in a normal vibration, median',(v,p)=>v>0.5*p.n,'A normal mode spreads over most of the chain, as a plane wave should. Comparing that with the local mode is the clearest way to see what localization means.']]});
+
+A('thermal-displacement',{page:'solid_crystals',
+ try:'heat the crystal to its melting point and watch the Lindemann ratio.',
+ ok:'Atoms shaking five per cent of the way to their neighbour at 300 K.',
+ start:'Around a tenth of the interatomic distance at melting, which is Lindemann’s criterion of 1910. It holds remarkably well across metals with no theory behind it, and nobody has fully explained why. Zero-point motion accounts for much of the displacement even at this temperature. It never freezes out, which is why the Debye-Waller factor does not go to one at absolute zero.',
+ rules:[
+  ['Share at the melting point (%)',v=>v>8&&v<15,'Around a tenth of the interatomic distance at melting, which is Lindemann\u2019s criterion of 1910. It holds remarkably well across metals with no theory behind it, and nobody has fully explained why.'],
+  ['Bragg intensity left at this angle (%)',v=>v<50,'More than half the Bragg intensity has been lost to thermal motion. The Debye-Waller factor does that, and it is why high-angle reflections need cold crystals: the intensity falls as the square of the scattering vector in the exponent.'],
+  ['Shift at zero temperature (\u00c5)',(v,p,m)=>typeof m['Mean shift of an atom, root mean square (\u00c5)']==='number'&&v>0.5*m['Mean shift of an atom, root mean square (\u00c5)'],'Zero-point motion accounts for much of the displacement even at this temperature. It never freezes out, which is why the Debye-Waller factor does not go to one at absolute zero.'],
+  ['B factor for diffraction (\u00c5\u00b2)',v=>v>1,'A B factor above one square ångström, which a crystallographer would read as a loose or disordered atom. In protein structures that is exactly how mobility is reported.']]});
+
+A('thermal-expansion',{page:'solid_crystals',
+ try:'cool the material and watch the expansion coefficient fall with the heat capacity.',
+ ok:'Copper expanding 15 parts per million per kelvin, close to measurement.',
+ start:'The single-bond model expands far more than the real crystal, because a bond in a lattice is constrained by its neighbours. The anharmonicity is right in character and wrong in magnitude.',
+ rules:[
+  ['Example bond: expansion coefficient (10\u207b\u2076 per K)',(v,p,m)=>typeof m['Copper: expansion coefficient (10\u207b\u2076 per K)']==='number'&&v>2*m['Copper: expansion coefficient (10\u207b\u2076 per K)'],'The single-bond model expands far more than the real crystal, because a bond in a lattice is constrained by its neighbours. The anharmonicity is right in character and wrong in magnitude.'],
+  ['Thermal energy / depth of the bond',v=>v>0.3,'Thermal energy is a sizeable fraction of the bond depth, so the atom is sampling the anharmonic part of the well and the expansion is no longer linear in temperature. Near that point the solid is not far from melting.'],
+  ['Heat capacity (J per mol and K)',v=>v<15,'The heat capacity has dropped well below the classical value, and the expansion coefficient drops with it: both are proportional through the Gruneisen relation. That is why everything stops expanding at low temperature.'],
+  ['Example bond: mean stretching (\u00c5)',(v,p,m)=>Math.abs(v-m['Simple formula for the bond (\u00c5)'])>0.2*v,'The exact average departs from the simple cubic-anharmonicity formula, which only holds while the displacement is small. Expansion is entirely an anharmonic effect: a harmonic crystal would not expand at all.']]});
+
+A('heat-conduction',{page:'solid_crystals',
+ try:'switch to isotopically pure silicon and watch the conductivity rise.',
+ ok:'148 W/mK at room temperature, limited by phonon-phonon scattering.',
+ start:'A phonon mean free path of microns or more, far longer than any electron’s. That is why thin films and superlattices conduct heat so much worse than bulk, and why thermoelectrics are built from them.',
+ rules:[
+  ['Resistance from isotopes and impurities (%)',v=>v>40,'Isotope and impurity scattering now dominates. Isotopically pure silicon-28 conducts heat appreciably better than the natural mixture, and in diamond the effect is dramatic: a few tenths of a per cent of carbon-13 costs tens of per cent of the conductivity.'],
+  ['Resistance from surfaces (%)',v=>v>40,'Boundary scattering dominates, which is the low-temperature regime where the conductivity depends on the size of the crystal rather than on the material. Casimir worked that out, and it is why nanostructuring lowers thermal conductivity so effectively.'],
+  ['Thermal conductivity (W per m and K)',(v,p,m)=>typeof m['Highest value over all temperatures']==='number'&&v>0.5*m['Highest value over all temperatures'],'Near the conductivity maximum, where boundary scattering is fading and umklapp scattering has not yet taken over. Every crystal has such a peak, usually around a tenth of the Debye temperature.'],
+  ['Mean free path of the heat carriers',v=>typeof v==='string'&&(v.indexOf('\u00b5m')>=0||v.indexOf('mm')>=0),'A phonon mean free path of microns or more, far longer than any electron\u2019s. That is why thin films and superlattices conduct heat so much worse than bulk, and why thermoelectrics are built from them.']]});
+
+A('crystal-slip',{page:'solid_crystals',
+ try:'compare the force to move the dislocation with the force to shear the whole plane.',
+ ok:'Moving the dislocation costs eighty times less than shearing every bond at once.',
+ start:'Moving a dislocation costs orders of magnitude less than shearing a whole plane. That is why real metals yield at a thousandth of their theoretical strength, which was the puzzle Taylor, Orowan and Polanyi solved in 1934. A Peierls barrier of a few millielectronvolts, so the dislocation glides almost freely and the metal is soft. Covalent crystals have barriers thousands of times larger, which is why silicon is brittle instead.',
+ rules:[
+  ['Ratio of the two forces',v=>v>20,'Moving a dislocation costs orders of magnitude less than shearing a whole plane. That is why real metals yield at a thousandth of their theoretical strength, which was the puzzle Taylor, Orowan and Polanyi solved in 1934.'],
+  ['Barrier for moving it by one step (meV)',v=>v<10,'A Peierls barrier of a few millielectronvolts, so the dislocation glides almost freely and the metal is soft. Covalent crystals have barriers thousands of times larger, which is why silicon is brittle instead.'],
+  ['Width of the misfit (atoms)',v=>v<3,'A narrow dislocation, which means a large Peierls barrier: the core has to be reconstructed at each step. Width and mobility are inversely related, and that one relation separates ductile metals from brittle ceramics.'],
+  ['Energy of the misfit (meV)',(v,p,m)=>Math.abs(v-m['Formula for a wide misfit (meV)'])<0.05*Math.abs(v),'The numerical energy matches the continuum formula, so the Frenkel-Kontorova chain is in its wide-dislocation limit. The model is a one-dimensional caricature that nonetheless gets the scaling of real dislocation cores right.']]});
 })();
