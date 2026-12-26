@@ -5402,4 +5402,1058 @@ A('recovery-after-bleaching',{page:'micro_movies',
   ['Frames before the half time',v=>v<5,'Only a few frames before half the recovery is over, so the fast part of the curve is barely sampled. A faster frame rate, or a larger bleached spot, is what measures this properly.'],
   ['Error (%)',v=>Math.abs(v)>20,'The coefficient is well off. Recovery analysis assumes the bleaching was instantaneous and the spot sharply defined, and both assumptions fail for fast diffusion.'],
   ['Brightness just after bleaching (share)',v=>v>0.6,'A shallow bleach. There is little contrast to recover, so the fitted half time rests on a small difference between large numbers.']]});
+
+/* Photochemistry Academy: absorption */
+
+A('light-units',{page:'photo_absorption',
+ try:'move to 300 nm and watch the photon energy pass the bond you are comparing with.',
+ ok:'Blue light at 450 nm: 266 kJ per mole of photons, not enough for this bond.',
+ start:'The photon is too weak to break this bond on its own. A molecule can still do the chemistry by other routes, but a one-photon homolysis needs the photon to carry the whole dissociation energy.',
+ rules:[
+  ['Energy compared with the bond',v=>typeof v==='string'&&v.indexOf('low')>=0,'The photon is too weak to break this bond on its own. A molecule can still do the chemistry by other routes, but a one-photon homolysis needs the photon to carry the whole dissociation energy.'],
+  ['Energy compared with the bond',v=>typeof v==='string'&&v.indexOf('low')<0,'The photon carries more than the bond energy, so direct homolysis is energetically open. Whether it happens depends on where the excited state puts that energy.'],
+  ['Per mole of photons (kJ/mol)',v=>v>400,'Over 400 kJ per mole of photons: deep ultraviolet, where almost any organic bond is at risk and quartz optics become necessary.'],
+  ['Photon flux (\u00b5mol/s)',v=>v<1e-6,'A very small flux. Worth keeping in mind that photochemistry is bookkept in moles of photons, which is why the einstein exists as a unit at all.']]});
+
+A('beer-lambert',{page:'photo_absorption',
+ try:'raise the absorbance past two and watch stray light flatten the reading.',
+ ok:'An absorbance of 0.8, which is near the sweet spot for a spectrophotometer.',
+ start:'An absorbance of 0.8, which is near the sweet spot for a spectrophotometer.',
+ rules:[
+  ['Error of the concentration (%)',v=>Math.abs(v)>5,'The concentration is out by more than a twentieth because of stray light. At high absorbance almost no sample light reaches the detector, so the little that leaks past dominates the reading.'],
+  ['Highest absorbance the instrument can show',(v,p,m)=>m['True absorbance']>v-0.3,'The true absorbance is approaching the ceiling that stray light imposes. Beyond it the instrument reports a number that depends on the instrument, not the sample.'],
+  ['True absorbance',v=>v<0.05,'A very low absorbance, where the reading is a small difference between two large light levels: the noise, not the linearity, sets the limit here.'],
+  ['Depth where 1/e of the light is left (cm)',v=>v<0.01,'The light is absorbed within a hundred microns. In a cuvette that means the photochemistry happens at the front face, and the back of the cell sees nothing.']]});
+
+A('oscillator-strength',{page:'photo_absorption',
+ try:'drop the absorptivity to a hundred and watch the transition become forbidden.',
+ ok:'An oscillator strength near 0.4 with a 9 ns radiative lifetime: a strongly allowed band.',
+ start:'An oscillator strength near 0.4 with a 9 ns radiative lifetime: a strongly allowed band.',
+ rules:[
+  ['Character',v=>typeof v==='string'&&v.indexOf('forbidden')>=0,'A forbidden transition. Its radiative lifetime is correspondingly long, which is why weakly absorbing states make poor fluorophores and good traps.'],
+  ['Oscillator strength',v=>v>0.5,'An oscillator strength above a half, which is about as strong as a single transition gets: it cannot exceed one per electron, by the sum rule.'],
+  ['Estimated radiative lifetime (ns)',v=>v>1000,'A radiative lifetime in microseconds. Anything that quenches on a faster timescale will win, so this state will not fluoresce whatever its energy.'],
+  ['Transition dipole moment (D)',v=>v>10,'A transition dipole of ten debye or more, which is several ångström of charge displacement: the kind of value cyanines and long polyenes reach.']]});
+
+A('particle-in-box',{page:'photo_absorption',
+ try:'add two carbons to the chain and watch the colour move a hundred nanometres.',
+ ok:'A five-carbon cyanine absorbing in the blue, with a very large transition dipole.',
+ start:'An oscillator strength above one, which is why cyanines are so intensely coloured: the whole box length is available to the transition dipole.',
+ rules:[
+  ['Absorption maximum (nm)',v=>v>700,'Into the near infrared. Each pair of carbons in a cyanine chain moves the band about a hundred nanometres, which is the most reliable structure-colour relationship in organic chemistry.'],
+  ['Oscillator strength, both electrons',v=>v>1.5,'An oscillator strength above one, which is why cyanines are so intensely coloured: the whole box length is available to the transition dipole.'],
+  ['Box length (\u00c5)',v=>v>20,'A box of two nanometres. The particle-in-a-box picture gets the trend right and overestimates how far it continues: real long chains localize their excitation.'],
+  ['\u03c0 electrons',v=>v<=4,'Only a few electrons in the box. With so few levels the box model is crude, and the agreement with experiment that makes it famous needs the longer chains.']]});
+
+A('huckel-polyene',{page:'photo_absorption',
+ try:'close the chain into a ring and watch the gap jump at the aromatic counts.',
+ ok:'A six-carbon chain with some bond alternation: a gap of three electronvolts.',
+ start:'A six-carbon chain with some bond alternation: a gap of three electronvolts.',
+ rules:[
+  ['Ring rule',v=>typeof v==='string'&&v.indexOf('aromatic')>=0&&v.indexOf('anti')<0,'Aromatic by the 4n+2 rule, which shows here as a large gap and a substantial delocalization energy. Hückel theory gets this much right from nothing but connectivity.'],
+  ['Ring rule',v=>typeof v==='string'&&v.indexOf('anti')>=0,'Antiaromatic: the rule gives a small or vanishing gap and a half-filled level pair. Real molecules of this kind distort to escape it, which is what bond alternation represents.'],
+  ['Gap (eV)',(v,p)=>p.d>0.4,'Strong bond alternation, which opens the gap. This is the Peierls picture of why long polyenes stay insulating rather than becoming metals.'],
+  ['Delocalization energy (eV)',v=>v<0.2,'Almost no delocalization energy: the electrons are behaving as localized double bonds rather than as a conjugated system.']]});
+
+A('franck-condon',{page:'photo_absorption',
+ try:'raise the Huang-Rhys factor and watch the origin lose its intensity.',
+ ok:'A moderate coupling: the first vibronic line is the strongest and the origin is clear.',
+ start:'The strongest line is not the origin, which means the geometry changes appreciably on excitation. The vertical transition is what the spectrum reports, not the adiabatic one. The band centres differ by twice the reorganization energy, which is the Stokes shift in this model: absorption and emission are mirror images about the origin.',
+ rules:[
+  ['Strongest line',v=>typeof v==='string'&&v.indexOf('0\u20130')<0,'The strongest line is not the origin, which means the geometry changes appreciably on excitation. The vertical transition is what the spectrum reports, not the adiabatic one.'],
+  ['0\u20130 strength at 0 K',v=>v<0.05,'Almost no intensity at the origin. With this much displacement the band is a broad envelope and the 0-0 energy has to be inferred from where absorption and emission cross.'],
+  ['Difference of the band centres (cm\u207b\u00b9)',(v,p,m)=>Math.abs(v-m['Stokes shift 2S\u0127\u03c9 (cm\u207b\u00b9)'])<0.05*v+10,'The band centres differ by twice the reorganization energy, which is the Stokes shift in this model: absorption and emission are mirror images about the origin.'],
+  ['Reorganization energy S\u0127\u03c9 (cm\u207b\u00b9)',v=>v>4000,'A reorganization energy of half an electronvolt. That much is lost as heat on every absorption and again on every emission, which sets a floor under the Stokes shift.']]});
+
+A('displaced-wells',{page:'photo_absorption',
+ try:'set the shift to zero and watch every intensity collect in the origin.',
+ ok:'A modest displacement: the 0-1 line is the most likely transition.',
+ start:'A modest displacement: the 0-1 line is the most likely transition.',
+ rules:[
+  ['0\u20130 overlap squared',v=>v>0.9,'Almost all the intensity is in the origin, because the two wells sit almost on top of each other. The spectrum is then a single sharp line, which is what rigid molecules like perylene approach.'],
+  ['0\u20130 overlap squared',v=>v<0.02,'Vanishing origin intensity. The wells are far apart, so the vertical transition lands high in the upper well and the spectrum is broad and structureless.'],
+  ['Sum of the shown strengths',v=>Math.abs(v-1)>0.02,'The strengths shown do not sum to one, so the displayed progression is truncated: there is intensity beyond the last line drawn.'],
+  ['Huang\u2013Rhys factor (ground-state vibration)',(v,p)=>Math.abs(p.w1-p.w2)>300,'The two vibrations differ appreciably, so the wells have different curvature as well as different position. The simple Huang-Rhys picture assumes they do not.']]});
+
+A('solvatochromism',{page:'photo_absorption',
+ try:'move to cyclohexane and watch the Stokes shift collapse.',
+ ok:'A polar solvent: a large Stokes shift, and the dipole change comes back from the slope.',
+ start:'The slope of the Lippert plot returns the dipole change, which is what makes solvatochromism a measurement rather than an observation: the excited state’s dipole can be had from a set of solvents.',
+ rules:[
+  ['Dipole change from the slope (D)',(v,p)=>Math.abs(v-(p.e-p.g))<0.5,'The slope of the Lippert plot returns the dipole change, which is what makes solvatochromism a measurement rather than an observation: the excited state\u2019s dipole can be had from a set of solvents.'],
+  ['Stokes shift (cm\u207b\u00b9)',v=>v>6000,'A very large Stokes shift. Solvent reorganization around a newly created dipole is the usual cause, and it costs exactly the energy that appears as the shift.'],
+  ['Orientation polarizability \u0394f',v=>v<0.05,'A nonpolar solvent, where there is no orientation to reorganize: whatever shift is left comes from dispersion and from the molecule\u2019s own geometry change.'],
+  ['Slope of the Lippert plot (cm\u207b\u00b9)',(v,p)=>p.a<3,'A small cavity radius. The Lippert equation divides by its cube, so this is where the model becomes most doubtful: the real solvent is not a continuum at that scale.']]});
+
+A('exciton-coupling',{page:'photo_absorption',
+ try:'tilt the dipoles past the magic angle and watch a J-aggregate become an H-aggregate.',
+ ok:'A J-aggregate: a red-shifted band carrying nearly all the strength of the stack.',
+ start:'A J-aggregate: the lowest state is bright, which gives a narrow red-shifted band and fast, strong emission. The narrowing comes from averaging the disorder over many molecules. Nearly all the oscillator strength of the whole stack is in one state. That is superradiance, and it is why J-aggregates have such short radiative lifetimes.',
+ rules:[
+  ['Type',v=>typeof v==='string'&&v.indexOf('H-aggregate')>=0,'An H-aggregate: the bright state is the high one, so the band shifts blue and the lowest state is dark. Such aggregates absorb strongly and hardly emit, which is how dyes self-quench.'],
+  ['Type',v=>typeof v==='string'&&v.indexOf('J-aggregate')>=0,'A J-aggregate: the lowest state is bright, which gives a narrow red-shifted band and fast, strong emission. The narrowing comes from averaging the disorder over many molecules.'],
+  ['Strength of the lowest state (molecules)',(v,p)=>v>0.8*p.N,'Nearly all the oscillator strength of the whole stack is in one state. That is superradiance, and it is why J-aggregates have such short radiative lifetimes.'],
+  ['Exciton band width (cm\u207b\u00b9)',(v,p,m)=>v>4*p.w,'The exciton band is far wider than a single line, so the aggregate\u2019s spectrum is a band structure rather than a shifted monomer band.']]});
+
+A('acid-base-spectra',{page:'photo_absorption',
+ try:'walk the pH through the pKa and watch every curve cross at one wavelength.',
+ ok:'Near the pKa: both forms present, and a clean isosbestic point between the bands.',
+ start:'Close to the pKa, where the two forms are comparable. Reading the pKa off the inflection of absorbance against pH is the oldest spectrophotometric titration there is.',
+ rules:[
+  ['Acid form (%)',(v,p)=>Math.abs(p.pH-p.pK)<0.3,'Close to the pKa, where the two forms are comparable. Reading the pKa off the inflection of absorbance against pH is the oldest spectrophotometric titration there is.'],
+  ['Acid form (%)',v=>v>99||v<1,'Essentially one form only. Two pH units from the pKa the minor form is under one per cent, which is past where a spectrum can report on it.'],
+  ['Absorbance there',v=>v<0.02,'Very little absorbance at the isosbestic point, so it will be hard to find in practice: the point exists wherever the two absorptivities are equal, which can be where both are small.'],
+  ['Isosbestic point (nm)',(v,p)=>Math.abs(p.l1-p.l2)<30,'The two bands nearly overlap, so the isosbestic point sits on top of both: a clean one needs the forms to differ in colour, not only in strength.']]});
+
+A('mixture-analysis',{page:'photo_absorption',
+ try:'bring the bands within a few nanometres and watch the errors explode.',
+ ok:'All three concentrations recovered to better than a per cent.',
+ start:'The components come back to within a per cent. A spectrum of overlapping bands is a linear system, and with distinct shapes it is a well-conditioned one.',
+ rules:[
+  ['Expected error of A (\u00b5M)',(v,p)=>v>0.1*p.c1,'The expected error has grown past a tenth of the concentration, which happens when the bands overlap: the normal equations become nearly singular and the noise is amplified rather than averaged.'],
+  ['Fitted A (\u00b5M)',(v,p)=>Math.abs(v-p.c1)<0.02*p.c1,'The components come back to within a per cent. A spectrum of overlapping bands is a linear system, and with distinct shapes it is a well-conditioned one.'],
+  ['Expected error of C (\u00b5M)',(v,p)=>p.c3>0&&v>0.3*p.c3,'The smallest component is the one the overlap hurts most: its signal is a small part of the total, so it absorbs most of the amplified noise.'],
+  ['Expected error of B (\u00b5M)',(v,p)=>p.s<5,'The band separation is only a few nanometres. At that point the three spectra are nearly the same vector, and no amount of fitting recovers three numbers from one shape.']]});
+
+A('two-photon',{page:'photo_absorption',
+ try:'stretch the pulse to a nanosecond and watch the two-photon gain disappear.',
+ ok:'Femtosecond pulses: a hundred-thousandfold gain over continuous light of the same average power.',
+ start:'Four orders of magnitude of gain, purely from concentrating the same average power into short pulses. Two-photon absorption goes as the square of the instantaneous intensity, so the duty cycle is everything.',
+ rules:[
+  ['Regime',v=>typeof v==='string'&&v.indexOf('quadratic')<0,'Out of the quadratic regime: the molecule is being excited more than once per pulse, so the signal no longer goes as the square of the power and the optical sectioning degrades with it.'],
+  ['Gain over continuous light (10\u00b3)',v=>v>10,'Four orders of magnitude of gain, purely from concentrating the same average power into short pulses. Two-photon absorption goes as the square of the instantaneous intensity, so the duty cycle is everything.'],
+  ['Excitations per molecule and pulse',v=>v>0.3,'A sizeable fraction of a molecule excited per pulse, which is the onset of saturation: more power here buys photobleaching rather than signal.'],
+  ['Peak power (W)',v=>v>10000,'Kilowatts of peak power. That is where multiphoton ionization and damage begin, and it is the practical ceiling of the technique.']]});
+
+A('absorption-saturation',{page:'photo_absorption',
+ try:'raise the triplet yield and watch the saturation intensity collapse.',
+ ok:'A third of the molecules are parked in the triplet, which is what limits the emission rate.',
+ start:'A quarter of the population or more is in the triplet. The molecule is dark while it sits there, so the triplet is what caps the photons per second from a single emitter. The triplet lowers the saturation intensity several times over. This is why single-molecule work uses triplet quenchers, and why the useful brightness is not the one calculated from the singlet alone.',
+ rules:[
+  ['In the triplet (%)',v=>v>25,'A quarter of the population or more is in the triplet. The molecule is dark while it sits there, so the triplet is what caps the photons per second from a single emitter.'],
+  ['Saturation intensity with triplet (kW/cm\u00b2)',(v,p,m)=>v<0.3*m['Saturation intensity without triplet (kW/cm\u00b2)'],'The triplet lowers the saturation intensity several times over. This is why single-molecule work uses triplet quenchers, and why the useful brightness is not the one calculated from the singlet alone.'],
+  ['Molecules in the ground state (%)',v=>v<20,'The ground state is depleted, so the sample has become transparent: a saturable absorber, which is how passive mode locking works.'],
+  ['Highest emission rate per molecule (10\u2076 s\u207b\u00b9, unit yield)',v=>v<1,'A low ceiling on the photons a single molecule can give. Localization precision goes as the root of the photons, so this number sets what single-molecule imaging can achieve.']]});
+
+A('hole-burning',{page:'photo_absorption',
+ try:'shorten the dephasing time and watch the hole widen.',
+ ok:'A hole about twice the homogeneous width: the dephasing time read from a spectrum.',
+ start:'The hole is twice the homogeneous width, as weak burning predicts. That is the point of the experiment: it recovers T2 from a line a hundred times narrower than the band. Hundreds of independent frequencies hide inside this band. The inhomogeneous width is a distribution over sites, and burning a hole is how you look past it.',
+ rules:[
+  ['Measured hole width (cm\u207b\u00b9)',(v,p,m)=>Math.abs(v-m['Expected for weak burning: 2 \u00d7 homogeneous (cm\u207b\u00b9)'])<0.15*v,'The hole is twice the homogeneous width, as weak burning predicts. That is the point of the experiment: it recovers T2 from a line a hundred times narrower than the band.'],
+  ['Measured hole width (cm\u207b\u00b9)',(v,p,m)=>v>3*m['Homogeneous width (cm\u207b\u00b9)'],'The hole is much wider than twice the homogeneous width, which is power broadening: too much burning dose saturates the centre and eats outwards.'],
+  ['Independent frequencies in the band',v=>v>100,'Hundreds of independent frequencies hide inside this band. The inhomogeneous width is a distribution over sites, and burning a hole is how you look past it.'],
+  ['Hole depth (%)',v=>v<5,'A very shallow hole, which will be hard to detect above the noise on a strong band. Depth and width trade against each other through the dose.']]});
+
+/* Photochemistry Academy: emission */
+
+A('jablonski',{page:'photo_emission',
+ try:'raise the internal conversion rate and watch every yield below it fall.',
+ ok:'A fluorescence yield of 0.6 with a 4 ns lifetime: a respectable dye.',
+ start:'The yield is the measured lifetime divided by the radiative one, which is the most useful identity on this diagram: two measurements give the third. Plenty of triplets and almost no phosphorescence, because the triplet decays non-radiatively long before it emits. At room temperature in solution that is what usually happens.',
+ rules:[
+  ['Fluorescence quantum yield',(v,p,m)=>Math.abs(v-m['Fluorescence lifetime (ns)']/m['Radiative lifetime (ns)'])<0.01,'The yield is the measured lifetime divided by the radiative one, which is the most useful identity on this diagram: two measurements give the third.'],
+  ['Fluorescence quantum yield',v=>v<0.05,'Almost no fluorescence. The non-radiative channels are faster than emission, which is the normal case: a bright molecule is the exception, not the rule.'],
+  ['Phosphorescence quantum yield',(v,p,m)=>v<0.01&&m['Triplet quantum yield']>0.1,'Plenty of triplets and almost no phosphorescence, because the triplet decays non-radiatively long before it emits. At room temperature in solution that is what usually happens.'],
+  ['Triplet lifetime (\u00b5s)',v=>v>1000,'A triplet lifetime of milliseconds, which is a long time for a reactive species: that is why triplets do photochemistry and singlets mostly emit.']]});
+
+A('kasha-rule',{page:'photo_emission',
+ try:'widen the S2-S1 gap and watch the upper state start to emit.',
+ ok:'Kasha obeyed: effectively all the emission comes from the lowest excited singlet.',
+ start:'Essentially all the light is from S1, however the molecule was excited. That is why excitation spectra look like absorption spectra, and why the emission wavelength is independent of the excitation.',
+ rules:[
+  ['Kasha\u2019s rule',v=>typeof v==='string'&&v.indexOf('obeyed')<0,'Kasha\u2019s rule is broken here. A large S2-S1 gap slows internal conversion by the energy gap law, which is why azulene emits from S2 and almost nothing else does.'],
+  ['Share of S\u2081 in all emitted light (%)',v=>v>99.9,'Essentially all the light is from S1, however the molecule was excited. That is why excitation spectra look like absorption spectra, and why the emission wavelength is independent of the excitation.'],
+  ['S\u2082 lifetime (ps)',v=>v<0.5,'A sub-picosecond upper state. Internal conversion between close-lying states is among the fastest processes in photochemistry.'],
+  ['Emission yield from S\u2082',v=>v>0.01,'A per cent or more of the emission from the upper state, which is already enough to see as a separate band at shorter wavelength.']]});
+
+A('energy-gap-law',{page:'photo_emission',
+ try:'shrink the gap towards the infrared and watch the non-radiative rate explode.',
+ ok:'A large gap and weak coupling: emission wins, and deuteration would barely matter.',
+ start:'A large deuterium isotope effect, which is the signature of the energy gap law: the C-H stretch is the best acceptor available, and C-D needs more quanta to span the same gap.',
+ rules:[
+  ['Isotope effect k_H/k_D',v=>v>5,'A large deuterium isotope effect, which is the signature of the energy gap law: the C-H stretch is the best acceptor available, and C-D needs more quanta to span the same gap.'],
+  ['Emission yield, C\u2013H',v=>v<0.1,'The yield has collapsed, because the gap is small enough for the vibrations to carry it away. This is why near-infrared emitters are so hard to make bright.'],
+  ['Vibrational quanta needed (C\u2013H)',v=>v>8,'Eight or more quanta are needed to absorb the gap, and each extra one costs an order of magnitude in rate. That exponential is the energy gap law.'],
+  ['Emission yield, C\u2013D',(v,p,m)=>v>2*m['Emission yield, C\u2013H'],'Deuteration more than doubles the yield. Perdeuterated and perfluorinated ligands are the standard trick for near-infrared emitters, for exactly this reason.']]});
+
+A('radiative-rate',{page:'photo_emission',
+ try:'shorten the measured lifetime and watch the consistency check fail.',
+ ok:'The Strickler-Berg radiative lifetime agrees with the measurement: a consistent set.',
+ start:'A predicted yield near unity, which means the measured lifetime is essentially the radiative one. Such molecules exist and are worth checking twice.',
+ rules:[
+  ['Check',v=>typeof v==='string'&&v.indexOf('consistent')<0,'The numbers do not hang together: the measured lifetime, the absorption strength and the yield cannot all be right. Strickler-Berg assumes the same state absorbs and emits, with little geometry change, so a failure often means that assumption is wrong.'],
+  ['Predicted quantum yield',v=>v>0.95,'A predicted yield near unity, which means the measured lifetime is essentially the radiative one. Such molecules exist and are worth checking twice.'],
+  ['Predicted quantum yield',v=>v<0.05,'The radiative rate accounts for only a few per cent of the decay, so the state is almost entirely quenched by other routes.'],
+  ['Radiative lifetime (ns)',(v,p)=>Math.abs(p.la-p.lf)>120,'A very large Stokes shift. Strickler-Berg relates absorption and emission of the same transition, and a large geometry change between them is where it starts to fail.']]});
+
+A('relative-yield',{page:'photo_emission',
+ try:'raise both absorbances past a tenth and watch the simple ratio of A break down.',
+ ok:'Low absorbances: the simple ratio is good to a per cent, with the index correction applied.',
+ start:'Omitting the refractive-index correction costs an appreciable error. It goes as the square of the index, so comparing a sample in water with a standard in ethanol matters. Using the true absorbed fraction recovers the yield to within a per cent. That form is correct at any absorbance, so there is little reason to use the linear one.',
+ rules:[
+  ['Error of the simple ratio (%)',v=>Math.abs(v)>5,'The simple ratio of absorbances is out by more than a twentieth. It is a first-order approximation to the absorbed fraction, and it needs absorbances below about a tenth.'],
+  ['Yield without index correction',(v,p,m)=>Math.abs(v-m['True yield'])>0.02*m['True yield'],'Omitting the refractive-index correction costs an appreciable error. It goes as the square of the index, so comparing a sample in water with a standard in ethanol matters.'],
+  ['Yield with absorbed fraction 1 \u2212 10\u207b\u1d2c',(v,p,m)=>Math.abs(v-m['True yield'])<0.01*m['True yield'],'Using the true absorbed fraction recovers the yield to within a per cent. That form is correct at any absorbance, so there is little reason to use the linear one.'],
+  ['True yield',(v,p)=>p.qr<0.1,'A standard of low yield. The uncertainty of the standard enters the answer directly, which is why the usual standards are bright and well characterized.']]});
+
+A('tcspc',{page:'photo_emission',
+ try:'fit one lifetime to a two-component decay and watch chi-squared report the failure.',
+ ok:'Two components recovered, with a reduced chi-squared near one.',
+ start:'One lifetime does not fit and two do, which is exactly what chi-squared is for. The single-exponential value lies between the two and means nothing physical. The two averages differ appreciably, and they answer different questions: the amplitude average is the one for quenching and energy transfer, the intensity average is what a steady-state measurement sees.',
+ rules:[
+  ['Reduced \u03c7\u00b2, one lifetime',(v,p,m)=>v>1.3&&m['Reduced \u03c7\u00b2, two lifetimes']<1.3,'One lifetime does not fit and two do, which is exactly what chi-squared is for. The single-exponential value lies between the two and means nothing physical.'],
+  ['Two-lifetime fit, short (ns)',(v,p,m)=>Math.abs(p.t2/p.t1)<1.5,'The two lifetimes are within half of each other, which is about the limit of what counting statistics can separate: below a factor of about two the fit becomes degenerate.'],
+  ['Amplitude-averaged lifetime (ns)',(v,p,m)=>Math.abs(v-m['Intensity-averaged lifetime (ns)'])>0.2*v,'The two averages differ appreciably, and they answer different questions: the amplitude average is the one for quenching and energy transfer, the intensity average is what a steady-state measurement sees.'],
+  ['Reduced \u03c7\u00b2, two lifetimes',(v,p)=>p.t1<2*p.s,'A lifetime comparable with the instrument response. Deconvolution can go a little below it, and not far: this is where upconversion or streak methods take over.']]});
+
+A('phase-modulation',{page:'photo_emission',
+ try:'put the modulation frequency near one over the lifetime and watch the sensitivity peak.',
+ ok:'Phase and modulation lifetimes disagree, which is how this method detects a mixture.',
+ start:'Phase and modulation give different lifetimes, which cannot happen for a single exponential. That inequality is the test, and it needs no fitting at all.',
+ rules:[
+  ['Decay',v=>typeof v==='string'&&v.indexOf('several')>=0,'Phase and modulation give different lifetimes, which cannot happen for a single exponential. That inequality is the test, and it needs no fitting at all.'],
+  ['Lifetime from the phase (ns)',(v,p,m)=>Math.abs(v-m['Lifetime from the modulation (ns)'])<0.05*v,'The two agree, so a single exponential describes this decay. For one lifetime the phasor lies on the universal semicircle, which is the quickest way to see it.'],
+  ['Phase shift (\u00b0)',v=>v<10||v>80,'The phase shift is near an end of its range, where the measurement is least sensitive. The frequency should be chosen so that the shift is in the middle, near one over the lifetime.'],
+  ['Modulation ratio',v=>v<0.1,'Almost no modulation left, so the frequency is far above one over the lifetime: the emission can no longer follow the light.']]});
+
+A('fluorescence-anisotropy',{page:'photo_emission',
+ try:'raise the viscosity and watch the anisotropy climb towards its limit.',
+ ok:'Rotation and emission on comparable timescales, which is where anisotropy is most informative.',
+ start:'Rotation and emission on comparable timescales, which is where anisotropy is most informative.',
+ rules:[
+  ['Steady-state anisotropy',(v,p,m)=>v>0.9*m['Fundamental anisotropy r\u2080'],'The anisotropy is near its fundamental value, so the molecule hardly rotates before it emits. Nothing about the binding can be read here: the measurement has saturated.'],
+  ['Steady-state anisotropy',v=>v<0.02,'The anisotropy has gone, which means rotation is far faster than emission. A small probe on a long lifetime gives exactly this and tells you nothing.'],
+  ['Best sensitivity when \u03b8 equals \u03c4',(v,p,m)=>Math.abs(m['Rotational correlation time (ns)']/p.tau-1)<0.5,'Rotation and lifetime are matched, which is where a change in size moves the anisotropy most. Choosing the probe lifetime to suit the target is half the design of such an assay.'],
+  ['Fundamental anisotropy r\u2080',v=>v<0.2,'A reduced fundamental anisotropy, because the absorption and emission dipoles are not parallel. The whole dynamic range of the measurement shrinks with it.']]});
+
+A('solvent-relaxation',{page:'photo_emission',
+ try:'slow the solvent to the lifetime and watch the spectrum move while it emits.',
+ ok:'Relaxation mostly finished before emission, with a visible shift during the decay.',
+ start:'The spectrum moves during the emission, so the decay is not a single exponential at any wavelength: the blue edge decays fast and the red edge rises. Fitting such data without that in mind produces lifetimes that are artefacts.',
+ rules:[
+  ['Spectrum',v=>typeof v==='string'&&v.indexOf('moves')>=0,'The spectrum moves during the emission, so the decay is not a single exponential at any wavelength: the blue edge decays fast and the red edge rises. Fitting such data without that in mind produces lifetimes that are artefacts.'],
+  ['Relaxation finished before emission (%)',v=>v>99,'Relaxation is complete long before emission, so the spectrum is static and the Stokes shift is at its full value. This is the ordinary case in fluid solvents at room temperature.'],
+  ['Relaxation finished before emission (%)',v=>v<20,'Hardly any relaxation before the molecule emits, which is a glass or a very viscous medium: the emission comes from an unrelaxed environment and is correspondingly blue.'],
+  ['Total shift (cm\u207b\u00b9)',v=>v>5000,'A shift of more than half an electronvolt from solvent reorganization alone. That energy is lost on every cycle and it is the reason polar dyes are so Stokes-shifted.']]});
+
+A('intersystem-crossing',{page:'photo_emission',
+ try:'switch the coupling to an n-pi* pair and watch the triplet yield jump.',
+ ok:'Weak pi-pi* coupling: a modest triplet yield of about a fifth.',
+ start:'The gap matches the reorganization energy, which is the top of the Marcus curve: the crossing is as fast as this coupling allows.',
+ rules:[
+  ['Triplet yield',v=>v>0.8,'Nearly every excited molecule crosses to the triplet. El-Sayed\u2019s rule or a heavy atom will do this: the crossing has to change orbital type to borrow spin-orbit coupling, or else borrow it from a heavy nucleus.'],
+  ['Triplet yield',v=>v<0.02,'Almost no triplet. The spin-orbit coupling is small and the crossing cannot compete with fluorescence, which is the comfortable case for a dye and the useless one for a sensitizer.'],
+  ['Intersystem crossing rate (s\u207b\u00b9)',(v,p)=>Math.abs(p.dE-p.l)<0.05,'The gap matches the reorganization energy, which is the top of the Marcus curve: the crossing is as fast as this coupling allows.'],
+  ['Reverse crossing at equilibrium (s\u207b\u00b9, three sublevels)',v=>v>1e4,'Reverse crossing is fast enough to matter, so the triplet feeds back into the singlet. That is the basis of delayed fluorescence, and it needs a small gap.']]});
+
+A('phosphorescence',{page:'photo_emission',
+ try:'warm from 77 K to room temperature and watch the thermal channel take over.',
+ ok:'At 77 K in a glass: seconds of triplet lifetime and a useful phosphorescence yield.',
+ start:'A triplet lifetime of seconds. The transition is spin-forbidden, so the radiative rate is tiny and anything else that can happen, will.',
+ rules:[
+  ['Lost to oxygen (%)',v=>v>50,'Oxygen is taking most of the triplets. A millisecond triplet in air-saturated solution is quenched at nearly every encounter, which is why phosphorescence needs degassing or a rigid matrix.'],
+  ['Temperature where thermal decay equals the rest (K)',(v,p)=>p.T>v,'Above the temperature where the activated channel takes over, so the lifetime is falling steeply with heat. That is why these measurements are made at 77 K.'],
+  ['Triplet lifetime (ms)',v=>v>1000,'A triplet lifetime of seconds. The transition is spin-forbidden, so the radiative rate is tiny and anything else that can happen, will.'],
+  ['Phosphorescence yield',v=>v<0.001,'Essentially no phosphorescence. Colder, more rigid, and free of oxygen are the three things that help, in that order.']]});
+
+A('tadf',{page:'photo_emission',
+ try:'widen the singlet-triplet gap and watch the delayed component disappear.',
+ ok:'A 60 meV gap: a prompt and a delayed component, and over ninety per cent in total.',
+ start:'A high yield even with only a quarter of the excitations arriving as singlets, because the triplets are recycled. That is the point of this mechanism: it breaks the 25 per cent ceiling without a heavy metal.',
+ rules:[
+  ['Total yield, electrical excitation (25 % singlets)',v=>v>0.8,'A high yield even with only a quarter of the excitations arriving as singlets, because the triplets are recycled. That is the point of this mechanism: it breaks the 25 per cent ceiling without a heavy metal.'],
+  ['Delayed yield',(v,p,m)=>v<0.1*m['Prompt yield'],'Almost no delayed component. The gap is too large for thermal repopulation, so the triplets are lost and an electrically driven device would waste three quarters of its excitations.'],
+  ['Delayed lifetime (\u00b5s)',v=>v>100,'A delayed lifetime of hundreds of microseconds. Long-lived excited states are what cause efficiency roll-off in a device, because they annihilate each other at high current.'],
+  ['Reverse crossing rate (10\u00b3 s\u207b\u00b9)',(v,p)=>p.dE<10,'A very small gap, which makes reverse crossing fast and also mixes the states: at that point the singlet and triplet are no longer meaningfully separate.']]});
+
+A('purcell',{page:'photo_emission',
+ try:'detune the cavity by a few line widths and watch the enhancement vanish.',
+ ok:'On resonance in a small mode volume: forty times the radiative rate, and the yield rescued.',
+ start:'The cavity has raised the yield by speeding the radiative channel past the non-radiative one. Nothing about the molecule has changed; the density of photon modes has. Nearly all the emission goes into the cavity mode, which is what makes this useful for single-photon sources: the photon comes out where you can collect it.',
+ rules:[
+  ['Quantum yield in the cavity',(v,p,m)=>v>2*m['Quantum yield outside'],'The cavity has raised the yield by speeding the radiative channel past the non-radiative one. Nothing about the molecule has changed; the density of photon modes has.'],
+  ['Purcell factor on resonance',v=>v>100,'A hundredfold enhancement, which needs a high quality factor and a mode volume near a cubic wavelength. Those two pull against each other in every real cavity.'],
+  ['Effective factor with detuning',(v,p,m)=>v<0.5*m['Purcell factor on resonance'],'Detuning has cost most of the enhancement. The effect follows a Lorentzian in frequency, so the emitter and the cavity have to be tuned to each other.'],
+  ['Light sent into the cavity mode (%)',v=>v>90,'Nearly all the emission goes into the cavity mode, which is what makes this useful for single-photon sources: the photon comes out where you can collect it.']]});
+
+A('inner-filter',{page:'photo_emission',
+ try:'drop the excitation absorbance below a tenth and watch the loss go away.',
+ ok:'A loss of nearly two thirds from the inner filter, which the standard correction undoes.',
+ start:'More than half the signal lost to the inner filter. The front of the cuvette absorbs the excitation before it reaches the observed region, and the emission is reabsorbed on its way out. The standard correction recovers the signal to within a couple of per cent. It assumes a uniformly illuminated centre of the cell, which is why the geometry matters as much as the absorbance.',
+ rules:[
+  ['Loss (%)',v=>v>50,'More than half the signal lost to the inner filter. The front of the cuvette absorbs the excitation before it reaches the observed region, and the emission is reabsorbed on its way out.'],
+  ['Remaining error (%)',(v,p,m)=>Math.abs(v)<2&&m['Loss (%)']>20,'The standard correction recovers the signal to within a couple of per cent. It assumes a uniformly illuminated centre of the cell, which is why the geometry matters as much as the absorbance.'],
+  ['Absorbance with the brightest signal',(v,p)=>Math.abs(p.ex-v)>0.3,'The absorbance is away from the one that gives the most signal. There is an optimum: too little absorbs no light, too much absorbs it all at the front face.'],
+  ['Remaining error (%)',v=>Math.abs(v)>10,'The correction is not working here, which happens at high absorbance or when the observed region is not central. Diluting is more reliable than correcting.']]});
+
+/* Photochemistry Academy: energy and electron transfer */
+
+A('stern-volmer',{page:'photo_transfer',
+ try:'raise the binding constant and watch intensity and lifetime part company.',
+ ok:'Both dynamic and static quenching: the intensity falls further than the lifetime.',
+ start:'The intensity is quenched more than the lifetime, which means part of the quenching is static: some fluorophores are bound to a quencher and never emit at all. A bound pair is dark from the start, so it removes intensity without shortening any decay.',
+ rules:[
+  ['F\u2080/F',(v,p,m)=>v>1.2*m['\u03c4\u2080/\u03c4'],'The intensity is quenched more than the lifetime, which means part of the quenching is static: some fluorophores are bound to a quencher and never emit at all. A bound pair is dark from the start, so it removes intensity without shortening any decay.'],
+  ['\u03c4\u2080/\u03c4',(v,p,m)=>Math.abs(v-m['F\u2080/F'])<0.05*v,'Intensity and lifetime are quenched equally, which is purely dynamic quenching: every fluorophore is identical and each is caught during its excited life.'],
+  ['Molecules bound in the dark (%)',v=>v>50,'Most of the fluorophores are already bound to a quencher before any light arrives. The Stern-Volmer plot then curves upwards, and a single constant cannot describe it.'],
+  ['Dynamic constant K_D (M\u207b\u00b9)',(v,p)=>p.kq>10,'A quenching constant above the diffusion limit in water, which usually means static quenching is being fitted as dynamic, or the quencher is bound rather than free.']]});
+
+A('diffusion-quenching',{page:'photo_transfer',
+ try:'raise the viscosity a hundredfold and watch the quenching slow with it.',
+ ok:'Near the diffusion limit: most encounters react, and the early part of the decay is non-exponential.',
+ start:'Almost every encounter reacts, so the rate is set by how fast the two can find each other rather than by the chemistry. This is the diffusion-controlled limit. The transient term matters: just after excitation, quenchers already sitting nearby react at once, so the early decay is faster than any single rate constant. That is why Stern-Volmer plots curve at high quencher concentration.',
+ rules:[
+  ['Reactions per contact',v=>v>0.8,'Almost every encounter reacts, so the rate is set by how fast the two can find each other rather than by the chemistry. This is the diffusion-controlled limit.'],
+  ['Reactions per contact',v=>v<0.2,'Only a fifth of encounters react or fewer, so the chemistry is what limits the rate. Viscosity would then matter much less than it does at the diffusion limit.'],
+  ['F\u2080/F with the early part',(v,p,m)=>v>1.3*m['F\u2080/F with a constant rate'],'The transient term matters: just after excitation, quenchers already sitting nearby react at once, so the early decay is faster than any single rate constant. That is why Stern-Volmer plots curve at high quencher concentration.'],
+  ['Diffusion-limited rate (10\u2079 M\u207b\u00b9 s\u207b\u00b9)',(v,p,m)=>Math.abs(v-m['Simple limit 8RT/3\u03b7 (10\u2079 M\u207b\u00b9 s\u207b\u00b9)'])<0.1*v,'The full Smoluchowski rate and the simple 8RT/3\u03b7 limit agree, which they do whenever the two partners are of similar size: the radii cancel.']]});
+
+A('protected-sites',{page:'photo_transfer',
+ try:'make the buried fraction completely inaccessible and watch the plot become a straight line.',
+ ok:'The modified plot recovers the accessible fraction to within a few per cent.',
+ start:'The accessible fraction comes back from the intercept of the modified plot. That is the point of plotting it this way: a curved Stern-Volmer plot becomes a line whose intercept counts the exposed fluorophores.',
+ rules:[
+  ['Accessible fraction from the plot',(v,p,m)=>Math.abs(v-m['True accessible fraction'])<0.05,'The accessible fraction comes back from the intercept of the modified plot. That is the point of plotting it this way: a curved Stern-Volmer plot becomes a line whose intercept counts the exposed fluorophores.'],
+  ['Accessible fraction from the plot',(v,p,m)=>Math.abs(v-m['True accessible fraction'])>0.15,'The fitted fraction is well off. With a buried population that is not quite inaccessible, or too little quencher, the extrapolation to infinite quencher is poorly determined.'],
+  ['Remaining intensity at the highest concentration',v=>v>0.7,'Little quenching even at the highest concentration, so the extrapolation is long and the intercept uncertain. The quencher range has to span the interesting part of the curve.'],
+  ['Quenching constant from the plot (M\u207b\u00b9)',(v,p)=>Math.abs(v-p.Ka)>0.2*p.Ka,'The recovered constant is some way from the true one for the accessible sites, which is what a non-zero buried constant does: the two populations are not cleanly separable.']]});
+
+A('fret-distance',{page:'photo_transfer',
+ try:'move the pair to twice the Forster radius and watch the efficiency vanish.',
+ ok:'Close to the Forster radius: an efficiency near a half, where the ruler is most sensitive.',
+ start:'The two lifetime averages differ, which is the signature of a distribution of distances. Which one to use depends on the question: the amplitude average is the one that relates to the efficiency.',
+ rules:[
+  ['Efficiency',v=>v>0.95,'The efficiency has saturated. Above about 0.9 the distance dependence is almost flat, so FRET can say the dyes are close and not how close.'],
+  ['Efficiency',v=>v<0.05,'Almost no transfer. Beyond about one and a half Forster radii the sixth-power law has run out, and the measurement reports only that the pair is far apart.'],
+  ['Efficiency',(v,p,m)=>Math.abs(v-m['Efficiency at the mean distance'])>0.03,'The mean efficiency is not the efficiency at the mean distance, because the sixth power weights the short distances heavily. A distance read from a mean efficiency is biased short.'],
+  ['Donor lifetime, amplitude average (ns)',(v,p,m)=>Math.abs(v-m['Donor lifetime, intensity average (ns)'])>0.1*v,'The two lifetime averages differ, which is the signature of a distribution of distances. Which one to use depends on the question: the amplitude average is the one that relates to the efficiency.']]});
+
+A('forster-radius',{page:'photo_transfer',
+ try:'detune the acceptor absorption from the donor emission and watch the radius shrink.',
+ ok:'Good spectral overlap: a Forster radius of six nanometres from the spectra alone.',
+ start:'The orientation factor can move the radius by a third between its extremes, which is the largest single uncertainty in any FRET distance.',
+ rules:[
+  ['F\u00f6rster radius (nm)',v=>v>8,'A very large Forster radius. It goes as the sixth root of everything else, so eight nanometres needs a bright donor, a strongly absorbing acceptor and excellent overlap all at once.'],
+  ['F\u00f6rster radius (nm)',v=>v<2,'A small radius, so this pair only reports on contact distances. Poor overlap or a dim donor will do it, and the sixth root means a tenfold change in overlap moves the radius by only about forty per cent.'],
+  ['Radius for \u03ba\u00b2 = 4 (nm)',(v,p,m)=>v>1.3*m['Radius for \u03ba\u00b2 = 2/3 (nm)'],'The orientation factor can move the radius by a third between its extremes, which is the largest single uncertainty in any FRET distance.'],
+  ['Overlap integral J (10\u00b9\u2075 M\u207b\u00b9 cm\u207b\u00b9 nm\u2074)',(v,p)=>p.la<p.ld,'The acceptor absorbs to the blue of the donor\u2019s emission, which is the wrong way round: transfer needs the acceptor to accept at energies the donor can give.']]});
+
+A('orientation-factor',{page:'photo_transfer',
+ try:'set both dyes along the line between them and watch kappa squared go to four.',
+ ok:'An unfavourable arrangement: kappa squared well below the dynamic average of two thirds.',
+ start:'Assuming the dynamic average gives a distance well away from the truth. Orientation is the hidden variable in every FRET measurement, and it enters as the sixth root, which is the only mercy. The random average comes out at two thirds, as it must. That value is right when both dyes rotate freely in much less than the donor lifetime, and only then.',
+ rules:[
+  ['Apparent distance if \u03ba\u00b2 = 2/3 is assumed (nm)',(v,p)=>Math.abs(v-p.r)>0.15*p.r,'Assuming the dynamic average gives a distance well away from the truth. Orientation is the hidden variable in every FRET measurement, and it enters as the sixth root, which is the only mercy.'],
+  ['Mean \u03ba\u00b2 of random pairs',(v,p,m)=>Math.abs(v-m['Expected mean'])<0.05,'The random average comes out at two thirds, as it must. That value is right when both dyes rotate freely in much less than the donor lifetime, and only then.'],
+  ['\u03ba\u00b2 of this arrangement',v=>v<0.1,'An almost forbidden geometry: the dipoles are nearly perpendicular, so transfer is slow however close they are. A single rigid pair can give any value from zero to four.'],
+  ['Efficiency, frozen random pairs',(v,p,m)=>Math.abs(v-m['Efficiency, fast rotation (\u03ba\u00b2 = 2/3)'])>0.05,'Frozen random pairs do not behave like freely rotating ones even on average, because the sixth power does not commute with averaging.']]});
+
+A('forster-decay',{page:'photo_transfer',
+ try:'switch to two dimensions and watch the stretching exponent change.',
+ ok:'Three dimensions: a decay stretched with exponent one half, which is Forster\u2019s own result.',
+ start:'The exponent is one half, which is the Forster result for randomly placed acceptors in three dimensions: d/6 with d = 3. The shape of the decay reports the dimensionality of the arrangement. The real efficiency is appreciably higher than a single average distance would give, because the nearest acceptor dominates and some donors have one very close.',
+ rules:[
+  ['Stretching exponent',v=>typeof v==='string'&&v.indexOf('1/2')>=0,'The exponent is one half, which is the Forster result for randomly placed acceptors in three dimensions: d/6 with d = 3. The shape of the decay reports the dimensionality of the arrangement.'],
+  ['Stretching exponent',v=>typeof v==='string'&&v.indexOf('1/2')<0,'A different exponent, because the acceptors are not spread in three dimensions. A membrane gives one third and a chain one sixth, so the decay shape alone distinguishes the geometries.'],
+  ['Transfer efficiency',(v,p,m)=>v>1.2*m['Efficiency without the spread of neighbours'],'The real efficiency is appreciably higher than a single average distance would give, because the nearest acceptor dominates and some donors have one very close.'],
+  ['Acceptors for half transfer',v=>v<1,'Less than one acceptor within a Forster radius is enough for half the excitations to transfer, which is why FRET-based sensors work at surprisingly low labelling densities.']]});
+
+A('dexter',{page:'photo_transfer',
+ try:'pull the pair apart by half a nanometre and watch the Dexter rate fall a thousandfold.',
+ ok:'Triplet donor at one nanometre: Dexter exchange only, and already slow.',
+ start:'No Forster transfer at all, because a triplet-to-triplet step is doubly spin-forbidden for the dipole mechanism. Triplet energy transfer goes by exchange, and exchange needs contact. The rate falls severalfold for every ångström. That exponential is why triplet transfer and electron transfer both demand van der Waals contact or a bridge.',
+ rules:[
+  ['F\u00f6rster rate (s\u207b\u00b9)',(v,p)=>v===0,'No Forster transfer at all, because a triplet-to-triplet step is doubly spin-forbidden for the dipole mechanism. Triplet energy transfer goes by exchange, and exchange needs contact.'],
+  ['Fall of the Dexter rate per 0.1 nm (factor)',v=>v>5,'The rate falls severalfold for every ångström. That exponential is why triplet transfer and electron transfer both demand van der Waals contact or a bridge.'],
+  ['Distance where Dexter transfer equals decay (nm)',(v,p)=>p.r>v,'Beyond the distance where exchange can compete with decay, so the donor will simply decay. For triplets that distance is rarely more than a nanometre.'],
+  ['Total transfer efficiency',v=>v>0.9,'Nearly complete transfer, which exchange manages only at contact. Collision, not distance, is the variable to think about here.']]});
+
+A('triplet-sensitization',{page:'photo_transfer',
+ try:'make the acceptor triplet higher than the sensitizer\u2019s and watch transfer switch off.',
+ ok:'Thirty kilojoules of driving force: transfer at the diffusion limit, and essentially quantitative.',
+ start:'Essentially all the triplets are passed on, which is what a few millimolar of acceptor achieves when the step is exothermic and diffusion-limited. The rate has saturated at the diffusion limit. Beyond about ten kilojoules of driving force, extra exothermicity buys nothing: every encounter already works.',
+ rules:[
+  ['Driving force (kJ/mol)',v=>v<0,'The acceptor triplet lies above the sensitizer\u2019s, so transfer is uphill and slow. This is how triplet energies are bracketed: a series of sensitizers, and the point where sensitization stops.'],
+  ['Transfer efficiency',v=>v>0.95,'Essentially all the triplets are passed on, which is what a few millimolar of acceptor achieves when the step is exothermic and diffusion-limited.'],
+  ['Transfer rate constant (10\u2079 M\u207b\u00b9 s\u207b\u00b9)',(v,p,m)=>m['Driving force (kJ/mol)']>10&&Math.abs(v-p.kd)<0.05*p.kd,'The rate has saturated at the diffusion limit. Beyond about ten kilojoules of driving force, extra exothermicity buys nothing: every encounter already works.'],
+  ['Transfer efficiency',v=>v<0.3,'Most of the sensitizer triplets decay before finding an acceptor. More acceptor, or a longer-lived sensitizer triplet, is what fixes that.']]});
+
+A('singlet-oxygen',{page:'photo_transfer',
+ try:'move to heavy water and watch the singlet-oxygen lifetime grow twentyfold.',
+ ok:'A yield near 0.7 in water, where the lifetime is only a few microseconds.',
+ start:'Singlet oxygen travels only a couple of hundred nanometres before relaxing. In a cell that is a subcellular radius, which is why photodynamic damage is localized to wherever the sensitizer sits.',
+ rules:[
+  ['Singlet oxygen lifetime (\u00b5s)',v=>v>50,'A lifetime of tens of microseconds, which is what deuterated or aprotic solvents give: O-H stretches are the main acceptor for that energy, so removing them lengthens the life enormously.'],
+  ['Diffusion length in water, \u221a(6D\u03c4) (nm)',v=>v<200,'Singlet oxygen travels only a couple of hundred nanometres before relaxing. In a cell that is a subcellular radius, which is why photodynamic damage is localized to wherever the sensitizer sits.'],
+  ['Singlet oxygen quantum yield',v=>v<0.2,'A poor singlet-oxygen yield. Either few triplets are formed, or oxygen is not catching them, or the quenching is physical rather than energy-transferring.'],
+  ['Reacting or quenched by the target (%)',v=>v>50,'The target is intercepting most of the singlet oxygen, which is the working regime for photodynamic therapy and for any quantitative assay of it.']]});
+
+A('tta-upconversion',{page:'photo_transfer',
+ try:'raise the power past the threshold and watch the yield stop growing with the square.',
+ ok:'Near the threshold: the yield is a few per cent, climbing towards its quadratic limit.',
+ start:'Near the threshold: the yield is a few per cent, climbing towards its quadratic limit.',
+ rules:[
+  ['Regime',v=>typeof v==='string'&&v.indexOf('quadratic')>=0,'Below threshold the output goes as the square of the input, because two triplets are needed for one photon. Above it the dependence becomes linear, and that is where the device should run.'],
+  ['Emitter triplets that annihilate (%)',v=>v<10,'Most triplets decay before meeting another. Upconversion needs the annihilation to outrun the triplet lifetime, which means either more light or a longer-lived triplet.'],
+  ['Upconversion quantum yield (highest possible 0.5)',v=>v>0.2,'Approaching the ceiling of a half: two absorbed photons give at most one emitted. The spin statistics of annihilation usually take a further large bite out of that.'],
+  ['Threshold power density (mW/cm\u00b2)',v=>v<100,'A threshold at or below one sun of excitation, which is the figure that matters for solar applications: below it the output is quadratic and vanishingly small.']]});
+
+A('exciton-migration',{page:'photo_transfer',
+ try:'slow the hopping and watch the diffusion length fall below the chain.',
+ ok:'About half the excitons reach the trap, with a diffusion length of fifteen nanometres.',
+ start:'About half the excitons reach the trap, with a diffusion length of fifteen nanometres.',
+ rules:[
+  ['Diffusion length \u221a(D\u03c4) (nm)',(v,p)=>v<p.N*p.a*0.3,'The diffusion length is much shorter than the chain, so most excitons decay before reaching the trap. In an organic solar cell this is why the donor domains have to be about ten nanometres wide.'],
+  ['Excitons caught by the trap (%)',v=>v>90,'Nearly every exciton is trapped, which is the regime a light-harvesting antenna needs: the trap is within a diffusion length of everywhere.'],
+  ['Number of hops in one lifetime',v=>v>1000,'Thousands of hops. The exciton visits many molecules, so it samples the energetic disorder and funnels downwards as it goes.'],
+  ['Excitons caught by the trap (%)',v=>v<20,'Most excitons are lost. Either the hopping is too slow, the chain too long, or the trapping at the trap itself is the bottleneck.']]});
+
+A('light-harvesting',{page:'photo_transfer',
+ try:'flatten the energy steps and watch the excitation wander back uphill.',
+ ok:'A downhill funnel: over ninety per cent reaches the reaction centre in under a nanosecond.',
+ start:'Almost every excitation reaches the centre. That is what the energy funnel buys: each step is downhill by a few kT, so the walk is biased rather than random.',
+ rules:[
+  ['Energy that reaches the reaction centre (%)',v=>v>95,'Almost every excitation reaches the centre. That is what the energy funnel buys: each step is downhill by a few kT, so the walk is biased rather than random.'],
+  ['Uphill rate (10\u2079 s\u207b\u00b9)',(v,p,m)=>v>0.3*p.k,'Uphill steps are a sizeable fraction of the downhill ones, so the excitation diffuses back and forth. A step of a few kT is what makes the funnel directional without wasting much energy.'],
+  ['Energy lost as heat (%)',v=>v>25,'A quarter of the photon energy is spent on making the funnel steep. There is a trade here: steeper funnels trap more reliably and deliver less energy.'],
+  ['Mean time until trapping or loss (ps)',v=>v>500,'Hundreds of picoseconds to trap, which is approaching the pigment lifetime: losses then compete with the funnel.']]});
+
+A('excimer',{page:'photo_transfer',
+ try:'dilute below the half-value concentration and watch the excimer band disappear.',
+ ok:'Well above the half-value concentration: the excimer band dominates the monomer.',
+ start:'The excimer band dominates. Pyrene’s long monomer lifetime is what makes it such a sensitive reporter: four hundred nanoseconds is a long time to wait for a partner.',
+ rules:[
+  ['Ratio excimer/monomer',v=>v>3,'The excimer band dominates. Pyrene\u2019s long monomer lifetime is what makes it such a sensitive reporter: four hundred nanoseconds is a long time to wait for a partner.'],
+  ['Ratio excimer/monomer',v=>v<0.1,'Almost no excimer. Below the half-value concentration the monomer decays before a partner arrives, which is why the ratio is used as a concentration or proximity sensor.'],
+  ['Half-value concentration (mM)',(v,p)=>v<0.1,'The half-value concentration is below a hundred micromolar, which is what a long monomer lifetime does: excimers form at concentrations where most molecules are far apart.'],
+  ['Rise time of the excimer (ns)',(v,p,m)=>v>0.5*p.te,'The excimer rises almost as slowly as it decays, so its time profile is a difference of two similar exponentials. Fitting those separately is harder than it looks.']]});
+
+/* Photochemistry Academy: electron transfer */
+
+A('rehm-weller',{page:'photo_electron',
+ try:'make the donor harder to oxidize and watch the quenching fall off a cliff.',
+ ok:'Downhill by half an electronvolt: quenching at the diffusion limit.',
+ start:'Most of the photon energy is still stored in the separated charges, which is what a good photosynthetic or photovoltaic step needs: little driving force spent, much energy kept.',
+ rules:[
+  ['Transfer',v=>typeof v==='string'&&v.indexOf('uphill')>=0,'Charge separation is uphill, so quenching will be slow and thermally gated. The Rehm-Weller plot flattens on the exothermic side and falls steeply on this one.'],
+  ['Coulomb term (eV)',(v,p)=>Math.abs(v)>0.2,'The Coulomb attraction of the ion pair is a substantial part of the driving force, which happens in a nonpolar solvent. In water it is almost negligible; in benzene it decides the outcome.'],
+  ['Energy stored in the ion pair (eV)',(v,p,m)=>v>0.8*p.E0,'Most of the photon energy is still stored in the separated charges, which is what a good photosynthetic or photovoltaic step needs: little driving force spent, much energy kept.'],
+  ['With the Marcus barrier (10\u2079 M\u207b\u00b9 s\u207b\u00b9)',(v,p,m)=>v<0.5*m['Quenching constant (10\u2079 M\u207b\u00b9 s\u207b\u00b9)'],'The Marcus barrier slows this appreciably below the Rehm-Weller estimate. The difference between the two is the inverted region, which Rehm-Weller\u2019s empirical form deliberately leaves out.']]});
+
+A('marcus-theory',{page:'photo_electron',
+ try:'push the driving force past the reorganization energy and watch the rate fall.',
+ ok:'In the normal region: more driving force would still make this faster.',
+ start:'In the normal region: more driving force would still make this faster.',
+ rules:[
+  ['Region',v=>typeof v==='string'&&v.indexOf('inverted')>=0,'The inverted region: the reaction is so exothermic that it has slowed down again. It took thirty years to see experimentally, and it is why charge recombination can be slower than charge separation.'],
+  ['Activation energy (eV)',v=>v<0.005,'Essentially barrierless, which happens when the driving force matches the reorganization energy. That is the top of the Marcus parabola, and every natural photosynthetic step sits near it.'],
+  ['Rate (s\u207b\u00b9)',(v,p,m)=>v<0.01*m['Highest rate, at \u2212\u0394G = \u03bb (s\u207b\u00b9)'],'A hundredfold below what this coupling could manage, because the driving force is far from the reorganization energy on one side or the other.'],
+  ['Time constant (ps)',(v,p)=>v<0.1&&p.V>200,'Sub-picosecond transfer, with a coupling so strong that the reaction is no longer in the non-adiabatic regime the formula assumes: the rate then saturates at the rate of nuclear motion.']]});
+
+A('marcus-jortner',{page:'photo_electron',
+ try:'turn the vibrational reorganization down to zero and watch the classical rate return.',
+ ok:'In the inverted region, the quantum mode speeds the transfer several times over.',
+ start:'The quantum vibration speeds the reaction several times over a classical treatment. In the inverted region the product can be made in a vibrationally excited state, which removes much of the barrier.',
+ rules:[
+  ['Speed-up',v=>v>3,'The quantum vibration speeds the reaction several times over a classical treatment. In the inverted region the product can be made in a vibrationally excited state, which removes much of the barrier.'],
+  ['Speed-up',v=>v<1.2,'Hardly any quantum enhancement, which is the normal region: there the classical and quantum treatments agree, and the vibrations only shift the effective reorganization energy.'],
+  ['Main vibrational channel',v=>v>5,'The reaction proceeds mainly through a highly excited vibrational level of the product, which is the signature of a deeply inverted process: the energy has to go somewhere, and a C=C or C=O stretch is the best acceptor available.'],
+  ['Huang\u2013Rhys factor S',v=>v>3,'A large Huang-Rhys factor for the quantum mode, so the geometry changes a great deal along it. That is what makes the high vibrational channels accessible.']]});
+
+A('distance-decay',{page:'photo_electron',
+ try:'stretch the bridge past thirty ångström and watch hopping take over from tunnelling.',
+ ok:'Fourteen ångström through protein: tunnelling, a hundredth of a microsecond.',
+ start:'The rate falls by more than a factor of two per ångström. This is why biological electron transfer is built from cofactors spaced within about fourteen ångström of each other, and no further.',
+ rules:[
+  ['Main mechanism',v=>typeof v==='string'&&v.indexOf('hopping')>=0,'Hopping has taken over. Tunnelling falls exponentially with distance and hopping only linearly, so beyond some length the charge is better off visiting the bridge than tunnelling past it.'],
+  ['Fall of tunnelling per 1 \u00c5 (factor)',v=>v>2.5,'The rate falls by more than a factor of two per ångström. This is why biological electron transfer is built from cofactors spaced within about fourteen ångström of each other, and no further.'],
+  ['Change to hopping at (\u00c5)',v=>v<15,'Hopping takes over at a short distance, because the bridge is easy to occupy. A conjugated bridge or a low-lying bridge state does that, and it is how molecular wires are made.'],
+  ['Tunnelling rate (s\u207b\u00b9)',(v,p)=>v<1e3,'Tunnelling has become too slow to matter on any photochemical timescale. At this distance the excited state will simply decay.']]});
+
+A('intervalence',{page:'photo_electron',
+ try:'raise the coupling and watch the system cross from class II to class III.',
+ ok:'Class II: partly localized, with a broad intervalence band in the near infrared.',
+ start:'The band maximum sits at the reorganization energy, which is the Hush result: the optical transition measures directly what the thermal reaction has to overcome.',
+ rules:[
+  ['Robin\u2013Day class',v=>typeof v==='string'&&v.indexOf('III')>=0,'Class III: the coupling is large enough that the charge is delocalized over both sites. There is no barrier left, and the band narrows and stops following the Hush relation.'],
+  ['Robin\u2013Day class',v=>typeof v==='string'&&v.indexOf('I')>=0&&v.indexOf('II')<0,'Class I: the sites are effectively uncoupled, so there is no intervalence band at all. The two oxidation states behave as separate molecules.'],
+  ['Band maximum (cm\u207b\u00b9)',(v,p)=>Math.abs(v-p.l*8065.5)<0.05*v,'The band maximum sits at the reorganization energy, which is the Hush result: the optical transition measures directly what the thermal reaction has to overcome.'],
+  ['Thermal barrier (eV)',(v,p,m)=>v<0.05,'The thermal barrier has almost vanished, which is what strong coupling does. The optical and thermal processes stop being distinguishable at that point.']]});
+
+A('low-temperature',{page:'photo_electron',
+ try:'cool below the change-over temperature and watch the rate stop falling.',
+ ok:'Below the classical regime: nuclear tunnelling keeps the rate ten times above Marcus.',
+ start:'Nuclear tunnelling is keeping the rate far above the classical prediction. The nuclei do not have to climb the barrier; they can tunnel through it, and below the change-over temperature that is all they do.',
+ rules:[
+  ['Rate with nuclear tunnelling (s\u207b\u00b9)',(v,p,m)=>v>3*m['Classical Marcus rate (s\u207b\u00b9)'],'Nuclear tunnelling is keeping the rate far above the classical prediction. The nuclei do not have to climb the barrier; they can tunnel through it, and below the change-over temperature that is all they do.'],
+  ['Rate with nuclear tunnelling (s\u207b\u00b9)',(v,p,m)=>Math.abs(v-m['Limit at 0 K (s\u207b\u00b9)'])<0.1*v,'The rate has reached its zero-temperature limit, so cooling further changes nothing. DeVault and Chance saw exactly this in Chromatium in 1966, and it is where this whole field began.'],
+  ['Change-over temperature \u0127\u03c9/2k (K)',(v,p)=>p.T>2*v,'Well above the change-over temperature, so the classical treatment is adequate here and the rate follows Arrhenius.'],
+  ['Classical barrier (eV)',v=>v<0.01,'An almost vanishing barrier, so there is little for tunnelling to help with: the quantum and classical rates agree at any temperature.']]});
+
+A('reaction-centre',{page:'photo_electron',
+ try:'slow the first step and watch the excited state decay before it separates.',
+ ok:'Each step outruns its own recombination: a total yield above ninety-five per cent.',
+ start:'Better than ninety-five per cent overall, which is what a reaction centre achieves. Every step is faster than its recombination by orders of magnitude, and each one moves the charge further apart. A final state living for a substantial fraction of a second, which is an eternity next to the picoseconds that made it. That separation of timescales is the whole trick of photosynthesis.',
+ rules:[
+  ['Total quantum yield',v=>v>0.95,'Better than ninety-five per cent overall, which is what a reaction centre achieves. Every step is faster than its recombination by orders of magnitude, and each one moves the charge further apart.'],
+  ['Total quantum yield',v=>v<0.5,'Half the excitations or more are lost. One step in the chain has become slower than the loss that competes with it, and the cascade only works while every link holds.'],
+  ['Energy kept in the last state (%)',v=>v<30,'Less than a third of the photon energy is left in the final charge-separated state. Each step pays for its speed with driving force, and this is the bill.'],
+  ['Lifetime of the final state (s)',v=>v>0.1,'A final state living for a substantial fraction of a second, which is an eternity next to the picoseconds that made it. That separation of timescales is the whole trick of photosynthesis.']]});
+
+A('photoredox',{page:'photo_electron',
+ try:'ask for the harder redox step and watch the first step go uphill.',
+ ok:'A downhill first step and efficient quenching: a closed catalytic cycle.',
+ start:'A downhill first step and efficient quenching: a closed catalytic cycle.',
+ rules:[
+  ['First step',v=>typeof v==='string'&&v.indexOf('uphill')>=0,'The first electron-transfer step is uphill, so the catalyst cannot do this directly. A different catalyst, or a sacrificial partner to reach the other redox state, is what such a scheme needs.'],
+  ['Quenching efficiency',v=>v<0.3,'Most excited catalysts decay before meeting a substrate. More substrate, or a longer-lived excited state, is the fix: this is why so many photocatalysts are triplet emitters with microsecond lifetimes.'],
+  ['Quantum yield of product',v=>v>1,'A quantum yield above one, which means a chain: each photon triggers more than one turnover. It is good news for the synthesis and bad news for any mechanistic conclusion drawn from the yield.'],
+  ['Time for full conversion (h, constant light)',v=>v>24,'More than a day under this light. Photoredox reactions are limited by photons as much as by chemistry, and the usual remedy is a thinner vessel, not a bigger lamp.']]});
+
+A('forster-cycle',{page:'photo_electron',
+ try:'move the two 0-0 bands apart and watch the excited-state pKa swing.',
+ ok:'Six units more acidic in the excited state, which is a typical photoacid.',
+ start:'Several units more acidic on excitation. Excitation moves charge away from the hydroxyl, which is why naphthols and pyranine are photoacids: the proton is no longer wanted. The ground state is protonated and the excited state is not, which is the whole of photoacidity: the pH of the solution has not changed, only what the molecule wants.',
+ rules:[
+  ['Change of pK\u2090',v=>v<-4,'Several units more acidic on excitation. Excitation moves charge away from the hydroxyl, which is why naphthols and pyranine are photoacids: the proton is no longer wanted.'],
+  ['Change of pK\u2090',v=>v>2,'More basic in the excited state, which happens when excitation moves charge towards the basic site. Acridine and quinoline do this.'],
+  ['Shift of the 0\u20130 band (cm\u207b\u00b9)',v=>Math.abs(v)<300,'A small shift between the acid and base bands, so the Forster cycle gives little change in pKa. The cycle is only as good as the 0-0 energies, which are the hardest part of a spectrum to locate.'],
+  ['Excited state deprotonated at equilibrium (%)',(v,p,m)=>v>90&&m['Ground state deprotonated (%)']<10,'The ground state is protonated and the excited state is not, which is the whole of photoacidity: the pH of the solution has not changed, only what the molecule wants.']]});
+
+A('proton-transfer',{page:'photo_electron',
+ try:'switch to heavy water and watch the release slow threefold.',
+ ok:'Nearly all the emission from the deprotonated form: release in a hundred picoseconds.',
+ start:'Almost all the light comes from the deprotonated form, so release is complete well inside the lifetime. The acid band survives only as a weak shoulder.',
+ rules:[
+  ['Photons emitted by the base (%)',v=>v>90,'Almost all the light comes from the deprotonated form, so release is complete well inside the lifetime. The acid band survives only as a weak shoulder.'],
+  ['Release time (ps)',v=>v>1000,'Release takes a nanosecond or more, comparable with the lifetime, so both bands will be seen. The ratio of the two is then a clock rather than an equilibrium.'],
+  ['pH where both emit equally',(v,p)=>Math.abs(p.pH-v)<0.5,'Close to the pH where the two bands are equal, which is the most informative place to work: both species are observable and the kinetics are not yet one-sided.'],
+  ['Excited-state pK\u2090 from the rates',(v,p,m)=>m['Photons emitted by the base (%)']<10,'Hardly any deprotonation in the excited lifetime, so the kinetic pKa cannot be measured here even if the thermodynamic one is favourable: the molecule emits before the proton leaves.']]});
+
+A('dual-fluorescence',{page:'photo_electron',
+ try:'move to a nonpolar solvent and watch the twisted band disappear.',
+ ok:'A polar solvent stabilizes the twisted state: most of the light comes from it.',
+ start:'Most of the emission is from the twisted charge-transfer state, far to the red. Its large dipole is stabilized by the polar solvent, which is why the dual emission of DMABN appears only in polar media.',
+ rules:[
+  ['Light from the twisted state (%)',v=>v>80,'Most of the emission is from the twisted charge-transfer state, far to the red. Its large dipole is stabilized by the polar solvent, which is why the dual emission of DMABN appears only in polar media.'],
+  ['Light from the planar state (%)',v=>v>80,'Almost all the light from the planar state. Either the solvent is too nonpolar to stabilize the twisted form, or the barrier is too high to cross within the lifetime.'],
+  ['Twisting time (ps)',(v,p)=>v>1000,'Twisting takes a nanosecond or more, comparable with the lifetime: the molecule emits before it can rearrange, so the red band is weak whatever the energetics.'],
+  ['Energy of twisted minus planar state (eV)',v=>v>0.1,'The twisted state lies above the planar one, so it is thermally inaccessible: no amount of time will populate it.']]});
+
+A('dye-sensitized',{page:'photo_electron',
+ try:'thicken the film past the diffusion length and watch collection fall as absorption rises.',
+ ok:'An external quantum efficiency above ninety per cent: every stage is near unity.',
+ start:'Over ninety per cent of incident photons become collected electrons, which is what a well-made dye cell achieves at its absorption maximum.',
+ rules:[
+  ['Best thickness in the plot (\u00b5m)',(v,p)=>Math.abs(p.d-v)>0.3*v,'The film is away from its best thickness. Thicker absorbs more light and collects less of it, and the optimum sits where those two curves cross.'],
+  ['Collection yield (%)',v=>v<80,'A fifth of the injected electrons or more are lost on their way out. The diffusion length is short next to the film, which is the central compromise of this device.'],
+  ['Injection yield (%)',v=>v<90,'Injection is leaking: the excited dye decays before it can inject. Picoseconds against nanoseconds is the usual margin, and here it has narrowed.'],
+  ['External quantum efficiency, IPCE (%)',v=>v>90,'Over ninety per cent of incident photons become collected electrons, which is what a well-made dye cell achieves at its absorption maximum.']]});
+
+/* Photochemistry Academy: reactions */
+
+A('actinometry',{page:'photo_reactions',
+ try:'change the actinometer wavelength and watch its own quantum yield change with it.',
+ ok:'A flux of 0.024 micromoles of photons a second: about eight milliwatts at this wavelength.',
+ start:'A flux of 0.024 micromoles of photons a second: about eight milliwatts at this wavelength.',
+ rules:[
+  ['Quantum yield of your sample',v=>v>1,'A quantum yield above one, which means a chain reaction: each photon causes more than one molecule to react. Worth confirming before claiming it, since an error in the actinometry gives the same answer.'],
+  ['Quantum yield of your sample',v=>v<0.001,'A quantum yield below a thousandth. Either the photochemistry is very inefficient or most of the absorbed light is going somewhere else, which is the usual case.'],
+  ['Optical power (mW)',v=>v<0.1,'Under a tenth of a milliwatt. Ferrioxalate is sensitive enough for this, which is why it has outlived every attempt to replace it.'],
+  ['Photon flux (\u00b5mol/s)',(v,p)=>p.f<0.5,'Only part of the light is absorbed by the actinometer, so the flux depends on that fraction being right. Actinometry is usually done with total absorption for exactly this reason.']]});
+
+A('photolysis-kinetics',{page:'photo_reactions',
+ try:'raise the product absorptivity above the reactant and watch the reaction stall.',
+ ok:'An intermediate regime: absorbance of 1.6, with the kinetics neither first order nor zero order.',
+ start:'An intermediate regime: absorbance of 1.6, with the kinetics neither first order nor zero order.',
+ rules:[
+  ['Regime',v=>typeof v==='string'&&v.indexOf('zero')>=0,'Zero order: all the light is absorbed, so the rate depends on the lamp rather than on the concentration. Doubling the sample doubles the time, which is the opposite of chemical kinetics.'],
+  ['Regime',v=>typeof v==='string'&&v.indexOf('first')>=0,'First order in the optically thin limit, where each molecule sees the full light. That is the only regime in which a photochemical rate constant means what it usually means.'],
+  ['Photons per molecule at half conversion',v=>v>5,'Several photons per molecule converted, so most of the light is being absorbed by something that does not react, usually the product. This is the inner filter of photochemistry.'],
+  ['Absorbance at the start',(v,p)=>v>2,'An absorbance above two: the light is absorbed in the first fraction of a millimetre and the rest of the vessel is dark. Stirring is then part of the kinetics.']]});
+
+A('photostationary-state',{page:'photo_reactions',
+ try:'move to the best wavelength for B and watch the composition improve.',
+ ok:'Ninety-five per cent B in the photostationary state, with little thermal leakage.',
+ start:'Ninety-five per cent B in the photostationary state, with little thermal leakage.',
+ rules:[
+  ['B at the photostationary state (%)',(v,p,m)=>Math.abs(v-m['B without the thermal reaction (%)'])>2,'The thermal back reaction is eating into the photostationary state: the composition is a balance between two photoreactions and one thermal one. A T-type switch always leaks this way.'],
+  ['Best wavelength for B (nm)',(v,p)=>Math.abs(p.nm-v)>20,'A long way from the best wavelength. The photostationary ratio depends on the two absorptivities times their quantum yields, so the choice of wavelength is the main handle on the composition.'],
+  ['Highest B (%)',v=>v<70,'Even at the best wavelength this switch cannot be driven past seventy per cent, because the two isomers absorb too much alike. Overlapping spectra are the usual limit on photoswitch purity.'],
+  ['Time constant (s)',v=>v>600,'Minutes to reach the photostationary state at this flux. That is a lamp problem rather than a molecular one, and it scales inversely with intensity.']]});
+
+A('photoswitch-cycles',{page:'photo_reactions',
+ try:'warm the sample and watch the thermal half-life fall through the dark period.',
+ ok:'A T-type switch: a half-life of days, so each dark period holds its state.',
+ start:'A T-type switch: a half-life of days, so each dark period holds its state.',
+ rules:[
+  ['Type',v=>typeof v==='string'&&v.indexOf('P type')>=0,'A P-type switch: it does not revert thermally and has to be switched back with light. Diarylethenes are the classic example, and they are what optical memories need.'],
+  ['Thermal half-life (s)',(v,p)=>v<p.off,'The switch reverts faster than the dark period lasts, so it cannot hold its state between cycles. That is useful for a sensor and useless for a memory.'],
+  ['Cycles until 20 % is lost',v=>v<100,'Fatigue after fewer than a hundred cycles. Side reactions of the excited state are what destroy a switch, and a hundred cycles is far short of what any application needs.'],
+  ['Thermal half-life (days)',v=>v>365,'A thermal half-life of over a year, which is bistability in practice: the molecule will sit in whichever state the light left it.']]});
+
+A('stilbene-isomerization',{page:'photo_reactions',
+ try:'raise the viscosity a thousandfold and watch fluorescence replace isomerization.',
+ ok:'In a fluid solvent: twisting wins, and fluorescence is weak.',
+ start:'In a rigid glass the molecule cannot twist, so it emits instead. The same molecule is a poor fluorophore in solution and an excellent one in a glass, which is the whole principle of molecular rotors.',
+ rules:[
+  ['Fluorescence yield in a rigid glass',(v,p,m)=>v>0.9&&m['Fluorescence yield']<0.3,'In a rigid glass the molecule cannot twist, so it emits instead. The same molecule is a poor fluorophore in solution and an excellent one in a glass, which is the whole principle of molecular rotors.'],
+  ['Twisting rate (s\u207b\u00b9)',(v,p)=>p.eta>1000&&v<1e9,'A viscous solvent has slowed the twisting, which is what friction does: the barrier crossing needs the solvent to move out of the way, so the rate depends on the medium as well as the molecule.'],
+  ['Isomerization yield E \u2192 Z',(v,p)=>Math.abs(v-p.b*(1-0))>0.3,'The isomerization yield is well below the branching ratio of the twisted state, because not every excited molecule reaches the twist.'],
+  ['Excited-state lifetime (ps)',v=>v>2000,'A lifetime of nanoseconds, so twisting has essentially stopped. At that point the photochemistry has turned into photophysics.']]});
+
+A('surface-crossing',{page:'photo_reactions',
+ try:'raise the coupling and watch the molecule stop jumping between surfaces.',
+ ok:'Weak coupling: the molecule mostly keeps its electronic character through the crossing.',
+ start:'Landau-Zener agrees with the wavepacket calculation, which it does for a single well-separated crossing. It fails at a conical intersection, where the geometry is the point.',
+ rules:[
+  ['Motion',v=>typeof v==='string'&&v.indexOf('jumps')<0,'The molecule follows the adiabatic surface through the crossing, which is the strong-coupling limit: an avoided crossing wide enough that the nuclei cannot outrun the electrons.'],
+  ['Chance to change the electronic character',v=>v>0.5,'More than an even chance of hopping surfaces, which is the non-adiabatic regime. Fast nuclei and weak coupling both favour it, and that is where conical intersections do their work.'],
+  ['Landau\u2013Zener chance to keep the electronic character',(v,p,m)=>Math.abs(v-m['Wavepacket result'])<0.02,'Landau-Zener agrees with the wavepacket calculation, which it does for a single well-separated crossing. It fails at a conical intersection, where the geometry is the point.'],
+  ['Speed at the crossing (\u00c5/fs)',v=>v>0.1,'A fast passage through the crossing: the nuclei cross in a few femtoseconds, which is less time than the electrons need to rearrange.']]});
+
+A('orbital-symmetry',{page:'photo_reactions',
+ try:'switch from light to heat and watch the allowed motion reverse.',
+ ok:'Allowed by orbital symmetry: the right motion for this electron count and these conditions.',
+ start:'A 4q system: conrotatory under heat, disrotatory under light. The photochemical and thermal rules are always opposite, because excitation moves one electron to the next orbital and changes its symmetry.',
+ rules:[
+  ['Result',v=>typeof v==='string'&&v.indexOf('forbidden')>=0,'Forbidden by orbital symmetry. The reaction may still happen, by a stepwise route or through a conical intersection, but not in the concerted way the rules describe.'],
+  ['Rule for this electron count',(v,p)=>typeof v==='string'&&v.indexOf('4q:')>=0,'A 4q system: conrotatory under heat, disrotatory under light. The photochemical and thermal rules are always opposite, because excitation moves one electron to the next orbital and changes its symmetry.'],
+  ['Highest filled orbital of the open chain',v=>typeof v==='string'&&v.indexOf('A')>=0,'The highest occupied orbital is antisymmetric, so conrotatory closure conserves symmetry. Reading the rule from that orbital is the shortest route to it.'],
+  ['Kept symmetry element',v=>typeof v==='string'&&v.indexOf('axis')>=0,'A twofold axis is preserved, which is the conrotatory mode. The mirror plane is the disrotatory one, and which is conserved decides everything.']]});
+
+A('photocycloaddition',{page:'photo_reactions',
+ try:'raise the physical quenching and watch the maximum yield fall below the triplet yield.',
+ ok:'A double-reciprocal plot that recovers both the limiting yield and the lifetime.',
+ start:'The intercept gives the limiting yield and the slope gives the lifetime, which is what the double-reciprocal plot is for: two constants from a concentration series. The alkene is catching nearly every triplet, so the yield has saturated. Adding more alkene will not help and may quench physically instead.',
+ rules:[
+  ['Highest quantum yield (from the plot)',(v,p,m)=>Math.abs(v-m['Highest quantum yield (true)'])<0.05*m['Highest quantum yield (true)'],'The intercept gives the limiting yield and the slope gives the lifetime, which is what the double-reciprocal plot is for: two constants from a concentration series.'],
+  ['Intercept/slope = k \u03c4 (M\u207b\u00b9)',(v,p,m)=>Math.abs(v-m['True k \u03c4 (M\u207b\u00b9)'])>0.2*m['True k \u03c4 (M\u207b\u00b9)'],'The recovered product of rate and lifetime is well off, which noise and a short concentration range will both do: the plot extrapolates, and extrapolation amplifies scatter.'],
+  ['Triplets caught by the alkene (%)',v=>v>90,'The alkene is catching nearly every triplet, so the yield has saturated. Adding more alkene will not help and may quench physically instead.'],
+  ['Quantum yield at this concentration',(v,p,m)=>v<0.3*m['Highest quantum yield (true)'],'Far below the limiting yield: most triplets decay before meeting an alkene. More alkene, or a longer triplet lifetime, is what this needs.']]});
+
+A('norrish-reactions',{page:'photo_reactions',
+ try:'raise the alpha-cleavage rate and watch type I take over from type II.',
+ ok:'Type II dominant: gamma-hydrogen transfer beats alpha-cleavage forty-five to one.',
+ start:'Type II dominates. The gamma-hydrogen transfer needs only a six-membered transition state, while alpha-cleavage needs to break a bond, so the ketone with an available gamma hydrogen almost always takes that route.',
+ rules:[
+  ['Ratio type II/type I',v=>v>10,'Type II dominates. The gamma-hydrogen transfer needs only a six-membered transition state, while alpha-cleavage needs to break a bond, so the ketone with an available gamma hydrogen almost always takes that route.'],
+  ['Ratio type II/type I',v=>v<0.1,'Type I dominates, which happens when there is no accessible gamma hydrogen or when the alpha bond is weak: benzylic and alpha-substituted ketones cleave readily.'],
+  ['Stern\u2013Volmer constant k_q \u03c4 (M\u207b\u00b9)',v=>v<1,'A very small Stern-Volmer constant, so the reactive state is too short-lived to quench. That is the classic evidence for a singlet rather than a triplet pathway.'],
+  ['Cyclobutanol yield (Yang)',v=>v>0.2,'A substantial Yang cyclization. The 1,4-biradical can close as well as fragment, and the ratio depends on its conformation rather than on the light.']]});
+
+A('cage-effect',{page:'photo_reactions',
+ try:'raise the viscosity and watch the cage close.',
+ ok:'About half the pairs recombine in the cage, which is typical in a fluid solvent.',
+ start:'About half the pairs recombine in the cage, which is typical in a fluid solvent.',
+ rules:[
+  ['Pairs that recombine in the cage (%)',v=>v>80,'Most pairs recombine before they can separate. The solvent cage holds them together for tens of picoseconds, and in a viscous medium that is long enough for almost all of them.'],
+  ['Quantum yield of free radicals',v=>v>0.8,'Nearly every pair escapes, which needs a fluid solvent and a reasonably slow recombination at contact. The cage effect is why photolysis quantum yields rarely reach one.'],
+  ['Time for half of the recombination (ps)',v=>v>500,'Hundreds of picoseconds in the cage. This is the window in which spin dynamics can act, which is exactly where the radical-pair mechanism lives.'],
+  ['Diffusion rate constant (10\u2079 M\u207b\u00b9 s\u207b\u00b9)',(v,p)=>p.eta>100,'A viscous solvent, so diffusion is slow and the cage is tight. Varying the viscosity is the oldest test for whether a reaction happens in the cage.']]});
+
+A('radical-chain',{page:'photo_reactions',
+ try:'switch to bromine and watch the chain length fall by orders of magnitude.',
+ ok:'A chain reaction: tens of thousands of molecules per photon.',
+ start:'A genuine chain: each absorbed photon produces thousands of product molecules. Quantum yields far above one are the signature, and the classic case is hydrogen with chlorine. Ten thousand links per atom. The chain ends only when two atoms meet, which at these concentrations is rare.',
+ rules:[
+  ['Chain',v=>typeof v==='string'&&v.indexOf('chain')>=0&&v.indexOf('no')<0,'A genuine chain: each absorbed photon produces thousands of product molecules. Quantum yields far above one are the signature, and the classic case is hydrogen with chlorine.'],
+  ['Quantum yield of HX (chain only)',v=>v<10,'Barely a chain at all. With bromine the first propagation step is endothermic, so the atom is more likely to be lost than to continue, and the quantum yield collapses.'],
+  ['Links per halogen atom',v=>v>1e4,'Ten thousand links per atom. The chain ends only when two atoms meet, which at these concentrations is rare.'],
+  ['Halogen atoms (pM)',(v,p)=>p.O>0,'Wall and oxygen losses are shortening the chain. A chain reaction is exquisitely sensitive to traces of inhibitor, which is why these experiments are so hard to reproduce.']]});
+
+A('photopolymerization',{page:'photo_reactions',
+ try:'raise the dissolved oxygen and watch the induction period grow.',
+ ok:'A short oxygen induction period, then a quarter conversion in ten seconds.',
+ start:'A short oxygen induction period, then a quarter conversion in ten seconds.',
+ rules:[
+  ['Induction time by oxygen (s)',v=>v>10,'Oxygen is holding the polymerization back for ten seconds or more: it scavenges the initiating radicals until it is consumed. This is why coatings are cured under nitrogen and why the surface stays tacky in air.'],
+  ['Light depth, 1/e (mm)',(v,p)=>v<p.z,'The depth being examined is deeper than the light reaches, so this part of the resin is cured by whatever diffuses into it. Printing depth is set by this number.'],
+  ['Kinetic chain length',v=>v<50,'A short kinetic chain, so the network is built from many short pieces. Too much initiator does this, and the material suffers for it.'],
+  ['Conversion after this exposure (%)',v=>v>90,'Nearly complete conversion. In practice the last few per cent are inaccessible: the network vitrifies and the remaining double bonds are trapped.']]});
+
+A('ozone-layer',{page:'photo_reactions',
+ try:'raise the catalytic loss and watch the column thin.',
+ ok:'A column near 370 Dobson units, with the maximum around twenty-three kilometres.',
+ start:'UV-C is absorbed essentially completely, which is the point: at 280 nm the column is opaque by many orders of magnitude, and that is what makes land life possible. Months to rebuild the layer. Ozone is made slowly and destroyed quickly, which is why a catalytic cycle running at trace concentrations can matter so much.',
+ rules:[
+  ['Ozone column above 8 km (Dobson units)',v=>v<220,'Below 220 Dobson units, which is the definition of an ozone hole. The Chapman mechanism alone cannot produce that; catalytic cycles are what remove the difference.'],
+  ['UV at 280 nm that passes the ozone (%)',v=>v<1e-10,'UV-C is absorbed essentially completely, which is the point: at 280 nm the column is opaque by many orders of magnitude, and that is what makes land life possible.'],
+  ['Time to rebuild ozone at the maximum (days)',v=>v>60,'Months to rebuild the layer. Ozone is made slowly and destroyed quickly, which is why a catalytic cycle running at trace concentrations can matter so much.'],
+  ['Altitude of the maximum (km)',v=>v<18||v>30,'The maximum has moved well away from its usual twenty-odd kilometres. It sits where the product of oxygen density and penetrating light peaks, so both the sun angle and the scale height move it.']]});
+
+A('photochemical-smog',{page:'photo_reactions',
+ try:'raise the peroxy radicals and watch the ozone peak climb and shift later.',
+ ok:'A peak of 156 ppb in the late afternoon, hours after the photolysis maximum.',
+ start:'Above a hundred parts per billion, which is well past any air-quality standard. Note that the ozone peak comes hours after the traffic peak: the chemistry needs sunlight and time. The Leighton relationship holds, so NO, NO2 and ozone are in photostationary balance. Ozone cannot exceed that balance without something else oxidizing NO to NO2.',
+ rules:[
+  ['Highest ozone (ppb)',v=>v>100,'Above a hundred parts per billion, which is well past any air-quality standard. Note that the ozone peak comes hours after the traffic peak: the chemistry needs sunlight and time.'],
+  ['Leighton ratio at noon',v=>Math.abs(v-1)<0.1,'The Leighton relationship holds, so NO, NO2 and ozone are in photostationary balance. Ozone cannot exceed that balance without something else oxidizing NO to NO2.'],
+  ['Leighton ratio at noon',v=>Math.abs(v-1)>0.3,'The Leighton relationship is broken, which is the fingerprint of peroxy radicals: they convert NO to NO2 without consuming ozone, and that is how smog accumulates.'],
+  ['At local time (h)',v=>v>15,'The peak arrives in the late afternoon, downwind of where the emissions were. Smog is a regional problem for exactly this reason.']]});
+
+A('photocatalysis',{page:'photo_reactions',
+ try:'move the light below the band gap and watch the reaction stop.',
+ ok:'Light above the gap and half the surface covered: a few minutes of half-life.',
+ start:'Light above the gap and half the surface covered: a few minutes of half-life.',
+ rules:[
+  ['Light above the band gap',v=>typeof v==='string'&&v.indexOf('no')>=0,'The photons are below the band gap, so no carriers are made and nothing happens. Titania\u2019s 3.2 eV gap is why it needs ultraviolet, and why doping it for visible light is such an industry.'],
+  ['Surface coverage at the start (%)',v=>v>90,'The surface is saturated, so the rate no longer depends on concentration: zero order. Langmuir-Hinshelwood kinetics look first order only at low coverage.'],
+  ['Light used, compared with weak light (%)',v=>v<50,'More than half the light is wasted, because recombination wins at high intensity. Above the change-over the rate goes as the square root of the light, not linearly.'],
+  ['Apparent first-order constant (1/min)',(v,p)=>p.c*p.Ka/1000>1,'The apparent first-order constant is not really first order at this concentration: the surface is more than half covered, so the kinetics are already bending towards zero order.']]});
+
+A('photocaging',{page:'photo_reactions',
+ try:'slow the dark release step and watch it become the bottleneck.',
+ ok:'Light-limited: a fourteen per cent release from a fifty millisecond pulse.',
+ start:'Light-limited: a fourteen per cent release from a fifty millisecond pulse.',
+ rules:[
+  ['Slow step',v=>typeof v==='string'&&v.indexOf('dark')>=0,'The dark step is now the bottleneck, so a shorter pulse will not give a faster jump. For a caged compound the useful figure is not the photolysis rate but the rate of the slowest step after it.'],
+  ['Uncaging action cross-section \u03b5\u03a6 (M\u207b\u00b9 cm\u207b\u00b9)',v=>v<50,'A small action cross-section. Absorptivity times quantum yield is the only figure that matters for a cage, and either factor can spoil it.'],
+  ['Converted by the pulse (%)',v=>v<1,'Less than a per cent released. For a concentration-jump experiment that is usually too little to see, and more light or a better cage is needed rather than a longer pulse.'],
+  ['Dose for 90 % (mJ/cm\u00b2)',v=>v>5000,'A large dose for near-complete uncaging. In a cell that much light does its own damage, which is the practical limit on these experiments.']]});
+
+A('action-spectrum',{page:'photo_reactions',
+ try:'add a screening pigment and watch the action spectrum shift away from the absorption.',
+ ok:'The action spectrum peaks exactly where the pigment absorbs, which identifies it.',
+ start:'The action spectrum matches the absorption spectrum, which is the evidence that identifies a photoreceptor. Engelmann did it with a prism and a bacterium in 1882.',
+ rules:[
+  ['Shift by the screen (nm)',v=>Math.abs(v)>10,'The screening pigment has moved the action maximum away from the absorption maximum of the active pigment. An action spectrum identifies a photoreceptor only when nothing else absorbs the same light, which is why the classic demonstrations were done on nearly colourless systems.'],
+  ['Shift by the screen (nm)',v=>Math.abs(v)<2,'The action spectrum matches the absorption spectrum, which is the evidence that identifies a photoreceptor. Engelmann did it with a prism and a bacterium in 1882.'],
+  ['Effect at the maximum with this dose (%)',v=>v<5,'Very little effect at this dose, so the spectrum will be noisy. An action spectrum should be measured at equal effect, not at equal dose, for exactly this reason.'],
+  ['Effect at the maximum with this dose (%)',v=>v>80,'The effect has saturated at the maximum, which flattens the action spectrum and makes it look broader than the absorption. Equal-effect dosing avoids that.']]});
+
+/* Photochemistry Academy: materials and biology */
+
+A('quantum-dot',{page:'photo_materials',
+ try:'grow the dot past the exciton Bohr radius and watch the confinement disappear.',
+ ok:'Strong confinement: a 2.5 nm dot emitting in the yellow-green.',
+ start:'Confinement dominates the Coulomb attraction several times over, which is what strong confinement means: the electron and hole are squeezed together by the box, not by each other.',
+ rules:[
+  ['Regime',v=>typeof v==='string'&&v.indexOf('weak')>=0,'Weak confinement: the dot is larger than the exciton Bohr radius, so the colour has nearly reached the bulk gap. Size no longer tunes it.'],
+  ['Emission line width (nm)',(v,p)=>p.s>15,'A broad line, almost all of it from the spread of sizes rather than from any single dot. A single dot at low temperature emits a line a few nanometres wide.'],
+  ['Confinement energy (eV)',(v,p,m)=>v>3*Math.abs(m['Coulomb attraction (eV)']),'Confinement dominates the Coulomb attraction several times over, which is what strong confinement means: the electron and hole are squeezed together by the box, not by each other.'],
+  ['Wavelength (nm)',v=>v>1000,'Emission in the infrared, which needs a narrow-gap material such as lead sulfide. These are the dots for telecoms and night vision rather than displays.']]});
+
+A('tauc-plot',{page:'photo_materials',
+ try:'switch to an indirect transition and watch the exponent on the axis change.',
+ ok:'The Tauc line returns the gap to within a millielectronvolt.',
+ start:'The extrapolation returns the gap accurately. That is the whole method: plot the right power of absorption against energy and the linear part extrapolates to the gap.',
+ rules:[
+  ['Band gap from the line (eV)',(v,p,m)=>Math.abs(v-m['True band gap (eV)'])<0.02,'The extrapolation returns the gap accurately. That is the whole method: plot the right power of absorption against energy and the linear part extrapolates to the gap.'],
+  ['Exponent on the axis',(v,p)=>typeof p.ty==='string'&&p.ty.indexOf('Indirect')>=0,'An indirect gap needs the square root rather than the square, because a phonon has to supply the momentum. Using the wrong exponent gives a plausible straight line and the wrong gap.'],
+  ['Band gap from the line (eV)',(v,p,m)=>Math.abs(v-m['True band gap (eV)'])>0.05,'The fitted gap is off by tens of millielectronvolts. A large Urbach tail or a noisy baseline both do this, and the choice of fitting range quietly becomes the answer.'],
+  ['Highest absorbance',v=>v>2.5,'The film is nearly opaque above the gap, so the measured absorbance saturates and the Tauc plot is fitted on the part that is still linear. Thinner films give cleaner edges.']]});
+
+A('carrier-recombination',{page:'photo_materials',
+ try:'raise the carrier density and watch Auger recombination take over.',
+ ok:'Near the best density: trap and Auger losses each take a few per cent.',
+ start:'Near the best density: trap and Auger losses each take a few per cent.',
+ rules:[
+  ['Auger loss (%)',v=>v>30,'Auger recombination is taking a third of the carriers or more. It goes as the cube of the density, which is why LEDs droop at high current and why lasers have a threshold they cannot exceed cheaply.'],
+  ['Trap loss (%)',v=>v>30,'Traps dominate, which is the low-density regime and the signature of poor material. Nothing about the operating point fixes it; the defects have to go.'],
+  ['Density with the best yield (10\u00b9\u2076 cm\u207b\u00b3, no doping)',(v,p)=>Math.abs(p.n0-v)>0.5*v,'A long way from the density that maximizes the yield, which sits where trap and Auger losses are equal. That optimum is the whole design problem of an LED.'],
+  ['Internal quantum yield',v=>v>0.9,'Better than ninety per cent internal yield, which is what good material at the right density gives. Getting the light out is then the harder half of the problem.']]});
+
+A('detailed-balance',{page:'photo_materials',
+ try:'move the gap to 1.25 eV and watch the limit reach its maximum.',
+ ok:'Just over thirty per cent: close to the Shockley-Queisser optimum.',
+ start:'Just over thirty per cent: close to the Shockley-Queisser optimum.',
+ rules:[
+  ['Best gap in the plot (eV)',(v,p)=>Math.abs(p.Eg-v)>0.3,'The gap is well away from the optimum. Too small and the voltage is low, too large and most of the spectrum is not absorbed: the two losses cross around 1.3 eV.'],
+  ['Efficiency limit (%)',v=>v>40,'Above forty per cent, which single-junction sunlight cannot reach: this needs concentration, which raises the voltage by reducing the entropy of the incoming light.'],
+  ['Not absorbed (%)',v=>v>50,'More than half the solar spectrum passes straight through. That is the cost of a wide gap, and it is why tandem cells exist.'],
+  ['Lost as heat above the gap (%)',v=>v>35,'Over a third of the energy is thermalized as hot carriers relax to the band edges. This loss and the transmission loss are what the Shockley-Queisser limit is made of.']]});
+
+A('solar-cell-curve',{page:'photo_materials',
+ try:'raise the series resistance and watch the fill factor collapse.',
+ ok:'A fill factor above eighty per cent: a cell with sound resistances.',
+ start:'A fill factor above eighty per cent: a cell with sound resistances.',
+ rules:[
+  ['Fill factor (%)',v=>v<65,'A poor fill factor. Series resistance flattens the curve near open circuit and a low shunt resistance tilts it near short circuit: the shape of the knee says which.'],
+  ['Short-circuit current (mA/cm\u00b2)',(v,p)=>v<0.9*p.Jl,'The short-circuit current is well below the light current, which means the shunt resistance is leaking. A good cell loses almost nothing here.'],
+  ['Open-circuit voltage (V)',(v,p)=>p.n>2,'A high ideality factor, which points to recombination in the depletion region rather than in the bulk. It costs voltage and fill factor together.'],
+  ['Efficiency (%)',(v,p)=>p.S>10,'Under concentrated light the voltage rises logarithmically and the series resistance loss rises as the square of the current. That is why concentrator cells need gridlines a cell under one sun does not.']]});
+
+A('water-splitting',{page:'photo_materials',
+ try:'put two absorbers in series and watch the photovoltage clear the overpotentials.',
+ ok:'Three per cent solar-to-hydrogen, limited by the overpotentials rather than the light.',
+ start:'The cell is running at a small fraction of the current its gap could deliver, because the voltage runs out first. Overpotentials, not photons, are the limit here.',
+ rules:[
+  ['Solar-to-hydrogen efficiency (%)',v=>v>10,'Above ten per cent, the usual benchmark for a practical device. It needs a well-matched gap, good catalysts and low resistance all at once.'],
+  ['Operating current (mA/cm\u00b2)',(v,p,m)=>v<0.3*m['Highest current of this gap (mA/cm\u00b2)'],'The cell is running at a small fraction of the current its gap could deliver, because the voltage runs out first. Overpotentials, not photons, are the limit here.'],
+  ['Photovoltage at open circuit (V)',(v,p,m)=>v<m['Voltage needed at this current (V)'],'The photovoltage cannot meet the voltage the reaction needs, so the device will not run at all: 1.23 volts thermodynamically, and half a volt more in practice.'],
+  ['Hydrogen (mL per hour and cm\u00b2)',v=>v<0.1,'A trickle of hydrogen. Worth putting next to the area needed for any real quantity: this is the arithmetic that makes solar fuels hard.']]});
+
+A('organic-led',{page:'photo_materials',
+ try:'switch from a fluorescent emitter to a phosphorescent one and watch the ceiling quadruple.',
+ ok:'A fluorescent emitter: a quarter of the excitons can emit, and five per cent leaves the device.',
+ start:'Only a quarter of the excitons can emit, because electrical excitation makes singlets and triplets in a one-to-three ratio and a fluorescent dye can use only the singlets. Most of the light is trapped inside the device. Without outcoupling structures only about a fifth escapes, which is the single largest loss in an OLED.',
+ rules:[
+  ['Exciton share that can emit (%)',v=>v>90,'Nearly all excitons can emit, which is what phosphorescence or delayed fluorescence buys: the three triplets for every singlet are harvested rather than wasted.'],
+  ['Exciton share that can emit (%)',v=>v<30,'Only a quarter of the excitons can emit, because electrical excitation makes singlets and triplets in a one-to-three ratio and a fluorescent dye can use only the singlets.'],
+  ['External quantum efficiency (%)',(v,p,m)=>v<0.3*m['Internal quantum efficiency (%)'],'Most of the light is trapped inside the device. Without outcoupling structures only about a fifth escapes, which is the single largest loss in an OLED.'],
+  ['Current for half efficiency (mA/cm\u00b2)',(v,p)=>typeof v==='number'&&v<10,'Efficiency halves at a modest current, which is triplet-triplet annihilation: long-lived triplets at high density destroy each other, and that is the roll-off every phosphorescent device fights.']]});
+
+A('singlet-fission',{page:'photo_materials',
+ try:'raise the triplet energy above half the singlet and watch fission turn uphill.',
+ ok:'Downhill fission: nearly two triplets per photon, and almost no fluorescence left.',
+ start:'Nearly two triplets for every photon, which is the point of fission: one photon above twice the triplet energy can make two excitations and beat the single-junction limit. Fluorescence has essentially gone, which is the easiest experimental signature of fast fission: the singlet is consumed in under a picosecond.',
+ rules:[
+  ['Type',v=>typeof v==='string'&&v.indexOf('uphill')>=0,'Fission is uphill, so it has to borrow thermal energy and becomes slow and temperature-dependent. Tetracene is the famous uphill case and pentacene the downhill one.'],
+  ['Triplet yield (%)',v=>v>180,'Nearly two triplets for every photon, which is the point of fission: one photon above twice the triplet energy can make two excitations and beat the single-junction limit.'],
+  ['Triplet yield (%)',v=>v<100,'Fewer than one triplet per photon, so the pair is being lost before it separates. Fission itself may be fast and still deliver nothing.'],
+  ['Fluorescence share left (%)',v=>v<1,'Fluorescence has essentially gone, which is the easiest experimental signature of fast fission: the singlet is consumed in under a picosecond.']]});
+
+A('exciton-splitting',{page:'photo_materials',
+ try:'make the domains much larger than the diffusion length and watch the excitons die first.',
+ ok:'Domains matched to the diffusion length: most excitons reach an interface.',
+ start:'Domains matched to the diffusion length: most excitons reach an interface.',
+ rules:[
+  ['Best domain size (nm)',(v,p)=>Math.abs(p.d-v)>0.5*v,'The domains are far from their best size. Larger domains transport charge better and let excitons decay before reaching an interface, which is the central tension of a bulk heterojunction.'],
+  ['Excitons that reach an interface (%)',v=>v<50,'Half the excitons or more decay before finding an interface. Organic excitons travel about ten nanometres, which is why these blends have to be mixed on that scale.'],
+  ['Charges that escape their partner (%)',v=>v<40,'Most charge-transfer states recombine rather than separating. Coulomb attraction in a low-permittivity organic is several kT at the interface, which is why this step is not free.'],
+  ['External quantum efficiency (%)',v=>v>70,'Over seventy per cent of incident photons collected, which for an organic cell means every stage is working: absorption, diffusion, splitting and extraction.']]});
+
+A('nanoparticle-plasmon',{page:'photo_materials',
+ try:'bring the dye to within a nanometre and watch the enhancement turn into quenching.',
+ ok:'Near the best distance: a fiftyfold gain in brightness for a dim dye.',
+ start:'The metal has raised the dye’s own quantum yield several times over, by speeding its radiative rate. A dim dye gains most; a bright one has nothing to gain. The particle absorbs and scatters light from an area ten times its own cross-section, which is what a plasmon resonance does and why these particles are visible one at a time.',
+ rules:[
+  ['Total brightness change (factor)',v=>v<1,'The metal is quenching rather than enhancing. Too close, and energy transfer to the metal beats everything else: the enhancement curve has a maximum at a few nanometres and falls away on both sides.'],
+  ['Best distance (nm)',(v,p)=>Math.abs(p.d-v)>3,'Some way from the best distance. The spacer thickness is the hardest part of these experiments to control and the one that decides the answer.'],
+  ['Quantum yield of the dye near the metal',(v,p)=>v>3*p.q,'The metal has raised the dye\u2019s own quantum yield several times over, by speeding its radiative rate. A dim dye gains most; a bright one has nothing to gain.'],
+  ['Compared with the area of the particle',v=>v>10,'The particle absorbs and scatters light from an area ten times its own cross-section, which is what a plasmon resonance does and why these particles are visible one at a time.']]});
+
+A('lanthanide-antenna',{page:'photo_materials',
+ try:'move to heavy water and watch the lifetime lengthen with the water count.',
+ ok:'Efficient sensitization, with the yield limited by water on the ion.',
+ start:'The Horrocks method returns the number of coordinated waters from two lifetimes. O-H oscillators quench the ion and O-D ones barely do, so the difference counts them.',
+ rules:[
+  ['Water molecules from the lifetimes in H\u2082O and D\u2082O',(v,p)=>Math.abs(v-p.q)<0.3,'The Horrocks method returns the number of coordinated waters from two lifetimes. O-H oscillators quench the ion and O-D ones barely do, so the difference counts them.'],
+  ['Back transfer',v=>typeof v==='string'&&v.indexOf('small')<0,'Back transfer from the ion to the antenna triplet is significant, which happens when the gap is under about 1500 wavenumbers. It costs yield and makes the emission temperature-dependent.'],
+  ['Total quantum yield',v=>v<0.05,'A low overall yield. Lanthanide transitions are forbidden, so the radiative rate is tiny and anything else that can relax the ion will.'],
+  ['Lifetime (ms)',v=>v>1,'A millisecond lifetime, which is what makes these ions so useful: time-gated detection discards all the fluorescence and autofluorescence in the first microsecond.']]});
+
+A('photosynthesis-curve',{page:'photo_materials',
+ try:'raise the light to full sun and watch the curve saturate well short of it.',
+ ok:'Half-saturated: a net rate of fifteen micromoles of carbon dioxide per square metre.',
+ start:'More than twenty photons per carbon dioxide, against a theoretical eight to twelve. Above the saturation light most photons are simply wasted.',
+ rules:[
+  ['Photons used per CO\u2082',v=>v>20,'More than twenty photons per carbon dioxide, against a theoretical eight to twelve. Above the saturation light most photons are simply wasted.'],
+  ['Energy efficiency of this light (%)',v=>v<2,'Under two per cent of the light energy is stored. The theoretical ceiling is around five, and field crops over a season manage about one.'],
+  ['Net rate at this light (\u00b5mol m\u207b\u00b2 s\u207b\u00b9)',v=>v<0,'Respiration exceeds photosynthesis, so the leaf is losing carbon. Below the compensation point a leaf costs the plant more than it earns.'],
+  ['Whole canopy (\u00b5mol per m\u00b2 ground and second)',(v,p)=>p.L>3,'A deep canopy: the lower leaves sit in light far below saturation, which is why a canopy as a whole is more efficient per photon than any single leaf.']]});
+
+A('chlorophyll-fluorescence',{page:'photo_materials',
+ try:'close some centres by damage and watch Fv/Fm fall below 0.8.',
+ ok:'A healthy leaf: Fv/Fm at 0.8, with heat protection engaged in the light.',
+ start:'A healthy leaf: Fv/Fm at 0.8, with heat protection engaged in the light.',
+ rules:[
+  ['Condition',v=>typeof v==='string'&&v.indexOf('healthy')<0,'Fv/Fm has dropped below about 0.8, which is the standard diagnostic for photoinhibition or stress. Almost every healthy plant sits at that value, whatever the species.'],
+  ['Heat protection NPQ',v=>v>2,'Strong non-photochemical quenching: the leaf is dumping excess light as heat through the xanthophyll cycle. It protects the centres and it costs yield.'],
+  ['Open centres qP',v=>v<0.3,'Most reaction centres are closed, so the light is beyond what the electron transport chain can use. The excess has to go somewhere, and heat is the safe option.'],
+  ['Yield in this light',(v,p,m)=>v<0.3*m['Highest yield of photosystem II, F\u1d65/F\u2098'],'The operating yield is far below the dark-adapted maximum, which is normal in bright light: the measurement is of the working state, not of the capacity.']]});
+
+A('vision',{page:'photo_materials',
+ try:'lower the flash towards a handful of photons and watch seeing become a coin toss.',
+ ok:'About six excited rods: the flash is seen three times in five.',
+ start:'Only a handful of rods are excited by the whole flash, which is the Hecht-Shlaer result: the eye works at the single-photon limit, and the threshold is set by counting statistics rather than by sensitivity. In the steep part of the frequency-of-seeing curve, where the answer is probabilistic. The shape of that curve is what revealed the threshold number of photons.',
+ rules:[
+  ['Mean number of excited rods',(v,p,m)=>v<10,'Only a handful of rods are excited by the whole flash, which is the Hecht-Shlaer result: the eye works at the single-photon limit, and the threshold is set by counting statistics rather than by sensitivity.'],
+  ['Chance to see the flash (%)',(v,p)=>v>20&&v<80,'In the steep part of the frequency-of-seeing curve, where the answer is probabilistic. The shape of that curve is what revealed the threshold number of photons.'],
+  ['False alarms (%)',v=>v>5,'A noticeable rate of false alarms from thermal isomerization of rhodopsin. The threshold has to sit above that noise, which is why it is several photons rather than one.'],
+  ['Photons absorbed by rhodopsin',(v,p,m)=>v<20,'Fewer than twenty photons absorbed in the whole retina. Everything downstream is amplification: one isomerization closes hundreds of channels.']]});
+
+A('fluorescent-protein',{page:'photo_materials',
+ try:'drop the pH and watch a yellow protein go dark.',
+ ok:'EGFP at pH 7.4: fully glowing, and bleached in a few seconds at this intensity.',
+ start:'EGFP at pH 7.4: fully glowing, and bleached in a few seconds at this intensity.',
+ rules:[
+  ['Glowing at this pH (%)',v=>v<60,'A large part of the population is protonated and dark. YFP is the notorious case, with a pKa near 7, which makes it a pH sensor whether you wanted one or not.'],
+  ['Time until half is bleached (s)',v=>v<1,'Bleached within a second at this intensity. The photon budget, not the brightness, is what limits a long time-lapse or a localization experiment.'],
+  ['Ripe in growing cells (%)',v=>v<60,'A large fraction of the protein has not yet matured. In a growing cell maturation competes with dilution, so a slow chromophore makes the reporter under-report new expression.'],
+  ['Photons before bleaching',v=>v>1e5,'A hundred thousand photons or more before bleaching, which is what single-molecule localization needs: the precision goes as the root of the photons collected.']]});
+
+A('photodynamic-therapy',{page:'photo_materials',
+ try:'raise the light and watch oxygen, not photons, become the limit.',
+ ok:'Oxygen-limited: the surface is being depleted faster than it can be resupplied.',
+ start:'Oxygen has become the limit: it is consumed faster than the tissue can resupply it. Weaker or fractionated light treats a larger volume than brighter light does, which is counterintuitive and well established. The surface is nearly anoxic. Beyond this point the photochemistry stops regardless of dye or light, and the cells there may survive what the deeper ones do not.',
+ rules:[
+  ['Limit',v=>typeof v==='string'&&v.indexOf('oxygen')>=0,'Oxygen has become the limit: it is consumed faster than the tissue can resupply it. Weaker or fractionated light treats a larger volume than brighter light does, which is counterintuitive and well established.'],
+  ['Effective light depth, 1/e (mm)',v=>v<1,'Light reaches less than a millimetre. Tissue is a strong scatterer below about 650 nm, which is why therapeutic wavelengths sit in the red and near infrared.'],
+  ['Depth of cell death (mm)',v=>v<1,'Only the top millimetre is treated. The therapeutic window is set by penetration more than by chemistry.'],
+  ['Oxygen left at the surface (\u00b5M)',v=>v<10,'The surface is nearly anoxic. Beyond this point the photochemistry stops regardless of dye or light, and the cells there may survive what the deeper ones do not.']]});
+
+A('sunscreen',{page:'photo_materials',
+ try:'halve the amount applied and watch the protection factor fall far faster.',
+ ok:'An SPF above twenty at the standard two milligrams per square centimetre.',
+ start:'The UVA factor is far below the SPF, which is the common imbalance: UVB filters are easier to make, and burning is what the number on the bottle measures.',
+ rules:[
+  ['Sun protection factor',(v,p)=>p.d<1.5,'Less than the standard application thickness. SPF is measured at two milligrams per square centimetre, and people apply a quarter to half of that: the protection falls much faster than the amount.'],
+  ['Critical wavelength (nm)',v=>v<370,'Below the 370 nm criterion for broad-spectrum protection. A high SPF with a low critical wavelength protects against burning and not against the UVA that reaches the dermis.'],
+  ['UVA protection factor (320\u2013400 nm)',(v,p,m)=>v<m['Sun protection factor']/3,'The UVA factor is far below the SPF, which is the common imbalance: UVB filters are easier to make, and burning is what the number on the bottle measures.'],
+  ['Time to redness without cream (min)',v=>v<15,'Under a quarter of an hour to redness unprotected. That is the figure the whole index is built on, and it varies by a factor of five between skin types.']]});
+
+/* Photochemistry Academy: techniques */
+
+A('flash-photolysis',{page:'photo_techniques',
+ try:'lower the pulse energy and watch second-order decay give way to first.',
+ ok:'A strong transient signal, decaying mostly by second-order recombination.',
+ start:'Most of the early decay is second order, which means the transients are finding each other. The lifetime measured here is a property of the pulse energy, not of the molecule: lower the energy until the decay stops changing.',
+ rules:[
+  ['Second-order share of the decay at the start (%)',v=>v>50,'Most of the early decay is second order, which means the transients are finding each other. The lifetime measured here is a property of the pulse energy, not of the molecule: lower the energy until the decay stops changing.'],
+  ['Second-order share of the decay at the start (%)',v=>v<10,'Essentially clean first-order decay, so the measured lifetime is the molecule\u2019s own. That is the condition to establish before quoting any triplet lifetime.'],
+  ['Signal to noise',v=>v<10,'A weak signal against the noise. More pulse energy would help and would also push the decay second order, which is the standard bind of this experiment.'],
+  ['Transient concentration after the pulse (\u00b5M)',v=>v>50,'Tens of micromolar of transient, which is a large fraction of a typical sample and quite enough for the transients to react with each other rather than decay.']]});
+
+A('transient-absorption',{page:'photo_techniques',
+ try:'look at the emission band and watch stimulated emission follow the excited state alone.',
+ ok:'A clean bleach at the ground-state band, with the product appearing in a few picoseconds.',
+ start:'Stimulated emission reports on the excited state alone, which is why that band is the cleanest kinetic trace in the spectrum: the bleach and the excited-state absorption both overlap other species.',
+ rules:[
+  ['Decay seen at the emission band',v=>typeof v==='string'&&v.indexOf('excited state only')>=0,'Stimulated emission reports on the excited state alone, which is why that band is the cleanest kinetic trace in the spectrum: the bleach and the excited-state absorption both overlap other species.'],
+  ['Time resolution (ps)',(v,p)=>v>0.5*p.t1,'The lifetime being measured is close to the instrument response, so most of what is seen is the response itself. Deconvolution helps a little; a shorter pulse helps properly.'],
+  ['Product formed after 3 lifetimes (%)',(v,p)=>v<50,'Less than half the molecules reach the product, so most return to the ground state directly. The yield is not visible in the kinetics; it is visible in the amplitudes.'],
+  ['Bleach maximum (nm)',(v,p)=>p.ch>2,'Several picoseconds of chirp across the probe. Without correcting it, the apparent time zero differs across the spectrum and early kinetics are simply wrong.']]});
+
+A('global-analysis',{page:'photo_techniques',
+ try:'raise the noise and watch the third component disappear into it.',
+ ok:'Two components cleanly above the noise, with both lifetimes recovered.',
+ start:'Both lifetimes come back accurately. Global analysis works because the whole spectrum shares the same time constants, so the wavelengths constrain each other.',
+ rules:[
+  ['Components above the noise',v=>v<2,'Only one component is above the noise, so a two-lifetime fit is not justified by the data. The singular values are the honest test: anything below the noise floor is fitting scatter.'],
+  ['Fitted lifetime of A (ps)',(v,p)=>Math.abs(v-p.t1)<0.1*p.t1,'Both lifetimes come back accurately. Global analysis works because the whole spectrum shares the same time constants, so the wavelengths constrain each other.'],
+  ['Largest singular values',(v,p)=>p.d<10,'The two spectra barely differ, so their singular values are not separable and the decomposition is nearly degenerate. Global analysis needs the species to look different, not only to decay differently.'],
+  ['Fitted lifetime of B (ps)',(v,p)=>p.t2<3*p.t1,'The two lifetimes are within a factor of three, which is about where a global fit begins to struggle: the exponentials are no longer distinguishable over any practical time window.']]});
+
+A('fluorescence-upconversion',{page:'photo_techniques',
+ try:'thicken the crystal and watch the group-velocity mismatch spoil the resolution.',
+ ok:'About a hundred femtoseconds of response, mostly from the pulses themselves.',
+ start:'About a hundred femtoseconds of response, mostly from the pulses themselves.',
+ rules:[
+  ['Crystal part (fs)',(v,p,m)=>v>m['Pulse part (fs)'],'The crystal, not the pulses, now limits the time resolution: the two colours travel at different speeds through it. Thinner crystals buy resolution and cost signal.'],
+  ['Shortest lifetime that can be seen (fs)',(v,p)=>v>p.t1,'The fast component is shorter than anything this setup can resolve, so its amplitude will be absorbed into the instrument response.'],
+  ['Phase-matched spectral width (THz)',v=>v<5,'A narrow phase-matching bandwidth, so only part of the fluorescence spectrum is upconverted at any crystal angle. Reconstructing a spectrum then means scanning the angle.'],
+  ['Instrument response (fs)',v=>v<100,'Under a hundred femtoseconds, which is what makes this technique worth its difficulty: it reaches the timescale of solvation and of internal conversion.']]});
+
+A('vibrational-wavepacket',{page:'photo_techniques',
+ try:'lengthen the pulse past the vibrational period and watch the wavepacket fail to start.',
+ ok:'A short pulse that launches most of the motion: nine oscillations before dephasing.',
+ start:'The pulse starts almost all of the available motion, which is the impulsive limit. The oscillation that follows is a direct view of nuclear motion on the excited surface.',
+ rules:[
+  ['Pulse',v=>typeof v==='string'&&v.indexOf('short enough')<0,'The pulse is longer than the vibrational period, so it cannot launch a wavepacket: the excitation is spread over a whole cycle and the motion averages away. Impulsive excitation means short compared with the period, and nothing else.'],
+  ['Share of the motion that the pulse can start (%)',v=>v>90,'The pulse starts almost all of the available motion, which is the impulsive limit. The oscillation that follows is a direct view of nuclear motion on the excited surface.'],
+  ['Oscillations before the phase is lost',v=>v<3,'Only a couple of oscillations before dephasing, which is all that is usually seen in solution. The beat frequency is still measurable; the beat spectrum is simply broad.'],
+  ['Vibrational period (fs)',v=>v<30,'A period of tens of femtoseconds, which needs a pulse of a few femtoseconds to launch. High-frequency modes are the hardest to see this way.']]});
+
+A('two-dimensional',{page:'photo_techniques',
+ try:'lengthen the waiting time and watch the diagonal elongation disappear.',
+ ok:'A clear cross peak below the diagonal, with most of the frequency memory still intact.',
+ start:'A strong cross peak below the diagonal, which means downhill transfer or coupling between the two states. Its growth with waiting time is the transfer rate, read directly. A beat period of tens of femtoseconds. Oscillations this fast in a 2D map are what the debate over coherence in photosynthesis was about, and vibrational modes can mimic them.',
+ rules:[
+  ['Frequency memory left (%)',v=>v<20,'The frequency memory has gone, so the peaks are round rather than elongated along the diagonal. That loss of memory is spectral diffusion, and watching it is one of the main uses of this experiment.'],
+  ['Cross peak below the diagonal, relative',v=>v>0.3,'A strong cross peak below the diagonal, which means downhill transfer or coupling between the two states. Its growth with waiting time is the transfer rate, read directly.'],
+  ['Beat period of a coherence between the states (fs)',v=>v<100,'A beat period of tens of femtoseconds. Oscillations this fast in a 2D map are what the debate over coherence in photosynthesis was about, and vibrational modes can mimic them.'],
+  ['Mixing: share of the other site (%)',v=>v<2,'The two states are barely mixed, so they are effectively local rather than excitonic. Cross peaks then report on transfer, not on shared character.']]});
+
+A('transient-grating',{page:'photo_techniques',
+ try:'widen the angle between the pumps and watch diffusion take over the decay.',
+ ok:'A grating of a couple of microns: diffusion is a sixth of the decay.',
+ start:'The diffusion coefficient comes back accurately. The method works because the grating period is known exactly from the geometry.',
+ rules:[
+  ['Diffusion part of the decay (%)',v=>v>60,'Diffusion now dominates the decay, which is the regime to work in: a short grating period makes the measurement sensitive to transport rather than to lifetime.'],
+  ['Diffusion part of the decay (%)',v=>v<10,'Diffusion contributes almost nothing, so this experiment is measuring the lifetime. Varying the angle and plotting against the squared grating vector is what separates the two.'],
+  ['Fitted diffusion coefficient (cm\u00b2/s)',(v,p)=>Math.abs(v-p.D)<0.05*p.D,'The diffusion coefficient comes back accurately. The method works because the grating period is known exactly from the geometry.'],
+  ['Grating period (\u00b5m)',v=>v<0.5,'A sub-micron grating, which needs a large crossing angle and gives the strongest diffusion signal. It is also where the signal is weakest.']]});
+
+A('integrating-sphere',{page:'photo_techniques',
+ try:'raise the reabsorption and watch the uncorrected yield fall below the truth.',
+ ok:'The three-measurement method with reabsorption correction recovers the yield.',
+ start:'The corrected value matches the truth. Reabsorption inside the sphere always biases an absolute yield downwards, and the correction needs the overlap of absorption and emission.',
+ rules:[
+  ['Quantum yield with correction for reabsorption',(v,p,m)=>Math.abs(v-m['True quantum yield'])<0.01,'The corrected value matches the truth. Reabsorption inside the sphere always biases an absolute yield downwards, and the correction needs the overlap of absorption and emission.'],
+  ['Quantum yield, three measurements',(v,p,m)=>Math.abs(v-m['True quantum yield'])>0.05*m['True quantum yield'],'The uncorrected yield is appreciably low, which is reabsorption: emitted photons that are absorbed again are counted as never emitted.'],
+  ['Absorbed fraction from the data',v=>v<0.05,'Very little light is absorbed, so the yield is a ratio of two nearly equal large numbers. Sphere measurements need an absorbance of at least a few per cent.'],
+  ['Quantum yield, two measurements',(v,p,m)=>Math.abs(v-m['Quantum yield, three measurements'])>0.02,'The two- and three-measurement methods disagree, which means scattered light is being absorbed as well as the direct beam. The third measurement exists for exactly that.']]});
+
+A('excitation-emission-matrix',{page:'photo_techniques',
+ try:'raise the absorbance and watch the inner filter eat the short-wavelength corner.',
+ ok:'Two components clearly separated in the map, with the Raman line identifiable.',
+ start:'Two components clearly separated in the map, with the Raman line identifiable.',
+ rules:[
+  ['Signal lost by absorption at 280 nm (%)',v=>v>20,'A fifth of the signal or more is lost to the inner filter at the blue end of the map. In an excitation-emission matrix this distorts the shape as well as the size, because the loss depends on both axes.'],
+  ['Water Raman line for 350 nm excitation (nm)',(v,p)=>p.ra>2,'Strong scattered and Raman light. The Raman line sits at a fixed energy shift from the excitation, so it runs diagonally across the map and is easily mistaken for a component.'],
+  ['Tryptophan, excitation/emission (nm)',(v,p)=>typeof p.x==='string'&&p.x.indexOf('Humic')>=0,'Humic material gives a broad, featureless hill that overlaps everything. Separating protein from it is the standard problem in water monitoring.'],
+  ['NADH, excitation/emission (nm)',(v,p)=>p.w>15,'Wide slits blur the map and merge neighbouring peaks. Resolution and sensitivity trade here as everywhere, and a matrix needs enough of the first to be worth collecting.']]});
+
+A('frap',{page:'photo_techniques',
+ try:'set the mobile fraction below one and watch the recovery stop short.',
+ ok:'The fit recovers both the diffusion coefficient and the mobile fraction.',
+ start:'The diffusion coefficient comes back within a tenth. The half-time formula and the full fit agree here, which they do when the bleach is a clean disc and shallow enough.',
+ rules:[
+  ['Fitted D (\u00b5m\u00b2/s)',(v,p)=>Math.abs(v-p.D)<0.1*p.D,'The diffusion coefficient comes back within a tenth. The half-time formula and the full fit agree here, which they do when the bleach is a clean disc and shallow enough.'],
+  ['Fitted mobile fraction',(v,p)=>v<0.6,'A large immobile fraction: part of the population never exchanges. That number is often the interesting one, and it is the part of a FRAP curve most sensitive to bleaching during the recovery.'],
+  ['Half-time of the recovery (s)',(v,p)=>v<0.05,'Recovery in tens of milliseconds, which is faster than most confocal scans. Diffusion that fast is partly complete before the first post-bleach frame.'],
+  ['Final intensity',(v,p)=>p.ph>10,'Bleaching during the observation is pulling the whole curve down, which reads as an immobile fraction that is not there. Correcting against a reference region is the standard fix.']]});
+
+A('flim',{page:'photo_techniques',
+ try:'drop the photons per pixel and watch the lifetime error grow past the difference you want.',
+ ok:'Three hundred photons a pixel: enough for a few per cent on the lifetime.',
+ start:'Fewer photons than five per cent precision needs. Binning pixels or lengthening the dwell both help, and both cost resolution or time. A large apparent transfer efficiency. Lifetime is the cleanest FRET measurement because it needs no intensity calibration, but a shorter lifetime has other causes: quenching, pH and viscosity among them.',
+ rules:[
+  ['Best relative error of a lifetime (%)',(v,p,m)=>v>10,'More than a tenth of error on the lifetime, which is more than most FRET changes amount to. The precision goes as one over the root of the photons, so this is a photon budget problem.'],
+  ['Photons per pixel for 5 % error',(v,p)=>p.N<v,'Fewer photons than five per cent precision needs. Binning pixels or lengthening the dwell both help, and both cost resolution or time.'],
+  ['Best modulation frequency for this lifetime (MHz)',(v,p)=>Math.abs(p.F-v)>0.5*v,'The repetition rate is away from the best frequency for this lifetime. Too low and the phasor crowds the origin; too high and the fluorescence cannot follow.'],
+  ['FRET efficiency there, if caused by transfer',(v,p)=>v>0.3,'A large apparent transfer efficiency. Lifetime is the cleanest FRET measurement because it needs no intensity calibration, but a shorter lifetime has other causes: quenching, pH and viscosity among them.']]});
+
+A('single-molecule-blinking',{page:'photo_techniques',
+ try:'coarsen the bin time past the dark periods and watch the blinking disappear.',
+ ok:'Bright about seventy per cent of the time, with both times recovered from the trace.',
+ start:'Bright about seventy per cent of the time, with both times recovered from the trace.',
+ rules:[
+  ['Mean bright time in the trace (ms)',(v,p)=>Math.abs(v-p.on)>0.3*p.on,'The recovered bright time is well off the true one, which happens when the bin time is comparable with the blinking: short events are averaged away and the surviving ones look longer.'],
+  ['Signal to noise per bin',v=>v<3,'Too little signal per bin to call bright from dark reliably. The threshold then invents transitions, and the kinetics come from the analysis rather than the molecule.'],
+  ['Bleached at (s)',v=>typeof v==='number','The molecule bleached during the recording. The total photons before bleaching is the figure that matters for localization work, and it is a property of the dye and the oxygen scavenging.'],
+  ['Bright share of the time (%)',v=>v<20,'Dark most of the time, which is what localization microscopy wants and single-molecule tracking does not. The same photophysics is a feature or a fault depending on the experiment.']]});
+
+A('sted',{page:'photo_techniques',
+ try:'let a little light into the ring centre and watch the resolution stop improving.',
+ ok:'A spot under thirty nanometres, which is a tenth of the confocal limit.',
+ start:'The simulated spot departs from the square-root formula, which is what residual light in the centre does: the formula assumes a perfect zero.',
+ rules:[
+  ['Two molecules',v=>typeof v==='string'&&v.indexOf('not')>=0,'The two molecules are not separated. More depletion power would help, in proportion to the square root: the resolution improves slowly and the photodamage does not.'],
+  ['Signal left in the centre (%)',v=>v<30,'Most of the signal is being depleted along with the resolution. Imperfect zero in the ring centre is what causes that, and it puts a floor under the achievable resolution.'],
+  ['Width of the simulated spot (nm)',(v,p,m)=>Math.abs(v-m['STED formula d/\u221a(1 + I/I_s) (nm)'])>0.3*v,'The simulated spot departs from the square-root formula, which is what residual light in the centre does: the formula assumes a perfect zero.'],
+  ['STED formula d/\u221a(1 + I/I_s) (nm)',(v,p)=>p.I>1000,'A thousand times the saturation intensity. The resolution gain is only about thirtyfold, because it goes as the square root: power is an expensive way to buy resolution here.']]});
+
+A('localization-microscopy',{page:'photo_techniques',
+ try:'thin out the labels and watch density, not precision, set the resolution.',
+ ok:'Six nanometres of precision, with label density the limiting factor overall.',
+ start:'Six nanometres of precision, with label density the limiting factor overall.',
+ rules:[
+  ['Resolution from label density (nm)',(v,p,m)=>v>m['Resolution from precision, 2.35 \u03c3 (nm)'],'The labels, not the localizations, are what limit this image. Nyquist applies to sampling a structure as much as to sampling a signal: a feature needs several labels across it to exist in the reconstruction.'],
+  ['Localization precision \u03c3 (nm)',v=>v>20,'Precision worse than twenty nanometres, which is barely super-resolution. More photons per molecule is the only real fix, and that means better dyes and better buffers.'],
+  ['Lines',v=>typeof v==='string'&&v.indexOf('not')>=0,'The two lines are not separated. Worth checking which limit is binding before changing anything: precision, density, or simply the distance being too small for either.'],
+  ['Localization precision \u03c3 (nm)',(v,p)=>p.a>1.5*p.s,'The pixel is much larger than the spot, which costs precision: there is an optimum pixel size near the standard width of the point-spread function.']]});
+
+A('photoacoustic-calorimetry',{page:'photo_techniques',
+ try:'move the triplet lifetime outside the detector window and watch the slow heat vanish.',
+ ok:'Prompt and slow heat separated, and the triplet energy recovered two ways.',
+ start:'The triplet energy comes back from the heat alone, which is what makes this technique valuable: it measures the energy of a state that does not emit.',
+ rules:[
+  ['Triplet energy from the slow heat (kJ/mol)',(v,p,m)=>Math.abs(v-m['True triplet energy (kJ/mol)'])<0.05*m['True triplet energy (kJ/mol)'],'The triplet energy comes back from the heat alone, which is what makes this technique valuable: it measures the energy of a state that does not emit.'],
+  ['Slow heat fraction (fit)',(v,p,m)=>v<0.05,'Almost no slow heat is resolved, because the triplet decays outside the detector window. Only processes between about a tenth of a microsecond and a few microseconds are separable here.'],
+  ['Prompt heat fraction (fit)',v=>v>0.9,'Nearly all the energy appears as prompt heat, so there is little left stored. That is the usual case and the reason the technique needs careful reference measurements.'],
+  ['Triplet energy from the energy balance (kJ/mol)',(v,p,m)=>Math.abs(v-m['Triplet energy from the slow heat (kJ/mol)'])>0.1*v,'The two routes to the triplet energy disagree, which means the yields assumed in the balance are wrong, or some other product is storing energy.']]});
+
+A('fluorescence-correlation',{page:'photo_techniques',
+ try:'raise the concentration and watch the amplitude fall away.',
+ ok:'About one molecule in the spot: a large amplitude and a clean diffusion time.',
+ start:'About one molecule in the spot: a large amplitude and a clean diffusion time.',
+ rules:[
+  ['Molecules in the spot',v=>v>20,'Too many molecules in the spot. The amplitude is one over their number, so the fluctuations vanish into the mean: this technique wants nanomolar, which is the opposite of most spectroscopy.'],
+  ['Molecules in the spot',v=>v<0.1,'Fewer than a tenth of a molecule on average, so the trace is mostly empty and the statistics are poor. Longer measurements help, slowly.'],
+  ['Diffusion time of the slow ones (\u00b5s)',(v,p,m)=>p.f>0.1&&v<4*m['Diffusion time (\u00b5s)'],'The two diffusion times are within a factor of four, which is not enough to separate them: the diffusion coefficient goes as the cube root of the mass, so a twofold change in time means an eightfold change in size.'],
+  ['Count rate (kHz)',(v,p,m)=>p.bg>0.3*p.B,'The background is a large part of the count rate, which lowers the apparent amplitude and makes the number of molecules read high. The brightness per molecule is what this technique lives on.']]});
 })();
