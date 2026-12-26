@@ -8148,4 +8148,125 @@ A('anisotropic-magnetoresistance',{page:'solid_spintronics',
   ['Smallest field, thermal noise only (nT in 1 Hz)',v=>v<1,'Sub-nanotesla sensitivity from thermal noise alone, though real sensors are limited by 1/f noise long before this. Compare that with the fifty microtesla of the Earth\u2019s field: such a sensor reads a compass heading easily.'],
   ['Angle of the magnetization to the strip (\u00b0)',(v,p)=>Math.abs(p.B)>p.K,'The field exceeds the anisotropy field, so the magnetization has rotated as far as it can and the sensor is saturated. The usable range is set by the shape anisotropy of the strip.'],
   ['Voltage across the strip, planar Hall effect (\u00b5V)',v=>Math.abs(v)>50,'A substantial planar Hall voltage, which is the same anisotropy measured transversely. It has no offset at zero field, which is why it is often the better geometry for a sensor.']]});
+
+/* Solid State Academy: superconductivity */
+
+A('critical-field',{page:'solid_super',
+ try:'raise the field past critical and watch superconductivity disappear.',
+ ok:'Lead at 4.2 K: superconducting, with the field held out.',
+ start:'The condensation energy is a fraction of a microelectronvolt per atom, around a millionth of a chemical bond. Superconductivity is an extraordinarily delicate rearrangement of the electrons near the Fermi surface and nothing more. Tens of amps in a thin wire, limited by the field that current generates at the surface. Silsbee’s rule: a wire goes normal when its own field reaches the critical value.',
+ rules:[
+  ['State',v=>typeof v==='string'&&v.indexOf('superconducting')<0,'The field has exceeded the critical value and the metal is normal. Note that the transition is driven by the field energy rather than by any heating: a superconductor expels flux, and above a certain field that costs more than condensation gains.'],
+  ['The same per atom (\u00b5eV)',v=>v<10,'The condensation energy is a fraction of a microelectronvolt per atom, around a millionth of a chemical bond. Superconductivity is an extraordinarily delicate rearrangement of the electrons near the Fermi surface and nothing more.'],
+  ['Highest current in the wire (A)',v=>v>50,'Tens of amps in a thin wire, limited by the field that current generates at the surface. Silsbee\u2019s rule: a wire goes normal when its own field reaches the critical value.'],
+  ['Critical field at this temperature (mT)',(v,p)=>p.T>0.9*p.c,'Close to the transition temperature, where the critical field goes to zero quadratically. The latent heat vanishes there and the transition becomes second order, which is how the phase boundary ends.']]});
+
+A('field-penetration',{page:'solid_super',
+ try:'thin the slab below the penetration depth and watch the field get through.',
+ ok:'A 200 nm slab: three fifths of the field expelled.',
+ start:'A 200 nm slab: three fifths of the field expelled.',
+ rules:[
+  ['Part of the field pushed out (%)',v=>v<50,'Less than half the field is expelled, because the slab is not much thicker than the penetration depth. The Meissner effect is not perfect diamagnetism in a thin film, which is why thin-film critical fields are so much higher.'],
+  ['Field that breaks a thin slab / bulk value',v=>v>2,'The thin slab survives several times the bulk critical field, since there is less field energy to exclude. That is the whole reason superconducting magnets and detectors are made from films and filaments.'],
+  ['Penetration depth at this temperature (nm)',(v,p)=>p.T>0.8*p.c,'Near the transition the penetration depth diverges, as the density of superconducting electrons goes to zero. Measuring that divergence is how the order parameter is tracked.'],
+  ['Inductance of a square of this film (pH)',v=>v>1,'A sizeable kinetic inductance per square, which comes from the inertia of the pairs rather than from any geometry. Kinetic inductance detectors in astronomy are built entirely on this quantity.']]});
+
+A('energy-gap',{page:'solid_super',
+ try:'raise the temperature to the transition and watch the gap close.',
+ ok:'A gap of 1.7 meV at zero temperature, in the BCS ratio.',
+ start:'The ratio is 3.53, the universal BCS value. It follows from the weak-coupling theory with no material parameters at all, and measuring it is the standard test of whether a superconductor is conventional. The heat capacity jump is 1.43 times the normal value, another parameter-free BCS prediction. Together with the gap ratio it is what made the theory convincing within a year of 1957.',
+ rules:[
+  ['Energy to break a pair / thermal energy at the transition',v=>Math.abs(v-3.53)<0.1,'The ratio is 3.53, the universal BCS value. It follows from the weak-coupling theory with no material parameters at all, and measuring it is the standard test of whether a superconductor is conventional.'],
+  ['Energy to break a pair / thermal energy at the transition',v=>v>4,'Above the BCS ratio, which is strong coupling: lead and mercury both exceed it, and the cuprates far more so. The excess measures how far the electron-phonon interaction is from the weak-coupling limit.'],
+  ['Jump of the heat capacity / normal value',v=>Math.abs(v-1.43)<0.05,'The heat capacity jump is 1.43 times the normal value, another parameter-free BCS prediction. Together with the gap ratio it is what made the theory convincing within a year of 1957.'],
+  ['Size of a pair for a Fermi speed of 2000 km/s (nm)',v=>v>100,'A pair hundreds of nanometres across, which overlaps millions of other pairs. That enormous overlap is why a mean-field theory works so well and why the pairs are nothing like molecules.']]});
+
+A('transition-temperature',{page:'solid_super',
+ try:'switch to hydrogen sulfide under pressure and watch the vibrations do the work.',
+ ok:'Aluminium: the McMillan formula within one per cent of experiment.',
+ start:'The isotope exponent falls below the BCS value of one half, which the Coulomb repulsion does: it reduces the mass dependence without removing it. A measured exponent near zero was once taken as evidence against phonons altogether.',
+ rules:[
+  ['Isotope exponent',v=>v<0.4,'The isotope exponent falls below the BCS value of one half, which the Coulomb repulsion does: it reduces the mass dependence without removing it. A measured exponent near zero was once taken as evidence against phonons altogether.'],
+  ['Largest value for these vibrations if \u03bb = 4 (K)',v=>v>150,'Very stiff vibrations, which is the whole strategy behind the hydrides: hydrogen is light, so its vibrations are high in energy, and under megabar pressure that buys a transition temperature near room temperature.'],
+  ['Net attraction \u03bb \u2212 \u00b5*',v=>v<0.15,'Barely any net attraction, so the transition temperature is exponentially small. The exponential makes this the most sensitive quantity in the subject: small changes in coupling move Tc by orders of magnitude.'],
+  ['Ratio of prediction and measurement',v=>Math.abs(v-1)>0.3,'The formula is well off for this material, which is expected once the coupling is strong: McMillan\u2019s expression was fitted for lambda below about 1.5, and the hydrides are far beyond it.']]});
+
+A('tunnel-spectrum',{page:'solid_super',
+ try:'raise the temperature and watch the gap fill in.',
+ ok:'A clean gap: the conductance at zero voltage is a per cent of normal.',
+ start:'Almost no conductance inside the gap, which is what a clean tunnel junction shows. Giaever measured exactly this in 1960 and read the gap straight off the current-voltage curve.',
+ rules:[
+  ['Conductance at zero voltage / normal value',v=>v<0.05,'Almost no conductance inside the gap, which is what a clean tunnel junction shows. Giaever measured exactly this in 1960 and read the gap straight off the current-voltage curve.'],
+  ['Conductance at zero voltage / normal value',v=>v>0.3,'The gap is substantially filled in, by temperature or by broadening. Subgap conductance is the standard measure of junction quality, and a real junction always has some.'],
+  ['Thermal smearing, 3.5 kT (meV)',(v,p,m)=>v>0.5*m['Gap at this temperature (meV)'],'Thermal smearing is comparable with the gap, so the features are washed out. Tunnel spectroscopy needs kT well below the gap, which for a conventional superconductor means well under a kelvin.'],
+  ['Highest peak at (mV)',(v,p,m)=>typeof p.k==='string'&&p.k.indexOf('Two')>=0,'With two superconductors the peak sits at the sum of the gaps and there is a region of negative differential resistance below it. The shape is quite different from the normal-superconductor case, and it is more sensitive.']]});
+
+A('andreev-reflection',{page:'solid_super',
+ try:'raise the barrier and watch the doubled conductance turn into a gap.',
+ ok:'Conductance nearly doubled at zero bias: Andreev reflection at a clean contact.',
+ start:'Most electrons are retroreflected as holes, which transfers two charges into the superconductor as a pair. That doubling of the conductance below the gap is Andreev reflection, and it is the opposite of what a tunnel barrier gives. The polarisation inferred from the conductance differs from the true value, because the barrier strength and the polarisation both suppress Andreev reflection. Separating them is the central difficulty of point-contact Andreev spectroscopy.',
+ rules:[
+  ['Reflected as a hole, electron at zero energy (%)',v=>v>70,'Most electrons are retroreflected as holes, which transfers two charges into the superconductor as a pair. That doubling of the conductance below the gap is Andreev reflection, and it is the opposite of what a tunnel barrier gives.'],
+  ['Polarisation read from the dip of a clean contact (%)',(v,p)=>Math.abs(v-p.P)>10,'The polarisation inferred from the conductance differs from the true value, because the barrier strength and the polarisation both suppress Andreev reflection. Separating them is the central difficulty of point-contact Andreev spectroscopy.'],
+  ['Conductance at zero voltage / normal value',(v,p)=>p.P>60&&v<1.2,'A highly polarised contact suppresses Andreev reflection, since the retroreflected hole needs a state of opposite spin. A fully polarised metal would give no subgap conductance at all, which is how half-metals are tested.'],
+  ['Transmission of the barrier for a normal metal (%)',v=>v<20,'A poor transmission, so this is the tunnelling limit rather than the Andreev one: the conductance now shows the gap as a dip rather than a peak. The crossover is governed by a single barrier parameter.']]});
+
+A('flux-quantization',{page:'solid_super',
+ try:'shrink the ring until the shift is lost in the transition width.',
+ ok:'The flux is quantized, and the shift is larger than the transition width.',
+ start:'The flux is quantized, and the shift is larger than the transition width.',
+ rules:[
+  ['Can it be seen?',v=>typeof v==='string'&&v.indexOf('yes')<0,'The shift is smaller than the width of the resistive transition, so the quantization would not be resolved. Little and Parks needed a very narrow transition and a very small cylinder to see it in 1962.'],
+  ['Turns of the phase chosen by the ring',(v,p,m)=>Math.abs(m['Flux through the ring at this field (flux quanta)']-v)>0.4,'The ring is far from an integer number of flux quanta, so it is carrying a screening current to make up the difference. That frustration is what produces the periodic shift in transition temperature.'],
+  ['Field for one portion of flux (mT)',v=>v<0.1,'A very small field period, because the ring is large. The flux quantum is h over 2e, and the factor of two in that denominator was the direct proof that the carriers are pairs.']]});
+
+A('two-types',{page:'solid_super',
+ try:'cross the ratio of one over root two and watch the type change.',
+ ok:'Type I: a boundary between normal and superconducting costs energy.',
+ start:'The normal state can be supercooled well below the critical field, which is what a first-order transition permits. Type I superconductors show hysteresis for this reason.',
+ rules:[
+  ['Kind',v=>typeof v==='string'&&v.indexOf('type II')>=0,'Type II: boundaries gain energy, so the material fills with vortices rather than expelling the field. Every superconducting magnet ever wound is type II, because type I materials cannot carry flux at all.'],
+  ['Ratio of the two lengths \u03ba',(v,p,m)=>Math.abs(v-m['Limit between the types, 1/\u221a2'])<0.05,'Right at the boundary between the two types, where the surface energy vanishes. Abrikosov found that this ratio decides everything, and his 1957 paper sat unpublished for years because Landau disbelieved it.'],
+  ['The normal state can be undercooled down to (mT)',(v,p,m)=>v<0.8*m['Thermodynamic critical field (mT)'],'The normal state can be supercooled well below the critical field, which is what a first-order transition permits. Type I superconductors show hysteresis for this reason.'],
+  ['Energy of the border (length \u00d7 condensation energy, nm)',v=>v<0,'A negative surface energy, so the material makes as much interface as it can. That is the thermodynamic statement of what a vortex lattice is for.']]});
+
+A('vortex-lattice',{page:'solid_super',
+ try:'raise the field towards the upper critical field and watch the cores overlap.',
+ ok:'Vortices 150 nm apart, with the cores taking under a per cent of the volume.',
+ start:'The simulated field spread matches the formula used to extract the penetration depth from a muon or NMR line width. That is how the superfluid density is measured in materials too small for anything else.',
+ rules:[
+  ['Volume taken by the cores (%)',v=>v>20,'The cores are starting to overlap, which is the approach to the upper critical field: superconductivity ends when the normal cores fill the sample. That is why Hc2 is set by the coherence length alone.'],
+  ['Muon or NMR linewidth formula, 0.0609 \u03a6\u2080/\u03bb\u00b2 (mT)',(v,p,m)=>Math.abs(v-m['Spread of the field (mT)'])<0.2*v,'The simulated field spread matches the formula used to extract the penetration depth from a muon or NMR line width. That is how the superfluid density is measured in materials too small for anything else.'],
+  ['Critical current with this pinning (A/mm\u00b2)',v=>v<100,'A low critical current: without pinning the vortices move under the Lorentz force and dissipate. Everything about making a usable superconducting wire is about pinning vortices, not about the superconductivity.'],
+  ['Upper critical field (T)',v=>v>20,'An upper critical field above twenty tesla, which needs a very short coherence length. Niobium tin and the cuprates both get there, and that is what makes high-field magnets possible.']]});
+
+A('josephson-junction',{page:'solid_super',
+ try:'raise the capacitance and watch the junction become hysteretic.',
+ ok:'Overdamped: the junction returns to zero voltage without hysteresis.',
+ start:'Overdamped: the junction returns to zero voltage without hysteresis.',
+ rules:[
+  ['Behaviour',v=>typeof v==='string'&&v.indexOf('under')>=0,'Underdamped: the junction is hysteretic and remembers whether it was switched. That memory is useful for a logic element and a nuisance for a measurement, and the shunt resistance is what chooses between them.'],
+  ['Coupling energy / thermal energy',v=>v<10,'The coupling energy is comparable with thermal energy, so the phase fluctuates and the critical current is smeared. A junction has to be cold on this scale before it behaves as a junction.'],
+  ['Frequency of the radiation (GHz)',v=>v>100,'Above a hundred gigahertz of Josephson radiation. The relation between voltage and frequency is exact and involves only h and e, which is why it defines the volt.'],
+  ['Inductance at small current (pH)',v=>v<10,'A small Josephson inductance, which is the nonlinear element every superconducting qubit is built from. It is an inductance that depends on current, and nothing else in nature provides one so cleanly.']]});
+
+A('shapiro-steps',{page:'solid_super',
+ try:'raise the microwave power and watch the steps grow and shrink in turn.',
+ ok:'A step of 25 microvolts, and half a volt from an array of twenty thousand.',
+ start:'Just over two microvolts per gigahertz, which is h over 2e and nothing else. The volt has been defined by this number since 1990: a frequency and two fundamental constants. A useful voltage from an array, which is how a Josephson voltage standard works: thousands of junctions in series on the same step, giving a volt known to parts in 10^10.',
+ rules:[
+  ['Voltage of one step at 1 GHz (\u00b5V)',v=>Math.abs(v-2.0678)<0.01,'Just over two microvolts per gigahertz, which is h over 2e and nothing else. The volt has been defined by this number since 1990: a frequency and two fundamental constants.'],
+  ['Voltage of a series array on step 1 (V)',v=>v>0.1,'A useful voltage from an array, which is how a Josephson voltage standard works: thousands of junctions in series on the same step, giving a volt known to parts in 10^10.'],
+  ['Width of step 2',(v,p,m)=>v>m['Width of step 1'],'The second step is wider than the first, which happens at particular microwave powers: the step widths follow Bessel functions of the drive amplitude, and each in turn passes through zero.'],
+  ['Current range without voltage (critical current = 1)',v=>v<0.1,'The zeroth step has nearly vanished, so the microwaves have almost suppressed the critical current. That suppression and the Bessel pattern are the signature that the steps are Josephson rather than a resonance.']]});
+
+A('junction-diffraction',{page:'solid_super',
+ try:'put the current at the two edges and watch the pattern change character.',
+ ok:'A Fraunhofer pattern: the critical current nearly nulls at one flux quantum.',
+ start:'A Fraunhofer pattern: the critical current nearly nulls at one flux quantum.',
+ rules:[
+  ['Is the junction small enough for this theory?',v=>typeof v==='string'&&v.indexOf('yes')<0,'The junction screens its own field, so the simple diffraction formula no longer applies. The crossover length is set by the critical current density, and a long junction has solitons rather than a Fraunhofer pattern.'],
+  ['Highest of the first side peaks / largest value',(v,p)=>typeof p.k==='string'&&p.k.indexOf('edge')>=0&&v>0.5,'Edge-only current gives an interference pattern rather than a diffraction one, with side peaks that do not decay. That difference is how edge currents in topological materials were identified.'],
+  ['Critical current at this field (\u00b5A)',(v,p,m)=>v<0.05*m['Critical current without a field (\u00b5A)'],'Near a null of the pattern, where an integer number of flux quanta threads the junction. The nulls are what make this a measurement of the current distribution.'],
+  ['Highest of the first side peaks / largest value',(v,p)=>typeof p.k==='string'&&p.k.indexOf('opposite')>=0,'With half the current reversed the maximum moves away from zero field. A SQUID-like pattern with a minimum at zero field is the signature of a pi junction, which is what a ferromagnetic barrier or a d-wave order parameter produces.']]});
 })();
