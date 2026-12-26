@@ -5056,4 +5056,116 @@ A('replicates-and-statistics',{page:'micro_measure',
   ['False differences found when there is none, counting cells (%)',v=>v>50,'Counting cells as repeats finds a difference most of the time when there is none. That is pseudoreplication, and it is the commonest statistical fault in microscopy papers.'],
   ['t value counting days as repeats',(v,p,m)=>v<2&&m['t value counting cells as repeats']>3,'Significant by cells and not by days, from the same data. Which test is right is not a matter of taste: only the days were independently prepared.'],
   ['Days',v=>v<3,'Fewer than three days. With a handful of true replicates the estimate of the between-day spread is itself very uncertain, whatever the number of cells.']]});
+
+/* Microscopy Academy: restoration and deconvolution */
+
+A('the-point-spread-function',{page:'micro_restore',
+ try:'defocus by a micron and watch the spot widen while the peak collapses.',
+ ok:'In focus: a spot about 190 nm wide, with 85 per cent of the light inside the first dark ring.',
+ start:'About 85 per cent of the light inside the first dark ring, which is the Airy pattern’s own figure. The rest is in the rings, and it is what makes faint objects hard to see beside bright ones.',
+ rules:[
+  ['Share of the light inside the first dark ring (%)',v=>Math.abs(v-84)<3,'About 85 per cent of the light inside the first dark ring, which is the Airy pattern\u2019s own figure. The rest is in the rings, and it is what makes faint objects hard to see beside bright ones.'],
+  ['Peak brightness left at this defocus (%)',v=>v<50,'More than half the peak is gone with defocus, and the light has not disappeared: it has moved into a wide halo that lands on everything nearby.'],
+  ['Depth of field, about 2n\u03bb/NA\u00b2 (nm)',v=>v<500,'A depth of field under half a micron, because it falls as the square of the aperture. High aperture buys lateral resolution and costs axial tolerance.'],
+  ['Width of the spot at half height (nm)',(v,p,m)=>v<m['Resolution limit of Abbe, \u03bb/2NA (nm)'],'The spot is narrower than the Abbe limit, which is not a contradiction: the limit is about separating two points, and the width of one is a different question.']]});
+
+A('psf-from-beads',{page:'micro_restore',
+ try:'use a 500 nm bead and watch its own size swamp the measurement.',
+ ok:'Averaging a dozen beads gives a quiet point-spread function, a little wide from the bead size.',
+ start:'The bead contributes as much width as the optics do, so this measures the two together. A bead for this purpose should be well under half the expected spot. Averaging the beads has quietened the tails appreciably, which is what matters: deconvolution divides by this function, so noise in its wings becomes structure in every restored image.',
+ rules:[
+  ['Width added by the size of the bead (nm)',(v,p,m)=>v>0.5*m['True width of the point spread function (nm)'],'The bead contributes as much width as the optics do, so this measures the two together. A bead for this purpose should be well under half the expected spot.'],
+  ['Improvement',(v,p,m)=>v>1.5,'Averaging the beads has quietened the tails appreciably, which is what matters: deconvolution divides by this function, so noise in its wings becomes structure in every restored image.'],
+  ['Width from the average (nm)',(v,p,m)=>Math.abs(v-m['Width from one bead (nm)'])>0.1*v,'The averaged width differs from the single-bead width, which means the single bead was not representative: aberration varies across the field and with depth.'],
+  ['Beads averaged',v=>v<4,'Only a few beads. A measured point-spread function is used on every pixel of every image, so it deserves more averaging than the data themselves.']]});
+
+A('optical-transfer-function',{page:'micro_restore',
+ try:'take the test period below the cut-off period and watch the contrast go to nothing.',
+ ok:'The measured contrast matches the transfer function: about a quarter at this period.',
+ start:'The measured contrast matches the transfer function. The lens is a low-pass filter with a known shape, and that shape is what deconvolution tries to invert.',
+ rules:[
+  ['Is the pattern inside the cut-off?',v=>typeof v==='string'&&v.indexOf('no')>=0,'The pattern is finer than the cut-off, so it is not attenuated but absent. Nothing recovers a frequency the lens never passed, which is the hard limit deconvolution cannot cross.'],
+  ['Contrast measured in the picture (%)',(v,p,m)=>Math.abs(v-m['Contrast expected from the transfer function (%)'])<0.15*v+1,'The measured contrast matches the transfer function. The lens is a low-pass filter with a known shape, and that shape is what deconvolution tries to invert.'],
+  ['Pixels per period',v=>v<2,'Fewer than two pixels per period: the camera cannot represent this pattern whatever the optics do, and it will alias into something coarser.'],
+  ['Contrast expected from the transfer function (%)',v=>v<10,'Less than a tenth of the contrast survives at this period. Near the cut-off the transfer function falls to zero smoothly, so fine detail fades rather than vanishing at a line.']]});
+
+A('inverse-filter-fails',{page:'micro_restore',
+ try:'keep only the lower half of the frequencies and watch the restoration become sane.',
+ ok:'Dividing by the blur blows up: the restored picture is orders of magnitude out.',
+ start:'Dividing by the transfer function has made the picture far worse than the blur did. Near the cut-off the transfer function is almost zero, and dividing noise by almost zero is how this explodes. With no noise at all the inverse filter works. So the problem is not the mathematics of inversion; it is that the measurement has noise, and every real one does.',
+ rules:[
+  ['after dividing by the blur',(v,p,m)=>v>5*m['Error of the blurred picture (RMS counts)'],'Dividing by the transfer function has made the picture far worse than the blur did. Near the cut-off the transfer function is almost zero, and dividing noise by almost zero is how this explodes.'],
+  ['after dividing a picture with no noise at all',(v,p,m)=>v<0.1*m['after dividing by the blur'],'With no noise at all the inverse filter works. So the problem is not the mathematics of inversion; it is that the measurement has noise, and every real one does.'],
+  ['Largest value in the restored picture',(v,p,m)=>v>3*m['Largest in the truth'],'The restored picture has values many times anything in the truth. Those spikes are amplified noise at the frequencies the lens barely passed.'],
+  ['Best share of the cut-off to keep (%)',(v,p)=>Math.abs(p.keep-v)>20,'A long way from the best cut here. Throwing away the frequencies where the signal is below the noise is the crude version of what a Wiener filter does smoothly.']]});
+
+A('wiener-deconvolution',{page:'micro_restore',
+ try:'set the balance far too low and watch the noise come back.',
+ ok:'The balance is near the best for this picture: less error than the blur and no explosion.',
+ start:'The filter has improved on the blurred picture. It divides by the blur where the signal dominates and leaves the frequency alone where the noise does, which is the whole idea in one line. The restoration has negative values, which no amount of light can produce. A linear filter does not know that brightness cannot be negative; Richardson-Lucy does.',
+ rules:[
+  ['after the Wiener filter',(v,p,m)=>v<0.9*m['Error of the blurred picture (RMS counts)'],'The filter has improved on the blurred picture. It divides by the blur where the signal dominates and leaves the frequency alone where the noise does, which is the whole idea in one line.'],
+  ['after the Wiener filter',(v,p,m)=>v>m['Error of the blurred picture (RMS counts)'],'The restoration is worse than the blur. The balance is too small, so the filter is behaving like an inverse filter at the frequencies where there is nothing to recover.'],
+  ['Best balance for this picture',(v,p)=>Math.abs(Math.log10(p.k/v))>0.5,'The balance is some way from the best value. It should be the noise-to-signal ratio, so it belongs to the data, not to the method: more photons mean a smaller number.'],
+  ['Most negative value left behind',v=>v<-1,'The restoration has negative values, which no amount of light can produce. A linear filter does not know that brightness cannot be negative; Richardson-Lucy does.']]});
+
+A('richardson-lucy',{page:'micro_restore',
+ try:'run two hundred iterations and watch smooth regions break into speckle.',
+ ok:'Ten iterations: a good deal of the blur undone, the counts conserved, nothing negative.',
+ start:'The total counts are conserved exactly. Richardson-Lucy moves photons about and never creates or destroys them, which is what makes it the method of choice when brightness has to be measured afterwards. Nothing negative anywhere. The multiplicative update cannot produce a negative value, which keeps the result physically meaningful however far it is run.',
+ rules:[
+  ['after',(v,p,m)=>Math.abs(v-m['Total counts before'])<1,'The total counts are conserved exactly. Richardson-Lucy moves photons about and never creates or destroys them, which is what makes it the method of choice when brightness has to be measured afterwards.'],
+  ['Roughness inside a smooth object (%)',(v,p,m)=>v>2*m['in the blurred picture (%)'],'Smooth regions have broken into speckle, which is this algorithm\u2019s characteristic failure at high iteration counts: it is fitting the noise, and photon noise looks like faint structure.'],
+  ['Iterations with the smallest error',(v,p)=>p.it>2*v,'Well past the iteration count that minimizes the error. More iterations always sharpen the picture and stop improving it, which is why the stopping point is part of the method.'],
+  ['Most negative value',v=>v>=0,'Nothing negative anywhere. The multiplicative update cannot produce a negative value, which keeps the result physically meaningful however far it is run.']]});
+
+A('wrong-psf',{page:'micro_restore',
+ try:'assume a blur twice the true width and watch rings appear around everything.',
+ ok:'A 30 per cent error in the assumed blur, and the restoration is visibly worse for it.',
+ start:'The wrong point-spread function has added a quarter or more to the error. Deconvolution is only as good as the function it divides by, and that function is itself a measurement. Rings have appeared around the objects. Assuming too wide a blur is the usual cause, and a ring of this kind is easily read as a real structure around a cell.',
+ rules:[
+  ['Error added by the wrong blur (%)',v=>v>25,'The wrong point-spread function has added a quarter or more to the error. Deconvolution is only as good as the function it divides by, and that function is itself a measurement.'],
+  ['Error in the ring just outside the objects, assumed blur (RMS counts)',(v,p,m)=>v>1.3*m['with the true blur'],'Rings have appeared around the objects. Assuming too wide a blur is the usual cause, and a ring of this kind is easily read as a real structure around a cell.'],
+  ['Best assumed width over true, by error',(v,p)=>Math.abs(p.ratio-v)>0.15,'A long way from the width that works best here. Note that the best is not always exactly one: a slightly wide assumption is a mild regularization.'],
+  ['Assumed width',(v,p,m)=>v<m['True width at half height (nm)'],'The assumed blur is narrower than the real one, so the restoration under-corrects: the picture stays blurred and no artefacts warn you about it.']]});
+
+A('widefield-versus-confocal',{page:'micro_restore',
+ try:'open the pinhole wide and watch the confocal advantage disappear.',
+ ok:'A one-Airy pinhole removes most of the haze; widefield deconvolution recovers only part of it.',
+ start:'The pinhole has removed most of the haze from other planes. Rejecting that light physically is not the same as removing it afterwards: the photons that never arrive add no noise. Deconvolution improves the widefield contrast and does not reach the confocal. It can redistribute the out-of-focus light but not the noise that came with it.',
+ rules:[
+  ['confocal',(v,p,m)=>v<0.5*m['Haze under the objects, widefield (counts)'],'The pinhole has removed most of the haze from other planes. Rejecting that light physically is not the same as removing it afterwards: the photons that never arrive add no noise.'],
+  ['widefield after deconvolution',(v,p,m)=>v<m['confocal'],'Deconvolution improves the widefield contrast and does not reach the confocal. It can redistribute the out-of-focus light but not the noise that came with it.'],
+  ['Light kept by the pinhole (%)',v=>v<40,'The pinhole is throwing away most of the light. Sectioning is bought with photons, and below about one Airy unit the price rises steeply for very little gain.'],
+  ['Planes added in',(v,p)=>p.nz>=10,'A thick sample: many planes contribute. The haze grows with thickness while the focal-plane signal does not, which is why sectioning matters more the deeper you look.']]});
+
+A('deconvolution-and-quantity',{page:'micro_restore',
+ try:'compare Richardson-Lucy and Wiener on the slope of measured against true brightness.',
+ ok:'The total is conserved and brightnesses stay proportional: this restoration is safe to measure on.',
+ start:'The total is conserved to the last digit, so the restoration has moved light rather than invented it. That is the first thing to check before measuring on deconvolved data. Restoration has improved the proportionality, because the blur spreads a small object’s light outside any mask while a large object keeps more of its own.',
+ rules:[
+  ['Change in the total (%)',v=>Math.abs(v)<0.01,'The total is conserved to the last digit, so the restoration has moved light rather than invented it. That is the first thing to check before measuring on deconvolved data.'],
+  ['Change in the total (%)',v=>Math.abs(v)>1,'The total has changed, so this restoration is not photometrically safe: brightnesses measured on it are not comparable with brightnesses measured on the raw data.'],
+  ['Slope of measured against true brightness',(v,p,m)=>Math.abs(v-1)<Math.abs(m['before restoration']-1),'Restoration has improved the proportionality, because the blur spreads a small object\u2019s light outside any mask while a large object keeps more of its own.'],
+  ['Worst departure from the straight line (%)',v=>v>10,'At least one object departs from the line by a tenth, so the relationship is not simply a scale factor. Ratios between bright and faint objects are where that shows.']]});
+
+A('learned-denoising',{page:'micro_restore',
+ try:'train on a second noisy picture instead of a clean one and watch it work anyway.',
+ ok:'The learned filter beats a blur and a median, trained on nothing but a second noisy frame.',
+ start:'The learned filter beats a blur and a median, trained on nothing but a second noisy frame.',
+ rules:[
+  ['after the learned filter',(v,p,m)=>v<0.85*m['after a plain blur'],'The learned filter clearly beats a blur of similar strength. It has learned what the structure in this picture looks like, which is also why it should not be trusted on a different kind of sample.'],
+  ['Weight given to the central pixel',(v,p)=>v<0.05&&typeof p.pairs==='string'&&p.pairs.indexOf('second noisy')>=0,'The central pixel is given almost no weight, which is what training on independent noise forces: the noise in the target cannot be predicted from the noise in the input, so only the structure is learned.'],
+  ['after the learned filter',(v,p,m)=>v>m['after a plain blur'],'The learned filter is doing worse than a plain blur, which means it has fitted its training pixels rather than the statistics of the picture.'],
+  ['Sum of all the weights',v=>Math.abs(v-1)>0.1,'The weights do not sum to one, so the filter changes the mean brightness. A denoiser that shifts intensities is not safe for quantitative work.']]});
+
+A('resolution-after-deconvolution',{page:'micro_restore',
+ try:'drop the photons to fifty a bead and watch the resolution gain vanish.',
+ ok:'A resolution gain of about one and a half, with these photon counts.',
+ start:'A real gain of around half again, which is about what deconvolution delivers on good data. It comes from restoring contrast at frequencies the lens passed weakly, not from inventing new ones. The two beads are separated below the Abbe limit. That is legitimate here because they are known to be two point objects: prior knowledge, not extra information in the data.',
+ rules:[
+  ['Gain in resolution',v=>v>1.4,'A real gain of around half again, which is about what deconvolution delivers on good data. It comes from restoring contrast at frequencies the lens passed weakly, not from inventing new ones.'],
+  ['Gain in resolution',v=>v<1.15,'Hardly any gain. With few photons there is nothing to recover at the high frequencies: the information was never recorded, and a gain in sharpness would be fabrication.'],
+  ['after deconvolution (nm)',(v,p,m)=>v<0.9*m['Resolution limit of Abbe (nm)'],'The two beads are separated below the Abbe limit. That is legitimate here because they are known to be two point objects: prior knowledge, not extra information in the data.'],
+  ['after deconvolution (%)',(v,p,m)=>v>5*Math.max(1,m['Dip in the raw picture (%)']),'The dip between the beads has gone from almost nothing to clear. Worth asking, on real data, what tells you there are two objects rather than one with a dent in it.']]});
 })();
