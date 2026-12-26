@@ -8026,4 +8026,126 @@ A('kondo-effect',{page:'solid_bands',
   ['Lowest resistance at (K)',(v,p)=>p.T<v,'Below the resistance minimum, where the resistance rises as the metal is cooled. That rise puzzled experimentalists from the 1930s until Kondo explained it in 1964: scattering from a magnetic moment grows logarithmically as the temperature falls.'],
   ['Share of the spin that is screened, from the resistance (%)',v=>v>90,'The local moment is almost fully screened: the conduction electrons have formed a singlet with it. Below the Kondo temperature the magnetic atom has effectively ceased to be magnetic.'],
   ['Size of the screening cloud (\u00b5m)',v=>v>1,'A screening cloud microns across, which is larger than most nanostructures. Whether that cloud can be detected directly is a question that stayed open for decades after the theory was settled.']]});
+
+/* Solid State Academy: spintronics */
+
+A('giant-magnetoresistance',{page:'solid_spintronics',
+ try:'look at how much of the effect comes from the interfaces alone.',
+ ok:'A hundred per cent change, almost all of it from the interfaces.',
+ start:'Most of the effect lives at the interfaces rather than inside the magnetic layers. That is why the discovery needed layers a few atoms thick, and why Fert and Grunberg had to wait for molecular beam epitaxy to find it in 1988. More than fifty per cent, which is why the effect was called giant: anisotropic magnetoresistance, the previous read-head technology, gave a few per cent at most.',
+ rules:[
+  ['Part of the change that comes from the interfaces only (%)',v=>v>70,'Most of the effect lives at the interfaces rather than inside the magnetic layers. That is why the discovery needed layers a few atoms thick, and why Fert and Grunberg had to wait for molecular beam epitaxy to find it in 1988.'],
+  ['Resistance change (%), relative to the low value',v=>v>50,'More than fifty per cent, which is why the effect was called giant: anisotropic magnetoresistance, the previous read-head technology, gave a few per cent at most.'],
+  ['Parallel: resistance of the slow spins / fast spins',v=>v>4,'The two spin channels differ in resistance by more than fourfold. The whole effect is that asymmetry plus the two-current model: spins conduct in parallel and only mix over the spin diffusion length.'],
+  ['Angle between neighbouring layers (\u00b0)',v=>v<30,'The layers are nearly aligned, so most of the effect has already been switched away. The field that aligns them sets the sensitivity of the device, and for a read head it has to be small.']]});
+
+A('tunnel-magnetoresistance',{page:'solid_spintronics',
+ try:'thin the barrier by a tenth of a nanometre and watch the resistance drop.',
+ ok:'A hundred and thirty per cent change, with a six-kilohm cell.',
+ start:'Every extra ångström of barrier more than doubles the resistance. That exponential is why magnetic tunnel junctions need barrier thickness controlled to a fraction of a monolayer across a whole wafer.',
+ rules:[
+  ['Factor for one tenth of a nanometre more',v=>v>2,'Every extra ångström of barrier more than doubles the resistance. That exponential is why magnetic tunnel junctions need barrier thickness controlled to a fraction of a monolayer across a whole wafer.'],
+  ['Change of the resistance at this voltage (%)',(v,p,m)=>v<0.6*m['Change at small voltage (%)'],'The effect has fallen well below its low-voltage value. That decay with bias, from magnon excitation at the interfaces, is one of the main limits on how hard such a cell can be read.'],
+  ['Change of the resistance at this voltage (%)',v=>v>150,'Above a hundred and fifty per cent, which needs a crystalline magnesium oxide barrier: it filters by symmetry rather than by density of states, and that discovery in 2004 took the effect from tens of per cent to hundreds.'],
+  ['Resistance \u00d7 area (\u03a9 \u00b5m\u00b2)',v=>v>100,'A high resistance-area product, which is good for a sensor and bad for a memory: a spin-transfer-torque cell has to pass a large current density without breaking the barrier.']]});
+
+A('spin-injection',{page:'solid_spintronics',
+ try:'remove the barrier and watch the injected polarisation collapse.',
+ ok:'A tunnel barrier recovering most of the available polarisation.',
+ start:'A mismatch of more than a thousand, which no amount of interface quality overcomes. Schmidt and Rashba identified this around 2000, and it redirected the whole field towards tunnel contacts. There is a window for the barrier resistance rather than a target: too low and the mismatch wins, too high and the contact dominates the device. That window is the central design constraint of a spin transistor.',
+ rules:[
+  ['Without the barrier it would be (%)',v=>v<1,'Without a barrier the injected polarisation is essentially zero. That is the conductivity mismatch problem: a metal and a semiconductor differ in spin resistance by orders of magnitude, so the spin accumulation all sits in the metal.'],
+  ['Mismatch of both',v=>v>1000,'A mismatch of more than a thousand, which no amount of interface quality overcomes. Schmidt and Rashba identified this around 2000, and it redirected the whole field towards tunnel contacts.'],
+  ['Best window of the barrier (log\u2081\u2080 \u03a9 m\u00b2)',(v,p)=>typeof v==='string','There is a window for the barrier resistance rather than a target: too low and the mismatch wins, too high and the contact dominates the device. That window is the central design constraint of a spin transistor.'],
+  ['Polarisation of the current in the channel (%)',(v,p,m)=>v>0.8*m['With a very good barrier (%)'],'Close to the ceiling set by the barrier itself, so the injection is as good as this contact allows. Improving it further means a more spin-selective barrier, not a better match.']]});
+
+A('nonlocal-spin-valve',{page:'solid_spintronics',
+ try:'double the contact distance and watch the signal fall exponentially.',
+ ok:'Half a milliohm of nonlocal signal: sub-microvolt, and real.',
+ start:'Doubling the distance costs most of the signal, which is the exponential decay over the spin diffusion length. Measuring that decay is how the spin diffusion length is extracted.',
+ rules:[
+  ['Spins that survive the way (%)',v=>v<10,'Fewer than a tenth of the spins reach the detector. The nonlocal geometry is used precisely because it measures those survivors with no charge current flowing at the detector, so the background is far smaller than the signal.'],
+  ['Change of the voltage at this current (\u00b5V)',v=>v<0.1,'A signal well below a microvolt, which needs lock-in detection and patience. Johnson and Silsbee demonstrated the geometry in 1985 at this kind of level.'],
+  ['Signal at twice the distance / at this distance',v=>v<0.3,'Doubling the distance costs most of the signal, which is the exponential decay over the spin diffusion length. Measuring that decay is how the spin diffusion length is extracted.'],
+  ['Signal: change of the voltage / current (m\u03a9)',(v,p)=>typeof p.c==='string'&&p.c.indexOf('Tunnel')>=0&&v>1,'Tunnel contacts give a much larger signal, because they do not short the spin accumulation in the channel. Transparent contacts are easier to make and much worse to measure with.']]});
+
+A('hanle-effect',{page:'solid_spintronics',
+ try:'raise the field and watch the spins dephase in transit.',
+ ok:'A Hanle curve a few millitesla wide: the spins turn on the way across.',
+ start:'The curve is much narrower than it would be at the injector, because the spins that reach the detector have spent longer in the field. Hanle width is a measure of transit time, not only of lifetime.',
+ rules:[
+  ['Half width of the curve (mT)',(v,p,m)=>v<0.5*m['Half width if detected at the injector itself (mT)'],'The curve is much narrower than it would be at the injector, because the spins that reach the detector have spent longer in the field. Hanle width is a measure of transit time, not only of lifetime.'],
+  ['Mean angle turned in this field (\u00b0)',v=>v>90,'The spins turn through more than a quarter revolution on the way, so the signal has passed its first zero. Fitting the whole curve, not its width, is what separates the lifetime from the diffusion coefficient.'],
+  ['Spin diffusion length (\u00b5m)',(v,p)=>p.L>3*v,'The detector is several diffusion lengths away, so very little arrives. The Hanle curve is still the cleanest proof that what arrives is a spin current and not an artefact.'],
+  ['Turns in this field (GHz)',(v,p)=>p.g>10,'A large g-factor makes the spins turn in a much smaller field, which is why narrow-gap semiconductors give Hanle curves microtesla wide. The same property makes them fast to manipulate and quick to dephase.']]});
+
+A('spin-relaxation-walk',{page:'solid_spintronics',
+ try:'switch the mechanism and watch the dependence on collisions reverse.',
+ ok:'Dyakonov-Perel: a hundred collisions per spin lifetime, matching the formula.',
+ start:'More collisions make the spin live longer, which is the counterintuitive signature of Dyakonov-Perel relaxation: each collision resets the precession axis, so frequent scattering motionally narrows the dephasing. It is the same algebra as motional narrowing in NMR. The random walk matches the analytic formula, which is worth seeing once: the lifetime is the collision time divided by the squared angle per step, and that is all motional narrowing is.',
+ rules:[
+  ['Twice as many collisions make the lifetime',v=>typeof v==='string'&&v.indexOf('twice as long')>=0,'More collisions make the spin live longer, which is the counterintuitive signature of Dyakonov-Perel relaxation: each collision resets the precession axis, so frequent scattering motionally narrows the dephasing. It is the same algebra as motional narrowing in NMR.'],
+  ['Twice as many collisions make the lifetime',v=>typeof v==='string'&&v.indexOf('half')>=0,'More collisions make the spin die faster, which is Elliott-Yafet: the flip happens at the collision itself. The opposite dependence on scattering is how the two mechanisms are told apart experimentally.'],
+  ['Angle turned between two collisions (\u00b0)',v=>v>60,'The spin turns a long way between collisions, so the motional narrowing condition has failed and the simple formula no longer applies. That is the strong-precession limit.'],
+  ['Lifetime of the spin from the simulation (ps)',(v,p,m)=>Math.abs(v-m['Formula (ps)'])<0.2*v,'The random walk matches the analytic formula, which is worth seeing once: the lifetime is the collision time divided by the squared angle per step, and that is all motional narrowing is.']]});
+
+A('spin-hall-effect',{page:'solid_spintronics',
+ try:'raise the current until the magnet switches.',
+ ok:'A spin current a tenth of the charge current, not yet enough to switch.',
+ start:'Not enough current to switch an out-of-plane magnet. Spin-orbit torque switching of a perpendicular layer also needs a symmetry-breaking in-plane field, which is one of the practical obstacles to using it in memory. Enormous power density, which is the real limit on these experiments. At these current densities a thin film is close to electromigration and the magnet is being heated as much as torqued.',
+ rules:[
+  ['Will this current switch it?',v=>typeof v==='string'&&v.indexOf('no')>=0,'Not enough current to switch an out-of-plane magnet. Spin-orbit torque switching of a perpendicular layer also needs a symmetry-breaking in-plane field, which is one of the practical obstacles to using it in memory.'],
+  ['Spin current into a magnet on top / charge current',v=>v>0.3,'A spin-to-charge conversion efficiency above thirty per cent, which beats what any tunnel junction injects. Beta-tungsten and topological insulators reach this range, and it is why spin-orbit torque is attractive at all.'],
+  ['Thickness for 90 % of the full effect (nm)',(v,p)=>p.d>2*v,'The metal is much thicker than it needs to be: the spin current saturates after a couple of spin diffusion lengths, and the extra thickness only shunts current and makes heat.'],
+  ['Heat produced (10\u00b9\u2075 W/m\u00b3)',v=>v>1,'Enormous power density, which is the real limit on these experiments. At these current densities a thin film is close to electromigration and the magnet is being heated as much as torqued.']]});
+
+A('spin-pumping',{page:'solid_spintronics',
+ try:'remove the heavy metal and watch the extra damping disappear.',
+ ok:'The neighbouring metal nearly doubles the damping of the magnet.',
+ start:'A precession cone under a degree, which is the linear regime a ferromagnetic resonance experiment works in. Everything about spin pumping is read from a line width, not from a large-angle motion.',
+ rules:[
+  ['Damping added by the pumping',(v,p)=>v>p.o,'The pumping adds more damping than the magnet has on its own. That extra damping is the measurement: a precessing magnet emits spin current into its neighbour, and the energy it loses shows up as a broader resonance line.'],
+  ['Effective opening angle of the turning (\u00b0)',v=>v<1,'A precession cone under a degree, which is the linear regime a ferromagnetic resonance experiment works in. Everything about spin pumping is read from a line width, not from a large-angle motion.'],
+  ['Voltage of a strip of 2 mm at resonance (\u00b5V)',v=>v<1,'Under a microvolt of inverse spin Hall voltage. Separating it from rectification artefacts of the microwave field is the hard part, and the symmetry of the line shape in field is what does it.'],
+  ['Half width of the line (mT)',v=>v>10,'A broad resonance, which makes the pumped contribution hard to isolate: it is a small addition to a large intrinsic width. Yttrium iron garnet is used because its intrinsic line is extraordinarily narrow.']]});
+
+A('spin-transfer-torque',{page:'solid_spintronics',
+ try:'lower the current below critical and watch the switching stop.',
+ ok:'Nearly twice the critical current: switched in six nanoseconds.',
+ start:'Above sixty kT, so the bit is stable for years. The whole design problem of this memory is getting that stability at a current a transistor can supply.',
+ rules:[
+  ['Result',v=>typeof v==='string'&&v.indexOf('no ')>=0,'No switching: below the critical current the torque cannot overcome the damping. The threshold is sharp in principle and thermally smeared in practice, which is why write errors in such a memory are a statistical problem.'],
+  ['Energy barrier / thermal energy',v=>v<40,'A barrier under forty kT, which is not enough for ten-year retention. Sixty is the usual industry criterion, and the barrier and the switching current scale together: making a cell easy to write makes it easy to forget.'],
+  ['Energy barrier / thermal energy',v=>v>60,'Above sixty kT, so the bit is stable for years. The whole design problem of this memory is getting that stability at a current a transistor can supply.'],
+  ['Current density (10\u00b9\u2070 A/m\u00b2)',v=>v>10,'A current density above 10^11 amps per square metre, which is approaching what the tunnel barrier will survive. Barrier breakdown, not the physics of switching, is what limits write endurance.']]});
+
+A('moving-walls',{page:'solid_spintronics',
+ try:'raise the field past the Walker breakdown and watch the wall start to spin.',
+ ok:'Steady motion at 176 metres a second, below breakdown.',
+ start:'Still below the Walker field, where the wall keeps a fixed structure and the velocity is proportional to the drive. The useful regime is narrow.',
+ rules:[
+  ['State of the wall',v=>typeof v==='string'&&v.indexOf('steady')<0,'The wall has passed Walker breakdown: it precesses as it travels and its average speed drops sharply. Raising the drive beyond that point makes the wall slower, which is the central nuisance of field-driven wall motion.'],
+  ['Field at which the wall begins to spin (mT)',(v,p)=>Math.abs(p.b)<v,'Still below the Walker field, where the wall keeps a fixed structure and the velocity is proportional to the drive. The useful regime is narrow.'],
+  ['Speed of the spins carried by the current (m/s)',v=>v>50,'The current is carrying the wall along with the conduction electron spins. Current-driven motion is what makes racetrack memory conceivable, and the nonadiabatic term decides how efficiently it works.'],
+  ['Mean speed (m/s)',v=>v>300,'Several hundred metres a second, which is fast for a wall and still means nanoseconds per bit. Speed is not the limiting factor in these devices; pinning and reproducibility are.']]});
+
+A('rashba-transistor',{page:'solid_spintronics',
+ try:'spread the electron directions and watch the modulation wash out.',
+ ok:'A 240 degree spin rotation across the channel, switchable by the gate.',
+ start:'A large on-off ratio in principle. The Datta-Das proposal of 1990 is elegant and has never worked as specified: every real implementation loses it to the problems the next rules name. The Rashba field is worth tens of tesla, which is the appeal of spin-orbit coupling: an electric gate produces an effective magnetic field no magnet could.',
+ rules:[
+  ['Best on/off ratio in this gate range',v=>v>1000,'A large on-off ratio in principle. The Datta-Das proposal of 1990 is elegant and has never worked as specified: every real implementation loses it to the problems the next rules name.'],
+  ['Transmission of the device',(v,p)=>p.w>30&&Math.abs(v-0.5)<0.15,'The modulation has washed out to a half, because electrons travelling at different angles rotate by different amounts. Ballistic, single-mode transport is what the proposal needs and what a real channel does not provide.'],
+  ['Splitting / thermal energy',v=>v<1,'The Rashba splitting is below the thermal energy, so the spin precession is thermally smeared. This is why the experiments are done at a few kelvin in narrow-gap material.'],
+  ['Magnetic field that would give this splitting for g = 2 (T)',v=>v>10,'The Rashba field is worth tens of tesla, which is the appeal of spin-orbit coupling: an electric gate produces an effective magnetic field no magnet could.']]});
+
+A('anisotropic-magnetoresistance',{page:'solid_spintronics',
+ try:'turn the current to forty-five degrees and watch the response linearise.',
+ ok:'Two and a half per cent of anisotropy, with a barber-pole geometry.',
+ start:'More than one per cent per millitesla, which is what made this the read-head technology of the 1990s. Giant magnetoresistance replaced it, and this effect is still what a cheap magnetic sensor uses. Sub-nanotesla sensitivity from thermal noise alone, though real sensors are limited by 1/f noise long before this. Compare that with the fifty microtesla of the Earth’s field: such a sensor reads a compass heading easily.',
+ rules:[
+  ['Sensitivity at zero field (% per mT)',v=>v>1,'More than one per cent per millitesla, which is what made this the read-head technology of the 1990s. Giant magnetoresistance replaced it, and this effect is still what a cheap magnetic sensor uses.'],
+  ['Smallest field, thermal noise only (nT in 1 Hz)',v=>v<1,'Sub-nanotesla sensitivity from thermal noise alone, though real sensors are limited by 1/f noise long before this. Compare that with the fifty microtesla of the Earth\u2019s field: such a sensor reads a compass heading easily.'],
+  ['Angle of the magnetization to the strip (\u00b0)',(v,p)=>Math.abs(p.B)>p.K,'The field exceeds the anisotropy field, so the magnetization has rotated as far as it can and the sensor is saturated. The usable range is set by the shape anisotropy of the strip.'],
+  ['Voltage across the strip, planar Hall effect (\u00b5V)',v=>Math.abs(v)>50,'A substantial planar Hall voltage, which is the same anisotropy measured transversely. It has no offset at zero field, which is why it is often the better geometry for a sensor.']]});
 })();
