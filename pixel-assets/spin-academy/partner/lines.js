@@ -6122,4 +6122,176 @@ A('action-spectrum',{page:'photo_reactions',
   ['Shift by the screen (nm)',v=>Math.abs(v)<2,'The action spectrum matches the absorption spectrum, which is the evidence that identifies a photoreceptor. Engelmann did it with a prism and a bacterium in 1882.'],
   ['Effect at the maximum with this dose (%)',v=>v<5,'Very little effect at this dose, so the spectrum will be noisy. An action spectrum should be measured at equal effect, not at equal dose, for exactly this reason.'],
   ['Effect at the maximum with this dose (%)',v=>v>80,'The effect has saturated at the maximum, which flattens the action spectrum and makes it look broader than the absorption. Equal-effect dosing avoids that.']]});
+
+/* Photochemistry Academy: materials and biology */
+
+A('quantum-dot',{page:'photo_materials',
+ try:'grow the dot past the exciton Bohr radius and watch the confinement disappear.',
+ ok:'Strong confinement: a 2.5 nm dot emitting in the yellow-green.',
+ start:'Confinement dominates the Coulomb attraction several times over, which is what strong confinement means: the electron and hole are squeezed together by the box, not by each other.',
+ rules:[
+  ['Regime',v=>typeof v==='string'&&v.indexOf('weak')>=0,'Weak confinement: the dot is larger than the exciton Bohr radius, so the colour has nearly reached the bulk gap. Size no longer tunes it.'],
+  ['Emission line width (nm)',(v,p)=>p.s>15,'A broad line, almost all of it from the spread of sizes rather than from any single dot. A single dot at low temperature emits a line a few nanometres wide.'],
+  ['Confinement energy (eV)',(v,p,m)=>v>3*Math.abs(m['Coulomb attraction (eV)']),'Confinement dominates the Coulomb attraction several times over, which is what strong confinement means: the electron and hole are squeezed together by the box, not by each other.'],
+  ['Wavelength (nm)',v=>v>1000,'Emission in the infrared, which needs a narrow-gap material such as lead sulfide. These are the dots for telecoms and night vision rather than displays.']]});
+
+A('tauc-plot',{page:'photo_materials',
+ try:'switch to an indirect transition and watch the exponent on the axis change.',
+ ok:'The Tauc line returns the gap to within a millielectronvolt.',
+ start:'The extrapolation returns the gap accurately. That is the whole method: plot the right power of absorption against energy and the linear part extrapolates to the gap.',
+ rules:[
+  ['Band gap from the line (eV)',(v,p,m)=>Math.abs(v-m['True band gap (eV)'])<0.02,'The extrapolation returns the gap accurately. That is the whole method: plot the right power of absorption against energy and the linear part extrapolates to the gap.'],
+  ['Exponent on the axis',(v,p)=>typeof p.ty==='string'&&p.ty.indexOf('Indirect')>=0,'An indirect gap needs the square root rather than the square, because a phonon has to supply the momentum. Using the wrong exponent gives a plausible straight line and the wrong gap.'],
+  ['Band gap from the line (eV)',(v,p,m)=>Math.abs(v-m['True band gap (eV)'])>0.05,'The fitted gap is off by tens of millielectronvolts. A large Urbach tail or a noisy baseline both do this, and the choice of fitting range quietly becomes the answer.'],
+  ['Highest absorbance',v=>v>2.5,'The film is nearly opaque above the gap, so the measured absorbance saturates and the Tauc plot is fitted on the part that is still linear. Thinner films give cleaner edges.']]});
+
+A('carrier-recombination',{page:'photo_materials',
+ try:'raise the carrier density and watch Auger recombination take over.',
+ ok:'Near the best density: trap and Auger losses each take a few per cent.',
+ start:'Near the best density: trap and Auger losses each take a few per cent.',
+ rules:[
+  ['Auger loss (%)',v=>v>30,'Auger recombination is taking a third of the carriers or more. It goes as the cube of the density, which is why LEDs droop at high current and why lasers have a threshold they cannot exceed cheaply.'],
+  ['Trap loss (%)',v=>v>30,'Traps dominate, which is the low-density regime and the signature of poor material. Nothing about the operating point fixes it; the defects have to go.'],
+  ['Density with the best yield (10\u00b9\u2076 cm\u207b\u00b3, no doping)',(v,p)=>Math.abs(p.n0-v)>0.5*v,'A long way from the density that maximizes the yield, which sits where trap and Auger losses are equal. That optimum is the whole design problem of an LED.'],
+  ['Internal quantum yield',v=>v>0.9,'Better than ninety per cent internal yield, which is what good material at the right density gives. Getting the light out is then the harder half of the problem.']]});
+
+A('detailed-balance',{page:'photo_materials',
+ try:'move the gap to 1.25 eV and watch the limit reach its maximum.',
+ ok:'Just over thirty per cent: close to the Shockley-Queisser optimum.',
+ start:'Just over thirty per cent: close to the Shockley-Queisser optimum.',
+ rules:[
+  ['Best gap in the plot (eV)',(v,p)=>Math.abs(p.Eg-v)>0.3,'The gap is well away from the optimum. Too small and the voltage is low, too large and most of the spectrum is not absorbed: the two losses cross around 1.3 eV.'],
+  ['Efficiency limit (%)',v=>v>40,'Above forty per cent, which single-junction sunlight cannot reach: this needs concentration, which raises the voltage by reducing the entropy of the incoming light.'],
+  ['Not absorbed (%)',v=>v>50,'More than half the solar spectrum passes straight through. That is the cost of a wide gap, and it is why tandem cells exist.'],
+  ['Lost as heat above the gap (%)',v=>v>35,'Over a third of the energy is thermalized as hot carriers relax to the band edges. This loss and the transmission loss are what the Shockley-Queisser limit is made of.']]});
+
+A('solar-cell-curve',{page:'photo_materials',
+ try:'raise the series resistance and watch the fill factor collapse.',
+ ok:'A fill factor above eighty per cent: a cell with sound resistances.',
+ start:'A fill factor above eighty per cent: a cell with sound resistances.',
+ rules:[
+  ['Fill factor (%)',v=>v<65,'A poor fill factor. Series resistance flattens the curve near open circuit and a low shunt resistance tilts it near short circuit: the shape of the knee says which.'],
+  ['Short-circuit current (mA/cm\u00b2)',(v,p)=>v<0.9*p.Jl,'The short-circuit current is well below the light current, which means the shunt resistance is leaking. A good cell loses almost nothing here.'],
+  ['Open-circuit voltage (V)',(v,p)=>p.n>2,'A high ideality factor, which points to recombination in the depletion region rather than in the bulk. It costs voltage and fill factor together.'],
+  ['Efficiency (%)',(v,p)=>p.S>10,'Under concentrated light the voltage rises logarithmically and the series resistance loss rises as the square of the current. That is why concentrator cells need gridlines a cell under one sun does not.']]});
+
+A('water-splitting',{page:'photo_materials',
+ try:'put two absorbers in series and watch the photovoltage clear the overpotentials.',
+ ok:'Three per cent solar-to-hydrogen, limited by the overpotentials rather than the light.',
+ start:'The cell is running at a small fraction of the current its gap could deliver, because the voltage runs out first. Overpotentials, not photons, are the limit here.',
+ rules:[
+  ['Solar-to-hydrogen efficiency (%)',v=>v>10,'Above ten per cent, the usual benchmark for a practical device. It needs a well-matched gap, good catalysts and low resistance all at once.'],
+  ['Operating current (mA/cm\u00b2)',(v,p,m)=>v<0.3*m['Highest current of this gap (mA/cm\u00b2)'],'The cell is running at a small fraction of the current its gap could deliver, because the voltage runs out first. Overpotentials, not photons, are the limit here.'],
+  ['Photovoltage at open circuit (V)',(v,p,m)=>v<m['Voltage needed at this current (V)'],'The photovoltage cannot meet the voltage the reaction needs, so the device will not run at all: 1.23 volts thermodynamically, and half a volt more in practice.'],
+  ['Hydrogen (mL per hour and cm\u00b2)',v=>v<0.1,'A trickle of hydrogen. Worth putting next to the area needed for any real quantity: this is the arithmetic that makes solar fuels hard.']]});
+
+A('organic-led',{page:'photo_materials',
+ try:'switch from a fluorescent emitter to a phosphorescent one and watch the ceiling quadruple.',
+ ok:'A fluorescent emitter: a quarter of the excitons can emit, and five per cent leaves the device.',
+ start:'Only a quarter of the excitons can emit, because electrical excitation makes singlets and triplets in a one-to-three ratio and a fluorescent dye can use only the singlets. Most of the light is trapped inside the device. Without outcoupling structures only about a fifth escapes, which is the single largest loss in an OLED.',
+ rules:[
+  ['Exciton share that can emit (%)',v=>v>90,'Nearly all excitons can emit, which is what phosphorescence or delayed fluorescence buys: the three triplets for every singlet are harvested rather than wasted.'],
+  ['Exciton share that can emit (%)',v=>v<30,'Only a quarter of the excitons can emit, because electrical excitation makes singlets and triplets in a one-to-three ratio and a fluorescent dye can use only the singlets.'],
+  ['External quantum efficiency (%)',(v,p,m)=>v<0.3*m['Internal quantum efficiency (%)'],'Most of the light is trapped inside the device. Without outcoupling structures only about a fifth escapes, which is the single largest loss in an OLED.'],
+  ['Current for half efficiency (mA/cm\u00b2)',(v,p)=>typeof v==='number'&&v<10,'Efficiency halves at a modest current, which is triplet-triplet annihilation: long-lived triplets at high density destroy each other, and that is the roll-off every phosphorescent device fights.']]});
+
+A('singlet-fission',{page:'photo_materials',
+ try:'raise the triplet energy above half the singlet and watch fission turn uphill.',
+ ok:'Downhill fission: nearly two triplets per photon, and almost no fluorescence left.',
+ start:'Nearly two triplets for every photon, which is the point of fission: one photon above twice the triplet energy can make two excitations and beat the single-junction limit. Fluorescence has essentially gone, which is the easiest experimental signature of fast fission: the singlet is consumed in under a picosecond.',
+ rules:[
+  ['Type',v=>typeof v==='string'&&v.indexOf('uphill')>=0,'Fission is uphill, so it has to borrow thermal energy and becomes slow and temperature-dependent. Tetracene is the famous uphill case and pentacene the downhill one.'],
+  ['Triplet yield (%)',v=>v>180,'Nearly two triplets for every photon, which is the point of fission: one photon above twice the triplet energy can make two excitations and beat the single-junction limit.'],
+  ['Triplet yield (%)',v=>v<100,'Fewer than one triplet per photon, so the pair is being lost before it separates. Fission itself may be fast and still deliver nothing.'],
+  ['Fluorescence share left (%)',v=>v<1,'Fluorescence has essentially gone, which is the easiest experimental signature of fast fission: the singlet is consumed in under a picosecond.']]});
+
+A('exciton-splitting',{page:'photo_materials',
+ try:'make the domains much larger than the diffusion length and watch the excitons die first.',
+ ok:'Domains matched to the diffusion length: most excitons reach an interface.',
+ start:'Domains matched to the diffusion length: most excitons reach an interface.',
+ rules:[
+  ['Best domain size (nm)',(v,p)=>Math.abs(p.d-v)>0.5*v,'The domains are far from their best size. Larger domains transport charge better and let excitons decay before reaching an interface, which is the central tension of a bulk heterojunction.'],
+  ['Excitons that reach an interface (%)',v=>v<50,'Half the excitons or more decay before finding an interface. Organic excitons travel about ten nanometres, which is why these blends have to be mixed on that scale.'],
+  ['Charges that escape their partner (%)',v=>v<40,'Most charge-transfer states recombine rather than separating. Coulomb attraction in a low-permittivity organic is several kT at the interface, which is why this step is not free.'],
+  ['External quantum efficiency (%)',v=>v>70,'Over seventy per cent of incident photons collected, which for an organic cell means every stage is working: absorption, diffusion, splitting and extraction.']]});
+
+A('nanoparticle-plasmon',{page:'photo_materials',
+ try:'bring the dye to within a nanometre and watch the enhancement turn into quenching.',
+ ok:'Near the best distance: a fiftyfold gain in brightness for a dim dye.',
+ start:'The metal has raised the dye’s own quantum yield several times over, by speeding its radiative rate. A dim dye gains most; a bright one has nothing to gain. The particle absorbs and scatters light from an area ten times its own cross-section, which is what a plasmon resonance does and why these particles are visible one at a time.',
+ rules:[
+  ['Total brightness change (factor)',v=>v<1,'The metal is quenching rather than enhancing. Too close, and energy transfer to the metal beats everything else: the enhancement curve has a maximum at a few nanometres and falls away on both sides.'],
+  ['Best distance (nm)',(v,p)=>Math.abs(p.d-v)>3,'Some way from the best distance. The spacer thickness is the hardest part of these experiments to control and the one that decides the answer.'],
+  ['Quantum yield of the dye near the metal',(v,p)=>v>3*p.q,'The metal has raised the dye\u2019s own quantum yield several times over, by speeding its radiative rate. A dim dye gains most; a bright one has nothing to gain.'],
+  ['Compared with the area of the particle',v=>v>10,'The particle absorbs and scatters light from an area ten times its own cross-section, which is what a plasmon resonance does and why these particles are visible one at a time.']]});
+
+A('lanthanide-antenna',{page:'photo_materials',
+ try:'move to heavy water and watch the lifetime lengthen with the water count.',
+ ok:'Efficient sensitization, with the yield limited by water on the ion.',
+ start:'The Horrocks method returns the number of coordinated waters from two lifetimes. O-H oscillators quench the ion and O-D ones barely do, so the difference counts them.',
+ rules:[
+  ['Water molecules from the lifetimes in H\u2082O and D\u2082O',(v,p)=>Math.abs(v-p.q)<0.3,'The Horrocks method returns the number of coordinated waters from two lifetimes. O-H oscillators quench the ion and O-D ones barely do, so the difference counts them.'],
+  ['Back transfer',v=>typeof v==='string'&&v.indexOf('small')<0,'Back transfer from the ion to the antenna triplet is significant, which happens when the gap is under about 1500 wavenumbers. It costs yield and makes the emission temperature-dependent.'],
+  ['Total quantum yield',v=>v<0.05,'A low overall yield. Lanthanide transitions are forbidden, so the radiative rate is tiny and anything else that can relax the ion will.'],
+  ['Lifetime (ms)',v=>v>1,'A millisecond lifetime, which is what makes these ions so useful: time-gated detection discards all the fluorescence and autofluorescence in the first microsecond.']]});
+
+A('photosynthesis-curve',{page:'photo_materials',
+ try:'raise the light to full sun and watch the curve saturate well short of it.',
+ ok:'Half-saturated: a net rate of fifteen micromoles of carbon dioxide per square metre.',
+ start:'More than twenty photons per carbon dioxide, against a theoretical eight to twelve. Above the saturation light most photons are simply wasted.',
+ rules:[
+  ['Photons used per CO\u2082',v=>v>20,'More than twenty photons per carbon dioxide, against a theoretical eight to twelve. Above the saturation light most photons are simply wasted.'],
+  ['Energy efficiency of this light (%)',v=>v<2,'Under two per cent of the light energy is stored. The theoretical ceiling is around five, and field crops over a season manage about one.'],
+  ['Net rate at this light (\u00b5mol m\u207b\u00b2 s\u207b\u00b9)',v=>v<0,'Respiration exceeds photosynthesis, so the leaf is losing carbon. Below the compensation point a leaf costs the plant more than it earns.'],
+  ['Whole canopy (\u00b5mol per m\u00b2 ground and second)',(v,p)=>p.L>3,'A deep canopy: the lower leaves sit in light far below saturation, which is why a canopy as a whole is more efficient per photon than any single leaf.']]});
+
+A('chlorophyll-fluorescence',{page:'photo_materials',
+ try:'close some centres by damage and watch Fv/Fm fall below 0.8.',
+ ok:'A healthy leaf: Fv/Fm at 0.8, with heat protection engaged in the light.',
+ start:'A healthy leaf: Fv/Fm at 0.8, with heat protection engaged in the light.',
+ rules:[
+  ['Condition',v=>typeof v==='string'&&v.indexOf('healthy')<0,'Fv/Fm has dropped below about 0.8, which is the standard diagnostic for photoinhibition or stress. Almost every healthy plant sits at that value, whatever the species.'],
+  ['Heat protection NPQ',v=>v>2,'Strong non-photochemical quenching: the leaf is dumping excess light as heat through the xanthophyll cycle. It protects the centres and it costs yield.'],
+  ['Open centres qP',v=>v<0.3,'Most reaction centres are closed, so the light is beyond what the electron transport chain can use. The excess has to go somewhere, and heat is the safe option.'],
+  ['Yield in this light',(v,p,m)=>v<0.3*m['Highest yield of photosystem II, F\u1d65/F\u2098'],'The operating yield is far below the dark-adapted maximum, which is normal in bright light: the measurement is of the working state, not of the capacity.']]});
+
+A('vision',{page:'photo_materials',
+ try:'lower the flash towards a handful of photons and watch seeing become a coin toss.',
+ ok:'About six excited rods: the flash is seen three times in five.',
+ start:'Only a handful of rods are excited by the whole flash, which is the Hecht-Shlaer result: the eye works at the single-photon limit, and the threshold is set by counting statistics rather than by sensitivity. In the steep part of the frequency-of-seeing curve, where the answer is probabilistic. The shape of that curve is what revealed the threshold number of photons.',
+ rules:[
+  ['Mean number of excited rods',(v,p,m)=>v<10,'Only a handful of rods are excited by the whole flash, which is the Hecht-Shlaer result: the eye works at the single-photon limit, and the threshold is set by counting statistics rather than by sensitivity.'],
+  ['Chance to see the flash (%)',(v,p)=>v>20&&v<80,'In the steep part of the frequency-of-seeing curve, where the answer is probabilistic. The shape of that curve is what revealed the threshold number of photons.'],
+  ['False alarms (%)',v=>v>5,'A noticeable rate of false alarms from thermal isomerization of rhodopsin. The threshold has to sit above that noise, which is why it is several photons rather than one.'],
+  ['Photons absorbed by rhodopsin',(v,p,m)=>v<20,'Fewer than twenty photons absorbed in the whole retina. Everything downstream is amplification: one isomerization closes hundreds of channels.']]});
+
+A('fluorescent-protein',{page:'photo_materials',
+ try:'drop the pH and watch a yellow protein go dark.',
+ ok:'EGFP at pH 7.4: fully glowing, and bleached in a few seconds at this intensity.',
+ start:'EGFP at pH 7.4: fully glowing, and bleached in a few seconds at this intensity.',
+ rules:[
+  ['Glowing at this pH (%)',v=>v<60,'A large part of the population is protonated and dark. YFP is the notorious case, with a pKa near 7, which makes it a pH sensor whether you wanted one or not.'],
+  ['Time until half is bleached (s)',v=>v<1,'Bleached within a second at this intensity. The photon budget, not the brightness, is what limits a long time-lapse or a localization experiment.'],
+  ['Ripe in growing cells (%)',v=>v<60,'A large fraction of the protein has not yet matured. In a growing cell maturation competes with dilution, so a slow chromophore makes the reporter under-report new expression.'],
+  ['Photons before bleaching',v=>v>1e5,'A hundred thousand photons or more before bleaching, which is what single-molecule localization needs: the precision goes as the root of the photons collected.']]});
+
+A('photodynamic-therapy',{page:'photo_materials',
+ try:'raise the light and watch oxygen, not photons, become the limit.',
+ ok:'Oxygen-limited: the surface is being depleted faster than it can be resupplied.',
+ start:'Oxygen has become the limit: it is consumed faster than the tissue can resupply it. Weaker or fractionated light treats a larger volume than brighter light does, which is counterintuitive and well established. The surface is nearly anoxic. Beyond this point the photochemistry stops regardless of dye or light, and the cells there may survive what the deeper ones do not.',
+ rules:[
+  ['Limit',v=>typeof v==='string'&&v.indexOf('oxygen')>=0,'Oxygen has become the limit: it is consumed faster than the tissue can resupply it. Weaker or fractionated light treats a larger volume than brighter light does, which is counterintuitive and well established.'],
+  ['Effective light depth, 1/e (mm)',v=>v<1,'Light reaches less than a millimetre. Tissue is a strong scatterer below about 650 nm, which is why therapeutic wavelengths sit in the red and near infrared.'],
+  ['Depth of cell death (mm)',v=>v<1,'Only the top millimetre is treated. The therapeutic window is set by penetration more than by chemistry.'],
+  ['Oxygen left at the surface (\u00b5M)',v=>v<10,'The surface is nearly anoxic. Beyond this point the photochemistry stops regardless of dye or light, and the cells there may survive what the deeper ones do not.']]});
+
+A('sunscreen',{page:'photo_materials',
+ try:'halve the amount applied and watch the protection factor fall far faster.',
+ ok:'An SPF above twenty at the standard two milligrams per square centimetre.',
+ start:'The UVA factor is far below the SPF, which is the common imbalance: UVB filters are easier to make, and burning is what the number on the bottle measures.',
+ rules:[
+  ['Sun protection factor',(v,p)=>p.d<1.5,'Less than the standard application thickness. SPF is measured at two milligrams per square centimetre, and people apply a quarter to half of that: the protection falls much faster than the amount.'],
+  ['Critical wavelength (nm)',v=>v<370,'Below the 370 nm criterion for broad-spectrum protection. A high SPF with a low critical wavelength protects against burning and not against the UVA that reaches the dermis.'],
+  ['UVA protection factor (320\u2013400 nm)',(v,p,m)=>v<m['Sun protection factor']/3,'The UVA factor is far below the SPF, which is the common imbalance: UVB filters are easier to make, and burning is what the number on the bottle measures.'],
+  ['Time to redness without cream (min)',v=>v<15,'Under a quarter of an hour to redness unprotected. That is the figure the whole index is built on, and it varies by a factor of five between skin types.']]});
 })();
