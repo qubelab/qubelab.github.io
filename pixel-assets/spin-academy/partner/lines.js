@@ -7628,4 +7628,86 @@ A('polarizability',{page:'qchem_magnetic',
   ['Dipole moment (D)',(v,p,m)=>v>1.15*m['Measured dipole moment (D)'],'The dipole is overestimated, as Hartree-Fock almost always overestimates it. Dipoles come out too large and polarizabilities too small, which is a consistent picture of a wavefunction that is too rigid and too ionic.'],
   ['Anisotropy (\u00c5\u00b3)',(v,p,m)=>v>0.3*m['Mean polarizability (\u00c5\u00b3)'],'A strongly anisotropic polarizability, which is what makes a molecule align in a field and what sets the depolarization ratio in Raman scattering.'],
   ['Induced dipole at the largest field (D)',(v,p,m)=>v>0.1*m['Dipole moment (D)'],'The induced dipole is a noticeable fraction of the permanent one, so the response is leaving the linear regime. Finite-field calculations have to use a field small enough that the higher polarizabilities do not contaminate the answer.']]});
+
+/* Quantum Chemistry Academy: excited states and bands */
+
+A('single-excitations',{page:'qchem_excited',
+ try:'step through the states and find one with real oscillator strength.',
+ ok:'Formaldehyde: a dark n to pi* state, with the triplet below it.',
+ start:'A dark state: the transition is forbidden by symmetry, so it carries no intensity whatever its energy. The lowest state of formaldehyde is the textbook case, and it is why the molecule absorbs so weakly near 300 nm.',
+ rules:[
+  ['Its oscillator strength',v=>v<1e-6,'A dark state: the transition is forbidden by symmetry, so it carries no intensity whatever its energy. The lowest state of formaldehyde is the textbook case, and it is why the molecule absorbs so weakly near 300 nm.'],
+  ['Singlet\u2013triplet gap (eV)',v=>v>1.5,'A large singlet-triplet gap, which means the two electrons share much of the same space. A small gap needs spatially separated orbitals, which is the design principle behind delayed-fluorescence emitters.'],
+  ['Lowest singlet (eV)',(v,p)=>typeof p.b==='string'&&p.b.indexOf('+')<0&&v>5,'Without diffuse functions the excited states come out too high, because many of them are partly Rydberg in character and have nowhere to go. Excited-state calculations need a larger basis than ground-state ones.'],
+  ['Its main excitation',v=>typeof v==='string'&&/\d\d\s?%/.test(v)&&parseInt(v.match(/(\d+)\s?%/)[1])<70,'This state is a mixture of several excitations rather than one. Single-excitation theory describes those least well, and a state with no dominant configuration is a warning about the method.']]});
+
+A('pi-electron-spectra',{page:'qchem_excited',
+ try:'compare the orbital gap with the lowest excitation energy.',
+ ok:'Benzene: three singlets, with the lowest of them forbidden.',
+ start:'The orbital gap is much larger than the excitation energy, because exciting an electron does not cost the full orbital difference: the electron-hole attraction pulls it back down. Confusing the two is the commonest error in reading an orbital diagram. The lowest band is forbidden while a higher one is strong, which is exactly benzene’s spectrum: the weak 260 nm absorption and the intense band in the far ultraviolet. Configuration interaction is what produces that pattern; orbital energies alone do not.',
+ rules:[
+  ['Orbital gap (eV)',(v,p,m)=>v>1.5*m['Lowest singlet (eV)'],'The orbital gap is much larger than the excitation energy, because exciting an electron does not cost the full orbital difference: the electron-hole attraction pulls it back down. Confusing the two is the commonest error in reading an orbital diagram.'],
+  ['Its oscillator strength',(v,p,m)=>v<1e-6&&m['Oscillator strength of this band']>0.5,'The lowest band is forbidden while a higher one is strong, which is exactly benzene\u2019s spectrum: the weak 260 nm absorption and the intense band in the far ultraviolet. Configuration interaction is what produces that pattern; orbital energies alone do not.'],
+  ['Singlet\u2013triplet gap (eV)',v=>v>2,'More than two electronvolts between singlet and triplet, which is why aromatic hydrocarbons make good triplet sensitizers: the triplet sits far below the singlet and is long-lived.'],
+  ['Strongest band (eV)',(v,p,m)=>Math.abs(v-m['Lowest singlet (eV)'])<0.5,'The strongest band is near the lowest one, which happens in the longer polyacenes: as the chain grows the intense band comes down in energy and the colour appears. Tetracene is orange for this reason.']]});
+
+A('peierls-distortion',{page:'qchem_excited',
+ try:'set the displacement to zero and watch the gap close.',
+ ok:'Alternating bonds open a 1.3 eV gap and lower the energy.',
+ start:'A real energy gain from distorting, which is Peierls’ theorem at work: a half-filled one-dimensional band is always unstable to a distortion that doubles the unit cell. Polyacetylene alternates for this reason and is a semiconductor rather than a metal. The bond lengths differ by more than eight hundredths of an angstrom, close to the measured alternation in polyacetylene. The distortion is small and its electronic consequence is not.',
+ rules:[
+  ['Gap at the best displacement (eV)',v=>v<0.1,'Almost no gap at the best displacement, so the chain stays metallic. That happens when the electronic gain is too small to pay for the strain, and it is the condition a Peierls distortion has to beat.'],
+  ['Energy gained per carbon (meV)',v=>v>5,'A real energy gain from distorting, which is Peierls\u2019 theorem at work: a half-filled one-dimensional band is always unstable to a distortion that doubles the unit cell. Polyacetylene alternates for this reason and is a semiconductor rather than a metal.'],
+  ['Difference of long and short bonds (\u00c5)',v=>v>0.08,'The bond lengths differ by more than eight hundredths of an angstrom, close to the measured alternation in polyacetylene. The distortion is small and its electronic consequence is not.'],
+  ['Orbital gap of 20 carbons (eV)',(v,p,m)=>v>1.2*m['Band gap at this displacement (eV)'],'The finite chain has a larger gap than the infinite one, which is simple confinement. Extrapolating a chain to infinity requires separating that from the Peierls gap.']]});
+
+A('graphene-bands',{page:'qchem_excited',
+ try:'make the two atoms inequivalent and watch a gap open at the cone.',
+ ok:'A gapless cone, with electrons moving at a three-hundredth of light speed.',
+ start:'The carriers are massless: the bands meet linearly rather than quadratically, so the usual effective-mass description does not apply at all. That linear dispersion is what makes graphene’s physics unusual. About a three-hundredth of the speed of light, which is graphene’s Fermi velocity. The electrons obey a Dirac equation with that velocity in place of c, which is why the material became a laboratory for relativistic quantum mechanics.',
+ rules:[
+  ['Gap (eV)',v=>v>0.05,'A gap has opened at the Dirac point, which needs the two sublattices to differ. Graphene on boron nitride does exactly this, and it is one of the few ways to make graphene a semiconductor.'],
+  ['Mass at the gap edge (m\u2091)',v=>v===0,'The carriers are massless: the bands meet linearly rather than quadratically, so the usual effective-mass description does not apply at all. That linear dispersion is what makes graphene\u2019s physics unusual.'],
+  ['Speed of light / this speed',v=>v>200&&v<500,'About a three-hundredth of the speed of light, which is graphene\u2019s Fermi velocity. The electrons obey a Dirac equation with that velocity in place of c, which is why the material became a laboratory for relativistic quantum mechanics.'],
+  ['Gap at the M point (eV)',(v,p,m)=>v>3&&m['Gap (eV)']<0.05,'A large gap at the M point and none at K, which is the whole structure of the graphene bands: they touch at only two inequivalent corners of the Brillouin zone and nowhere else.']]});
+
+A('nanotube-gap',{page:'qchem_excited',
+ try:'change the indices until n minus m is divisible by three.',
+ ok:'A zigzag semiconductor with a one electronvolt gap.',
+ start:'The simple inverse-diameter rule matches the calculated gap. It follows from quantizing graphene’s linear dispersion around the circumference, which is why the gap scales as one over the diameter and nothing else.',
+ rules:[
+  ['Metallic tube',v=>typeof v==='string'&&v.indexOf('no')<0,'A metallic tube, which happens whenever n minus m is divisible by three: the allowed lines through the Brillouin zone then pass through the Dirac point. A third of all tubes are metallic for this purely geometric reason.'],
+  ['Rule 2 t \u00b7 1.42 \u00c5 / diameter (eV)',(v,p,m)=>Math.abs(v-m['Band gap (eV)'])<0.1*v,'The simple inverse-diameter rule matches the calculated gap. It follows from quantizing graphene\u2019s linear dispersion around the circumference, which is why the gap scales as one over the diameter and nothing else.'],
+  ['Band gap (eV)',v=>v>1.2,'A gap above the visible threshold, which needs a tube under about half a nanometre. Those are strained and rare, and most semiconducting tubes absorb in the near infrared.'],
+  ['Shape',(v,p)=>typeof v==='string'&&v.indexOf('chiral')>=0,'A chiral tube, wrapped at an angle between the zigzag and armchair extremes. The chiral angle fixes both the electronic character and the appearance in a microscope, and armchair tubes are the ones that are metallic whatever their diameter.']]});
+
+A('ionic-covalent',{page:'qchem_excited',
+ try:'raise the speed of separation and watch the molecule stay ionic.',
+ ok:'A crossing at nine angstroms: the pair splits almost evenly between channels.',
+ start:'A crossing far out, where it is set by the balance of the ionization energy, the electron affinity and the Coulomb attraction. That simple arithmetic predicts the crossing distance of every alkali halide. Essentially fully ionic at the minimum, which is what makes the dipole so large. The molecule is ionic where it is bound and covalent where it dissociates, and the crossing is where it changes its mind.',
+ rules:[
+  ['Probability to end as neutral atoms (%)',v=>v>80,'The system mostly jumps to the covalent curve, which is the diabatic limit: fast passage through a narrow avoided crossing follows the diabatic state. Landau and Zener wrote this down in 1932 and it governs every non-adiabatic process.'],
+  ['Probability to follow the ionic curve through (%)',v=>v>80,'The system follows the adiabatic curve, which is slow passage through a strong coupling. The same crossing gives opposite outcomes depending only on the speed.'],
+  ['Crossing distance (\u00c5)',v=>v>7,'A crossing far out, where it is set by the balance of the ionization energy, the electron affinity and the Coulomb attraction. That simple arithmetic predicts the crossing distance of every alkali halide.'],
+  ['Ionic share at the bottom (%)',v=>v>99,'Essentially fully ionic at the minimum, which is what makes the dipole so large. The molecule is ionic where it is bound and covalent where it dissociates, and the crossing is where it changes its mind.']]});
+
+A('core-levels',{page:'qchem_excited',
+ try:'compare the orbital energy with the two-calculation result.',
+ ok:'Neon: a 1s binding energy of 863 eV, seven below the measured value.',
+ start:'Koopmans fails badly for a core level, far worse than for a valence one. Removing a core electron lets every remaining electron contract sharply, and that relaxation is tens of electronvolts. Slater’s transition state, with half an electron removed, does better than either integer calculation. It is a neat trick: the derivative at the midpoint approximates the finite difference.',
+ rules:[
+  ['Negative orbital energy (eV)',(v,p,m)=>Math.abs(v-m['Measured (eV)'])>2*Math.abs(m['1s binding energy from two calculations (eV)']-m['Measured (eV)']),'Koopmans fails badly for a core level, far worse than for a valence one. Removing a core electron lets every remaining electron contract sharply, and that relaxation is tens of electronvolts.'],
+  ['Transition state with half a hole (eV)',(v,p,m)=>Math.abs(v-m['Measured (eV)'])<Math.abs(m['Negative orbital energy (eV)']-m['Measured (eV)']),'Slater\u2019s transition state, with half an electron removed, does better than either integer calculation. It is a neat trick: the derivative at the midpoint approximates the finite difference.'],
+  ['Effective charge for the 1s electron, \u221a(E/13.6 eV)',(v,p)=>v<p.Z-0.5,'The effective charge seen by the 1s electron is below the nuclear charge by about the Slater screening constant. Even a core electron is partly screened, by the other one in the same shell.'],
+  ['K\u03b1 X-ray energy (eV)',(v,p,m)=>v<m['1s binding energy from two calculations (eV)'],'The Kalpha energy is less than the binding energy, since it is the difference between two hole states rather than the depth of one. Moseley\u2019s law describes its dependence on atomic number and gave the periodic table its ordering principle.']]});
+
+A('bands-from-orbitals',{page:'qchem_excited',
+ try:'add atoms and watch the discrete levels fill into a band.',
+ ok:'Eight atoms in a chain: the width is already most of the infinite band.',
+ start:'The finite chain already spans most of the infinite bandwidth, which converges quickly. The band width is set by the coupling to the nearest neighbours and their number, not by the size of the system.',
+ rules:[
+  ['Width of the finite system (eV)',(v,p,m)=>v>0.9*m['Width of the endless band (eV)'],'The finite chain already spans most of the infinite bandwidth, which converges quickly. The band width is set by the coupling to the nearest neighbours and their number, not by the size of the system.'],
+  ['Gap at this filling, finite (meV)',v=>v<100,'The level spacing has dropped to under a tenth of an electronvolt, which at room temperature is already a continuum. That is how a band forms: not by any change in the physics, but by levels crowding below kT.'],
+  ['Neighbours of each atom',v=>v>4,'More neighbours, so a wider band: the width goes as the coordination number times the coupling. That is why the same atom gives different band widths in different structures.'],
+  ['Binding energy per atom from the band (eV)',(v,p)=>p.f>1.5,'A nearly full band, where the antibonding levels are occupied and the binding per atom falls. The parabola of cohesive energy across a transition series comes straight from this filling argument.']]});
 })();
