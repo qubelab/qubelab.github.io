@@ -11,7 +11,7 @@ const pages={};function family(page){if(page in pages)return pages[page];const f
  for(const m of h.matchAll(/<script src="([^"]+)"/g))if(!/\/ui\.js$|tutorial-theme\.js$/.test(m[1]))vm.runInContext(fs.readFileSync(path.join(T,m[1]),'utf8'),c,{filename:m[1]});
  return pages[page]=vm.runInContext('QSeq',c).families[lib[1]];}
 const page=fs.readFileSync(path.join(T,'terms.html'),'utf8');
-ok(keys.length===19,'19 academies, not '+keys.length);
+ok(keys.length===20,'20 academies, not '+keys.length);
 ok(Terms.academies.length===keys.length,'every file must register one academy');
 for(const k of keys)ok(page.includes('terms/'+k+'.js'),k+': the page does not load this file');
 ok((page.match(/<script src="\.\.\/pixel-assets\/terms\/[a-z]+\.js"/g)||[]).length===keys.length+1,'the page loads a file that is not there');
