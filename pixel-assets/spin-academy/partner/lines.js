@@ -5402,4 +5402,146 @@ A('recovery-after-bleaching',{page:'micro_movies',
   ['Frames before the half time',v=>v<5,'Only a few frames before half the recovery is over, so the fast part of the curve is barely sampled. A faster frame rate, or a larger bleached spot, is what measures this properly.'],
   ['Error (%)',v=>Math.abs(v)>20,'The coefficient is well off. Recovery analysis assumes the bleaching was instantaneous and the spot sharply defined, and both assumptions fail for fast diffusion.'],
   ['Brightness just after bleaching (share)',v=>v>0.6,'A shallow bleach. There is little contrast to recover, so the fitted half time rests on a small difference between large numbers.']]});
+
+/* Photochemistry Academy: absorption */
+
+A('light-units',{page:'photo_absorption',
+ try:'move to 300 nm and watch the photon energy pass the bond you are comparing with.',
+ ok:'Blue light at 450 nm: 266 kJ per mole of photons, not enough for this bond.',
+ start:'The photon is too weak to break this bond on its own. A molecule can still do the chemistry by other routes, but a one-photon homolysis needs the photon to carry the whole dissociation energy.',
+ rules:[
+  ['Energy compared with the bond',v=>typeof v==='string'&&v.indexOf('low')>=0,'The photon is too weak to break this bond on its own. A molecule can still do the chemistry by other routes, but a one-photon homolysis needs the photon to carry the whole dissociation energy.'],
+  ['Energy compared with the bond',v=>typeof v==='string'&&v.indexOf('low')<0,'The photon carries more than the bond energy, so direct homolysis is energetically open. Whether it happens depends on where the excited state puts that energy.'],
+  ['Per mole of photons (kJ/mol)',v=>v>400,'Over 400 kJ per mole of photons: deep ultraviolet, where almost any organic bond is at risk and quartz optics become necessary.'],
+  ['Photon flux (\u00b5mol/s)',v=>v<1e-6,'A very small flux. Worth keeping in mind that photochemistry is bookkept in moles of photons, which is why the einstein exists as a unit at all.']]});
+
+A('beer-lambert',{page:'photo_absorption',
+ try:'raise the absorbance past two and watch stray light flatten the reading.',
+ ok:'An absorbance of 0.8, which is near the sweet spot for a spectrophotometer.',
+ start:'An absorbance of 0.8, which is near the sweet spot for a spectrophotometer.',
+ rules:[
+  ['Error of the concentration (%)',v=>Math.abs(v)>5,'The concentration is out by more than a twentieth because of stray light. At high absorbance almost no sample light reaches the detector, so the little that leaks past dominates the reading.'],
+  ['Highest absorbance the instrument can show',(v,p,m)=>m['True absorbance']>v-0.3,'The true absorbance is approaching the ceiling that stray light imposes. Beyond it the instrument reports a number that depends on the instrument, not the sample.'],
+  ['True absorbance',v=>v<0.05,'A very low absorbance, where the reading is a small difference between two large light levels: the noise, not the linearity, sets the limit here.'],
+  ['Depth where 1/e of the light is left (cm)',v=>v<0.01,'The light is absorbed within a hundred microns. In a cuvette that means the photochemistry happens at the front face, and the back of the cell sees nothing.']]});
+
+A('oscillator-strength',{page:'photo_absorption',
+ try:'drop the absorptivity to a hundred and watch the transition become forbidden.',
+ ok:'An oscillator strength near 0.4 with a 9 ns radiative lifetime: a strongly allowed band.',
+ start:'An oscillator strength near 0.4 with a 9 ns radiative lifetime: a strongly allowed band.',
+ rules:[
+  ['Character',v=>typeof v==='string'&&v.indexOf('forbidden')>=0,'A forbidden transition. Its radiative lifetime is correspondingly long, which is why weakly absorbing states make poor fluorophores and good traps.'],
+  ['Oscillator strength',v=>v>0.5,'An oscillator strength above a half, which is about as strong as a single transition gets: it cannot exceed one per electron, by the sum rule.'],
+  ['Estimated radiative lifetime (ns)',v=>v>1000,'A radiative lifetime in microseconds. Anything that quenches on a faster timescale will win, so this state will not fluoresce whatever its energy.'],
+  ['Transition dipole moment (D)',v=>v>10,'A transition dipole of ten debye or more, which is several ångström of charge displacement: the kind of value cyanines and long polyenes reach.']]});
+
+A('particle-in-box',{page:'photo_absorption',
+ try:'add two carbons to the chain and watch the colour move a hundred nanometres.',
+ ok:'A five-carbon cyanine absorbing in the blue, with a very large transition dipole.',
+ start:'An oscillator strength above one, which is why cyanines are so intensely coloured: the whole box length is available to the transition dipole.',
+ rules:[
+  ['Absorption maximum (nm)',v=>v>700,'Into the near infrared. Each pair of carbons in a cyanine chain moves the band about a hundred nanometres, which is the most reliable structure-colour relationship in organic chemistry.'],
+  ['Oscillator strength, both electrons',v=>v>1.5,'An oscillator strength above one, which is why cyanines are so intensely coloured: the whole box length is available to the transition dipole.'],
+  ['Box length (\u00c5)',v=>v>20,'A box of two nanometres. The particle-in-a-box picture gets the trend right and overestimates how far it continues: real long chains localize their excitation.'],
+  ['\u03c0 electrons',v=>v<=4,'Only a few electrons in the box. With so few levels the box model is crude, and the agreement with experiment that makes it famous needs the longer chains.']]});
+
+A('huckel-polyene',{page:'photo_absorption',
+ try:'close the chain into a ring and watch the gap jump at the aromatic counts.',
+ ok:'A six-carbon chain with some bond alternation: a gap of three electronvolts.',
+ start:'A six-carbon chain with some bond alternation: a gap of three electronvolts.',
+ rules:[
+  ['Ring rule',v=>typeof v==='string'&&v.indexOf('aromatic')>=0&&v.indexOf('anti')<0,'Aromatic by the 4n+2 rule, which shows here as a large gap and a substantial delocalization energy. Hückel theory gets this much right from nothing but connectivity.'],
+  ['Ring rule',v=>typeof v==='string'&&v.indexOf('anti')>=0,'Antiaromatic: the rule gives a small or vanishing gap and a half-filled level pair. Real molecules of this kind distort to escape it, which is what bond alternation represents.'],
+  ['Gap (eV)',(v,p)=>p.d>0.4,'Strong bond alternation, which opens the gap. This is the Peierls picture of why long polyenes stay insulating rather than becoming metals.'],
+  ['Delocalization energy (eV)',v=>v<0.2,'Almost no delocalization energy: the electrons are behaving as localized double bonds rather than as a conjugated system.']]});
+
+A('franck-condon',{page:'photo_absorption',
+ try:'raise the Huang-Rhys factor and watch the origin lose its intensity.',
+ ok:'A moderate coupling: the first vibronic line is the strongest and the origin is clear.',
+ start:'The strongest line is not the origin, which means the geometry changes appreciably on excitation. The vertical transition is what the spectrum reports, not the adiabatic one. The band centres differ by twice the reorganization energy, which is the Stokes shift in this model: absorption and emission are mirror images about the origin.',
+ rules:[
+  ['Strongest line',v=>typeof v==='string'&&v.indexOf('0\u20130')<0,'The strongest line is not the origin, which means the geometry changes appreciably on excitation. The vertical transition is what the spectrum reports, not the adiabatic one.'],
+  ['0\u20130 strength at 0 K',v=>v<0.05,'Almost no intensity at the origin. With this much displacement the band is a broad envelope and the 0-0 energy has to be inferred from where absorption and emission cross.'],
+  ['Difference of the band centres (cm\u207b\u00b9)',(v,p,m)=>Math.abs(v-m['Stokes shift 2S\u0127\u03c9 (cm\u207b\u00b9)'])<0.05*v+10,'The band centres differ by twice the reorganization energy, which is the Stokes shift in this model: absorption and emission are mirror images about the origin.'],
+  ['Reorganization energy S\u0127\u03c9 (cm\u207b\u00b9)',v=>v>4000,'A reorganization energy of half an electronvolt. That much is lost as heat on every absorption and again on every emission, which sets a floor under the Stokes shift.']]});
+
+A('displaced-wells',{page:'photo_absorption',
+ try:'set the shift to zero and watch every intensity collect in the origin.',
+ ok:'A modest displacement: the 0-1 line is the most likely transition.',
+ start:'A modest displacement: the 0-1 line is the most likely transition.',
+ rules:[
+  ['0\u20130 overlap squared',v=>v>0.9,'Almost all the intensity is in the origin, because the two wells sit almost on top of each other. The spectrum is then a single sharp line, which is what rigid molecules like perylene approach.'],
+  ['0\u20130 overlap squared',v=>v<0.02,'Vanishing origin intensity. The wells are far apart, so the vertical transition lands high in the upper well and the spectrum is broad and structureless.'],
+  ['Sum of the shown strengths',v=>Math.abs(v-1)>0.02,'The strengths shown do not sum to one, so the displayed progression is truncated: there is intensity beyond the last line drawn.'],
+  ['Huang\u2013Rhys factor (ground-state vibration)',(v,p)=>Math.abs(p.w1-p.w2)>300,'The two vibrations differ appreciably, so the wells have different curvature as well as different position. The simple Huang-Rhys picture assumes they do not.']]});
+
+A('solvatochromism',{page:'photo_absorption',
+ try:'move to cyclohexane and watch the Stokes shift collapse.',
+ ok:'A polar solvent: a large Stokes shift, and the dipole change comes back from the slope.',
+ start:'The slope of the Lippert plot returns the dipole change, which is what makes solvatochromism a measurement rather than an observation: the excited state’s dipole can be had from a set of solvents.',
+ rules:[
+  ['Dipole change from the slope (D)',(v,p)=>Math.abs(v-(p.e-p.g))<0.5,'The slope of the Lippert plot returns the dipole change, which is what makes solvatochromism a measurement rather than an observation: the excited state\u2019s dipole can be had from a set of solvents.'],
+  ['Stokes shift (cm\u207b\u00b9)',v=>v>6000,'A very large Stokes shift. Solvent reorganization around a newly created dipole is the usual cause, and it costs exactly the energy that appears as the shift.'],
+  ['Orientation polarizability \u0394f',v=>v<0.05,'A nonpolar solvent, where there is no orientation to reorganize: whatever shift is left comes from dispersion and from the molecule\u2019s own geometry change.'],
+  ['Slope of the Lippert plot (cm\u207b\u00b9)',(v,p)=>p.a<3,'A small cavity radius. The Lippert equation divides by its cube, so this is where the model becomes most doubtful: the real solvent is not a continuum at that scale.']]});
+
+A('exciton-coupling',{page:'photo_absorption',
+ try:'tilt the dipoles past the magic angle and watch a J-aggregate become an H-aggregate.',
+ ok:'A J-aggregate: a red-shifted band carrying nearly all the strength of the stack.',
+ start:'A J-aggregate: the lowest state is bright, which gives a narrow red-shifted band and fast, strong emission. The narrowing comes from averaging the disorder over many molecules. Nearly all the oscillator strength of the whole stack is in one state. That is superradiance, and it is why J-aggregates have such short radiative lifetimes.',
+ rules:[
+  ['Type',v=>typeof v==='string'&&v.indexOf('H-aggregate')>=0,'An H-aggregate: the bright state is the high one, so the band shifts blue and the lowest state is dark. Such aggregates absorb strongly and hardly emit, which is how dyes self-quench.'],
+  ['Type',v=>typeof v==='string'&&v.indexOf('J-aggregate')>=0,'A J-aggregate: the lowest state is bright, which gives a narrow red-shifted band and fast, strong emission. The narrowing comes from averaging the disorder over many molecules.'],
+  ['Strength of the lowest state (molecules)',(v,p)=>v>0.8*p.N,'Nearly all the oscillator strength of the whole stack is in one state. That is superradiance, and it is why J-aggregates have such short radiative lifetimes.'],
+  ['Exciton band width (cm\u207b\u00b9)',(v,p,m)=>v>4*p.w,'The exciton band is far wider than a single line, so the aggregate\u2019s spectrum is a band structure rather than a shifted monomer band.']]});
+
+A('acid-base-spectra',{page:'photo_absorption',
+ try:'walk the pH through the pKa and watch every curve cross at one wavelength.',
+ ok:'Near the pKa: both forms present, and a clean isosbestic point between the bands.',
+ start:'Close to the pKa, where the two forms are comparable. Reading the pKa off the inflection of absorbance against pH is the oldest spectrophotometric titration there is.',
+ rules:[
+  ['Acid form (%)',(v,p)=>Math.abs(p.pH-p.pK)<0.3,'Close to the pKa, where the two forms are comparable. Reading the pKa off the inflection of absorbance against pH is the oldest spectrophotometric titration there is.'],
+  ['Acid form (%)',v=>v>99||v<1,'Essentially one form only. Two pH units from the pKa the minor form is under one per cent, which is past where a spectrum can report on it.'],
+  ['Absorbance there',v=>v<0.02,'Very little absorbance at the isosbestic point, so it will be hard to find in practice: the point exists wherever the two absorptivities are equal, which can be where both are small.'],
+  ['Isosbestic point (nm)',(v,p)=>Math.abs(p.l1-p.l2)<30,'The two bands nearly overlap, so the isosbestic point sits on top of both: a clean one needs the forms to differ in colour, not only in strength.']]});
+
+A('mixture-analysis',{page:'photo_absorption',
+ try:'bring the bands within a few nanometres and watch the errors explode.',
+ ok:'All three concentrations recovered to better than a per cent.',
+ start:'The components come back to within a per cent. A spectrum of overlapping bands is a linear system, and with distinct shapes it is a well-conditioned one.',
+ rules:[
+  ['Expected error of A (\u00b5M)',(v,p)=>v>0.1*p.c1,'The expected error has grown past a tenth of the concentration, which happens when the bands overlap: the normal equations become nearly singular and the noise is amplified rather than averaged.'],
+  ['Fitted A (\u00b5M)',(v,p)=>Math.abs(v-p.c1)<0.02*p.c1,'The components come back to within a per cent. A spectrum of overlapping bands is a linear system, and with distinct shapes it is a well-conditioned one.'],
+  ['Expected error of C (\u00b5M)',(v,p)=>p.c3>0&&v>0.3*p.c3,'The smallest component is the one the overlap hurts most: its signal is a small part of the total, so it absorbs most of the amplified noise.'],
+  ['Expected error of B (\u00b5M)',(v,p)=>p.s<5,'The band separation is only a few nanometres. At that point the three spectra are nearly the same vector, and no amount of fitting recovers three numbers from one shape.']]});
+
+A('two-photon',{page:'photo_absorption',
+ try:'stretch the pulse to a nanosecond and watch the two-photon gain disappear.',
+ ok:'Femtosecond pulses: a hundred-thousandfold gain over continuous light of the same average power.',
+ start:'Four orders of magnitude of gain, purely from concentrating the same average power into short pulses. Two-photon absorption goes as the square of the instantaneous intensity, so the duty cycle is everything.',
+ rules:[
+  ['Regime',v=>typeof v==='string'&&v.indexOf('quadratic')<0,'Out of the quadratic regime: the molecule is being excited more than once per pulse, so the signal no longer goes as the square of the power and the optical sectioning degrades with it.'],
+  ['Gain over continuous light (10\u00b3)',v=>v>10,'Four orders of magnitude of gain, purely from concentrating the same average power into short pulses. Two-photon absorption goes as the square of the instantaneous intensity, so the duty cycle is everything.'],
+  ['Excitations per molecule and pulse',v=>v>0.3,'A sizeable fraction of a molecule excited per pulse, which is the onset of saturation: more power here buys photobleaching rather than signal.'],
+  ['Peak power (W)',v=>v>10000,'Kilowatts of peak power. That is where multiphoton ionization and damage begin, and it is the practical ceiling of the technique.']]});
+
+A('absorption-saturation',{page:'photo_absorption',
+ try:'raise the triplet yield and watch the saturation intensity collapse.',
+ ok:'A third of the molecules are parked in the triplet, which is what limits the emission rate.',
+ start:'A quarter of the population or more is in the triplet. The molecule is dark while it sits there, so the triplet is what caps the photons per second from a single emitter. The triplet lowers the saturation intensity several times over. This is why single-molecule work uses triplet quenchers, and why the useful brightness is not the one calculated from the singlet alone.',
+ rules:[
+  ['In the triplet (%)',v=>v>25,'A quarter of the population or more is in the triplet. The molecule is dark while it sits there, so the triplet is what caps the photons per second from a single emitter.'],
+  ['Saturation intensity with triplet (kW/cm\u00b2)',(v,p,m)=>v<0.3*m['Saturation intensity without triplet (kW/cm\u00b2)'],'The triplet lowers the saturation intensity several times over. This is why single-molecule work uses triplet quenchers, and why the useful brightness is not the one calculated from the singlet alone.'],
+  ['Molecules in the ground state (%)',v=>v<20,'The ground state is depleted, so the sample has become transparent: a saturable absorber, which is how passive mode locking works.'],
+  ['Highest emission rate per molecule (10\u2076 s\u207b\u00b9, unit yield)',v=>v<1,'A low ceiling on the photons a single molecule can give. Localization precision goes as the root of the photons, so this number sets what single-molecule imaging can achieve.']]});
+
+A('hole-burning',{page:'photo_absorption',
+ try:'shorten the dephasing time and watch the hole widen.',
+ ok:'A hole about twice the homogeneous width: the dephasing time read from a spectrum.',
+ start:'The hole is twice the homogeneous width, as weak burning predicts. That is the point of the experiment: it recovers T2 from a line a hundred times narrower than the band. Hundreds of independent frequencies hide inside this band. The inhomogeneous width is a distribution over sites, and burning a hole is how you look past it.',
+ rules:[
+  ['Measured hole width (cm\u207b\u00b9)',(v,p,m)=>Math.abs(v-m['Expected for weak burning: 2 \u00d7 homogeneous (cm\u207b\u00b9)'])<0.15*v,'The hole is twice the homogeneous width, as weak burning predicts. That is the point of the experiment: it recovers T2 from a line a hundred times narrower than the band.'],
+  ['Measured hole width (cm\u207b\u00b9)',(v,p,m)=>v>3*m['Homogeneous width (cm\u207b\u00b9)'],'The hole is much wider than twice the homogeneous width, which is power broadening: too much burning dose saturates the centre and eats outwards.'],
+  ['Independent frequencies in the band',v=>v>100,'Hundreds of independent frequencies hide inside this band. The inhomogeneous width is a distribution over sites, and burning a hole is how you look past it.'],
+  ['Hole depth (%)',v=>v<5,'A very shallow hole, which will be hard to detect above the noise on a strong band. Depth and width trade against each other through the dose.']]});
 })();
