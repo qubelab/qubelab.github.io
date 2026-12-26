@@ -8727,4 +8727,116 @@ A('paschen-breakdown',{page:'em_charges',
   ['Lowest voltage that can ever break this gas (V)',v=>v<400,'A few hundred volts at the minimum, whatever the pressure and gap separately, since only their product matters. That similarity law is Paschen\u2019s 1889 result and it holds over many decades.'],
   ['Spark at the applied voltage',v=>typeof v==='string'&&v.indexOf('yes')>=0,'A self-sustaining discharge: each avalanche releases enough ions to start the next one at the cathode. The Townsend criterion is that condition, and below it the current dies away however many electrons are injected.'],
   ['Electrons needed for a self-fed discharge',v=>v>1000,'A thousand-fold multiplication is needed, because the cathode releases so few electrons per ion. That secondary coefficient depends on the electrode material, which is why Paschen curves are not quite universal.']]});
+
+/* EM Academy: magnets and currents */
+
+A('biot-savart',{page:'em_magnets',
+ try:'cut the number of pieces and watch the sum drift from the formula.',
+ ok:'Forty straight pieces reproduce the ring field to a third of a per cent.',
+ start:'Forty straight pieces reproduce the ring field to a third of a per cent.',
+ rules:[
+  ['Error of the sum (%)',v=>v>3,'The piecewise sum is well off the exact result, because the wire has been cut too coarsely. Biot-Savart is an integral and the discretization has to resolve the curvature on the scale of the distance to the field point.'],
+  ['Error of the sum (%)',v=>v<0.1,'The sum has converged to the exact formula, which is worth seeing: the law is genuinely additive over current elements, even though a single element on its own is not physical.'],
+  ['Field in the middle (\u00b5T)',(v,p)=>p.N>50,'A multi-turn coil, where the field simply scales with the number of turns. That linearity is why a solenoid is specified in ampere-turns and why the current and turns trade freely against each other.'],
+  ['Magnetic moment (A m\u00b2)',(v,p)=>typeof p.s==='string'&&p.s.indexOf('Straight')>=0,'A straight piece has no closed loop, so it has no magnetic moment and its field is not that of a dipole. An isolated current element does not satisfy charge conservation either, which is why only closed circuits are physical.']]});
+
+A('ampere-law',{page:'em_magnets',
+ try:'move outside the coaxial shield and watch the field vanish.',
+ ok:'A coaxial cable: a millitesla at the halfway point, nothing outside.',
+ start:'The textbook logarithm misses a fifth of the inductance, because it ignores the field inside the conductors themselves. That internal inductance matters at low frequency and disappears at high frequency, where the current flows only on the surface. The circulation of the field equals the enclosed current exactly, which is Ampere’s law. It holds for any loop, however awkward, and what makes it useful is only ever symmetry.',
+ rules:[
+  ['Current inside this circle (A)',v=>Math.abs(v)<1e-9,'No net current enclosed, so there is no field here at all: the shield carries the return current and cancels it exactly. That is why coaxial cable neither radiates nor picks up, and why it is the standard for signals.'],
+  ['Formula ln(b/a) without the fields in the metal (nH)',(v,p,m)=>typeof m['Inductance per metre from the field energy (nH)']==='number'&&Math.abs(v-m['Inductance per metre from the field energy (nH)'])>0.1*v,'The textbook logarithm misses a fifth of the inductance, because it ignores the field inside the conductors themselves. That internal inductance matters at low frequency and disappears at high frequency, where the current flows only on the surface.'],
+  ['Field times length of the circle / \u00b5\u2080 (A)',(v,p,m)=>typeof m['Current inside this circle (A)']==='number'&&Math.abs(v-m['Current inside this circle (A)'])<0.01*Math.max(1,Math.abs(v)),'The circulation of the field equals the enclosed current exactly, which is Ampere\u2019s law. It holds for any loop, however awkward, and what makes it useful is only ever symmetry.'],
+  ['Largest field (mT)',v=>v>100,'Over a hundred millitesla at the conductor surface, which means real forces on the cable and real heating. Fault currents in power cables tear them apart by exactly this mechanism.']]});
+
+A('parallel-wires',{page:'em_magnets',
+ try:'reverse one current and watch attraction turn into repulsion.',
+ ok:'Two parallel currents attracting with 40 millinewtons a metre.',
+ start:'Two times ten to the minus seven newtons per metre: that number defined the ampere from 1948 until 2019, when the elementary charge was fixed instead and mu-zero became a measured quantity.',
+ rules:[
+  ['Direction',v=>typeof v==='string'&&v.indexOf('repul')>=0,'Antiparallel currents repel, which is what blows a fuse holder apart and what shapes the field in a railgun. Parallel currents attract, which is the opposite of what two like charges do.'],
+  ['Force for 1 A each at 1 m (N/m)',v=>typeof v==='string',"Two times ten to the minus seven newtons per metre: that number defined the ampere from 1948 until 2019, when the elementary charge was fixed instead and mu-zero became a measured quantity."],
+  ['Bar is damaged (hard copper, 200 MPa)',v=>typeof v==='string'&&v.indexOf('yes')>=0,'The busbars would yield. Short-circuit forces are the reason switchgear is braced so heavily: the force goes as the square of the current, so a fault current fifty times normal gives twenty-five hundred times the force.'],
+  ['Field vanishes at x (cm, from the middle)',(v,p)=>typeof v==='number'&&Math.abs(p.i-p.j)>0.01*Math.abs(p.i),'The null sits off centre, towards the weaker current. With antiparallel currents there is no null between them at all, only outside.']]});
+
+A('two-magnets',{page:'em_magnets',
+ try:'close the gap and compare the point-dipole force with the real one.',
+ ok:'Two N42 magnets holding two kilograms across a millimetre gap.',
+ start:'The point-dipole formula badly overestimates the force at contact, since the magnets are nothing like points at this separation. It only becomes right at distances several times their size, which is a common trap in magnet calculations. A neodymium magnet holds many hundreds of times its own weight, which is why these are dangerous: a pair snapping together breaks fingers, and large ones have killed people.',
+ rules:[
+  ['Force of two point dipoles (N)',(v,p,m)=>typeof m['Force without a gap (N)']==='number'&&v>1.5*m['Force without a gap (N)'],'The point-dipole formula badly overestimates the force at contact, since the magnets are nothing like points at this separation. It only becomes right at distances several times their size, which is a common trap in magnet calculations.'],
+  ['Force without a gap / weight of one magnet',v=>v>500,'A neodymium magnet holds many hundreds of times its own weight, which is why these are dangerous: a pair snapping together breaks fingers, and large ones have killed people.'],
+  ['Limit for long magnets, B\u00b2A/2\u00b5\u2080 (N)',(v,p,m)=>typeof m['Force without a gap (N)']==='number'&&v>1.3*m['Force without a gap (N)'],'The Maxwell stress limit is well above the actual force, because these magnets are too short: the flux leaks out of the sides rather than crossing the gap. Making a magnet longer than its diameter is what approaches that limit.'],
+  ['Carries at this gap (kg)',(v,p,m)=>typeof m['Force without a gap (N)']==='number'&&m['Holding force (N)']<0.3*m['Force without a gap (N)'],'Most of the holding force has been lost to a small gap: a sheet of paper costs a magnet a third of its grip. That steep fall is why magnetic latches are machined flat.']]});
+
+A('two-dipoles',{page:'em_magnets',
+ try:'turn one dipole sideways and watch the energy change sign.',
+ ok:'Two electron spins 2 nm apart: 3.3 MHz of dipolar coupling.',
+ start:'Megahertz of dipolar coupling, which is exactly the regime of DEER and of spin labelling: the coupling goes as one over the cube of the distance, and measuring it gives the distance to within an angstrom or two. That is the lab’s own stock in trade. A few hundred microtesla, comparable with the Earth’s field: this is the scale of the local fields that broaden an EPR line and that drive spin relaxation in a solid.',
+ rules:[
+  ['Energy (positive is unfavourable)',v=>typeof v==='string'&&v.indexOf('MHz')>=0,'Megahertz of dipolar coupling, which is exactly the regime of DEER and of spin labelling: the coupling goes as one over the cube of the distance, and measuring it gives the distance to within an angstrom or two. That is the lab\u2019s own stock in trade.'],
+  ['Field of the first at the second',(v,p)=>typeof v==='string'&&v.indexOf('\u00b5T')>=0,'A few hundred microtesla, comparable with the Earth\u2019s field: this is the scale of the local fields that broaden an EPR line and that drive spin relaxation in a solid.'],
+  ['Torque on the second dipole',(v,p)=>Math.abs(v)>0,'A torque, so the second dipole is not at rest: left free it would swing to the orientation of minimum energy. In a solid the lattice prevents that, which is why dipolar coupling survives as a static splitting.'],
+  ['Second dipole rests at (\u00b0)',(v,p)=>Math.abs(((v-p.b)%360+360)%360)>5,'The second dipole is not at its resting orientation, so it feels a torque and would swing. The angular pattern of the dipolar interaction has its magic angle at 54.7 degrees, where the coupling vanishes entirely, and magic angle spinning lives on that.']]});
+
+A('vector-potential',{page:'em_magnets',
+ try:'put the path beside the coil instead of around it and watch the integral vanish.',
+ ok:'No field at the electron, and still a 137 degree phase shift.',
+ start:'A measurable fringe shift from a region the electron never enters. Tonomura confirmed it in 1986 with a superconductor-shielded toroid, which closed the last loophole about stray fields.',
+ rules:[
+  ['Magnetic field at this distance (mT)',(v,p,m)=>Math.abs(v)<1e-12&&Math.abs(m['Vector potential there (T m)'])>0,'There is no magnetic field where the electron goes, and the vector potential is nonetheless not zero. Aharonov and Bohm pointed out in 1959 that this is measurable, which settled that the potential is more than bookkeeping.'],
+  ['Shift of the interference stripes (stripes)',v=>Math.abs(v)>0.1,'A measurable fringe shift from a region the electron never enters. Tonomura confirmed it in 1986 with a superconductor-shielded toroid, which closed the last loophole about stray fields.'],
+  ['Integral along the path (T m\u00b2)',(v,p)=>typeof p.L==='string'&&p.L.indexOf('beside')>=0&&Math.abs(v)<1e-20,'A path that does not enclose the coil gives zero, as it must: only the enclosed flux counts. The shift is topological, which is why it is exactly periodic in the flux quantum.'],
+  ['Flux in the coil (flux quanta h/e)',v=>Math.abs(v-Math.round(v))<0.02,'A whole number of flux quanta, so the phase shift is a multiple of two pi and nothing is seen. The effect is periodic, and that periodicity is what makes it a measurement of flux rather than of field.']]});
+
+A('halbach-array',{page:'em_magnets',
+ try:'switch to alternating poles and watch the one-sidedness disappear.',
+ ok:'A Halbach row: ten times more field above than below.',
+ start:'The field is many times stronger on one side, which is the whole point of the arrangement: the rotating magnetization adds on one face and cancels on the other. Halbach found it for particle beams in the 1970s, and fridge magnets have used it ever since. The field decays within about one magnet width, as a Halbach array must: the period of the magnetization sets the decay length. Making the field reach further means making the magnets larger, not stronger.',
+ rules:[
+  ['Above / below',v=>v>5,'The field is many times stronger on one side, which is the whole point of the arrangement: the rotating magnetization adds on one face and cancels on the other. Halbach found it for particle beams in the 1970s, and fridge magnets have used it ever since.'],
+  ['Above / below',v=>v<1.5,'No one-sidedness here, because the magnetization does not rotate: alternating poles give a symmetric field. The quarter-turn progression is what breaks the symmetry.'],
+  ['Field falls to 1/e within (mm)',(v,p)=>v<1.5*p.w,'The field decays within about one magnet width, as a Halbach array must: the period of the magnetization sets the decay length. Making the field reach further means making the magnets larger, not stronger.'],
+  ['Magnetic pressure on iron above (kPa)',v=>v>50,'Tens of kilopascals of magnetic pressure, which is how maglev and magnetic bearings carry load. The pressure is the field squared over twice mu-zero, and one tesla gives about four atmospheres.']]});
+
+A('crossed-fields',{page:'em_magnets',
+ try:'tune the speed until the particle goes straight through.',
+ ok:'An E over B drift of 2000 km/s, independent of charge and mass.',
+ start:'The drift is exactly E over B, with no dependence on charge, mass or speed. Every species drifts together, which is why this drift carries no current and why it dominates the magnetosphere.',
+ rules:[
+  ['Drift speed E/B (km/s)',(v,p,m)=>typeof m['Drift speed, simulated (km/s)']==='number'&&Math.abs(v-m['Drift speed, simulated (km/s)'])<0.01*Math.max(1,v),'The drift is exactly E over B, with no dependence on charge, mass or speed. Every species drifts together, which is why this drift carries no current and why it dominates the magnetosphere.'],
+  ['Speed that goes straight through (km/s)',(v,p,m)=>Math.abs(p.v-v)<0.02*v,'The particle passes straight through: electric and magnetic forces cancel. That is a velocity selector, and Thomson used exactly this balance in 1897 to get the charge-to-mass ratio of the electron.'],
+  ['Extra drift from the uneven field, formula (km/s)',v=>Math.abs(v)>1,'A gradient drift on top of the E-cross-B one, and this one does depend on charge: electrons and ions drift apart. That separation is what drives the ring current in the magnetosphere.'],
+  ['Radius of the circles',(v,p)=>typeof v==='string'&&(v.indexOf('\u00b5m')>=0||v.indexOf('nm')>=0),'A gyroradius of microns or less, so the particle is tightly magnetized. Whether the gyroradius is small compared with the apparatus decides whether the guiding-centre picture works at all.']]});
+
+A('magnetic-mirror',{page:'em_magnets',
+ try:'tip the motion inside the loss cone and watch the particle escape.',
+ ok:'Trapped, with a turning point halfway along, and the moment conserved to 0.02 per cent.',
+ start:'The magnetic moment holds to a part in a thousand, which is what makes the whole picture work. It is an adiabatic invariant rather than a conserved quantity, and conserved only approximately and only while the field varies slowly.',
+ rules:[
+  ['Expected',v=>typeof v==='string'&&v.indexOf('trapped')<0,'The pitch angle lies inside the loss cone, so the particle escapes out of the end. The cone depends only on the mirror ratio and not on energy, which is why a magnetic bottle leaks the same fraction of any plasma.'],
+  ['Largest change of the magnetic moment (%)',v=>v>5,'The magnetic moment is not conserved here, because the field changes appreciably within one gyration. Adiabatic invariance needs a slow change, and when it fails the mirror no longer confines.'],
+  ['Largest change of the magnetic moment (%)',v=>v<0.1,'The magnetic moment holds to a part in a thousand, which is what makes the whole picture work. It is an adiabatic invariant rather than a conserved quantity, and conserved only approximately and only while the field varies slowly.'],
+  ['Share of particles held, all directions equal (%)',v=>v<50,'Fewer than half the particles are held, from a low mirror ratio. That leakage is why mirror machines lost out to tokamaks for fusion: the loss cone refills by scattering and cannot be closed.']]});
+
+A('mass-spectrometer',{page:'em_magnets',
+ try:'look at whether carbon monoxide and nitrogen can be told apart.',
+ ok:'A resolving power near a thousand: neon isotopes well separated.',
+ start:'A resolving power near a thousand: neon isotopes well separated.',
+ rules:[
+  ['Closest pair is separated',v=>typeof v==='string'&&v.indexOf('yes')<0,'The closest pair overlaps at this resolving power. Carbon monoxide and nitrogen both sit at mass 28 and differ by 0.011 u, so telling them apart needs a resolving power of about 2500: that is the standard benchmark for high resolution.'],
+  ['Resolving power, mass / width',v=>v>3000,'A resolving power in the thousands, which separates species of the same nominal mass by their mass defect. That is how an exact molecular formula is read off a spectrum.'],
+  ['Needed for the closest pair',(v,p,m)=>typeof m['Resolving power, mass / width']==='number'&&v>m['Resolving power, mass / width'],'More resolving power is needed than this instrument has. Narrowing the slits buys resolution at the cost of signal, which is the permanent trade of the technique.'],
+  ['Speed of the first ion (km/s)',v=>v>1000,'Over a thousand kilometres a second, which is a thousandth of light speed and still entirely non-relativistic. A sector instrument separates by momentum per charge, so the accelerating voltage and the field both enter.']]});
+
+A('cyclotron',{page:'em_magnets',
+ try:'raise the field until relativity puts the particle out of step.',
+ ok:'Protons to 9.7 MeV in 26 turns, just reaching the edge.',
+ start:'Protons to 9.7 MeV in 26 turns, just reaching the edge.',
+ rules:[
+  ['The particle',v=>typeof v==='string'&&v.indexOf('reaches')<0,'The particle never gets out: it has slipped out of phase with the accelerating voltage. As it gains energy it gets heavier and turns more slowly, and that is the relativistic limit Lawrence\u2019s cyclotron ran into at about 20 MeV.'],
+  ['Same without relativity (MeV)',(v,p,m)=>typeof m['Final energy (MeV)']==='number'&&Math.abs(v-m['Final energy (MeV)'])>0.02*v,'Relativity already shifts the final energy measurably. The synchrocyclotron sweeps the frequency to follow it and the isochronous cyclotron shapes the field instead; both were answers to this one problem.'],
+  ['Field needed at the edge / field in the middle',v=>v>1.02,'The field has to rise towards the edge to keep the turning frequency constant, which is what an isochronous cyclotron does. A rising field defocuses vertically, so the pole faces are shaped in sectors to win the focusing back.'],
+  ['Final speed / speed of light',v=>v>0.3,'Above a third of light speed, where the relativistic mass increase is tens of per cent. An electron cyclotron is hopeless for this reason: electrons are relativistic at a few hundred keV, which is why betatrons and linacs are used for them.']]});
 })();
