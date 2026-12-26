@@ -7250,4 +7250,86 @@ A('heart-field',{page:'mag_induction',
   ['Events needed for signal / noise = 3',v=>v>100,'Hundreds of averaged events are needed, which is ordinary for evoked responses and impossible for a single heartbeat. What can be measured in one shot and what needs averaging is the practical divide in this field.'],
   ['Depth from this distance (cm)',(v,p)=>Math.abs(v-p.d)<0.3*p.d,'The spacing of the two extrema recovers the depth of the current dipole, which is the simplest form of source localization: the field pattern above the body encodes where the current is.'],
   ['Signal / noise',v=>v<3,'Below a usable signal-to-noise. More averaging, a quieter sensor or a shallower source are the options, and only the first is usually available.']]});
+
+/* Quantum Chemistry Academy: the self-consistent field */
+
+A('gaussian-basis',{page:'qchem_scf',
+ try:'drop to one Gaussian and look at the density at the nucleus.',
+ ok:'Three Gaussians: eight kilojoules out, and the cusp still missing.',
+ start:'The density at the nucleus is well short, because a sum of Gaussians is flat there while the true orbital has a cusp. No number of Gaussians fixes that, which is why properties at the nucleus — hyperfine couplings among them — need specially built basis sets. Better than 0.999 overlap, which is why the Gaussian approximation is tolerated at all. The shape is right nearly everywhere; it is wrong exactly where the cusp is.',
+ rules:[
+  ['Density at the nucleus, share of the exact (%)',v=>v<90,'The density at the nucleus is well short, because a sum of Gaussians is flat there while the true orbital has a cusp. No number of Gaussians fixes that, which is why properties at the nucleus — hyperfine couplings among them — need specially built basis sets.'],
+  ['Error (kJ/mol)',v=>v<2,'Within a couple of kilojoules of the exact energy. The energy is forgiving: it is an integral over all space, so the small region near the nucleus where the fit is worst contributes little.'],
+  ['Overlap with the exact orbital',v=>v>0.999,'Better than 0.999 overlap, which is why the Gaussian approximation is tolerated at all. The shape is right nearly everywhere; it is wrong exactly where the cusp is.'],
+  ['Error (kJ/mol)',v=>v>50,'Tens of kilojoules out. One or two Gaussians cannot reproduce both the peak and the tail of an exponential, and chemistry happens in the tail.']]});
+
+A('hartree-fock',{page:'qchem_scf',
+ try:'stretch the bond by half and watch the virial ratio drift from two.',
+ ok:'Water in 6-31G: thirteen basis functions and a dipole well above experiment.',
+ start:'Hartree-Fock overestimates the dipole of water: 1.85 debye is the measured value. Neglecting correlation makes the wavefunction too ionic, and that bias runs through most Hartree-Fock properties. A positive LUMO energy, which is normal for Hartree-Fock in a small basis: the virtual orbital describes an electron added to the neutral molecule’s field rather than an anion, so it is not an electron affinity.',
+ rules:[
+  ['Virial ratio \u2212V/T',v=>Math.abs(v-2)>0.01,'The virial ratio has drifted from two, which means the geometry is not at the variational minimum for this basis. At equilibrium a well-converged calculation gives exactly two, so this is a useful check that nothing has gone wrong.'],
+  ['Dipole moment (D)',(v,p)=>typeof p.m==='string'&&p.m.indexOf('H\u2082O')>=0&&v>2.2,'Hartree-Fock overestimates the dipole of water: 1.85 debye is the measured value. Neglecting correlation makes the wavefunction too ionic, and that bias runs through most Hartree-Fock properties.'],
+  ['Two-electron integrals',v=>v>100000,'More than a hundred thousand integrals, growing as the fourth power of the basis. That scaling is what the screening experiment is about and what made early quantum chemistry an exercise in disk management.'],
+  ['LUMO (eV)',v=>v>0,'A positive LUMO energy, which is normal for Hartree-Fock in a small basis: the virtual orbital describes an electron added to the neutral molecule\u2019s field rather than an anion, so it is not an electron affinity.']]});
+
+A('scf-convergence',{page:'qchem_scf',
+ try:'compare the plain iteration with DIIS at a stretched geometry.',
+ ok:'Plain iteration fails in sixty cycles; DIIS converges in fourteen.',
+ start:'The plain iteration does not converge at all. It oscillates between two densities, each the best answer to the other, and that is the ordinary failure mode of a bare self-consistent field at a stretched geometry. DIIS converges several times faster than damping. It extrapolates from the error vectors of past iterations rather than slowing the step, which is why it has been the default since Pulay introduced it in 1980.',
+ rules:[
+  ['Cycles, plain',v=>typeof v==='string'&&v.indexOf('not')>=0,'The plain iteration does not converge at all. It oscillates between two densities, each the best answer to the other, and that is the ordinary failure mode of a bare self-consistent field at a stretched geometry.'],
+  ['Cycles, DIIS',(v,p,m)=>Number(v)>0&&Number(m['Cycles, damped'])>0&&Number(v)<0.5*Number(m['Cycles, damped']),'DIIS converges several times faster than damping. It extrapolates from the error vectors of past iterations rather than slowing the step, which is why it has been the default since Pulay introduced it in 1980.'],
+  ['HOMO\u2013LUMO gap (eV)',v=>v<3,'A small gap, which is the real reason for the trouble: nearly degenerate occupied and virtual orbitals make the iteration unstable, and the fix is a better algorithm or a better starting guess.'],
+  ['Swing of the plain iteration at the end (hartree)',v=>v>0.1,'The plain iteration is swinging by more than a tenth of a hartree between cycles. Worth looking at which orbitals are swapping: this is usually two levels trading occupancy.']]});
+
+A('basis-set-limit',{page:'qchem_scf',
+ try:'reduce the basis to two functions and watch the error grow a hundredfold.',
+ ok:'A kilojoule from the Hartree-Fock limit, and a hundred still missing.',
+ start:'The correlation energy is far larger than the remaining basis-set error, which is the central fact of the subject: converging Hartree-Fock perfectly still leaves the harder problem untouched.',
+ rules:[
+  ['Correlation energy (kJ/mol)',(v,p,m)=>Math.abs(v)>50*Math.abs(m['Error of the largest set (kJ/mol)']),'The correlation energy is far larger than the remaining basis-set error, which is the central fact of the subject: converging Hartree-Fock perfectly still leaves the harder problem untouched.'],
+  ['Error of the largest set (kJ/mol)',v=>v>20,'Twenty kilojoules or more from the Hartree-Fock limit, so the basis is the limiting error here rather than the method. Both have to be converged, and in that order.'],
+  ['Ratio of the exponents',v=>v>5,'A wide spacing between exponents, which leaves gaps in the radial description. Even-tempered sets use a ratio nearer two or three for this reason.'],
+  ['Error of the largest set (kJ/mol)',v=>v<0.5,'Essentially at the Hartree-Fock limit. For an atom with a few s functions that is achievable; for a molecule it is not, which is why extrapolation schemes exist.']]});
+
+A('superposition-error',{page:'qchem_scf',
+ try:'switch to the smaller basis and watch the false attraction grow.',
+ ok:'A thirteen kilojoule binding that is entirely superposition error.',
+ start:'The superposition error exceeds the apparent binding, so the uncorrected curve is a basis-set artefact rather than a bond. Each monomer borrows the other’s functions and lowers its own energy, and nothing physical has happened. The corrected and uncorrected minima sit at different distances, so the error changes the geometry as well as the energy. Counterpoise correction has to be applied along the whole curve, not at one point.',
+ rules:[
+  ['Superposition error (kJ/mol)',(v,p,m)=>Math.abs(v)>Math.abs(m['Binding, uncorrected (kJ/mol)']),'The superposition error exceeds the apparent binding, so the uncorrected curve is a basis-set artefact rather than a bond. Each monomer borrows the other\u2019s functions and lowers its own energy, and nothing physical has happened.'],
+  ['Distances of these points (\u00c5)',(v,p)=>typeof v==='string','The corrected and uncorrected minima sit at different distances, so the error changes the geometry as well as the energy. Counterpoise correction has to be applied along the whole curve, not at one point.'],
+  ['Binding, corrected (kJ/mol)',v=>v<0,'After correction there is no binding at all. For a dispersion-bound pair that is expected at this level: Hartree-Fock has no dispersion, so a correct calculation of it gives nothing.'],
+  ['Superposition error (kJ/mol)',v=>Math.abs(v)<1,'Barely any superposition error, which means the basis is large enough that neither monomer needs its partner\u2019s functions. That is the only real cure.']]});
+
+A('koopmans',{page:'qchem_scf',
+ try:'compare the orbital energy with the actual energy difference.',
+ ok:'Koopmans is a volt too high; the energy difference is a volt and a half too low.',
+ start:'More than one and a half volts of orbital relaxation, which is what Koopmans’ theorem neglects by assuming the remaining orbitals do not move. It makes the ionization energy too large, and correlation error pushes the other way. Koopmans does better than the explicit energy difference, which happens more often than it should: relaxation and correlation errors have opposite signs and partly cancel. The agreement is a cancellation, not an accuracy.',
+ rules:[
+  ['Relaxation energy of the ion (eV)',v=>v>1.5,'More than one and a half volts of orbital relaxation, which is what Koopmans\u2019 theorem neglects by assuming the remaining orbitals do not move. It makes the ionization energy too large, and correlation error pushes the other way.'],
+  ['Error of Koopmans (eV)',(v,p,m)=>Math.abs(v)<Math.abs(m['Error of the energy difference (eV)']),'Koopmans does better than the explicit energy difference, which happens more often than it should: relaxation and correlation errors have opposite signs and partly cancel. The agreement is a cancellation, not an accuracy.'],
+  ['Error of Koopmans (eV)',v=>Math.abs(v)>2,'More than two volts out. Koopmans is a guide to the ordering of photoelectron bands rather than to their positions, and for some molecules it gets even the ordering wrong.'],
+  ['Different valence levels',v=>v>5,'Several distinct valence levels, which is what a photoelectron spectrum resolves. Assigning those bands to orbitals is the historical use of this theorem.']]});
+
+A('broken-symmetry',{page:'qchem_scf',
+ try:'come in below the Coulson-Fischer point and watch the two solutions merge.',
+ ok:'Past the Coulson-Fischer point: the unrestricted solution is lower and spin-contaminated.',
+ start:'The unrestricted solution is spin-contaminated: it is not an eigenfunction of total spin. That is the price of breaking symmetry to get the dissociation right, and it is the same trick used for antiferromagnetic coupling in the exchange experiment. The restricted curve underestimates the bond energy, and at long range it fails completely: it keeps the electrons paired and dissociates to ions. This is the classic illustration of why a single determinant is not enough.',
+ rules:[
+  ['\u27e8S\u00b2\u27e9 at this distance',v=>v>0.2,'The unrestricted solution is spin-contaminated: it is not an eigenfunction of total spin. That is the price of breaking symmetry to get the dissociation right, and it is the same trick used for antiferromagnetic coupling in the exchange experiment.'],
+  ['Coulson\u2013Fischer point (\u00c5)',(v,p,m)=>typeof m['\u27e8S\u00b2\u27e9 at this distance']==='number'&&m['\u27e8S\u00b2\u27e9 at this distance']<0.01,'Still inside the Coulson-Fischer point, where the restricted and unrestricted solutions are identical. The symmetry breaks only when the bond is stretched enough that the paired solution stops being a minimum.'],
+  ['Bond energy, RHF curve (eV)',(v,p,m)=>v<0.85*m['Measured bond energy (eV)'],'The restricted curve underestimates the bond energy, and at long range it fails completely: it keeps the electrons paired and dissociates to ions. This is the classic illustration of why a single determinant is not enough.'],
+  ['Triplet share (%)',v=>v>40,'Nearly half triplet character. At full dissociation the broken-symmetry solution is an equal mixture of singlet and triplet, which gives the right energy and the wrong wavefunction.']]});
+
+A('integral-screening',{page:'qchem_scf',
+ try:'lengthen the chain and compare the two growth exponents.',
+ ok:'Only a quarter of the integrals survive the threshold at sixteen atoms.',
+ start:'The significant integrals grow more slowly than the formal fourth power, which is what makes large calculations possible at all: overlap falls off exponentially with distance, so most integrals in an extended system are negligible by construction.',
+ rules:[
+  ['Growth of the important ones: power of N',(v,p,m)=>v<m['Growth of all integrals: power of N']-1,'The significant integrals grow more slowly than the formal fourth power, which is what makes large calculations possible at all: overlap falls off exponentially with distance, so most integrals in an extended system are negligible by construction.'],
+  ['Share that must be computed (%)',v=>v<20,'Under a fifth of the integrals are needed. In a large enough molecule the count becomes quadratic and then linear, which is the basis of every linear-scaling method.'],
+  ['Share that must be computed (%)',v=>v>80,'Almost every integral survives, because the atoms are packed closely or the threshold is tight. Screening only helps once the system is larger than the range of the overlap.'],
+  ['Largest neglected integral is below',(v,p)=>p.t>-6,'A loose threshold. Screening errors accumulate across millions of integrals, so a threshold that looks safe for one can spoil the total energy.']]});
 })();
