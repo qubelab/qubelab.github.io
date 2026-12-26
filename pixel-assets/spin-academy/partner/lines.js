@@ -7516,4 +7516,116 @@ A('dispersion-force',{page:'qchem_correlation',
   ['Coupled oscillators at this distance (meV)',(v,p,m)=>Math.abs(v-m['\u2212C\u2086/R\u2076 (meV)'])<0.05*Math.abs(v),'The coupled-oscillator model reproduces the inverse sixth power exactly at long range. That agreement is the derivation of the dispersion law rather than an analogy to it.'],
   ['Measured well depth (meV)',(v,p,m)=>Math.abs(m['\u2212C\u2086/R\u2076 at the measured distance (meV)'])>1.2*v,'At the equilibrium distance the inverse sixth power overshoots the real well depth, because exchange repulsion has already set in. The asymptotic form is only asymptotic.'],
   ['Coupled oscillators at this distance (meV)',(v,p)=>p.R>7,'At long range the attraction is a fraction of a millielectronvolt, well below kT at room temperature. Dispersion matters because it accumulates over many atom pairs, not because any one pair is strong.']]});
+
+/* Quantum Chemistry Academy: magnetic properties */
+
+A('hyperfine-coupling',{page:'qchem_magnetic',
+ try:'compare the unprojected coupling with the measured one.',
+ ok:'Methyl: the raw coupling is three times too large, and projection repairs it.',
+ start:'The raw coupling is more than twice the measured value. Hyperfine couplings are the hardest common property to compute: they sample the density at a single point, where a Gaussian basis is weakest and spin contamination is worst. The projected proton coupling has the right sign and roughly the right size. The negative sign is the point: there is no spin on the hydrogen at all, and the coupling comes from spin polarization of the C-H bond.',
+ rules:[
+  ['\u27e8S\u00b2\u27e9 (pure doublet: 0.75)',v=>v>0.78,'Spin contamination in the doublet, which inflates the hyperfine couplings badly. The unrestricted wavefunction mixes in quartet character, and the Fermi contact term is exquisitely sensitive to it.'],
+  ['\u00b9\u00b3C: unrestricted Hartree\u2013Fock (mT)',(v,p,m)=>Math.abs(v)>2*Math.abs(m['\u00b9\u00b3C: measured (mT)']),'The raw coupling is more than twice the measured value. Hyperfine couplings are the hardest common property to compute: they sample the density at a single point, where a Gaussian basis is weakest and spin contamination is worst.'],
+  ['\u00b9H: after spin projection (mT)',(v,p,m)=>v*m['\u00b9H: measured (mT)']>0&&Math.abs(Math.abs(v)-Math.abs(m['\u00b9H: measured (mT)']))<0.8,'The projected proton coupling has the right sign and roughly the right size. The negative sign is the point: there is no spin on the hydrogen at all, and the coupling comes from spin polarization of the C-H bond.'],
+  ['Unpaired spin on the first atom, Mulliken',v=>v>1.2,'More than one unpaired electron on a single atom in a doublet, which is spin polarization showing up as a population artefact: alpha and beta electrons have different spatial orbitals, and the excess has to be compensated elsewhere.']]});
+
+A('spin-density-aromatic',{page:'qchem_magnetic',
+ try:'set McLachlan\u2019s lambda to zero and watch the negative spin densities vanish.',
+ ok:'Naphthalene anion: couplings within a few per cent of the measured ones.',
+ start:'A negative spin density, which simple Hückel theory cannot produce: a squared coefficient is never negative. McLachlan’s correction adds the spin polarization that makes it possible, and the experiment demands it. Within a few hundredths of a millitesla of the measured coupling, from a model with one empirical constant. The McConnell relation connecting spin density to coupling is why EPR reads out pi systems so directly.',
+ rules:[
+  ['Smallest spin density',v=>v<-0.01,'A negative spin density, which simple Hückel theory cannot produce: a squared coefficient is never negative. McLachlan\u2019s correction adds the spin polarization that makes it possible, and the experiment demands it.'],
+  ['Coupling of 4 H, position 1 (mT)',(v,p,m)=>Math.abs(v-m['Measured, position 1 (mT)'])<0.05,'Within a few hundredths of a millitesla of the measured coupling, from a model with one empirical constant. The McConnell relation connecting spin density to coupling is why EPR reads out pi systems so directly.'],
+  ['Number of lines',v=>v>40,'Dozens of lines, which is why these spectra were historically simulated rather than assigned by hand. The pattern is set entirely by the sets of equivalent protons.'],
+  ['Sum of the spin densities',v=>Math.abs(v-1)>0.01,'The spin densities no longer sum to one, which they must for one unpaired electron. That is a diagnostic of the parameterization rather than of the molecule.']]});
+
+A('g-values',{page:'qchem_magnetic',
+ try:'reduce the covalency and watch g move further from the free-electron value.',
+ ok:'Copper(II): g parallel at 2.32, well above the free-electron value.',
+ start:'g lies above the free-electron value, which identifies a more than half-filled shell: a hole rather than an electron. The sign of the g shift is the first thing read from an EPR spectrum, and it fixes the electron count.',
+ rules:[
+  ['Spin\u2013orbit level mixing',v=>typeof v==='string'&&v.indexOf('above')>=0,'g lies above the free-electron value, which identifies a more than half-filled shell: a hole rather than an electron. The sign of the g shift is the first thing read from an EPR spectrum, and it fixes the electron count.'],
+  ['g\u2225',(v,p,m)=>Math.abs(v-m['g\u2225 from perturbation theory'])>0.02,'The exact diagonalization and the perturbation formula disagree, which happens when the spin-orbit coupling is not small against the ligand-field splitting. The familiar g = 2.0023 + 8\u03bb/\u0394 expression is first order only.'],
+  ['g\u2225',(v,p,m)=>Math.abs(v-m['Free electron'])<0.02,'g is almost at the free-electron value, which means little orbital angular momentum: either a light atom, or an orbitally non-degenerate ground state well separated from everything else. Organic radicals sit here.'],
+  ['Resonance fields \u2225 and \u22a5 (mT)',(v,p)=>p.f>20,'At high frequency the two features separate widely in field, which is exactly why high-field EPR resolves g anisotropy that X-band cannot. The g difference is a ratio, so the field splitting grows with frequency.']]});
+
+A('tanabe-sugano',{page:'qchem_magnetic',
+ try:'reduce the ligand field and watch the ground state change spin.',
+ ok:'Chromium(III) at a large field strength: three spin-allowed bands.',
+ start:'A large field-to-repulsion ratio, which puts this ion on the strong-field side of the diagram. Where the ground state changes along that axis is the spin crossover the next experiments explore. A spin-forbidden line below the first allowed band, which is the ruby R line: narrow, long-lived and almost independent of the ligand field. That insensitivity is what made the ruby laser possible.',
+ rules:[
+  ['Ground state',(v,p,m)=>typeof v==='string'&&m['\u0394 / B']>20,'A large field-to-repulsion ratio, which puts this ion on the strong-field side of the diagram. Where the ground state changes along that axis is the spin crossover the next experiments explore.'],
+  ['First spin-forbidden line (cm\u207b\u00b9)',(v,p,m)=>v<m['Spin-allowed band 1 (cm\u207b\u00b9)'],'A spin-forbidden line below the first allowed band, which is the ruby R line: narrow, long-lived and almost independent of the ligand field. That insensitivity is what made the ruby laser possible.'],
+  ['\u0394 / B',v=>v<10,'A weak field relative to the electron repulsion, so Hund\u2019s rules still govern the ground state. The Tanabe-Sugano diagram is a map of that competition and nothing else.'],
+  ['Spin-allowed band 1 (cm\u207b\u00b9)',(v,p,m)=>Math.abs(v-m['Ligand field \u0394 (cm\u207b\u00b9)'])<100,'The first band sits at the ligand field splitting itself, which is why this ion is the textbook case: one absorption maximum gives \u0394 directly, with no fitting.']]});
+
+A('zero-field-splitting',{page:'qchem_magnetic',
+ try:'reverse the distortion and watch the easy direction turn.',
+ ok:'Nickel(II): a few wavenumbers of splitting, with the spin preferring the plane.',
+ start:'More than a wavenumber of splitting, which is larger than an X-band quantum: the EPR transitions move out of reach and the spectrum must be taken at high frequency or in parallel mode.',
+ rules:[
+  ['Preferred direction',v=>typeof v==='string'&&v.indexOf('axis')>=0,'An easy axis rather than an easy plane, which is the requirement for a single-molecule magnet: the barrier to reversal exists only if the spin prefers one axis. The sign of D decides it, and a compression and an elongation give opposite signs.'],
+  ['Barrier against reversal |D|S\u00b2 (cm\u207b\u00b9)',v=>v>10,'A real barrier against spin reversal. Raising it is the whole design programme of single-molecule magnets, and it needs large spin, large anisotropy and both at once.'],
+  ['Zero-field splitting D (cm\u207b\u00b9)',v=>Math.abs(v)>1,'More than a wavenumber of splitting, which is larger than an X-band quantum: the EPR transitions move out of reach and the spectrum must be taken at high frequency or in parallel mode.'],
+  ['D (GHz)',(v,p,m)=>Math.abs(v)<10,'A splitting of a few gigahertz, comparable with the microwave quantum. This is the regime where the zero-field splitting and the Zeeman term compete and the spectrum is at its most informative.']]});
+
+A('exchange-coupling',{page:'qchem_magnetic',
+ try:'separate the atoms and watch the coupling fall off exponentially.',
+ ok:'Two hydrogen atoms at 2.6 angstroms: about a thousand wavenumbers of exchange.',
+ start:'The exchange falls by roughly an order of magnitude per angstrom. That steep decay is why the exchange coupling in a radical pair can be tuned against the dipolar coupling: one falls exponentially and the other as the inverse cube. The broken-symmetry estimate is within ten per cent of the exact splitting. That approach is how exchange couplings are computed for real magnetic molecules, where an exact treatment is out of reach.',
+ rules:[
+  ['Decay constant \u03b2 (\u00c5\u207b\u00b9)',v=>v>2,'The exchange falls by roughly an order of magnitude per angstrom. That steep decay is why the exchange coupling in a radical pair can be tuned against the dipolar coupling: one falls exponentially and the other as the inverse cube.'],
+  ['From broken symmetry, spin-projected (cm\u207b\u00b9)',(v,p,m)=>Math.abs(v-m['Triplet \u2212 singlet, exact in the basis (cm\u207b\u00b9)'])<0.1*Math.abs(m['Triplet \u2212 singlet, exact in the basis (cm\u207b\u00b9)']),'The broken-symmetry estimate is within ten per cent of the exact splitting. That approach is how exchange couplings are computed for real magnetic molecules, where an exact treatment is out of reach.'],
+  ['\u27e8S\u00b2\u27e9 of the broken-symmetry state',v=>v>0.9,'The broken-symmetry state is close to a fifty-fifty singlet-triplet mixture, which is the fully localized limit. Which projection formula to use depends on exactly this, and the two in the list differ by a factor approaching two.'],
+  ['The same as a frequency (GHz)',v=>v>1000,'Terahertz-scale exchange, which is enormous on the EPR scale: the singlet and triplet are separated far beyond anything a magnetic field can bridge. A compass needs this down in the microtesla range of coupling, which means a much longer distance.']]});
+
+A('spin-crossover',{page:'qchem_magnetic',
+ try:'remove the cooperativity and watch the hysteresis close.',
+ ok:'An abrupt transition with five kelvin of hysteresis.',
+ start:'Hysteresis, which needs cooperativity: the switching of one molecule has to help its neighbours switch. A crystal gives it through elastic strain, and a solution never does. The switching temperature is the enthalpy over the entropy, as it must be: the transition is entropy-driven, and the entropy comes mostly from the softer vibrations of the high-spin state rather than from the spin degeneracy.',
+ rules:[
+  ['Kind of transition',v=>typeof v==='string'&&v.indexOf('hysteresis')>=0,'Hysteresis, which needs cooperativity: the switching of one molecule has to help its neighbours switch. A crystal gives it through elastic strain, and a solution never does.'],
+  ['\u0393 needed for hysteresis: 2RT\u00bd (kJ/mol)',(v,p)=>p.G<v,'The cooperativity is below the threshold for hysteresis, so the transition is gradual however sharp it looks. The criterion is exactly the mean-field one, and it is the same algebra as any first-order transition.'],
+  ['Switching temperature T\u00bd (K)',(v,p,m)=>Math.abs(v-p.H*1000/p.S)<1,'The switching temperature is the enthalpy over the entropy, as it must be: the transition is entropy-driven, and the entropy comes mostly from the softer vibrations of the high-spin state rather than from the spin degeneracy.'],
+  ['Width from 20 % to 80 % (K)',v=>v>40,'A transition spread over tens of kelvin, which is the gradual, non-cooperative case: each molecule switches on its own and the ensemble follows a Boltzmann curve. A trapped fraction or a solution measurement looks like this.']]});
+
+A('ring-current',{page:'qchem_magnetic',
+ try:'move the proton above the plane and watch the shift change sign.',
+ ok:'A deshielding of 1.5 ppm, which puts benzene\u2019s protons near 7 ppm.',
+ start:'The simple ring-current model reproduces the measured shift to a few tenths of a ppm. It is a classical current loop and nothing more, which is why it survives as a working picture.',
+ rules:[
+  ['Effect',v=>typeof v==='string'&&v.indexOf('shielding')>=0&&v.indexOf('de')<0,'Shielded rather than deshielded, which is what happens above the ring: the induced field opposes the applied one there and reinforces it in the plane. The same current explains the aromatic protons at 7 ppm and the inner protons of [18]annulene at minus 3.'],
+  ['H1\u2013H6: \u03b4 = 5.6 + ring current (ppm)',(v,p,m)=>Math.abs(v-m['H1\u2013H6: measured \u03b4 (ppm)'])<0.4,'The simple ring-current model reproduces the measured shift to a few tenths of a ppm. It is a classical current loop and nothing more, which is why it survives as a working picture.'],
+  ['Shift from the ring current here (ppm)',v=>Math.abs(v)<0.2,'Almost no ring-current contribution at this position, so the shift would be set by local effects alone. The current\u2019s reach is short: it falls off as the inverse cube.'],
+  ['Shift from the ring current here (ppm)',v=>v>3,'A large deshielding, which is where the aromaticity criteria based on nucleus-independent chemical shift come from. Whether that makes a good definition of aromaticity is argued to this day.']]});
+
+A('diamagnetic-shielding',{page:'qchem_magnetic',
+ try:'raise the atomic number and watch the inner shell dominate.',
+ ok:'Carbon: 259 ppm of shielding, three quarters of it from the 1s shell.',
+ start:'Most of the shielding comes from the innermost shell, which is why the absolute shielding is almost a property of the atom rather than of its chemistry. Chemical shifts are the small remainder, and that is why they are measured relative to a reference. A valence electron contributes a small fraction of the total shielding. The shielding goes as the inverse radius, so the tightly bound electrons dominate and the chemistry lives in the parts per million.',
+ rules:[
+  ['Share of the inner 1s shell (%)',v=>v>70,'Most of the shielding comes from the innermost shell, which is why the absolute shielding is almost a property of the atom rather than of its chemistry. Chemical shifts are the small remainder, and that is why they are measured relative to a reference.'],
+  ['Contribution of one 2p electron (ppm)',(v,p,m)=>v<0.1*m['Diamagnetic shielding (ppm)'],'A valence electron contributes a small fraction of the total shielding. The shielding goes as the inverse radius, so the tightly bound electrons dominate and the chemistry lives in the parts per million.'],
+  ['Change against the neutral atom (ppm)',v=>Math.abs(v)>5,'Removing electrons has changed the shielding by several ppm, which is the entire range of a chemical shift scale for many nuclei. Oxidation state is visible in NMR for exactly this reason.'],
+  ['Reduction of the field at the nucleus (\u00b5T)',v=>v>1000,'More than a millitesla of reduction at the nucleus, in a field of a few tesla. The number is large in absolute terms and small in relative ones, which is why NMR needs such field stability.']]});
+
+A('karplus-curve',{page:'qchem_magnetic',
+ try:'add a second conformer and watch the measured coupling become an average.',
+ ok:'Five hertz, which a rigid model would assign to any of four angles.',
+ start:'One coupling is consistent with several angles, because the Karplus curve is not monotonic. A single coupling constrains the torsion and does not determine it: that is why structures are built from many couplings at once.',
+ rules:[
+  ['Angles that a rigid model would give (\u00b0)',v=>typeof v==='string'&&v.split(',').length>2,'One coupling is consistent with several angles, because the Karplus curve is not monotonic. A single coupling constrains the torsion and does not determine it: that is why structures are built from many couplings at once.'],
+  ['Observed coupling (Hz)',(v,p,m)=>p.w>20&&Math.abs(v-m['Coupling at this angle, rigid (Hz)'])>1,'The observed coupling is a population-weighted average over conformers, not the coupling of any one of them. An average of two states can read as a third angle that nothing in the molecule ever adopts.'],
+  ['Coupling at this angle, rigid (Hz)',(v,p,m)=>Math.abs(v-m['Smallest coupling of the curve (Hz)'])<0.5,'Near the minimum of the curve, around ninety degrees, where the coupling is least sensitive to the angle. Precision in the angle is worst exactly where the coupling is smallest.'],
+  ['Largest coupling of the curve (Hz)',(v,p,m)=>Math.abs(m['Observed coupling (Hz)']-v)<1,'Close to the maximum, at a trans arrangement. The anti conformer is the one a large coupling identifies with confidence, and it is the most useful single measurement of the set.']]});
+
+A('polarizability',{page:'qchem_magnetic',
+ try:'switch to the basis without diffuse functions and watch the polarizability fall.',
+ ok:'Water: a polarizability three quarters of the measured value.',
+ start:'The polarizability is well below the measured value, which is the usual symptom of a basis without diffuse functions: the response to a field happens in the outer tail of the density, and there are no functions out there to respond. The dipole is overestimated, as Hartree-Fock almost always overestimates it. Dipoles come out too large and polarizabilities too small, which is a consistent picture of a wavefunction that is too rigid and too ionic.',
+ rules:[
+  ['Mean polarizability (\u00c5\u00b3)',(v,p,m)=>v<0.85*m['Measured (\u00c5\u00b3)'],'The polarizability is well below the measured value, which is the usual symptom of a basis without diffuse functions: the response to a field happens in the outer tail of the density, and there are no functions out there to respond.'],
+  ['Dipole moment (D)',(v,p,m)=>v>1.15*m['Measured dipole moment (D)'],'The dipole is overestimated, as Hartree-Fock almost always overestimates it. Dipoles come out too large and polarizabilities too small, which is a consistent picture of a wavefunction that is too rigid and too ionic.'],
+  ['Anisotropy (\u00c5\u00b3)',(v,p,m)=>v>0.3*m['Mean polarizability (\u00c5\u00b3)'],'A strongly anisotropic polarizability, which is what makes a molecule align in a field and what sets the depolarization ratio in Raman scattering.'],
+  ['Induced dipole at the largest field (D)',(v,p,m)=>v>0.1*m['Dipole moment (D)'],'The induced dipole is a noticeable fraction of the permanent one, so the response is leaving the linear regime. Finite-field calculations have to use a field small enough that the higher polarizabilities do not contaminate the answer.']]});
 })();
