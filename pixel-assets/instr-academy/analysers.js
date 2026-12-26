@@ -152,7 +152,7 @@ E('time-domain-gating','Finding the fault, and gating it out','','Transform a sw
 E('group-delay','Group delay and what it does to a pulse','','Phase shift matters little; its slope matters a great deal. Group delay is that slope, and a filter or a resonator that holds different frequencies for different times will reshape every pulse that passes.',
 'Q:Quality factor of the resonator:1000:1:1000000;f:Resonance (GHz):9.5:0.001:300;o:Offset from resonance (MHz):0:-10000:10000;a:Aperture of the measurement (MHz):1:0.0001:1000;w:Length of the pulse (ns):50:0.1:100000;k:Device=Resonator|Cable, 10 m|Filter, 5 poles',
  p=>{const f0=p.f*1e9,Q=p.Q,w=TAU*(f0+p.o*1e6);
- const tauRes=f=>{const d=2*Q*(f-f0)/f0;return (2*Q/(TAU*f0))*2/(1+d*d);};
+ const tauRes=f=>{const d=2*Q*(f-f0)/f0;return (2*Q/(TAU*f0))/(1+d*d);};
  const tau=p.k==='Resonator'?tauRes(f0+p.o*1e6):p.k.startsWith('Cable')?10/(.66*299792458):5/(PI*p.a*1e6)*1e-3;
  const bw=f0/Q,pulseBw=1/(p.w*1e-9),over=pulseBw>bw,stretch=Math.sqrt(1+(tau*pulseBw)**2);
  const ap=p.a*1e6,fine=ap<bw/5;
