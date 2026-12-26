@@ -8961,4 +8961,126 @@ A('jumping-ring',{page:'em_induction',
   ['Delay of the current beyond a quarter period (\u00b0)',v=>v>45,'The current lags well past a quarter period, which is what produces a mean upward force at all: with a purely resistive ring the force would average to zero. Elihu Thomson\u2019s demonstration works entirely on that phase shift.'],
   ['Force / weight',v=>v>20,'Twenty times its weight, so the ring flies off the core. Cooling in liquid nitrogen roughly triples aluminium\u2019s conductivity and is the standard way to make the demonstration dramatic.'],
   ['Heating (K/s)',v=>v>20,'The ring heats by tens of degrees a second, which raises its resistance and weakens the force. That is why a ring left on the core stops jumping after a while.']]});
+
+/* EM Academy: waves in matter */
+
+A('plane-wave',{page:'em_waves',
+ try:'switch to a focused laser point and watch the field approach atomic strength.',
+ ok:'Sunlight: a kilovolt per metre, and 4 microwatts of pressure.',
+ start:'A few microtesla of magnetic field, a tenth of the Earth’s. In a wave the two fields are locked in the ratio c, so quoting one gives the other: the magnetic part of light is rarely what matters, because the force it exerts is smaller by v over c. An enormous photon flux, which is why classical fields describe light so well. Only when the count per mode falls near one does the quantization show, which is the whole difficulty of single-photon experiments.',
+ rules:[
+  ['Swinging speed of a free electron / speed of light',v=>v>0.1,'The electron driven by this wave is relativistic, which is where ordinary optics ends: above about 10^18 W/cm^2 the magnetic force matters as much as the electric one and the response becomes nonlinear in a completely different way.'],
+  ['Electric field, amplitude',(v,p,m)=>typeof m['Field that binds the electron in hydrogen (V/m)']==='number'&&typeof v==='string'&&v.indexOf('GV')>=0,'The field is approaching the one that binds an electron in hydrogen, about 5 \u00d7 10^11 V/m. At that point the atom is ionized within one optical cycle, which is the regime of attosecond physics.'],
+  ['Magnetic field, amplitude',(v,p)=>typeof v==='string'&&v.indexOf('\u00b5T')>=0,'A few microtesla of magnetic field, a tenth of the Earth\u2019s. In a wave the two fields are locked in the ratio c, so quoting one gives the other: the magnetic part of light is rarely what matters, because the force it exerts is smaller by v over c.'],
+  ['Photons on the area per second',(v,p)=>typeof v==='string','An enormous photon flux, which is why classical fields describe light so well. Only when the count per mode falls near one does the quantization show, which is the whole difficulty of single-photon experiments.']]});
+
+A('standing-wave',{page:'em_waves',
+ try:'move the sample a quarter wavelength from the mirror and watch the fields swap.',
+ ok:'At the mirror: no electric field, twice the magnetic field.',
+ start:'At the mirror the electric field vanishes and the magnetic field doubles. That is why a sample for magnetic resonance goes at the shorted wall of a cavity and a sample for electric-dipole absorption a quarter wavelength away: it is the same choice as positioning a sample in an EPR cavity. A complete standing wave: nothing is absorbed and all the power comes back. An infinite standing wave ratio is what a short or an open circuit gives, and matching is the business of getting it to one.',
+ rules:[
+  ['Electric field at the sample / incoming wave',(v,p,m)=>v<0.1&&m['Magnetic field at the sample / incoming wave']>1.5,'At the mirror the electric field vanishes and the magnetic field doubles. That is why a sample for magnetic resonance goes at the shorted wall of a cavity and a sample for electric-dipole absorption a quarter wavelength away: it is the same choice as positioning a sample in an EPR cavity.'],
+  ['Standing wave ratio, largest / smallest field',v=>typeof v==='string','A complete standing wave: nothing is absorbed and all the power comes back. An infinite standing wave ratio is what a short or an open circuit gives, and matching is the business of getting it to one.'],
+  ['Energy flow to the mirror / incoming (%)',v=>v>20,'A fifth of the power or more is being absorbed, so the reflection is partial. The standing wave ratio and the reflected power carry the same information, which is why one meter reads both.'],
+  ['First node of the electric field (mm from the mirror)',(v,p)=>Math.abs(p.p-180)>20&&v>0.01,'The node has moved off the surface, because the reflection phase is not 180 degrees. A dielectric or a lossy surface shifts it, and locating the node is how such a surface is characterized.']]});
+
+A('lossy-matter',{page:'em_waves',
+ try:'switch to sea water and watch the penetration collapse.',
+ ok:'A microwave oven frequency: 37 per cent of the power left after 19 mm.',
+ start:'More than half the power is reflected before it even enters, from the impedance mismatch. For tissue at microwave frequencies that reflection is the main limit on heating, not the absorption.',
+ rules:[
+  ['Conduction / displacement current',v=>typeof v==='number'&&v>1,'Conduction dominates over displacement, so the material behaves as a conductor at this frequency rather than as a dielectric. The crossover frequency is the conductivity over the permittivity, and it is what divides a lossy dielectric from a poor metal.'],
+  ['Depth at which the power has fallen to 37 %',(v,p)=>typeof v==='string'&&(v.indexOf('\u00b5m')>=0||v.indexOf('nm')>=0),'The wave penetrates only microns, which is the skin effect in a metal. It is why a Faraday cage works, why microwave ovens have a mesh door, and why high-frequency conductors are plated rather than solid.'],
+  ['Reflected at the surface (%)',v=>v>50,'More than half the power is reflected before it even enters, from the impedance mismatch. For tissue at microwave frequencies that reflection is the main limit on heating, not the absorption.'],
+  ['Power left at this depth (%)',(v,p,m)=>typeof v==='number'&&v>80,'Most of the power is still there, so this material is nearly transparent at this frequency. Dry soil and glass behave that way for radio, which is why ground-penetrating radar works at all.']]});
+
+A('lorentz-oscillator',{page:'em_waves',
+ try:'tune the photon energy into the resonance and watch the dispersion go anomalous.',
+ ok:'Below resonance: normal dispersion, index 1.43.',
+ start:'Below resonance: normal dispersion, index 1.43.',
+ rules:[
+  ['Dispersion here',v=>typeof v==='string'&&v.indexOf('normal')<0,'Anomalous dispersion, which happens only inside an absorption band: the index falls with frequency there. Every transparent material is transparent precisely because it is between its bands, and the two facts are the same fact.'],
+  ['Group index',v=>v>3||v<0,'The group index is far from the phase index, which is what strong dispersion does. A negative or very large group velocity carries no information faster than light: the front of a pulse always travels at c, as Sommerfeld and Brillouin showed in 1914.'],
+  ['Reflection of the surface (%)',v=>v>50,'Highly reflective, which is the band between the resonance and the plasma energy where the permittivity is negative. That is why metals shine and why ionic crystals have their reststrahlen band.'],
+  ['Light reaches a depth of',(v,p)=>typeof v==='string'&&(v.indexOf('nm')>=0),'Absorbed within nanometres, so this is an opaque band. The same oscillator that makes the material transparent elsewhere makes it opaque here; it is one function of frequency throughout.']]});
+
+A('kramers-kronig',{page:'em_waves',
+ try:'cut the measured range short and watch the reconstruction fail.',
+ ok:'The refractive index recovered from absorption alone, to two parts in a thousand.',
+ start:'Nearly the whole band system is covered, which is why the dispersion comes back so well. Causality alone forces this relation: an absorption spectrum determines the refraction, with no model of the material at all. The f-sum rule is satisfied: the total oscillator strength counts the electrons and cannot be changed by rearranging the bands. It is the most useful check there is on any measured optical spectrum.',
+ rules:[
+  ['Largest error inside the measured range',v=>Math.abs(v)>0.05,'The reconstruction is well off, because too little of the spectrum was measured. The Kramers-Kronig relation needs the absorption at all frequencies, and truncation is the standard practical difficulty with it.'],
+  ['Part of the band system that was measured (%)',v=>v>95,'Nearly the whole band system is covered, which is why the dispersion comes back so well. Causality alone forces this relation: an absorption spectrum determines the refraction, with no model of the material at all.'],
+  ['Total strength from the sum rule (eV\u00b2)',(v,p,m)=>typeof m['Sum of the strengths put in (eV\u00b2)']==='number'&&Math.abs(v-m['Sum of the strengths put in (eV\u00b2)'])<0.05*v,'The f-sum rule is satisfied: the total oscillator strength counts the electrons and cannot be changed by rearranging the bands. It is the most useful check there is on any measured optical spectrum.'],
+  ['Error at the band centre',v=>Math.abs(v)>0.02,'The error is worst at the band centre, where the dispersion is steepest. Anchoring the reconstruction to a known index at one frequency fixes most of it, which is why that option exists.']]});
+
+A('pulse-in-medium',{page:'em_waves',
+ try:'switch the line to amplifying and watch the peak arrive early.',
+ ok:'The peak leaves before it would in vacuum, with nothing travelling faster than light.',
+ start:'The peak emerges earlier than it would in vacuum, which looks like superluminal propagation and is not: the medium reshapes the pulse, amplifying its leading edge. Wang, Kuzmich and Dogariu measured exactly this in 2000, and causality is never threatened because the pulse front still moves at c. Most of the pulse has been absorbed, which is the usual price of slow light in an absorbing line. Electromagnetically induced transparency exists to avoid it: a window inside the line gives the steep dispersion without the loss.',
+ rules:[
+  ['Peak arrives',v=>typeof v==='string'&&v.indexOf('earlier')>=0,'The peak emerges earlier than it would in vacuum, which looks like superluminal propagation and is not: the medium reshapes the pulse, amplifying its leading edge. Wang, Kuzmich and Dogariu measured exactly this in 2000, and causality is never threatened because the pulse front still moves at c.'],
+  ['Height of the peak / before',v=>v>1,'The pulse has been amplified, which is how a gain medium produces a negative group delay. The information is in the front of the pulse, which arrives no sooner whatever the gain.'],
+  ['Delay of the peak (1 / line width)',(v,p,m)=>typeof m['Delay from the group velocity']==='number'&&Math.abs(v-m['Delay from the group velocity'])>0.3*Math.abs(v)+0.1,'The actual delay departs from the group-velocity prediction, because the pulse spectrum is too broad for a linear expansion of the dispersion. Group velocity is the first term of a series and it fails exactly when the reshaping is interesting.'],
+  ['Energy of the pulse behind the medium / before',v=>v<0.1,'Most of the pulse has been absorbed, which is the usual price of slow light in an absorbing line. Electromagnetically induced transparency exists to avoid it: a window inside the line gives the steep dispersion without the loss.']]});
+
+A('ionosphere',{page:'em_waves',
+ try:'raise the frequency past the critical value and watch the wave escape.',
+ ok:'Seven megahertz at 30 degrees: the wave comes back, 310 km away.',
+ start:'The echo appears to come from higher than the true turning point, because the wave slows as it climbs into the plasma. Every ionosonde reads this virtual height, and converting it to a real profile is the whole art of ionospheric sounding. The index is imaginary at the peak, so the wave cannot propagate there: it is evanescent and turns back. That is reflection without any surface, which is what makes the ionosphere a mirror.',
+ rules:[
+  ['This wave',v=>typeof v==='string'&&v.indexOf('returns')<0,'The wave punches through the layer and is lost to space. Above the critical frequency, raised by the secant of the angle, no reflection is possible: that is why shortwave propagation dies in the evening as the F layer thins.'],
+  ['Highest frequency reflected at this angle (MHz)',(v,p,m)=>typeof m['Highest frequency reflected straight up (MHz)']==='number'&&v>1.5*m['Highest frequency reflected straight up (MHz)'],'A shallow ray reflects much higher frequencies than a vertical one, by the secant law. That is why long-distance shortwave uses low take-off angles and why the maximum usable frequency depends on the path length.'],
+  ['Apparent height of the echo straight up (km)',(v,p,m)=>typeof m['Turning height (km)']==='number'&&v>m['Turning height (km)'],'The echo appears to come from higher than the true turning point, because the wave slows as it climbs into the plasma. Every ionosonde reads this virtual height, and converting it to a real profile is the whole art of ionospheric sounding.'],
+  ['Refractive index at the maximum',v=>typeof v==='string','The index is imaginary at the peak, so the wave cannot propagate there: it is evanescent and turns back. That is reflection without any surface, which is what makes the ionosphere a mirror.']]});
+
+A('magnetized-plasma',{page:'em_waves',
+ try:'switch to the magnetosphere and watch the whistler dispersion appear.',
+ ok:'Interstellar gas: three radians of Faraday rotation over 30 000 light years.',
+ start:'A large rotation measure, which is how the magnetic field of the Galaxy is mapped: the rotation goes as the square of the wavelength, so observing a pulsar at two frequencies gives the field along the line of sight. Combined with the dispersion measure it gives the mean field directly. A measurable dispersion delay, which is what identified the first pulsar as extragalactic in origin and what now measures electron columns across the Galaxy. Fast radio bursts are localized the same way.',
+ rules:[
+  ['Rotation measure (rad/m\u00b2)',v=>Math.abs(v)>10,'A large rotation measure, which is how the magnetic field of the Galaxy is mapped: the rotation goes as the square of the wavelength, so observing a pulsar at two frequencies gives the field along the line of sight. Combined with the dispersion measure it gives the mean field directly.'],
+  ['Delay against empty space, high frequency (s)',v=>v>0.01,'A measurable dispersion delay, which is what identified the first pulsar as extragalactic in origin and what now measures electron columns across the Galaxy. Fast radio bursts are localized the same way.'],
+  ['Index squared, right-handed wave',(v,p,m)=>typeof v==='string'&&typeof m['Index squared, left-handed wave']==='string'&&v!==m['Index squared, left-handed wave'],'The two circular polarisations see different indices, which is what Faraday rotation is: a linear wave is their sum, and the phase difference rotates the plane. Faraday found the effect in glass in 1845, looking for exactly this link between light and magnetism.'],
+  ['Turning frequency of the electrons',(v,p)=>typeof v==='string'&&p.f*1e6<1e4,'Below the electron cyclotron frequency, where only the whistler mode propagates: its group velocity rises with frequency, so a lightning impulse arrives as a descending tone. Barkhausen heard them on field telephones in 1919 and Storey explained them in 1953.']]});
+
+A('maxwell-grid',{page:'em_waves',
+ try:'push the time step past the stability limit and watch the solution explode.',
+ ok:'A stable grid run: the Fresnel reflection reproduced to a per cent.',
+ start:'The grid reproduces the Fresnel coefficient, which is the check that the method is right: Yee’s 1966 scheme solves the curl equations directly, with no wave equation and no basis functions.',
+ rules:[
+  ['Calculation',v=>typeof v==='string'&&v.indexOf('unstable')>=0,'The simulation has gone unstable, because the time step exceeds the Courant limit: light must not cross a cell in one step. That condition is absolute for this scheme, and exceeding it even slightly makes the fields grow without bound.'],
+  ['First reflection expected (Fresnel)',(v,p,m)=>typeof m['Largest field left of the slab']==='number'&&Math.abs(v-m['Largest field left of the slab'])<0.05*Math.abs(v),'The grid reproduces the Fresnel coefficient, which is the check that the method is right: Yee\u2019s 1966 scheme solves the curl equations directly, with no wave equation and no basis functions.'],
+  ['Cells per pulse length inside the slab',v=>v<6,'Fewer than six cells per wavelength inside the slab, which is too coarse: numerical dispersion will distort the pulse. Ten to twenty is the usual rule, and high-index materials need the grid refined in proportion.'],
+  ['Energy left on the grid / start',v=>Math.abs(v-1)>0.02,'Energy is not conserved on the grid, which points to either loss in the slab or numerical trouble. In a lossless problem this ratio is the cleanest diagnostic available.']]});
+
+A('radiation-pressure',{page:'em_waves',
+ try:'lighten the sail until light beats the Sun\u2019s gravity.',
+ ok:'A solar sail at 1.7 mm/s^2, a third of the way to beating gravity.',
+ start:'Over a hundred metres a second a day, which compounds: a sail accelerates continuously with no propellant, so it eventually beats any rocket on total velocity change.',
+ rules:[
+  ['Push of the light away from the Sun / gravity of the Sun',v=>v>1,'Light now pushes harder than the Sun pulls, so the sail is unbound: both fall off as the inverse square, so the ratio does not depend on distance at all. That single number decides whether a sail can leave the solar system.'],
+  ['Orbit',v=>typeof v==='string'&&v.indexOf('bound')<0,'The craft escapes. IKAROS flew the first true solar sail in 2010 and LightSail 2 raised its orbit in 2019, so this is demonstrated rather than theoretical.'],
+  ['Pressure of the light on this surface (\u00b5Pa)',v=>v<1,'Under a micropascal, which is a ten-billionth of an atmosphere. Radiation pressure only ever wins where mass per area is tiny, which is why sails are measured in grams per square metre.'],
+  ['Gain of speed in one day (m/s)',v=>v>100,'Over a hundred metres a second a day, which compounds: a sail accelerates continuously with no propellant, so it eventually beats any rocket on total velocity change.']]});
+
+A('surface-plasmon',{page:'em_waves',
+ try:'add a molecular layer and watch the resonance angle shift.',
+ ok:'A sharp dip at 71.8 degrees, reflecting under one per cent.',
+ start:'A thousandth of an index unit moves the dip by a measurable angle, which is what makes surface plasmon resonance a standard binding assay: the resonance senses the index within about 200 nm of the gold and nothing beyond it. The plasmon is absorbed within a few microns, which is why gold gives broad resonances and silver sharper ones. Silver is better optically and tarnishes, which is the standard compromise.',
+ rules:[
+  ['Shift for 0.001 of the liquid index (\u00b0)',v=>v>0.05,'A thousandth of an index unit moves the dip by a measurable angle, which is what makes surface plasmon resonance a standard binding assay: the resonance senses the index within about 200 nm of the gold and nothing beyond it.'],
+  ['Angle of the dip (\u00b0)',v=>typeof v==='string',"No plasmon is excited here. The surface wave needs a field component along the surface normal, so only p-polarised light couples: that selection rule is the first check that a dip is really a plasmon."],
+  ['Reach of the wave into the liquid (nm)',v=>v>150,'The evanescent field reaches well over a hundred nanometres into the liquid, which sets what the sensor can see: a protein monolayer sits well inside it and a whole cell does not.'],
+  ['The wave runs along the metal for (\u00b5m)',v=>v<5,'The plasmon is absorbed within a few microns, which is why gold gives broad resonances and silver sharper ones. Silver is better optically and tarnishes, which is the standard compromise.']]});
+
+A('radar-absorber',{page:'em_waves',
+ try:'add more sheets and watch the absorbing band widen.',
+ ok:'A single Salisbury screen: 60 dB down at its design frequency.',
+ start:'The wall now matches the impedance of free space, 377 ohms, so nothing reflects. A resistive sheet a quarter wavelength from a metal plate does exactly that: Salisbury patented it in 1952, and it is the simplest radar absorber there is. Forty decibels down, which means a ten-thousandth of the power comes back. Measuring that is itself difficult, which is why anechoic chambers are built the way they are.',
+ rules:[
+  ['Impedance of the wall, real part (\u03a9)',(v,p,m)=>typeof m['Impedance of the wave (\u03a9)']==='number'&&Math.abs(v-m['Impedance of the wave (\u03a9)'])<0.05*v,'The wall now matches the impedance of free space, 377 ohms, so nothing reflects. A resistive sheet a quarter wavelength from a metal plate does exactly that: Salisbury patented it in 1952, and it is the simplest radar absorber there is.'],
+  ['Width of this band / best frequency',v=>v>0.5,'A broad absorbing band, which is what extra graded sheets buy: a Jaumann absorber trades thickness for bandwidth. There is a hard limit on how thin a broadband absorber can be, which Rozanov derived in 2000.'],
+  ['Reflected power at this frequency (dB)',v=>v>-10,'Barely any absorption at this frequency: the quarter-wave condition is not met, or the sheet resistance is wrong. A screen designed for 10 GHz does very little at 5.'],
+  ['Reflected power at this frequency (dB)',v=>v<-40,'Forty decibels down, which means a ten-thousandth of the power comes back. Measuring that is itself difficult, which is why anechoic chambers are built the way they are.']]});
 })();
