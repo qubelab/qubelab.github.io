@@ -4568,4 +4568,838 @@ A('oct',{page:'optics_instruments',
   ['Mirror terms',v=>typeof v==='string'&&v.indexOf('none')<0,'A mirror artefact falls inside the range. Fourier-domain OCT measures a real spectrum, so it cannot tell a layer in front of the reference from one behind it unless the phase is resolved as well.'],
   ['Largest depth (\u00b5m)',(v,p)=>Math.max(p.z1,p.z2,p.z3)>v,'A layer lies beyond the depth the spectrometer can reach, which is set by the number of spectral pixels: it will fold back into the image.'],
   ['Depth resolution in the sample (\u00b5m)',v=>v<3,'Better than three microns, which is cellular-scale sectioning and why OCT became an ophthalmic instrument.']]});
+
+/* Microscopy Academy: pixels, cameras and noise */
+
+A('sampling-and-nyquist',{page:'micro_pixels',
+ try:'open the pixel out to 150 nm and watch two beads you could resolve become one.',
+ ok:'Three pixels across the spot: sampled well enough that the two beads stay apart.',
+ start:'Three pixels across the spot: sampled well enough that the two beads stay apart.',
+ rules:[
+  ['Pixels across the spot',v=>v<2,'Fewer than two pixels across the spot, so the camera is throwing away resolution the objective has already paid for. Nyquist asks for a pixel no larger than half the width, and about three pixels is what people actually use.'],
+  ['Two beads seen apart?',v=>typeof v==='string'&&v.indexOf('no')>=0,'The two beads have merged. Check whether that is the optics or the camera: if the separation is above the Abbe limit, it is the pixel, and a pixel is the cheapest thing here to change.'],
+  ['Pixels across the spot',v=>v>6,'Heavily oversampled. Nothing is lost except photons, which are spread over more pixels than they need: the picture gets noisier for no gain in detail.'],
+  ['Dip between the two beads (%)',(v,p,m)=>v>26&&p.d<m['Resolution limit of Abbe, \u03bb/2NA (nm)'],'The two beads are closer than the Abbe limit and still show a dip, which is a reminder that the limit is a convention about contrast, not a wall: with enough photons a little below it is still visible.']]});
+
+A('pixel-size-calibration',{page:'micro_pixels',
+ try:'tilt the grid and watch the calibration drift away from the truth.',
+ ok:'The grid gives the pixel size to within a few per cent of the truth.',
+ start:'That is what the error costs in practice: an object of a known size would be reported wrong by this much, consistently, in every image from this setup.',
+ rules:[
+  ['Error of the calibration (%)',v=>Math.abs(v)>5,'More than five per cent out, and every size measured on this microscope carries that error. A calibration is not a detail of the method: it multiplies every number in the paper.'],
+  ['Error of the calibration (%)',(v,p)=>p.tilt>10,'The grid is tilted, and a tilted grid reads as a longer period than it has. Rotate the slide, or measure along the grid rather than along the pixels.'],
+  ['Periods across the picture',v=>v<3,'Only a few periods in the field. The period is found from a Fourier peak, and a peak built from three cycles is broad: more cycles in view means a better calibration.'],
+  ['A 20 pixel object would be called (\u00b5m)',(v,p,m)=>Math.abs(v-m['and really is (\u00b5m)'])>0.1,'That is what the error costs in practice: an object of a known size would be reported wrong by this much, consistently, in every image from this setup.']]});
+
+A('bit-depth-and-clipping',{page:'micro_pixels',
+ try:'drop to eight bits and watch the rounding noise appear in the numbers.',
+ ok:'Twelve bits with a gain of two: rounding adds far less noise than the photons do.',
+ start:'Twelve bits with a gain of two: rounding adds far less noise than the photons do.',
+ rules:[
+  ['Pixels at the ceiling (%)',v=>v>0.5,'Pixels are hitting the ceiling. A clipped pixel has no measurable brightness at all, and nothing downstream can tell a saturated cell from a very bright one.'],
+  ['Noise added by rounding (photons, RMS)',(v,p,m)=>v>0.3*m['Shot noise of the brightest pixel (photons)'],'Rounding is now a real part of the noise, which means the gain is set too coarsely: the camera is writing in steps larger than the photon noise it is trying to record.'],
+  ['Smallest step in photons',v=>v>5,'Every count is worth several photons, so faint differences fall between the steps. More bits or a lower gain would record them.'],
+  ['Slope of read against true (1 is perfect)',v=>Math.abs(v-1)>0.02,'The read-out is no longer proportional to the light, which is usually clipping at the top. Any ratio taken from this image is wrong by a fraction that depends on brightness.']]});
+
+A('photon-shot-noise',{page:'micro_pixels',
+ try:'raise the photons tenfold and watch the relative error fall by only about three.',
+ ok:'The spread between repeats matches the square root of the mean, which is what photon noise means.',
+ start:'The spread equals the square root of the mean, within the sampling error. That is the signature of counting: the noise is not in the camera, it is in the light. Four hundred photons for five per cent, which is the arithmetic of the square root and the reason bright labels and long exposures matter more than clever processing.',
+ rules:[
+  ['Spread between repeats',(v,p,m)=>Math.abs(v-m['Square root of the mean'])<0.15*v,'The spread equals the square root of the mean, within the sampling error. That is the signature of counting: the noise is not in the camera, it is in the light.'],
+  ['Relative error of one pixel (%)',v=>v>20,'A single pixel is good to only a fifth of its value. Precision costs photons as the square, so ten times better needs a hundred times the light.'],
+  ['Photons needed for 5 % precision',v=>v>=400,'Four hundred photons for five per cent, which is the arithmetic of the square root and the reason bright labels and long exposures matter more than clever processing.'],
+  ['After averaging all repeats',(v,p,m)=>v>3*m['Signal to noise of one pixel'],'Averaging has bought a factor of several, as the root of the number of frames. It is the cheapest noise reduction there is, and it costs time and bleaching.']]});
+
+A('camera-gain',{page:'micro_pixels',
+ try:'use fewer pixels per level and watch the fitted gain wander.',
+ ok:'The photon transfer curve recovers the gain and the read noise to within a few per cent.',
+ start:'The gain comes back to within a few per cent, from nothing but the variance against the mean. This is how a camera is calibrated without ever knowing how many photons arrived.',
+ rules:[
+  ['Gain found (electrons per count)',(v,p,m)=>Math.abs(v-m['True gain'])<0.05*m['True gain'],'The gain comes back to within a few per cent, from nothing but the variance against the mean. This is how a camera is calibrated without ever knowing how many photons arrived.'],
+  ['Gain found (electrons per count)',(v,p,m)=>Math.abs(v-m['True gain'])>0.15*m['True gain'],'The fitted gain is well off. Too few pixels per level, or too few levels, and the variance itself is noisy: the slope of a line through noisy variances is a noisy slope.'],
+  ['Read noise found (electrons)',(v,p,m)=>Math.abs(v-m['True read noise'])>0.3*m['True read noise'],'The read noise is poorly recovered: it comes from the intercept, which is the hardest part of the line to pin down.'],
+  ['Counts at which the two noises are equal',(v,p)=>v>50,'Read noise dominates up to a high count, so this camera needs real signal before the photons take over. Below that level it is the electronics you are measuring.']]});
+
+A('read-noise-and-dark',{page:'micro_pixels',
+ try:'shorten the exposure until the read noise is what you are measuring.',
+ ok:'Within a tenth of the photon-limited ratio: the camera is barely adding anything.',
+ start:'Within a tenth of the photon limit. At this signal the camera is almost transparent, and nothing but more light will improve the picture.',
+ rules:[
+  ['Share of the best (%)',v=>v>90,'Within a tenth of the photon limit. At this signal the camera is almost transparent, and nothing but more light will improve the picture.'],
+  ['Share of the best (%)',v=>v<60,'The camera is costing nearly half the signal-to-noise. Read noise matters most where the signal is small, which is why faint work goes to a longer exposure rather than more frames.'],
+  ['Dark charge (electrons)',(v,p,m)=>v>m['Read noise used (electrons)'],'Dark current now exceeds the read noise, which only happens with long exposures or a warm sensor. Cooling buys time; nothing else does.'],
+  ['Exposure needed for a ratio of 5 (s)',(v,p)=>v>5,'Seconds of exposure for a modest ratio. That is the regime where bleaching and movement set the limit rather than the camera.']]});
+
+A('flat-field',{page:'micro_pixels',
+ try:'take only one flat-field picture and watch its own noise enter the data.',
+ ok:'Flat fielding has removed the illumination gradient and left the object\u2019s own.',
+ start:'Most of the gradient across the field is the illumination, not the sample. Without correction it would read as a real trend in brightness from the centre outwards, and it is a convincing one. After flat fielding the measured gradient matches the object’s own. The correction has done its job: what is left is the sample.',
+ rules:[
+  ['Brightness against distance, raw (% per field radius)',(v,p,m)=>Math.abs(v)>2*Math.abs(m['in the object itself (% per field radius)']),'Most of the gradient across the field is the illumination, not the sample. Without correction it would read as a real trend in brightness from the centre outwards, and it is a convincing one.'],
+  ['after flat fielding (% per field radius)',(v,p,m)=>Math.abs(v-m['in the object itself (% per field radius)'])<0.2*Math.abs(m['in the object itself (% per field radius)'])+1,'After flat fielding the measured gradient matches the object\u2019s own. The correction has done its job: what is left is the sample.'],
+  ['Noise added by the flat field (%)',v=>v>3,'The flat field is adding appreciable noise of its own, because too few flat pictures were averaged. A reference used on every image should be much quieter than the images.'],
+  ['Flat pictures averaged',v=>v<4,'Only a few flats. Their noise divides into every picture, so a dozen or more is usual.']]});
+
+A('background-and-offset',{page:'micro_pixels',
+ try:'remove the offset but not the background and watch the ratio land between the two.',
+ ok:'With offset and background both removed, the ratio of the two cells is nearly the true one.',
+ start:'The ratio of two cells is out by more than a tenth, and nothing is wrong with the microscope. An additive pedestal under both numbers pulls every ratio towards one.',
+ rules:[
+  ['Error of the untreated ratio (%)',v=>Math.abs(v)>10,'The ratio of two cells is out by more than a tenth, and nothing is wrong with the microscope. An additive pedestal under both numbers pulls every ratio towards one.'],
+  ['with offset and background removed',(v,p,m)=>Math.abs(v-m['true ratio of the two cells'])<0.05*m['true ratio of the two cells'],'With both the camera offset and the background light removed, the ratio is right. Ratios need a true zero, which is the whole reason this step exists.'],
+  ['Background measured beside the cells',(v,p,m)=>Math.abs(v-m['Background put in'])>0.2*m['Background put in']+2,'The background measured beside the cells does not match what is there, which happens when it slopes across the field: one number cannot describe it.'],
+  ['Offset written by the camera',(v,p)=>p.grad>50,'A strongly sloping background. Subtracting a single value cannot fix it; the gradient has to be estimated and removed as a surface.']]});
+
+A('hot-pixels',{page:'micro_pixels',
+ try:'repair the known bad pixels instead of filtering and watch the detail come back.',
+ ok:'Repairing the known bad pixels leaves a far smaller error than a median filter does.',
+ start:'Repairing the pixels you know about beats filtering the whole picture, and it leaves everything else untouched. A camera’s bad pixels are a fixed list, so they can be treated as one. A hot pixel brighter than anything real in the field. Any spot detector run on the raw picture will find it first, which is how single-molecule counts get inflated.',
+ rules:[
+  ['Error left by repairing the known pixels',(v,p,m)=>v<0.5*m['Error left by the median filter (RMS counts)'],'Repairing the pixels you know about beats filtering the whole picture, and it leaves everything else untouched. A camera\u2019s bad pixels are a fixed list, so they can be treated as one.'],
+  ['Brightest false spot in the raw picture',(v,p)=>v>500,'A hot pixel brighter than anything real in the field. Any spot detector run on the raw picture will find it first, which is how single-molecule counts get inflated.'],
+  ['Detail lost by the median filter (correlation with the true picture)',v=>v<0.98,'The median filter has cost real detail along with the bad pixels: it works on every pixel, including the good ones, and small bright features look much like noise to it.'],
+  ['Share of the picture (%)',v=>v>2,'A large fraction of the sensor is bad. At this level the sensor, not the processing, is the problem.']]});
+
+A('binning',{page:'micro_pixels',
+ try:'bin by four and watch the sampling fail while the ratio improves.',
+ ok:'Binning two by two beats the ideal factor of two, because read noise is paid once instead of four times.',
+ start:'Binning has gone too far: the pixel is now larger than half the spot, and the resolution the objective delivers is being thrown away to buy signal to noise. Better than the square-root gain that pure photon counting would allow, because binning on the sensor pays the read noise once for the whole group rather than once per pixel.',
+ rules:[
+  ['Still sampled well enough?',v=>typeof v==='string'&&v.indexOf('no')>=0,'Binning has gone too far: the pixel is now larger than half the spot, and the resolution the objective delivers is being thrown away to buy signal to noise.'],
+  ['Gain in signal to noise',(v,p,m)=>v>m['Best possible gain, if read noise were zero']+0.05,'Better than the square-root gain that pure photon counting would allow, because binning on the sensor pays the read noise once for the whole group rather than once per pixel.'],
+  ['Gain in signal to noise',(v,p,m)=>v<m['Best possible gain, if read noise were zero']+0.02,'The gain is just the square root of the pixels joined, which means read noise is negligible here: binning is buying nothing that averaging afterwards would not.'],
+  ['Pixels across the spot after binning',v=>v>=2&&v<3,'Still about two pixels across the spot, which is the Nyquist floor: any further binning crosses it.']]});
+
+A('exposure-and-dynamic-range',{page:'micro_pixels',
+ try:'join the two exposures and watch both the bright and the faint cell come out right.',
+ ok:'Neither exposure alone measures both cells; the pair of them does.',
+ start:'The long exposure has saturated the bright cell, so its brightness reads far too low. Saturation does not look like an error in the picture, which is what makes it dangerous. The two exposures together measure both cells correctly. This is high dynamic range by the oldest method: bracket, and stitch on the linear parts.',
+ rules:[
+  ['long (%)',v=>Math.abs(v)>20,'The long exposure has saturated the bright cell, so its brightness reads far too low. Saturation does not look like an error in the picture, which is what makes it dangerous.'],
+  ['two exposures joined (%)',(v,p,m)=>Math.abs(v)<2,'The two exposures together measure both cells correctly. This is high dynamic range by the oldest method: bracket, and stitch on the linear parts.'],
+  ['Range needed (brightest over faintest)',(v,p,m)=>v>m['Range the camera offers at best'],'The scene asks for more range than the camera has in a single frame, so no exposure can be right for both. Two exposures, or a different detector.'],
+  ['Faintest cell, signal to noise, short exposure',v=>v<3,'The faint cell is barely above the noise in the short exposure. Detection and quantification have different exposure needs, and this one serves neither well.']]});
+
+A('photobleaching',{page:'micro_pixels',
+ try:'set a real rise in the signal and watch bleaching hide it completely.',
+ ok:'Correcting for bleaching recovers the true change, which the raw series gets badly wrong.',
+ start:'The raw series says the signal fell, and the truth is something else entirely. Bleaching is a multiplicative decay on everything in the field, so it mimics exactly the kind of result people look for. With the decay fitted and divided out, the true change comes back. The fit needs a region that should not be changing, which is the part of the protocol worth arguing about.',
+ rules:[
+  ['Signal change measured, raw (%)',(v,p,m)=>Math.abs(v-m['True change (%)'])>20,'The raw series says the signal fell, and the truth is something else entirely. Bleaching is a multiplicative decay on everything in the field, so it mimics exactly the kind of result people look for.'],
+  ['after correcting for bleaching (%)',(v,p,m)=>Math.abs(v-m['True change (%)'])<5,'With the decay fitted and divided out, the true change comes back. The fit needs a region that should not be changing, which is the part of the protocol worth arguing about.'],
+  ['Photons left in the last frame (%)',v=>v<20,'Four fifths of the signal is gone by the end of the series. Beyond that point the later frames are mostly noise, whatever the correction does to their mean.'],
+  ['Rate found from the curve',(v,p,m)=>Math.abs(v-m['Bleaching rate put in (per frame)'])>0.3*m['Bleaching rate put in (per frame)']+0.002,'The fitted rate does not match the real one, usually because a fraction never bleaches: a single exponential cannot describe two populations.']]});
+
+/* Microscopy Academy: filters */
+
+A('convolution-and-kernels',{page:'micro_filters',
+ try:'switch to the Laplacian and watch the mean go to nothing while the edges come out.',
+ ok:'A smoothing kernel whose weights sum to one: the mean is untouched and the noise is down.',
+ start:'The noise changes by the root of the summed squared weights, exactly. That one number tells you what any linear filter will do to independent noise, before you run it. The weights sum to one, which is what keeps the brightness honest: smoothing changes where the photons sit, not how many there are.',
+ rules:[
+  ['Noise changed by a factor of',(v,p,m)=>Math.abs(v-m['Square root of the sum of the squared weights'])<0.05,'The noise changes by the root of the summed squared weights, exactly. That one number tells you what any linear filter will do to independent noise, before you run it.'],
+  ['Noise changed by a factor of',v=>v>1.5,'This kernel amplifies noise, as any sharpening or difference kernel must: its weights have opposite signs, so the squares add while the signal partly cancels.'],
+  ['Sum of the kernel',v=>Math.abs(v)<0.01,'The weights sum to zero, so a flat region comes out at zero: this kernel measures change, not brightness. There is no meaningful intensity in its output.'],
+  ['Sum of the kernel',v=>Math.abs(v-1)<1e-6,'The weights sum to one, which is what keeps the brightness honest: smoothing changes where the photons sit, not how many there are.']]});
+
+A('gaussian-smoothing',{page:'micro_filters',
+ try:'blur well past the size of the objects and watch the error rise while the ratio keeps climbing.',
+ ok:'A modest blur: several times better signal to noise and the objects still their own size.',
+ start:'A modest blur: several times better signal to noise and the objects still their own size.',
+ rules:[
+  ['Gain',(v,p,m)=>p.sig>m['Blur with the smallest error (pixels)']*1.5,'Past the blur that minimizes the error. Signal to noise keeps improving as the objects are smeared together, which is why it is a poor thing to optimize on its own.'],
+  ['Blur with the smallest error (pixels)',(v,p,m)=>Math.abs(p.sig-v)<0.3,'Close to the blur that minimizes the error against the truth: about the size of the features, which is the useful rule in practice.'],
+  ['Pixels averaged, about 4\u03c0\u03c3\u00b2',v=>v>150,'The filter is averaging over a hundred pixels or more, so anything smaller than the objects has gone. This is a measurement of the background with the objects removed.'],
+  ['Gain',(v,p)=>p.sig<0.3,'Almost no blur, so almost no gain: the photons are where they fell. Smoothing only helps because neighbouring pixels see the same object.']]});
+
+A('median-filter',{page:'micro_filters',
+ try:'compare with the Gaussian of equal area and watch the spikes survive it.',
+ ok:'The median has removed the spikes almost completely, and left the edges standing.',
+ start:'The median has kept the edge sharper than the Gaussian did. That is its other virtue: it replaces a pixel with a value that actually occurs nearby, rather than a blend.',
+ rules:[
+  ['after the median filter',(v,p,m)=>v<0.4*m['after the comparison filter'],'The median beats the linear filter of the same size by a long way. A spike is an outlier, and a mean is not robust to outliers while a median is: no amount of averaging turns one into the other.'],
+  ['Sharpest edge in the picture, raw',(v,p,m)=>m['after the median filter']>1.2*m['after the comparison filter'],'The median has kept the edge sharper than the Gaussian did. That is its other virtue: it replaces a pixel with a value that actually occurs nearby, rather than a blend.'],
+  ['Pixels in the median window',v=>v>40,'A large window. The median gets slower and blunter as it grows, and it starts removing small real objects along with the spikes.'],
+  ['Spike pixels put in (%)',v=>v>10,'More than a tenth of the pixels are spikes, which is past what a median window can outvote: at this density the spikes are the majority in some windows.']]});
+
+A('edge-detection',{page:'micro_filters',
+ try:'drop the threshold to a few per cent and watch the noise become edges.',
+ ok:'Most of the true edge found, and most of what was found is really edge.',
+ start:'The threshold is a long way from the best compromise here, which the experiment has worked out by trying them all. In real data there is no truth to compare with, which is why this is a judgement and not a calculation.',
+ rules:[
+  ['Share of found pixels that are really edges (%)',v=>v<60,'Most of what was found is not edge. The threshold is below what the noise produces, and the gradient of noise is everywhere.'],
+  ['Share of the true edge that was found (%)',v=>v<60,'Most of the real edge was missed, so the threshold is too high or the smoothing too heavy. Detection always trades these two shares against each other.'],
+  ['Best threshold by both measures (%)',(v,p)=>Math.abs(p.th-v)>20,'The threshold is a long way from the best compromise here, which the experiment has worked out by trying them all. In real data there is no truth to compare with, which is why this is a judgement and not a calculation.'],
+  ['Gradient of the noise alone',(v,p,m)=>v>0.1*m['Largest gradient in the picture'],'The noise gradient is a tenth of the real one, so there is not much room between them. Smoothing first is what buys that room, at the cost of edge position.']]});
+
+A('laplacian-of-gaussian',{page:'micro_filters',
+ try:'move the filter scale away from the spot size and watch the detections fall off.',
+ ok:'Every spot found and correctly placed, with no false ones.',
+ start:'The scale with the strongest response matches the spot radius, which is what the Laplacian of a Gaussian is for: it is a matched filter for blobs, and its peak over scale measures their size. Every spot found and every one in the right place. That is what this detector does when its scale matches the objects and the photons are sufficient.',
+ rules:[
+  ['Ratio of the two',v=>Math.abs(v-1)<0.1,'The scale with the strongest response matches the spot radius, which is what the Laplacian of a Gaussian is for: it is a matched filter for blobs, and its peak over scale measures their size.'],
+  ['False ones',(v,p,m)=>v>0.2*m['Spots drawn'],'A fifth of the detections or more are false. The filter is answering to noise, which happens when the scale is small: a narrow filter averages over few pixels.'],
+  ['Spots found',(v,p,m)=>v<0.7*m['Spots drawn'],'Most of the spots were missed, because the filter scale is far from their size. A blob detector is deaf to the scales it is not tuned to, which is why real ones sweep several.'],
+  ['Correctly placed',(v,p,m)=>v===m['Spots found']&&v===m['Spots drawn'],'Every spot found and every one in the right place. That is what this detector does when its scale matches the objects and the photons are sufficient.']]});
+
+A('unsharp-mask',{page:'micro_filters',
+ try:'push the strength past two and watch the haloes become features.',
+ ok:'Sharpening at unit strength: more apparent detail, double the noise, and a halo appearing.',
+ start:'A dark halo has appeared beside the objects, and there is nothing like it in the data. Anyone measuring background next to a cell on this image would measure the halo. The sharpened picture is further from the true sharp picture than the blurred one was. Sharpening does not undo blur; deconvolution tries to, and it needs a point-spread function to do it.',
+ rules:[
+  ['Noise multiplied by',v=>v>2,'The noise has more than doubled. Sharpening is a high-pass filter, and the noise is mostly high frequencies: there is nothing to be had here for free.'],
+  ['after sharpening',(v,p,m)=>v>5*Math.max(1,m['Deepest dip beside an object, raw (counts)']),'A dark halo has appeared beside the objects, and there is nothing like it in the data. Anyone measuring background next to a cell on this image would measure the halo.'],
+  ['after',(v,p,m)=>v>m['Error against the sharp truth before (RMS counts)'],'The sharpened picture is further from the true sharp picture than the blurred one was. Sharpening does not undo blur; deconvolution tries to, and it needs a point-spread function to do it.'],
+  ['Strength',v=>v<0.1,'Effectively no sharpening, which is the honest setting for anything to be measured: what looks better on screen and what measures correctly are different requests.']]});
+
+A('fourier-filtering',{page:'micro_filters',
+ try:'band stop the stripe frequency and watch the pattern disappear without touching the rest.',
+ ok:'The stripes are gone and most of the picture is untouched: a band stop at their own frequency.',
+ start:'The stripes are gone. A periodic artefact is a point in the Fourier plane, so it can be removed with almost no effect on anything else: that is the one case where Fourier filtering is clearly the right tool.',
+ rules:[
+  ['after filtering',(v,p,m)=>v<0.1*m['Stripe left in the raw picture'],'The stripes are gone. A periodic artefact is a point in the Fourier plane, so it can be removed with almost no effect on anything else: that is the one case where Fourier filtering is clearly the right tool.'],
+  ['after',(v,p,m)=>v>m['Error against the clean picture before (RMS counts)'],'The filter has made the picture worse against the clean truth, which a low or high pass will do if it removes more signal than noise.'],
+  ['Share of the Fourier plane kept (%)',v=>v<20,'Most of the Fourier plane is gone, so a great deal more than the artefact has been removed. Ringing around every edge is the usual price.'],
+  ['Smallest detail kept (pixels)',v=>v>8,'Nothing finer than eight pixels survives. This is a blur expressed in the other domain, with sharper edges to the filter and therefore more ringing.']]});
+
+A('rolling-ball-background',{page:'micro_filters',
+ try:'use a ball smaller than the objects and watch it eat into them.',
+ ok:'The rolling ball has taken the glow off and left the brightnesses nearly right.',
+ start:'The correction has removed most of the error the glow caused. An additive background is the easiest systematic error to fix and one of the commonest to leave in. The spread between cells has collapsed once the glow is gone. Most of what looked like variation between cells was their position in the field.',
+ rules:[
+  ['with the rolling ball',(v,p,m)=>Math.abs(v)<0.3*Math.abs(m['Mean brightness error without correction (counts)']),'The correction has removed most of the error the glow caused. An additive background is the easiest systematic error to fix and one of the commonest to leave in.'],
+  ['Ball radius used',(v,p,m)=>v<1.5*m['Radius of the objects'],'The ball is not much larger than the objects, so it rolls up over them and removes part of their signal as if it were background. It must be larger than anything you want to keep.'],
+  ['Best ball radius here',(v,p)=>Math.abs(p.rad-v)>0.5*v,'A long way from the best radius for this picture. Too small eats the objects, too large leaves the glow: the radius is the whole of this method.'],
+  ['after correction (%)',(v,p,m)=>v<0.2*m['Spread of the measured brightness, raw (%)'],'The spread between cells has collapsed once the glow is gone. Most of what looked like variation between cells was their position in the field.']]});
+
+A('edge-preserving-smoothing',{page:'micro_filters',
+ try:'widen the brightness width and watch the bilateral filter turn into a plain blur.',
+ ok:'The bilateral filter beats the Gaussian: quieter inside the objects and sharper at their edges.',
+ start:'The bilateral filter is beating the Gaussian, because it averages only over pixels of similar brightness: the edge is not averaged across, so it survives. Notice the edge count as well as the error: the Gaussian has smeared the steep edges into many shallow ones, and the bilateral filter has not.',
+ rules:[
+  ['after the bilateral filter',(v,p,m)=>v<0.8*m['after a plain Gaussian'],'The bilateral filter is beating the Gaussian, because it averages only over pixels of similar brightness: the edge is not averaged across, so it survives.'],
+  ['after the bilateral filter',(v,p,m)=>v>0.95*m['after a plain Gaussian'],'No better than a plain blur. With a brightness width much larger than the contrast, every neighbour counts as similar and the filter is a Gaussian.'],
+  ['after a plain Gaussian',(v,p,m)=>m['after the bilateral filter']<0.8*v,'Notice the edge count as well as the error: the Gaussian has smeared the steep edges into many shallow ones, and the bilateral filter has not.'],
+  ['Error against the truth, raw (RMS counts)',(v,p)=>p.si<10,'A very narrow brightness width: almost nothing counts as a neighbour, so the filter barely smooths at all and the noise stays.']]});
+
+A('averaging-and-denoising',{page:'micro_filters',
+ try:'average sixteen frames and watch the error follow the square root law exactly.',
+ ok:'Averaging follows the square root law, and the patch filter is worth several frames on its own.',
+ start:'The error follows the square root law, which is what independent noise does. Nothing about the microscope is being improved; the same photons are simply being counted more times. The patch filter is worth several frames of averaging, from a single frame. It works by finding repeated structure in the picture itself, so it does well on textures and badly on anything unique.',
+ rules:[
+  ['after averaging the frames',(v,p,m)=>Math.abs(v-m['expected from the square root law'])<0.1*v,'The error follows the square root law, which is what independent noise does. Nothing about the microscope is being improved; the same photons are simply being counted more times.'],
+  ['Frames the patch filter is worth',v=>v>3,'The patch filter is worth several frames of averaging, from a single frame. It works by finding repeated structure in the picture itself, so it does well on textures and badly on anything unique.'],
+  ['Agreement of the patch filter with the truth',(v,p,m)=>v>m['of a plain blur'],'The patch filter agrees with the truth better than a blur of similar strength, and it keeps the edges. What it can invent on data with no repeating structure is the thing to watch for.'],
+  ['Error of one frame (RMS counts)',(v,p)=>p.fr<2,'A single frame. Everything here is about using the redundancy between frames or within one; with neither, only the photons speak.']]});
+
+A('variance-stabilisation',{page:'micro_filters',
+ try:'compare the noise in the dark and bright parts before and after the transform.',
+ ok:'After the transform the noise is the same everywhere, which is what the filters assume.',
+ start:'After the Anscombe transform the noise is even across the picture. Almost every denoising method assumes noise of constant size, which photon noise never is: this is how the assumption is made true. The bright parts are several times noisier than the dark ones, in absolute terms. That is counting statistics, and it means a single filter strength cannot be right everywhere.',
+ rules:[
+  ['Ratio after the transform',v=>Math.abs(v-1)<0.15,'After the Anscombe transform the noise is even across the picture. Almost every denoising method assumes noise of constant size, which photon noise never is: this is how the assumption is made true.'],
+  ['Ratio of the two',v=>v>3,'The bright parts are several times noisier than the dark ones, in absolute terms. That is counting statistics, and it means a single filter strength cannot be right everywhere.'],
+  ['of smoothing after the transform',(v,p,m)=>v<0.9*m['Error of plain smoothing (RMS counts)'],'Smoothing after the transform does better than smoothing the raw picture, and the difference is free: it is a change of variable, not of information.'],
+  ['Spread after the transform, dark parts',(v,p)=>p.read>8,'With this much read noise the simple transform no longer stabilizes the dark parts: a generalized version, which knows the read noise, is what handles that case.']]});
+
+A('contrast-and-display',{page:'micro_filters',
+ try:'turn the gamma down and watch the apparent ratio of two cells change while the data do not.',
+ ok:'The display shows a ratio of several times what the numbers say: the screen is not the data.',
+ start:'The ratio on screen is not the ratio in the data. Black point, white point and gamma all change what the eye reads and none of them changes a single stored number, which is why display settings belong in the figure legend.',
+ rules:[
+  ['from what the screen shows',(v,p,m)=>Math.abs(v-m['Brightest cell over dimmest, from the numbers'])>0.3*m['Brightest cell over dimmest, from the numbers'],'The ratio on screen is not the ratio in the data. Black point, white point and gamma all change what the eye reads and none of them changes a single stored number, which is why display settings belong in the figure legend.'],
+  ['Pixels shown as pure white (%)',v=>v>5,'Pixels are shown saturated that are not saturated in the data. A viewer cannot tell that kind of white from real clipping, and neither can a reader of the figure.'],
+  ['Pixels shown as pure black (%)',v=>v>5,'A noticeable part of the picture is crushed to black. Faint real signal has been made invisible by the display alone, which is the commonest way a figure misleads without anyone intending it.'],
+  ['Mean of the data, unchanged by any of this',(v,p)=>typeof p.eq==='string'&&p.eq.indexOf('Yes')>=0,'Histogram equalization makes every brightness equally common, so the picture shows rank rather than intensity. It is excellent for seeing faint structure and useless for comparing two images.']]});
+
+/* Microscopy Academy: segmentation */
+
+A('global-threshold',{page:'micro_segment',
+ try:'raise the background and watch Otsu drift away from the threshold that fits the truth.',
+ ok:'Otsu lands close to the best threshold, and the mask overlaps the truth by better than nine tenths.',
+ start:'Otsu lands close to the best threshold, and the mask overlaps the truth by better than nine tenths.',
+ rules:[
+  ['Overlap with the truth (intersection over union)',v=>v<0.7,'The mask and the truth agree on less than seven tenths of their union. One threshold cannot serve a picture whose background moves or whose objects differ in brightness.'],
+  ['Threshold used (counts)',(v,p,m)=>Math.abs(v-m['Threshold that fits the truth best'])>0.15*v,'The chosen threshold is well away from the one that fits the truth best. Otsu assumes two populations of similar size; a picture that is mostly background breaks that assumption.'],
+  ['Error of the area (%)',v=>Math.abs(v)>10,'The area is out by more than a tenth, and the threshold alone did that. Every size and every count downstream carries it.'],
+  ['Objects found',(v,p,m)=>v!==m['True number'],'The number of objects is wrong, which is the error that matters most: a count is reported as an integer and looks exact.']]});
+
+A('local-threshold',{page:'micro_segment',
+ try:'compare the global threshold in the dim and bright halves of the same field.',
+ ok:'The local threshold works in both halves of the field; one global value cannot.',
+ start:'The local threshold is far better, because the background slopes across the field. A threshold that follows the neighbourhood asks only whether a pixel is brighter than what is around it.',
+ rules:[
+  ['of the local threshold',(v,p,m)=>v>1.5*m['Overlap of one global threshold'],'The local threshold is far better, because the background slopes across the field. A threshold that follows the neighbourhood asks only whether a pixel is brighter than what is around it.'],
+  ['bright half',(v,p,m)=>Math.abs(m['Global threshold, dim half']-m['bright half'])>0.3,'The global threshold works in one half of the field and fails in the other. That is the signature to look for: a result that depends on where in the image the cell happened to sit.'],
+  ['Best neighbourhood radius here (pixels)',(v,p)=>Math.abs(p.rad-v)>0.5*v,'The neighbourhood is far from the best size. Too small and it follows the objects themselves, taking their middles for background; too large and it is a global threshold again.'],
+  ['on the right',(v,p,m)=>v>2*m['Background on the left (counts)'],'The background is more than twice as bright on one side as the other. Flat fielding would be the better fix: this is an illumination problem being solved in the segmentation.']]});
+
+A('threshold-bias',{page:'micro_segment',
+ try:'set the threshold to a quarter and watch every object grow.',
+ ok:'A half-maximum threshold, which underestimates the radius a little because of the blur.',
+ start:'A half-maximum threshold, which underestimates the radius a little because of the blur.',
+ rules:[
+  ['Error of the area (%)',v=>Math.abs(v)>20,'The area is out by a fifth or more, consistently, in one direction. A threshold on a blurred edge does not measure the object; it measures where the blur crosses a number.'],
+  ['Threshold that gives the right area (%)',(v,p)=>Math.abs(p.th-v)>10,'The threshold that would give the right area is some way from the one in use, and it depends on the object\u2019s size and the blur: there is no universally correct percentage.'],
+  ['Spread of the area between repeats (%)',(v,p,m)=>v<0.3*Math.abs(m['Error of the area (%)']),'The bias is much larger than the scatter, which is the dangerous case: repeating the measurement gives the same wrong answer every time, and the error bars look excellent.'],
+  ['Error of the radius (pixels)',(v,p)=>p.rad<3,'Objects only a few pixels across, where the blur is comparable with the object. Thresholding cannot measure sizes in this regime at all; fitting a model can.']]});
+
+A('morphological-cleanup',{page:'micro_segment',
+ try:'close before opening and watch the specks get joined instead of removed.',
+ ok:'Opening then closing: the specks are gone, the holes are filled, the count is right.',
+ start:'Filling the holes has improved the overlap appreciably. Holes inside objects come from the threshold, not from the sample, and leaving them in biases every area. Objects touch the border, and a border object is cut off: its area and shape are not measurable. Dropping them is honest and it biases the size distribution against large objects, so the count has to be area-corrected.',
+ rules:[
+  ['after tidying',(v,p,m)=>v===m['True number of objects']||v===m['True number of objects']+m['Objects touching the border'],'The count is right after tidying. Opening removes what is smaller than the structuring element and closing fills what is smaller than it, which is the whole of the method.'],
+  ['after tidying',(v,p,m)=>v>2*m['True number of objects'],'Far too many objects still. Closing first joins the specks to the objects instead of removing them, and nothing later can tell them apart: the order of these operations is not a detail.'],
+  ['after filling holes',(v,p,m)=>v>m['Overlap of the raw mask']+0.02,'Filling the holes has improved the overlap appreciably. Holes inside objects come from the threshold, not from the sample, and leaving them in biases every area.'],
+  ['Objects touching the border',v=>v>0,'Objects touch the border, and a border object is cut off: its area and shape are not measurable. Dropping them is honest and it biases the size distribution against large objects, so the count has to be area-corrected.']]});
+
+A('distance-transform',{page:'micro_segment',
+ try:'push the objects together and watch the peaks of the distance map merge.',
+ ok:'One peak for each object, and the distance map measures their radius directly.',
+ start:'One peak for each object, even where the mask has joined them. The distance transform turns a touching pair into two hills with a saddle, which is what makes splitting possible at all. The largest distance equals the radius, as it must: the deepest point of a disc is its centre. This is how a distance map measures thickness.',
+ rules:[
+  ['Peaks of the distance map',(v,p,m)=>v===m['Objects drawn'],'One peak for each object, even where the mask has joined them. The distance transform turns a touching pair into two hills with a saddle, which is what makes splitting possible at all.'],
+  ['Peaks of the distance map',(v,p,m)=>v>m['Objects drawn'],'More peaks than objects. The distance map is noisy at this smoothing, and every spurious peak becomes a spurious object once the watershed runs.'],
+  ['Largest distance in the picture (pixels)',(v,p,m)=>Math.abs(v-m['True radius'])<1,'The largest distance equals the radius, as it must: the deepest point of a disc is its centre. This is how a distance map measures thickness.'],
+  ['Mean width from the distance map (pixels)',(v,p,m)=>Math.abs(v-m['Mean width from the area'])>0.15*v,'The width from the distance map and the width from the area disagree, which means the objects are not round: the two agree only for discs.']]});
+
+A('watershed-splitting',{page:'micro_segment',
+ try:'lower the smallest distance between peaks and watch single objects split in two.',
+ ok:'Every touching object separated correctly, with nothing over-split.',
+ start:'Every object recovered. Worth noting how much of that depends on the objects being round and similar in size, which is the case the distance-based watershed is built for.',
+ rules:[
+  ['Extra pieces (over-splitting)',v=>v>0,'Objects have been split that should not have been. Over-splitting comes from extra peaks in the distance map: more smoothing, or a larger minimum distance between peaks, is the usual answer.'],
+  ['Still merged with a neighbour',v=>v>0,'Some objects are still joined. Where two objects overlap deeply there is no saddle in the distance map to cut at, and no amount of tuning will find one.'],
+  ['Share of the objects recovered (%)',v=>v>99,'Every object recovered. Worth noting how much of that depends on the objects being round and similar in size, which is the case the distance-based watershed is built for.'],
+  ['Smallest distance between peaks used',(v,p,m)=>v>1.5*m['Radius of the objects'],'The minimum distance between peaks is larger than the objects themselves, so neighbouring objects cannot each keep a peak: they will be merged by construction.']]});
+
+A('seeded-watershed',{page:'micro_segment',
+ try:'raise the leak into the background and watch the cell boundaries wander outwards.',
+ ok:'One piece per nucleus, with a mean overlap near nine tenths against the true cells.',
+ start:'Exactly one piece per seed, which is the property that makes this the standard approach: the nuclei decide how many cells there are, and the cell channel only decides where the boundaries fall.',
+ rules:[
+  ['Pieces after the seeded watershed',(v,p,m)=>v===m['Nuclei found'],'Exactly one piece per seed, which is the property that makes this the standard approach: the nuclei decide how many cells there are, and the cell channel only decides where the boundaries fall.'],
+  ['Nuclei found',(v,p,m)=>v!==m['Cells drawn'],'The seeds are already wrong, so the cell count is wrong whatever the watershed does afterwards. A seeded method is only as good as its seeds.'],
+  ['Worst cell',v=>v<0.6,'At least one cell is badly wrong even though the count is right. A good mean overlap hides it, which is why the worst case is worth reporting alongside.'],
+  ['Share of the field inside the cell mask (%)',(v,p)=>p.leak>50,'The cell channel leaks heavily into the background, so the mask spreads over the field: the boundaries now sit where the leak fades, not where the cells end.']]});
+
+A('pixel-classification',{page:'micro_segment',
+ try:'paint only a handful of pixels and watch the classifier overfit them.',
+ ok:'The learned mask clearly beats a plain threshold on this textured background.',
+ start:'The classifier beats a threshold by a wide margin, because it sees texture and scale as well as brightness. On a picture where brightness alone separates the classes it would not.',
+ rules:[
+  ['Overlap of the learned mask',(v,p,m)=>v>m['Overlap of a plain threshold']+0.1,'The classifier beats a threshold by a wide margin, because it sees texture and scale as well as brightness. On a picture where brightness alone separates the classes it would not.'],
+  ['Overlap of the learned mask',(v,p,m)=>v<m['Overlap of a plain threshold'],'The classifier is doing worse than a threshold. With too few painted pixels it fits what was painted rather than what distinguishes the classes.'],
+  ['Share of pixels labelled object (%)',(v,p,m)=>Math.abs(v-m['True share (%)'])>0.4*m['True share (%)'],'The fraction labelled object is well off the truth, so the classifier is biased rather than merely noisy. Painting more background, and painting it where mistakes happen, is what fixes that.'],
+  ['Best number of scales here',(v,p)=>p.sc<v,'More filter scales would help here. The scales decide what the classifier can see; brightness alone cannot separate a textured background from an object of the same mean.']]});
+
+A('active-contour',{page:'micro_segment',
+ try:'open a gap in the edge and watch stiffness decide whether the contour bridges it.',
+ ok:'The contour has settled on the edge, with its stiffness carrying it across the gap.',
+ start:'The contour has settled on the edge, with its stiffness carrying it across the gap.',
+ rules:[
+  ['Overlap of the contour',(v,p,m)=>v>m['of a plain threshold']+0.05,'The contour beats a threshold, which is what it is for: it carries an assumption about smoothness across the places where the edge is missing.'],
+  ['Error of the radius (pixels)',v=>Math.abs(v)>0.15*40,'The contour has settled well inside or outside the true boundary. A stiff contour shrinks, because curvature always pulls inwards unless something balances it.'],
+  ['Roughness of the contour (pixels, RMS)',v=>v>5,'A rough contour, following the noise in the edge. That is the stiffness being too low for these photon counts.'],
+  ['Size of the gap in the edge (\u00b0)',(v,p)=>v>90&&p.alpha<0.2,'A large gap in the edge and almost no stiffness: the contour has nothing to hold it together there and will leak out through the opening.']]});
+
+A('flow-based-instances',{page:'micro_segment',
+ try:'elongate the cells and watch the watershed struggle where following the arrows does not.',
+ ok:'Every cell recovered by following the predicted flow to its centre.',
+ start:'The watershed has made more pieces than there are cells, splitting elongated ones at their waists: an elongated object has several maxima in its distance map.',
+ rules:[
+  ['Share recovered (%)',(v,p,m)=>v>m['Share recovered by the watershed (%)']+5,'Following the flow beats the watershed here. The flow field points towards each cell\u2019s own centre, so it does not care about shape, while a distance-based watershed assumes something round.'],
+  ['Share recovered (%)',v=>v<70,'Most cells were not recovered. Either the predicted directions are too noisy to follow, or there are too few steps to reach the centres.'],
+  ['Error put into the directions (\u00b0)',(v,p,m)=>v>40,'The predicted directions are badly wrong, which is what a network does on data unlike its training set. The method is only as good as the flow it is given.'],
+  ['Pieces from a watershed instead',(v,p,m)=>v>m['Cells drawn'],'The watershed has made more pieces than there are cells, splitting elongated ones at their waists: an elongated object has several maxima in its distance map.']]});
+
+A('validation-measures',{page:'micro_segment',
+ try:'merge neighbours and watch the pixel scores stay high while the object scores fall.',
+ ok:'Pixel overlap near three quarters, with object precision and recall telling a sharper story.',
+ start:'The worst boundary distance is many times the mean, so there is at least one badly placed object. A mean over objects hides exactly the failures a reader would care about. Neighbours have been merged. A merge costs one object from the count and leaves a double-sized object in the size distribution, so it damages two measurements at once.',
+ rules:[
+  ['Pixel overlap (intersection over union)',(v,p,m)=>v>0.7&&m['Object F score']<0.8,'The pixel scores look respectable and the object scores do not. Merged neighbours barely cost any pixels and cost one whole object each, which is why a count needs object-level scoring.'],
+  ['Object recall',(v,p,m)=>v<m['Object precision']-0.1,'Recall is well below precision: the segmentation misses objects rather than inventing them. Which of the two matters more is a question about the biology, not the algorithm.'],
+  ['Worst distance',(v,p,m)=>v>5*m['Mean distance of the predicted boundary (pixels)'],'The worst boundary distance is many times the mean, so there is at least one badly placed object. A mean over objects hides exactly the failures a reader would care about.'],
+  ['Neighbours merged',v=>v>0,'Neighbours have been merged. A merge costs one object from the count and leaves a double-sized object in the size distribution, so it damages two measurements at once.']]});
+
+A('errors-reach-the-answer',{page:'micro_segment',
+ try:'grow the mask by a pixel or two and watch the measured difference move.',
+ ok:'The measured difference between the groups is close to the true one, and steady across thresholds.',
+ start:'The measured areas are well off the truth, chiefly from the threshold and the dilation. A ratio between groups can still survive that; an absolute size cannot. A fifth of the objects or more are never measured, dropped by the minimum size or at the border. That is a selection, and it is not random with respect to size.',
+ rules:[
+  ['Error of the difference (% of itself)',v=>Math.abs(v)>25,'The difference between the groups is out by a quarter or more. Segmentation choices do not cancel between groups unless the groups are segmented identically, and brightness differences make even identical settings behave differently.'],
+  ['Spread of the measured difference over thresholds (%)',(v,p,m)=>v>0.3*Math.abs(m['True difference (%)']),'The answer moves a great deal as the threshold moves, which is the test worth running on any pipeline: if the conclusion depends on the threshold, the threshold is part of the result.'],
+  ['Mean area, group A (pixels)',(v,p,m)=>Math.abs(v-m['True area'])>0.2*m['True area'],'The measured areas are well off the truth, chiefly from the threshold and the dilation. A ratio between groups can still survive that; an absolute size cannot.'],
+  ['Objects measured, group A',(v,p,m)=>v<0.8*m['True number in each'],'A fifth of the objects or more are never measured, dropped by the minimum size or at the border. That is a selection, and it is not random with respect to size.']]});
+
+/* Microscopy Academy: measurement */
+
+A('counting-objects',{page:'micro_measure',
+ try:'move the objects apart and watch the count come right without any splitting.',
+ ok:'Touching objects are undercounted until they are split; after splitting the count is exact.',
+ start:'Touching objects are being counted as one. Splitting fixes it here; in real data the question is whether you can tell a pair from a large single object at all. The count is out by more than a sixth. A count looks like the simplest measurement in the picture and it is the one most sensitive to every choice above it.',
+ rules:[
+  ['Error of the count (%)',(v,p,m)=>Math.abs(v)>15&&Math.abs(m['Error after splitting (%)'])<5,'Touching objects are being counted as one. Splitting fixes it here; in real data the question is whether you can tell a pair from a large single object at all.'],
+  ['Error of the count (%)',v=>Math.abs(v)>15,'The count is out by more than a sixth. A count looks like the simplest measurement in the picture and it is the one most sensitive to every choice above it.'],
+  ['Kept after the size filter',(v,p,m)=>v<m['Blobs found'],'The size filter is removing objects. If the smallest kept area is near the real object size, the filter is selecting on the quantity being measured.'],
+  ['At the border',(v,p)=>v>0&&typeof p.border==='string'&&p.border.indexOf('Count them')>=0,'Border objects are being counted whole although only part of each is in the field. That biases the count upwards, and the usual fix is to count two edges and not the other two.']]});
+
+A('size-distributions',{page:'micro_measure',
+ try:'raise the smallest object kept and watch the distribution lose its left tail.',
+ ok:'The measured distribution follows the true one, once the blur is taken off in quadrature.',
+ start:'Subtracting the spot width in quadrature brings the mean back towards the truth. The microscope adds its own width to every object, and it adds it as a square, not as a length. Some objects are smaller than the microscope’s own spot. Their measured size is the spot, not the object, so the left side of this distribution is made by the optics.',
+ rules:[
+  ['after taking off the blur in quadrature',(v,p,m)=>Math.abs(v-m['Mean diameter, true (\u00b5m)'])<Math.abs(m['measured']-m['Mean diameter, true (\u00b5m)']),'Subtracting the spot width in quadrature brings the mean back towards the truth. The microscope adds its own width to every object, and it adds it as a square, not as a length.'],
+  ['True objects below that width',v=>v>0,'Some objects are smaller than the microscope\u2019s own spot. Their measured size is the spot, not the object, so the left side of this distribution is made by the optics.'],
+  ['Objects measured',(v,p,m)=>v<0.9*m['Objects drawn'],'Objects are being lost, chiefly to the minimum area. A size filter on a size distribution truncates exactly the quantity of interest.'],
+  ['Smallest diameter that can be measured (\u00b5m)',(v,p)=>v>p.mu*0.5,'The measurement floor is close to the middle of the distribution, so a good part of what is reported is the floor rather than the sample.']]});
+
+A('shape-descriptors',{page:'micro_measure',
+ try:'count the perimeter along pixel edges and watch circularity go past one.',
+ ok:'Area and elongation come back well; the perimeter needs its correction before circularity means anything.',
+ start:'Circularity from a naive perimeter is badly wrong, and it can exceed one, which is impossible. A staircase boundary is longer than the curve it approximates, by about four over pi for a circle. The corrected perimeter is close to the truth. Perimeter is the least robust of the common descriptors: it depends on the resolution at which you look.',
+ rules:[
+  ['Circularity from counting boundary pixels',(v,p,m)=>Math.abs(v-m['Circularity of the true shape'])>0.1,'Circularity from a naive perimeter is badly wrong, and it can exceed one, which is impossible. A staircase boundary is longer than the curve it approximates, by about four over pi for a circle.'],
+  ['Perimeter after the correction',(v,p,m)=>Math.abs(v-m['True perimeter'])<0.05*m['True perimeter'],'The corrected perimeter is close to the truth. Perimeter is the least robust of the common descriptors: it depends on the resolution at which you look.'],
+  ['Error of the area (%)',v=>Math.abs(v)>5,'The area is out by more than a twentieth, which propagates straight into every shape measure built on it.'],
+  ['Elongation measured',(v,p,m)=>Math.abs(v-m['True elongation'])>0.2&&p.rad<5,'The elongation is poorly recovered because the object is only a few pixels across. Second moments need pixels, and a short axis of three pixels has very little to say.']]});
+
+A('calibration-and-units',{page:'micro_measure',
+ try:'report a volume instead of a length and watch the calibration error triple.',
+ ok:'A two per cent calibration error becomes four per cent in an area, exactly as the power says.',
+ start:'The error is the calibration error times the power of length in the quantity. An area doubles it, a volume triples it, and a concentration has the volume in its denominator.',
+ rules:[
+  ['Error of the reported value (%)',(v,p,m)=>Math.abs(v-m['Error expected, error times the power (%)'])<0.5,'The error is the calibration error times the power of length in the quantity. An area doubles it, a volume triples it, and a concentration has the volume in its denominator.'],
+  ['Power of length in this quantity',v=>Math.abs(v)>=3,'A quantity cubic in length, so the calibration error is tripled. Volumes and concentrations are where a careless calibration does its worst damage.'],
+  ['Error of the reported value (%)',v=>Math.abs(v)>10,'More than a tenth out on the reported number, from the calibration alone. No amount of replication reduces this: it is the same error in every image.'],
+  ['Error put in (%)',v=>v===0,'A perfect calibration. Worth remembering that the stage micrometre is itself a measurement, and the camera and objective can be changed without anyone recalibrating.']]});
+
+A('intensity-and-background',{page:'micro_measure',
+ try:'grow the mask and watch the total brightness rise while the mean falls.',
+ ok:'With the background removed the mean no longer depends on size, and the total still does.',
+ start:'The mean is independent of object size and the total is not, which is as it should be: the mean is a concentration, the total is an amount. Choosing between them is a question about the biology. The background is a large part of what is being called brightness. With a pedestal left in, the mean of a dim object is pulled towards the mean of a bright one.',
+ rules:[
+  ['Does the mean depend on size? (counts per pixel of area)',(v,p,m)=>Math.abs(v)<0.01*Math.abs(m['Does the total? (counts per pixel of area)']),'The mean is independent of object size and the total is not, which is as it should be: the mean is a concentration, the total is an amount. Choosing between them is a question about the biology.'],
+  ['Mean brightness, nothing removed',(v,p,m)=>Math.abs(v-m['with the background removed'])>0.2*v,'The background is a large part of what is being called brightness. With a pedestal left in, the mean of a dim object is pulled towards the mean of a bright one.'],
+  ['Error of the total (%)',v=>Math.abs(v)>10,'The total brightness is out by more than a tenth, mostly because the mask does not hold all of the light: a blurred object has tails outside any threshold.'],
+  ['Background measured in a ring (counts)',(v,p,m)=>Math.abs(v-m['Background put in (photons)'])>0.25*m['Background put in (photons)']+2,'The ring is not measuring the background correctly, which happens when the objects are close enough that the ring contains their neighbours\u2019 light.']]});
+
+A('saturation-and-linearity',{page:'micro_measure',
+ try:'drop the full well and watch the slope bend while the faint objects stay honest.',
+ ok:'Only the brightest object saturates, and the unsaturated ones remain perfectly proportional.',
+ start:'The unsaturated objects are perfectly proportional, and including the saturated ones bends the line. Dropping saturated objects is the fix, and it is a selection on brightness, so it has to be reported. At least one object has pixels at the ceiling. A saturated object has no measurable brightness, only a lower bound, and it looks entirely normal in the picture.',
+ rules:[
+  ['using unsaturated objects only',(v,p,m)=>Math.abs(v-1)<0.01&&Math.abs(m['Slope of measured against true, all objects']-1)>0.03,'The unsaturated objects are perfectly proportional, and including the saturated ones bends the line. Dropping saturated objects is the fix, and it is a selection on brightness, so it has to be reported.'],
+  ['Objects with saturated pixels',v=>v>0,'At least one object has pixels at the ceiling. A saturated object has no measurable brightness, only a lower bound, and it looks entirely normal in the picture.'],
+  ['Error of the brightest object (%)',v=>Math.abs(v)>5,'The brightest object reads more than five per cent low. The error grows with brightness, which inverts comparisons: the brightest objects look closest to the others.'],
+  ['Range needed by the sample',(v,p,m)=>v>m['Useful range of the camera (brightest over noise)'],'The sample needs more range than the camera offers, so some objects must be either saturated or lost in the noise. Two exposures are the way out.']]});
+
+A('ratio-imaging',{page:'micro_measure',
+ try:'leave the background in and watch the ratio drift towards one.',
+ ok:'With background and bleed-through both corrected, the ratio is within a per cent of the truth.',
+ start:'Correcting the bleed-through brings the ratio right. Bleed-through is a fixed fraction between channels, so it can be measured once on single-stained samples and removed arithmetically.',
+ rules:[
+  ['after correction (%)',(v,p,m)=>Math.abs(v)<2&&Math.abs(m['Error of the measured ratio (%)'])>3,'Correcting the bleed-through brings the ratio right. Bleed-through is a fixed fraction between channels, so it can be measured once on single-stained samples and removed arithmetically.'],
+  ['Background removed?',v=>typeof v==='string'&&v.indexOf('No')>=0,'The background is still in both channels, which pulls every ratio towards one. A ratio needs a true zero in both numerator and denominator.'],
+  ['Error of the measured ratio (%)',v=>Math.abs(v)>10,'The ratio is out by more than a tenth. Ratios are used because they cancel thickness and illumination; they cancel nothing additive.'],
+  ['Does the ratio depend on thickness? (per unit)',v=>Math.abs(v)>0.05,'The ratio still depends on thickness, which is the thing it was supposed to be independent of. Something additive is left in one of the channels.']]});
+
+A('colocalisation',{page:'micro_measure',
+ try:'set the true sharing to nothing and watch Pearson stay above zero.',
+ ok:'Pearson and Manders both report partial overlap, well above the shuffled control.',
+ start:'The shuffled control is near zero while the real pair is not, which is the comparison that makes a coincidence number mean something. Without it, a Pearson value is uninterpretable.',
+ rules:[
+  ['Pearson correlation',(v,p,m)=>v>0.2&&m['Share truly sharing a place (%)']===0,'A correlation well above zero with nothing truly shared. Dense spots overlap by chance, and a correlation coefficient cannot tell chance overlap from association.'],
+  ['of the shuffled control',(v,p,m)=>Math.abs(v)<0.1&&m['Pearson correlation']>0.3,'The shuffled control is near zero while the real pair is not, which is the comparison that makes a coincidence number mean something. Without it, a Pearson value is uninterpretable.'],
+  ['expected by chance alone',(v,p,m)=>v>0.3*m['Spots of one with a partner nearby'],'A third or more of the partnerships expected by chance. At this spot density the measurement is as much about crowding as about biology.'],
+  ['Manders, share of channel one over channel two',(v,p,m)=>Math.abs(v-m['share of channel two over channel one'])>0.2,'The two Manders coefficients differ substantially, which Pearson would hide: one channel can lie largely inside the other without the reverse being true.']]});
+
+A('colocalisation-pitfalls',{page:'micro_measure',
+ try:'separate the partners by 300 nm and watch colocalisation refuse to notice.',
+ ok:'Partners at zero distance correlate strongly, and independent stains of the same density do not.',
+ start:'Partners at zero distance correlate strongly, and independent stains of the same density do not.',
+ rules:[
+  ['Pearson, true partners',(v,p,m)=>v>0.8&&p.dist>1.5*m['Resolution limit (nm)'],'Strong correlation although the partners are far beyond the resolution limit apart. Colocalisation at this resolution says the two are within a few hundred nanometres, which is a long way at molecular scale.'],
+  ['Spots inside one resolution spot',v=>v>0.3,'Several spots per few resolution volumes. At this density chance overlap dominates, and the honest answer is that the measurement cannot be made on this sample.'],
+  ['the same for the independent stain (%)',(v,p,m)=>v>0.5*m['Share of spots with a partner nearby (%)'],'The independent stain scores more than half what the true partners do. Whatever is being measured here, most of it is density.'],
+  ['Resolution limit (nm)',(v,p)=>p.dist>0&&p.dist<v,'The partners are separated by less than the resolution limit, so no light microscope of this kind can distinguish them from touching. Colocalisation is a statement about resolution, not about contact.']]});
+
+A('line-profiles',{page:'micro_measure',
+ try:'cross the structure at thirty degrees and watch the width read far too large.',
+ ok:'The fitted width, with the spot taken off in quadrature, is within a few nanometres of the truth.',
+ start:'The width comes back within a tenth of the truth, once the microscope’s own width is removed in quadrature and the profile is fitted rather than read off.',
+ rules:[
+  ['Error against the truth (nm)',(v,p,m)=>Math.abs(v)<0.1*m['True width (nm)'],'The width comes back within a tenth of the truth, once the microscope\u2019s own width is removed in quadrature and the profile is fitted rather than read off.'],
+  ['Angle of the line (\u00b0)',v=>v<75,'The line crosses the structure obliquely, so the profile is stretched by one over the sine of the angle: an oblique cut always reads too wide.'],
+  ['Width at half height, read off (nm)',(v,p,m)=>Math.abs(v-m['Width from a Gaussian fit (nm)'])>0.1*v,'Reading the half-height off the profile and fitting it disagree appreciably. With noise, the fit uses every point and the reading uses two.'],
+  ['True width (nm)',(v,p,m)=>v<0.5*m['Width of the microscope spot (nm)'],'The structure is much narrower than the microscope\u2019s spot, so the profile is essentially the spot. Subtracting in quadrature then amounts to taking a small difference of two large numbers.']]});
+
+A('counting-in-a-section',{page:'micro_measure',
+ try:'switch to the unbiased frame and watch the large objects stop being over-counted.',
+ ok:'Counting every profile over-represents the large objects; the correction brings the densities back.',
+ start:'Large objects are over-represented among the profiles, because a large object has more chance of meeting the section. This is the oldest bias in stereology and it depends only on geometry. A large object is appreciably more likely to appear in the section than a small one, in proportion to its diameter plus the thickness. Counting profiles counts that, not the objects.',
+ rules:[
+  ['Share counted that are large (%)',(v,p,m)=>Math.abs(v-m['True share that are large (%)'])>5,'Large objects are over-represented among the profiles, because a large object has more chance of meeting the section. This is the oldest bias in stereology and it depends only on geometry.'],
+  ['Chance of a large object appearing, over a small one',v=>v>1.5,'A large object is appreciably more likely to appear in the section than a small one, in proportion to its diameter plus the thickness. Counting profiles counts that, not the objects.'],
+  ['Small density after the Abercrombie correction',(v,p)=>Math.abs(v-p.n1)<0.15*p.n1,'The correction brings the density back to the truth. It needs the object sizes, which is why the modern answer is a counting rule that needs no sizes at all.'],
+  ['Density of the small objects, counted (per 1000 \u00b5m\u00b3)',(v,p)=>v>2*p.n1,'The counted density is several times the truth. A profile count divided by a volume is not a number density; it is a density of intersections.']]});
+
+A('replicates-and-statistics',{page:'micro_measure',
+ try:'count days rather than cells and watch the error bar grow tenfold.',
+ ok:'The cells give a tiny error bar and the days give an honest one, ten times larger.',
+ start:'The error bar from cells is several times smaller than the one from days. Cells in the same dish are not independent: the unit of replication is the thing you randomized, which is the day. Counting cells as repeats finds a difference most of the time when there is none. That is pseudoreplication, and it is the commonest statistical fault in microscopy papers.',
+ rules:[
+  ['Ratio of the two error bars',v=>v>3,'The error bar from cells is several times smaller than the one from days. Cells in the same dish are not independent: the unit of replication is the thing you randomized, which is the day.'],
+  ['False differences found when there is none, counting cells (%)',v=>v>50,'Counting cells as repeats finds a difference most of the time when there is none. That is pseudoreplication, and it is the commonest statistical fault in microscopy papers.'],
+  ['t value counting days as repeats',(v,p,m)=>v<2&&m['t value counting cells as repeats']>3,'Significant by cells and not by days, from the same data. Which test is right is not a matter of taste: only the days were independently prepared.'],
+  ['Days',v=>v<3,'Fewer than three days. With a handful of true replicates the estimate of the between-day spread is itself very uncertain, whatever the number of cells.']]});
+
+/* Microscopy Academy: restoration and deconvolution */
+
+A('the-point-spread-function',{page:'micro_restore',
+ try:'defocus by a micron and watch the spot widen while the peak collapses.',
+ ok:'In focus: a spot about 190 nm wide, with 85 per cent of the light inside the first dark ring.',
+ start:'About 85 per cent of the light inside the first dark ring, which is the Airy pattern’s own figure. The rest is in the rings, and it is what makes faint objects hard to see beside bright ones.',
+ rules:[
+  ['Share of the light inside the first dark ring (%)',v=>Math.abs(v-84)<3,'About 85 per cent of the light inside the first dark ring, which is the Airy pattern\u2019s own figure. The rest is in the rings, and it is what makes faint objects hard to see beside bright ones.'],
+  ['Peak brightness left at this defocus (%)',v=>v<50,'More than half the peak is gone with defocus, and the light has not disappeared: it has moved into a wide halo that lands on everything nearby.'],
+  ['Depth of field, about 2n\u03bb/NA\u00b2 (nm)',v=>v<500,'A depth of field under half a micron, because it falls as the square of the aperture. High aperture buys lateral resolution and costs axial tolerance.'],
+  ['Width of the spot at half height (nm)',(v,p,m)=>v<m['Resolution limit of Abbe, \u03bb/2NA (nm)'],'The spot is narrower than the Abbe limit, which is not a contradiction: the limit is about separating two points, and the width of one is a different question.']]});
+
+A('psf-from-beads',{page:'micro_restore',
+ try:'use a 500 nm bead and watch its own size swamp the measurement.',
+ ok:'Averaging a dozen beads gives a quiet point-spread function, a little wide from the bead size.',
+ start:'The bead contributes as much width as the optics do, so this measures the two together. A bead for this purpose should be well under half the expected spot. Averaging the beads has quietened the tails appreciably, which is what matters: deconvolution divides by this function, so noise in its wings becomes structure in every restored image.',
+ rules:[
+  ['Width added by the size of the bead (nm)',(v,p,m)=>v>0.5*m['True width of the point spread function (nm)'],'The bead contributes as much width as the optics do, so this measures the two together. A bead for this purpose should be well under half the expected spot.'],
+  ['Improvement',(v,p,m)=>v>1.5,'Averaging the beads has quietened the tails appreciably, which is what matters: deconvolution divides by this function, so noise in its wings becomes structure in every restored image.'],
+  ['Width from the average (nm)',(v,p,m)=>Math.abs(v-m['Width from one bead (nm)'])>0.1*v,'The averaged width differs from the single-bead width, which means the single bead was not representative: aberration varies across the field and with depth.'],
+  ['Beads averaged',v=>v<4,'Only a few beads. A measured point-spread function is used on every pixel of every image, so it deserves more averaging than the data themselves.']]});
+
+A('optical-transfer-function',{page:'micro_restore',
+ try:'take the test period below the cut-off period and watch the contrast go to nothing.',
+ ok:'The measured contrast matches the transfer function: about a quarter at this period.',
+ start:'The measured contrast matches the transfer function. The lens is a low-pass filter with a known shape, and that shape is what deconvolution tries to invert.',
+ rules:[
+  ['Is the pattern inside the cut-off?',v=>typeof v==='string'&&v.indexOf('no')>=0,'The pattern is finer than the cut-off, so it is not attenuated but absent. Nothing recovers a frequency the lens never passed, which is the hard limit deconvolution cannot cross.'],
+  ['Contrast measured in the picture (%)',(v,p,m)=>Math.abs(v-m['Contrast expected from the transfer function (%)'])<0.15*v+1,'The measured contrast matches the transfer function. The lens is a low-pass filter with a known shape, and that shape is what deconvolution tries to invert.'],
+  ['Pixels per period',v=>v<2,'Fewer than two pixels per period: the camera cannot represent this pattern whatever the optics do, and it will alias into something coarser.'],
+  ['Contrast expected from the transfer function (%)',v=>v<10,'Less than a tenth of the contrast survives at this period. Near the cut-off the transfer function falls to zero smoothly, so fine detail fades rather than vanishing at a line.']]});
+
+A('inverse-filter-fails',{page:'micro_restore',
+ try:'keep only the lower half of the frequencies and watch the restoration become sane.',
+ ok:'Dividing by the blur blows up: the restored picture is orders of magnitude out.',
+ start:'Dividing by the transfer function has made the picture far worse than the blur did. Near the cut-off the transfer function is almost zero, and dividing noise by almost zero is how this explodes. With no noise at all the inverse filter works. So the problem is not the mathematics of inversion; it is that the measurement has noise, and every real one does.',
+ rules:[
+  ['after dividing by the blur',(v,p,m)=>v>5*m['Error of the blurred picture (RMS counts)'],'Dividing by the transfer function has made the picture far worse than the blur did. Near the cut-off the transfer function is almost zero, and dividing noise by almost zero is how this explodes.'],
+  ['after dividing a picture with no noise at all',(v,p,m)=>v<0.1*m['after dividing by the blur'],'With no noise at all the inverse filter works. So the problem is not the mathematics of inversion; it is that the measurement has noise, and every real one does.'],
+  ['Largest value in the restored picture',(v,p,m)=>v>3*m['Largest in the truth'],'The restored picture has values many times anything in the truth. Those spikes are amplified noise at the frequencies the lens barely passed.'],
+  ['Best share of the cut-off to keep (%)',(v,p)=>Math.abs(p.keep-v)>20,'A long way from the best cut here. Throwing away the frequencies where the signal is below the noise is the crude version of what a Wiener filter does smoothly.']]});
+
+A('wiener-deconvolution',{page:'micro_restore',
+ try:'set the balance far too low and watch the noise come back.',
+ ok:'The balance is near the best for this picture: less error than the blur and no explosion.',
+ start:'The filter has improved on the blurred picture. It divides by the blur where the signal dominates and leaves the frequency alone where the noise does, which is the whole idea in one line. The restoration has negative values, which no amount of light can produce. A linear filter does not know that brightness cannot be negative; Richardson-Lucy does.',
+ rules:[
+  ['after the Wiener filter',(v,p,m)=>v<0.9*m['Error of the blurred picture (RMS counts)'],'The filter has improved on the blurred picture. It divides by the blur where the signal dominates and leaves the frequency alone where the noise does, which is the whole idea in one line.'],
+  ['after the Wiener filter',(v,p,m)=>v>m['Error of the blurred picture (RMS counts)'],'The restoration is worse than the blur. The balance is too small, so the filter is behaving like an inverse filter at the frequencies where there is nothing to recover.'],
+  ['Best balance for this picture',(v,p)=>Math.abs(Math.log10(p.k/v))>0.5,'The balance is some way from the best value. It should be the noise-to-signal ratio, so it belongs to the data, not to the method: more photons mean a smaller number.'],
+  ['Most negative value left behind',v=>v<-1,'The restoration has negative values, which no amount of light can produce. A linear filter does not know that brightness cannot be negative; Richardson-Lucy does.']]});
+
+A('richardson-lucy',{page:'micro_restore',
+ try:'run two hundred iterations and watch smooth regions break into speckle.',
+ ok:'Ten iterations: a good deal of the blur undone, the counts conserved, nothing negative.',
+ start:'The total counts are conserved exactly. Richardson-Lucy moves photons about and never creates or destroys them, which is what makes it the method of choice when brightness has to be measured afterwards. Nothing negative anywhere. The multiplicative update cannot produce a negative value, which keeps the result physically meaningful however far it is run.',
+ rules:[
+  ['after',(v,p,m)=>Math.abs(v-m['Total counts before'])<1,'The total counts are conserved exactly. Richardson-Lucy moves photons about and never creates or destroys them, which is what makes it the method of choice when brightness has to be measured afterwards.'],
+  ['Roughness inside a smooth object (%)',(v,p,m)=>v>2*m['in the blurred picture (%)'],'Smooth regions have broken into speckle, which is this algorithm\u2019s characteristic failure at high iteration counts: it is fitting the noise, and photon noise looks like faint structure.'],
+  ['Iterations with the smallest error',(v,p)=>p.it>2*v,'Well past the iteration count that minimizes the error. More iterations always sharpen the picture and stop improving it, which is why the stopping point is part of the method.'],
+  ['Most negative value',v=>v>=0,'Nothing negative anywhere. The multiplicative update cannot produce a negative value, which keeps the result physically meaningful however far it is run.']]});
+
+A('wrong-psf',{page:'micro_restore',
+ try:'assume a blur twice the true width and watch rings appear around everything.',
+ ok:'A 30 per cent error in the assumed blur, and the restoration is visibly worse for it.',
+ start:'The wrong point-spread function has added a quarter or more to the error. Deconvolution is only as good as the function it divides by, and that function is itself a measurement. Rings have appeared around the objects. Assuming too wide a blur is the usual cause, and a ring of this kind is easily read as a real structure around a cell.',
+ rules:[
+  ['Error added by the wrong blur (%)',v=>v>25,'The wrong point-spread function has added a quarter or more to the error. Deconvolution is only as good as the function it divides by, and that function is itself a measurement.'],
+  ['Error in the ring just outside the objects, assumed blur (RMS counts)',(v,p,m)=>v>1.3*m['with the true blur'],'Rings have appeared around the objects. Assuming too wide a blur is the usual cause, and a ring of this kind is easily read as a real structure around a cell.'],
+  ['Best assumed width over true, by error',(v,p)=>Math.abs(p.ratio-v)>0.15,'A long way from the width that works best here. Note that the best is not always exactly one: a slightly wide assumption is a mild regularization.'],
+  ['Assumed width',(v,p,m)=>v<m['True width at half height (nm)'],'The assumed blur is narrower than the real one, so the restoration under-corrects: the picture stays blurred and no artefacts warn you about it.']]});
+
+A('widefield-versus-confocal',{page:'micro_restore',
+ try:'open the pinhole wide and watch the confocal advantage disappear.',
+ ok:'A one-Airy pinhole removes most of the haze; widefield deconvolution recovers only part of it.',
+ start:'The pinhole has removed most of the haze from other planes. Rejecting that light physically is not the same as removing it afterwards: the photons that never arrive add no noise. Deconvolution improves the widefield contrast and does not reach the confocal. It can redistribute the out-of-focus light but not the noise that came with it.',
+ rules:[
+  ['confocal',(v,p,m)=>v<0.5*m['Haze under the objects, widefield (counts)'],'The pinhole has removed most of the haze from other planes. Rejecting that light physically is not the same as removing it afterwards: the photons that never arrive add no noise.'],
+  ['widefield after deconvolution',(v,p,m)=>v<m['confocal'],'Deconvolution improves the widefield contrast and does not reach the confocal. It can redistribute the out-of-focus light but not the noise that came with it.'],
+  ['Light kept by the pinhole (%)',v=>v<40,'The pinhole is throwing away most of the light. Sectioning is bought with photons, and below about one Airy unit the price rises steeply for very little gain.'],
+  ['Planes added in',(v,p)=>p.nz>=10,'A thick sample: many planes contribute. The haze grows with thickness while the focal-plane signal does not, which is why sectioning matters more the deeper you look.']]});
+
+A('deconvolution-and-quantity',{page:'micro_restore',
+ try:'compare Richardson-Lucy and Wiener on the slope of measured against true brightness.',
+ ok:'The total is conserved and brightnesses stay proportional: this restoration is safe to measure on.',
+ start:'The total is conserved to the last digit, so the restoration has moved light rather than invented it. That is the first thing to check before measuring on deconvolved data. Restoration has improved the proportionality, because the blur spreads a small object’s light outside any mask while a large object keeps more of its own.',
+ rules:[
+  ['Change in the total (%)',v=>Math.abs(v)<0.01,'The total is conserved to the last digit, so the restoration has moved light rather than invented it. That is the first thing to check before measuring on deconvolved data.'],
+  ['Change in the total (%)',v=>Math.abs(v)>1,'The total has changed, so this restoration is not photometrically safe: brightnesses measured on it are not comparable with brightnesses measured on the raw data.'],
+  ['Slope of measured against true brightness',(v,p,m)=>Math.abs(v-1)<Math.abs(m['before restoration']-1),'Restoration has improved the proportionality, because the blur spreads a small object\u2019s light outside any mask while a large object keeps more of its own.'],
+  ['Worst departure from the straight line (%)',v=>v>10,'At least one object departs from the line by a tenth, so the relationship is not simply a scale factor. Ratios between bright and faint objects are where that shows.']]});
+
+A('learned-denoising',{page:'micro_restore',
+ try:'train on a second noisy picture instead of a clean one and watch it work anyway.',
+ ok:'The learned filter beats a blur and a median, trained on nothing but a second noisy frame.',
+ start:'The learned filter beats a blur and a median, trained on nothing but a second noisy frame.',
+ rules:[
+  ['after the learned filter',(v,p,m)=>v<0.85*m['after a plain blur'],'The learned filter clearly beats a blur of similar strength. It has learned what the structure in this picture looks like, which is also why it should not be trusted on a different kind of sample.'],
+  ['Weight given to the central pixel',(v,p)=>v<0.05&&typeof p.pairs==='string'&&p.pairs.indexOf('second noisy')>=0,'The central pixel is given almost no weight, which is what training on independent noise forces: the noise in the target cannot be predicted from the noise in the input, so only the structure is learned.'],
+  ['after the learned filter',(v,p,m)=>v>m['after a plain blur'],'The learned filter is doing worse than a plain blur, which means it has fitted its training pixels rather than the statistics of the picture.'],
+  ['Sum of all the weights',v=>Math.abs(v-1)>0.1,'The weights do not sum to one, so the filter changes the mean brightness. A denoiser that shifts intensities is not safe for quantitative work.']]});
+
+A('resolution-after-deconvolution',{page:'micro_restore',
+ try:'drop the photons to fifty a bead and watch the resolution gain vanish.',
+ ok:'A resolution gain of about one and a half, with these photon counts.',
+ start:'A real gain of around half again, which is about what deconvolution delivers on good data. It comes from restoring contrast at frequencies the lens passed weakly, not from inventing new ones. The two beads are separated below the Abbe limit. That is legitimate here because they are known to be two point objects: prior knowledge, not extra information in the data.',
+ rules:[
+  ['Gain in resolution',v=>v>1.4,'A real gain of around half again, which is about what deconvolution delivers on good data. It comes from restoring contrast at frequencies the lens passed weakly, not from inventing new ones.'],
+  ['Gain in resolution',v=>v<1.15,'Hardly any gain. With few photons there is nothing to recover at the high frequencies: the information was never recorded, and a gain in sharpness would be fabrication.'],
+  ['after deconvolution (nm)',(v,p,m)=>v<0.9*m['Resolution limit of Abbe (nm)'],'The two beads are separated below the Abbe limit. That is legitimate here because they are known to be two point objects: prior knowledge, not extra information in the data.'],
+  ['after deconvolution (%)',(v,p,m)=>v>5*Math.max(1,m['Dip in the raw picture (%)']),'The dip between the beads has gone from almost nothing to clear. Worth asking, on real data, what tells you there are two objects rather than one with a dent in it.']]});
+
+/* Microscopy Academy: volumes, stacks and pipelines */
+
+A('z-stacks-and-sampling',{page:'micro_volumes',
+ try:'halve the step in depth and watch the axial spot become properly sampled.',
+ ok:'A 300 nm step: under-sampled along the axis, where the spot is nearly four times wider.',
+ start:'The step is larger than Nyquist allows along the axis, so the stack cannot represent what the objective delivers in depth. Deconvolution on an under-sampled stack produces artefacts rather than detail. The spot is three or more times longer along the axis than across it. Everything in a stack is elongated in depth, and no amount of processing changes that it was recorded that way.',
+ rules:[
+  ['Step in depth used (nm)',(v,p,m)=>v>m['Largest step that samples fully (nm)'],'The step is larger than Nyquist allows along the axis, so the stack cannot represent what the objective delivers in depth. Deconvolution on an under-sampled stack produces artefacts rather than detail.'],
+  ['Ratio, along over across',v=>v>3,'The spot is three or more times longer along the axis than across it. Everything in a stack is elongated in depth, and no amount of processing changes that it was recorded that way.'],
+  ['Voxel, is it a cube?',v=>Math.abs(v-1)>0.5,'The voxel is far from cubic, which most three-dimensional measurements and most display tools quietly assume. Either sample it as a cube or tell the software the spacing.'],
+  ['Points across the axial spot',v=>v<2,'Fewer than two samples across the axial spot. The stack is a set of pictures rather than a volume, and anything measured along the axis comes from interpolation.']]});
+
+A('axial-resolution',{page:'micro_volumes',
+ try:'put the same separation side by side instead of along the axis and watch it resolve.',
+ ok:'Six hundred nanometres along the axis: just resolved, where the same distance across would be easy.',
+ start:'Nearly four times blunter along the axis than across. This is the single most important fact about three-dimensional light microscopy, and it is set by the aperture angle. The objects are within one depth of field of each other, which is roughly the point at which the microscope stops distinguishing depth at all.',
+ rules:[
+  ['Separated at a dip of 0.26?',(v,p)=>!v&&typeof p.dir==='string'&&p.dir.indexOf('axis')>=0,'Not resolved along the axis. The same separation across the field would be resolved several times over: axial resolution is the poor relation, and it is poor by a factor of three or four.'],
+  ['Ratio of the two',v=>v>3.5,'Nearly four times blunter along the axis than across. This is the single most important fact about three-dimensional light microscopy, and it is set by the aperture angle.'],
+  ['Points between the two objects',v=>v<2,'Barely a sample or two between the objects, so the dip is not sampled even if the optics could produce it. Resolution and sampling are separate failures and they look alike.'],
+  ['Depth of field, 2n\u03bb/NA\u00b2 (nm)',(v,p,m)=>p.sep<v&&p.dir.indexOf('axis')>=0,'The objects are within one depth of field of each other, which is roughly the point at which the microscope stops distinguishing depth at all.']]});
+
+A('out-of-focus-light',{page:'micro_volumes',
+ try:'switch to confocal and watch the haze fall while the photons go with it.',
+ ok:'Widefield on a thin sample: the object still dominates, though the haze is building.',
+ start:'The optical section is as thick as the sample, so there is no sectioning at all: every slice contains the whole sample, differently blurred. Good contrast against the haze, which is what a thin sample or a closed pinhole buys. Worth checking how quickly this falls as the sample thickens.',
+ rules:[
+  ['Share of the brightness that is the object itself (%)',v=>v<60,'Most of what is measured here is light from other planes. In a thick widefield sample the haze can exceed the signal, and it varies with what happens to be above and below.'],
+  ['Optical section thickness (\u00b5m)',(v,p,m)=>v>=m['Thickness of the sample (\u00b5m)'],'The optical section is as thick as the sample, so there is no sectioning at all: every slice contains the whole sample, differently blurred.'],
+  ['Photons kept by the pinhole (%)',v=>v<40,'The pinhole is rejecting most of the light. That is the bargain: haze removed, photons lost, and the signal-to-noise can end up worse than widefield on a thin sample.'],
+  ['Contrast of the object over the haze',v=>v>10,'Good contrast against the haze, which is what a thin sample or a closed pinhole buys. Worth checking how quickly this falls as the sample thickens.']]});
+
+A('three-dimensional-deconvolution',{page:'micro_volumes',
+ try:'run no iterations at all and compare the axial width with the restored one.',
+ ok:'Twenty iterations: the axial width comes back to the truth and the counts are conserved.',
+ start:'The axial width has come back to the true one. Restoration helps most along the axis, because that is where the blur is worst and where there is most to undo.',
+ rules:[
+  ['after restoring (nm)',(v,p,m)=>Math.abs(v-m['True width along the axis (nm)'])<0.15*m['True width along the axis (nm)'],'The axial width has come back to the true one. Restoration helps most along the axis, because that is where the blur is worst and where there is most to undo.'],
+  ['Change in the total (%)',v=>Math.abs(v)>1,'The total counts have changed, so brightness measured on this restored stack is not comparable with the raw data.'],
+  ['Improvement',v=>v<1.05,'Barely any improvement. Either too few iterations, or a stack too coarsely sampled in depth for restoration to have anything to work with.'],
+  ['Spot width along the axis (nm)',(v,p)=>p.dz>0.5*v,'The step in depth is coarse next to the axial spot, and deconvolution of an under-sampled stack invents structure between the planes.']]});
+
+A('projections',{page:'micro_volumes',
+ try:'sum the stack instead of taking the maximum and watch brightness become measurable.',
+ ok:'A maximum projection: good to look at, and the reading no longer follows the true amount.',
+ start:'The maximum projection does not follow the amount of material and the sum does. A maximum reports the brightest voxel, which depends on the object’s shape and on the sampling, not on how much is there. Objects overlap in projection, so some of what looks like one object is two at different depths. A projection discards exactly the axis that would separate them.',
+ rules:[
+  ['Does the reading follow the true amount? (slope)',(v,p,m)=>Math.abs(v-1)>0.3&&Math.abs(m['The same for a sum projection']-1)<0.3,'The maximum projection does not follow the amount of material and the sum does. A maximum reports the brightest voxel, which depends on the object\u2019s shape and on the sampling, not on how much is there.'],
+  ['Objects that overlap when seen from above',v=>v>0,'Objects overlap in projection, so some of what looks like one object is two at different depths. A projection discards exactly the axis that would separate them.'],
+  ['Noise added by summing (times)',v=>v>3,'Summing adds the noise of every slice, including the ones with nothing in them. That is the cost of the sum projection\u2019s honesty about quantity.'],
+  ['Objects read apart from their neighbours',(v,p,m)=>v<m['Objects'],'Not every object can be read separately in the projection, so counts and brightnesses from this view are mixtures. The stack itself still holds the answer.']]});
+
+A('volumes-and-surfaces',{page:'micro_volumes',
+ try:'count the surface from the voxel faces and watch it come out forty per cent too large.',
+ ok:'The volume is good to a few per cent; the surface from voxel faces needs its correction.',
+ start:'Counting voxel faces overestimates the area badly, because a staircase surface is larger than the smooth one it approximates. The classical correction is about two thirds, and marching cubes is the modern answer. The correction brings the surface area back to within a few per cent. Volume is a robust quantity in a voxel grid and surface area is not: one counts voxels, the other counts boundaries.',
+ rules:[
+  ['Error of that area (%)',v=>v>25,'Counting voxel faces overestimates the area badly, because a staircase surface is larger than the smooth one it approximates. The classical correction is about two thirds, and marching cubes is the modern answer.'],
+  ['After the two thirds correction (%)',(v,p,m)=>Math.abs(v)<0.3*Math.abs(m['Error of that area (%)']),'The correction brings the surface area back to within a few per cent. Volume is a robust quantity in a voxel grid and surface area is not: one counts voxels, the other counts boundaries.'],
+  ['Error of the volume (%)',v=>Math.abs(v)>15,'The volume is out by more than a sixth, which at this voxel size is the threshold doing the work. Volume goes as the cube of a length, so a small bias in the boundary is a large one here.'],
+  ['Shape of the voxel, depth over width',v=>Math.abs(v-1)>1,'The voxel is far from cubic. Surface area in particular depends on that anisotropy, since the faces have different sizes in different directions.']]});
+
+A('segmentation-in-three-dimensions',{page:'micro_volumes',
+ try:'segment slice by slice instead and watch objects break into pieces.',
+ ok:'Segmenting in the volume: one piece per object and nothing joined to a neighbour.',
+ start:'Segmenting in the volume: one piece per object and nothing joined to a neighbour.',
+ rules:[
+  ['Pieces per object',v=>v>1.2,'Objects are breaking into several pieces, which is what happens when each slice is segmented on its own: a slice through the top of an object is faint, and nothing links the pieces afterwards.'],
+  ['Objects joined to a neighbour',v=>v>0,'Objects are merged with their neighbours. In depth they are elongated by the point-spread function, so two that are clearly apart laterally can touch along the axis.'],
+  ['Error of the volume (%)',v=>Math.abs(v)>20,'The volumes are out by a fifth or more, mostly from the threshold acting on an axially blurred edge: the error along the axis is the largest part of it.'],
+  ['Slices across one object',v=>v<3,'Only a couple of slices across each object, which is too few to call this a three-dimensional measurement: the shape along the axis is interpolation.']]});
+
+A('registration-rigid',{page:'micro_volumes',
+ try:'make the two channels look quite different and watch cross-correlation lose the shift.',
+ ok:'The refined shift is within a tenth of a pixel, and the correlation goes from nothing to high.',
+ start:'Sub-pixel accuracy from a whole-picture correlation plus a refinement. Alignment between channels has to be this good before colocalisation means anything. The correlation has gone from almost nothing to high. That rise is the alignment, and it is worth remembering it would also rise if the two channels were simply blurred together.',
+ rules:[
+  ['Error of the refined shift (pixels)',v=>v<0.3,'Sub-pixel accuracy from a whole-picture correlation plus a refinement. Alignment between channels has to be this good before colocalisation means anything.'],
+  ['Error of the refined shift (pixels)',v=>v>1,'The shift is more than a pixel out, which is enough to destroy any colocalisation measurement: the two channels are being compared at different places.'],
+  ['Correlation before lining up',(v,p,m)=>m['after']>5*Math.max(0.05,v),'The correlation has gone from almost nothing to high. That rise is the alignment, and it is worth remembering it would also rise if the two channels were simply blurred together.'],
+  ['Objects matched',(v,p)=>v<0.5*p.m,'Fewer than half the objects could be matched between the channels, so the point-based estimate rests on few pairs. With channels that look different, correlation of whole images is often the sturdier method.']]});
+
+A('registration-elastic',{page:'micro_volumes',
+ try:'drop the stiffness to nothing and watch the warp fit the noise.',
+ ok:'The warp improves the landmark error appreciably without following every local accident.',
+ start:'The landmarks, which the warp never saw, are appreciably closer afterwards. That is the only honest test of an elastic registration: the correlation it was optimizing will always improve. At least one control point is being driven by a region that does not match at all. Such points pull the whole field, and stiffness is what stops them.',
+ rules:[
+  ['Improvement at the landmarks',v=>v>1.5,'The landmarks, which the warp never saw, are appreciably closer afterwards. That is the only honest test of an elastic registration: the correlation it was optimizing will always improve.'],
+  ['Improvement at the landmarks',v=>v<1.1,'The landmarks have barely improved although the correlation has. The warp is fitting the images rather than the deformation, which is exactly what a flexible transform does when it is unconstrained.'],
+  ['Worst correlation of a control point',v=>v<0,'At least one control point is being driven by a region that does not match at all. Such points pull the whole field, and stiffness is what stops them.'],
+  ['Largest shift asked of the warp (pixels)',(v,p,m)=>v>2*p.warp,'The warp is moving things further than the true deformation does, which is over-fitting: a flexible enough transform can make any two pictures agree.']]});
+
+A('stitching-tiles',{page:'micro_volumes',
+ try:'set the overlap to nothing and watch the stage error accumulate across the mosaic.',
+ ok:'A tenth of overlap: the seams are measured and what is left is around a pixel.',
+ start:'Measuring the seams beats trusting the stage, which is the whole reason for the overlap. The stage error accumulates across the mosaic; the measured one does not. One seam is much worse than the rest, which is usually a tile whose overlap holds nothing to match: empty regions have no alignment information.',
+ rules:[
+  ['Error left at a seam (pixels)',(v,p,m)=>v<0.5*m['Drift if the seams are not measured (pixels)'],'Measuring the seams beats trusting the stage, which is the whole reason for the overlap. The stage error accumulates across the mosaic; the measured one does not.'],
+  ['Overlap (pixels)',v=>v<8,'Very little overlap in pixels. Below about ten there is not enough common structure to correlate, and the stitching falls back on the stage coordinates.'],
+  ['Worst seam (pixels)',(v,p,m)=>v>4*Math.max(0.5,m['Error left at a seam (pixels)']),'One seam is much worse than the rest, which is usually a tile whose overlap holds nothing to match: empty regions have no alignment information.'],
+  ['Brightness jump at a seam before shading correction (%)',v=>v>5,'A visible brightness step at the seams, because each tile is darker at its edge. Flat fielding each tile before stitching removes it; blending only hides it.']]});
+
+A('batches-and-blinding',{page:'micro_volumes',
+ try:'mix the groups within each day and watch the day-to-day difference stop mattering.',
+ ok:'All of one group then the other: the day difference is confounded with the real one.',
+ start:'No day holds both groups, so the difference between groups and the difference between days cannot be separated at all. No statistics can repair this; only the design can. The measured difference is wrong by several times the real effect, and it even has the wrong sign. That is a batch effect, and nothing in the images looks wrong.',
+ rules:[
+  ['Days holding both groups',v=>v===0,'No day holds both groups, so the difference between groups and the difference between days cannot be separated at all. No statistics can repair this; only the design can.'],
+  ['Error of the direct comparison (%)',(v,p,m)=>typeof v==='number'&&Math.abs(v)>2*Math.abs(m['True difference (%)']),'The measured difference is wrong by several times the real effect, and it even has the wrong sign. That is a batch effect, and nothing in the images looks wrong.'],
+  ['Day to day difference as a share of the true effect',v=>typeof v==='number'&&v>2,'The day-to-day variation is several times the effect being looked for. In that situation the design is the experiment: the groups must be interleaved.'],
+  ['Fields chosen',v=>typeof v==='string'&&v.indexOf('eye')>=0,'The fields were chosen by eye for clarity. That is a selection on the appearance of the thing being measured, and it biases the result in whichever direction the expectation points.']]});
+
+A('a-pipeline-that-can-be-run-again',{page:'micro_volumes',
+ try:'record the settings, versions and data and watch the spread go to zero.',
+ ok:'With nothing recorded, repeated attempts scatter by nearly a fifth.',
+ start:'Recording settings, versions and data makes the result exactly reproducible, and recording nothing leaves a spread of many per cent. The difference is not expertise; it is bookkeeping. Fewer than a quarter of the attempts land within one per cent of the original. Anyone trying to repeat this, including its own authors in a year, would get a different number.',
+ rules:[
+  ['With settings, versions and data, spread (%)',(v,p,m)=>v===0&&m['With nothing recorded, spread (%)']>5,'Recording settings, versions and data makes the result exactly reproducible, and recording nothing leaves a spread of many per cent. The difference is not expertise; it is bookkeeping.'],
+  ['Attempts landing within 1 per cent (%)',v=>v<25,'Fewer than a quarter of the attempts land within one per cent of the original. Anyone trying to repeat this, including its own authors in a year, would get a different number.'],
+  ['With the settings, spread (%)',(v,p,m)=>v<0.6*m['With nothing recorded, spread (%)']&&v>0,'Recording the settings helps a great deal and does not finish the job: software versions change behaviour, so the versions belong in the record too.'],
+  ['Worst attempt (%)',v=>v>25,'The worst attempt is a quarter away from the original. A pipeline with this much slack can produce whichever answer the analyst expects, without anybody intending it.']]});
+
+/* Microscopy Academy: movies, tracking and dynamics */
+
+A('spot-detection',{page:'micro_movies',
+ try:'drop the threshold towards the best value and watch the missed spots come back.',
+ ok:'Nine spots in ten found and nothing false, which is a conservative threshold.',
+ start:'The threshold is well away from the best compromise here. There is no setting that finds everything and invents nothing; which way to err depends on what the tracks are for.',
+ rules:[
+  ['False',(v,p,m)=>v>0.1*m['Spots drawn'],'A tenth or more of the detections are false. In tracking, a false spot does more than add a point: it steals a link and breaks a track.'],
+  ['Found share of the real spots (%)',v=>v<70,'Nearly a third of the spots are missed. Missed frames become gaps, and gaps become two short tracks where there was one molecule.'],
+  ['Best threshold by both measures (%)',(v,p)=>Math.abs(p.th-v)>10,'The threshold is well away from the best compromise here. There is no setting that finds everything and invents nothing; which way to err depends on what the tracks are for.'],
+  ['Signal to noise of one spot',v=>v<5,'A weak spot against the background. Below about five, detection becomes a matter of how much noise you are willing to call signal.']]});
+
+A('localisation-precision',{page:'micro_movies',
+ try:'switch to the centre of mass and watch the precision fall behind the fit.',
+ ok:'A few nanometres of precision from five hundred photons: fifty times better than the spot width.',
+ start:'The measured precision matches the theory, which is the spot width over the root of the photons, with background added. Localization is not resolution: a single spot can be placed far more precisely than two can be separated. The molecule is placed more than twenty times finer than the spot it makes. Every super-resolution method built on single molecules rests on this one fact.',
+ rules:[
+  ['Precision measured (nm)',(v,p,m)=>Math.abs(v-m['Precision expected including background (nm)'])<0.3*v,'The measured precision matches the theory, which is the spot width over the root of the photons, with background added. Localization is not resolution: a single spot can be placed far more precisely than two can be separated.'],
+  ['Improvement over the spot width',v=>v>20,'The molecule is placed more than twenty times finer than the spot it makes. Every super-resolution method built on single molecules rests on this one fact.'],
+  ['Precision measured (nm)',(v,p,m)=>v>2*m['Precision expected including background (nm)'],'Worse than theory allows, which is what the centre of mass gives: it is pulled by the background in the corners of the window, while a fit is not.'],
+  ['Pixel in the sample (nm)',(v,p,m)=>v>m['Standard width of the spot (nm)'],'The pixel is larger than the standard width of the spot, so the position within the pixel is poorly determined: there is an optimum pixel size for localization, and it is about this width.']]});
+
+A('linking-frame-to-frame',{page:'micro_movies',
+ try:'allow a very large step and watch the links start going to the wrong molecule.',
+ ok:'Nineteen links in twenty are right, with the step well below the distance between molecules.',
+ start:'Nineteen links in twenty are right, with the step well below the distance between molecules.',
+ rules:[
+  ['Share of links that are right (%)',v=>v<90,'A tenth of the links are wrong, and a wrong link puts one molecule\u2019s path into another\u2019s track. Diffusion coefficients from mixed tracks come out too large.'],
+  ['Step divided by that distance',v=>v>0.3,'The step between frames is a sizeable fraction of the distance between molecules, which is the regime where linking stops being solvable. The fix is a faster frame rate or a sparser sample, not a cleverer algorithm.'],
+  ['Largest step allowed (\u00b5m)',(v,p,m)=>v>4*m['Typical step between frames (\u00b5m)'],'The search radius is several times the typical step, so the tracker is free to choose distant partners: generosity here buys wrong links rather than longer tracks.'],
+  ['Spots left unlinked',(v,p,m)=>v>0.1*m['Links made correctly'],'Many spots are left unlinked, which usually means the search radius is too small for the fastest molecules: the slow ones link and the fast ones are lost, which biases the result.']]});
+
+A('gap-closing',{page:'micro_movies',
+ try:'allow gaps of several frames and watch the tracks join up again.',
+ ok:'Three quarters of the tracks hold a single molecule, with gaps of one frame bridged.',
+ start:'Several times more tracks than molecules, which is a movie cut into pieces. Any statistic computed per track is then a statistic about blinking.',
+ rules:[
+  ['Tracks holding only one molecule (%)',v=>v<70,'Nearly a third of the tracks mix molecules. Bridging gaps generously joins the wrong pieces, and the joins are invisible once the track is drawn.'],
+  ['Mean length of a track (frames)',(v,p,m)=>v<0.5*m['Longest piece of each molecule, on average (frames)'],'The tracks are far shorter than the molecules\u2019 own unbroken pieces, so gap closing is not bridging what it could. Short tracks bias everything: long tracks belong to slow molecules.'],
+  ['Frames a gap may span',(v,p,m)=>v===0&&m['Chance of missing a spot (%)']>10,'No gaps allowed while a fifth of the spots are missed. Every miss ends a track, and the track-length distribution then measures the detector rather than the molecule.'],
+  ['Tracks built',(v,p,m)=>v>2*m['Molecules'],'Several times more tracks than molecules, which is a movie cut into pieces. Any statistic computed per track is then a statistic about blinking.']]});
+
+A('mean-squared-displacement',{page:'micro_movies',
+ try:'fit forty lags instead of four and watch the estimate get noisier, not better.',
+ ok:'The diffusion coefficient comes back within a few per cent from the first four lags.',
+ start:'Within a tenth of the true coefficient. The first few lags carry almost all the information, because the long lags are averages over very few independent steps. The single-track values scatter by a quarter or more about their mean, and that is not a biological spread: a track of this length cannot estimate a coefficient better than that, even for identical molecules.',
+ rules:[
+  ['Error (%)',v=>Math.abs(v)<10,'Within a tenth of the true coefficient. The first few lags carry almost all the information, because the long lags are averages over very few independent steps.'],
+  ['Relative spread (%)',v=>v>25,'The single-track values scatter by a quarter or more about their mean, and that is not a biological spread: a track of this length cannot estimate a coefficient better than that, even for identical molecules.'],
+  ['Lags used in the fit',(v,p,m)=>v>0.25*p.len,'Fitting a large fraction of the available lags. The long lags are strongly correlated with each other and nearly empty of new information, so they add noise and bias rather than precision.'],
+  ['Points behind the longest lag',v=>v<30,'Few independent displacements behind the longest lag used. That point looks like data and is mostly accident.']]});
+
+A('localisation-error-in-msd',{page:'micro_movies',
+ try:'take the first lag alone with no correction and watch it read low.',
+ ok:'The fitted slope is right; the first lag alone would be a quarter low.',
+ start:'The uncorrected first lag is well off and the fitted slope is right. Two errors act here: localization noise adds to the displacement and motion during the exposure subtracts from it, and their sum sits in the intercept. A negative intercept, which is not an error: motion blur during the exposure removes more than the localization noise adds. It is the clearest sign that the exposure is a large part of the frame.',
+ rules:[
+  ['Error of the uncorrected answer (%)',(v,p,m)=>Math.abs(v)>10&&Math.abs(m['Error of the fitted slope (%)'])<5,'The uncorrected first lag is well off and the fitted slope is right. Two errors act here: localization noise adds to the displacement and motion during the exposure subtracts from it, and their sum sits in the intercept.'],
+  ['Intercept measured (\u00b5m\u00b2)',(v,p,m)=>typeof v==='number'&&v<0,'A negative intercept, which is not an error: motion blur during the exposure removes more than the localization noise adds. It is the clearest sign that the exposure is a large part of the frame.'],
+  ['Intercept measured (\u00b5m\u00b2)',(v,p,m)=>typeof v==='number'&&typeof m['Intercept expected, noise minus blur (\u00b5m\u00b2)']==='number'&&Math.abs(v-m['Intercept expected, noise minus blur (\u00b5m\u00b2)'])>0.5*Math.abs(v),'The intercept does not match what noise and blur predict, so something else is in it: confinement or a second population will both do that.'],
+  ['Localisation error (nm)',(v,p)=>v>0.3*Math.sqrt(2*p.D*p.dt)*1000,'The localization error is approaching the step between frames. In that regime the displacement is mostly noise and the diffusion coefficient is mostly a measurement of the microscope.']]});
+
+A('confined-and-directed',{page:'micro_movies',
+ try:'choose confined motion and watch the curve flatten into a plateau.',
+ ok:'Free diffusion: the curve is straight, with an exponent of one.',
+ start:'The plateau implies a corral of quite the wrong size. A plateau fitted from few long lags is a poor estimator, and tracks shorter than the confinement time do not show one at all. The long lags imply a drift that is not there. Any finite set of random walks shows an apparent direction, which is why directed motion needs a test, not an eye.',
+ rules:[
+  ['Exponent of the curve',v=>v<0.8,'An exponent well below one. Confinement, crowding and obstacles all do this, and the mean squared displacement alone cannot say which: they differ in how the curve bends, not in that it bends.'],
+  ['Exponent of the curve',v=>v>1.2,'An exponent above one, which means directed motion: flow, or a motor, or an uncorrected drift of the stage. The third of those is the one to rule out first.'],
+  ['Corral size that plateau would imply (\u00b5m)',(v,p,m)=>typeof m['Corral size put in']==='number'&&m['Corral size put in']>0&&Math.abs(v-m['Corral size put in'])>0.5*m['Corral size put in'],'The plateau implies a corral of quite the wrong size. A plateau fitted from few long lags is a poor estimator, and tracks shorter than the confinement time do not show one at all.'],
+  ['Speed the longest lags would imply (\u00b5m/s)',(v,p,m)=>v>0.1&&m['Speed put in']===0,'The long lags imply a drift that is not there. Any finite set of random walks shows an apparent direction, which is why directed motion needs a test, not an eye.']]});
+
+A('cell-tracking-divisions',{page:'micro_movies',
+ try:'forbid the tracks to split and watch the lineage break at every division.',
+ ok:'Most divisions found, with almost every link correct and no cell left unconnected.',
+ start:'Most divisions found, with almost every link correct and no cell left unconnected.',
+ rules:[
+  ['Share of divisions found (%)',v=>v<70,'Nearly a third of the divisions are missed, so the lineage is wrong wherever that happened. A missed division turns a mother and daughter into one continuing cell and leaves the other as a new arrival.'],
+  ['Divisions found',(v,p)=>typeof p.split==='string'&&p.split.indexOf('No')>=0,'Splitting is not allowed, so a division cannot be represented at all: the tracker must either drop one daughter or start a new track. Lineage work needs a tracker that can branch.'],
+  ['Links to the wrong cell',(v,p,m)=>v>0.02*m['Links made correctly'],'More than a fiftieth of the links go to the wrong cell. In a lineage an error does not stay local: everything after it belongs to the wrong ancestor.'],
+  ['Doubling time (frames)',(v,p,m)=>v<m['Cells at the start'],'A doubling time of only a few frames, so the population changes faster than the tracker is sampling it: cells divide between frames and their identity cannot be followed.']]});
+
+A('drift-correction',{page:'micro_movies',
+ try:'turn the correction off and watch the drift become a diffusion coefficient.',
+ ok:'The markers recover the drift to within a tenth of a pixel, and the coefficient is right.',
+ start:'The drift is recovered to within half a pixel. Fixed markers are the reliable way: the whole-picture method works only while the sample itself is not moving. A fast drift. Over a long movie that is many spot widths, and a drift of one spot width is already enough to ruin a localization measurement.',
+ rules:[
+  ['Error of the coefficient (%)',v=>Math.abs(v)>15,'The diffusion coefficient is out by more than a sixth. Uncorrected drift adds a directed component to every track, and it inflates the coefficient while looking like motion.'],
+  ['Drift found in the last frame (pixels)',(v,p,m)=>Math.abs(v-m['True drift in the last frame (pixels)'])<0.5,'The drift is recovered to within half a pixel. Fixed markers are the reliable way: the whole-picture method works only while the sample itself is not moving.'],
+  ['Markers used',(v,p)=>v===0&&typeof p.meth==='string'&&p.meth.indexOf('Markers')>=0,'Marker correction with no markers in the field. Beads on the coverslip cost nothing and are the difference between a measured drift and a guessed one.'],
+  ['Drift speed (\u00b5m/s)',(v,p,m)=>v>0.3,'A fast drift. Over a long movie that is many spot widths, and a drift of one spot width is already enough to ruin a localization measurement.']]});
+
+A('intensity-steps',{page:'micro_movies',
+ try:'raise the photons per fluorophore and watch the steps separate from the noise.',
+ ok:'Only some of the bleaching steps are resolved, so the count from steps is low.',
+ start:'Not every bleaching step is found, so the count comes out low. Counting by steps is biased downwards whenever two bleach together or a step hides in the noise. The step is only a few times the noise. Step counting needs a clear margin, which is why the method is limited to a handful of molecules rather than dozens.',
+ rules:[
+  ['Steps found',(v,p,m)=>v<m['Steps that really happened'],'Not every bleaching step is found, so the count comes out low. Counting by steps is biased downwards whenever two bleach together or a step hides in the noise.'],
+  ['Step divided by noise',v=>v<4,'The step is only a few times the noise. Step counting needs a clear margin, which is why the method is limited to a handful of molecules rather than dozens.'],
+  ['Molecules counted from the steps',(v,p,m)=>v===m['Fluorophores put in'],'The count is exactly right, which is what this method can do when the steps are clean. It has the advantage over brightness that it does not depend on how bright one fluorophore is.'],
+  ['Molecules from the brightness of the first frames',(v,p,m)=>Math.abs(v-m['Molecules counted from the steps'])>1,'The two counts disagree, and that disagreement is the useful part: brightness needs a calibration for one molecule, steps need them to bleach one at a time.']]});
+
+A('recovery-after-bleaching',{page:'micro_movies',
+ try:'make part of the population immobile and watch the recovery stop short of full.',
+ ok:'The half time gives the diffusion coefficient back, and the plateau gives the mobile fraction.',
+ start:'The plateau recovers the mobile fraction. That is what the incomplete recovery means: the part that never returns was never free to move.',
+ rules:[
+  ['from the plateau (%)',(v,p,m)=>Math.abs(v-m['Share that can move, put in (%)'])<10,'The plateau recovers the mobile fraction. That is what the incomplete recovery means: the part that never returns was never free to move.'],
+  ['Frames before the half time',v=>v<5,'Only a few frames before half the recovery is over, so the fast part of the curve is barely sampled. A faster frame rate, or a larger bleached spot, is what measures this properly.'],
+  ['Error (%)',v=>Math.abs(v)>20,'The coefficient is well off. Recovery analysis assumes the bleaching was instantaneous and the spot sharply defined, and both assumptions fail for fast diffusion.'],
+  ['Brightness just after bleaching (share)',v=>v>0.6,'A shallow bleach. There is little contrast to recover, so the fitted half time rests on a small difference between large numbers.']]});
 })();
