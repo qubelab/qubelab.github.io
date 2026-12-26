@@ -6710,4 +6710,106 @@ A('ion-cyclotron-claim',{page:'mag_effects',
   ['Turn between two collisions (\u00b0)',v=>v<1e-6,'The ion turns through a billionth of a degree between collisions. The cyclotron picture needs a free ion in a vacuum, which is not what a cell contains.'],
   ['Collisions during one full turn',v=>v<1,'Fewer than one collision per orbit, which is the vacuum limit the mechanism assumes. It needs a time between collisions no solution at any temperature provides.'],
   ['Magnetic energy scale \u0127\u03c9 / heat energy',v=>v<1e-9,'The quantum of the cyclotron motion is a billionth of kT or less. Even without collisions there would be nothing to resolve.']]});
+
+/* Magnetism Academy: cryptochrome */
+
+A('flavin-absorption',{page:'mag_crypto',
+ try:'move the light to the blue and compare how much the radical absorbs.',
+ ok:'Blue light at 450 nm: a photon every seven hours for each flavin.',
+ start:'More than an hour between photons for each molecule. That is the real condition at dawn and dusk, and it is why a receptor needs millions of molecules rather than a bright signal from a few. The oxidized flavin absorbs this light far better than the radical does, which is what makes blue the natural excitation: it starts the photocycle without re-exciting what the photocycle makes.',
+ rules:[
+  ['Mean waiting time for a photon (s)',v=>v>3600,'More than an hour between photons for each molecule. That is the real condition at dawn and dusk, and it is why a receptor needs millions of molecules rather than a bright signal from a few.'],
+  ['Oxidized / radical absorption at this light',v=>v>5,'The oxidized flavin absorbs this light far better than the radical does, which is what makes blue the natural excitation: it starts the photocycle without re-exciting what the photocycle makes.'],
+  ['Oxidized / radical absorption at this light',v=>v<0.5,'The radical absorbs better than the oxidized flavin here, which is the red and near-infrared region. Light there drives the radical onwards rather than making a pair, and that is used experimentally to probe the photocycle.'],
+  ['Photons absorbed per molecule and hour',v=>v>10,'Several photons an hour per molecule, which is bright daylight rather than twilight. Birds orient best at low light, which fits the slow-photon picture.']]});
+
+A('tunnelling-distance',{page:'mag_crypto',
+ try:'make the whole distance in one jump and compare it with three hops.',
+ ok:'A 0.4 nm hop in seven picoseconds; the chain beats a single long jump.',
+ start:'A single jump across the whole distance takes microseconds or longer, while the chain of hops takes picoseconds. That is the entire argument for a tryptophan chain: tunnelling falls off exponentially, so several short steps beat one long one by many orders of magnitude. Each additional angstrom costs roughly a factor of four in rate. This is the exponential decay of electron tunnelling, and it is why distances in these proteins are quoted to a tenth of a nanometre.',
+ rules:[
+  ['One jump over the whole way',(v,p,m)=>typeof v==='string'&&typeof m['The same way in several hops']==='string'&&/\u00b5s|ms|s$/.test(v),'A single jump across the whole distance takes microseconds or longer, while the chain of hops takes picoseconds. That is the entire argument for a tryptophan chain: tunnelling falls off exponentially, so several short steps beat one long one by many orders of magnitude.'],
+  ['Slowing for each 0.1 nm more (factor)',v=>v>3,'Each additional angstrom costs roughly a factor of four in rate. This is the exponential decay of electron tunnelling, and it is why distances in these proteins are quoted to a tenth of a nanometre.'],
+  ['Rate, log\u2081\u2080 (1/s)',(v,p)=>v<6,'A rate under a microsecond-inverse, which is too slow to compete with anything else the excited flavin can do. Either the distance or the driving force has to improve.'],
+  ['Mean time of the hop',(v,p)=>Math.abs(p.g)>p.l,'The driving force now exceeds the reorganization energy, which puts the hop in the Marcus inverted region: more driving force makes it slower, not faster.']]});
+
+A('tryptophan-chain',{page:'mag_crypto',
+ try:'replace one tryptophan and watch the chain stop before the last pair.',
+ ok:'The chain reaches the fourth tryptophan and lives about a microsecond.',
+ start:'The pair lives about the microsecond the compass needs. The fourth tryptophan was the addition that made the lifetime long enough, and it is present in bird cryptochrome 4 and not in every homologue. Two nanometres between the radicals, which is far enough that the exchange coupling is small and the Earth’s field can compete. That distance is not an accident of the structure.',
+ rules:[
+  ['Fits the compass (needs about 1 \u00b5s)?',v=>typeof v==='string'&&v.indexOf('yes')>=0,'The pair lives about the microsecond the compass needs. The fourth tryptophan was the addition that made the lifetime long enough, and it is present in bird cryptochrome 4 and not in every homologue.'],
+  ['Fits the compass (needs about 1 \u00b5s)?',v=>typeof v==='string'&&v.indexOf('yes')<0,'The pair does not live long enough for a compass. Mutating a tryptophan in the chain does exactly this, and that is the experiment that tests the mechanism in a real protein.'],
+  ['Charge separation left after 1 \u00b5s (%)',v=>v<10,'Almost nothing survives to a microsecond. Whatever spin chemistry happens is over before the Earth\u2019s field has turned the spins once.'],
+  ['Distance of the last pair, about (nm)',v=>v>1.8,'Two nanometres between the radicals, which is far enough that the exchange coupling is small and the Earth\u2019s field can compete. That distance is not an accident of the structure.']]});
+
+A('transient-absorption-field',{page:'mag_crypto',
+ try:'average more traces and watch the difference signal emerge from the noise.',
+ ok:'A twenty per cent field effect on the radical concentration, well above the noise.',
+ start:'A field effect of more than ten per cent on the radical yield. Effects of this size have been measured in isolated cryptochrome in a 28 millitesla field, which is the proof that the protein is magnetically sensitive at all.',
+ rules:[
+  ['Signal / noise at one time point',v=>v<5,'The difference signal is barely above the noise. This is the practical difficulty of the measurement: the effect is a fraction of a per cent of absorbance, and it is found by averaging thousands of alternating field-on and field-off traces.'],
+  ['Field effect on the radicals after 12 \u00b5s (%)',v=>Math.abs(v)>10,'A field effect of more than ten per cent on the radical yield. Effects of this size have been measured in isolated cryptochrome in a 28 millitesla field, which is the proof that the protein is magnetically sensitive at all.'],
+  ['Radicals left after 20 \u00b5s without a field (%)',v=>v<20,'Few radicals survive to twenty microseconds, so there is little left to measure. The field effect is read on the surviving population, not on the pairs.'],
+  ['Largest difference signal (10\u207b\u00b3)',v=>v<1,'A difference of under a milli-absorbance unit. Worth remembering when comparing published effects: the size depends as much on the concentration and path as on the physics.']]});
+
+A('photocycle',{page:'mag_crypto',
+ try:'tune the excitation rate to its best value and watch the difference grow.',
+ ok:'Thirty per cent of the molecules active, with a small steady-state difference.',
+ start:'The excitation rate is away from the value that maximizes the steady-state difference. Too slow and few molecules are active; too fast and they are all saturated, which flattens the difference between directions. The steady state passes on only part of the change in yield, because saturation compresses it. The primary spin effect is not the same as what the cell can read.',
+ rules:[
+  ['Best excitation rate (1/h)',(v,p)=>Math.abs(p.q-v)>0.5*v,'The excitation rate is away from the value that maximizes the steady-state difference. Too slow and few molecules are active; too fast and they are all saturated, which flattens the difference between directions.'],
+  ['Relative difference / change of the yield',v=>v<0.6,'The steady state passes on only part of the change in yield, because saturation compresses it. The primary spin effect is not the same as what the cell can read.'],
+  ['Active molecules, direction 1 (%)',v=>v>80,'Most molecules are already active, so the system is saturated and a change in yield has little room to show. A compass wants to sit on the steep part of this curve.'],
+  ['Difference (% of all molecules)',v=>v<0.2,'Under a fifth of a per cent difference in the active population, which is what the receptor-noise experiment has to work with.']]});
+
+A('light-dark-cycles',{page:'mag_crypto',
+ try:'make the dark reoxidation the sensitive step and watch the light phase stop mattering.',
+ ok:'Only the light step is sensitive here, so the effect tracks the light phase.',
+ start:'The field does nothing in the dark, because the sensitive step only happens under light. Flickering-light experiments are designed to tell exactly this apart: which half of the photocycle the field acts on.',
+ rules:[
+  ['Effect of the field in the dark (%)',v=>Math.abs(v)<0.01,'The field does nothing in the dark, because the sensitive step only happens under light. Flickering-light experiments are designed to tell exactly this apart: which half of the photocycle the field acts on.'],
+  ['Effect of the field in the light (%)',v=>Math.abs(v)<0.01,'The field does nothing during the light phase, so the sensitivity is in the dark reoxidation. A radical pair formed during reoxidation is a real proposal and makes different predictions about light requirements.'],
+  ['Mean active share: no field (%)',(v,p)=>p.D>5*p.L,'A long dark phase against a short light one, so the active state mostly decays between flashes. The duty cycle, not the intensity, is what sets the steady state here.'],
+  ['Effect of the field in the light (%)',(v,p,m)=>Math.abs(v)>0.01&&Math.abs(m['Effect of the field in the dark (%)'])>0.01,'Both steps respond, which is the hardest case to interpret: the light dependence then looks the same whichever step dominates.']]});
+
+A('fluorescence-field',{page:'mag_crypto',
+ try:'raise the field well above the half field and watch the change saturate.',
+ ok:'A four per cent change in fluorescence, with the counting error far below it.',
+ start:'The change is well above the counting error, so this measurement is feasible. Field effects on cellular autofluorescence have been reported this way, and the statistics are the whole argument.',
+ rules:[
+  ['Signal / error',v=>v>20,'The change is well above the counting error, so this measurement is feasible. Field effects on cellular autofluorescence have been reported this way, and the statistics are the whole argument.'],
+  ['Signal / error',v=>v<3,'The change is comparable with the photon counting error. A larger field, more photons or a longer measurement are the only remedies, and the first saturates.'],
+  ['Change of the fluorescence (%)',(v,p,m)=>Math.abs(v)>0.9*Math.abs(m['Largest possible change at high field (%)']),'Near the saturated effect, so raising the field further will not help. The half field is a property of the hyperfine couplings and cannot be tuned by the experimenter.'],
+  ['Molecules in the dark state (%)',v=>v>80,'Most molecules are sitting in the dark state, which both reduces the fluorescence and limits how much the field can change. Lower excitation would give a smaller but cleaner signal.']]});
+
+A('photoselection',{page:'mag_crypto',
+ try:'order the molecules and watch polarized light recover some of the contrast.',
+ ok:'Polarized light on disordered molecules keeps only a fifth of the contrast.',
+ start:'Most of the contrast is lost. Photoselection can pick out a subset of orientations from a disordered sample, but it picks a cone rather than a direction, and the averaging over that cone costs nearly everything. Fixed molecules give several times the contrast that photoselection recovers. The ordering has to be in the tissue, not in the light.',
+ rules:[
+  ['Signal left (%)',v=>v<30,'Most of the contrast is lost. Photoselection can pick out a subset of orientations from a disordered sample, but it picks a cone rather than a direction, and the averaging over that cone costs nearly everything.'],
+  ['Signal left (%)',v=>v>60,'Most of the contrast survives, which needs real molecular order as well as polarized light. Light alone cannot substitute for holding the molecules still.'],
+  ['Contrast with polarized light (%)',v=>v<1,'Essentially no contrast. This is the answer to the suggestion that polarized skylight could supply the direction a disordered receptor lacks.'],
+  ['Contrast of fixed, equal molecules (%)',(v,p,m)=>v>5*m['Contrast with polarized light (%)'],'Fixed molecules give several times the contrast that photoselection recovers. The ordering has to be in the tissue, not in the light.']]});
+
+A('receptor-noise',{page:'mag_crypto',
+ try:'reduce the number of molecules and watch the heading accuracy collapse.',
+ ok:'Four degrees of accuracy from five million molecules in ten thousand cells.',
+ start:'Better than ten degrees, which is about what a bird achieves. The accuracy comes from counting statistics over a very large number of molecules, and this calculation is how the numbers are checked. A single cell carries no directional information at all. The signal exists only in the average over the whole receptor, which is why these estimates run to millions of molecules.',
+ rules:[
+  ['Best possible accuracy of the heading (\u00b0)',v=>v<10,'Better than ten degrees, which is about what a bird achieves. The accuracy comes from counting statistics over a very large number of molecules, and this calculation is how the numbers are checked.'],
+  ['Best possible accuracy of the heading (\u00b0)',v=>v>30,'Worse than thirty degrees, which is no use as a compass. More molecules, more time or more contrast: the accuracy improves only as the square root of the first two.'],
+  ['Contrast needed for 5\u00b0 (%)',(v,p)=>p.c<v,'The contrast is below what five degrees of accuracy needs at this number of molecules. The primary effect and the receptor size trade against each other, and both have to be plausible at once.'],
+  ['Accuracy of one cell (\u00b0)',v=>typeof v==='string','A single cell carries no directional information at all. The signal exists only in the average over the whole receptor, which is why these estimates run to millions of molecules.']]});
+
+A('signal-cascade',{page:'mag_crypto',
+ try:'add a cascade step and watch the amplification compound.',
+ ok:'Two cooperative steps turn a five per cent difference into sixteen.',
+ start:'The difference is smaller than the cell-to-cell scatter, so no single cell can report the direction. Amplification does not remove noise; it amplifies that too.',
+ rules:[
+  ['Amplification',v=>v>5,'Fivefold amplification or more from cooperativity alone. Each step with a Hill coefficient above one multiplies the relative difference, which is how a small primary effect becomes a usable signal.'],
+  ['Signal / scatter of one cell',v=>v<2,'The difference is smaller than the cell-to-cell scatter, so no single cell can report the direction. Amplification does not remove noise; it amplifies that too.'],
+  ['Cells to average for signal / scatter = 5',v=>v>100,'A hundred cells or more must be averaged. That is not a problem for a retina, and it is a reason the receptor is expected to be an array rather than a single detector.'],
+  ['Scatter of one cell from the number of proteins (% of the output)',v=>v>20,'Large scatter from the finite number of proteins in a cell. Cooperative steps are sensitive to this, because they amplify fluctuations in the input as faithfully as they amplify the signal.']]});
 })();
