@@ -4212,4 +4212,106 @@ A('hong-ou-mandel',{page:'optics_interference',
   ['Dip visibility',(v,p,m)=>v<=m['Classical limit'],'At or below the classical limit, which distinguishable photons or an unbalanced splitter will give. The quantum part of the effect has gone.'],
   ['Dip width in path (\u00b5m)',v=>v<50,'A dip only tens of microns wide in path, which is set by the filter: the narrower the spectrum, the longer the photons and the wider the dip.'],
   ['Dip visibility',(v,p)=>Math.abs(p.R-50)>10,'The splitter is away from balance. The dip depth depends on it quadratically, so a sixty-forty splitter already costs a visible amount.']]});
+
+/* Optics Academy: diffraction */
+
+A('single-slit',{page:'optics_diffraction',
+ try:'narrow the slit and watch the pattern spread the other way.',
+ ok:'A far-field pattern: a central peak a few millimetres wide with weak side maxima.',
+ start:'The first side lobe is 4.7 per cent of the peak, which is a property of the sinc function and of nothing else: it does not depend on the slit, the wavelength or the distance.',
+ rules:[
+  ['First side maximum (%)',v=>Math.abs(v-4.72)<0.1,'The first side lobe is 4.7 per cent of the peak, which is a property of the sinc function and of nothing else: it does not depend on the slit, the wavelength or the distance.'],
+  ['Fresnel number',v=>v>1,'The Fresnel number has passed one, so this is no longer the far field. The pattern here is the slit\u2019s shadow with fringes, not its Fourier transform.'],
+  ['First minimum (\u00b0)',v=>v>30,'The pattern has spread over tens of degrees. The slit is only a few wavelengths wide, which is where diffraction stops being a correction and becomes the whole story.'],
+  ['First minimum on the screen (mm)',(v,p)=>p.a>1000,'A wide slit casts a nearly geometric shadow, and the diffraction is confined to its edges.']]});
+
+A('n-slits',{page:'optics_diffraction',
+ try:'add slits and watch the orders sharpen while their positions stay put.',
+ ok:'Five slits: the orders are where two slits would put them, but narrower, with three side maxima between.',
+ start:'There are always two fewer side maxima than slits between neighbouring orders. Counting them is a way of counting the slits. A low order is missing, because a zero of the single-slit envelope falls exactly on it. The ratio of spacing to width decides which, and no amount of light will bring it back.',
+ rules:[
+  ['Side maxima between orders',(v,p)=>v===p.N-2,'There are always two fewer side maxima than slits between neighbouring orders. Counting them is a way of counting the slits.'],
+  ['Order missing',(v,p)=>typeof v==='number'&&v<=12,'A low order is missing, because a zero of the single-slit envelope falls exactly on it. The ratio of spacing to width decides which, and no amount of light will bring it back.'],
+  ['Resolving power, order 1',(v,p)=>v>=100,'A resolving power of a hundred or more, which is the number of slits times the order and nothing else.'],
+  ['Peak width \u03bb/(N d) (\u00b0)',(v,p,m)=>v<0.05*m['First order (\u00b0)'],'The orders are now very narrow next to their spacing, which is what a grating is for: many slits make sharp lines, two slits make broad fringes.']]});
+
+A('aperture-diffraction',{page:'optics_diffraction',
+ try:'change the shape and watch the pattern take on its symmetry.',
+ ok:'A circular aperture gives the Airy pattern, with 84 per cent of the power in the first disc.',
+ start:'About 84 per cent of the light falls inside the first dark ring, which is the familiar figure for a circular aperture and the reason the Airy radius is used as a resolution.',
+ rules:[
+  ['Power inside that radius (%)',v=>Math.abs(v-83.8)<3,'About 84 per cent of the light falls inside the first dark ring, which is the familiar figure for a circular aperture and the reason the Airy radius is used as a resolution.'],
+  ['Fresnel number without a lens',v=>v>1,'Without a lens this distance is inside the near field, so what is drawn here needs a lens to be the true far field.'],
+  ['Airy radius for a circle of this size (mm)',(v,p)=>typeof p.sh==='string'&&p.sh.indexOf('Circle')<0,'A shape other than a circle: the pattern keeps the symmetry of the aperture, with a lobe along each direction the edge is straight. The Airy radius is only a scale for comparison here.'],
+  ['Airy radius for a circle of this size (mm)',(v,p)=>p.a<20,'A very small aperture spreads the light widely, which is how a pinhole camera trades sharpness against brightness.']]});
+
+A('fresnel-edge',{page:'optics_diffraction',
+ try:'move in close to the edge and watch the fringes crowd towards it.',
+ ok:'A quarter of the intensity at the geometric edge, with fringes just inside the lit region.',
+ start:'Exactly a quarter at the shadow boundary, whatever the distance or wavelength: half the amplitude, squared. It is the one number in edge diffraction that never moves. The first fringe is brighter than the unobstructed beam by nearly forty per cent. Blocking half the wave makes part of the screen brighter than no obstacle at all.',
+ rules:[
+  ['Intensity at the geometric edge',v=>Math.abs(v-0.25)<0.01,'Exactly a quarter at the shadow boundary, whatever the distance or wavelength: half the amplitude, squared. It is the one number in edge diffraction that never moves.'],
+  ['Highest intensity',v=>v>1.3,'The first fringe is brighter than the unobstructed beam by nearly forty per cent. Blocking half the wave makes part of the screen brighter than no obstacle at all.'],
+  ['Fresnel length \u221a(\u03bbz) (mm)',v=>v<0.05,'The fringes are packed within a few tens of microns of the edge, which is what makes near-field diffraction hard to see without magnification.'],
+  ['Position of first maximum (mm)',(v,p)=>p.z>10000,'Metres from the edge, so the fringes are spread wide and easy to see, but faint.']]});
+
+A('fresnel-slit',{page:'optics_diffraction',
+ try:'take the Fresnel number past ten and watch the pattern become a shadow with fringes.',
+ ok:'A Fresnel number of one: the awkward middle ground where neither limit applies.',
+ start:'A Fresnel number of one: the awkward middle ground where neither limit applies.',
+ rules:[
+  ['Region',v=>typeof v==='string'&&v.indexOf('far field')>=0,'The far field, where the pattern is the Fourier transform of the slit and only its scale changes with distance.'],
+  ['Region',v=>typeof v==='string'&&v.indexOf('near field')>=0,'Deep in the near field: the pattern is the slit\u2019s shadow with fringes near its edges, and the two edges hardly know about each other.'],
+  ['Distance shown (mm)',(v,p)=>p.F<0.2,'A Fresnel number well below one, which is the far field by any definition: the distance is many times the slit\u2019s own diffraction length.'],
+  ['Distance with F = 1 (mm)',v=>v>1000,'The transition to the far field happens metres away, because the aperture is wide next to the wavelength.']]});
+
+A('arago-spot',{page:'optics_diffraction',
+ try:'change the disk for a hole and watch the bright centre become a dark one.',
+ ok:'A bright spot in the middle of the disk\u2019s shadow, at the full intensity of the unobstructed beam.',
+ start:'The centre of the shadow is as bright as no obstacle at all. Poisson produced this as a reductio against the wave theory, and Arago went and saw it.',
+ rules:[
+  ['Intensity in the centre',(v,p)=>typeof p.ty==='string'&&p.ty.indexOf('disk')>=0&&v>0.9,'The centre of the shadow is as bright as no obstacle at all. Poisson produced this as a reductio against the wave theory, and Arago went and saw it.'],
+  ['Intensity in the centre',(v,p,m)=>Math.abs(v-m['Analytic value'])>0.05,'The computed centre differs from the analytic value, which happens when the geometry strays from the idealization behind it.'],
+  ['Fresnel number',v=>v>20,'A large Fresnel number: the spot is tiny and the shadow nearly geometric, which is why the effect needs a clean, round edge to be seen at all.'],
+  ['Spot radius to first dark ring (mm)',v=>v<0.05,'A spot of a few tens of microns. The real experiment needs the disk truly circular, because a rough edge smears it away.']]});
+
+A('angular-spectrum',{page:'optics_diffraction',
+ try:'propagate past the sampling limit and watch the grid begin to lie.',
+ ok:'A well-sampled propagation with almost all the power still on the grid.',
+ start:'Past the distance this grid can represent: the transfer function now oscillates faster than the sampling, which aliases into artefacts that look like real structure.',
+ rules:[
+  ['Power on the grid (%)',v=>v<95,'Light is leaving the computational window, and in a Fourier method it wraps round to the other side rather than disappearing. The window needs to be wider than the diffraction.'],
+  ['Distance well sampled up to (mm)',(v,p)=>p.z>v,'Past the distance this grid can represent: the transfer function now oscillates faster than the sampling, which aliases into artefacts that look like real structure.'],
+  ['Fresnel number',v=>v<0.5,'Effectively the far field, where the angular-spectrum result and the simple Fourier transform agree.'],
+  ['Pixel size (\u00b5m)',(v,p)=>v>p.a/4,'Only a handful of pixels across the aperture itself, which is too coarse to represent its edges.']]});
+
+A('zone-plate',{page:'optics_diffraction',
+ try:'change to a phase plate and watch the efficiency jump fourfold.',
+ ok:'An amplitude zone plate: a real focus, at about a tenth of the light in first order.',
+ start:'An amplitude zone plate: a real focus, at about a tenth of the light in first order.',
+ rules:[
+  ['Efficiency, first order (%)',v=>v>35,'About forty per cent, which is what a phase zone plate manages against roughly ten for an amplitude one: nothing is absorbed, it is only redirected.'],
+  ['Focus at used wavelength (mm)',(v,p)=>Math.abs(v-p.f)>0.05*p.f,'The focus has moved, because a zone plate\u2019s focal length is inversely proportional to the wavelength. Its chromatic aberration is enormous, which is why it is used with monochromatic light, and in X-ray optics where lenses do not exist.'],
+  ['Resolution 1.22 \u0394r (\u00b5m)',v=>v<1,'Sub-micron resolution, set by the width of the outermost zone alone. Making that zone narrower is the whole business of X-ray zone-plate fabrication.'],
+  ['Focus intensity (incident = 1)',(v,p)=>p.n<=1,'A single zone is a pinhole, not a lens: there is no focus to speak of, only a diffracted blur.']]});
+
+A('talbot',{page:'optics_diffraction',
+ try:'step to half a Talbot length and watch the image reappear shifted by half a period.',
+ ok:'Halfway along the Talbot length, where the grating reappears displaced by half a period.',
+ start:'The half-Talbot plane, where the self-image returns shifted by half a period. Between these planes lie the fractional images, with two, three or more lines for every one of the grating.',
+ rules:[
+  ['Distance shown (mm)',(v,p)=>Math.abs(p.z-Math.round(p.z))<0.02&&p.z>0,'A whole Talbot length: the grating has imaged itself exactly, with no lens anywhere. The effect is pure interference between the diffracted orders.'],
+  ['Distance shown (mm)',(v,p)=>Math.abs(p.z-0.5)<0.02,'The half-Talbot plane, where the self-image returns shifted by half a period. Between these planes lie the fractional images, with two, three or more lines for every one of the grating.'],
+  ['Talbot length 2d\u00b2/\u03bb (mm)',v=>v>500,'A Talbot length of half a metre or more, which a coarse grating gives: the effect scales with the square of the period.'],
+  ['First-order angle (\u00b0)',(v,p)=>p.d<5,'A fine grating diffracts widely, so few orders propagate and the self-images are correspondingly simple.']]});
+
+A('speckle',{page:'optics_diffraction',
+ try:'average a few independent patterns and watch the contrast fall as one over the root.',
+ ok:'Fully developed speckle: the contrast is one, as a random walk of phasors demands.',
+ start:'The contrast follows one over the root of the number of patterns averaged. Speckle is not noise on the light; it is the light, and only independent realizations average it down.',
+ rules:[
+  ['Contrast \u03c3/\u27e8I\u27e9',(v,p,m)=>Math.abs(v-m['Theory for full speckle, 1/\u221aM'])<0.1,'The contrast follows one over the root of the number of patterns averaged. Speckle is not noise on the light; it is the light, and only independent realizations average it down.'],
+  ['Contrast \u03c3/\u27e8I\u27e9',(v,p)=>v<0.3,'The speckle has been averaged away, at the cost of resolution or of time. This is why laser projectors shake their screens.'],
+  ['Contrast \u03c3/\u27e8I\u27e9',(v,p)=>p.s<1&&v<0.5,'The surface is too smooth to randomize the phase, so there is little speckle: the reflection is specular rather than diffuse.'],
+  ['Grain size 1.22 \u03bbL/D (mm)',v=>v<0.01,'The grains are ten microns or less, set by the illuminated area as if it were an aperture. A wider beam gives finer speckle, not less of it.']]});
 })();
