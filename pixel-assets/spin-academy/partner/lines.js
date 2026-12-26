@@ -5950,4 +5950,176 @@ A('dye-sensitized',{page:'photo_electron',
   ['Collection yield (%)',v=>v<80,'A fifth of the injected electrons or more are lost on their way out. The diffusion length is short next to the film, which is the central compromise of this device.'],
   ['Injection yield (%)',v=>v<90,'Injection is leaking: the excited dye decays before it can inject. Picoseconds against nanoseconds is the usual margin, and here it has narrowed.'],
   ['External quantum efficiency, IPCE (%)',v=>v>90,'Over ninety per cent of incident photons become collected electrons, which is what a well-made dye cell achieves at its absorption maximum.']]});
+
+/* Photochemistry Academy: reactions */
+
+A('actinometry',{page:'photo_reactions',
+ try:'change the actinometer wavelength and watch its own quantum yield change with it.',
+ ok:'A flux of 0.024 micromoles of photons a second: about eight milliwatts at this wavelength.',
+ start:'A flux of 0.024 micromoles of photons a second: about eight milliwatts at this wavelength.',
+ rules:[
+  ['Quantum yield of your sample',v=>v>1,'A quantum yield above one, which means a chain reaction: each photon causes more than one molecule to react. Worth confirming before claiming it, since an error in the actinometry gives the same answer.'],
+  ['Quantum yield of your sample',v=>v<0.001,'A quantum yield below a thousandth. Either the photochemistry is very inefficient or most of the absorbed light is going somewhere else, which is the usual case.'],
+  ['Optical power (mW)',v=>v<0.1,'Under a tenth of a milliwatt. Ferrioxalate is sensitive enough for this, which is why it has outlived every attempt to replace it.'],
+  ['Photon flux (\u00b5mol/s)',(v,p)=>p.f<0.5,'Only part of the light is absorbed by the actinometer, so the flux depends on that fraction being right. Actinometry is usually done with total absorption for exactly this reason.']]});
+
+A('photolysis-kinetics',{page:'photo_reactions',
+ try:'raise the product absorptivity above the reactant and watch the reaction stall.',
+ ok:'An intermediate regime: absorbance of 1.6, with the kinetics neither first order nor zero order.',
+ start:'An intermediate regime: absorbance of 1.6, with the kinetics neither first order nor zero order.',
+ rules:[
+  ['Regime',v=>typeof v==='string'&&v.indexOf('zero')>=0,'Zero order: all the light is absorbed, so the rate depends on the lamp rather than on the concentration. Doubling the sample doubles the time, which is the opposite of chemical kinetics.'],
+  ['Regime',v=>typeof v==='string'&&v.indexOf('first')>=0,'First order in the optically thin limit, where each molecule sees the full light. That is the only regime in which a photochemical rate constant means what it usually means.'],
+  ['Photons per molecule at half conversion',v=>v>5,'Several photons per molecule converted, so most of the light is being absorbed by something that does not react, usually the product. This is the inner filter of photochemistry.'],
+  ['Absorbance at the start',(v,p)=>v>2,'An absorbance above two: the light is absorbed in the first fraction of a millimetre and the rest of the vessel is dark. Stirring is then part of the kinetics.']]});
+
+A('photostationary-state',{page:'photo_reactions',
+ try:'move to the best wavelength for B and watch the composition improve.',
+ ok:'Ninety-five per cent B in the photostationary state, with little thermal leakage.',
+ start:'Ninety-five per cent B in the photostationary state, with little thermal leakage.',
+ rules:[
+  ['B at the photostationary state (%)',(v,p,m)=>Math.abs(v-m['B without the thermal reaction (%)'])>2,'The thermal back reaction is eating into the photostationary state: the composition is a balance between two photoreactions and one thermal one. A T-type switch always leaks this way.'],
+  ['Best wavelength for B (nm)',(v,p)=>Math.abs(p.nm-v)>20,'A long way from the best wavelength. The photostationary ratio depends on the two absorptivities times their quantum yields, so the choice of wavelength is the main handle on the composition.'],
+  ['Highest B (%)',v=>v<70,'Even at the best wavelength this switch cannot be driven past seventy per cent, because the two isomers absorb too much alike. Overlapping spectra are the usual limit on photoswitch purity.'],
+  ['Time constant (s)',v=>v>600,'Minutes to reach the photostationary state at this flux. That is a lamp problem rather than a molecular one, and it scales inversely with intensity.']]});
+
+A('photoswitch-cycles',{page:'photo_reactions',
+ try:'warm the sample and watch the thermal half-life fall through the dark period.',
+ ok:'A T-type switch: a half-life of days, so each dark period holds its state.',
+ start:'A T-type switch: a half-life of days, so each dark period holds its state.',
+ rules:[
+  ['Type',v=>typeof v==='string'&&v.indexOf('P type')>=0,'A P-type switch: it does not revert thermally and has to be switched back with light. Diarylethenes are the classic example, and they are what optical memories need.'],
+  ['Thermal half-life (s)',(v,p)=>v<p.off,'The switch reverts faster than the dark period lasts, so it cannot hold its state between cycles. That is useful for a sensor and useless for a memory.'],
+  ['Cycles until 20 % is lost',v=>v<100,'Fatigue after fewer than a hundred cycles. Side reactions of the excited state are what destroy a switch, and a hundred cycles is far short of what any application needs.'],
+  ['Thermal half-life (days)',v=>v>365,'A thermal half-life of over a year, which is bistability in practice: the molecule will sit in whichever state the light left it.']]});
+
+A('stilbene-isomerization',{page:'photo_reactions',
+ try:'raise the viscosity a thousandfold and watch fluorescence replace isomerization.',
+ ok:'In a fluid solvent: twisting wins, and fluorescence is weak.',
+ start:'In a rigid glass the molecule cannot twist, so it emits instead. The same molecule is a poor fluorophore in solution and an excellent one in a glass, which is the whole principle of molecular rotors.',
+ rules:[
+  ['Fluorescence yield in a rigid glass',(v,p,m)=>v>0.9&&m['Fluorescence yield']<0.3,'In a rigid glass the molecule cannot twist, so it emits instead. The same molecule is a poor fluorophore in solution and an excellent one in a glass, which is the whole principle of molecular rotors.'],
+  ['Twisting rate (s\u207b\u00b9)',(v,p)=>p.eta>1000&&v<1e9,'A viscous solvent has slowed the twisting, which is what friction does: the barrier crossing needs the solvent to move out of the way, so the rate depends on the medium as well as the molecule.'],
+  ['Isomerization yield E \u2192 Z',(v,p)=>Math.abs(v-p.b*(1-0))>0.3,'The isomerization yield is well below the branching ratio of the twisted state, because not every excited molecule reaches the twist.'],
+  ['Excited-state lifetime (ps)',v=>v>2000,'A lifetime of nanoseconds, so twisting has essentially stopped. At that point the photochemistry has turned into photophysics.']]});
+
+A('surface-crossing',{page:'photo_reactions',
+ try:'raise the coupling and watch the molecule stop jumping between surfaces.',
+ ok:'Weak coupling: the molecule mostly keeps its electronic character through the crossing.',
+ start:'Landau-Zener agrees with the wavepacket calculation, which it does for a single well-separated crossing. It fails at a conical intersection, where the geometry is the point.',
+ rules:[
+  ['Motion',v=>typeof v==='string'&&v.indexOf('jumps')<0,'The molecule follows the adiabatic surface through the crossing, which is the strong-coupling limit: an avoided crossing wide enough that the nuclei cannot outrun the electrons.'],
+  ['Chance to change the electronic character',v=>v>0.5,'More than an even chance of hopping surfaces, which is the non-adiabatic regime. Fast nuclei and weak coupling both favour it, and that is where conical intersections do their work.'],
+  ['Landau\u2013Zener chance to keep the electronic character',(v,p,m)=>Math.abs(v-m['Wavepacket result'])<0.02,'Landau-Zener agrees with the wavepacket calculation, which it does for a single well-separated crossing. It fails at a conical intersection, where the geometry is the point.'],
+  ['Speed at the crossing (\u00c5/fs)',v=>v>0.1,'A fast passage through the crossing: the nuclei cross in a few femtoseconds, which is less time than the electrons need to rearrange.']]});
+
+A('orbital-symmetry',{page:'photo_reactions',
+ try:'switch from light to heat and watch the allowed motion reverse.',
+ ok:'Allowed by orbital symmetry: the right motion for this electron count and these conditions.',
+ start:'A 4q system: conrotatory under heat, disrotatory under light. The photochemical and thermal rules are always opposite, because excitation moves one electron to the next orbital and changes its symmetry.',
+ rules:[
+  ['Result',v=>typeof v==='string'&&v.indexOf('forbidden')>=0,'Forbidden by orbital symmetry. The reaction may still happen, by a stepwise route or through a conical intersection, but not in the concerted way the rules describe.'],
+  ['Rule for this electron count',(v,p)=>typeof v==='string'&&v.indexOf('4q:')>=0,'A 4q system: conrotatory under heat, disrotatory under light. The photochemical and thermal rules are always opposite, because excitation moves one electron to the next orbital and changes its symmetry.'],
+  ['Highest filled orbital of the open chain',v=>typeof v==='string'&&v.indexOf('A')>=0,'The highest occupied orbital is antisymmetric, so conrotatory closure conserves symmetry. Reading the rule from that orbital is the shortest route to it.'],
+  ['Kept symmetry element',v=>typeof v==='string'&&v.indexOf('axis')>=0,'A twofold axis is preserved, which is the conrotatory mode. The mirror plane is the disrotatory one, and which is conserved decides everything.']]});
+
+A('photocycloaddition',{page:'photo_reactions',
+ try:'raise the physical quenching and watch the maximum yield fall below the triplet yield.',
+ ok:'A double-reciprocal plot that recovers both the limiting yield and the lifetime.',
+ start:'The intercept gives the limiting yield and the slope gives the lifetime, which is what the double-reciprocal plot is for: two constants from a concentration series. The alkene is catching nearly every triplet, so the yield has saturated. Adding more alkene will not help and may quench physically instead.',
+ rules:[
+  ['Highest quantum yield (from the plot)',(v,p,m)=>Math.abs(v-m['Highest quantum yield (true)'])<0.05*m['Highest quantum yield (true)'],'The intercept gives the limiting yield and the slope gives the lifetime, which is what the double-reciprocal plot is for: two constants from a concentration series.'],
+  ['Intercept/slope = k \u03c4 (M\u207b\u00b9)',(v,p,m)=>Math.abs(v-m['True k \u03c4 (M\u207b\u00b9)'])>0.2*m['True k \u03c4 (M\u207b\u00b9)'],'The recovered product of rate and lifetime is well off, which noise and a short concentration range will both do: the plot extrapolates, and extrapolation amplifies scatter.'],
+  ['Triplets caught by the alkene (%)',v=>v>90,'The alkene is catching nearly every triplet, so the yield has saturated. Adding more alkene will not help and may quench physically instead.'],
+  ['Quantum yield at this concentration',(v,p,m)=>v<0.3*m['Highest quantum yield (true)'],'Far below the limiting yield: most triplets decay before meeting an alkene. More alkene, or a longer triplet lifetime, is what this needs.']]});
+
+A('norrish-reactions',{page:'photo_reactions',
+ try:'raise the alpha-cleavage rate and watch type I take over from type II.',
+ ok:'Type II dominant: gamma-hydrogen transfer beats alpha-cleavage forty-five to one.',
+ start:'Type II dominates. The gamma-hydrogen transfer needs only a six-membered transition state, while alpha-cleavage needs to break a bond, so the ketone with an available gamma hydrogen almost always takes that route.',
+ rules:[
+  ['Ratio type II/type I',v=>v>10,'Type II dominates. The gamma-hydrogen transfer needs only a six-membered transition state, while alpha-cleavage needs to break a bond, so the ketone with an available gamma hydrogen almost always takes that route.'],
+  ['Ratio type II/type I',v=>v<0.1,'Type I dominates, which happens when there is no accessible gamma hydrogen or when the alpha bond is weak: benzylic and alpha-substituted ketones cleave readily.'],
+  ['Stern\u2013Volmer constant k_q \u03c4 (M\u207b\u00b9)',v=>v<1,'A very small Stern-Volmer constant, so the reactive state is too short-lived to quench. That is the classic evidence for a singlet rather than a triplet pathway.'],
+  ['Cyclobutanol yield (Yang)',v=>v>0.2,'A substantial Yang cyclization. The 1,4-biradical can close as well as fragment, and the ratio depends on its conformation rather than on the light.']]});
+
+A('cage-effect',{page:'photo_reactions',
+ try:'raise the viscosity and watch the cage close.',
+ ok:'About half the pairs recombine in the cage, which is typical in a fluid solvent.',
+ start:'About half the pairs recombine in the cage, which is typical in a fluid solvent.',
+ rules:[
+  ['Pairs that recombine in the cage (%)',v=>v>80,'Most pairs recombine before they can separate. The solvent cage holds them together for tens of picoseconds, and in a viscous medium that is long enough for almost all of them.'],
+  ['Quantum yield of free radicals',v=>v>0.8,'Nearly every pair escapes, which needs a fluid solvent and a reasonably slow recombination at contact. The cage effect is why photolysis quantum yields rarely reach one.'],
+  ['Time for half of the recombination (ps)',v=>v>500,'Hundreds of picoseconds in the cage. This is the window in which spin dynamics can act, which is exactly where the radical-pair mechanism lives.'],
+  ['Diffusion rate constant (10\u2079 M\u207b\u00b9 s\u207b\u00b9)',(v,p)=>p.eta>100,'A viscous solvent, so diffusion is slow and the cage is tight. Varying the viscosity is the oldest test for whether a reaction happens in the cage.']]});
+
+A('radical-chain',{page:'photo_reactions',
+ try:'switch to bromine and watch the chain length fall by orders of magnitude.',
+ ok:'A chain reaction: tens of thousands of molecules per photon.',
+ start:'A genuine chain: each absorbed photon produces thousands of product molecules. Quantum yields far above one are the signature, and the classic case is hydrogen with chlorine. Ten thousand links per atom. The chain ends only when two atoms meet, which at these concentrations is rare.',
+ rules:[
+  ['Chain',v=>typeof v==='string'&&v.indexOf('chain')>=0&&v.indexOf('no')<0,'A genuine chain: each absorbed photon produces thousands of product molecules. Quantum yields far above one are the signature, and the classic case is hydrogen with chlorine.'],
+  ['Quantum yield of HX (chain only)',v=>v<10,'Barely a chain at all. With bromine the first propagation step is endothermic, so the atom is more likely to be lost than to continue, and the quantum yield collapses.'],
+  ['Links per halogen atom',v=>v>1e4,'Ten thousand links per atom. The chain ends only when two atoms meet, which at these concentrations is rare.'],
+  ['Halogen atoms (pM)',(v,p)=>p.O>0,'Wall and oxygen losses are shortening the chain. A chain reaction is exquisitely sensitive to traces of inhibitor, which is why these experiments are so hard to reproduce.']]});
+
+A('photopolymerization',{page:'photo_reactions',
+ try:'raise the dissolved oxygen and watch the induction period grow.',
+ ok:'A short oxygen induction period, then a quarter conversion in ten seconds.',
+ start:'A short oxygen induction period, then a quarter conversion in ten seconds.',
+ rules:[
+  ['Induction time by oxygen (s)',v=>v>10,'Oxygen is holding the polymerization back for ten seconds or more: it scavenges the initiating radicals until it is consumed. This is why coatings are cured under nitrogen and why the surface stays tacky in air.'],
+  ['Light depth, 1/e (mm)',(v,p)=>v<p.z,'The depth being examined is deeper than the light reaches, so this part of the resin is cured by whatever diffuses into it. Printing depth is set by this number.'],
+  ['Kinetic chain length',v=>v<50,'A short kinetic chain, so the network is built from many short pieces. Too much initiator does this, and the material suffers for it.'],
+  ['Conversion after this exposure (%)',v=>v>90,'Nearly complete conversion. In practice the last few per cent are inaccessible: the network vitrifies and the remaining double bonds are trapped.']]});
+
+A('ozone-layer',{page:'photo_reactions',
+ try:'raise the catalytic loss and watch the column thin.',
+ ok:'A column near 370 Dobson units, with the maximum around twenty-three kilometres.',
+ start:'UV-C is absorbed essentially completely, which is the point: at 280 nm the column is opaque by many orders of magnitude, and that is what makes land life possible. Months to rebuild the layer. Ozone is made slowly and destroyed quickly, which is why a catalytic cycle running at trace concentrations can matter so much.',
+ rules:[
+  ['Ozone column above 8 km (Dobson units)',v=>v<220,'Below 220 Dobson units, which is the definition of an ozone hole. The Chapman mechanism alone cannot produce that; catalytic cycles are what remove the difference.'],
+  ['UV at 280 nm that passes the ozone (%)',v=>v<1e-10,'UV-C is absorbed essentially completely, which is the point: at 280 nm the column is opaque by many orders of magnitude, and that is what makes land life possible.'],
+  ['Time to rebuild ozone at the maximum (days)',v=>v>60,'Months to rebuild the layer. Ozone is made slowly and destroyed quickly, which is why a catalytic cycle running at trace concentrations can matter so much.'],
+  ['Altitude of the maximum (km)',v=>v<18||v>30,'The maximum has moved well away from its usual twenty-odd kilometres. It sits where the product of oxygen density and penetrating light peaks, so both the sun angle and the scale height move it.']]});
+
+A('photochemical-smog',{page:'photo_reactions',
+ try:'raise the peroxy radicals and watch the ozone peak climb and shift later.',
+ ok:'A peak of 156 ppb in the late afternoon, hours after the photolysis maximum.',
+ start:'Above a hundred parts per billion, which is well past any air-quality standard. Note that the ozone peak comes hours after the traffic peak: the chemistry needs sunlight and time. The Leighton relationship holds, so NO, NO2 and ozone are in photostationary balance. Ozone cannot exceed that balance without something else oxidizing NO to NO2.',
+ rules:[
+  ['Highest ozone (ppb)',v=>v>100,'Above a hundred parts per billion, which is well past any air-quality standard. Note that the ozone peak comes hours after the traffic peak: the chemistry needs sunlight and time.'],
+  ['Leighton ratio at noon',v=>Math.abs(v-1)<0.1,'The Leighton relationship holds, so NO, NO2 and ozone are in photostationary balance. Ozone cannot exceed that balance without something else oxidizing NO to NO2.'],
+  ['Leighton ratio at noon',v=>Math.abs(v-1)>0.3,'The Leighton relationship is broken, which is the fingerprint of peroxy radicals: they convert NO to NO2 without consuming ozone, and that is how smog accumulates.'],
+  ['At local time (h)',v=>v>15,'The peak arrives in the late afternoon, downwind of where the emissions were. Smog is a regional problem for exactly this reason.']]});
+
+A('photocatalysis',{page:'photo_reactions',
+ try:'move the light below the band gap and watch the reaction stop.',
+ ok:'Light above the gap and half the surface covered: a few minutes of half-life.',
+ start:'Light above the gap and half the surface covered: a few minutes of half-life.',
+ rules:[
+  ['Light above the band gap',v=>typeof v==='string'&&v.indexOf('no')>=0,'The photons are below the band gap, so no carriers are made and nothing happens. Titania\u2019s 3.2 eV gap is why it needs ultraviolet, and why doping it for visible light is such an industry.'],
+  ['Surface coverage at the start (%)',v=>v>90,'The surface is saturated, so the rate no longer depends on concentration: zero order. Langmuir-Hinshelwood kinetics look first order only at low coverage.'],
+  ['Light used, compared with weak light (%)',v=>v<50,'More than half the light is wasted, because recombination wins at high intensity. Above the change-over the rate goes as the square root of the light, not linearly.'],
+  ['Apparent first-order constant (1/min)',(v,p)=>p.c*p.Ka/1000>1,'The apparent first-order constant is not really first order at this concentration: the surface is more than half covered, so the kinetics are already bending towards zero order.']]});
+
+A('photocaging',{page:'photo_reactions',
+ try:'slow the dark release step and watch it become the bottleneck.',
+ ok:'Light-limited: a fourteen per cent release from a fifty millisecond pulse.',
+ start:'Light-limited: a fourteen per cent release from a fifty millisecond pulse.',
+ rules:[
+  ['Slow step',v=>typeof v==='string'&&v.indexOf('dark')>=0,'The dark step is now the bottleneck, so a shorter pulse will not give a faster jump. For a caged compound the useful figure is not the photolysis rate but the rate of the slowest step after it.'],
+  ['Uncaging action cross-section \u03b5\u03a6 (M\u207b\u00b9 cm\u207b\u00b9)',v=>v<50,'A small action cross-section. Absorptivity times quantum yield is the only figure that matters for a cage, and either factor can spoil it.'],
+  ['Converted by the pulse (%)',v=>v<1,'Less than a per cent released. For a concentration-jump experiment that is usually too little to see, and more light or a better cage is needed rather than a longer pulse.'],
+  ['Dose for 90 % (mJ/cm\u00b2)',v=>v>5000,'A large dose for near-complete uncaging. In a cell that much light does its own damage, which is the practical limit on these experiments.']]});
+
+A('action-spectrum',{page:'photo_reactions',
+ try:'add a screening pigment and watch the action spectrum shift away from the absorption.',
+ ok:'The action spectrum peaks exactly where the pigment absorbs, which identifies it.',
+ start:'The action spectrum matches the absorption spectrum, which is the evidence that identifies a photoreceptor. Engelmann did it with a prism and a bacterium in 1882.',
+ rules:[
+  ['Shift by the screen (nm)',v=>Math.abs(v)>10,'The screening pigment has moved the action maximum away from the absorption maximum of the active pigment. An action spectrum identifies a photoreceptor only when nothing else absorbs the same light, which is why the classic demonstrations were done on nearly colourless systems.'],
+  ['Shift by the screen (nm)',v=>Math.abs(v)<2,'The action spectrum matches the absorption spectrum, which is the evidence that identifies a photoreceptor. Engelmann did it with a prism and a bacterium in 1882.'],
+  ['Effect at the maximum with this dose (%)',v=>v<5,'Very little effect at this dose, so the spectrum will be noisy. An action spectrum should be measured at equal effect, not at equal dose, for exactly this reason.'],
+  ['Effect at the maximum with this dose (%)',v=>v>80,'The effect has saturated at the maximum, which flattens the action spectrum and makes it look broader than the absorption. Equal-effect dosing avoids that.']]});
 })();
