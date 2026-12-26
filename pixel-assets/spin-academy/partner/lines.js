@@ -8269,4 +8269,116 @@ A('junction-diffraction',{page:'solid_super',
   ['Highest of the first side peaks / largest value',(v,p)=>typeof p.k==='string'&&p.k.indexOf('edge')>=0&&v>0.5,'Edge-only current gives an interference pattern rather than a diffraction one, with side peaks that do not decay. That difference is how edge currents in topological materials were identified.'],
   ['Critical current at this field (\u00b5A)',(v,p,m)=>v<0.05*m['Critical current without a field (\u00b5A)'],'Near a null of the pattern, where an integer number of flux quanta threads the junction. The nulls are what make this a measurement of the current distribution.'],
   ['Highest of the first side peaks / largest value',(v,p)=>typeof p.k==='string'&&p.k.indexOf('opposite')>=0,'With half the current reversed the maximum moves away from zero field. A SQUID-like pattern with a minimum at zero field is the signature of a pi junction, which is what a ferromagnetic barrier or a d-wave order parameter produces.']]});
+
+/* Solid State Academy: magnetism of solids */
+
+A('antiferromagnet',{page:'solid_magnets',
+ try:'compare the susceptibility along and across the spins.',
+ ok:'MnF2 below its ordering temperature: anisotropic susceptibility.',
+ start:'The susceptibility across the spins is much the larger, because a transverse field can cant the sublattices while a parallel one cannot do much at all. That anisotropy is how an antiferromagnet is identified without neutrons. A negative Weiss temperature, which is the fingerprint of antiferromagnetic coupling in the high-temperature susceptibility. Its ratio to the ordering temperature measures frustration: much larger means the order is being fought.',
+ rules:[
+  ['Susceptibility across the spins (10\u207b\u00b3 cm\u00b3/mol)',(v,p,m)=>v>1.5*m['Susceptibility along the spins (10\u207b\u00b3 cm\u00b3/mol)'],'The susceptibility across the spins is much the larger, because a transverse field can cant the sublattices while a parallel one cannot do much at all. That anisotropy is how an antiferromagnet is identified without neutrons.'],
+  ['Weiss temperature (K)',v=>v<0,'A negative Weiss temperature, which is the fingerprint of antiferromagnetic coupling in the high-temperature susceptibility. Its ratio to the ordering temperature measures frustration: much larger means the order is being fought.'],
+  ['Coupling to the other sublattice, as a field (T)',v=>v>20,'An exchange field of tens of tesla, which is why antiferromagnets are hard to turn and fast to switch. Antiferromagnetic spintronics is built on that: terahertz dynamics instead of gigahertz.'],
+  ['Ordered moment of each sublattice (% of full)',(v,p)=>p.T>0.9*p.N,'Close to the ordering temperature, where the sublattice moment collapses. Neutron diffraction follows exactly this curve, and its exponent identifies the universality class.']]});
+
+A('band-ferromagnet',{page:'solid_magnets',
+ try:'reduce the Stoner product below one and watch the magnetism disappear.',
+ ok:'Iron: the Stoner criterion is satisfied and the metal magnetizes itself.',
+ start:'The Stoner criterion is satisfied: the product of the interaction and the density of states exceeds one, so the paramagnetic state is unstable. Three metals in the periodic table manage it, and palladium comes close enough to be enormously enhanced. The Stoner model predicts a Curie temperature far above the real one, which is its main failure: iron orders at 1043 kelvin, not fifty thousand. The real transition is driven by spin waves and local moment disorder, not by filling the bands.',
+ rules:[
+  ['Susceptibility of the unmagnetized metal, enhanced by',v=>typeof v==='string','The Stoner criterion is satisfied: the product of the interaction and the density of states exceeds one, so the paramagnetic state is unstable. Three metals in the periodic table manage it, and palladium comes close enough to be enormously enhanced.'],
+  ['Ordering temperature of this simple model (K)',v=>v>5000,'The Stoner model predicts a Curie temperature far above the real one, which is its main failure: iron orders at 1043 kelvin, not fifty thousand. The real transition is driven by spin waves and local moment disorder, not by filling the bands.'],
+  ['Polarisation at zero temperature (%)',v=>Math.abs(v-100)<0.01,'Fully polarised, which the model gives too readily. Real iron is about thirty per cent polarised at the Fermi energy, and half-metals that reach a hundred are rare and much sought after.'],
+  ['Complete polarisation needs a product of',(v,p)=>p.s<1,'Below the criterion, so this metal is an enhanced paramagnet rather than a magnet. Palladium sits just under the line, which is why a few per cent of iron in palladium makes it magnetic.']]});
+
+A('rkky-coupling',{page:'solid_magnets',
+ try:'change the spacer by one atomic layer and watch the coupling change sign.',
+ ok:'Antiparallel coupling at nine ångströms, as giant magnetoresistance needs.',
+ start:'Antiparallel coupling, which is what a giant magnetoresistance stack needs at zero field. Grunberg found this oscillating coupling in 1986, and it is what made the effect possible a year later. The period seen in a real multilayer is much longer than the underlying oscillation, because the thickness can only change by whole atomic layers. That aliasing is why measured periods are several layers rather than fractions of one.',
+ rules:[
+  ['Favourite arrangement',v=>typeof v==='string'&&v.indexOf('anti')>=0,'Antiparallel coupling, which is what a giant magnetoresistance stack needs at zero field. Grunberg found this oscillating coupling in 1986, and it is what made the effect possible a year later.'],
+  ['Period seen with whole atomic layers (\u00c5)',(v,p,m)=>v>2*m['Period for a continuous thickness (\u00c5)'],'The period seen in a real multilayer is much longer than the underlying oscillation, because the thickness can only change by whole atomic layers. That aliasing is why measured periods are several layers rather than fractions of one.'],
+  ['Coupling at this thickness (mJ/m\u00b2)',v=>Math.abs(v)<0.02,'The coupling has nearly vanished at this spacing, either at a node of the oscillation or washed out by the mean free path. Interface roughness averages over several thicknesses and kills it the same way.'],
+  ['Field needed to align both magnets (T)',v=>v>0.5,'A saturation field of over half a tesla, which is far too large for a sensor. The coupling strength and the sensitivity trade directly against each other.']]});
+
+A('demagnetizing-field',{page:'solid_magnets',
+ try:'make the element square and watch the shape anisotropy vanish.',
+ ok:'A thin elongated element: the shape alone prefers the long axis.',
+ start:'The three demagnetizing factors sum to one, exactly, for any ellipsoid. That identity is the only general statement in the subject and the quickest check that a calculation is right. More than a tesla to magnetize it through the thin direction, which is just the demagnetizing field of the film. Perpendicular anisotropy has to beat that before a perpendicular magnet is possible at all.',
+ rules:[
+  ['Sum of the three factors',v=>Math.abs(v-1)<0.001,'The three demagnetizing factors sum to one, exactly, for any ellipsoid. That identity is the only general statement in the subject and the quickest check that a calculation is right.'],
+  ['Field to turn it to the height (mT)',v=>v>1000,'More than a tesla to magnetize it through the thin direction, which is just the demagnetizing field of the film. Perpendicular anisotropy has to beat that before a perpendicular magnet is possible at all.'],
+  ['Energy barrier of the shape / thermal energy at 300 K',v=>v<60,'The shape barrier is below the sixty kT needed for long-term stability, so this element would lose its state. Shrinking a magnetic bit runs into exactly this wall, which is why perpendicular media and new anisotropies were needed.'],
+  ['Direction the magnet prefers',(v,p)=>Math.abs(p.a-p.b)<0.05*p.a,'The two in-plane dimensions are nearly equal, so the shape no longer selects a direction and the element will form a vortex or break into domains instead. Asymmetry is what makes a single-domain element single-domain.']]});
+
+A('domain-walls',{page:'solid_magnets',
+ try:'raise the anisotropy and watch the wall narrow.',
+ ok:'A 66 nm wall, with exchange and anisotropy contributing equally.',
+ start:'Exchange and anisotropy each supply half the energy of the optimal wall, which is the general result of minimizing their sum. The width is the square root of their ratio and the energy the square root of their product. Hundreds of atoms across the wall, so the magnetization turns by a fraction of a degree per atom. That is why micromagnetics works: the discreteness of the lattice is irrelevant at this scale.',
+ rules:[
+  ['Exchange part of the trial wall (%)',v=>Math.abs(v-50)<1,'Exchange and anisotropy each supply half the energy of the optimal wall, which is the general result of minimizing their sum. The width is the square root of their ratio and the energy the square root of their product.'],
+  ['Atoms in the wall, about',v=>v>100,'Hundreds of atoms across the wall, so the magnetization turns by a fraction of a degree per atom. That is why micromagnetics works: the discreteness of the lattice is irrelevant at this scale.'],
+  ['Atoms in the wall, about',v=>v<10,'A wall only a few atoms wide, where the continuum theory fails and the lattice starts to pin the wall intrinsically. Rare-earth magnets are in this regime, which is part of why they are hard.'],
+  ['Anisotropy / shape energy',v=>v>1,'The anisotropy exceeds the shape energy, which is the hard-magnet condition: the material can hold its magnetization against its own demagnetizing field. That ratio decides whether a magnet is useful as a permanent magnet.']]});
+
+A('hysteresis-loss',{page:'solid_magnets',
+ try:'raise the frequency until eddy currents overtake hysteresis.',
+ ok:'Eleven watts a kilogram at fifty hertz, mostly hysteresis.',
+ start:'Eleven watts a kilogram at fifty hertz, mostly hysteresis.',
+ rules:[
+  ['Both are equal at (Hz)',(v,p)=>p.f>v,'Above the crossover, so eddy currents now dominate the loss. They grow as the square of frequency and the square of sheet thickness, which is the entire reason transformer cores are laminated.'],
+  ['Sheets thin enough?',v=>typeof v==='string'&&v.indexOf('yes')<0,'The sheets are thicker than the skin depth at this frequency, so the field does not penetrate them fully and the core is not being used. Thinner laminations or ferrite are the answers.'],
+  ['Coercive field (A/m)',v=>v>2000,'A large coercive field: this is a hard magnetic material, which is useless as a core and useful as a magnet. Loss per cycle is the area of the loop, so a hard material in a transformer would melt it.'],
+  ['Loss from hysteresis (W/kg)',v=>v<1,'Under a watt a kilogram, which is what a good grain-oriented steel or a ferrite achieves. Transformer efficiency is almost entirely a materials question.']]});
+
+A('spin-waves',{page:'solid_magnets',
+ try:'switch to the antiferromagnet and watch the dispersion become linear.',
+ ok:'A ferromagnetic magnon with quadratic dispersion and a 281 meV·Å² stiffness.',
+ start:'Group velocities of kilometres a second, which is what magnonics proposes to use for carrying information: no charge moves, so there is no ohmic loss.',
+ rules:[
+  ['Magnetization lost at this temperature (%)',v=>v>10,'More than a tenth of the magnetization has been destroyed by thermal magnons. Bloch\u2019s three-halves law describes that loss, and it is the correct account of how a ferromagnet loses order with temperature, which Stoner theory got wrong.'],
+  ['Energy of this wave (meV)',(v,p)=>typeof p.o==='string'&&p.o.indexOf('Anti')>=0,'In an antiferromagnet the dispersion is linear in wave vector rather than quadratic, so magnons behave like sound waves. They are also much faster, which is why antiferromagnetic dynamics reach terahertz.'],
+  ['Quanta in this wave at this temperature',v=>v<0.1,'Fewer than a tenth of a magnon occupies this mode, so it is essentially frozen out. Only the long-wavelength modes are thermally populated, which is why the three-halves law has that exponent.'],
+  ['Speed of the wave packet (km/s)',v=>v>10,'Group velocities of kilometres a second, which is what magnonics proposes to use for carrying information: no charge moves, so there is no ohmic loss.']]});
+
+A('ferromagnetic-resonance',{page:'solid_magnets',
+ try:'switch the film to perpendicular and watch the resonance field move.',
+ ok:'Resonance at 95 mT, far from the free-spin field, from the demagnetizing field.',
+ start:'The resonance sits far from where a free spin would resonate, because the demagnetizing field adds to the applied one. Kittel’s 1948 formula relates the two, and measuring the shift is how the magnetization of a film is obtained.',
+ rules:[
+  ['Resonance field (mT)',(v,p,m)=>v<0.5*m['Field for a free spin with the same g-factor (mT)'],'The resonance sits far from where a free spin would resonate, because the demagnetizing field adds to the applied one. Kittel\u2019s 1948 formula relates the two, and measuring the shift is how the magnetization of a film is obtained.'],
+  ['Part of the width caused by damping (%)',v=>v<40,'Most of the line width comes from inhomogeneity rather than from damping. Separating the two needs the width measured against frequency: the intrinsic part grows linearly and the defect part does not.'],
+  ['Turns before the motion has died out',v=>v<5,'The precession dies within a few turns, which is heavy damping. Permalloy manages tens of turns and yttrium iron garnet thousands, which is why the garnet dominates magnonics.'],
+  ['Resonance frequency without field (GHz)',v=>v>5,'A real zero-field resonance, which needs perpendicular anisotropy to beat the demagnetizing field. That is the condition for a perpendicular magnetic memory as well.']]});
+
+A('spin-flop',{page:'solid_magnets',
+ try:'raise the field through the flop transition and watch the spins jump sideways.',
+ ok:'Flopped: the spins have turned across the field and canted.',
+ start:'The spins have flopped: beyond a threshold field it pays to turn the whole sublattice structure perpendicular and cant it, rather than keep fighting along the easy axis. The jump is first order and sharp. Full alignment needs tens of tesla, set by the exchange field. That is why antiferromagnets are so robust: the applied field has to compete with the exchange, not with the anisotropy.',
+ rules:[
+  ['State at this field',v=>typeof v==='string'&&v.indexOf('flop')>=0,'The spins have flopped: beyond a threshold field it pays to turn the whole sublattice structure perpendicular and cant it, rather than keep fighting along the easy axis. The jump is first order and sharp.'],
+  ['All spins parallel above (T)',v=>v>50,'Full alignment needs tens of tesla, set by the exchange field. That is why antiferromagnets are so robust: the applied field has to compete with the exchange, not with the anisotropy.'],
+  ['Jump at (T)',(v,p,m)=>Math.abs(v-Math.sqrt(2*p.E*p.A-p.A*p.A))<0.3,'The flop field is the geometric mean of the exchange and anisotropy fields, which is why it sits so far below the saturation field. Measuring both fields pins down the two couplings separately.'],
+  ['Resonance without a field (GHz)',v=>v>100,'An antiferromagnetic resonance above a hundred gigahertz, from the same geometric mean of exchange and anisotropy. Those frequencies need far-infrared spectroscopy rather than a microwave bridge.']]});
+
+A('exchange-bias',{page:'solid_magnets',
+ try:'thin the antiferromagnet until it stops holding the magnet.',
+ ok:'The loop is shifted by 28 mT, matching the simple formula.',
+ start:'The shift is the interface coupling divided by the moment per area, so it goes as one over the ferromagnet thickness. That inverse dependence is the standard test that a shift really is exchange bias.',
+ rules:[
+  ['Does the antiferromagnet hold?',v=>typeof v==='string'&&v.indexOf('yes')<0,'The antiferromagnet is dragged round by the ferromagnet instead of pinning it. Its anisotropy times its thickness has to exceed the interface coupling, which sets a minimum thickness for every pinned layer in every spin valve.'],
+  ['Shift of the loop (mT)',(v,p,m)=>Math.abs(v-m['Formula: coupling / magnetic moment (mT)'])<0.1*Math.abs(v),'The shift is the interface coupling divided by the moment per area, so it goes as one over the ferromagnet thickness. That inverse dependence is the standard test that a shift really is exchange bias.'],
+  ['Thinnest antiferromagnet that holds (nm)',(v,p)=>p.a<2*v,'Close to the minimum thickness, where the pinning is marginal and training effects appear: the loop shifts less on each successive cycle. Real devices use a comfortable margin.'],
+  ['Half width of the loop (mT)',(v,p,m)=>v>Math.abs(m['Shift of the loop (mT)']),'The loop is wider than it is shifted, so the two coercive fields have the same sign and the layer is not truly pinned. Exchange bias is useful only when the shift exceeds the width.']]});
+
+A('skyrmions',{page:'solid_magnets',
+ try:'raise the twist energy past the stripe limit and watch the whirl give way.',
+ ok:'A stable whirl of radius seven nanometres, winding number one.',
+ start:'A winding number of one, which is what makes the object topological: it cannot be unwound continuously, and that is the protection skyrmion memory would rely on. The protection is of the lattice-free continuum and real lattices allow it to escape.',
+ rules:[
+  ['Whirl',v=>typeof v==='string'&&v.indexOf('stable')<0,'No stable size: the whirl either collapses or expands into stripes. The Dzyaloshinskii-Moriya interaction has to be in a narrow window against the exchange and the anisotropy, which is why so few materials host skyrmions.'],
+  ['Energy of the whirl / thermal energy at 300 K',v=>v<30,'The whirl is within reach of thermal fluctuation at room temperature, so it will not survive as a stored bit. Stability and small size pull against each other here as in every magnetic memory.'],
+  ['Winding number',v=>Math.abs(v)===1,'A winding number of one, which is what makes the object topological: it cannot be unwound continuously, and that is the protection skyrmion memory would rely on. The protection is of the lattice-free continuum and real lattices allow it to escape.'],
+  ['Largest twist energy before stripes form (mJ/m\u00b2)',(v,p)=>p.D>0.9*v,'Close to the stripe instability, where the whirls give way to a helical phase. The skyrmion lattice sits in a small pocket of the phase diagram between that and the uniform state.']]});
 })();
