@@ -9429,4 +9429,124 @@ A('spin-in-a-storage-ring',{page:'em_relativity',
   ['Spin gains on the momentum with (kHz)',v=>v>100,'The spin outruns the momentum at a few hundred kilohertz, and that difference frequency is proportional to g minus 2 alone. Measuring a small difference of two large numbers directly is what makes the muon anomaly known to parts per billion.'],
   ['Anomaly (g \u2212 2)/2',v=>Math.abs(v-0.00116592)<1e-7,'The muon anomaly, about 0.00116592: the electron\u2019s differs in the eighth decimal place, and the muon is more sensitive to heavy new particles by the square of the mass ratio. Whether the measured value departs from the Standard Model has been the central question in the field for twenty years.'],
   ['Error of the frequency from counting alone (ppm)',v=>v<1,'Sub-part-per-million statistics, which needs enormous numbers of decays: the Fermilab experiment ran for years to reach 0.1 ppm. Systematic effects, above all the field calibration by proton NMR, then become the limit.']]});
+A('bandwidth-risetime',{page:'instr_scope',
+ try:'push the bandwidth up and down and watch the edge on the screen change shape.',
+ ok:'The instrument is fast enough that the edge on the screen is mostly the signal.',
+ start:'The rise time on the screen belongs mostly to the scope, not to the signal. Rise times add in quadrature, so an edge faster than the instrument is reported as the instrument’s own: three to five times the bandwidth is the working rule.',
+ rules:[
+  ['Error of the measured rise time (%)',v=>v>20,'The rise time on the screen belongs mostly to the scope, not to the signal. Rise times add in quadrature, so an edge faster than the instrument is reported as the instrument\u2019s own: three to five times the bandwidth is the working rule.'],
+  ['Overshoot on the screen (%)',v=>v>2,'That overshoot is the filter, not the circuit. A response flat right up to a sharp cut-off rings at its corner \u2014 Gibbs\u2019 phenomenon \u2014 and the price of its extra speed is a 9 % lie about the top of every edge.'],
+  ['Amplitude of the sine on the screen (%)',v=>v<50,'The sine is so far above the bandwidth that the screen shows less than half of it. An amplitude measurement here is meaningless, and nothing on the display says so.'],
+  ['Rise time of the scope alone (ns)',v=>v<1,'Sub-nanosecond on the instrument side, so the edge you see is the signal\u2019s own. This is where measurements start being about the circuit again.']]});
+
+A('probe-loading',{page:'instr_scope',
+ try:'raise the source resistance and watch the bandwidth of the measurement collapse.',
+ ok:'The probe is light enough on this node to leave the amplitude and the bandwidth alone.',
+ start:'More than a tenth of the signal is lost in the probe. The tip capacitance and the source resistance make a low-pass filter, and the circuit was working perfectly before the probe arrived. The probe has pulled the resonance by more than a per cent. A tuned circuit measured this way is not the circuit you built, and the measured frequency is wrong in a direction you can predict but not undo.',
+ rules:[
+  ['Amplitude you measure (% of the true value)',v=>v<90,'More than a tenth of the signal is lost in the probe. The tip capacitance and the source resistance make a low-pass filter, and the circuit was working perfectly before the probe arrived.'],
+  ['Bandwidth of the measurement (MHz)',v=>v<1,'Under a megahertz of measurement bandwidth: at this source resistance the tip capacitance dominates everything. A low-capacitance or active probe, or a measurement at a lower-impedance point, is the only way out.'],
+  ['Shift of the resonance (%)',v=>Math.abs(v)>1,'The probe has pulled the resonance by more than a per cent. A tuned circuit measured this way is not the circuit you built, and the measured frequency is wrong in a direction you can predict but not undo.'],
+  ['Quality factor left of that resonance',(v,p)=>v<.9*p.Q,'The probe resistance has eaten into the quality factor. A resistive load on a resonator is the one kind of loading that shows up as damping rather than as detuning.']]});
+
+A('probe-compensation',{page:'instr_scope',
+ try:'turn the compensation capacitor to the value that makes the square wave square.',
+ ok:'Compensated: the square wave is square and the amplitude is right at every frequency.',
+ start:'Compensated: the square wave is square and the amplitude is right at every frequency.',
+ rules:[
+  ['State',v=>typeof v==='string'&&v.indexOf('over')===0,'Over-compensated: the capacitive divider passes more than the resistive one, so every edge overshoots and every narrow spike reads too tall. Turn the trimmer back until the top of the square wave is flat.'],
+  ['Error of the step height (%)',v=>v<-10,'Under-compensated: the step starts low and creeps up with the time constant of the two capacitors. On a sine there is no visible clue at all, only an amplitude that is too small.'],
+  ['Amplitude error at 1 MHz (dB)',v=>Math.abs(v)>1,'A decibel or more of error at a megahertz, from the compensation alone. This is why the square wave matters: it makes a frequency-response error visible to the eye.'],
+  ['Attenuation at direct current (1 : x)',v=>v<2,'Close to one to one, so almost nothing is being divided. A 1:1 probe gives you the whole signal and the whole input capacitance of the scope with it.']]});
+
+A('termination-reflection',{page:'instr_scope',
+ try:'put 50 \u03a9 at the far end and watch the bounces disappear.',
+ ok:'Matched: the pulse arrives once and stays where it is put.',
+ start:'More than half the wave comes back from the far end. A high-impedance scope at the end of a cable is an open circuit for a fast pulse, however carefully you set the vertical scale.',
+ rules:[
+  ['Reflection at the load',v=>Math.abs(v)>.5,'More than half the wave comes back from the far end. A high-impedance scope at the end of a cable is an open circuit for a fast pulse, however carefully you set the vertical scale.'],
+  ['Visible bounces (above 2 %)',v=>v>3,'Both ends are mismatched, so the pulse rattles back and forth and the screen shows a staircase of echoes. The first step is the only honest part of the trace.'],
+  ['Height of the first step (% of the source)',v=>v<20,'The source impedance is far above the cable impedance, so the line sees only a fraction of the amplitude until the first reflection returns. The settled voltage and the first step are entirely different numbers.'],
+  ['Cable looks like a resistor for pulses longer than (ns)',v=>v>50,'This cable is long enough that it behaves as a transmission line for anything faster than tens of nanoseconds. Shortening it is often easier than terminating it.']]});
+
+A('sampling-aliasing',{page:'instr_scope',
+ try:'raise the sample rate until the frequency on the screen stops moving.',
+ ok:'Comfortably sampled: the frequency on the screen is the frequency of the signal.',
+ start:'This signal is folded: the frequency shown was never present. Nothing in the record reveals it — only the analogue bandwidth of the front end can keep it out, which is why a scope’s bandwidth should not greatly exceed a quarter of its sample rate. Fewer than three points per period. Even with perfect interpolation this is the edge of what can be reconstructed, and the shape on the screen should not be trusted.',
+ rules:[
+  ['Aliased',v=>typeof v==='string'&&v.indexOf('yes')===0,'This signal is folded: the frequency shown was never present. Nothing in the record reveals it \u2014 only the analogue bandwidth of the front end can keep it out, which is why a scope\u2019s bandwidth should not greatly exceed a quarter of its sample rate.'],
+  ['Samples per period',v=>v<3,'Fewer than three points per period. Even with perfect interpolation this is the edge of what can be reconstructed, and the shape on the screen should not be trusted.'],
+  ['Front end passes this signal (%)',v=>v<20,'The front end is already throwing most of this signal away. That is the good case: a signal the amplifier removes cannot alias.'],
+  ['Worst peak error with straight lines (%)',v=>v>10,'Straight lines between the samples would miss the peak by more than a tenth. Sine interpolation finds it; dots show you honestly that it was never measured.']]});
+
+A('vertical-resolution',{page:'instr_scope',
+ try:'fill the screen with the signal and watch the signal to noise improve.',
+ ok:'The signal fills the screen, so the converter is giving you everything it has.',
+ start:'The signal fills the screen, so the converter is giving you everything it has.',
+ rules:[
+  ['Clipped',v=>typeof v==='string'&&v.indexOf('yes')===0,'The signal runs off the screen. A clipped trace is not merely inaccurate at the top: every measurement taken from it, amplitude, frequency content and area alike, is wrong.'],
+  ['Share of the screen used (%)',v=>v<20,'The signal uses under a fifth of the screen, so more than two bits are being thrown away. Resolution belongs to the whole screen, not to the trace: turning up the volts per division is free resolution.'],
+  ['Averaging helps',v=>typeof v==='string'&&v.indexOf('yes')===0,'There is more than a step of noise here, so averaging really does buy resolution \u2014 half a bit for every factor of four. Noise as dither is the one case where a noisier signal measures better.'],
+  ['Steps used by the signal',v=>v<20,'Only a handful of converter steps across the whole signal. The staircase on the screen is the instrument, and no amount of averaging will smooth it without noise to dither against.']]});
+
+A('trigger-jitter',{page:'instr_scope',
+ try:'trigger on the fast edge instead of the sine and watch the jitter fall.',
+ ok:'The jitter is small against the edge, so the averaged trace is the real one.',
+ start:'Averaging has taken the amplitude noise down as the square root of the sweeps. Note what it has not touched: the jitter is exactly as it was.',
+ rules:[
+  ['Jitter / rise time (%)',v=>v>20,'The jitter is a fifth of the rise time or more, so the averaged edge is mostly a picture of the trigger noise. It looks exactly like a bandwidth problem and no amount of bandwidth will fix it.'],
+  ['Slew rate at the trigger point (V/ns)',v=>v<.1,'A shallow crossing: the trace is barely moving where the trigger fires, so every millivolt of noise becomes a great deal of time. Trigger on the steepest edge in the system instead.'],
+  ['Apparent slowing of the edge (%)',v=>v>5,'The averaged edge is measurably slower than the real one. Averaging converts jitter into rise time, and a narrow pulse loses height the same way.'],
+  ['Noise after averaging (mV)',(v,p)=>p.n>1&&v<p.N/2,'Averaging has taken the amplitude noise down as the square root of the sweeps. Note what it has not touched: the jitter is exactly as it was.']]});
+
+A('averaging-and-drift',{page:'instr_scope',
+ try:'shift the repetition rate off a multiple of 50 Hz and watch the hum average away.',
+ ok:'Averaging is doing all it can here: the noise falls as the square root of the sweeps.',
+ start:'Averaging is doing all it can here: the noise falls as the square root of the sweeps.',
+ rules:[
+  ['The 50 Hz interference',v=>typeof v==='string'&&v.indexOf('is locked')===0,'The mains interference is an exact multiple of the sweep rate, so it survives every average \u2014 the classic stubborn ripple. Shift the repetition rate a little and it goes.'],
+  ['Improvement (dB)',(v,p)=>v<10*Math.log10(p.n)-1,'The improvement falls short of the ideal square root, which means something in the noise is not random. Averaging separates the two: whatever is left after many sweeps is locked to the trigger.'],
+  ['Amplitude lost to drift (%)',v=>v>1,'The signal has drifted during the acquisition, so the average is of several different waveforms and the amplitude reads low. Faster sweeps, fewer of them, or persistence instead.'],
+  ['Time it takes (s)',v=>v>10,'Tens of seconds for one averaged trace. That is often the real cost of averaging, and it is also the window in which drift gets its chance.']]});
+
+A('scope-noise-floor',{page:'instr_scope',
+ try:'switch the 20 MHz bandwidth limit on and watch the trace thin out.',
+ ok:'The signal stands well clear of the noise floor of the instrument.',
+ start:'The trace is a third of a division thick, which is the instrument looking at itself. Below a few millivolts per division the noise floor of the amplifier is the thing on the screen.',
+ rules:[
+  ['As a share of one division (%)',v=>v>30,'The trace is a third of a division thick, which is the instrument looking at itself. Below a few millivolts per division the noise floor of the amplifier is the thing on the screen.'],
+  ['Signal to noise (dB)',v=>v<6,'The signal is barely above the noise. Averaging, a bandwidth limit or a preamplifier at the source will each buy some of it back; turning up the vertical gain will not.'],
+  ['Noise bandwidth (MHz)',v=>v<40,'The bandwidth limit is doing its work: noise grows as the square root of bandwidth, so cutting to 20 MHz thins the trace by about three for nothing. It also slows every edge, which is the price.'],
+  ['Johnson noise of the source (\u00b5V, rms)',(v,p,m)=>typeof v==='number'&&typeof m['Noise of the amplifier (\u00b5V, rms)']==='number'&&v>m['Noise of the amplifier (\u00b5V, rms)'],'The source resistance is now noisier than the instrument. No better scope will help here: only a smaller resistance, a narrower bandwidth or a colder source.']]});
+
+A('ground-lead-ringing',{page:'instr_scope',
+ try:'swap the crocodile lead for the spring tip and watch the ring leave the screen.',
+ ok:'The ground path is short enough that the edge on the screen is the edge in the circuit.',
+ start:'That overshoot is the ground lead, not the circuit. A nanohenry per millimetre of lead and ten picofarads at the tip make a resonant circuit, and the fast edge has just rung it.',
+ rules:[
+  ['Overshoot (%)',v=>v>20,'That overshoot is the ground lead, not the circuit. A nanohenry per millimetre of lead and ten picofarads at the tip make a resonant circuit, and the fast edge has just rung it.'],
+  ['Ring frequency (MHz)',v=>v>400,'With a ground path this short the resonance has moved above the useful bandwidth of most scopes, which is exactly why a spring tip cures the artefact instead of merely shrinking it.'],
+  ['Quality factor of the ring',v=>v<1,'Damped below one, so there is nothing left to ring: the source resistance is doing the work of a damping resistor. Low-impedance nodes are forgiving of bad grounding in a way high-impedance nodes are not.'],
+  ['Edge is fast enough to ring it',v=>typeof v==='string'&&v.indexOf('no')===0,'This edge is too slow to excite the resonance, so the probe looks innocent. The same probe on a faster edge will ring: the artefact is hiding, not absent.']]});
+
+A('differential-measurement',{page:'instr_scope',
+ try:'measure the same voltage with two channels and with a differential probe.',
+ ok:'A sound differential measurement: the common mode is rejected and nothing is overloaded.',
+ start:'A sound differential measurement: the common mode is rejected and nothing is overloaded.',
+ rules:[
+  ['Safe',v=>typeof v==='string'&&v.indexOf('no')===0,'This measurement should not be made as set up. Either the ground clip is tied to a node that is not at earth, or the common mode runs off the screen \u2014 the first destroys probes and boards, the second quietly destroys the reading.'],
+  ['Error of the differential reading (%)',v=>v>10,'More than a tenth of the reading is leaked common mode. The two channels do not match well enough for this ratio: a differential probe rejects at the tip, which is the only real cure.'],
+  ['Common-mode rejection (dB)',v=>v>80,'Eighty decibels or better, which only a differential probe reaches. Remember that the figure falls as the frequency rises, and that the data sheet almost always quotes the low-frequency one.'],
+  ['Current driven round the ground loop (A)',v=>v>.1,'There is now a current flowing round the ground loop through the probe lead. That current is how probes are destroyed, how boards are destroyed, and occasionally how people are: never earth a live node through a scope.']]});
+
+A('scope-fft',{page:'instr_scope',
+ try:'lengthen the record and watch the two tones separate.',
+ ok:'Both tones are resolved and clear of the floor: the transform is telling you the truth.',
+ start:'This window leaks badly: side lobes only 13 decibels down will bury anything weaker sitting beside a strong tone. Hann or Blackman costs a little resolution and buys thirty to sixty decibels of it.',
+ rules:[
+  ['Separated',v=>typeof v==='string'&&v.indexOf('no')===0,'The two tones fall inside one resolution bandwidth and merge. Resolution is one over the length of the record and nothing else: a longer record is the only fix, and a narrower window shape helps a little.'],
+  ['Resolution bandwidth (kHz)',v=>v>100,'The bins are more than a hundred kilohertz wide, so everything close to a tone is smeared together. Sampling faster makes this worse, not better, unless the record grows with it.'],
+  ['Weak tone above the floor (dB)',v=>v<6,'The weaker tone is at or below the floor of the converter. More bits, a longer record or an analogue filter ahead of the input will find it; a scope will still lose to a swept spectrum analyser by tens of decibels.'],
+  ['Highest side lobe of this window (dB)',v=>v>-20,'This window leaks badly: side lobes only 13 decibels down will bury anything weaker sitting beside a strong tone. Hann or Blackman costs a little resolution and buys thirty to sixty decibels of it.']]});
+
 })();
