@@ -8381,4 +8381,126 @@ A('skyrmions',{page:'solid_magnets',
   ['Energy of the whirl / thermal energy at 300 K',v=>v<30,'The whirl is within reach of thermal fluctuation at room temperature, so it will not survive as a stored bit. Stability and small size pull against each other here as in every magnetic memory.'],
   ['Winding number',v=>Math.abs(v)===1,'A winding number of one, which is what makes the object topological: it cannot be unwound continuously, and that is the protection skyrmion memory would rely on. The protection is of the lattice-free continuum and real lattices allow it to escape.'],
   ['Largest twist energy before stripes form (mJ/m\u00b2)',(v,p)=>p.D>0.9*v,'Close to the stripe instability, where the whirls give way to a helical phase. The skyrmion lattice sits in a small pocket of the phase diagram between that and the uniform state.']]});
+
+/* Solid State Academy: semiconductors */
+
+A('intrinsic-carriers',{page:'solid_semis',
+ try:'heat the crystal by ten kelvin and watch the carriers double.',
+ ok:'Pure silicon at room temperature: one free electron per 10^12 atoms.',
+ start:'Ten degrees more than doubles the carrier number, because it enters exponentially through half the gap. That steep dependence is why a pure semiconductor is useless as a conductor and why doping is the whole of the technology. Roughly one atom in a trillion contributes a carrier. Intrinsic silicon is for practical purposes an insulator, and a part per billion of dopant changes that by orders of magnitude.',
+ rules:[
+  ['More carriers after heating by 10 K, factor',v=>v>2,'Ten degrees more than doubles the carrier number, because it enters exponentially through half the gap. That steep dependence is why a pure semiconductor is useless as a conductor and why doping is the whole of the technology.'],
+  ['One free electron per number of atoms',v=>typeof v==='string','Roughly one atom in a trillion contributes a carrier. Intrinsic silicon is for practical purposes an insulator, and a part per billion of dopant changes that by orders of magnitude.'],
+  ['Its distance from the middle of the gap (meV)',v=>Math.abs(v)>20,'The Fermi level sits noticeably off the middle of the gap, because the effective masses of electrons and holes differ. The offset is half kT times the logarithm of their ratio and nothing more.'],
+  ['Free electrons (per cm\u00b3)',(v,p)=>typeof p.m==='string'&&p.m.indexOf('antimonide')>=0,'A narrow-gap material with an enormous intrinsic carrier density at room temperature. Indium antimonide devices are cooled for exactly this reason, and it is the same physics that makes it an excellent infrared detector.']]});
+
+A('doping',{page:'solid_semis',
+ try:'cool the crystal until the donors freeze out.',
+ ok:'An n-type crystal: nearly every donor ionized at room temperature.',
+ start:'An n-type crystal: nearly every donor ionized at room temperature.',
+ rules:[
+  ['Donors that gave up their electron (%)',v=>v<50,'Most donors are still holding their electron: this is freeze-out, which happens when kT falls below the binding energy. It is why some semiconductors stop working when cooled, and why silicon devices are specified down to about 50 kelvin.'],
+  ['Doping is lost to heat above, about (K)',(v,p)=>p.T>v,'Above the intrinsic crossover, where thermally generated pairs outnumber the dopants and the crystal forgets it was doped. A wide gap raises that temperature, which is the entire case for silicon carbide power devices.'],
+  ['Type',v=>typeof v==='string'&&v.indexOf('p:')>=0,'The acceptors now outnumber the donors, so holes carry the current. What matters is the net doping: donors and acceptors cancel each other, and compensated material has low carrier density and poor mobility together.'],
+  ['Holes (per cm\u00b3)',(v,p,m)=>typeof v==='number'&&v<1e5,'The minority carrier density has collapsed, since the product of the two is fixed by the gap. Mass action holds here as in chemistry, and every bipolar device lives on that asymmetry.']]});
+
+A('carrier-mobility',{page:'solid_semis',
+ try:'raise the field and watch the drift speed saturate.',
+ ok:'Silicon electrons at 1200 cm²/Vs, mostly limited by lattice vibrations.',
+ start:'Diffusion and mobility are locked together by the Einstein relation, which holds whatever the scattering. It is a statement about equilibrium, not about the material.',
+ rules:[
+  ['Share of the saturation speed (%)',v=>v>60,'The drift speed is approaching saturation, where the carriers lose energy to optical phonons as fast as the field supplies it. Mobility stops meaning anything there, which is the normal operating condition of a short-channel transistor.'],
+  ['Limit from the impurities alone',(v,p,m)=>v<m['Limit from the vibrations alone'],'Impurity scattering now dominates, which falls with temperature rather than rising. The two mechanisms have opposite temperature dependences, so the mobility of a doped crystal peaks somewhere in between.'],
+  ['Free path at thermal speed (nm)',v=>v<10,'A mean free path of a few nanometres, which is comparable with the features of a modern transistor. Diffusive transport is a poor description once the device is shorter than this.'],
+  ['Diffusion coefficient (cm\u00b2/s)',(v,p,m)=>Math.abs(v/m['Mobility (cm\u00b2 per V and s)']-p.T*8.617e-5)<0.02*v/m['Mobility (cm\u00b2 per V and s)'],'Diffusion and mobility are locked together by the Einstein relation, which holds whatever the scattering. It is a statement about equilibrium, not about the material.']]});
+
+A('two-carrier-hall',{page:'solid_semis',
+ try:'raise the field past the sign change and watch the Hall coefficient flip.',
+ ok:'A negative Hall coefficient at low field, despite more holes than electrons.',
+ start:'The naive formula returns a density that matches neither carrier. In a two-carrier material the Hall coefficient is a weighted combination, and quoting it as a density is simply wrong. A large magnetoresistance, which a single carrier type cannot produce at all: it needs two kinds of carrier deflected in opposite directions. Its presence is the clearest sign that both are there.',
+ rules:[
+  ['Sign changes at (T)',(v,p)=>typeof v==='number'&&p.B>v,'Past the field where the Hall coefficient changes sign. At low field the more mobile carrier dominates and at high field the more numerous one does: a single-carrier reading of the Hall effect can get both the sign and the density wrong.'],
+  ['Carriers a single-carrier formula would give (per cm\u00b3)',(v,p)=>typeof v==='string'||Math.abs(v)>2e16,'The naive formula returns a density that matches neither carrier. In a two-carrier material the Hall coefficient is a weighted combination, and quoting it as a density is simply wrong.'],
+  ['Growth of the resistance in this field (%)',v=>v>20,'A large magnetoresistance, which a single carrier type cannot produce at all: it needs two kinds of carrier deflected in opposite directions. Its presence is the clearest sign that both are there.'],
+  ['Hall voltage at this current (mV)',v=>Math.abs(v)<0.1,'A Hall voltage under a hundred microvolts, which is the practical difficulty: the offset from imperfect contact alignment is usually larger, and is removed by reversing the field.']]});
+
+A('pn-junction',{page:'solid_semis',
+ try:'apply a blocking voltage and watch the depletion region widen.',
+ ok:'Built-in voltage of 0.78 V across a 330 nm depletion region.',
+ start:'The depletion region sits almost entirely in the lightly doped side, since the charge on each side must balance. That asymmetry is what a one-sided junction is for, and it is why the lightly doped side holds the field.',
+ rules:[
+  ['Part on the p side (%)',v=>v<20||v>80,'The depletion region sits almost entirely in the lightly doped side, since the charge on each side must balance. That asymmetry is what a one-sided junction is for, and it is why the lightly doped side holds the field.'],
+  ['Highest field (kV/cm)',v=>v>300,'Approaching the breakdown field of silicon, around 300 kV/cm. The product of breakdown field and depletion width sets the blocking voltage, which is the figure of merit of a power device.'],
+  ['Capacitance (nF/cm\u00b2)',(v,p)=>p.V<-5,'Under reverse bias the capacitance falls as the depletion widens, which is a varactor. Plotting one over capacitance squared against voltage gives both the doping and the built-in voltage, and that is the standard C-V measurement.'],
+  ['Built-in voltage (V)',(v,p,m)=>v>1.5,'A large built-in voltage, from a wide gap. It is also the open-circuit voltage ceiling for a solar cell made of this material, which is why gap and voltage are the same design choice.']]});
+
+A('diode-curve',{page:'solid_semis',
+ try:'warm the diode by ten kelvin and watch the forward voltage drop.',
+ ok:'Sixty millivolts per decade of current: the ideal diode slope.',
+ start:'Sixty millivolts per decade, which is kT times the natural logarithm of ten and contains nothing about the material. That universal slope is why a diode makes a good temperature sensor and a good logarithmic amplifier. The forward voltage falls by about two millivolts per kelvin. In a power circuit that is a thermal runaway risk: a hotter diode takes more current and gets hotter still.',
+ rules:[
+  ['Voltage for ten times the current, without series resistance (mV)',v=>Math.abs(v-59.5)<2,'Sixty millivolts per decade, which is kT times the natural logarithm of ten and contains nothing about the material. That universal slope is why a diode makes a good temperature sensor and a good logarithmic amplifier.'],
+  ['Voltage at 1 mA when 10 K warmer: change (mV)',v=>v<-15,'The forward voltage falls by about two millivolts per kelvin. In a power circuit that is a thermal runaway risk: a hotter diode takes more current and gets hotter still.'],
+  ['Rectifier: ripple, top to bottom (V)',(v,p,m)=>v>0.3*m['Rectifier: mean output (V)'],'A large ripple, because the smoothing capacitor discharges appreciably between peaks. The ripple is the load current times the half-period over the capacitance, and nothing else.'],
+  ['Resistance for small signals at 1 mA (\u03a9)',(v,p,m)=>Math.abs(v-26)<3,'Twenty-six ohms at a milliamp, which is kT over the current. Every bipolar circuit designer carries that number, and it too is independent of the device.']]});
+
+A('metal-contact',{page:'solid_semis',
+ try:'raise the doping until the carriers tunnel through the barrier.',
+ ok:'A Schottky barrier of 0.62 eV, crossed by thermal emission.',
+ start:'The barrier is far from the ideal Schottky-Mott value, because surface states pin the Fermi level. That pinning is why the choice of metal matters so much less than the textbook rule suggests. An enormous contact resistance, which would dominate any device. Contact resistance, not channel resistance, is the limiting problem in most modern transistor scaling.',
+ rules:[
+  ['Way through the barrier',v=>typeof v==='string'&&v.indexOf('tunnel')>=0,'Heavy doping has made the barrier thin enough to tunnel through, which is how every ohmic contact in every integrated circuit is made. The barrier is not removed; it is made transparent.'],
+  ['Height of the barrier (eV)',(v,p,m)=>Math.abs(v-m['Ideal value without surface states (eV)'])>0.2,'The barrier is far from the ideal Schottky-Mott value, because surface states pin the Fermi level. That pinning is why the choice of metal matters so much less than the textbook rule suggests.'],
+  ['Contact resistance, estimate (\u03a9 cm\u00b2)',v=>v>1,'An enormous contact resistance, which would dominate any device. Contact resistance, not channel resistance, is the limiting problem in most modern transistor scaling.'],
+  ['Lowering by the image charge (meV)',v=>v>50,'A substantial image-force lowering, which makes the barrier height depend on the applied field. That dependence is the classic signature distinguishing thermionic emission from tunnelling.']]});
+
+A('field-effect-transistor',{page:'solid_semis',
+ try:'look at the gate swing needed for a decade of current.',
+ ok:'Saturated, with an on-off ratio of six hundred million.',
+ start:'Saturated, with an on-off ratio of six hundred million.',
+ rules:[
+  ['Gate voltage for ten times the current below threshold (mV)',v=>v<70,'Approaching sixty millivolts per decade, which is the thermal limit for any transistor switched by a barrier. That floor is why supply voltages stopped falling around one volt, and why tunnel transistors and negative capacitance are researched at all.'],
+  ['Gate voltage for ten times the current below threshold (mV)',v=>v>120,'A poor subthreshold slope, from weak gate coupling. The leakage when the device is off is what sets the standby power of a chip with billions of them.'],
+  ['Field in the oxide (MV/cm)',v=>v>8,'Close to the breakdown field of silicon dioxide. Thinner oxides give better control and leak by tunnelling, which is what ended the scaling of silicon dioxide and brought in high-permittivity gate stacks.'],
+  ['Region',v=>typeof v==='string'&&v.indexOf('saturat')<0,'Still in the linear region, where the device behaves as a voltage-controlled resistor. Analogue circuits use that and digital ones pass through it on the way to switching.']]});
+
+A('electron-layer',{page:'solid_semis',
+ try:'raise the density and watch the second subband start to fill.',
+ ok:'All the electrons in the lowest subband: a true two-dimensional gas.',
+ start:'A mean free path of microns, which is what makes ballistic devices possible: a constriction shorter than this conducts without scattering. Modulation doping buys that by putting the donors in a different layer from the electrons. A Fermi wavelength of tens of nanometres, which is why a channel a few hundred nanometres wide shows only a handful of conducting modes. That is the length scale the conductance steps experiment works with.',
+ rules:[
+  ['Electrons in the first level (%)',v=>v<99,'The second subband is populating, so the gas is no longer strictly two-dimensional. Intersubband scattering switches on at that point and the mobility usually drops.'],
+  ['Free path (\u00b5m)',v=>v>5,'A mean free path of microns, which is what makes ballistic devices possible: a constriction shorter than this conducts without scattering. Modulation doping buys that by putting the donors in a different layer from the electrons.'],
+  ['Mean distance from the interface (nm)',v=>v<5,'The electrons are pressed against the interface, where roughness scattering is worst. Pushing them away with a softer confining potential is a standard way to raise mobility.'],
+  ['Fermi wavelength (nm)',v=>v>30,'A Fermi wavelength of tens of nanometres, which is why a channel a few hundred nanometres wide shows only a handful of conducting modes. That is the length scale the conductance steps experiment works with.']]});
+
+A('quantum-hall-effect',{page:'solid_semis',
+ try:'look at how far the plateau is from the exact value.',
+ ok:'Two filled Landau levels: the plateau is exact to a part per billion.',
+ start:'The Hall resistance matches h over 2e squared to better than a part per billion. That exactness in a disordered sample is the astonishing part, and it is why the ohm and now the kilogram rest on it.',
+ rules:[
+  ['Deviation from the plateau (parts per million)',v=>typeof v==='string','The Hall resistance matches h over 2e squared to better than a part per billion. That exactness in a disordered sample is the astonishing part, and it is why the ohm and now the kilogram rest on it.'],
+  ['Resistance along the current, per square (\u03a9)',v=>v>10,'The longitudinal resistance has not vanished, so the Fermi level is not between Landau levels and there is no plateau here. The plateau exists only where all the states at the Fermi level are localized.'],
+  ['Mobility needed to separate the orbits (cm\u00b2 per V and s)',v=>v>5000,'A high mobility is needed before the levels are resolved at this field, since the cyclotron energy must exceed the collision broadening. The effect was found in silicon in 1980 and has been a gallium arsenide subject ever since.'],
+  ['Splitting of the spins (meV)',(v,p,m)=>v>0.3*m['Distance of the Landau levels (meV)'],'The spin splitting is a sizeable fraction of the cyclotron splitting, which is exchange enhancement: the interactions amplify the bare Zeeman energy several times over. Odd filling factors appear only because of it.']]});
+
+A('coulomb-blockade',{page:'solid_semis',
+ try:'warm the island until the blockade washes out.',
+ ok:'A charging energy of 23 meV: blocked below about 27 kelvin.',
+ start:'The conductance is far below what the two junctions would give classically, which is the blockade itself. It needs the junction resistance above the resistance quantum as well as a cold island: that criterion is the uncertainty principle applied to the charge. The island holds essentially no extra charge at small bias: the current is blocked. Sweeping the gate shifts that by exactly one electron at a time, and the periodicity in gate voltage is the measurement.',
+ rules:[
+  ['Conductance at small voltage (nS)',(v,p,m)=>v<0.05*m['Classical conductance of both junctions (nS)'],'The conductance is far below what the two junctions would give classically, which is the blockade itself. It needs the junction resistance above the resistance quantum as well as a cold island: that criterion is the uncertainty principle applied to the charge.'],
+  ['Blockade visible below about (K)',(v,p)=>p.T>v,'Above the temperature where the blockade survives: thermal energy now exceeds the charging energy and the steps wash out. Smaller islands have larger charging energies, which is why single-electron transistors shrank rather than got colder.'],
+  ['Energy for one extra electron, e\u00b2/C (meV)',v=>v>100,'A charging energy above a hundred millielectronvolts, which is room-temperature territory. A molecule-sized island reaches it, which is why single-molecule transistors show blockade without a dilution fridge.'],
+  ['Mean number of extra electrons at small voltage',v=>typeof v==='string','The island holds essentially no extra charge at small bias: the current is blocked. Sweeping the gate shifts that by exactly one electron at a time, and the periodicity in gate voltage is the measurement.']]});
+
+A('thermoelectric',{page:'solid_semis',
+ try:'move the Fermi level to its best position and watch ZT peak.',
+ ok:'ZT near one, at about eight per cent efficiency.',
+ start:'The Lorenz number departs from the Sommerfeld value, which happens when the carriers are non-degenerate. The Wiedemann-Franz law is a degenerate-metal result and thermoelectrics deliberately sit outside it. The efficiency is well under a third of Carnot, which is the usual position: even a ZT of one gets nowhere near the thermodynamic limit. Thermoelectrics win on having no moving parts, not on efficiency.',
+ rules:[
+  ['Best Fermi energy for this material',(v,p)=>Math.abs(p.h-v)>1,'The Fermi level is away from the optimum, which sits a fraction of kT from the band edge. Too deep in the band and the thermopower vanishes, too far out and the conductivity does: ZT is a compromise between quantities that pull in opposite directions.'],
+  ['Figure of merit ZT',v=>v>1.5,'A ZT above 1.5, which is the research frontier. Raising it means cutting the lattice thermal conductivity without cutting the electrical one, which is why nanostructuring and phonon-glass electron-crystal materials are the whole strategy.'],
+  ['Lorenz number (10\u207b\u2078 V\u00b2/K\u00b2)',v=>Math.abs(v-2.44)>0.5,'The Lorenz number departs from the Sommerfeld value, which happens when the carriers are non-degenerate. The Wiedemann-Franz law is a degenerate-metal result and thermoelectrics deliberately sit outside it.'],
+  ['Efficiency (%)',(v,p,m)=>v<0.3*m['Limit of any heat engine (%)'],'The efficiency is well under a third of Carnot, which is the usual position: even a ZT of one gets nowhere near the thermodynamic limit. Thermoelectrics win on having no moving parts, not on efficiency.']]});
 })();
