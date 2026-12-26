@@ -7812,4 +7812,797 @@ A('reaction-energy',{page:'qchem_surfaces',
   ['Error of MP2 (kJ/mol)',(v,p,m)=>Math.abs(v)>Math.abs(m['Error of Hartree\u2013Fock (kJ/mol)']),'MP2 is worse than Hartree-Fock here, which happens when the basis set is too small: correlation needs a larger basis than exchange does, and an unbalanced treatment can be worse than none.'],
   ['Error of Hartree\u2013Fock (kJ/mol)',v=>Math.abs(v)<20,'Within twenty kilojoules, which is good for a method with no correlation at all. It is cancellation rather than accuracy, and it fails as soon as the bonding changes character.'],
   ['From measurements (kJ/mol)',(v,p,m)=>v*m['Hartree\u2013Fock (kJ/mol)']<0,'The computed and measured reaction energies have opposite signs, so the calculation gets the direction of the reaction wrong. Worth checking the basis before anything else.']]});
+
+/* Solid State Academy: spins in solids */
+
+A('hopping-transport',{page:'solid_spins',
+ try:'remove the disorder and watch the mobility climb by two orders of magnitude.',
+ ok:'Disorder costs a factor of a hundred and fifty in mobility.',
+ start:'The energetic disorder is several times kT, which is the regime where transport becomes dispersive: charges spend most of their time in the deep tail of the density of states and the mobility depends on field and temperature together. Disorder slows the transport by more than a factor of fifty. The Gaussian disorder model of Bassler explains organic semiconductor mobilities almost entirely this way, with the width of the distribution as the single parameter that matters.',
+ rules:[
+  ['Spread / thermal energy',v=>v>3,'The energetic disorder is several times kT, which is the regime where transport becomes dispersive: charges spend most of their time in the deep tail of the density of states and the mobility depends on field and temperature together.'],
+  ['Slower than without disorder by a factor',v=>v>50,'Disorder slows the transport by more than a factor of fifty. The Gaussian disorder model of Bassler explains organic semiconductor mobilities almost entirely this way, with the width of the distribution as the single parameter that matters.'],
+  ['Mean energy of the charges below the centre (meV)',(v,p,m)=>Math.abs(v-m['Equilibrium value (meV)'])>20,'The charges have not yet relaxed to their equilibrium energy, so the mobility is still falling with time. Time-of-flight experiments see exactly this as a dispersive transient.'],
+  ['Time to cross 100 nm (ns)',v=>v>500,'Hundreds of nanoseconds to cross a hundred nanometres, which is slow enough to matter for a device: the transit time has to beat the recombination lifetime or the charge never arrives.']]});
+
+A('space-charge-current',{page:'solid_spins',
+ try:'lower the voltage below the trap-filling point and watch the square law break.',
+ ok:'Limited by space charge: the current follows the square law.',
+ start:'The injected charge density now exceeds the equilibrium one by orders of magnitude, which is the condition for the Mott-Gurney law. The device is being driven far from equilibrium by injection alone.',
+ rules:[
+  ['Regime',v=>typeof v==='string'&&v.indexOf('space charge')<0,'Not yet space-charge limited: the intrinsic carriers carry more current than the injected ones. The square law only appears once the injected charge dominates, which is what makes this a measurement of mobility at all.'],
+  ['Voltage that fills all traps (V)',(v,p)=>p.V<v,'Below the trap-filling voltage, so most injected charge is immobile and the current is suppressed. The sharp rise at that voltage is how trap densities are measured.'],
+  ['Mean density of injected charges (per cm\u00b3)',(v,p)=>typeof v==='string','The injected charge density now exceeds the equilibrium one by orders of magnitude, which is the condition for the Mott-Gurney law. The device is being driven far from equilibrium by injection alone.'],
+  ['Time a charge needs to cross (\u00b5s)',v=>v>1,'More than a microsecond of transit time. In a light-emitting device that sets the switching speed, and in a solar cell it decides whether extraction beats recombination.']]});
+
+A('organic-spin-valve',{page:'solid_spins',
+ try:'thin the layer below the spin diffusion length and watch the signal appear.',
+ ok:'A three per cent effect: most of the spin memory is lost on the way across.',
+ start:'Fewer than a fifth of the spins survive the crossing, so most of the possible signal is gone. The layer is much thicker than the spin diffusion length, which is the usual situation in organic spin valves and the reason their reported effects are small and hard to reproduce. A negative magnetoresistance, because the two magnets have opposite polarisations. The sign is a property of the interfaces rather than of the organic layer, and it is one reason these experiments were argued over for years.',
+ rules:[
+  ['Spins that arrive unchanged (%)',v=>v<20,'Fewer than a fifth of the spins survive the crossing, so most of the possible signal is gone. The layer is much thicker than the spin diffusion length, which is the usual situation in organic spin valves and the reason their reported effects are small and hard to reproduce.'],
+  ['Change of the resistance (%)',(v,p,m)=>Math.abs(v)>0.5*Math.abs(m['Without any loss of spin (%)']),'Most of the available magnetoresistance survives, which means the transit is fast compared with the spin lifetime. Thin layers and high mobility both help, and organics rarely give either.'],
+  ['Drift beats diffusion above (V)',(v,p)=>Math.abs(p.V)>v,'Drift dominates diffusion at this voltage, so the spin travels further than the diffusion length suggests. Quoting a spin diffusion length without the field it was measured at means little.'],
+  ['Change of the resistance (%)',v=>v<0,'A negative magnetoresistance, because the two magnets have opposite polarisations. The sign is a property of the interfaces rather than of the organic layer, and it is one reason these experiments were argued over for years.']]});
+
+A('chiral-spin-filter',{page:'solid_spins',
+ try:'mix in the opposite handedness and watch the polarisation fall to nothing.',
+ ok:'A layer of right-handed molecules polarising the beam by nearly sixty per cent.',
+ start:'The mirror image gives exactly the opposite polarisation, which is the one unambiguous signature of chirality-induced spin selectivity. Any effect that does not reverse with handedness is an artefact of the contacts.',
+ rules:[
+  ['Opposite mirror image gives (%)',(v,p,m)=>v*m['Polarisation behind the layer (%)']<0,'The mirror image gives exactly the opposite polarisation, which is the one unambiguous signature of chirality-induced spin selectivity. Any effect that does not reverse with handedness is an artefact of the contacts.'],
+  ['Polarisation / error',v=>v<5,'The polarisation is barely above its statistical error, so this measurement would not be convincing. The counting statistics are the easy part of the problem; the systematic part is the detector asymmetry.'],
+  ['Measure of quality: polarisation\u00b2 \u00d7 transmission',v=>v<0.01,'A poor figure of merit. Polarisation and transmission trade against each other directly here, and a filter that blocks almost everything is no more useful than one that selects nothing.'],
+  ['Electrons that get through (%)',v=>v<5,'Almost nothing gets through. A long molecule polarises better and transmits worse, which is the central design tension of these experiments.']]});
+
+A('helix-spin-transport',{page:'solid_spins',
+ try:'switch the handedness and watch the polarisation change sign.',
+ ok:'A twenty per cent polarisation at this energy, from spin-orbit coupling in a helix.',
+ start:'The two magnet directions give identical conductance, which they must for a two-terminal measurement: Onsager reciprocity forbids a linear-response magnetoresistance in a two-terminal device. That theorem is the hardest obstacle for every simple model of this effect. Averaging over a realistic energy window cuts the polarisation substantially, because it changes sign across the band. An experiment at room temperature samples that whole window.',
+ rules:[
+  ['Difference of the two (%)',v=>Math.abs(v)<0.01,'The two magnet directions give identical conductance, which they must for a two-terminal measurement: Onsager reciprocity forbids a linear-response magnetoresistance in a two-terminal device. That theorem is the hardest obstacle for every simple model of this effect.'],
+  ['Polarisation averaged over \u00b1 0.3 around it (%)',(v,p,m)=>Math.abs(v)<0.5*Math.abs(m['Polarisation at this energy (%)']),'Averaging over a realistic energy window cuts the polarisation substantially, because it changes sign across the band. An experiment at room temperature samples that whole window.'],
+  ['Largest polarisation at any energy (%)',(v,p)=>v<5&&p.s>0.2,'Even with a generous spin-orbit coupling the model gives only a few per cent, against the tens of per cent reported in experiments. Closing that gap is the open problem of the field.'],
+  ['Polarisation at this energy (%)',(v,p)=>p.g>0.15,'Strong dephasing, which this model needs to produce any polarisation at all: a fully coherent two-terminal conductor gives none. That dependence on leakage to the environment is a real prediction and a testable one.']]});
+
+A('chiral-junction-statistics',{page:'solid_spins',
+ try:'put all the up-magnet curves first and watch the drift invent a polarisation.',
+ ok:'Thirty-six per cent, significant, from fifty curves for each direction.',
+ start:'The two averaging methods disagree by several standard errors. For log-normal data the mean of the logarithms and the logarithm of the mean are different quantities, and which one is reported changes the answer.',
+ rules:[
+  ['False polarisation from the drift (%)',v=>Math.abs(v)>5,'The drift alone produces several per cent of apparent polarisation. Measuring all of one magnet direction before the other converts any slow change in the junction into a signal, which is why alternating the order is not a refinement but a requirement.'],
+  ['Significant?',v=>typeof v==='string'&&v.indexOf('no')>=0,'Not significant at this number of curves. Single-molecule junction currents are log-normally distributed over orders of magnitude, so a handful of curves settles nothing.'],
+  ['Difference / standard error',v=>v>3,'The two averaging methods disagree by several standard errors. For log-normal data the mean of the logarithms and the logarithm of the mean are different quantities, and which one is reported changes the answer.'],
+  ['Curves needed for each direction',(v,p)=>p.n<v,'Fewer curves than the scatter requires. The number needed grows as the square of the spread, which for two decades of scatter is a serious experimental commitment.']]});
+
+A('defect-spectroscopy',{page:'solid_spins',
+ try:'change the gate times and watch the peak move in temperature.',
+ ok:'Gold in silicon: the rate window puts the peak at 318 kelvin.',
+ start:'The Arrhenius plot of rate window against peak temperature returns the trap depth. That is deep-level transient spectroscopy in one sentence, and it is why Lang’s 1974 method is still standard.',
+ rules:[
+  ['Depth found from the straight line (eV)',(v,p)=>Math.abs(v-p.E)<0.01,'The Arrhenius plot of rate window against peak temperature returns the trap depth. That is deep-level transient spectroscopy in one sentence, and it is why Lang\u2019s 1974 method is still standard.'],
+  ['Temperature of the peak (K)',v=>v<60,'A peak at very low temperature, which means a shallow trap. Shallow levels empty so fast that the measurement has to be made in a window of microseconds or less.'],
+  ['Height of the peak: change of the capacitance (%)',v=>v<0.05,'A tiny capacitance change, which is the practical limit of the technique: about one trap in a hundred thousand dopants. Below that the peak disappears into the baseline drift.'],
+  ['Mean time in the trap (ms)',(v,p)=>v>1000,'Seconds in the trap, which is slow enough that each temperature point takes a long time. Deep traps are the ones that matter for device lifetime and the ones that are slowest to characterise.']]});
+
+A('host-crystals',{page:'solid_spins',
+ try:'enrich the crystal and watch the coherence time climb.',
+ ok:'Diamond at natural abundance: a millisecond echo, limited by carbon-13.',
+ start:'The echo extends coherence more than a hundredfold over the free decay, because the nuclear bath is almost static on this timescale. Everything that makes a spin qubit work rests on that separation of timescales. Tens of kilohertz of inhomogeneous broadening from the nuclear bath. That sets the free-induction decay, and only an echo or dynamical decoupling recovers anything beyond it.',
+ rules:[
+  ['Gain from the echo',v=>v>100,'The echo extends coherence more than a hundredfold over the free decay, because the nuclear bath is almost static on this timescale. Everything that makes a spin qubit work rests on that separation of timescales.'],
+  ['Magnetic nuclei per nm\u00b3',v=>v<0.05,'Fewer than one magnetic nucleus in twenty cubic nanometres, which is what isotopic enrichment buys. Silicon-28 enriched to the parts-per-million level gives the longest electron coherence times measured in any solid.'],
+  ['Strongest contribution from',(v,p)=>typeof v==='string'&&v.indexOf('Ga')>=0||typeof v==='string'&&v.indexOf('As')>=0,'A host where every lattice site carries a nuclear spin, so there is no enrichment to be had. Gallium arsenide is excellent for optics and hopeless for coherence, and the two facts have the same origin.'],
+  ['Spread of the line, median (kHz)',v=>v>50,'Tens of kilohertz of inhomogeneous broadening from the nuclear bath. That sets the free-induction decay, and only an echo or dynamical decoupling recovers anything beyond it.']]});
+
+A('spin-lattice-relaxation',{page:'solid_spins',
+ try:'add a low-lying excited state and watch the Orbach process take over.',
+ ok:'The Raman process dominates: T1 near twenty microseconds at twenty kelvin.',
+ start:'A steep temperature dependence, around the seventh to ninth power, which is the signature of the Raman process. Fitting that exponent is how relaxation mechanisms are told apart. T1 is now long enough that it is not the limit: coherence will be cut short by the nuclear bath or by spectral diffusion instead. Cooling buys T1 and does nothing for T2.',
+ rules:[
+  ['Local vibration (%)',v=>v>50,'A single local vibration is doing most of the relaxation, which gives a temperature dependence that follows its own Bose factor rather than any power law. Identifying that mode is how relaxation in molecular qubits is now attacked: the slowest vibration coupled to the spin sets the ceiling.'],
+  ['Main process',v=>typeof v==='string'&&v.indexOf('Direct')>=0,'The direct process dominates, which happens at low temperature and high field: one phonon at the Zeeman frequency does the whole job. It goes as the field to the fourth power, so it is the reason high-field relaxation is fast.'],
+  ['Local exponent of the temperature',v=>v>6,'A steep temperature dependence, around the seventh to ninth power, which is the signature of the Raman process. Fitting that exponent is how relaxation mechanisms are told apart.'],
+  ['Longest possible coherence time, 2 T\u2081',v=>typeof v==='string'&&/ms|\bs\b/.test(v),'T1 is now long enough that it is not the limit: coherence will be cut short by the nuclear bath or by spectral diffusion instead. Cooling buys T1 and does nothing for T2.']]});
+
+A('molecular-magnets',{page:'solid_spins',
+ try:'sweep the field faster and watch the hysteresis loop widen.',
+ ok:'Mn12: a 56 kelvin barrier and steps in the loop from quantum tunnelling.',
+ start:'Tunnelling grows sharply at the higher steps, because the barrier is thinner near its top. The staircase in the magnetisation loop is the clearest macroscopic evidence of quantum tunnelling of a spin, found in Mn12 in 1996. The step spacing is the axial splitting divided by the g-factor, which is how D is read straight off a hysteresis loop. The steps occur where levels on opposite sides of the barrier cross.',
+ rules:[
+  ['Tunnelling at the third step (%)',(v,p,m)=>v>5*m['Tunnelling at the step at zero field (%)'],'Tunnelling grows sharply at the higher steps, because the barrier is thinner near its top. The staircase in the magnetisation loop is the clearest macroscopic evidence of quantum tunnelling of a spin, found in Mn12 in 1996.'],
+  ['Blocking temperature for 100 s (K)',(v,p)=>p.T>v,'Above the blocking temperature, so the magnetisation relaxes within the measurement and there is no hysteresis. Blocking is a statement about timescales, exactly as it is for a magnetite particle.'],
+  ['Distance of the steps in the loop (T)',(v,p,m)=>Math.abs(v-p.D/(p.g*0.6717))<0.05,'The step spacing is the axial splitting divided by the g-factor, which is how D is read straight off a hysteresis loop. The steps occur where levels on opposite sides of the barrier cross.'],
+  ['Barrier (K)',v=>v>100,'A barrier above a hundred kelvin, which is the target that lanthanide single-ion magnets eventually passed. A large barrier is necessary and not sufficient: tunnelling can short-circuit it entirely.']]});
+
+/* Solid State Academy: electrons in bands */
+
+A('drude-metal',{page:'solid_bands',
+ try:'compare the drift speed with the Fermi speed.',
+ ok:'Copper: electrons at 1600 km/s, drifting at a tenth of a millimetre a second.',
+ start:'The drift speed is slower than the Fermi speed by ten orders of magnitude. Current is a tiny bias on an enormous random motion, which is why a switch works instantly while the electrons crawl.',
+ rules:[
+  ['Drift speed at 1 A/mm\u00b2 (mm/s)',(v,p,m)=>v/1e6<1e-6*m['Speed of the electrons at the Fermi energy (km/s)'],'The drift speed is slower than the Fermi speed by ten orders of magnitude. Current is a tiny bias on an enormous random motion, which is why a switch works instantly while the electrons crawl.'],
+  ['Transparent above, about (eV)',v=>v<3,'The plasma energy has fallen below the visible range, so the material is transparent to light and still conducts. That is exactly how indium tin oxide works, and why every touchscreen has it.'],
+  ['Free path between collisions (nm)',v=>v>100,'A mean free path of over a hundred nanometres, which is longer than many device features. Transport stops being diffusive at that point and the Drude picture with it.'],
+  ['Reflection of green light, 2.33 eV (%)',v=>v<60,'Poor reflectivity in the green, which is what makes copper and gold coloured: their interband absorption starts in the visible while silver\u2019s does not.']]});
+
+A('nearly-free-electrons',{page:'solid_bands',
+ try:'set the potential to zero and watch the gaps close.',
+ ok:'A gap at the zone boundary of twice the first Fourier component, as predicted.',
+ start:'The gap is twice the Fourier component of the potential, which is the whole content of the nearly free electron model: degenerate perturbation theory at the zone boundary, and nothing else. A negative effective mass at the top of the band, which is what a hole is. The curvature changes sign across the band, and that is why holes carry current in the opposite sense.',
+ rules:[
+  ['Gap at the zone boundary (eV)',(v,p,m)=>Math.abs(v-m['Estimate: twice the first component (eV)'])<0.1*v,'The gap is twice the Fourier component of the potential, which is the whole content of the nearly free electron model: degenerate perturbation theory at the zone boundary, and nothing else.'],
+  ['Effective mass at the top of band 1',v=>v<0,'A negative effective mass at the top of the band, which is what a hole is. The curvature changes sign across the band, and that is why holes carry current in the opposite sense.'],
+  ['Largest plane wave in the chosen state (%)',v=>v<60,'The state is a thorough mixture of plane waves rather than a slightly perturbed one. The nearly free electron label has stopped applying, and the tight-binding picture may serve better.'],
+  ['Effective mass at the bottom of band 2',v=>Math.abs(v)<0.2,'A very light mass at the bottom of the second band, because the band is strongly curved there. Effective mass is a local property of the dispersion, not a property of the material.']]});
+
+A('square-lattice-bands',{page:'solid_bands',
+ try:'fill the band to one electron per site and watch the surface become a square.',
+ ok:'Hole pockets around the zone corner at 0.85 electrons per site.',
+ start:'Hole pockets, which is the Fermi surface of the cuprate superconductors at this doping. The shape and its nesting are the starting point for every theory of their phase diagram. The Fermi energy sits at the van Hove peak, where the density of states diverges logarithmically in two dimensions. Everything that depends on it — superconductivity, magnetism, instability — is enhanced there.',
+ rules:[
+  ['Kind of Fermi surface',v=>typeof v==='string'&&v.indexOf('hole')>=0,'Hole pockets, which is the Fermi surface of the cuprate superconductors at this doping. The shape and its nesting are the starting point for every theory of their phase diagram.'],
+  ['States at the Fermi energy (per eV and site)',(v,p,m)=>Math.abs(m['Fermi energy above the bottom (eV)']-m['Energy where the density has its peak, above the bottom (eV)'])<0.1,'The Fermi energy sits at the van Hove peak, where the density of states diverges logarithmically in two dimensions. Everything that depends on it — superconductivity, magnetism, instability — is enhanced there.'],
+  ['Area filled (% of the zone)',v=>Math.abs(v-50)<2,'Half filling, where the square lattice is nested: the Fermi surface maps onto itself under a single wave vector. That nesting drives antiferromagnetism and the Mott insulating state.'],
+  ['Effective mass at the bottom (electron masses)',v=>v>3,'A heavy band, from weak hopping. The bandwidth and the mass are inversely related, so a narrow band means slow electrons and strong correlation.']]});
+
+A('density-of-states',{page:'solid_bands',
+ try:'switch between the four shapes and watch the density of states change form.',
+ ok:'A quantum well: flat steps in the density of states.',
+ start:'The first level sits far above the band edge, well clear of thermal smearing. This is the regime where the steps or spikes are actually observable.',
+ rules:[
+  ['Quantum effects visible?',v=>typeof v==='string'&&v.indexOf('yes')<0,'The confinement energy is below the thermal energy, so the quantization is washed out. Whether a structure is low-dimensional depends on the temperature as much as on its size.'],
+  ['Dimensions in which electrons move freely',v=>v===0,'A dot: discrete levels and a density of states made of spikes. That is what makes a quantum dot laser threshold so low in principle and what makes size uniformity so critical in practice.'],
+  ['First level above the bottom of the bulk band (meV)',(v,p,m)=>v>5*m['Thermal energy (meV)'],'The first level sits far above the band edge, well clear of thermal smearing. This is the regime where the steps or spikes are actually observable.'],
+  ['Distance to the next level (meV)',(v,p,m)=>v<2*m['Thermal energy (meV)'],'The levels are closer together than kT, so they merge into a continuum. The structure is effectively bulk however small it is.']]});
+
+A('metal-heat-capacity',{page:'solid_bands',
+ try:'switch to the heavy-electron compound and watch the mass ratio explode.',
+ ok:'Copper at four kelvin: electrons and lattice contributing about equally.',
+ start:'The Fermi temperature is orders of magnitude above the measurement temperature, which is why only a tiny fraction of the electrons contribute. That fraction, of order T over T_F, is the resolution of the old heat capacity paradox. The classical equipartition value is more than a hundred times the real one. That discrepancy was unexplained until Fermi statistics, and it is the cleanest evidence that electrons in a metal are degenerate.',
+ rules:[
+  ['Effective mass from the ratio (electron masses)',v=>v>10,'A mass tens or hundreds of times the free value, which is what heavy fermion means: the Kondo lattice screens local moments and leaves quasiparticles that are enormously slow. The heat capacity is where that mass was first seen.'],
+  ['Fermi temperature (K)',(v,p)=>v>50*p.T,'The Fermi temperature is orders of magnitude above the measurement temperature, which is why only a tiny fraction of the electrons contribute. That fraction, of order T over T_F, is the resolution of the old heat capacity paradox.'],
+  ['Share of the electrons (%)',v=>v<5,'The electrons contribute almost nothing: the lattice dominates. Separating the two needs measurements below a few kelvin, where the T-cubed phonon term has died away.'],
+  ['Classical value for the electrons, for comparison (mJ per mol and K)',(v,p,m)=>v>100*m['Heat capacity of the electrons (mJ per mol and K)'],'The classical equipartition value is more than a hundred times the real one. That discrepancy was unexplained until Fermi statistics, and it is the cleanest evidence that electrons in a metal are degenerate.']]});
+
+A('quantum-oscillations',{page:'solid_bands',
+ try:'raise the temperature and watch the oscillations damp away.',
+ ok:'Nearly forty oscillations in this field range, with the frequency recovered.',
+ start:'The frequency comes back within the resolution of the window. Onsager’s relation makes that frequency a direct measure of an extremal cross-section of the Fermi surface, with no model in between.',
+ rules:[
+  ['Damping by disorder at the mean field',v=>v<0.1,'Disorder has nearly killed the oscillations. The Dingle term is exponential in the inverse field, which is why these measurements need the purest crystals that can be grown.'],
+  ['Damping by temperature at the mean field',v=>v<0.2,'Thermal damping has taken most of the amplitude. Fitting that damping against temperature is how the effective mass is measured, which is the second thing quantum oscillations give after the Fermi surface area.'],
+  ['Frequency found in the spectrum (T)',(v,p,m)=>Math.abs(v-p.F)<m['Resolution of the spectrum (T)'],'The frequency comes back within the resolution of the window. Onsager\u2019s relation makes that frequency a direct measure of an extremal cross-section of the Fermi surface, with no model in between.'],
+  ['Oscillations in this field range',v=>v<3,'Too few oscillations to identify a frequency. Either a wider field range or a larger orbit is needed, and the field range is usually what is available.']]});
+
+A('conductance-steps',{page:'solid_bands',
+ try:'raise the temperature and watch the steps smear into a ramp.',
+ ok:'Two open channels: conductance quantized in units of 2e²/h.',
+ start:'The resistance is the quantum of resistance divided by the number of channels. A perfect single-channel conductor still has thirteen kilohms of resistance, and that is contact resistance rather than scattering.',
+ rules:[
+  ['Steps visible?',v=>typeof v==='string'&&v.indexOf('yes')<0,'The steps are washed out, by temperature or by a smooth barrier. Quantized conductance needs the level spacing to beat both, which is why it was first seen in a clean two-dimensional gas at under a kelvin.'],
+  ['Splitting of the spins (meV)',(v,p,m)=>v>m['Thermal energy (meV)'],'The Zeeman splitting now exceeds the thermal energy, so the steps halve: each spin opens separately in units of e²/h. Watching that splitting is how the g-factor in the channel is measured.'],
+  ['Shot noise / noise of random electrons (cold)',v=>v<0.05,'Almost no shot noise, because the open channels transmit with probability one. Suppressed shot noise is the independent proof that the conductance is quantized rather than merely stepped.'],
+  ['Resistance (k\u03a9)',(v,p,m)=>Math.abs(v-12.906/Math.max(1,Math.round(m['Conductance (units of 2e\u00b2/h)'])))<0.5,'The resistance is the quantum of resistance divided by the number of channels. A perfect single-channel conductor still has thirteen kilohms of resistance, and that is contact resistance rather than scattering.']]});
+
+A('anderson-localization',{page:'solid_bands',
+ try:'compare the typical transmission with the mean.',
+ ok:'A localization length of forty sites, matching the weak-disorder formula.',
+ start:'More than a decade of spread in the logarithm of the transmission. That broad distribution is the hallmark of localization and the reason single-sample measurements of mesoscopic conductors scatter so much. The simulated localization length matches the weak-disorder formula, which goes as the inverse square of the disorder. In one dimension every state is localized however weak the disorder, which is Anderson’s 1958 result.',
+ rules:[
+  ['Mean transmission at the full length',(v,p,m)=>typeof v==='number'&&typeof m['Typical transmission at the full length']==='string','The mean transmission is orders of magnitude above the typical one, so the average is dominated by rare samples. In a localized conductor the logarithm is the self-averaging quantity, and quoting a mean conductance is misleading.'],
+  ['Spread of the logarithm (base 10)',v=>v>1,'More than a decade of spread in the logarithm of the transmission. That broad distribution is the hallmark of localization and the reason single-sample measurements of mesoscopic conductors scatter so much.'],
+  ['Localization length from the samples (sites)',(v,p,m)=>Math.abs(v-m['Weak disorder formula (sites)'])<0.2*v,'The simulated localization length matches the weak-disorder formula, which goes as the inverse square of the disorder. In one dimension every state is localized however weak the disorder, which is Anderson\u2019s 1958 result.'],
+  ['Localization length from the samples (sites)',(v,p)=>v<p.n/5,'The chain is several localization lengths long, so transmission is exponentially small and the system is an insulator at this energy, whatever the band structure says.']]});
+
+A('topological-chain',{page:'solid_bands',
+ try:'make the bond inside each pair the stronger one and watch the end states vanish.',
+ ok:'Winding number one: a protected state at each end, split by a hundred-thousandth.',
+ start:'The two end states are split only by their exponentially small overlap through the chain. That splitting falls off with length, so the protection improves as the system grows. The end states are tightly confined to the chain ends, which is what the gap buys: the decay length is set by the ratio of the two bonds.',
+ rules:[
+  ['Winding number',v=>v===0,'A trivial winding number, so there are no end states. Which bond is stronger is the only thing that matters, and it is a property of where the chain is cut: the Su-Schrieffer-Heeger model is the simplest topological insulator there is.'],
+  ['Splitting of the two middle states',(v,p,m)=>typeof v==='string'&&m['Winding number']===1,'The two end states are split only by their exponentially small overlap through the chain. That splitting falls off with length, so the protection improves as the system grows.'],
+  ['Weight of the middle states on the last four sites at each end (%)',v=>v>80,'The end states are tightly confined to the chain ends, which is what the gap buys: the decay length is set by the ratio of the two bonds.'],
+  ['Decay length of the end state (pairs)',(v,p)=>v>p.n/4,'The end states reach a quarter of the way along the chain, so they overlap and split appreciably. Topological protection is a statement about long chains.']]});
+
+A('hofstadter-butterfly',{page:'solid_bands',
+ try:'look at the field needed for one flux quantum per cell.',
+ ok:'Three bands at one third of a flux quantum per cell.',
+ start:'Within reach of a laboratory magnet, because the cell is large. That is exactly the trick of graphene on boron nitride, where the butterfly was finally seen in 2013. The number of subbands equals the denominator of the flux fraction, which is the heart of the problem: the spectrum depends on whether the flux is rational and on nothing continuous. Hofstadter found that in 1976 as a graduate student.',
+ rules:[
+  ['Field for one flux quantum per cell (T)',v=>v>1000,'Thousands of tesla for one flux quantum through an atomic cell, which is why the butterfly went unobserved for forty years. It took moire superlattices, with cells a hundred times larger, to bring the field into range.'],
+  ['Field for one flux quantum per cell (T)',v=>v<50,'Within reach of a laboratory magnet, because the cell is large. That is exactly the trick of graphene on boron nitride, where the butterfly was finally seen in 2013.'],
+  ['Number of bands at this flux',(v,p)=>v===p.r,'The number of subbands equals the denominator of the flux fraction, which is the heart of the problem: the spectrum depends on whether the flux is rational and on nothing continuous. Hofstadter found that in 1976 as a graduate student.'],
+  ['Total width of the bands (hopping)',(v,p,m)=>v<0.5*m['Total width without a field (hopping)'],'The field has collapsed the total bandwidth to a fraction of its zero-field value, because the electrons are being forced into cyclotron orbits. In the strong-field limit the band becomes a set of flat Landau levels.']]});
+
+A('kondo-effect',{page:'solid_bands',
+ try:'raise the coupling slightly and watch the Kondo temperature jump by orders of magnitude.',
+ ok:'A Kondo temperature of three kelvin and a resistance minimum near twenty.',
+ start:'The Kondo temperature depends exponentially on the coupling, so a modest change in it moves the scale by orders of magnitude. That exponential is why Kondo temperatures range from millikelvin to hundreds of kelvin across materials. Below the resistance minimum, where the resistance rises as the metal is cooled. That rise puzzled experimentalists from the 1930s until Kondo explained it in 1964: scattering from a magnetic moment grows logarithmically as the temperature falls.',
+ rules:[
+  ['Doubling the coupling raises the Kondo temperature by a factor of',v=>v>10,'The Kondo temperature depends exponentially on the coupling, so a modest change in it moves the scale by orders of magnitude. That exponential is why Kondo temperatures range from millikelvin to hundreds of kelvin across materials.'],
+  ['Lowest resistance at (K)',(v,p)=>p.T<v,'Below the resistance minimum, where the resistance rises as the metal is cooled. That rise puzzled experimentalists from the 1930s until Kondo explained it in 1964: scattering from a magnetic moment grows logarithmically as the temperature falls.'],
+  ['Share of the spin that is screened, from the resistance (%)',v=>v>90,'The local moment is almost fully screened: the conduction electrons have formed a singlet with it. Below the Kondo temperature the magnetic atom has effectively ceased to be magnetic.'],
+  ['Size of the screening cloud (\u00b5m)',v=>v>1,'A screening cloud microns across, which is larger than most nanostructures. Whether that cloud can be detected directly is a question that stayed open for decades after the theory was settled.']]});
+
+/* Solid State Academy: spintronics */
+
+A('giant-magnetoresistance',{page:'solid_spintronics',
+ try:'look at how much of the effect comes from the interfaces alone.',
+ ok:'A hundred per cent change, almost all of it from the interfaces.',
+ start:'Most of the effect lives at the interfaces rather than inside the magnetic layers. That is why the discovery needed layers a few atoms thick, and why Fert and Grunberg had to wait for molecular beam epitaxy to find it in 1988. More than fifty per cent, which is why the effect was called giant: anisotropic magnetoresistance, the previous read-head technology, gave a few per cent at most.',
+ rules:[
+  ['Part of the change that comes from the interfaces only (%)',v=>v>70,'Most of the effect lives at the interfaces rather than inside the magnetic layers. That is why the discovery needed layers a few atoms thick, and why Fert and Grunberg had to wait for molecular beam epitaxy to find it in 1988.'],
+  ['Resistance change (%), relative to the low value',v=>v>50,'More than fifty per cent, which is why the effect was called giant: anisotropic magnetoresistance, the previous read-head technology, gave a few per cent at most.'],
+  ['Parallel: resistance of the slow spins / fast spins',v=>v>4,'The two spin channels differ in resistance by more than fourfold. The whole effect is that asymmetry plus the two-current model: spins conduct in parallel and only mix over the spin diffusion length.'],
+  ['Angle between neighbouring layers (\u00b0)',v=>v<30,'The layers are nearly aligned, so most of the effect has already been switched away. The field that aligns them sets the sensitivity of the device, and for a read head it has to be small.']]});
+
+A('tunnel-magnetoresistance',{page:'solid_spintronics',
+ try:'thin the barrier by a tenth of a nanometre and watch the resistance drop.',
+ ok:'A hundred and thirty per cent change, with a six-kilohm cell.',
+ start:'Every extra ångström of barrier more than doubles the resistance. That exponential is why magnetic tunnel junctions need barrier thickness controlled to a fraction of a monolayer across a whole wafer.',
+ rules:[
+  ['Factor for one tenth of a nanometre more',v=>v>2,'Every extra ångström of barrier more than doubles the resistance. That exponential is why magnetic tunnel junctions need barrier thickness controlled to a fraction of a monolayer across a whole wafer.'],
+  ['Change of the resistance at this voltage (%)',(v,p,m)=>v<0.6*m['Change at small voltage (%)'],'The effect has fallen well below its low-voltage value. That decay with bias, from magnon excitation at the interfaces, is one of the main limits on how hard such a cell can be read.'],
+  ['Change of the resistance at this voltage (%)',v=>v>150,'Above a hundred and fifty per cent, which needs a crystalline magnesium oxide barrier: it filters by symmetry rather than by density of states, and that discovery in 2004 took the effect from tens of per cent to hundreds.'],
+  ['Resistance \u00d7 area (\u03a9 \u00b5m\u00b2)',v=>v>100,'A high resistance-area product, which is good for a sensor and bad for a memory: a spin-transfer-torque cell has to pass a large current density without breaking the barrier.']]});
+
+A('spin-injection',{page:'solid_spintronics',
+ try:'remove the barrier and watch the injected polarisation collapse.',
+ ok:'A tunnel barrier recovering most of the available polarisation.',
+ start:'A mismatch of more than a thousand, which no amount of interface quality overcomes. Schmidt and Rashba identified this around 2000, and it redirected the whole field towards tunnel contacts. There is a window for the barrier resistance rather than a target: too low and the mismatch wins, too high and the contact dominates the device. That window is the central design constraint of a spin transistor.',
+ rules:[
+  ['Without the barrier it would be (%)',v=>v<1,'Without a barrier the injected polarisation is essentially zero. That is the conductivity mismatch problem: a metal and a semiconductor differ in spin resistance by orders of magnitude, so the spin accumulation all sits in the metal.'],
+  ['Mismatch of both',v=>v>1000,'A mismatch of more than a thousand, which no amount of interface quality overcomes. Schmidt and Rashba identified this around 2000, and it redirected the whole field towards tunnel contacts.'],
+  ['Best window of the barrier (log\u2081\u2080 \u03a9 m\u00b2)',(v,p)=>typeof v==='string','There is a window for the barrier resistance rather than a target: too low and the mismatch wins, too high and the contact dominates the device. That window is the central design constraint of a spin transistor.'],
+  ['Polarisation of the current in the channel (%)',(v,p,m)=>v>0.8*m['With a very good barrier (%)'],'Close to the ceiling set by the barrier itself, so the injection is as good as this contact allows. Improving it further means a more spin-selective barrier, not a better match.']]});
+
+A('nonlocal-spin-valve',{page:'solid_spintronics',
+ try:'double the contact distance and watch the signal fall exponentially.',
+ ok:'Half a milliohm of nonlocal signal: sub-microvolt, and real.',
+ start:'Doubling the distance costs most of the signal, which is the exponential decay over the spin diffusion length. Measuring that decay is how the spin diffusion length is extracted.',
+ rules:[
+  ['Spins that survive the way (%)',v=>v<10,'Fewer than a tenth of the spins reach the detector. The nonlocal geometry is used precisely because it measures those survivors with no charge current flowing at the detector, so the background is far smaller than the signal.'],
+  ['Change of the voltage at this current (\u00b5V)',v=>v<0.1,'A signal well below a microvolt, which needs lock-in detection and patience. Johnson and Silsbee demonstrated the geometry in 1985 at this kind of level.'],
+  ['Signal at twice the distance / at this distance',v=>v<0.3,'Doubling the distance costs most of the signal, which is the exponential decay over the spin diffusion length. Measuring that decay is how the spin diffusion length is extracted.'],
+  ['Signal: change of the voltage / current (m\u03a9)',(v,p)=>typeof p.c==='string'&&p.c.indexOf('Tunnel')>=0&&v>1,'Tunnel contacts give a much larger signal, because they do not short the spin accumulation in the channel. Transparent contacts are easier to make and much worse to measure with.']]});
+
+A('hanle-effect',{page:'solid_spintronics',
+ try:'raise the field and watch the spins dephase in transit.',
+ ok:'A Hanle curve a few millitesla wide: the spins turn on the way across.',
+ start:'The curve is much narrower than it would be at the injector, because the spins that reach the detector have spent longer in the field. Hanle width is a measure of transit time, not only of lifetime.',
+ rules:[
+  ['Half width of the curve (mT)',(v,p,m)=>v<0.5*m['Half width if detected at the injector itself (mT)'],'The curve is much narrower than it would be at the injector, because the spins that reach the detector have spent longer in the field. Hanle width is a measure of transit time, not only of lifetime.'],
+  ['Mean angle turned in this field (\u00b0)',v=>v>90,'The spins turn through more than a quarter revolution on the way, so the signal has passed its first zero. Fitting the whole curve, not its width, is what separates the lifetime from the diffusion coefficient.'],
+  ['Spin diffusion length (\u00b5m)',(v,p)=>p.L>3*v,'The detector is several diffusion lengths away, so very little arrives. The Hanle curve is still the cleanest proof that what arrives is a spin current and not an artefact.'],
+  ['Turns in this field (GHz)',(v,p)=>p.g>10,'A large g-factor makes the spins turn in a much smaller field, which is why narrow-gap semiconductors give Hanle curves microtesla wide. The same property makes them fast to manipulate and quick to dephase.']]});
+
+A('spin-relaxation-walk',{page:'solid_spintronics',
+ try:'switch the mechanism and watch the dependence on collisions reverse.',
+ ok:'Dyakonov-Perel: a hundred collisions per spin lifetime, matching the formula.',
+ start:'More collisions make the spin live longer, which is the counterintuitive signature of Dyakonov-Perel relaxation: each collision resets the precession axis, so frequent scattering motionally narrows the dephasing. It is the same algebra as motional narrowing in NMR. The random walk matches the analytic formula, which is worth seeing once: the lifetime is the collision time divided by the squared angle per step, and that is all motional narrowing is.',
+ rules:[
+  ['Twice as many collisions make the lifetime',v=>typeof v==='string'&&v.indexOf('twice as long')>=0,'More collisions make the spin live longer, which is the counterintuitive signature of Dyakonov-Perel relaxation: each collision resets the precession axis, so frequent scattering motionally narrows the dephasing. It is the same algebra as motional narrowing in NMR.'],
+  ['Twice as many collisions make the lifetime',v=>typeof v==='string'&&v.indexOf('half')>=0,'More collisions make the spin die faster, which is Elliott-Yafet: the flip happens at the collision itself. The opposite dependence on scattering is how the two mechanisms are told apart experimentally.'],
+  ['Angle turned between two collisions (\u00b0)',v=>v>60,'The spin turns a long way between collisions, so the motional narrowing condition has failed and the simple formula no longer applies. That is the strong-precession limit.'],
+  ['Lifetime of the spin from the simulation (ps)',(v,p,m)=>Math.abs(v-m['Formula (ps)'])<0.2*v,'The random walk matches the analytic formula, which is worth seeing once: the lifetime is the collision time divided by the squared angle per step, and that is all motional narrowing is.']]});
+
+A('spin-hall-effect',{page:'solid_spintronics',
+ try:'raise the current until the magnet switches.',
+ ok:'A spin current a tenth of the charge current, not yet enough to switch.',
+ start:'Not enough current to switch an out-of-plane magnet. Spin-orbit torque switching of a perpendicular layer also needs a symmetry-breaking in-plane field, which is one of the practical obstacles to using it in memory. Enormous power density, which is the real limit on these experiments. At these current densities a thin film is close to electromigration and the magnet is being heated as much as torqued.',
+ rules:[
+  ['Will this current switch it?',v=>typeof v==='string'&&v.indexOf('no')>=0,'Not enough current to switch an out-of-plane magnet. Spin-orbit torque switching of a perpendicular layer also needs a symmetry-breaking in-plane field, which is one of the practical obstacles to using it in memory.'],
+  ['Spin current into a magnet on top / charge current',v=>v>0.3,'A spin-to-charge conversion efficiency above thirty per cent, which beats what any tunnel junction injects. Beta-tungsten and topological insulators reach this range, and it is why spin-orbit torque is attractive at all.'],
+  ['Thickness for 90 % of the full effect (nm)',(v,p)=>p.d>2*v,'The metal is much thicker than it needs to be: the spin current saturates after a couple of spin diffusion lengths, and the extra thickness only shunts current and makes heat.'],
+  ['Heat produced (10\u00b9\u2075 W/m\u00b3)',v=>v>1,'Enormous power density, which is the real limit on these experiments. At these current densities a thin film is close to electromigration and the magnet is being heated as much as torqued.']]});
+
+A('spin-pumping',{page:'solid_spintronics',
+ try:'remove the heavy metal and watch the extra damping disappear.',
+ ok:'The neighbouring metal nearly doubles the damping of the magnet.',
+ start:'A precession cone under a degree, which is the linear regime a ferromagnetic resonance experiment works in. Everything about spin pumping is read from a line width, not from a large-angle motion.',
+ rules:[
+  ['Damping added by the pumping',(v,p)=>v>p.o,'The pumping adds more damping than the magnet has on its own. That extra damping is the measurement: a precessing magnet emits spin current into its neighbour, and the energy it loses shows up as a broader resonance line.'],
+  ['Effective opening angle of the turning (\u00b0)',v=>v<1,'A precession cone under a degree, which is the linear regime a ferromagnetic resonance experiment works in. Everything about spin pumping is read from a line width, not from a large-angle motion.'],
+  ['Voltage of a strip of 2 mm at resonance (\u00b5V)',v=>v<1,'Under a microvolt of inverse spin Hall voltage. Separating it from rectification artefacts of the microwave field is the hard part, and the symmetry of the line shape in field is what does it.'],
+  ['Half width of the line (mT)',v=>v>10,'A broad resonance, which makes the pumped contribution hard to isolate: it is a small addition to a large intrinsic width. Yttrium iron garnet is used because its intrinsic line is extraordinarily narrow.']]});
+
+A('spin-transfer-torque',{page:'solid_spintronics',
+ try:'lower the current below critical and watch the switching stop.',
+ ok:'Nearly twice the critical current: switched in six nanoseconds.',
+ start:'Above sixty kT, so the bit is stable for years. The whole design problem of this memory is getting that stability at a current a transistor can supply.',
+ rules:[
+  ['Result',v=>typeof v==='string'&&v.indexOf('no ')>=0,'No switching: below the critical current the torque cannot overcome the damping. The threshold is sharp in principle and thermally smeared in practice, which is why write errors in such a memory are a statistical problem.'],
+  ['Energy barrier / thermal energy',v=>v<40,'A barrier under forty kT, which is not enough for ten-year retention. Sixty is the usual industry criterion, and the barrier and the switching current scale together: making a cell easy to write makes it easy to forget.'],
+  ['Energy barrier / thermal energy',v=>v>60,'Above sixty kT, so the bit is stable for years. The whole design problem of this memory is getting that stability at a current a transistor can supply.'],
+  ['Current density (10\u00b9\u2070 A/m\u00b2)',v=>v>10,'A current density above 10^11 amps per square metre, which is approaching what the tunnel barrier will survive. Barrier breakdown, not the physics of switching, is what limits write endurance.']]});
+
+A('moving-walls',{page:'solid_spintronics',
+ try:'raise the field past the Walker breakdown and watch the wall start to spin.',
+ ok:'Steady motion at 176 metres a second, below breakdown.',
+ start:'Still below the Walker field, where the wall keeps a fixed structure and the velocity is proportional to the drive. The useful regime is narrow.',
+ rules:[
+  ['State of the wall',v=>typeof v==='string'&&v.indexOf('steady')<0,'The wall has passed Walker breakdown: it precesses as it travels and its average speed drops sharply. Raising the drive beyond that point makes the wall slower, which is the central nuisance of field-driven wall motion.'],
+  ['Field at which the wall begins to spin (mT)',(v,p)=>Math.abs(p.b)<v,'Still below the Walker field, where the wall keeps a fixed structure and the velocity is proportional to the drive. The useful regime is narrow.'],
+  ['Speed of the spins carried by the current (m/s)',v=>v>50,'The current is carrying the wall along with the conduction electron spins. Current-driven motion is what makes racetrack memory conceivable, and the nonadiabatic term decides how efficiently it works.'],
+  ['Mean speed (m/s)',v=>v>300,'Several hundred metres a second, which is fast for a wall and still means nanoseconds per bit. Speed is not the limiting factor in these devices; pinning and reproducibility are.']]});
+
+A('rashba-transistor',{page:'solid_spintronics',
+ try:'spread the electron directions and watch the modulation wash out.',
+ ok:'A 240 degree spin rotation across the channel, switchable by the gate.',
+ start:'A large on-off ratio in principle. The Datta-Das proposal of 1990 is elegant and has never worked as specified: every real implementation loses it to the problems the next rules name. The Rashba field is worth tens of tesla, which is the appeal of spin-orbit coupling: an electric gate produces an effective magnetic field no magnet could.',
+ rules:[
+  ['Best on/off ratio in this gate range',v=>v>1000,'A large on-off ratio in principle. The Datta-Das proposal of 1990 is elegant and has never worked as specified: every real implementation loses it to the problems the next rules name.'],
+  ['Transmission of the device',(v,p)=>p.w>30&&Math.abs(v-0.5)<0.15,'The modulation has washed out to a half, because electrons travelling at different angles rotate by different amounts. Ballistic, single-mode transport is what the proposal needs and what a real channel does not provide.'],
+  ['Splitting / thermal energy',v=>v<1,'The Rashba splitting is below the thermal energy, so the spin precession is thermally smeared. This is why the experiments are done at a few kelvin in narrow-gap material.'],
+  ['Magnetic field that would give this splitting for g = 2 (T)',v=>v>10,'The Rashba field is worth tens of tesla, which is the appeal of spin-orbit coupling: an electric gate produces an effective magnetic field no magnet could.']]});
+
+A('anisotropic-magnetoresistance',{page:'solid_spintronics',
+ try:'turn the current to forty-five degrees and watch the response linearise.',
+ ok:'Two and a half per cent of anisotropy, with a barber-pole geometry.',
+ start:'More than one per cent per millitesla, which is what made this the read-head technology of the 1990s. Giant magnetoresistance replaced it, and this effect is still what a cheap magnetic sensor uses. Sub-nanotesla sensitivity from thermal noise alone, though real sensors are limited by 1/f noise long before this. Compare that with the fifty microtesla of the Earth’s field: such a sensor reads a compass heading easily.',
+ rules:[
+  ['Sensitivity at zero field (% per mT)',v=>v>1,'More than one per cent per millitesla, which is what made this the read-head technology of the 1990s. Giant magnetoresistance replaced it, and this effect is still what a cheap magnetic sensor uses.'],
+  ['Smallest field, thermal noise only (nT in 1 Hz)',v=>v<1,'Sub-nanotesla sensitivity from thermal noise alone, though real sensors are limited by 1/f noise long before this. Compare that with the fifty microtesla of the Earth\u2019s field: such a sensor reads a compass heading easily.'],
+  ['Angle of the magnetization to the strip (\u00b0)',(v,p)=>Math.abs(p.B)>p.K,'The field exceeds the anisotropy field, so the magnetization has rotated as far as it can and the sensor is saturated. The usable range is set by the shape anisotropy of the strip.'],
+  ['Voltage across the strip, planar Hall effect (\u00b5V)',v=>Math.abs(v)>50,'A substantial planar Hall voltage, which is the same anisotropy measured transversely. It has no offset at zero field, which is why it is often the better geometry for a sensor.']]});
+
+/* Solid State Academy: superconductivity */
+
+A('critical-field',{page:'solid_super',
+ try:'raise the field past critical and watch superconductivity disappear.',
+ ok:'Lead at 4.2 K: superconducting, with the field held out.',
+ start:'The condensation energy is a fraction of a microelectronvolt per atom, around a millionth of a chemical bond. Superconductivity is an extraordinarily delicate rearrangement of the electrons near the Fermi surface and nothing more. Tens of amps in a thin wire, limited by the field that current generates at the surface. Silsbee’s rule: a wire goes normal when its own field reaches the critical value.',
+ rules:[
+  ['State',v=>typeof v==='string'&&v.indexOf('superconducting')<0,'The field has exceeded the critical value and the metal is normal. Note that the transition is driven by the field energy rather than by any heating: a superconductor expels flux, and above a certain field that costs more than condensation gains.'],
+  ['The same per atom (\u00b5eV)',v=>v<10,'The condensation energy is a fraction of a microelectronvolt per atom, around a millionth of a chemical bond. Superconductivity is an extraordinarily delicate rearrangement of the electrons near the Fermi surface and nothing more.'],
+  ['Highest current in the wire (A)',v=>v>50,'Tens of amps in a thin wire, limited by the field that current generates at the surface. Silsbee\u2019s rule: a wire goes normal when its own field reaches the critical value.'],
+  ['Critical field at this temperature (mT)',(v,p)=>p.T>0.9*p.c,'Close to the transition temperature, where the critical field goes to zero quadratically. The latent heat vanishes there and the transition becomes second order, which is how the phase boundary ends.']]});
+
+A('field-penetration',{page:'solid_super',
+ try:'thin the slab below the penetration depth and watch the field get through.',
+ ok:'A 200 nm slab: three fifths of the field expelled.',
+ start:'A 200 nm slab: three fifths of the field expelled.',
+ rules:[
+  ['Part of the field pushed out (%)',v=>v<50,'Less than half the field is expelled, because the slab is not much thicker than the penetration depth. The Meissner effect is not perfect diamagnetism in a thin film, which is why thin-film critical fields are so much higher.'],
+  ['Field that breaks a thin slab / bulk value',v=>v>2,'The thin slab survives several times the bulk critical field, since there is less field energy to exclude. That is the whole reason superconducting magnets and detectors are made from films and filaments.'],
+  ['Penetration depth at this temperature (nm)',(v,p)=>p.T>0.8*p.c,'Near the transition the penetration depth diverges, as the density of superconducting electrons goes to zero. Measuring that divergence is how the order parameter is tracked.'],
+  ['Inductance of a square of this film (pH)',v=>v>1,'A sizeable kinetic inductance per square, which comes from the inertia of the pairs rather than from any geometry. Kinetic inductance detectors in astronomy are built entirely on this quantity.']]});
+
+A('energy-gap',{page:'solid_super',
+ try:'raise the temperature to the transition and watch the gap close.',
+ ok:'A gap of 1.7 meV at zero temperature, in the BCS ratio.',
+ start:'The ratio is 3.53, the universal BCS value. It follows from the weak-coupling theory with no material parameters at all, and measuring it is the standard test of whether a superconductor is conventional. The heat capacity jump is 1.43 times the normal value, another parameter-free BCS prediction. Together with the gap ratio it is what made the theory convincing within a year of 1957.',
+ rules:[
+  ['Energy to break a pair / thermal energy at the transition',v=>Math.abs(v-3.53)<0.1,'The ratio is 3.53, the universal BCS value. It follows from the weak-coupling theory with no material parameters at all, and measuring it is the standard test of whether a superconductor is conventional.'],
+  ['Energy to break a pair / thermal energy at the transition',v=>v>4,'Above the BCS ratio, which is strong coupling: lead and mercury both exceed it, and the cuprates far more so. The excess measures how far the electron-phonon interaction is from the weak-coupling limit.'],
+  ['Jump of the heat capacity / normal value',v=>Math.abs(v-1.43)<0.05,'The heat capacity jump is 1.43 times the normal value, another parameter-free BCS prediction. Together with the gap ratio it is what made the theory convincing within a year of 1957.'],
+  ['Size of a pair for a Fermi speed of 2000 km/s (nm)',v=>v>100,'A pair hundreds of nanometres across, which overlaps millions of other pairs. That enormous overlap is why a mean-field theory works so well and why the pairs are nothing like molecules.']]});
+
+A('transition-temperature',{page:'solid_super',
+ try:'switch to hydrogen sulfide under pressure and watch the vibrations do the work.',
+ ok:'Aluminium: the McMillan formula within one per cent of experiment.',
+ start:'The isotope exponent falls below the BCS value of one half, which the Coulomb repulsion does: it reduces the mass dependence without removing it. A measured exponent near zero was once taken as evidence against phonons altogether.',
+ rules:[
+  ['Isotope exponent',v=>v<0.4,'The isotope exponent falls below the BCS value of one half, which the Coulomb repulsion does: it reduces the mass dependence without removing it. A measured exponent near zero was once taken as evidence against phonons altogether.'],
+  ['Largest value for these vibrations if \u03bb = 4 (K)',v=>v>150,'Very stiff vibrations, which is the whole strategy behind the hydrides: hydrogen is light, so its vibrations are high in energy, and under megabar pressure that buys a transition temperature near room temperature.'],
+  ['Net attraction \u03bb \u2212 \u00b5*',v=>v<0.15,'Barely any net attraction, so the transition temperature is exponentially small. The exponential makes this the most sensitive quantity in the subject: small changes in coupling move Tc by orders of magnitude.'],
+  ['Ratio of prediction and measurement',v=>Math.abs(v-1)>0.3,'The formula is well off for this material, which is expected once the coupling is strong: McMillan\u2019s expression was fitted for lambda below about 1.5, and the hydrides are far beyond it.']]});
+
+A('tunnel-spectrum',{page:'solid_super',
+ try:'raise the temperature and watch the gap fill in.',
+ ok:'A clean gap: the conductance at zero voltage is a per cent of normal.',
+ start:'Almost no conductance inside the gap, which is what a clean tunnel junction shows. Giaever measured exactly this in 1960 and read the gap straight off the current-voltage curve.',
+ rules:[
+  ['Conductance at zero voltage / normal value',v=>v<0.05,'Almost no conductance inside the gap, which is what a clean tunnel junction shows. Giaever measured exactly this in 1960 and read the gap straight off the current-voltage curve.'],
+  ['Conductance at zero voltage / normal value',v=>v>0.3,'The gap is substantially filled in, by temperature or by broadening. Subgap conductance is the standard measure of junction quality, and a real junction always has some.'],
+  ['Thermal smearing, 3.5 kT (meV)',(v,p,m)=>v>0.5*m['Gap at this temperature (meV)'],'Thermal smearing is comparable with the gap, so the features are washed out. Tunnel spectroscopy needs kT well below the gap, which for a conventional superconductor means well under a kelvin.'],
+  ['Highest peak at (mV)',(v,p,m)=>typeof p.k==='string'&&p.k.indexOf('Two')>=0,'With two superconductors the peak sits at the sum of the gaps and there is a region of negative differential resistance below it. The shape is quite different from the normal-superconductor case, and it is more sensitive.']]});
+
+A('andreev-reflection',{page:'solid_super',
+ try:'raise the barrier and watch the doubled conductance turn into a gap.',
+ ok:'Conductance nearly doubled at zero bias: Andreev reflection at a clean contact.',
+ start:'Most electrons are retroreflected as holes, which transfers two charges into the superconductor as a pair. That doubling of the conductance below the gap is Andreev reflection, and it is the opposite of what a tunnel barrier gives. The polarisation inferred from the conductance differs from the true value, because the barrier strength and the polarisation both suppress Andreev reflection. Separating them is the central difficulty of point-contact Andreev spectroscopy.',
+ rules:[
+  ['Reflected as a hole, electron at zero energy (%)',v=>v>70,'Most electrons are retroreflected as holes, which transfers two charges into the superconductor as a pair. That doubling of the conductance below the gap is Andreev reflection, and it is the opposite of what a tunnel barrier gives.'],
+  ['Polarisation read from the dip of a clean contact (%)',(v,p)=>Math.abs(v-p.P)>10,'The polarisation inferred from the conductance differs from the true value, because the barrier strength and the polarisation both suppress Andreev reflection. Separating them is the central difficulty of point-contact Andreev spectroscopy.'],
+  ['Conductance at zero voltage / normal value',(v,p)=>p.P>60&&v<1.2,'A highly polarised contact suppresses Andreev reflection, since the retroreflected hole needs a state of opposite spin. A fully polarised metal would give no subgap conductance at all, which is how half-metals are tested.'],
+  ['Transmission of the barrier for a normal metal (%)',v=>v<20,'A poor transmission, so this is the tunnelling limit rather than the Andreev one: the conductance now shows the gap as a dip rather than a peak. The crossover is governed by a single barrier parameter.']]});
+
+A('flux-quantization',{page:'solid_super',
+ try:'shrink the ring until the shift is lost in the transition width.',
+ ok:'The flux is quantized, and the shift is larger than the transition width.',
+ start:'The flux is quantized, and the shift is larger than the transition width.',
+ rules:[
+  ['Can it be seen?',v=>typeof v==='string'&&v.indexOf('yes')<0,'The shift is smaller than the width of the resistive transition, so the quantization would not be resolved. Little and Parks needed a very narrow transition and a very small cylinder to see it in 1962.'],
+  ['Turns of the phase chosen by the ring',(v,p,m)=>Math.abs(m['Flux through the ring at this field (flux quanta)']-v)>0.4,'The ring is far from an integer number of flux quanta, so it is carrying a screening current to make up the difference. That frustration is what produces the periodic shift in transition temperature.'],
+  ['Field for one portion of flux (mT)',v=>v<0.1,'A very small field period, because the ring is large. The flux quantum is h over 2e, and the factor of two in that denominator was the direct proof that the carriers are pairs.']]});
+
+A('two-types',{page:'solid_super',
+ try:'cross the ratio of one over root two and watch the type change.',
+ ok:'Type I: a boundary between normal and superconducting costs energy.',
+ start:'The normal state can be supercooled well below the critical field, which is what a first-order transition permits. Type I superconductors show hysteresis for this reason.',
+ rules:[
+  ['Kind',v=>typeof v==='string'&&v.indexOf('type II')>=0,'Type II: boundaries gain energy, so the material fills with vortices rather than expelling the field. Every superconducting magnet ever wound is type II, because type I materials cannot carry flux at all.'],
+  ['Ratio of the two lengths \u03ba',(v,p,m)=>Math.abs(v-m['Limit between the types, 1/\u221a2'])<0.05,'Right at the boundary between the two types, where the surface energy vanishes. Abrikosov found that this ratio decides everything, and his 1957 paper sat unpublished for years because Landau disbelieved it.'],
+  ['The normal state can be undercooled down to (mT)',(v,p,m)=>v<0.8*m['Thermodynamic critical field (mT)'],'The normal state can be supercooled well below the critical field, which is what a first-order transition permits. Type I superconductors show hysteresis for this reason.'],
+  ['Energy of the border (length \u00d7 condensation energy, nm)',v=>v<0,'A negative surface energy, so the material makes as much interface as it can. That is the thermodynamic statement of what a vortex lattice is for.']]});
+
+A('vortex-lattice',{page:'solid_super',
+ try:'raise the field towards the upper critical field and watch the cores overlap.',
+ ok:'Vortices 150 nm apart, with the cores taking under a per cent of the volume.',
+ start:'The simulated field spread matches the formula used to extract the penetration depth from a muon or NMR line width. That is how the superfluid density is measured in materials too small for anything else.',
+ rules:[
+  ['Volume taken by the cores (%)',v=>v>20,'The cores are starting to overlap, which is the approach to the upper critical field: superconductivity ends when the normal cores fill the sample. That is why Hc2 is set by the coherence length alone.'],
+  ['Muon or NMR linewidth formula, 0.0609 \u03a6\u2080/\u03bb\u00b2 (mT)',(v,p,m)=>Math.abs(v-m['Spread of the field (mT)'])<0.2*v,'The simulated field spread matches the formula used to extract the penetration depth from a muon or NMR line width. That is how the superfluid density is measured in materials too small for anything else.'],
+  ['Critical current with this pinning (A/mm\u00b2)',v=>v<100,'A low critical current: without pinning the vortices move under the Lorentz force and dissipate. Everything about making a usable superconducting wire is about pinning vortices, not about the superconductivity.'],
+  ['Upper critical field (T)',v=>v>20,'An upper critical field above twenty tesla, which needs a very short coherence length. Niobium tin and the cuprates both get there, and that is what makes high-field magnets possible.']]});
+
+A('josephson-junction',{page:'solid_super',
+ try:'raise the capacitance and watch the junction become hysteretic.',
+ ok:'Overdamped: the junction returns to zero voltage without hysteresis.',
+ start:'Overdamped: the junction returns to zero voltage without hysteresis.',
+ rules:[
+  ['Behaviour',v=>typeof v==='string'&&v.indexOf('under')>=0,'Underdamped: the junction is hysteretic and remembers whether it was switched. That memory is useful for a logic element and a nuisance for a measurement, and the shunt resistance is what chooses between them.'],
+  ['Coupling energy / thermal energy',v=>v<10,'The coupling energy is comparable with thermal energy, so the phase fluctuates and the critical current is smeared. A junction has to be cold on this scale before it behaves as a junction.'],
+  ['Frequency of the radiation (GHz)',v=>v>100,'Above a hundred gigahertz of Josephson radiation. The relation between voltage and frequency is exact and involves only h and e, which is why it defines the volt.'],
+  ['Inductance at small current (pH)',v=>v<10,'A small Josephson inductance, which is the nonlinear element every superconducting qubit is built from. It is an inductance that depends on current, and nothing else in nature provides one so cleanly.']]});
+
+A('shapiro-steps',{page:'solid_super',
+ try:'raise the microwave power and watch the steps grow and shrink in turn.',
+ ok:'A step of 25 microvolts, and half a volt from an array of twenty thousand.',
+ start:'Just over two microvolts per gigahertz, which is h over 2e and nothing else. The volt has been defined by this number since 1990: a frequency and two fundamental constants. A useful voltage from an array, which is how a Josephson voltage standard works: thousands of junctions in series on the same step, giving a volt known to parts in 10^10.',
+ rules:[
+  ['Voltage of one step at 1 GHz (\u00b5V)',v=>Math.abs(v-2.0678)<0.01,'Just over two microvolts per gigahertz, which is h over 2e and nothing else. The volt has been defined by this number since 1990: a frequency and two fundamental constants.'],
+  ['Voltage of a series array on step 1 (V)',v=>v>0.1,'A useful voltage from an array, which is how a Josephson voltage standard works: thousands of junctions in series on the same step, giving a volt known to parts in 10^10.'],
+  ['Width of step 2',(v,p,m)=>v>m['Width of step 1'],'The second step is wider than the first, which happens at particular microwave powers: the step widths follow Bessel functions of the drive amplitude, and each in turn passes through zero.'],
+  ['Current range without voltage (critical current = 1)',v=>v<0.1,'The zeroth step has nearly vanished, so the microwaves have almost suppressed the critical current. That suppression and the Bessel pattern are the signature that the steps are Josephson rather than a resonance.']]});
+
+A('junction-diffraction',{page:'solid_super',
+ try:'put the current at the two edges and watch the pattern change character.',
+ ok:'A Fraunhofer pattern: the critical current nearly nulls at one flux quantum.',
+ start:'A Fraunhofer pattern: the critical current nearly nulls at one flux quantum.',
+ rules:[
+  ['Is the junction small enough for this theory?',v=>typeof v==='string'&&v.indexOf('yes')<0,'The junction screens its own field, so the simple diffraction formula no longer applies. The crossover length is set by the critical current density, and a long junction has solitons rather than a Fraunhofer pattern.'],
+  ['Highest of the first side peaks / largest value',(v,p)=>typeof p.k==='string'&&p.k.indexOf('edge')>=0&&v>0.5,'Edge-only current gives an interference pattern rather than a diffraction one, with side peaks that do not decay. That difference is how edge currents in topological materials were identified.'],
+  ['Critical current at this field (\u00b5A)',(v,p,m)=>v<0.05*m['Critical current without a field (\u00b5A)'],'Near a null of the pattern, where an integer number of flux quanta threads the junction. The nulls are what make this a measurement of the current distribution.'],
+  ['Highest of the first side peaks / largest value',(v,p)=>typeof p.k==='string'&&p.k.indexOf('opposite')>=0,'With half the current reversed the maximum moves away from zero field. A SQUID-like pattern with a minimum at zero field is the signature of a pi junction, which is what a ferromagnetic barrier or a d-wave order parameter produces.']]});
+
+/* Solid State Academy: magnetism of solids */
+
+A('antiferromagnet',{page:'solid_magnets',
+ try:'compare the susceptibility along and across the spins.',
+ ok:'MnF2 below its ordering temperature: anisotropic susceptibility.',
+ start:'The susceptibility across the spins is much the larger, because a transverse field can cant the sublattices while a parallel one cannot do much at all. That anisotropy is how an antiferromagnet is identified without neutrons. A negative Weiss temperature, which is the fingerprint of antiferromagnetic coupling in the high-temperature susceptibility. Its ratio to the ordering temperature measures frustration: much larger means the order is being fought.',
+ rules:[
+  ['Susceptibility across the spins (10\u207b\u00b3 cm\u00b3/mol)',(v,p,m)=>v>1.5*m['Susceptibility along the spins (10\u207b\u00b3 cm\u00b3/mol)'],'The susceptibility across the spins is much the larger, because a transverse field can cant the sublattices while a parallel one cannot do much at all. That anisotropy is how an antiferromagnet is identified without neutrons.'],
+  ['Weiss temperature (K)',v=>v<0,'A negative Weiss temperature, which is the fingerprint of antiferromagnetic coupling in the high-temperature susceptibility. Its ratio to the ordering temperature measures frustration: much larger means the order is being fought.'],
+  ['Coupling to the other sublattice, as a field (T)',v=>v>20,'An exchange field of tens of tesla, which is why antiferromagnets are hard to turn and fast to switch. Antiferromagnetic spintronics is built on that: terahertz dynamics instead of gigahertz.'],
+  ['Ordered moment of each sublattice (% of full)',(v,p)=>p.T>0.9*p.N,'Close to the ordering temperature, where the sublattice moment collapses. Neutron diffraction follows exactly this curve, and its exponent identifies the universality class.']]});
+
+A('band-ferromagnet',{page:'solid_magnets',
+ try:'reduce the Stoner product below one and watch the magnetism disappear.',
+ ok:'Iron: the Stoner criterion is satisfied and the metal magnetizes itself.',
+ start:'The Stoner criterion is satisfied: the product of the interaction and the density of states exceeds one, so the paramagnetic state is unstable. Three metals in the periodic table manage it, and palladium comes close enough to be enormously enhanced. The Stoner model predicts a Curie temperature far above the real one, which is its main failure: iron orders at 1043 kelvin, not fifty thousand. The real transition is driven by spin waves and local moment disorder, not by filling the bands.',
+ rules:[
+  ['Susceptibility of the unmagnetized metal, enhanced by',v=>typeof v==='string','The Stoner criterion is satisfied: the product of the interaction and the density of states exceeds one, so the paramagnetic state is unstable. Three metals in the periodic table manage it, and palladium comes close enough to be enormously enhanced.'],
+  ['Ordering temperature of this simple model (K)',v=>v>5000,'The Stoner model predicts a Curie temperature far above the real one, which is its main failure: iron orders at 1043 kelvin, not fifty thousand. The real transition is driven by spin waves and local moment disorder, not by filling the bands.'],
+  ['Polarisation at zero temperature (%)',v=>Math.abs(v-100)<0.01,'Fully polarised, which the model gives too readily. Real iron is about thirty per cent polarised at the Fermi energy, and half-metals that reach a hundred are rare and much sought after.'],
+  ['Complete polarisation needs a product of',(v,p)=>p.s<1,'Below the criterion, so this metal is an enhanced paramagnet rather than a magnet. Palladium sits just under the line, which is why a few per cent of iron in palladium makes it magnetic.']]});
+
+A('rkky-coupling',{page:'solid_magnets',
+ try:'change the spacer by one atomic layer and watch the coupling change sign.',
+ ok:'Antiparallel coupling at nine ångströms, as giant magnetoresistance needs.',
+ start:'Antiparallel coupling, which is what a giant magnetoresistance stack needs at zero field. Grunberg found this oscillating coupling in 1986, and it is what made the effect possible a year later. The period seen in a real multilayer is much longer than the underlying oscillation, because the thickness can only change by whole atomic layers. That aliasing is why measured periods are several layers rather than fractions of one.',
+ rules:[
+  ['Favourite arrangement',v=>typeof v==='string'&&v.indexOf('anti')>=0,'Antiparallel coupling, which is what a giant magnetoresistance stack needs at zero field. Grunberg found this oscillating coupling in 1986, and it is what made the effect possible a year later.'],
+  ['Period seen with whole atomic layers (\u00c5)',(v,p,m)=>v>2*m['Period for a continuous thickness (\u00c5)'],'The period seen in a real multilayer is much longer than the underlying oscillation, because the thickness can only change by whole atomic layers. That aliasing is why measured periods are several layers rather than fractions of one.'],
+  ['Coupling at this thickness (mJ/m\u00b2)',v=>Math.abs(v)<0.02,'The coupling has nearly vanished at this spacing, either at a node of the oscillation or washed out by the mean free path. Interface roughness averages over several thicknesses and kills it the same way.'],
+  ['Field needed to align both magnets (T)',v=>v>0.5,'A saturation field of over half a tesla, which is far too large for a sensor. The coupling strength and the sensitivity trade directly against each other.']]});
+
+A('demagnetizing-field',{page:'solid_magnets',
+ try:'make the element square and watch the shape anisotropy vanish.',
+ ok:'A thin elongated element: the shape alone prefers the long axis.',
+ start:'The three demagnetizing factors sum to one, exactly, for any ellipsoid. That identity is the only general statement in the subject and the quickest check that a calculation is right. More than a tesla to magnetize it through the thin direction, which is just the demagnetizing field of the film. Perpendicular anisotropy has to beat that before a perpendicular magnet is possible at all.',
+ rules:[
+  ['Sum of the three factors',v=>Math.abs(v-1)<0.001,'The three demagnetizing factors sum to one, exactly, for any ellipsoid. That identity is the only general statement in the subject and the quickest check that a calculation is right.'],
+  ['Field to turn it to the height (mT)',v=>v>1000,'More than a tesla to magnetize it through the thin direction, which is just the demagnetizing field of the film. Perpendicular anisotropy has to beat that before a perpendicular magnet is possible at all.'],
+  ['Energy barrier of the shape / thermal energy at 300 K',v=>v<60,'The shape barrier is below the sixty kT needed for long-term stability, so this element would lose its state. Shrinking a magnetic bit runs into exactly this wall, which is why perpendicular media and new anisotropies were needed.'],
+  ['Direction the magnet prefers',(v,p)=>Math.abs(p.a-p.b)<0.05*p.a,'The two in-plane dimensions are nearly equal, so the shape no longer selects a direction and the element will form a vortex or break into domains instead. Asymmetry is what makes a single-domain element single-domain.']]});
+
+A('domain-walls',{page:'solid_magnets',
+ try:'raise the anisotropy and watch the wall narrow.',
+ ok:'A 66 nm wall, with exchange and anisotropy contributing equally.',
+ start:'Exchange and anisotropy each supply half the energy of the optimal wall, which is the general result of minimizing their sum. The width is the square root of their ratio and the energy the square root of their product. Hundreds of atoms across the wall, so the magnetization turns by a fraction of a degree per atom. That is why micromagnetics works: the discreteness of the lattice is irrelevant at this scale.',
+ rules:[
+  ['Exchange part of the trial wall (%)',v=>Math.abs(v-50)<1,'Exchange and anisotropy each supply half the energy of the optimal wall, which is the general result of minimizing their sum. The width is the square root of their ratio and the energy the square root of their product.'],
+  ['Atoms in the wall, about',v=>v>100,'Hundreds of atoms across the wall, so the magnetization turns by a fraction of a degree per atom. That is why micromagnetics works: the discreteness of the lattice is irrelevant at this scale.'],
+  ['Atoms in the wall, about',v=>v<10,'A wall only a few atoms wide, where the continuum theory fails and the lattice starts to pin the wall intrinsically. Rare-earth magnets are in this regime, which is part of why they are hard.'],
+  ['Anisotropy / shape energy',v=>v>1,'The anisotropy exceeds the shape energy, which is the hard-magnet condition: the material can hold its magnetization against its own demagnetizing field. That ratio decides whether a magnet is useful as a permanent magnet.']]});
+
+A('hysteresis-loss',{page:'solid_magnets',
+ try:'raise the frequency until eddy currents overtake hysteresis.',
+ ok:'Eleven watts a kilogram at fifty hertz, mostly hysteresis.',
+ start:'Eleven watts a kilogram at fifty hertz, mostly hysteresis.',
+ rules:[
+  ['Both are equal at (Hz)',(v,p)=>p.f>v,'Above the crossover, so eddy currents now dominate the loss. They grow as the square of frequency and the square of sheet thickness, which is the entire reason transformer cores are laminated.'],
+  ['Sheets thin enough?',v=>typeof v==='string'&&v.indexOf('yes')<0,'The sheets are thicker than the skin depth at this frequency, so the field does not penetrate them fully and the core is not being used. Thinner laminations or ferrite are the answers.'],
+  ['Coercive field (A/m)',v=>v>2000,'A large coercive field: this is a hard magnetic material, which is useless as a core and useful as a magnet. Loss per cycle is the area of the loop, so a hard material in a transformer would melt it.'],
+  ['Loss from hysteresis (W/kg)',v=>v<1,'Under a watt a kilogram, which is what a good grain-oriented steel or a ferrite achieves. Transformer efficiency is almost entirely a materials question.']]});
+
+A('spin-waves',{page:'solid_magnets',
+ try:'switch to the antiferromagnet and watch the dispersion become linear.',
+ ok:'A ferromagnetic magnon with quadratic dispersion and a 281 meV·Å² stiffness.',
+ start:'Group velocities of kilometres a second, which is what magnonics proposes to use for carrying information: no charge moves, so there is no ohmic loss.',
+ rules:[
+  ['Magnetization lost at this temperature (%)',v=>v>10,'More than a tenth of the magnetization has been destroyed by thermal magnons. Bloch\u2019s three-halves law describes that loss, and it is the correct account of how a ferromagnet loses order with temperature, which Stoner theory got wrong.'],
+  ['Energy of this wave (meV)',(v,p)=>typeof p.o==='string'&&p.o.indexOf('Anti')>=0,'In an antiferromagnet the dispersion is linear in wave vector rather than quadratic, so magnons behave like sound waves. They are also much faster, which is why antiferromagnetic dynamics reach terahertz.'],
+  ['Quanta in this wave at this temperature',v=>v<0.1,'Fewer than a tenth of a magnon occupies this mode, so it is essentially frozen out. Only the long-wavelength modes are thermally populated, which is why the three-halves law has that exponent.'],
+  ['Speed of the wave packet (km/s)',v=>v>10,'Group velocities of kilometres a second, which is what magnonics proposes to use for carrying information: no charge moves, so there is no ohmic loss.']]});
+
+A('ferromagnetic-resonance',{page:'solid_magnets',
+ try:'switch the film to perpendicular and watch the resonance field move.',
+ ok:'Resonance at 95 mT, far from the free-spin field, from the demagnetizing field.',
+ start:'The resonance sits far from where a free spin would resonate, because the demagnetizing field adds to the applied one. Kittel’s 1948 formula relates the two, and measuring the shift is how the magnetization of a film is obtained.',
+ rules:[
+  ['Resonance field (mT)',(v,p,m)=>v<0.5*m['Field for a free spin with the same g-factor (mT)'],'The resonance sits far from where a free spin would resonate, because the demagnetizing field adds to the applied one. Kittel\u2019s 1948 formula relates the two, and measuring the shift is how the magnetization of a film is obtained.'],
+  ['Part of the width caused by damping (%)',v=>v<40,'Most of the line width comes from inhomogeneity rather than from damping. Separating the two needs the width measured against frequency: the intrinsic part grows linearly and the defect part does not.'],
+  ['Turns before the motion has died out',v=>v<5,'The precession dies within a few turns, which is heavy damping. Permalloy manages tens of turns and yttrium iron garnet thousands, which is why the garnet dominates magnonics.'],
+  ['Resonance frequency without field (GHz)',v=>v>5,'A real zero-field resonance, which needs perpendicular anisotropy to beat the demagnetizing field. That is the condition for a perpendicular magnetic memory as well.']]});
+
+A('spin-flop',{page:'solid_magnets',
+ try:'raise the field through the flop transition and watch the spins jump sideways.',
+ ok:'Flopped: the spins have turned across the field and canted.',
+ start:'The spins have flopped: beyond a threshold field it pays to turn the whole sublattice structure perpendicular and cant it, rather than keep fighting along the easy axis. The jump is first order and sharp. Full alignment needs tens of tesla, set by the exchange field. That is why antiferromagnets are so robust: the applied field has to compete with the exchange, not with the anisotropy.',
+ rules:[
+  ['State at this field',v=>typeof v==='string'&&v.indexOf('flop')>=0,'The spins have flopped: beyond a threshold field it pays to turn the whole sublattice structure perpendicular and cant it, rather than keep fighting along the easy axis. The jump is first order and sharp.'],
+  ['All spins parallel above (T)',v=>v>50,'Full alignment needs tens of tesla, set by the exchange field. That is why antiferromagnets are so robust: the applied field has to compete with the exchange, not with the anisotropy.'],
+  ['Jump at (T)',(v,p,m)=>Math.abs(v-Math.sqrt(2*p.E*p.A-p.A*p.A))<0.3,'The flop field is the geometric mean of the exchange and anisotropy fields, which is why it sits so far below the saturation field. Measuring both fields pins down the two couplings separately.'],
+  ['Resonance without a field (GHz)',v=>v>100,'An antiferromagnetic resonance above a hundred gigahertz, from the same geometric mean of exchange and anisotropy. Those frequencies need far-infrared spectroscopy rather than a microwave bridge.']]});
+
+A('exchange-bias',{page:'solid_magnets',
+ try:'thin the antiferromagnet until it stops holding the magnet.',
+ ok:'The loop is shifted by 28 mT, matching the simple formula.',
+ start:'The shift is the interface coupling divided by the moment per area, so it goes as one over the ferromagnet thickness. That inverse dependence is the standard test that a shift really is exchange bias.',
+ rules:[
+  ['Does the antiferromagnet hold?',v=>typeof v==='string'&&v.indexOf('yes')<0,'The antiferromagnet is dragged round by the ferromagnet instead of pinning it. Its anisotropy times its thickness has to exceed the interface coupling, which sets a minimum thickness for every pinned layer in every spin valve.'],
+  ['Shift of the loop (mT)',(v,p,m)=>Math.abs(v-m['Formula: coupling / magnetic moment (mT)'])<0.1*Math.abs(v),'The shift is the interface coupling divided by the moment per area, so it goes as one over the ferromagnet thickness. That inverse dependence is the standard test that a shift really is exchange bias.'],
+  ['Thinnest antiferromagnet that holds (nm)',(v,p)=>p.a<2*v,'Close to the minimum thickness, where the pinning is marginal and training effects appear: the loop shifts less on each successive cycle. Real devices use a comfortable margin.'],
+  ['Half width of the loop (mT)',(v,p,m)=>v>Math.abs(m['Shift of the loop (mT)']),'The loop is wider than it is shifted, so the two coercive fields have the same sign and the layer is not truly pinned. Exchange bias is useful only when the shift exceeds the width.']]});
+
+A('skyrmions',{page:'solid_magnets',
+ try:'raise the twist energy past the stripe limit and watch the whirl give way.',
+ ok:'A stable whirl of radius seven nanometres, winding number one.',
+ start:'A winding number of one, which is what makes the object topological: it cannot be unwound continuously, and that is the protection skyrmion memory would rely on. The protection is of the lattice-free continuum and real lattices allow it to escape.',
+ rules:[
+  ['Whirl',v=>typeof v==='string'&&v.indexOf('stable')<0,'No stable size: the whirl either collapses or expands into stripes. The Dzyaloshinskii-Moriya interaction has to be in a narrow window against the exchange and the anisotropy, which is why so few materials host skyrmions.'],
+  ['Energy of the whirl / thermal energy at 300 K',v=>v<30,'The whirl is within reach of thermal fluctuation at room temperature, so it will not survive as a stored bit. Stability and small size pull against each other here as in every magnetic memory.'],
+  ['Winding number',v=>Math.abs(v)===1,'A winding number of one, which is what makes the object topological: it cannot be unwound continuously, and that is the protection skyrmion memory would rely on. The protection is of the lattice-free continuum and real lattices allow it to escape.'],
+  ['Largest twist energy before stripes form (mJ/m\u00b2)',(v,p)=>p.D>0.9*v,'Close to the stripe instability, where the whirls give way to a helical phase. The skyrmion lattice sits in a small pocket of the phase diagram between that and the uniform state.']]});
+
+/* Solid State Academy: semiconductors */
+
+A('intrinsic-carriers',{page:'solid_semis',
+ try:'heat the crystal by ten kelvin and watch the carriers double.',
+ ok:'Pure silicon at room temperature: one free electron per 10^12 atoms.',
+ start:'Ten degrees more than doubles the carrier number, because it enters exponentially through half the gap. That steep dependence is why a pure semiconductor is useless as a conductor and why doping is the whole of the technology. Roughly one atom in a trillion contributes a carrier. Intrinsic silicon is for practical purposes an insulator, and a part per billion of dopant changes that by orders of magnitude.',
+ rules:[
+  ['More carriers after heating by 10 K, factor',v=>v>2,'Ten degrees more than doubles the carrier number, because it enters exponentially through half the gap. That steep dependence is why a pure semiconductor is useless as a conductor and why doping is the whole of the technology.'],
+  ['One free electron per number of atoms',v=>typeof v==='string','Roughly one atom in a trillion contributes a carrier. Intrinsic silicon is for practical purposes an insulator, and a part per billion of dopant changes that by orders of magnitude.'],
+  ['Its distance from the middle of the gap (meV)',v=>Math.abs(v)>20,'The Fermi level sits noticeably off the middle of the gap, because the effective masses of electrons and holes differ. The offset is half kT times the logarithm of their ratio and nothing more.'],
+  ['Free electrons (per cm\u00b3)',(v,p)=>typeof p.m==='string'&&p.m.indexOf('antimonide')>=0,'A narrow-gap material with an enormous intrinsic carrier density at room temperature. Indium antimonide devices are cooled for exactly this reason, and it is the same physics that makes it an excellent infrared detector.']]});
+
+A('doping',{page:'solid_semis',
+ try:'cool the crystal until the donors freeze out.',
+ ok:'An n-type crystal: nearly every donor ionized at room temperature.',
+ start:'An n-type crystal: nearly every donor ionized at room temperature.',
+ rules:[
+  ['Donors that gave up their electron (%)',v=>v<50,'Most donors are still holding their electron: this is freeze-out, which happens when kT falls below the binding energy. It is why some semiconductors stop working when cooled, and why silicon devices are specified down to about 50 kelvin.'],
+  ['Doping is lost to heat above, about (K)',(v,p)=>p.T>v,'Above the intrinsic crossover, where thermally generated pairs outnumber the dopants and the crystal forgets it was doped. A wide gap raises that temperature, which is the entire case for silicon carbide power devices.'],
+  ['Type',v=>typeof v==='string'&&v.indexOf('p:')>=0,'The acceptors now outnumber the donors, so holes carry the current. What matters is the net doping: donors and acceptors cancel each other, and compensated material has low carrier density and poor mobility together.'],
+  ['Holes (per cm\u00b3)',(v,p,m)=>typeof v==='number'&&v<1e5,'The minority carrier density has collapsed, since the product of the two is fixed by the gap. Mass action holds here as in chemistry, and every bipolar device lives on that asymmetry.']]});
+
+A('carrier-mobility',{page:'solid_semis',
+ try:'raise the field and watch the drift speed saturate.',
+ ok:'Silicon electrons at 1200 cm²/Vs, mostly limited by lattice vibrations.',
+ start:'Diffusion and mobility are locked together by the Einstein relation, which holds whatever the scattering. It is a statement about equilibrium, not about the material.',
+ rules:[
+  ['Share of the saturation speed (%)',v=>v>60,'The drift speed is approaching saturation, where the carriers lose energy to optical phonons as fast as the field supplies it. Mobility stops meaning anything there, which is the normal operating condition of a short-channel transistor.'],
+  ['Limit from the impurities alone',(v,p,m)=>v<m['Limit from the vibrations alone'],'Impurity scattering now dominates, which falls with temperature rather than rising. The two mechanisms have opposite temperature dependences, so the mobility of a doped crystal peaks somewhere in between.'],
+  ['Free path at thermal speed (nm)',v=>v<10,'A mean free path of a few nanometres, which is comparable with the features of a modern transistor. Diffusive transport is a poor description once the device is shorter than this.'],
+  ['Diffusion coefficient (cm\u00b2/s)',(v,p,m)=>Math.abs(v/m['Mobility (cm\u00b2 per V and s)']-p.T*8.617e-5)<0.02*v/m['Mobility (cm\u00b2 per V and s)'],'Diffusion and mobility are locked together by the Einstein relation, which holds whatever the scattering. It is a statement about equilibrium, not about the material.']]});
+
+A('two-carrier-hall',{page:'solid_semis',
+ try:'raise the field past the sign change and watch the Hall coefficient flip.',
+ ok:'A negative Hall coefficient at low field, despite more holes than electrons.',
+ start:'The naive formula returns a density that matches neither carrier. In a two-carrier material the Hall coefficient is a weighted combination, and quoting it as a density is simply wrong. A large magnetoresistance, which a single carrier type cannot produce at all: it needs two kinds of carrier deflected in opposite directions. Its presence is the clearest sign that both are there.',
+ rules:[
+  ['Sign changes at (T)',(v,p)=>typeof v==='number'&&p.B>v,'Past the field where the Hall coefficient changes sign. At low field the more mobile carrier dominates and at high field the more numerous one does: a single-carrier reading of the Hall effect can get both the sign and the density wrong.'],
+  ['Carriers a single-carrier formula would give (per cm\u00b3)',(v,p)=>typeof v==='string'||Math.abs(v)>2e16,'The naive formula returns a density that matches neither carrier. In a two-carrier material the Hall coefficient is a weighted combination, and quoting it as a density is simply wrong.'],
+  ['Growth of the resistance in this field (%)',v=>v>20,'A large magnetoresistance, which a single carrier type cannot produce at all: it needs two kinds of carrier deflected in opposite directions. Its presence is the clearest sign that both are there.'],
+  ['Hall voltage at this current (mV)',v=>Math.abs(v)<0.1,'A Hall voltage under a hundred microvolts, which is the practical difficulty: the offset from imperfect contact alignment is usually larger, and is removed by reversing the field.']]});
+
+A('pn-junction',{page:'solid_semis',
+ try:'apply a blocking voltage and watch the depletion region widen.',
+ ok:'Built-in voltage of 0.78 V across a 330 nm depletion region.',
+ start:'The depletion region sits almost entirely in the lightly doped side, since the charge on each side must balance. That asymmetry is what a one-sided junction is for, and it is why the lightly doped side holds the field.',
+ rules:[
+  ['Part on the p side (%)',v=>v<20||v>80,'The depletion region sits almost entirely in the lightly doped side, since the charge on each side must balance. That asymmetry is what a one-sided junction is for, and it is why the lightly doped side holds the field.'],
+  ['Highest field (kV/cm)',v=>v>300,'Approaching the breakdown field of silicon, around 300 kV/cm. The product of breakdown field and depletion width sets the blocking voltage, which is the figure of merit of a power device.'],
+  ['Capacitance (nF/cm\u00b2)',(v,p)=>p.V<-5,'Under reverse bias the capacitance falls as the depletion widens, which is a varactor. Plotting one over capacitance squared against voltage gives both the doping and the built-in voltage, and that is the standard C-V measurement.'],
+  ['Built-in voltage (V)',(v,p,m)=>v>1.5,'A large built-in voltage, from a wide gap. It is also the open-circuit voltage ceiling for a solar cell made of this material, which is why gap and voltage are the same design choice.']]});
+
+A('diode-curve',{page:'solid_semis',
+ try:'warm the diode by ten kelvin and watch the forward voltage drop.',
+ ok:'Sixty millivolts per decade of current: the ideal diode slope.',
+ start:'Sixty millivolts per decade, which is kT times the natural logarithm of ten and contains nothing about the material. That universal slope is why a diode makes a good temperature sensor and a good logarithmic amplifier. The forward voltage falls by about two millivolts per kelvin. In a power circuit that is a thermal runaway risk: a hotter diode takes more current and gets hotter still.',
+ rules:[
+  ['Voltage for ten times the current, without series resistance (mV)',v=>Math.abs(v-59.5)<2,'Sixty millivolts per decade, which is kT times the natural logarithm of ten and contains nothing about the material. That universal slope is why a diode makes a good temperature sensor and a good logarithmic amplifier.'],
+  ['Voltage at 1 mA when 10 K warmer: change (mV)',v=>v<-15,'The forward voltage falls by about two millivolts per kelvin. In a power circuit that is a thermal runaway risk: a hotter diode takes more current and gets hotter still.'],
+  ['Rectifier: ripple, top to bottom (V)',(v,p,m)=>v>0.3*m['Rectifier: mean output (V)'],'A large ripple, because the smoothing capacitor discharges appreciably between peaks. The ripple is the load current times the half-period over the capacitance, and nothing else.'],
+  ['Resistance for small signals at 1 mA (\u03a9)',(v,p,m)=>Math.abs(v-26)<3,'Twenty-six ohms at a milliamp, which is kT over the current. Every bipolar circuit designer carries that number, and it too is independent of the device.']]});
+
+A('metal-contact',{page:'solid_semis',
+ try:'raise the doping until the carriers tunnel through the barrier.',
+ ok:'A Schottky barrier of 0.62 eV, crossed by thermal emission.',
+ start:'The barrier is far from the ideal Schottky-Mott value, because surface states pin the Fermi level. That pinning is why the choice of metal matters so much less than the textbook rule suggests. An enormous contact resistance, which would dominate any device. Contact resistance, not channel resistance, is the limiting problem in most modern transistor scaling.',
+ rules:[
+  ['Way through the barrier',v=>typeof v==='string'&&v.indexOf('tunnel')>=0,'Heavy doping has made the barrier thin enough to tunnel through, which is how every ohmic contact in every integrated circuit is made. The barrier is not removed; it is made transparent.'],
+  ['Height of the barrier (eV)',(v,p,m)=>Math.abs(v-m['Ideal value without surface states (eV)'])>0.2,'The barrier is far from the ideal Schottky-Mott value, because surface states pin the Fermi level. That pinning is why the choice of metal matters so much less than the textbook rule suggests.'],
+  ['Contact resistance, estimate (\u03a9 cm\u00b2)',v=>v>1,'An enormous contact resistance, which would dominate any device. Contact resistance, not channel resistance, is the limiting problem in most modern transistor scaling.'],
+  ['Lowering by the image charge (meV)',v=>v>50,'A substantial image-force lowering, which makes the barrier height depend on the applied field. That dependence is the classic signature distinguishing thermionic emission from tunnelling.']]});
+
+A('field-effect-transistor',{page:'solid_semis',
+ try:'look at the gate swing needed for a decade of current.',
+ ok:'Saturated, with an on-off ratio of six hundred million.',
+ start:'Saturated, with an on-off ratio of six hundred million.',
+ rules:[
+  ['Gate voltage for ten times the current below threshold (mV)',v=>v<70,'Approaching sixty millivolts per decade, which is the thermal limit for any transistor switched by a barrier. That floor is why supply voltages stopped falling around one volt, and why tunnel transistors and negative capacitance are researched at all.'],
+  ['Gate voltage for ten times the current below threshold (mV)',v=>v>120,'A poor subthreshold slope, from weak gate coupling. The leakage when the device is off is what sets the standby power of a chip with billions of them.'],
+  ['Field in the oxide (MV/cm)',v=>v>8,'Close to the breakdown field of silicon dioxide. Thinner oxides give better control and leak by tunnelling, which is what ended the scaling of silicon dioxide and brought in high-permittivity gate stacks.'],
+  ['Region',v=>typeof v==='string'&&v.indexOf('saturat')<0,'Still in the linear region, where the device behaves as a voltage-controlled resistor. Analogue circuits use that and digital ones pass through it on the way to switching.']]});
+
+A('electron-layer',{page:'solid_semis',
+ try:'raise the density and watch the second subband start to fill.',
+ ok:'All the electrons in the lowest subband: a true two-dimensional gas.',
+ start:'A mean free path of microns, which is what makes ballistic devices possible: a constriction shorter than this conducts without scattering. Modulation doping buys that by putting the donors in a different layer from the electrons. A Fermi wavelength of tens of nanometres, which is why a channel a few hundred nanometres wide shows only a handful of conducting modes. That is the length scale the conductance steps experiment works with.',
+ rules:[
+  ['Electrons in the first level (%)',v=>v<99,'The second subband is populating, so the gas is no longer strictly two-dimensional. Intersubband scattering switches on at that point and the mobility usually drops.'],
+  ['Free path (\u00b5m)',v=>v>5,'A mean free path of microns, which is what makes ballistic devices possible: a constriction shorter than this conducts without scattering. Modulation doping buys that by putting the donors in a different layer from the electrons.'],
+  ['Mean distance from the interface (nm)',v=>v<5,'The electrons are pressed against the interface, where roughness scattering is worst. Pushing them away with a softer confining potential is a standard way to raise mobility.'],
+  ['Fermi wavelength (nm)',v=>v>30,'A Fermi wavelength of tens of nanometres, which is why a channel a few hundred nanometres wide shows only a handful of conducting modes. That is the length scale the conductance steps experiment works with.']]});
+
+A('quantum-hall-effect',{page:'solid_semis',
+ try:'look at how far the plateau is from the exact value.',
+ ok:'Two filled Landau levels: the plateau is exact to a part per billion.',
+ start:'The Hall resistance matches h over 2e squared to better than a part per billion. That exactness in a disordered sample is the astonishing part, and it is why the ohm and now the kilogram rest on it.',
+ rules:[
+  ['Deviation from the plateau (parts per million)',v=>typeof v==='string','The Hall resistance matches h over 2e squared to better than a part per billion. That exactness in a disordered sample is the astonishing part, and it is why the ohm and now the kilogram rest on it.'],
+  ['Resistance along the current, per square (\u03a9)',v=>v>10,'The longitudinal resistance has not vanished, so the Fermi level is not between Landau levels and there is no plateau here. The plateau exists only where all the states at the Fermi level are localized.'],
+  ['Mobility needed to separate the orbits (cm\u00b2 per V and s)',v=>v>5000,'A high mobility is needed before the levels are resolved at this field, since the cyclotron energy must exceed the collision broadening. The effect was found in silicon in 1980 and has been a gallium arsenide subject ever since.'],
+  ['Splitting of the spins (meV)',(v,p,m)=>v>0.3*m['Distance of the Landau levels (meV)'],'The spin splitting is a sizeable fraction of the cyclotron splitting, which is exchange enhancement: the interactions amplify the bare Zeeman energy several times over. Odd filling factors appear only because of it.']]});
+
+A('coulomb-blockade',{page:'solid_semis',
+ try:'warm the island until the blockade washes out.',
+ ok:'A charging energy of 23 meV: blocked below about 27 kelvin.',
+ start:'The conductance is far below what the two junctions would give classically, which is the blockade itself. It needs the junction resistance above the resistance quantum as well as a cold island: that criterion is the uncertainty principle applied to the charge. The island holds essentially no extra charge at small bias: the current is blocked. Sweeping the gate shifts that by exactly one electron at a time, and the periodicity in gate voltage is the measurement.',
+ rules:[
+  ['Conductance at small voltage (nS)',(v,p,m)=>v<0.05*m['Classical conductance of both junctions (nS)'],'The conductance is far below what the two junctions would give classically, which is the blockade itself. It needs the junction resistance above the resistance quantum as well as a cold island: that criterion is the uncertainty principle applied to the charge.'],
+  ['Blockade visible below about (K)',(v,p)=>p.T>v,'Above the temperature where the blockade survives: thermal energy now exceeds the charging energy and the steps wash out. Smaller islands have larger charging energies, which is why single-electron transistors shrank rather than got colder.'],
+  ['Energy for one extra electron, e\u00b2/C (meV)',v=>v>100,'A charging energy above a hundred millielectronvolts, which is room-temperature territory. A molecule-sized island reaches it, which is why single-molecule transistors show blockade without a dilution fridge.'],
+  ['Mean number of extra electrons at small voltage',v=>typeof v==='string','The island holds essentially no extra charge at small bias: the current is blocked. Sweeping the gate shifts that by exactly one electron at a time, and the periodicity in gate voltage is the measurement.']]});
+
+A('thermoelectric',{page:'solid_semis',
+ try:'move the Fermi level to its best position and watch ZT peak.',
+ ok:'ZT near one, at about eight per cent efficiency.',
+ start:'The Lorenz number departs from the Sommerfeld value, which happens when the carriers are non-degenerate. The Wiedemann-Franz law is a degenerate-metal result and thermoelectrics deliberately sit outside it. The efficiency is well under a third of Carnot, which is the usual position: even a ZT of one gets nowhere near the thermodynamic limit. Thermoelectrics win on having no moving parts, not on efficiency.',
+ rules:[
+  ['Best Fermi energy for this material',(v,p)=>Math.abs(p.h-v)>1,'The Fermi level is away from the optimum, which sits a fraction of kT from the band edge. Too deep in the band and the thermopower vanishes, too far out and the conductivity does: ZT is a compromise between quantities that pull in opposite directions.'],
+  ['Figure of merit ZT',v=>v>1.5,'A ZT above 1.5, which is the research frontier. Raising it means cutting the lattice thermal conductivity without cutting the electrical one, which is why nanostructuring and phonon-glass electron-crystal materials are the whole strategy.'],
+  ['Lorenz number (10\u207b\u2078 V\u00b2/K\u00b2)',v=>Math.abs(v-2.44)>0.5,'The Lorenz number departs from the Sommerfeld value, which happens when the carriers are non-degenerate. The Wiedemann-Franz law is a degenerate-metal result and thermoelectrics deliberately sit outside it.'],
+  ['Efficiency (%)',(v,p,m)=>v<0.3*m['Limit of any heat engine (%)'],'The efficiency is well under a third of Carnot, which is the usual position: even a ZT of one gets nowhere near the thermodynamic limit. Thermoelectrics win on having no moving parts, not on efficiency.']]});
+
+/* Solid State Academy: crystals and phonons */
+
+A('reciprocal-lattice',{page:'solid_crystals',
+ try:'switch the lattice and watch the shape of the Brillouin zone change.',
+ ok:'A hexagonal lattice with a six-sided Brillouin zone.',
+ start:'The two cell areas multiply to four pi squared, exactly. Real and reciprocal space are reciprocal in the literal sense, and that identity is the quickest check on any reciprocal lattice. Six sides, which a hexagonal lattice gives and so does a close-packed layer. The zone is the Wigner-Seitz cell of the reciprocal lattice, built from the perpendicular bisectors of the shortest vectors.',
+ rules:[
+  ['Product of the areas divided by 4\u03c0\u00b2',v=>Math.abs(v-1)<0.001,'The two cell areas multiply to four pi squared, exactly. Real and reciprocal space are reciprocal in the literal sense, and that identity is the quickest check on any reciprocal lattice.'],
+  ['Sides of the Brillouin zone',v=>v===6,'Six sides, which a hexagonal lattice gives and so does a close-packed layer. The zone is the Wigner-Seitz cell of the reciprocal lattice, built from the perpendicular bisectors of the shortest vectors.'],
+  ['Largest distance, at a corner (\u00c5\u207b\u00b9)',(v,p,m)=>v>1.3*m['Shortest distance to the zone boundary (\u00c5\u207b\u00b9)'],'The corner is much further out than the nearest face, which is why a band gap opens at different energies in different directions. If the two overlap in energy, a material with a full band can still be a metal.'],
+  ['Electron energy at that corner, free electron (eV)',v=>v>5,'Several electronvolts at the zone corner, which is the natural scale of a band width. That is also why band structure needs ultraviolet photons or electrons to measure, not visible light.']]});
+
+A('madelung-constant',{page:'solid_crystals',
+ try:'compare the cube sum with the sphere sum and see one of them fail.',
+ ok:'The Madelung constant of rock salt, 1.7476, from an Ewald sum.',
+ start:'Summing over growing spheres gives the wrong answer, and not by a little: the series is conditionally convergent, so the result depends on the order of summation. Neutral groups of ions converge; charged shells do not. Neutral cubes converge quickly to the right value, with fractional weights for ions on the faces and edges. Evjen’s method is exactly this, and it was how the constant was first computed by hand.',
+ rules:[
+  ['Growing spheres give, at the end',(v,p,m)=>Math.abs(v-m['Madelung constant (Ewald sum)'])>0.5,'Summing over growing spheres gives the wrong answer, and not by a little: the series is conditionally convergent, so the result depends on the order of summation. Neutral groups of ions converge; charged shells do not.'],
+  ['Simple cubes of this size give',(v,p,m)=>Math.abs(v-m['Madelung constant (Ewald sum)'])<0.01,'Neutral cubes converge quickly to the right value, with fractional weights for ions on the faces and edges. Evjen\u2019s method is exactly this, and it was how the constant was first computed by hand.'],
+  ['Energy without the repulsion (kJ/mol)',(v,p,m)=>Math.abs(v)>1.1*Math.abs(m['Lattice energy (kJ/mol)']),'The short-range repulsion gives back about a ninth of the electrostatic energy, which is the Born exponent at work. That fraction is why the simple model gets lattice energies right to a few per cent.'],
+  ['Bulk modulus from this model (GPa)',v=>v>50,'A stiff crystal, and the model predicts the bulk modulus from the same two terms as the energy. Getting both from one pair of parameters is why the Born-Mayer picture survived.']]});
+
+A('crystal-vacancies',{page:'solid_crystals',
+ try:'cool the metal to room temperature and watch the vacancies vanish.',
+ ok:'One vacancy per 20 000 atoms at 1200 K, diffusing 20 microns in an hour.',
+ start:'At room temperature the equilibrium vacancy concentration is unmeasurably small. Quenching from high temperature traps them, which is how they were counted: the resistivity of a quenched wire against its length change. The activation energy for diffusion is the sum of the formation and migration energies, which is why an Arrhenius plot gives only their sum. Separating them needs the quenching experiment, and that was Simmons and Balluffi’s point.',
+ rules:[
+  ['Vacancies at 300 K in equilibrium, fraction',v=>typeof v==='string'||v<1e-10,'At room temperature the equilibrium vacancy concentration is unmeasurably small. Quenching from high temperature traps them, which is how they were counted: the resistivity of a quenched wire against its length change.'],
+  ['Activation energy of the diffusion (eV)',(v,p)=>Math.abs(v-(p.f+p.h))<0.01,'The activation energy for diffusion is the sum of the formation and migration energies, which is why an Arrhenius plot gives only their sum. Separating them needs the quenching experiment, and that was Simmons and Balluffi\u2019s point.'],
+  ['Jumps of one vacancy per second',v=>typeof v==='string',"Billions of jumps a second, so the vacancy is extremely mobile even though there are very few of them. Diffusion is slow because of the concentration, not the hopping rate."],
+  ['Distance diffused in this time',(v,p)=>typeof v==='string'&&v.indexOf('nm')>=0,'Only nanometres in this time, which is the useful regime for a shallow dopant profile and useless for homogenizing an alloy. The distance goes as the square root of time, so patience buys very little.']]});
+
+A('lattice-vibrations',{page:'solid_crystals',
+ try:'make the two masses equal and watch the gap between the branches close.',
+ ok:'An acoustic phonon with a sound speed of 4.2 km/s.',
+ start:'An acoustic phonon with a sound speed of 4.2 km/s.',
+ rules:[
+  ['Gap between the branches (THz)',(v,p)=>Math.abs(p.m1-p.m2)<0.05*p.m1&&v<0.2,'With equal masses the gap closes, because the cell is no longer really doubled: the optical branch is the acoustic branch of the smaller cell folded back. Zone folding is a bookkeeping change, not a physical one.'],
+  ['Wavenumber of infrared absorption (cm\u207b\u00b9)',v=>v>300,'An infrared-active mode at a few hundred wavenumbers, which is where ionic crystals absorb. It is the same mode that gives the reststrahlen band, and a dielectric mirror in the far infrared.'],
+  ['Shift of atom 2 relative to atom 1',(v,p)=>typeof p.b==='string'&&p.b.indexOf('Optical')>=0&&v<0,'In the optical branch the two atoms move against each other, which is what makes the mode couple to light: the oscillating dipole is the absorption. In the acoustic branch they move together and there is no dipole.'],
+  ['Speed of this wave packet (m/s)',(v,p,m)=>typeof m['Speed of sound (m/s)']==='number'&&v<0.5*m['Speed of sound (m/s)'],'The group velocity has fallen well below the sound speed, because the wave vector is approaching the zone boundary where the dispersion flattens. Phonons there carry little heat, which matters for thermal conductivity.']]});
+
+A('phonon-density',{page:'solid_crystals',
+ try:'cool the crystal and watch the heat capacity fall below the classical value.',
+ ok:'A Debye temperature of 540 K: 44 per cent of the classical heat capacity.',
+ start:'The Debye model and the real density of states disagree here. Debye gets the low-temperature limit exactly right by construction and the middle range only roughly, since it replaces the true spectrum with a linear one cut off.',
+ rules:[
+  ['Heat capacity at this temperature (share of the classical value)',v=>v<0.3,'Well below the Dulong-Petit value, because the high-frequency modes are frozen out. That failure of the classical law at low temperature was one of the first things quantum theory had to explain, and Einstein did it in 1907.'],
+  ['Heat capacity at this temperature (share of the classical value)',v=>v>0.95,'Essentially the classical value: three kB per atom, independent of the material. Every mode is thermally populated, and the heat capacity stops telling you anything about the vibrations.'],
+  ['Heat capacity in the Debye model of this dimension',(v,p,m)=>Math.abs(v-m['Heat capacity at this temperature (share of the classical value)'])>0.1,'The Debye model and the real density of states disagree here. Debye gets the low-temperature limit exactly right by construction and the middle range only roughly, since it replaces the true spectrum with a linear one cut off.'],
+  ['Zero-point energy per vibration (meV)',v=>v>20,'A substantial zero-point energy, which never leaves the crystal. In helium it is enough to prevent solidification at all at zero pressure, and in light elements it affects the lattice constant measurably.']]});
+
+A('impurity-vibration',{page:'solid_crystals',
+ try:'make the impurity heavier than its neighbours and watch the local mode disappear.',
+ ok:'A local mode above the band: a light impurity vibrating nearly alone.',
+ start:'The mode involves only a handful of atoms, which is what localized means. Infrared spectroscopy of such modes is how hydrogen and light dopants are detected in silicon, because the frequency is a fingerprint of the mass. The amplitude falls by more than half each atom, so the mode is tightly bound to the defect. The further the frequency sits above the band, the faster that decay.',
+ rules:[
+  ['Localized vibration?',v=>typeof v==='string'&&v.indexOf('yes')<0,'A heavy impurity produces no mode above the band: it gives a resonance inside it instead, where the impurity moves with a large amplitude at a low frequency. Light impurities localize, heavy ones resonate.'],
+  ['Atoms that take part in the highest vibration',v=>v<5,'The mode involves only a handful of atoms, which is what localized means. Infrared spectroscopy of such modes is how hydrogen and light dopants are detected in silicon, because the frequency is a fingerprint of the mass.'],
+  ['Decay from one atom to the next',v=>Math.abs(v)<0.4,'The amplitude falls by more than half each atom, so the mode is tightly bound to the defect. The further the frequency sits above the band, the faster that decay.'],
+  ['Atoms that take part in a normal vibration, median',(v,p)=>v>0.5*p.n,'A normal mode spreads over most of the chain, as a plane wave should. Comparing that with the local mode is the clearest way to see what localization means.']]});
+
+A('thermal-displacement',{page:'solid_crystals',
+ try:'heat the crystal to its melting point and watch the Lindemann ratio.',
+ ok:'Atoms shaking five per cent of the way to their neighbour at 300 K.',
+ start:'Around a tenth of the interatomic distance at melting, which is Lindemann’s criterion of 1910. It holds remarkably well across metals with no theory behind it, and nobody has fully explained why. Zero-point motion accounts for much of the displacement even at this temperature. It never freezes out, which is why the Debye-Waller factor does not go to one at absolute zero.',
+ rules:[
+  ['Share at the melting point (%)',v=>v>8&&v<15,'Around a tenth of the interatomic distance at melting, which is Lindemann\u2019s criterion of 1910. It holds remarkably well across metals with no theory behind it, and nobody has fully explained why.'],
+  ['Bragg intensity left at this angle (%)',v=>v<50,'More than half the Bragg intensity has been lost to thermal motion. The Debye-Waller factor does that, and it is why high-angle reflections need cold crystals: the intensity falls as the square of the scattering vector in the exponent.'],
+  ['Shift at zero temperature (\u00c5)',(v,p,m)=>typeof m['Mean shift of an atom, root mean square (\u00c5)']==='number'&&v>0.5*m['Mean shift of an atom, root mean square (\u00c5)'],'Zero-point motion accounts for much of the displacement even at this temperature. It never freezes out, which is why the Debye-Waller factor does not go to one at absolute zero.'],
+  ['B factor for diffraction (\u00c5\u00b2)',v=>v>1,'A B factor above one square ångström, which a crystallographer would read as a loose or disordered atom. In protein structures that is exactly how mobility is reported.']]});
+
+A('thermal-expansion',{page:'solid_crystals',
+ try:'cool the material and watch the expansion coefficient fall with the heat capacity.',
+ ok:'Copper expanding 15 parts per million per kelvin, close to measurement.',
+ start:'The single-bond model expands far more than the real crystal, because a bond in a lattice is constrained by its neighbours. The anharmonicity is right in character and wrong in magnitude.',
+ rules:[
+  ['Example bond: expansion coefficient (10\u207b\u2076 per K)',(v,p,m)=>typeof m['Copper: expansion coefficient (10\u207b\u2076 per K)']==='number'&&v>2*m['Copper: expansion coefficient (10\u207b\u2076 per K)'],'The single-bond model expands far more than the real crystal, because a bond in a lattice is constrained by its neighbours. The anharmonicity is right in character and wrong in magnitude.'],
+  ['Thermal energy / depth of the bond',v=>v>0.3,'Thermal energy is a sizeable fraction of the bond depth, so the atom is sampling the anharmonic part of the well and the expansion is no longer linear in temperature. Near that point the solid is not far from melting.'],
+  ['Heat capacity (J per mol and K)',v=>v<15,'The heat capacity has dropped well below the classical value, and the expansion coefficient drops with it: both are proportional through the Gruneisen relation. That is why everything stops expanding at low temperature.'],
+  ['Example bond: mean stretching (\u00c5)',(v,p,m)=>Math.abs(v-m['Simple formula for the bond (\u00c5)'])>0.2*v,'The exact average departs from the simple cubic-anharmonicity formula, which only holds while the displacement is small. Expansion is entirely an anharmonic effect: a harmonic crystal would not expand at all.']]});
+
+A('heat-conduction',{page:'solid_crystals',
+ try:'switch to isotopically pure silicon and watch the conductivity rise.',
+ ok:'148 W/mK at room temperature, limited by phonon-phonon scattering.',
+ start:'A phonon mean free path of microns or more, far longer than any electron’s. That is why thin films and superlattices conduct heat so much worse than bulk, and why thermoelectrics are built from them.',
+ rules:[
+  ['Resistance from isotopes and impurities (%)',v=>v>40,'Isotope and impurity scattering now dominates. Isotopically pure silicon-28 conducts heat appreciably better than the natural mixture, and in diamond the effect is dramatic: a few tenths of a per cent of carbon-13 costs tens of per cent of the conductivity.'],
+  ['Resistance from surfaces (%)',v=>v>40,'Boundary scattering dominates, which is the low-temperature regime where the conductivity depends on the size of the crystal rather than on the material. Casimir worked that out, and it is why nanostructuring lowers thermal conductivity so effectively.'],
+  ['Thermal conductivity (W per m and K)',(v,p,m)=>typeof m['Highest value over all temperatures']==='number'&&v>0.5*m['Highest value over all temperatures'],'Near the conductivity maximum, where boundary scattering is fading and umklapp scattering has not yet taken over. Every crystal has such a peak, usually around a tenth of the Debye temperature.'],
+  ['Mean free path of the heat carriers',v=>typeof v==='string'&&(v.indexOf('\u00b5m')>=0||v.indexOf('mm')>=0),'A phonon mean free path of microns or more, far longer than any electron\u2019s. That is why thin films and superlattices conduct heat so much worse than bulk, and why thermoelectrics are built from them.']]});
+
+A('crystal-slip',{page:'solid_crystals',
+ try:'compare the force to move the dislocation with the force to shear the whole plane.',
+ ok:'Moving the dislocation costs eighty times less than shearing every bond at once.',
+ start:'Moving a dislocation costs orders of magnitude less than shearing a whole plane. That is why real metals yield at a thousandth of their theoretical strength, which was the puzzle Taylor, Orowan and Polanyi solved in 1934. A Peierls barrier of a few millielectronvolts, so the dislocation glides almost freely and the metal is soft. Covalent crystals have barriers thousands of times larger, which is why silicon is brittle instead.',
+ rules:[
+  ['Ratio of the two forces',v=>v>20,'Moving a dislocation costs orders of magnitude less than shearing a whole plane. That is why real metals yield at a thousandth of their theoretical strength, which was the puzzle Taylor, Orowan and Polanyi solved in 1934.'],
+  ['Barrier for moving it by one step (meV)',v=>v<10,'A Peierls barrier of a few millielectronvolts, so the dislocation glides almost freely and the metal is soft. Covalent crystals have barriers thousands of times larger, which is why silicon is brittle instead.'],
+  ['Width of the misfit (atoms)',v=>v<3,'A narrow dislocation, which means a large Peierls barrier: the core has to be reconstructed at each step. Width and mobility are inversely related, and that one relation separates ductile metals from brittle ceramics.'],
+  ['Energy of the misfit (meV)',(v,p,m)=>Math.abs(v-m['Formula for a wide misfit (meV)'])<0.05*Math.abs(v),'The numerical energy matches the continuum formula, so the Frenkel-Kontorova chain is in its wide-dislocation limit. The model is a one-dimensional caricature that nonetheless gets the scaling of real dislocation cores right.']]});
 })();
