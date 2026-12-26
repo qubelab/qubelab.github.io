@@ -1,4 +1,4 @@
-/* Literature list. Records with a DOI were checked against Crossref; the 24 without one are books or older journals. */
+/* Literature list. Records with a DOI were checked against Crossref; the 22 without one are books or older journals. */
 Object.assign(QSeq.refs,{
 "alberty1969":{"a": "R. A. Alberty", "t": "Standard Gibbs Free Energy, Enthalpy, and Entropy Changes as a Function of pH and pMg for Several Reactions Involving Adenosine Phosphates", "j": "Journal of Biological Chemistry", "v": "244", "p": "3290–3302", "y": 1969, "d": "10.1016/s0021-9258(18)93127-3"},
 "alon1995":{"a": "R. Alon, D. A. Hammer, T. A. Springer", "t": "Lifetime of the P-selectin-carbohydrate bond and its response to tensile force in hydrodynamic flow", "j": "Nature", "v": "377", "p": "86", "y": 1995, "d": "10.1038/377086a0"},
@@ -88,7 +88,7 @@ Object.assign(QSeq.refs,{
 "footer2007":{"a": "M. J. Footer, J. W. J. Kerssemakers, J. A. Theriot et al.", "t": "Direct measurement of force generation by actin filament polymerization using an optical trap", "j": "Proceedings of the National Academy of Sciences", "v": "104", "p": "2181–2186", "y": 2007, "d": "10.1073/pnas.0607052104"},
 "fricke1925":{"a": "H. Fricke", "t": "The electric capacity of suspensions with special reference to blood", "j": "Journal of General Physiology", "v": "9", "p": "137–152", "y": 1925, "d": "10.1085/jgp.9.2.137"},
 "furth1920":{"a": "R. Fürth", "t": "Die Brownsche Bewegung bei Berücksichtigung einer Persistenz der Bewegungsrichtung. Mit Anwendungen auf die Bewegung lebender Infusorien", "j": "Zeitschrift für Physik", "v": "2", "p": "244–256", "y": 1920, "d": "10.1007/bf01328731"},
-"glynn1985":{"a": "I. M. Glynn", "t": "The Na+,K+-transporting adenosine triphosphatase", "j": "The Enzymes of Biological Membranes, Plenum Press", "v": "3", "p": "35–114", "y": 1985},
+"glynn1985":{"a": "I. M. Glynn", "t": "The Na+,K+-transporting adenosine triphosphatase", "j": "The Enzymes of Biological Membranes, Plenum Press", "v": "3", "p": "35–114", "y": 1985, "d": "10.1007/978-1-4684-4601-2_2"},
 "goldman1943":{"a": "D. E. Goldman", "t": "Potential, impedance, and rectification in membranes", "j": "Journal of General Physiology", "v": "27", "p": "37–60", "y": 1943, "d": "10.1085/jgp.27.1.37"},
 "goldman1967":{"a": "A. J. Goldman, R. G. Cox, H. Brenner", "t": "Slow viscous motion of a sphere parallel to a plane wall—II Couette flow", "j": "Chemical Engineering Science", "v": "22", "p": "653–660", "y": 1967, "d": "10.1016/0009-2509(67)80048-4"},
 "gordonhuxley1966":{"a": "A. M. Gordon, A. F. Huxley, F. J. Julian", "t": "The variation in isometric tension with sarcomere length in vertebrate muscle fibres", "j": "The Journal of Physiology", "v": "184", "p": "170–192", "y": 1966, "d": "10.1113/jphysiol.1966.sp007909"},
@@ -187,7 +187,7 @@ Object.assign(QSeq.refs,{
 "qin1996":{"a": "F. Qin, A. Auerbach, F. Sachs", "t": "Estimating single-channel kinetic parameters from idealized patch-clamp data containing missed events", "j": "Biophysical Journal", "v": "70", "p": "264–280", "y": 1996, "d": "10.1016/s0006-3495(96)79568-1"},
 "ragsdale1994":{"a": "D. S. Ragsdale, J. C. McPhee, T. Scheuer et al.", "t": "Molecular Determinants of State-Dependent Block of Na + Channels by Local Anesthetics", "j": "Science", "v": "265", "p": "1724–1728", "y": 1994, "d": "10.1126/science.8085162"},
 "rall1959":{"a": "W. Rall", "t": "Branching dendritic trees and motoneuron membrane resistivity", "j": "Experimental Neurology", "v": "1", "p": "491–527", "y": 1959, "d": "10.1016/0014-4886(59)90046-9"},
-"rall1977":{"a": "W. Rall", "t": "Core conductor theory and cable properties of neurons", "j": "Handbook of Physiology: The Nervous System, American Physiological Society", "v": "1", "p": "39–97", "y": 1977},
+"rall1977":{"a": "W. Rall", "t": "Core conductor theory and cable properties of neurons", "j": "Handbook of Physiology: The Nervous System, American Physiological Society", "v": "1", "p": "39–97", "y": 1977, "d": "10.1002/cphy.cp010103"},
 "ramadurai2009":{"a": "S. Ramadurai, A. Holt, V. Krasnikov et al.", "t": "Lateral Diffusion of Membrane Proteins", "j": "Journal of the American Chemical Society", "v": "131", "p": "12650–12656", "y": 2009, "d": "10.1021/ja902853g"},
 "rawicz2000":{"a": "W. Rawicz, K. C. Olbrich, T. McIntosh et al.", "t": "Effect of Chain Length and Unsaturation on Elasticity of Lipid Bilayers", "j": "Biophysical Journal", "v": "79", "p": "328–339", "y": 2000, "d": "10.1016/s0006-3495(00)76295-3"},
 "ribbeck2001":{"a": "K. Ribbeck, D. Görlich", "t": "Kinetic analysis of translocation through nuclear pore complexes", "j": "The EMBO Journal", "v": "20", "p": "1320–1330", "y": 2001, "d": "10.1093/emboj/20.6.1320"},

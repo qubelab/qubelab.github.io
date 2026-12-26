@@ -1,4 +1,4 @@
-/* Literature list. Records with a DOI were checked against Crossref; the 20 without one are books or older journals. */
+/* Literature list. Records with a DOI were checked against Crossref; the 19 without one are books or older journals. */
 Object.assign(QSeq.refs,{
 "adzhubei2010":{"a": "I. A. Adzhubei, S. Schmidt, L. Peshkin et al.", "t": "A method and server for predicting damaging missense mutations", "j": "Nature Methods", "v": "7", "p": "248–249", "y": 2010, "d": "10.1038/nmeth0410-248"},
 "akashigojobori2002":{"a": "H. Akashi, T. Gojobori", "t": "Metabolic efficiency and amino acid composition in the proteomes of Escherichia coli and Bacillus subtilis", "j": "Proceedings of the National Academy of Sciences", "v": "99", "p": "3695–3700", "y": 2002, "d": "10.1073/pnas.062526999"},
@@ -126,7 +126,7 @@ Object.assign(QSeq.refs,{
 "hubbard1998":{"a": "S. J. Hubbard", "t": "The structural aspects of limited proteolysis of native proteins", "j": "Biochimica et Biophysica Acta (BBA) - Protein Structure and Molecular Enzymology", "v": "1382", "p": "191–206", "y": 1998, "d": "10.1016/s0167-4838(97)00175-1"},
 "hunter1990":{"a": "C. A. Hunter, J. K. M. Sanders", "t": "The nature of .pi.-.pi. interactions", "j": "Journal of the American Chemical Society", "v": "112", "p": "5525–5534", "y": 1990, "d": "10.1021/ja00170a016"},
 "hurshman2004":{"a": "A. R. Hurshman, J. T. White, E. T. Powers et al.", "t": "Transthyretin Aggregation under Partially Denaturing Conditions Is a Downhill Polymerization", "j": "Biochemistry", "v": "43", "p": "7365–7381", "y": 2004, "d": "10.1021/bi049621l"},
-"hvidt1966":{"a": "A. Hvidt, S. O. Nielsen", "t": "Hydrogen exchange in proteins", "j": "Advances in Protein Chemistry", "v": "21", "p": "287–386", "y": 1966},
+"hvidt1966":{"a": "A. Hvidt, S. O. Nielsen", "t": "Hydrogen exchange in proteins", "j": "Advances in Protein Chemistry", "v": "21", "p": "287–386", "y": 1966, "d": "10.1016/s0065-3233(08)60129-1"},
 "hwang1992":{"a": "C. Hwang, A. J. Sinskey, H. F. Lodish", "t": "Oxidized Redox State of Glutathione in the Endoplasmic Reticulum", "j": "Science", "v": "257", "p": "1496–1502", "y": 1992, "d": "10.1126/science.1523409"},
 "ibarramolero2011":{"a": "B. Ibarra-Molero, J. M. Sanchez-Ruiz", "t": "Differential scanning calorimetry of proteins: an overview and some recent developments", "j": "Advanced Techniques in Biophysics, Springer Series in Biophysics", "v": "10", "p": "27–48", "y": 2006},
 "ioannidis2016":{"a": "N. M. Ioannidis, J. H. Rothstein, V. Pejaver et al.", "t": "REVEL: An Ensemble Method for Predicting the Pathogenicity of Rare Missense Variants", "j": "The American Journal of Human Genetics", "v": "99", "p": "877–885", "y": 2016, "d": "10.1016/j.ajhg.2016.08.016"},
