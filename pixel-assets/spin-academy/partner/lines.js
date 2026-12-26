@@ -10212,4 +10212,770 @@ A('time-to-result',{page:'instr_spectrometer',
   ['Shots needed per point',v=>v>10000,'Ten thousand shots a point or more: signal to noise grows as the square root of time, which is why the last factor of two is always the expensive one.'],
   ['Repetition delay (ms)',v=>v>100,'A repetition delay of a tenth of a second or more makes relaxation, not electronics, the thing that sets how long this takes.']]});
 
+
+A('thermal-noise',{page:'signal_noise',
+ try:'cool the resistor and watch the noise fall as the square root of the temperature.',
+ ok:'The thermal noise of this resistor is small against what you are measuring.',
+ start:'The thermal noise of this resistor is small against what you are measuring.',
+ rules:[
+  ['Voltage noise density (nV/√Hz)',v=>v>100,'Over a hundred nanovolts in each root hertz is a noisy source. The only three levers are resistance, temperature and bandwidth, and bandwidth is usually the cheapest.'],
+  ['Noise voltage in this bandwidth (µV rms)',v=>v>10,'Microvolts of thermal noise: at this resistance and bandwidth the resistor is the measurement, whatever the amplifier does.'],
+  ['Total noise on the capacitor, √(kT/C) (µV)',v=>v>50,'The charge noise on the capacitor does not depend on the resistance at all: only on the temperature and the capacitance. A bigger capacitor is the only cure.'],
+  ['Bandwidth of resistor and capacitor (kHz)',v=>v>1000,'A megahertz of bandwidth from this resistor and capacitor is a great deal more than most measurements need, and every hertz of it carries noise.']]});
+
+A('shot-noise',{page:'signal_noise',
+ try:'raise the photocurrent until the shot noise overtakes the thermal noise of the load.',
+ ok:'The measurement is close to the shot-noise limit, which is the best a detector can do.',
+ start:'The measurement is close to the shot-noise limit, which is the best a detector can do.',
+ rules:[
+  ['Signal to noise in this bandwidth (dB)',v=>v<20,'Under twenty decibels in this bandwidth. Either there is too little light or the load and the amplifier are adding more than the light does.'],
+  ['Electrons per sample of 1/(2B)',v=>v<1000,'Fewer than a thousand electrons a sample is counting statistics territory: the relative noise is one over the square root of that number and nothing else matters.'],
+  ['Shot noise (pA/√Hz)',v=>v>20,'Tens of picoamperes of shot noise in each root hertz, which at this level is the floor the physics sets rather than a fault of the electronics.'],
+  ['Voltage on the resistor (mV)',v=>v>51,'The voltage across the load is past the 2kT/q point, so shot noise now dominates the thermal noise of the resistor. That is why photodiode amplifiers use large feedback resistors.']]});
+
+A('flicker-noise',{page:'signal_noise',
+ try:'move the measurement above the corner frequency and watch the one-over-f part disappear.',
+ ok:'The measurement sits above the corner, where only the white noise is left.',
+ start:'Moving the signal above the corner would improve things several times over. That is the whole argument for modulation: take the signal to a frequency where the amplifier is quiet. The one-over-f part dominates, and averaging for longer does not remove it: there is as much noise in each decade of frequency, however low you go.',
+ rules:[
+  ['Gain from moving the signal above the corner',v=>v>3,'Moving the signal above the corner would improve things several times over. That is the whole argument for modulation: take the signal to a frequency where the amplifier is quiet.'],
+  ['Part of the 1/f noise (nV rms)',v=>v>100,'The one-over-f part dominates, and averaging for longer does not remove it: there is as much noise in each decade of frequency, however low you go.'],
+  ['Noise density at the lower limit (nV/√Hz)',v=>v>1000,'At the lower edge of the band the density is a microvolt in each root hertz. Measurements made down here are made in the worst part of the spectrum.'],
+  ['Noise in the chosen band (nV rms)',v=>v>1000,'A microvolt of noise in the band as chosen. Narrowing the band from below helps far more than narrowing it from above.']]});
+
+A('allan-deviation',{page:'signal_noise',
+ try:'raise the drift and watch the best averaging time move towards shorter times.',
+ ok:'There is a clear best averaging time, and it is long enough to be useful.',
+ start:'There is a clear best averaging time, and it is long enough to be useful.',
+ rules:[
+  ['Best averaging time (s)',v=>v<10,'The best averaging time is only a few seconds: beyond it drift makes the answer worse rather than better, which is the one thing a plain standard deviation never tells you.'],
+  ['Smallest deviation (nT)',v=>v>1,'Even at its best this instrument wanders by a nanotesla or more. That floor, not the white noise, is what limits a long measurement.'],
+  ['Deviation after 1 s of averaging (nT)',v=>v>10,'Ten nanotesla after a second of averaging is a noisy start, and the square root law makes the first improvement the cheapest one you will get.'],
+  ['Length of the record (s)',v=>v<100,'The record is under two minutes, which is too short to say anything about the drift: the last points of an Allan plot need many times their own averaging time.']]});
+
+A('amplifier-noise',{page:'signal_noise',
+ try:'move the source resistance towards the best value and watch the noise figure fall.',
+ ok:'The source resistance is near the best one and the noise figure is small.',
+ start:'The source resistance is near the best one and the noise figure is small.',
+ rules:[
+  ['Noise figure (dB)',v=>v>3,'Three decibels of noise figure means the amplifier is adding as much as the source does. Matching the source resistance to eₙ over iₙ is usually worth more than a better amplifier.'],
+  ['Largest part',v=>typeof v==='string'&&v.indexOf('current')===0,'The current noise dominates, which means the source resistance is too high for this amplifier. A transformer or a different input stage, not a quieter one.'],
+  ['Signal to noise (dB)',v=>v<10,'Under ten decibels of signal to noise. Before changing the amplifier, check whether the source resistance is anywhere near the one it wants.'],
+  ['Noise temperature of the amplifier (K)',v=>v>1000,'A noise temperature in the thousands of kelvin is high: worth comparing with the source before anything is cooled.']]});
+
+A('noise-cascade',{page:'signal_noise',
+ try:'move the first amplifier in front of the cable and watch the noise figure of the chain drop.',
+ ok:'The chain is arranged so that the first stage decides, which is what you want.',
+ start:'The chain is arranged so that the first stage decides, which is what you want.',
+ rules:[
+  ['Largest contribution',v=>typeof v==='string'&&v.indexOf('cable')===0,'The cable in front contributes the most. A passive loss has a noise figure equal to its loss, and nothing downstream can divide it away.'],
+  ['Noise figure of the chain (dB)',v=>v>3,'Three decibels for the whole chain halves the sensitivity. Friis says the first stage dominates: put gain first and loss last.'],
+  ['With amplifier 1 moved before the cable (dB)',v=>v<1,'Moving the first amplifier ahead of the cable would bring the chain under a decibel, which is usually the cheapest improvement available.'],
+  ['Smallest detectable power, S/N = 1 (dBm)',v=>v>-100,'The smallest detectable power is high for a careful measurement; narrowing the bandwidth lowers it ten decibels a decade.']]});
+
+A('signal-averaging',{page:'signal_noise',
+ try:'raise the number of scans and watch the gain follow the square root, until drift stops it.',
+ ok:'Averaging is still buying what the square root law promises.',
+ start:'Averaging is still buying what the square root law promises.',
+ rules:[
+  ['Gain',(v,p,m)=>typeof m['√N']==='number'&&v<0.7*m['√N'],'The gain has fallen well short of the square root of the number of scans, which means drift or a coherent interference is adding in step with the signal.'],
+  ['Limit for endless averaging',v=>v<10,'Even with endless averaging this measurement stops at a modest signal to noise. Something in it is coherent, and time cannot remove it.'],
+  ['Measuring time (s)',v=>v>3600,'More than an hour of averaging, over which the drift you are fighting usually grows faster than the square root you are buying.'],
+  ['Signal to noise of one scan',v=>v<0.05,'The single scan is so far below the noise that thousands of them will be needed: improving one scan is worth the square of improving the count.']]});
+
+A('mains-interference',{page:'signal_noise',
+ try:'set the averaging time to a whole number of mains periods and watch the hum cancel.',
+ ok:'The hum is rejected by the averaging time and little is left at the input.',
+ start:'The hum is larger than the signal before any averaging. Averaging over whole mains periods is free; finding the loop is better. Tens of microvolts of hum at the input. Most of it is usually common mode rather than induced, so look at the earthing before the shielding.',
+ rules:[
+  ['Signal to hum without averaging (dB)',v=>v<0,'The hum is larger than the signal before any averaging. Averaging over whole mains periods is free; finding the loop is better.'],
+  ['Hum at the input (µV rms)',v=>v>50,'Tens of microvolts of hum at the input. Most of it is usually common mode rather than induced, so look at the earthing before the shielding.'],
+  ['Left over from the common mode (µV rms)',v=>v>10,'What the common-mode rejection leaves is the larger part of the hum here, which points at the input stage and the balance of the source, not at the cable.'],
+  ['Hum after averaging (µV rms)',v=>v>1,'The averaging time does not divide the mains period, so the hum survives it. A time of exactly twenty milliseconds, or any multiple, costs nothing and removes it.']]});
+
+A('detection-limit',{page:'signal_noise',
+ try:'raise the number of blanks and watch the decision threshold come down.',
+ ok:'The limits are well defined and this concentration is comfortably above them.',
+ start:'The limits are well defined and this concentration is comfortably above them.',
+ rules:[
+  ['Chance to detect this concentration (%)',v=>v<50,'Less than an even chance of seeing this concentration, which is what a detection limit quoted without a power calculation hides.'],
+  ['False alarms, simulated (%)',v=>v>10,'More than one measurement in ten calls an empty sample positive. The threshold is set too low for the number of blanks behind it.'],
+  ['Limit for a quantitative result, 10 σ (µM)',v=>v>100,'The concentration at which a number may be quoted, rather than a yes or no, is high. Detection and quantitation are different limits and should be given separately.'],
+  ['Detection limit (µM)',v=>v>10,'The detection limit is in the tens of micromolar, which for most analytical work is a starting point rather than an achievement.']]});
+
+A('cross-correlation-noise',{page:'signal_noise',
+ try:'raise the number of averages and watch the cross spectrum settle on the true value.',
+ ok:'Enough averages have been taken for the cross spectrum to mean something.',
+ start:'Ten thousand averages or more for a ten per cent answer: cross-correlation buys sensitivity with time, and the exchange rate is poor. The cross spectrum reaches ten times below what one amplifier could see, which is the whole point of using two of them.',
+ rules:[
+  ['Averages for a 10 % error',v=>v>10000,'Ten thousand averages or more for a ten per cent answer: cross-correlation buys sensitivity with time, and the exchange rate is poor.'],
+  ['Gain in sensitivity against one amplifier',v=>v>10,'The cross spectrum reaches ten times below what one amplifier could see, which is the whole point of using two of them.'],
+  ['Statistical error per point (nV²/Hz)',(v,p,m)=>typeof m['True value of the source (nV²/Hz)']==='number'&&v>m['True value of the source (nV²/Hz)'],'The statistical error is larger than the quantity being measured, so the number on the screen is noise shaped like an answer.'],
+  ['One amplifier shows (nV²/Hz)',v=>v>100,'One amplifier alone sees a hundred times the source, which is exactly the case cross-correlation was invented for.']]});
+
+A('stochastic-resonance',{page:'signal_noise',
+ try:'raise the noise through the best level and watch the signal appear and then wash out again.',
+ ok:'The noise is near the level that helps the signal through the threshold.',
+ start:'Without noise the signal never reaches the threshold and nothing comes out at all. This is the one situation in which adding noise helps.',
+ rules:[
+  ['Without noise',v=>typeof v==='string'&&v.indexOf('nothing')===0,'Without noise the signal never reaches the threshold and nothing comes out at all. This is the one situation in which adding noise helps.'],
+  ['Signal to noise power per sample',(v,p,m)=>typeof m['Signal to noise there']==='number'&&v<0.5*m['Signal to noise there'],'The noise is far from the level that suits this threshold: there is a best amount, and both less and more are worse.'],
+  ['Share of time above the threshold (%)',v=>v>30,'The output is above the threshold a third of the time or more, so the threshold has stopped being a threshold and the effect disappears.'],
+  ['Best noise level (rms)',v=>v>1,'The noise this threshold wants is as large as the signal itself, which is a reminder that the effect is about the barrier, not about the signal.']]});
+
+A('lock-in',{page:'signal_detection',
+ try:'lengthen the time constant and watch the noise bandwidth, and the noise, shrink.',
+ ok:'The detection band is narrow enough to pull this signal clear of the noise.',
+ start:'The detection band is narrow enough to pull this signal clear of the noise.',
+ rules:[
+  ['Signal to noise at the output',v=>v<3,'Under three at the output. A longer time constant narrows the band as one over the time, and the noise falls as its square root.'],
+  ['Time until 99 % of the final value (s)',v=>v>60,'A minute to settle. Every point of a sweep costs this much, which is the price of the narrow band that made the measurement possible.'],
+  ['Hum left at the output (µV)',v=>v>1,'The reference is close enough to the mains or one of its harmonics that hum leaks through the filter. Move the reference to an odd frequency away from fifty hertz.'],
+  ['Noise bandwidth of the filter (Hz)',v=>v>10,'Ten hertz of noise bandwidth is wide for a lock-in: it is passing far more noise than the measurement needs.']]});
+
+A('two-phase-lock-in',{page:'signal_detection',
+ try:'change the phase of the signal and watch X and Y trade places while R stays put.',
+ ok:'The two phases together give an amplitude that does not depend on the phase.',
+ start:'The two phases together give an amplitude that does not depend on the phase.',
+ rules:[
+  ['Output of a single-phase detector (V)',(v,p,m)=>typeof m['Size R (V)']==='number'&&m['Size R (V)']>0&&v<0.7*m['Size R (V)'],'A single-phase detector is losing much of the signal to the phase. Two phases give the size whatever the phase does, which is why nobody builds the single-phase kind any more.'],
+  ['Error from other harmonics (%)',v=>Math.abs(v)>0.5,'Other harmonics are leaking into the reading: a square-wave reference detects the third and fifth harmonics too, at a third and a fifth of the weight.'],
+  ['Phase of the signal against the reference (°)',v=>Math.abs(v)>60,'The signal is more than sixty degrees from the reference, which usually means a filter or a cable in the path rather than anything in the sample.'],
+  ['Quadrature, Y (V)',(v,p,m)=>typeof m['In phase, X (V)']==='number'&&Math.abs(v)>Math.abs(m['In phase, X (V)']),'More of the signal is in quadrature than in phase. Rotating the reference puts it back into X, where it is easier to watch during a sweep.']]});
+
+A('field-modulation',{page:'signal_detection',
+ try:'raise the modulation past a third of the line width and watch the line broaden.',
+ ok:'The modulation is large enough to be worth having and small enough not to distort the line.',
+ start:'The modulation is more than a third of the line width, so the line on the screen is wider than the line in the sample. Signal bought this way is paid for in resolution.',
+ rules:[
+  ['Rule: modulation below a third of the width',v=>typeof v==='string'&&v.indexOf('broken')===0,'The modulation is more than a third of the line width, so the line on the screen is wider than the line in the sample. Signal bought this way is paid for in resolution.'],
+  ['Broadening (%)',v=>v>20,'The line is being broadened by a fifth or more. Any width fitted from this spectrum is the modulation, not the physics.'],
+  ['Signal, relative to the best modulation (%)',v=>v<30,'Under a third of the signal this line could give. The largest signal comes at a modulation of about twice the line width, at the cost of a distorted shape.'],
+  ['Signal to noise',v=>v<3,'Under three. More modulation buys signal up to a point, and past it buys only width.']]});
+
+A('boxcar-integrator',{page:'signal_detection',
+ try:'set the gate to the best width and watch the signal to noise reach its peak.',
+ ok:'The gate is close to the width that collects the most signal for the least noise.',
+ start:'The gate is open for a ten-thousandth of the time, so almost everything the detector sees is thrown away. That is the price of looking only where the signal is.',
+ rules:[
+  ['Signal to noise for all shots',(v,p,m)=>typeof m['Signal to noise with the best gate']==='number'&&v<0.8*m['Signal to noise with the best gate'],'A better gate width would improve this measurement by a fifth or more: too narrow throws away signal, too wide collects noise.'],
+  ['Duty cycle (%)',v=>v<0.01,'The gate is open for a ten-thousandth of the time, so almost everything the detector sees is thrown away. That is the price of looking only where the signal is.'],
+  ['Measuring time (s)',v=>v>3600,'More than an hour of shots. With a duty cycle this low, most of that time the instrument is deliberately deaf.'],
+  ['Signal to noise for one shot',v=>v<0.5,'The single shot is well below the noise, so everything here depends on the number of shots and on the gate being in the right place.']]});
+
+A('photon-counting',{page:'signal_detection',
+ try:'move the discriminator threshold and watch false counts and lost pulses trade against each other.',
+ ok:'The threshold is near its best and the measurement is close to the photon-statistics limit.',
+ start:'The threshold is near its best and the measurement is close to the photon-statistics limit.',
+ rules:[
+  ['False counts from electronic noise (per second)',(v,p,m)=>typeof m['Signal counts']==='number'&&v>0.1*m['Signal counts'],'Electronic noise is contributing more than a tenth of the counts. Raise the threshold: a lost photon costs less than a counted amplifier.'],
+  ['Pulses above the threshold (%)',v=>v<80,'A fifth of the real pulses are below the threshold and never counted, which is a loss of efficiency that no averaging recovers.'],
+  ['Signal to noise',(v,p,m)=>typeof m['Limit by photon statistics']==='number'&&v<0.7*m['Limit by photon statistics'],'The measurement is well short of what the photon statistics allow, so something other than the light is limiting it.'],
+  ['Background counts',(v,p,m)=>typeof m['Signal counts']==='number'&&v>m['Signal counts'],'More background than signal. Counting is still the right method, but the background has to be measured and subtracted with its own uncertainty.']]});
+
+A('dead-time',{page:'signal_detection',
+ try:'raise the true rate and watch the recorded rate saturate.',
+ ok:'The losses are small, so the recorded rate is close to the true one.',
+ start:'More than a tenth of the events are lost in the dead time. The correction is straightforward, but it has to be applied, and it grows without limit. You are working above the rate at which losses stay under a per cent, so every number from here on needs correcting.',
+ rules:[
+  ['Lost events (%)',v=>v>10,'More than a tenth of the events are lost in the dead time. The correction is straightforward, but it has to be applied, and it grows without limit.'],
+  ['Rate for 1 % loss (10⁶ per second)',(v,p,m)=>typeof m['Recorded rate (10⁶ per second)']==='number'&&m['Recorded rate (10⁶ per second)']>v,'You are working above the rate at which losses stay under a per cent, so every number from here on needs correcting.'],
+  ['Statistical error of the rate (%)',v=>v>5,'The counting error alone is several per cent, so the dead-time correction is being applied to a number that is not very well known in the first place.'],
+  ['Largest rate that can be recorded (10⁶ per second)',(v,p,m)=>typeof m['Recorded rate (10⁶ per second)']==='number'&&m['Recorded rate (10⁶ per second)']>0.5*v,'The recorded rate is at least half of what this detector can ever record. Near that ceiling, the recorded rate barely moves however much brighter the source gets.']]});
+
+A('heterodyne-receiver',{page:'signal_detection',
+ try:'move the local oscillator to the other side and watch the image frequency jump.',
+ ok:'The image is far enough away for the first filter to deal with it.',
+ start:'Under twenty decibels of image rejection. Anything at the image frequency arrives with the signal and with equal right; only a filter before the mixer separates them.',
+ rules:[
+  ['Image rejection by the first filter (dB)',v=>v<20,'Under twenty decibels of image rejection. Anything at the image frequency arrives with the signal and with equal right; only a filter before the mixer separates them.'],
+  ['Signal to disturbance (dB)',v=>v<10,'The disturbance is within ten decibels of the signal after both filters, which in practice means it will be visible in every spectrum.'],
+  ['Intermediate frequency (MHz)',v=>v>1000,'A high intermediate frequency puts the image a long way off and makes it easy to filter, at the cost of filters that are harder to make narrow.'],
+  ['Disturbance after both filters',v=>v>0.5,'Half the disturbance survives both filters. Changing the intermediate frequency moves it; filtering harder only shaves it.']]});
+
+A('quadrature-errors',{page:'signal_detection',
+ try:'turn on the four-step phase cycle and watch the ghost and the centre peak collapse.',
+ ok:'The two channels are matched well enough to keep the ghost and the centre glitch down.',
+ start:'A ghost at a few per cent of the signal will be mistaken for a line. A four-step cycle removes in software what trimming never quite removes in hardware. The offset of the two channels puts a peak at the centre of every spectrum, whether or not anything is there.',
+ rules:[
+  ['Ghost at the mirror frequency (% of the signal)',v=>v>2,'A ghost at a few per cent of the signal will be mistaken for a line. A four-step cycle removes in software what trimming never quite removes in hardware.'],
+  ['Peak at zero frequency (% of the signal)',v=>v>5,'The offset of the two channels puts a peak at the centre of every spectrum, whether or not anything is there.'],
+  ['Image rejection from the formula (dB)',v=>v<25,'Under twenty-five decibels of image rejection, which is what a per cent of gain error and a degree of phase error buy you.'],
+  ['Correction',v=>typeof v==='string'&&v.indexOf('None')===0,'No correction is being applied, so what you see is what the hardware gives. Cycling costs time; correcting from a measurement costs nothing but care.']]});
+
+A('matched-filter',{page:'signal_detection',
+ try:'match the filter to the pulse and watch the gain in signal to noise reach its maximum.',
+ ok:'The filter matches the pulse, which is the most signal to noise obtainable.',
+ start:'The filter matches the pulse, which is the most signal to noise obtainable.',
+ rules:[
+  ['Two pulses',v=>typeof v==='string'&&v.indexOf('not resolved')===0,'The filter has smeared the two pulses into one. The matched filter is the best detector of a known shape and the worst way to resolve two of them.'],
+  ['Signal to noise after the filter',v=>v<3,'Under three after filtering, which for a known pulse shape means either too little signal or a filter that does not match it.'],
+  ['Compression factor (time × bandwidth)',v=>v>5,'A time-bandwidth product above five means a chirped or coded pulse, where the filter compresses a long pulse into a short one and the gain comes from the product.'],
+  ['Width of the filtered pulse, about (µs)',v=>v>100,'The filtered pulse is over a hundred microseconds wide, so anything closer than that in time arrives as one event.']]});
+
+A('balanced-detection',{page:'signal_detection',
+ try:'improve the balance between the two detectors and watch the laser noise cancel.',
+ ok:'The balance is good enough that the measurement is close to shot noise.',
+ start:'The laser is ten times noisier than shot noise, which is normal and is exactly what the second detector is there to subtract.',
+ rules:[
+  ['Smallest absorption, balanced (ppm)',(v,p,m)=>typeof m['Limit by shot noise, balanced (ppm)']==='number'&&v>3*m['Limit by shot noise, balanced (ppm)'],'The measurement is several times worse than shot noise, so laser noise is still leaking through: balance, not light, is what to improve.'],
+  ['Balance needed to reach shot noise (dB)',v=>v>40,'Reaching shot noise would need better than forty decibels of balance, which needs matched detectors and a stable splitter rather than careful adjustment.'],
+  ['Laser noise (pA/√Hz)',(v,p,m)=>typeof m['Shot noise of one detector (pA/√Hz)']==='number'&&v>10*m['Shot noise of one detector (pA/√Hz)'],'The laser is ten times noisier than shot noise, which is normal and is exactly what the second detector is there to subtract.'],
+  ['Signal to noise for this sample, balanced',v=>v<10,'Under ten even with balancing. Modulating the absorption, rather than the light, is usually the next step.']]});
+
+A('laser-locking',{page:'signal_detection',
+ try:'raise the modulation past the cavity line width and watch which phase carries the error signal.',
+ ok:'The modulation, the phase and the capture range all suit this cavity.',
+ start:'The modulation, the phase and the capture range all suit this cavity.',
+ rules:[
+  ['Capture range, about ± (MHz)',v=>v<2,'A capture range of a megahertz or two is narrow: the laser has to be brought close by hand before the lock will catch, and any kick will throw it out again.'],
+  ['Power in the carrier (%)',v=>v<40,'Less than two fifths of the power is left in the carrier, so the modulation is deep enough to be costing signal rather than buying slope.'],
+  ['Modulation compared with the line width',v=>typeof v==='string'&&v.indexOf('slow')===0,'The modulation is slower than the cavity, so the error signal appears in the phase at zero rather than at ninety degrees. Demodulating at the wrong phase gives no lock at all.'],
+  ['Limit by shot noise (mHz/√Hz)',v=>v>1000,'The shot-noise limit is above a hertz in each root hertz, which is far from where this technique can reach: more power on the detector is the usual answer.']]});
+
+
+A('sampling-aliasing',{page:'signal_fourier',
+ try:'raise the sampling rate past twice the signal frequency and watch the alias disappear.',
+ ok:'The sampling rate is high enough that what is on the screen is the real frequency.',
+ start:'The frequency on the screen is not the frequency of the signal. Nothing downstream can undo this: the filter has to be in front of the converter. The phase runs backwards, which is the sign of an alias folded from above the Nyquist frequency rather than a real line.',
+ rules:[
+  ['Aliasing',v=>typeof v==='string'&&v.indexOf('yes')===0,'The frequency on the screen is not the frequency of the signal. Nothing downstream can undo this: the filter has to be in front of the converter.'],
+  ['Direction of the phase',v=>typeof v==='string'&&v.indexOf('reversed')===0,'The phase runs backwards, which is the sign of an alias folded from above the Nyquist frequency rather than a real line.'],
+  ['Lowest safe sampling rate (kHz)',v=>v>100,'A hundred kilohertz and more just to sample this safely. Mixing the signal down first is usually cheaper than sampling faster.'],
+  ['Observed frequency (kHz)',(v,p,m)=>typeof m['Half the sampling rate (kHz)']==='number'&&v>0.8*m['Half the sampling rate (kHz)'],'The line sits close to half the sampling rate, where even a good anti-alias filter has little room left to work in.']]});
+
+A('quantization',{page:'signal_fourier',
+ try:'shrink the signal until it uses only a few codes and watch the effective bits collapse.',
+ ok:'The converter is well filled and dithered, so its own noise is not the limit.',
+ start:'Averaging is buying almost no extra bits, which means there is too little noise to dither with. A converter without dither rounds, and rounding does not average away. Under forty decibels from the converter alone, which is where the digitizer rather than the experiment starts to set what you can see.',
+ rules:[
+  ['Codes used by the signal',v=>v<16,'The signal uses fewer than sixteen codes of the converter. Most of the bits you paid for are doing nothing: amplify before digitizing.'],
+  ['Extra bits by averaging uncorrelated noise',v=>v<0.5,'Averaging is buying almost no extra bits, which means there is too little noise to dither with. A converter without dither rounds, and rounding does not average away.'],
+  ['Effective number of bits',(v,p,m)=>typeof m['Ideal at full range, 6.02 n + 1.76 (dB)']==='number'&&v<(m['Ideal at full range, 6.02 n + 1.76 (dB)']-1.76)/6.02-2,'The effective number of bits is two or more below what the converter could give, almost always because the input does not fill it.'],
+  ['Signal to noise (dB)',v=>v<40,'Under forty decibels from the converter alone, which is where the digitizer rather than the experiment starts to set what you can see.']]});
+
+A('fourier-series',{page:'signal_fourier',
+ try:'add harmonics one at a time and watch the overshoot at the jump refuse to shrink.',
+ ok:'Enough harmonics are in the sum to carry nearly all the power of the wave.',
+ start:'The overshoot at the jump stays near nine per cent however many harmonics you add. It is Gibbs’ phenomenon, and it narrows rather than shrinks. The third harmonic carries a third of the fundamental, which is what a square edge costs: sharp corners are expensive in bandwidth.',
+ rules:[
+  ['Overshoot (% of the jump)',v=>v>5,'The overshoot at the jump stays near nine per cent however many harmonics you add. It is Gibbs\u2019 phenomenon, and it narrows rather than shrinks.'],
+  ['Power in the sum (%)',v=>v<90,'Under nine tenths of the power is in the harmonics kept, so the sum on the screen is a sketch of the wave rather than the wave.'],
+  ['Mean value',v=>Math.abs(v)>0.05,'This wave has a mean, so the series needs its constant term: forgetting it is the usual cause of a sum that sits in the wrong place.'],
+  ['Amplitude of the third harmonic',v=>v>0.3,'The third harmonic carries a third of the fundamental, which is what a square edge costs: sharp corners are expensive in bandwidth.']]});
+
+A('window-functions',{page:'signal_fourier',
+ try:'switch from a rectangle to a Hann window and watch the weak line climb out of the leakage.',
+ ok:'The window keeps the leakage low enough to see the weak line beside the strong one.',
+ start:'The weak line is buried in the leakage of the strong one. A window costs a little resolution and buys thirty to sixty decibels of it. Side lobes only thirteen decibels down: that is a rectangular window, which is to say no window at all.',
+ rules:[
+  ['Weak line',v=>typeof v==='string'&&v.indexOf('hidden')===0,'The weak line is buried in the leakage of the strong one. A window costs a little resolution and buys thirty to sixty decibels of it.'],
+  ['Highest side lobe (dB)',v=>v>-20,'Side lobes only thirteen decibels down: that is a rectangular window, which is to say no window at all.'],
+  ['Width of a line, −3 dB (bins)',v=>v>2,'The window is wide enough to blur lines two bins apart into one. Every decibel of side-lobe suppression is paid for in width.'],
+  ['Amplitude read at the nearest bin (strong line)',v=>v<0.8,'A line between bins reads low by more than a fifth with this window: the scalloping loss, which is why amplitudes are read from an interpolated peak.']]});
+
+A('zero-filling',{page:'signal_fourier',
+ try:'add line broadening equal to the natural width and watch the signal to noise peak.',
+ ok:'The weighting is close to matched and the spectrum is finely enough sampled.',
+ start:'The weighting is close to matched and the spectrum is finely enough sampled.',
+ rules:[
+  ['Lines',v=>typeof v==='string'&&v.indexOf('overlapping')===0,'The two lines overlap after this weighting. Sensitivity and resolution pull in opposite directions, and this setting has chosen sensitivity.'],
+  ['Signal left at the end of the record (%)',v=>v>20,'A fifth of the signal is still there when the record stops, so the transform sees a truncated decay and puts wiggles beside every line.'],
+  ['Distance of the points in the spectrum (Hz)',(v,p,m)=>typeof m['Line width after weighting, about (Hz)']==='number'&&v>m['Line width after weighting, about (Hz)']/3,'There are fewer than three points across a line. Zero-filling costs nothing but memory and makes the peak position readable.'],
+  ['Line width after weighting, about (Hz)',(v,p,m)=>typeof m['Natural line width (Hz)']==='number'&&v>2*m['Natural line width (Hz)'],'The weighting has more than doubled the line width. Past the matched filter, each further hertz of broadening costs resolution and buys very little.']]});
+
+A('convolution',{page:'signal_fourier',
+ try:'widen the response and watch the variances add while the area stays fixed.',
+ ok:'The response is narrow enough to leave the shape of the signal recognizable.',
+ start:'The response is asymmetric, so it shifts the peak as well as broadening it. Positions read off this spectrum are biased, not just blurred.',
+ rules:[
+  ['Variance added by the response',(v,p,m)=>typeof m['Variance of the signal']==='number'&&v>m['Variance of the signal'],'The instrument is contributing more width than the signal has. What you are measuring is mostly the instrument, and deconvolution will be fighting noise.'],
+  ['Shift of the centre',v=>Math.abs(v)>0.3,'The response is asymmetric, so it shifts the peak as well as broadening it. Positions read off this spectrum are biased, not just blurred.'],
+  ['Largest difference between direct sum and Fourier product',v=>v>1e-9,'Direct and Fourier convolution are drifting apart, which at this size usually means wrap-around: the record needs padding before the transform.'],
+  ['Area before',(v,p,m)=>typeof m['Area after']==='number'&&Math.abs(v-m['Area after'])>1e-6,'The area has changed, which convolution must not do: that is a sign of truncation at the ends of the record.']]});
+
+A('phase-correction',{page:'signal_fourier',
+ try:'set the constant correction to the one needed and watch the lines turn into absorption.',
+ ok:'The phase is right, so the lines are absorption and the baseline is flat.',
+ start:'A tenth of the spectrum is negative, which is dispersion mixed into absorption. Integrals from here are wrong, and so are widths. The far line is much wider than a properly phased one, which is the signature of a first-order error growing across the spectrum.',
+ rules:[
+  ['Negative part of the spectrum (%)',v=>v>10,'A tenth of the spectrum is negative, which is dispersion mixed into absorption. Integrals from here are wrong, and so are widths.'],
+  ['Observed width of the line at 1700 Hz (Hz)',(v,p,m)=>typeof m['Line width of an absorption line (Hz)']==='number'&&v>1.5*m['Line width of an absorption line (Hz)'],'The far line is much wider than a properly phased one, which is the signature of a first-order error growing across the spectrum.'],
+  ['Correction needed, across the spectrum (°)',v=>Math.abs(v)>180,'More than half a turn of phase across the spectrum: that is a delay before the first sample, and it is better removed in the time domain than corrected afterwards.'],
+  ['Correction needed, constant (°)',v=>Math.abs(v)>20,'There are more than twenty degrees of constant phase error left, which is enough to distort every line in the same way.']]});
+
+A('spectrogram',{page:'signal_fourier',
+ try:'lengthen the pieces and watch time resolution trade against frequency resolution.',
+ ok:'The piece length separates these tones and still follows them in time.',
+ start:'The piece length separates these tones and still follows them in time.',
+ rules:[
+  ['Tones at 150 and 170 Hz',v=>typeof v==='string'&&v.indexOf('not')===0,'The pieces are too short to separate tones twenty hertz apart. Resolution in time and in frequency are one quantity shared out, and this is the cost.'],
+  ['Resolution in time, about (ms)',v=>v>200,'A fifth of a second of time resolution is slow: anything that changes faster than that is smeared across the picture.'],
+  ['Resolution in frequency, about (Hz)',v=>v>60,'Sixty hertz of frequency resolution is coarse. Shorter pieces follow fast changes and lose the ability to tell neighbouring tones apart.'],
+  ['Length of a piece used (ms)',v=>v>500,'Half-second pieces give a fine frequency axis and a time axis so coarse that the whole point of a spectrogram is lost.']]});
+
+A('wavelet-denoising',{page:'signal_fourier',
+ try:'raise the threshold and watch the noise go, then the signal with it.',
+ ok:'The threshold removes most of the noise and keeps the features of the signal.',
+ start:'The threshold removes most of the noise and keeps the features of the signal.',
+ rules:[
+  ['Error after (rms)',(v,p,m)=>typeof m['Error of a moving average of 13 points (rms)']==='number'&&v>m['Error of a moving average of 13 points (rms)'],'A plain moving average is doing better than the wavelet threshold here, which usually means the threshold is set wrongly for the noise.'],
+  ['Wavelets kept (%)',v=>v<2,'Under two per cent of the coefficients survive, so sharp features are being shaved away along with the noise.'],
+  ['Threshold',(v,p,m)=>typeof m['Noise estimated from the finest level']==='number'&&v>5*m['Noise estimated from the finest level'],'The threshold is more than five times the estimated noise, which is well past the universal rule and into throwing signal away.'],
+  ['Error before (rms)',v=>v>1,'The noise is as large as the signal. Denoising will make the picture prettier without making the answer better.']]});
+
+A('envelope-detection',{page:'signal_fourier',
+ try:'raise the modulation frequency until it approaches the carrier and watch the envelope fail.',
+ ok:'The modulation is slow against the carrier, so the analytic envelope is faithful.',
+ start:'The modulation is slow against the carrier, so the analytic envelope is faithful.',
+ rules:[
+  ['Requirement',v=>typeof v==='string'&&v.indexOf('broken')===0,'The modulation is no longer slow against the carrier, so envelope and carrier overlap in frequency and no envelope detector can separate them.'],
+  ['Error of the envelope (rms)',v=>v>0.1,'The envelope is wrong by a tenth of itself. Either the band is too wide or the carrier is too slow for this method.'],
+  ['Error of rectifier and smoothing (rms)',(v,p,m)=>typeof m['Error of the envelope (rms)']==='number'&&v>3*m['Error of the envelope (rms)'],'Rectifying and smoothing is several times worse than the analytic signal here, which is the usual argument for doing it with a Hilbert transform.'],
+  ['Error of the frequency (Hz rms)',v=>v>10,'The instantaneous frequency is noisy to ten hertz, which is what differentiating a phase does to any noise that is present.']]});
+
+A('compressed-sensing',{page:'signal_fourier',
+ try:'switch from random sampling to every second point and watch the reconstruction fail.',
+ ok:'The sampling is random enough and dense enough for the reconstruction to work.',
+ start:'Leaving zeros in the gaps gives an error larger than the signal: this is what the reconstruction has to undo.',
+ rules:[
+  ['Kind of selection',v=>typeof v==='string'&&v.indexOf('Random')!==0,'Regular gaps alias coherently and the reconstruction cannot tell a real line from its ghost. Randomness is not a detail of the method; it is the method.'],
+  ['Error after reconstruction (%)',v=>v>20,'A fifth of error after reconstruction. Either too few points were measured or the spectrum is not as sparse as the method needs.'],
+  ['Time saved (%)',v=>v>90,'Nine tenths of the measurement time saved, which is a remarkable claim and worth checking against a fully sampled spectrum once.'],
+  ['Error with zeros in the gaps (%)',v=>v>100,'Leaving zeros in the gaps gives an error larger than the signal: this is what the reconstruction has to undo.']]});
+
+A('hadamard-transform',{page:'signal_fourier',
+ try:'raise the number of channels and watch the advantage grow as their square root.',
+ ok:'Measuring many channels at once is buying what the multiplex advantage promises.',
+ start:'Measuring many channels at once is buying what the multiplex advantage promises.',
+ rules:[
+  ['Gain in signal to noise',v=>v<1.5,'Barely any advantage: with few channels, or with noise that grows with the signal, multiplexing is not worth the extra arithmetic.'],
+  ['Error, Hadamard',(v,p,m)=>typeof m['Theory for constant noise, (n + 1)/(2√n)']==='number'&&typeof m['Error, one channel at a time']==='number'&&v>m['Error, one channel at a time']/(0.7*m['Theory for constant noise, (n + 1)/(2√n)']),'The measured gain is well short of the theory, which happens as soon as the noise depends on the signal rather than staying constant.'],
+  ['Channels open in each reading',v=>v>16,'More than sixteen channels open at once: the detector sees a large constant level, and any noise proportional to that level eats the advantage.'],
+  ['Readings in both cases',v=>v>32,'Over thirty readings either way. The advantage is in the signal to noise, not in the number of measurements.']]});
+
+A('sigma-delta',{page:'signal_fourier',
+ try:'double the oversampling rate and watch the signal to noise rise by the order of the loop.',
+ ok:'The oversampling and the loop order together give the resolution you want in this band.',
+ start:'Under eight effective bits in the band of interest. More oversampling, or a higher-order loop, buys bits at a known rate. Under forty decibels in the band, which is modest for a converter whose whole purpose is to trade speed for resolution.',
+ rules:[
+  ['Effective number of bits',v=>v<8,'Under eight effective bits in the band of interest. More oversampling, or a higher-order loop, buys bits at a known rate.'],
+  ['Gain per doubling of the rate (dB)',v=>v<5,'Only a first-order loop: three decibels a doubling, which is a slow way to buy resolution. Each extra order adds six.'],
+  ['Signal to noise in the band (dB)',v=>v<40,'Under forty decibels in the band, which is modest for a converter whose whole purpose is to trade speed for resolution.'],
+  ['Band of interest (fraction of the sampling rate)',v=>v>0.02,'The band of interest is a large fraction of the sampling rate, so there is little room to push the quantization noise out of the way.']]});
+
+
+
+
+
+
+
+
+
+
+
+
+
+A('rc-filter',{page:'signal_filters',
+ try:'move the corner towards the signal and watch amplitude and phase suffer together.',
+ ok:'The filter passes the signal and still narrows the noise band usefully.',
+ start:'The filter passes the signal and still narrows the noise band usefully.',
+ rules:[
+  ['Gain at this frequency',v=>v<0.7,'The filter is taking a third of the signal or more. A corner this close costs amplitude and phase together, and the phase is the one usually forgotten.'],
+  ['Phase shift (°)',v=>Math.abs(v)>30,'More than thirty degrees of phase shift at the signal. In a lock-in or inside a feedback loop that matters as much as the amplitude does.'],
+  ['Rise time 10 % to 90 % (µs)',v=>v>1000,'A rise time of a millisecond and more: whatever is quick in the signal is now slow on the screen.'],
+  ['Noise bandwidth, π/2 times the corner (Hz)',v=>v>100000,'A hundred kilohertz of noise bandwidth. Noise grows as its square root, so this filter is letting through far more than the measurement needs.']]});
+
+A('resonant-circuit',{page:'signal_filters',
+ try:'raise the quality factor and watch the gain rise while the band and the dead time pay for it.',
+ ok:'The resonance is sharp enough to help and still wide enough to pass the signal.',
+ start:'Tens of microseconds of dead time after each pulse before the circuit is quiet. That is the same quality factor seen from the time side, and it is why probes are damped.',
+ rules:[
+  ['Dead time until 120 dB down (µs)',v=>v>20,'Tens of microseconds of dead time after each pulse before the circuit is quiet. That is the same quality factor seen from the time side, and it is why probes are damped.'],
+  ['Quality factor',v=>v>300,'A quality factor in the hundreds gives a large voltage gain and a correspondingly long ring-down, and it will drift off frequency with temperature.'],
+  ['Bandwidth (kHz)',v=>v<10,'A band of a few kilohertz: it rejects beautifully, and anything that moves the frequency takes the signal out of the window.'],
+  ['Voltage gain at resonance',v=>v>200,'The resonance multiplies the drive a couple of hundred times. That is where the sensitivity comes from, and the components have to survive it.']]});
+
+A('filter-families',{page:'signal_filters',
+ try:'switch between the families and watch flatness, steepness and settling trade against each other.',
+ ok:'The family and the order chosen suit what this measurement cares about.',
+ start:'The step overshoots by a tenth. Steep filters ring, and if the signal is a pulse a Bessel response is usually the right answer. Over a millisecond to settle to a per cent. In a scan, every point waits this long before it means anything.',
+ rules:[
+  ['Overshoot of a step (%)',v=>v>10,'The step overshoots by a tenth. Steep filters ring, and if the signal is a pulse a Bessel response is usually the right answer.'],
+  ['Damping of the unwanted frequency (dB)',v=>v<20,'Under twenty decibels at the frequency you want gone. A higher order, or a family with steeper skirts, is what buys that.'],
+  ['Time to settle within 1 % (µs)',v=>v>1000,'Over a millisecond to settle to a per cent. In a scan, every point waits this long before it means anything.'],
+  ['Group delay at low frequency (µs)',v=>v>300,'Hundreds of microseconds of group delay. Inside a control loop that delay is what eats the phase margin.']]});
+
+A('operational-amplifier',{page:'signal_filters',
+ try:'raise the gain and watch the bandwidth fall with it, the product staying fixed.',
+ ok:'The gain, the bandwidth and the slew rate asked for all fit inside this amplifier.',
+ start:'The gain, the bandwidth and the slew rate asked for all fit inside this amplifier.',
+ rules:[
+  ['Slew rate limit',v=>typeof v==='string'&&v.indexOf('exceeded')===0,'The slew rate is exceeded, so the sine is coming out as a triangle. This is a large-signal limit and no amount of loop gain repairs it.'],
+  ['Bandwidth with feedback (kHz)',v=>v<10,'Under ten kilohertz with feedback. Gain and bandwidth share one product, and here the gain has taken nearly all of it.'],
+  ['Static gain error (%)',v=>v>0.1,'A tenth of a per cent of error from the finite loop gain alone, before any drift or offset is counted.'],
+  ['Gain at the signal frequency',(v,p,m)=>typeof m['Largest frequency at full amplitude (kHz)']==='number'&&v<10,'There is very little gain left at the signal frequency, which is where distortion and output impedance stop being negligible.']]});
+
+A('transimpedance-amplifier',{page:'signal_filters',
+ try:'add the feedback capacitor and watch the peak flatten and the phase margin recover.',
+ ok:'The feedback resistor and its capacitor suit this photodiode.',
+ start:'Most of the noise is the amplifier’s voltage noise lifted by the detector capacitance, not the resistor. A smaller detector helps more than a larger resistor.',
+ rules:[
+  ['Phase margin (°)',v=>v<45,'Under forty-five degrees of margin: a transimpedance stage with too little feedback capacitance peaks and rings at the worst possible place.'],
+  ['Peak of the gain (dB)',v=>v>3,'The response peaks by more than three decibels, which is the detector capacitance and the feedback resistor resonating together.'],
+  ['Share from the voltage noise of the amplifier (%)',v=>v>80,'Most of the noise is the amplifier\u2019s voltage noise lifted by the detector capacitance, not the resistor. A smaller detector helps more than a larger resistor.'],
+  ['Output noise (mV rms)',v=>v>5,'Millivolts of noise at the output. Worth comparing with the output this photocurrent gives before anything else is changed.']]});
+
+A('transmission-line',{page:'signal_filters',
+ try:'match the far end and watch the reflection and the standing wave collapse.',
+ ok:'The line is matched well enough that little comes back and most power arrives.',
+ start:'Less than seven tenths of the power reaches the load. In a receiving line that is the same fraction of the signal lost before any amplifier sees it. A third of the wave comes back from the load. Whether that matters depends on what is at the other end, which is the whole argument for terminating properly.',
+ rules:[
+  ['Power into the load (%)',v=>v<70,'Less than seven tenths of the power reaches the load. In a receiving line that is the same fraction of the signal lost before any amplifier sees it.'],
+  ['Reflection at the load',v=>Math.abs(v)>0.3,'A third of the wave comes back from the load. Whether that matters depends on what is at the other end, which is the whole argument for terminating properly.'],
+  ['Standing wave ratio',v=>v>3,'A standing wave ratio above three: the impedance seen at the input now depends on the length of the cable, which is rarely what anyone intends.'],
+  ['Echo returns after (ns)',v=>v>100,'The echo comes back a hundred nanoseconds later, so a fast edge arrives twice with a clear gap between the two.']]});
+
+A('tuned-probe',{page:'signal_filters',
+ try:'tune and match until the reflection dips at the frequency you want.',
+ ok:'The probe is tuned and matched, and nearly all the power reaches the coil.',
+ start:'The probe is tuned and matched, and nearly all the power reaches the coil.',
+ rules:[
+  ['Power reaching the coil (%)',v=>v<90,'A tenth or more of the power never reaches the coil. In reception that is the same tenth of the signal, and no amplifier gets it back.'],
+  ['Reflection at the wanted frequency (dB)',v=>v>-10,'Under ten decibels of return loss at the frequency of interest: the probe is tuned somewhere else.'],
+  ['Longer pulse needed because of the mismatch (factor)',v=>v>1.2,'The mismatch costs pulse length, which means more power and more heating for the same turn angle.'],
+  ['Lowest reflection at (MHz)',(v,p,m)=>typeof m['Reflection at the wanted frequency (dB)']==='number'&&m['Reflection at the wanted frequency (dB)']>-20&&v>0,'The dip sits away from the frequency you want. Tuning moves the dip and matching deepens it; they have to be done together.']]});
+
+A('wheatstone-bridge',{page:'signal_filters',
+ try:'unbalance the bridge a long way and watch the linear estimate start to lie.',
+ ok:'The bridge is near balance, where small changes read linearly, and it is not cooking itself.',
+ start:'The bridge output is a hundredth of what a single resistor would give, which is exactly the point: the large constant part has been subtracted away before the amplifier.',
+ rules:[
+  ['Error of the linear estimate (%)',v=>Math.abs(v)>1,'More than a per cent of error in the linear estimate. A bridge is linear only near balance, and this one is being read a long way from it.'],
+  ['Power in one resistor (mW)',v=>v>50,'Tens of milliwatts in the sensor: the excitation is heating what it is measuring, which for a resistance thermometer is the classic self-inflicted error.'],
+  ['Bridge output (mV)',v=>Math.abs(v)<0.05,'Under a twentieth of a millivolt out of the bridge, which asks a great deal of the amplifier behind it, above all of its offset drift.'],
+  ['Voltage on the single resistor for comparison (mV)',(v,p,m)=>typeof m['Bridge output (mV)']==='number'&&Math.abs(m['Bridge output (mV)'])>0&&v>100*Math.abs(m['Bridge output (mV)']),'The bridge output is a hundredth of what a single resistor would give, which is exactly the point: the large constant part has been subtracted away before the amplifier.']]});
+
+A('digital-filters',{page:'signal_filters',
+ try:'raise the smoothing and watch the noise go, then the signal blur with it.',
+ ok:'The filter removes most of the noise without visibly blurring the signal.',
+ start:'The filter removes most of the noise without visibly blurring the signal.',
+ rules:[
+  ['Blurring of the signal itself (rms)',(v,p,m)=>typeof m['Error after filtering (rms)']==='number'&&v>0.5*m['Error after filtering (rms)'],'Half of what is left is the filter\u2019s own blurring rather than noise, so smoothing harder will make the answer worse, not better.'],
+  ['Delay in real time (samples)',v=>v>30,'Tens of samples of delay. Off-line that is harmless because the record can be shifted back; in a control loop it is phase margin spent.'],
+  ['White noise passed (%)',v=>v>50,'Half the white noise still passes, so the filter is barely narrowing the band it was put there to narrow.'],
+  ['Error after filtering (rms)',(v,p,m)=>typeof m['Error before filtering (rms)']==='number'&&v>0.5*m['Error before filtering (rms)'],'Filtering has improved the error by less than half, which for this much blurring is a poor exchange.']]});
+
+A('pid-control',{page:'signal_filters',
+ try:'raise the gain until it oscillates, then back off and add integral action.',
+ ok:'The loop is stable, settles without much ringing and holds its setpoint.',
+ start:'Proportional action alone would leave more than a kelvin of offset. That is what integral action is for, and it costs phase margin to add.',
+ rules:[
+  ['State',v=>typeof v==='string'&&v.indexOf('oscillates')===0,'The loop is oscillating. The delay in the plant is almost always what eats the margin: lower the gain, or slow the loop until the phase comes back.'],
+  ['Overshoot (%)',v=>v>20,'The loop overshoots by a fifth or more. Some derivative action, or less proportional gain, is the usual cure.'],
+  ['Offset with proportional control alone (K)',v=>Math.abs(v)>1,'Proportional action alone would leave more than a kelvin of offset. That is what integral action is for, and it costs phase margin to add.'],
+  ['Phase margin (°)',v=>v<45,'Under forty-five degrees of phase margin: this loop will ring after every disturbance and will not tolerate a slower plant.']]});
+
+A('phase-locked-loop',{page:'signal_filters',
+ try:'widen the loop and watch which noise the output inherits.',
+ ok:'The loop is locked, with jitter close to what the linear theory predicts.',
+ start:'The loop is locked, with jitter close to what the linear theory predicts.',
+ rules:[
+  ['State',v=>typeof v==='string'&&v.indexOf('not')===0,'The loop is not locked. Either the reference is outside the pull-in range or the loop is too narrow to catch it: bring it closer before widening.'],
+  ['Cycles slipped',v=>v>0.5,'Cycles are being slipped, so the phase at the output bears no fixed relation to the reference and any phase-sensitive measurement is ruined.'],
+  ['Phase jitter after locking (rad rms)',v=>v>0.1,'More than a tenth of a radian of jitter, which is several degrees of scatter between shots.'],
+  ['Phase noise added by multiplication (dB)',v=>v>20,'Multiplication has added twenty decibels of phase noise, twenty log of the factor, which is the unavoidable cost of making a high frequency from a low one.']]});
+
+
+A('current-loop',{page:'signal_coils',
+ try:'move out along the axis and watch the dipole formula become true.',
+ ok:'You are far enough out that the dipole formula describes the loop well.',
+ start:'The dipole formula is wrong by more than a tenth here: it is a far-field approximation, and close to the loop only the full expression will do.',
+ rules:[
+  ['Error of the dipole formula on the axis (%)',v=>v>10,'The dipole formula is wrong by more than a tenth here: it is a far-field approximation, and close to the loop only the full expression will do.'],
+  ['Field at the centre (µT)',v=>v>100000,'A field of a tenth of a tesla from a single loop means a great deal of current, and the heat goes up as its square.'],
+  ['Magnetic moment (A m²)',v=>v>100,'A large moment: it is what the field of a distant observer depends on, and also what any nearby ferromagnetic object will feel.'],
+  ['Field along the axis, B_z (µT)',(v,p,m)=>typeof m['Field at the centre (µT)']==='number'&&m['Field at the centre (µT)']>0&&Math.abs(v)<0.05*m['Field at the centre (µT)'],'You are far enough out that the field has fallen to a twentieth of its value at the centre, which is where the inverse-cube law takes over.']]});
+
+A('helmholtz-coil',{page:'signal_coils',
+ try:'move the spacing away from the radius and watch the uniformity fall apart.',
+ ok:'The pair is at the Helmholtz spacing and uniform over the sample.',
+ start:'The pair is at the Helmholtz spacing and uniform over the sample.',
+ rules:[
+  ['Largest deviation in the sample (ppm)',v=>v>1000,'More than a thousand parts per million across the sample. The Helmholtz condition cancels the second derivative only at exactly one spacing.'],
+  ['Power (W)',v=>v>100,'A hundred watts in the windings. That is heat in the sample space, drift in the field, and usually a cooling problem rather than an electrical one.'],
+  ['Current density in the wire (A/mm²)',v=>v>5,'Over five amperes a square millimetre: thick wire in free air can take this, a tight winding usually cannot.'],
+  ['Field per ampere (mT/A)',v=>v<0.05,'A low field per ampere means every milli­tesla costs current, heat and stability. Smaller coils or more turns are the levers.']]});
+
+A('solenoid',{page:'signal_coils',
+ try:'lengthen the coil and watch the long-coil formula and the real field agree.',
+ ok:'The coil is long enough for the simple formula and uniform over the sample.',
+ start:'The coil is long enough for the simple formula and uniform over the sample.',
+ rules:[
+  ['Change over the sample, along the axis (ppm)',v=>v>1000,'More than a thousand parts per million of change across the sample, which is a short coil seen from the inside. Length, not turns, is the cure.'],
+  ['Power (W)',v=>v>500,'Hundreds of watts: at this point the coil is a heater that happens to make a field, and water cooling is the usual answer.'],
+  ['Field in the centre (mT)',(v,p,m)=>typeof m['Long-coil formula μ₀NI/l (mT)']==='number'&&m['Long-coil formula μ₀NI/l (mT)']>0&&v<0.9*m['Long-coil formula μ₀NI/l (mT)'],'The real field is well below the long-coil formula, which is exactly the end correction: the simple formula assumes a coil of infinite length.'],
+  ['Stored energy (J)',v=>v>100,'Over a hundred joules stored in the field. That energy has to go somewhere when the current is switched off, which is what the driver has to survive.']]});
+
+A('gradient-coil',{page:'signal_coils',
+ try:'raise the current and watch the spread of frequencies and the resolution together.',
+ ok:'The gradient is strong enough to resolve what you want over the useful region.',
+ start:'The gradient is strong enough to resolve what you want over the useful region.',
+ rules:[
+  ['Error below 5 % up to (radii)',v=>v<0.4,'The gradient is linear over less than half a radius, so anything further out is encoded wrongly. A Maxwell pair is linear only near the centre.'],
+  ['Resolution in position (mm)',v=>v>1,'A resolution of a millimetre or worse. A stronger gradient improves it in proportion, until the line width or the bandwidth of the receiver sets the limit.'],
+  ['Spread of proton frequencies in the sample (kHz)',v=>v>500,'Hundreds of kilohertz across the sample: the receiver has to take all of it, and the pulses have to be short enough to excite it.'],
+  ['Gradient per ampere (mT/m/A)',v=>v<1,'A weak gradient per ampere, so every improvement in resolution is paid for in current, heat and switching time.']]});
+
+A('electromagnet',{page:'signal_coils',
+ try:'raise the current until the iron saturates and watch the field stop following.',
+ ok:'The iron is doing its work and the gap carries most of the magnetomotive force.',
+ start:'The iron is doing its work and the gap carries most of the magnetomotive force.',
+ rules:[
+  ['Share of the ampere-turns used by the iron (%)',v=>v>20,'A fifth or more of the ampere-turns is being spent inside the iron rather than in the gap, which is the sign of a yoke on its way to saturation.'],
+  ['Field in the yoke (T)',v=>v>1.8,'Above about one and a half tesla the iron saturates and further current buys almost nothing. Beyond that only air-cored or superconducting magnets help.'],
+  ['Force between the poles (N/cm²)',v=>v>200,'Hundreds of newtons a square centimetre pulling the poles together. The gap closes if the frame is not stiff, and the field changes with it.'],
+  ['Permeability of the iron in use',v=>v<100,'The permeability has collapsed, which means the iron is deep in saturation and is behaving much like air.']]});
+
+A('skin-effect',{page:'signal_coils',
+ try:'raise the frequency and watch the current retreat to the surface.',
+ ok:'The conductor is thin enough against the skin depth for the resistance to stay near its direct-current value.',
+ start:'The conductor is thin enough against the skin depth for the resistance to stay near its direct-current value.',
+ rules:[
+  ['Increase (factor)',v=>v>2,'The resistance has more than doubled, so most of the copper is carrying nothing. Litz wire or a thin strip is the usual answer.'],
+  ['Radius / skin depth',v=>v>3,'The wire is several skin depths thick: only a shell at the surface conducts, and making it thicker changes almost nothing.'],
+  ['Skin depth (µm)',v=>v<10,'A skin depth of a few micrometres, which is also why a plated surface works as well as a solid one at this frequency.'],
+  ['Thickness of a shield for 40 dB (µm)',v=>v>10000,'A shield of a centimetre for forty decibels: at low frequency, shielding by conduction stops being practical and the answer is high-permeability material instead.']]});
+
+A('magnetic-shielding',{page:'signal_coils',
+ try:'split the same thickness into two shells and watch the shielding factor multiply.',
+ ok:'The shells are not saturated and they multiply as they should.',
+ start:'Two shells beat one of the same total thickness by a wide margin, because their factors multiply rather than add. This is why shields are nested.',
+ rules:[
+  ['State of the outer shell',v=>typeof v==='string'&&v.indexOf('saturated:')===0,'The outer shell is saturated, so the shield has stopped working altogether. Mu-metal gives up near one tesla; an outer shell of plain steel takes the strain off it.'],
+  ['One shell with the same amount of thickness',(v,p,m)=>typeof m['Shielding factor']==='number'&&m['Shielding factor']>10*v,'Two shells beat one of the same total thickness by a wide margin, because their factors multiply rather than add. This is why shields are nested.'],
+  ['Shielding factor',v=>v<100,'Under a hundredfold. Either the material has too little permeability at this field or the shell is too thin for its radius.'],
+  ['Field inside (nT)',v=>v>1,'More than a nanotesla left inside, which is a great deal if what you are measuring is biomagnetic.']]});
+
+A('coil-driver',{page:'signal_coils',
+ try:'raise the switching voltage and watch the rise time fall in proportion.',
+ ok:'The driver can change this field as fast as the experiment needs.',
+ start:'A millisecond to change the field. The inductance and the resistance set this; only more voltage, or a lower inductance, makes it faster.',
+ rules:[
+  ['Rise time 10 % to 90 % (µs)',v=>v>1000,'A millisecond to change the field. The inductance and the resistance set this; only more voltage, or a lower inductance, makes it faster.'],
+  ['Heat in coil and resistor while on (W)',v=>v>100,'A hundred watts while the current is on, which is heat in the coil and drift in everything near it.'],
+  ['Stored energy (mJ)',v=>v>100,'A hundred millijoules in the field. Switching it off puts all of that into the driver, which is what the snubber or the clamp has to absorb.'],
+  ['Fastest change of the field (mT/ms)',v=>v<1,'A millitesla a millisecond is slow for a field jump. Experiments that need a sudden change need a driver with voltage in reserve, not more current.']]});
+
+A('field-compensation',{page:'signal_coils',
+ try:'calibrate the misalignment away and watch the residual field go to zero.',
+ ok:'The three axes are calibrated and the residual field is small.',
+ start:'Ignoring the misalignment of the coils leaves half a microtesla or more. Three axes that are not quite orthogonal cannot be nulled by setting each in turn.',
+ rules:[
+  ['Field left if the misalignment is ignored (µT)',v=>v>0.5,'Ignoring the misalignment of the coils leaves half a microtesla or more. Three axes that are not quite orthogonal cannot be nulled by setting each in turn.'],
+  ['Suppression of the disturbance (dB)',v=>v<20,'Under twenty decibels of suppression of the moving disturbance. A feed-forward loop can only cancel what its sensor sees in time.'],
+  ['Disturbance left (µT)',v=>v>0.1,'A tenth of a microtesla of disturbance remains, which for a zero-field experiment is a great deal.'],
+  ['Currents north, east, down (A)',(v,p,m)=>typeof v==='string'&&/[-−]?\d+(\.\d+)?/.test(v)&&Math.max(...v.split(',').map(x=>Math.abs(+x.replace('−','-'))))>5,'Several amperes in the compensation coils: that is heat and drift right next to the sample, and a sign that the coils are too small for the field being cancelled.']]});
+
+A('hall-sensor',{page:'signal_coils',
+ try:'raise the bias current and watch the sensitivity and the heating rise together.',
+ ok:'The sensor is sensitive enough here without cooking itself.',
+ start:'The offset is worth more than a millitesla of field. It drifts with temperature, which is why Hall probes are zeroed in a known field and read quickly.',
+ rules:[
+  ['Offset as a field (mT)',v=>v>1,'The offset is worth more than a millitesla of field. It drifts with temperature, which is why Hall probes are zeroed in a known field and read quickly.'],
+  ['Power in the plate (mW)',v=>v>10,'Tens of milliwatts in a small plate: the sensitivity rises with current and so does the drift, and the second usually wins.'],
+  ['Smallest field, noise only (µT)',v=>v>10,'Tens of microtesla of noise floor, which is far above what a fluxgate or an induction coil gives. Hall probes are for strong fields.'],
+  ['Hall angle (°)',v=>Math.abs(v)>30,'A large Hall angle means the field is no longer a small perturbation, and the simple linear relation between voltage and field starts to bend.']]});
+
+A('fluxgate',{page:'signal_coils',
+ try:'raise the drive until the core saturates fully each cycle and watch the second harmonic appear.',
+ ok:'The core saturates each cycle and the second harmonic tracks the field.',
+ start:'The core saturates each cycle and the second harmonic tracks the field.',
+ rules:[
+  ['Core',v=>typeof v==='string'&&v.indexOf('not saturated')===0,'The core is not being driven into saturation, so there is no even-harmonic signal to speak of. Deep saturation on both sides is the whole working principle.'],
+  ['Drive / saturation',v=>v>50,'The drive is fifty times what saturation needs: the signal stops growing and the power, the heating and the pickup do not.'],
+  ['Sensitivity at zero field (mV/µT)',v=>v<1,'Under a millivolt a microtesla, which puts the burden on the amplifier that follows rather than on the sensor.'],
+  ['Odd harmonics in the sum (mV)',(v,p,m)=>typeof m['Second harmonic of the output (mV)']==='number'&&Math.abs(v)>0.1*Math.abs(m['Second harmonic of the output (mV)']),'Odd harmonics are leaking into the output at a tenth of the signal. They carry the drive, not the field, and the detector has to reject them.']]});
+
+A('induction-coil',{page:'signal_coils',
+ try:'move the frequency towards the best one and watch the smallest detectable field fall.',
+ ok:'The coil is being used near its best frequency, below its own resonance.',
+ start:'The coil would be several times more sensitive at its best frequency. An induction coil senses the rate of change, so its sensitivity rises with frequency until its own resonance stops it. The working frequency is above the coil’s own resonance, where the winding behaves as a capacitor and the signal falls away.',
+ rules:[
+  ['Smallest field (fT/√Hz)',(v,p,m)=>typeof m['Smallest field there (fT/√Hz)']==='number'&&m['Smallest field there (fT/√Hz)']>0&&v>3*m['Smallest field there (fT/√Hz)'],'The coil would be several times more sensitive at its best frequency. An induction coil senses the rate of change, so its sensitivity rises with frequency until its own resonance stops it.'],
+  ['Resonance of the coil (kHz)',(v,p,m)=>typeof m['Best frequency (kHz)']==='number'&&v<m['Best frequency (kHz)'],'The working frequency is above the coil\u2019s own resonance, where the winding behaves as a capacitor and the signal falls away.'],
+  ['Induced voltage (µV)',v=>v<1,'Under a microvolt out of the coil, which is where the voltage noise of the first amplifier decides everything.'],
+  ['Resistance (Ω)',v=>v>1000,'A kilohm of winding resistance brings its own Johnson noise, which is often what limits a coil with many fine turns.']]});
+
+A('squid',{page:'signal_coils',
+ try:'set the screening parameter near one and watch the voltage swing reach its largest.',
+ ok:'The loop is near its best screening and thermal parameters, where the swing is largest.',
+ start:'The loop is near its best screening and thermal parameters, where the swing is largest.',
+ rules:[
+  ['Output',v=>typeof v==='string'&&v.indexOf('periodic')===0,'The output is periodic in the flux, so only changes below half a flux quantum can be read directly. A flux-locked loop makes it linear over any range.'],
+  ['Thermal parameter 2πk_BT/(I₀Φ₀)',v=>v>0.2,'Thermal fluctuations are washing out the modulation. This is why these devices are run far below the critical temperature of the junctions.'],
+  ['Screening parameter 2LI₀/Φ₀',v=>v>3,'A screening parameter well above one flattens the modulation: the loop screens its own flux, and the voltage swing collapses.'],
+  ['Flux noise (10⁻⁶ flux quanta/√Hz)',v=>v>10,'Ten micro flux quanta in each root hertz is poor for this kind of device, and it is usually the readout rather than the loop that is responsible.']]});
+
+
+A('linear-regression',{page:'signal_data',
+ try:'add curvature to the data and watch the residuals fall into a pattern.',
+ ok:'The line fits, the residuals look random and the slope is well determined.',
+ start:'The slope is uncertain by a fifth of itself. A wider range of x improves this faster than more points do.',
+ rules:[
+  ['Pattern in the residuals',v=>typeof v==='string'&&v.indexOf('yes')===0,'The residuals have a pattern, so a straight line is the wrong model here. An R² close to one does not rescue that: look at the residuals, always.'],
+  ['R²',v=>v<0.5,'Under half the variance explained. R² is a weak summary at the best of times, and this low it says the line carries little of the data.'],
+  ['Error of the slope (±, chosen confidence)',(v,p,m)=>typeof m['Slope']==='number'&&Math.abs(m['Slope'])>0&&v>0.2*Math.abs(m['Slope']),'The slope is uncertain by a fifth of itself. A wider range of x improves this faster than more points do.'],
+  ['Durbin–Watson number of the residuals',v=>v<1.2,'The Durbin–Watson number is well below two, so consecutive residuals are correlated: the errors are not independent and the quoted uncertainties are too small.']]});
+
+A('nonlinear-fit',{page:'signal_data',
+ try:'start the fit far from the truth and watch it settle into the wrong valley.',
+ ok:'The fit found the right valley and all parameters came out with errors.',
+ start:'The fit found the right valley and all parameters came out with errors.',
+ rules:[
+  ['Result',v=>typeof v==='string'&&v.indexOf('stuck')===0,'The fit has settled in a wrong valley. Nonlinear fitting is local: the starting values are part of the method, not a formality.'],
+  ['Error of: time constant',(v,p,m)=>typeof m['Time constant']==='number'&&Math.abs(m['Time constant'])>0&&v>0.2*Math.abs(m['Time constant']),'The time constant is uncertain by a fifth. Usually the record is too short: a decay has to be followed well past one time constant to be measured.'],
+  ['Time constant',(v,p,m)=>typeof m['True time constant']==='number'&&Math.abs(v-m['True time constant'])>0.2*m['True time constant'],'The fitted time constant is more than a fifth away from the true one, which with this much noise means the fit is being pulled by the baseline.'],
+  ['Scatter of the residuals',v=>v>0.3,'The residuals are large, so either the noise is high or the model is missing a component. Look at their shape before adding one.']]});
+
+A('error-propagation',{page:'signal_data',
+ try:'raise the errors until the simple rule stops agreeing with the simulation.',
+ ok:'The errors are small enough for the simple rule to hold.',
+ start:'One variable contributes nine tenths of the error, so that is the only one worth measuring better. The rest is wasted effort.',
+ rules:[
+  ['Simple rule',v=>typeof v==='string'&&v.indexOf('errors too large')===0,'The errors are too large for the linear rule: the propagated formula assumes small, symmetric errors, and the simulation shows a skewed distribution instead.'],
+  ['Relative error (%)',v=>v>50,'Half the value or more. Once the uncertainty is this large, quoting a single number with a plus and minus is misleading however it was computed.'],
+  ['Share of y (%)',v=>v>90,'One variable contributes nine tenths of the error, so that is the only one worth measuring better. The rest is wasted effort.'],
+  ['Simulation: 68 % range, upper side',(v,p,m)=>typeof m['Simulation: 68 % range, lower side']==='number'&&m['Simulation: 68 % range, lower side']>0&&v>1.3*m['Simulation: 68 % range, lower side'],'The distribution is clearly lopsided: the upper and lower sides differ by a third, which no symmetric plus-or-minus can express.']]});
+
+A('confidence-region',{page:'signal_data',
+ try:'watch how correlated the two parameters are, and how much the error shrinks if one is known.',
+ ok:'The two parameters are determined well enough to be quoted separately.',
+ start:'The two parameters are almost completely correlated, so their individual errors mean very little: only the combination is determined, and the ellipse shows which one.',
+ rules:[
+  ['Correlation of the two',v=>Math.abs(v)>0.9,'The two parameters are almost completely correlated, so their individual errors mean very little: only the combination is determined, and the ellipse shows which one.'],
+  ['Error if the other parameter were known (±)',(v,p,m)=>typeof m['Error of the slope (±)']==='number'&&v>0&&m['Error of the slope (±)']>3*v,'Knowing the other parameter would shrink this error several times over. That gap is the correlation, and it is what a one-parameter error bar hides.'],
+  ['Rise of χ² for both together',v=>v>5,'A large rise is needed to bound both parameters at once. Joint regions are always wider than the separate error bars suggest, which is why they are quoted for pairs.'],
+  ['Error of the slope (±)',(v,p,m)=>typeof m['Slope']==='number'&&Math.abs(m['Slope'])>0&&v>0.2*Math.abs(m['Slope']),'The slope alone is uncertain by a fifth, before the correlation with the intercept is even considered.']]});
+
+A('model-selection',{page:'signal_data',
+ try:'raise the degree and watch the fit improve while the error on new data gets worse.',
+ ok:'The criteria agree on a degree, and it is not the one that fits these data best.',
+ start:'The best-fitting degree is far above what cross-validation chooses, which is the usual reminder that a smaller residual is not a better model.',
+ rules:[
+  ['Error on new data (rms)',(v,p,m)=>typeof m['Error on the data used (rms)']==='number'&&v>1.5*m['Error on the data used (rms)'],'The model does half again as badly on new data as on the data it was fitted to, which is overfitting, plainly measured.'],
+  ['Degree chosen by AIC',(v,p,m)=>typeof m['Degree chosen by BIC']==='number'&&v>m['Degree chosen by BIC']+1,'The two criteria disagree by more than one degree. They are answering different questions: BIC looks for the true model, AIC for the best prediction.'],
+  ['Degree with the best fit to these data',(v,p,m)=>typeof m['Degree chosen by cross-validation']==='number'&&v>m['Degree chosen by cross-validation']+2,'The best-fitting degree is far above what cross-validation chooses, which is the usual reminder that a smaller residual is not a better model.'],
+  ['F-test: p-value of the last parameter',v=>v>0.05,'The last parameter does not pay for itself: on this evidence it could easily be zero, and it should come out of the model.']]});
+
+A('robust-fit',{page:'signal_data',
+ try:'add a few wild points and watch least squares swing while the robust fit holds.',
+ ok:'The two fits agree, so there is nothing here that least squares cannot handle.',
+ start:'The ordinary standard deviation is more than twice the robust estimate from the median, which is a clear sign of outliers rather than of noise.',
+ rules:[
+  ['Slope, least squares',(v,p,m)=>typeof m['True slope']==='number'&&Math.abs(v-m['True slope'])>0.2*Math.abs(m['True slope']),'Least squares has been dragged a fifth away from the truth. The square in the name is why: one far-off point counts as much as twenty good ones.'],
+  ['Wild points',v=>v>10,'More than a tenth of the data are wild. Past this, even a robust method starts to break and the right answer is to find out why they are there.'],
+  ['Noise, standard deviation of the residuals',(v,p,m)=>typeof m['Noise, from the median']==='number'&&m['Noise, from the median']>0&&v>2*m['Noise, from the median'],'The ordinary standard deviation is more than twice the robust estimate from the median, which is a clear sign of outliers rather than of noise.'],
+  ['Slope, robust',(v,p,m)=>typeof m['True slope']==='number'&&Math.abs(v-m['True slope'])>0.1*Math.abs(m['True slope']),'Even the robust fit is off by a tenth, so the contamination is beyond what down-weighting can absorb.']]});
+
+A('bootstrap',{page:'signal_data',
+ try:'draw more data sets and watch the interval settle.',
+ ok:'Enough resamples have been drawn for the interval to be stable.',
+ start:'Enough resamples have been drawn for the interval to be stable.',
+ rules:[
+  ['Different data sets drawn',v=>v<500,'Under five hundred resamples: enough for an error bar, too few for the ends of a ninety-five per cent interval, which need the tails.'],
+  ['Bias',(v,p,m)=>typeof m['Error from the bootstrap (±)']==='number'&&m['Error from the bootstrap (±)']>0&&Math.abs(v)>0.25*m['Error from the bootstrap (±)'],'The bias is a sizeable fraction of the error, which for a statistic like this one is worth correcting rather than ignoring.'],
+  ['Error from the bootstrap (±)',(v,p,m)=>typeof m['Error from the textbook formula (±)']==='number'&&m['Error from the textbook formula (±)']>0&&Math.abs(v-m['Error from the textbook formula (±)'])>0.3*m['Error from the textbook formula (±)'],'The bootstrap and the textbook formula differ by a third, which usually means the assumptions behind the formula do not hold for these data.'],
+  ['Interval, upper end',(v,p,m)=>typeof m['Interval, lower end']==='number'&&typeof m['Mean of the data']==='number'&&Math.abs(v-m['Mean of the data'])>1.5*Math.abs(m['Mean of the data']-m['Interval, lower end']),'The interval is clearly lopsided about the estimate, which is exactly the case where resampling earns its keep.']]});
+
+A('savitzky-golay',{page:'signal_data',
+ try:'widen the window past the peak and watch the height collapse.',
+ ok:'The window smooths well and still keeps the height of the narrow peak.',
+ start:'A plain moving average would cost fifteen points of peak height more than this filter does, which is the whole reason to fit polynomials instead of averaging.',
+ rules:[
+  ['Height of the narrow peak left (%)',v=>v<80,'A fifth of the peak height has been smoothed away. Any amplitude read from this is low, and the width is too wide to match.'],
+  ['Window / width of the peak',v=>v>2,'The window is more than twice the width of the peak. A polynomial filter keeps areas and moments only while the window is shorter than the feature.'],
+  ['Noise passed (factor)',v=>v>0.7,'The filter is passing most of the noise, so it is barely doing anything: a wider window, or a lower polynomial order, would smooth more.'],
+  ['The same with a plain average (%)',(v,p,m)=>typeof m['Height of the narrow peak left (%)']==='number'&&m['Height of the narrow peak left (%)']>v+15,'A plain moving average would cost fifteen points of peak height more than this filter does, which is the whole reason to fit polynomials instead of averaging.']]});
+
+A('baseline-correction',{page:'signal_data',
+ try:'make the background steeper and watch the fitted areas drift.',
+ ok:'The background is removed well and the areas come out close to the truth.',
+ start:'The background is removed well and the areas come out close to the truth.',
+ rules:[
+  ['Error of the area (%)',v=>Math.abs(v)>10,'The areas are wrong by a tenth or more, which almost always comes from the baseline rather than from the peaks.'],
+  ['Error of the background (rms)',v=>v>0.1,'The background is poorly described. A wandering baseline under a weak peak is the single most common source of a wrong integral.'],
+  ['Height of the tallest peak',(v,p,m)=>typeof m['True height']==='number'&&Math.abs(v-m['True height'])>0.1*m['True height'],'The fitted height is a tenth away from the truth: the correction is eating into the peak or leaving part of the background under it.'],
+  ['Total area of the peaks',(v,p,m)=>typeof m['True area']==='number'&&m['True area']>0&&v<0.8*m['True area'],'A fifth of the area has been subtracted away with the background, which is what happens when the baseline is fitted through the feet of the peaks.']]});
+
+A('peak-overlap',{page:'signal_data',
+ try:'move the peaks together until the dip disappears and see whether the fit still resolves them.',
+ ok:'The two peaks are separated well enough for the distance to mean something.',
+ start:'There is no dip between the peaks, so the two-peak result rests entirely on the model being right: a different line shape would give a different distance.',
+ rules:[
+  ['Second peak',v=>typeof v==='string'&&v.indexOf('not proven')===0,'The data do not require a second peak. Fitting one anyway gives numbers, and those numbers say more about the model than about the sample.'],
+  ['Relative error (%)',v=>v>10,'The distance between the peaks is uncertain by a tenth of itself. Fitting can resolve below the dip, but not without signal to noise to pay for it.'],
+  ['Dip between the peaks',v=>typeof v==='string'&&v.indexOf('not visible')===0,'There is no dip between the peaks, so the two-peak result rests entirely on the model being right: a different line shape would give a different distance.'],
+  ['Improvement of χ² over a single peak',v=>v<10,'Adding the second peak barely improves χ², which is the test that matters: extra parameters always fit better, and this one hardly does.']]});
+
+A('deconvolution',{page:'signal_data',
+ try:'move the penalty away from its best value and watch the result either blur or explode.',
+ ok:'The penalty is near its best and the misfit matches the expected noise.',
+ start:'The problem is numerically ill conditioned: small changes in the data give wildly different answers, and only the penalty keeps it bounded.',
+ rules:[
+  ['Misfit / expected noise',v=>v>2,'The fit misses the data by more than twice the noise, which means the penalty is too strong: the result is smoother than the data allow.'],
+  ['Error of the result (rms)',(v,p,m)=>typeof m['Error without deconvolution (rms)']==='number'&&v>m['Error without deconvolution (rms)'],'Deconvolution has made the result worse than leaving the data alone, which is what happens on the far side of the best penalty.'],
+  ['Condition of the problem (log₁₀)',v=>v>8,'The problem is numerically ill conditioned: small changes in the data give wildly different answers, and only the penalty keeps it bounded.'],
+  ['Best penalty for these data (log₁₀)',v=>v>0,'The data need a strong penalty, which is a way of saying there is little information in them about the fine detail: the answer will be smooth whatever is really there.']]});
+
+A('kalman-filter',{page:'signal_data',
+ try:'open a gap in the data and watch the error bar grow and then recover.',
+ ok:'The filter is consistent: the error it expects matches the error it makes.',
+ start:'By the end of the gap the uncertainty has grown several times over, which is the filter doing its job: without data, the model alone cannot hold the state.',
+ rules:[
+  ['Mean squared surprise (should be 1)',v=>v>2||v<0.5,'The surprise is far from one, so the filter\u2019s idea of its own noise is wrong. Too large means it trusts the model too much; too small, the measurements.'],
+  ['Error of the filter (rms)',(v,p,m)=>typeof m['Error that the filter expects']==='number'&&m['Error that the filter expects']>0&&v>2*m['Error that the filter expects'],'The filter is doing twice as badly as it believes, which makes its error bars worse than useless: they are confidently wrong.'],
+  ['Weight of a new measurement',v=>v<0.05,'Each new measurement moves the estimate by a twentieth. The filter is very slow to respond, and it will lag any real change.'],
+  ['Error bar at the end of the gap',(v,p,m)=>typeof m['Error of the filter (rms)']==='number'&&v>5*m['Error of the filter (rms)'],'By the end of the gap the uncertainty has grown several times over, which is the filter doing its job: without data, the model alone cannot hold the state.']]});
+
+A('low-rank-denoising',{page:'signal_data',
+ try:'keep too few or too many components and watch the error rise either way.',
+ ok:'The number of components kept matches the number of species present.',
+ start:'The best number of components does not match the number of species, so some signal is either being thrown away or kept as noise.',
+ rules:[
+  ['Best number of components',(v,p,m)=>typeof m['True number of species']==='number'&&v!==m['True number of species'],'The best number of components does not match the number of species, so some signal is either being thrown away or kept as noise.'],
+  ['Improvement (factor)',v=>v<1.5,'Barely any improvement. Either the noise is too high for the structure to stand out, or there is no low-rank structure here to find.'],
+  ['Singular values above the noise',(v,p,m)=>typeof m['True number of species']==='number'&&v>m['True number of species']+2,'More singular values stand above the noise edge than there are species, which usually means drift or a changing baseline adding its own component.'],
+  ['Edge of the noise',v=>v>10,'The noise edge is high, so only strong components are visible above it and weak species are being lost in the floor.']]});
+
+A('bayesian-sampling',{page:'signal_data',
+ try:'change the step size and watch the acceptance rate and the number of independent samples.',
+ ok:'The chain is mixing well and has collected plenty of independent samples.',
+ start:'The chain is mixing well and has collected plenty of independent samples.',
+ rules:[
+  ['Accepted steps (%)',v=>v<10||v>80,'The acceptance rate is far from the band that works. Too low and the chain stands still; too high and it crawls. A quarter is the usual target.'],
+  ['Independent samples, about',v=>v<100,'Under a hundred independent samples, which is too few for the ends of a ninety-five per cent interval however many steps were taken.'],
+  ['Decay time, middle value',(v,p,m)=>typeof m['True decay time']==='number'&&Math.abs(v-m['True decay time'])>0.3*m['True decay time'],'The posterior is centred well away from the true value, which with a short chain usually means it has not converged rather than that the data are wrong.'],
+  ['95 % range, upper end',(v,p,m)=>typeof m['95 % range, lower end']==='number'&&typeof m['Decay time, middle value']==='number'&&(v-m['Decay time, middle value'])>2*(m['Decay time, middle value']-m['95 % range, lower end']),'The interval is strongly lopsided, which is honest and common for a decay time, and is the kind of thing a single error bar cannot say.']]});
+
+A('hypothesis-test',{page:'signal_data',
+ try:'raise the number of points and watch the power rise towards eighty per cent.',
+ ok:'The test has enough power for its verdict to be worth something.',
+ start:'Under eighty per cent power, so a null result here means very little: the experiment was not large enough to find the difference it was looking for.',
+ rules:[
+  ['Power: chance to find this difference (%)',v=>v<80,'Under eighty per cent power, so a null result here means very little: the experiment was not large enough to find the difference it was looking for.'],
+  ['Wrong among all significant results (%)',v=>v>20,'More than a fifth of the significant results in a run like this are false. A p-value under five per cent is not a one-in-twenty chance of being wrong.'],
+  ['Chance of at least one false alarm in all tests (%)',v=>v>20,'With this many tests, a false alarm somewhere is more likely than not. Correct for the number of tests, or say plainly that the analysis is exploratory.'],
+  ['p-value',v=>v>0.04&&v<0.06,'The p-value is sitting right on the line, where the verdict depends on a point or two of noise. Quote the number and the interval, not the verdict.']]});
+
+A('counting-fit',{page:'signal_data',
+ try:'lower the counts per channel and watch least squares start to bias.',
+ ok:'There are enough counts a channel that all three methods agree.',
+ start:'Fewer than twenty counts in the first channel. Below this, weighting by the counts biases the fit downwards and maximum likelihood is the only honest choice. Weighting by the measured counts has pulled the lifetime several per cent away from the likelihood answer, because a channel that happened to count low is given more weight.',
+ rules:[
+  ['Photons in the first channel, mean',v=>v<20,'Fewer than twenty counts in the first channel. Below this, weighting by the counts biases the fit downwards and maximum likelihood is the only honest choice.'],
+  ['Least squares, weight 1/counts: mean lifetime (ns)',(v,p,m)=>typeof m['Maximum likelihood: mean lifetime (ns)']==='number'&&Math.abs(v-m['Maximum likelihood: mean lifetime (ns)'])>0.05*m['Maximum likelihood: mean lifetime (ns)'],'Weighting by the measured counts has pulled the lifetime several per cent away from the likelihood answer, because a channel that happened to count low is given more weight.'],
+  ['Maximum likelihood: scatter (ns)',(v,p,m)=>typeof m['Smallest scatter that is possible (ns)']==='number'&&v>1.3*m['Smallest scatter that is possible (ns)'],'The scatter is well above the Cramér–Rao limit, so there is information in the data that the fit is not using: usually the range of channels is too narrow.'],
+  ['Least squares, no weights: scatter (ns)',(v,p,m)=>typeof m['Maximum likelihood: scatter (ns)']==='number'&&v>1.3*m['Maximum likelihood: scatter (ns)'],'Unweighted least squares is noticeably noisier than the likelihood fit, which is the price of ignoring that each channel has its own Poisson error.']]});
+
 })();
