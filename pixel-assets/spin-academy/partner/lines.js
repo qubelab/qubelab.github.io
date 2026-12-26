@@ -5686,4 +5686,146 @@ A('inner-filter',{page:'photo_emission',
   ['Remaining error (%)',(v,p,m)=>Math.abs(v)<2&&m['Loss (%)']>20,'The standard correction recovers the signal to within a couple of per cent. It assumes a uniformly illuminated centre of the cell, which is why the geometry matters as much as the absorbance.'],
   ['Absorbance with the brightest signal',(v,p)=>Math.abs(p.ex-v)>0.3,'The absorbance is away from the one that gives the most signal. There is an optimum: too little absorbs no light, too much absorbs it all at the front face.'],
   ['Remaining error (%)',v=>Math.abs(v)>10,'The correction is not working here, which happens at high absorbance or when the observed region is not central. Diluting is more reliable than correcting.']]});
+
+/* Photochemistry Academy: energy and electron transfer */
+
+A('stern-volmer',{page:'photo_transfer',
+ try:'raise the binding constant and watch intensity and lifetime part company.',
+ ok:'Both dynamic and static quenching: the intensity falls further than the lifetime.',
+ start:'The intensity is quenched more than the lifetime, which means part of the quenching is static: some fluorophores are bound to a quencher and never emit at all. A bound pair is dark from the start, so it removes intensity without shortening any decay.',
+ rules:[
+  ['F\u2080/F',(v,p,m)=>v>1.2*m['\u03c4\u2080/\u03c4'],'The intensity is quenched more than the lifetime, which means part of the quenching is static: some fluorophores are bound to a quencher and never emit at all. A bound pair is dark from the start, so it removes intensity without shortening any decay.'],
+  ['\u03c4\u2080/\u03c4',(v,p,m)=>Math.abs(v-m['F\u2080/F'])<0.05*v,'Intensity and lifetime are quenched equally, which is purely dynamic quenching: every fluorophore is identical and each is caught during its excited life.'],
+  ['Molecules bound in the dark (%)',v=>v>50,'Most of the fluorophores are already bound to a quencher before any light arrives. The Stern-Volmer plot then curves upwards, and a single constant cannot describe it.'],
+  ['Dynamic constant K_D (M\u207b\u00b9)',(v,p)=>p.kq>10,'A quenching constant above the diffusion limit in water, which usually means static quenching is being fitted as dynamic, or the quencher is bound rather than free.']]});
+
+A('diffusion-quenching',{page:'photo_transfer',
+ try:'raise the viscosity a hundredfold and watch the quenching slow with it.',
+ ok:'Near the diffusion limit: most encounters react, and the early part of the decay is non-exponential.',
+ start:'Almost every encounter reacts, so the rate is set by how fast the two can find each other rather than by the chemistry. This is the diffusion-controlled limit. The transient term matters: just after excitation, quenchers already sitting nearby react at once, so the early decay is faster than any single rate constant. That is why Stern-Volmer plots curve at high quencher concentration.',
+ rules:[
+  ['Reactions per contact',v=>v>0.8,'Almost every encounter reacts, so the rate is set by how fast the two can find each other rather than by the chemistry. This is the diffusion-controlled limit.'],
+  ['Reactions per contact',v=>v<0.2,'Only a fifth of encounters react or fewer, so the chemistry is what limits the rate. Viscosity would then matter much less than it does at the diffusion limit.'],
+  ['F\u2080/F with the early part',(v,p,m)=>v>1.3*m['F\u2080/F with a constant rate'],'The transient term matters: just after excitation, quenchers already sitting nearby react at once, so the early decay is faster than any single rate constant. That is why Stern-Volmer plots curve at high quencher concentration.'],
+  ['Diffusion-limited rate (10\u2079 M\u207b\u00b9 s\u207b\u00b9)',(v,p,m)=>Math.abs(v-m['Simple limit 8RT/3\u03b7 (10\u2079 M\u207b\u00b9 s\u207b\u00b9)'])<0.1*v,'The full Smoluchowski rate and the simple 8RT/3\u03b7 limit agree, which they do whenever the two partners are of similar size: the radii cancel.']]});
+
+A('protected-sites',{page:'photo_transfer',
+ try:'make the buried fraction completely inaccessible and watch the plot become a straight line.',
+ ok:'The modified plot recovers the accessible fraction to within a few per cent.',
+ start:'The accessible fraction comes back from the intercept of the modified plot. That is the point of plotting it this way: a curved Stern-Volmer plot becomes a line whose intercept counts the exposed fluorophores.',
+ rules:[
+  ['Accessible fraction from the plot',(v,p,m)=>Math.abs(v-m['True accessible fraction'])<0.05,'The accessible fraction comes back from the intercept of the modified plot. That is the point of plotting it this way: a curved Stern-Volmer plot becomes a line whose intercept counts the exposed fluorophores.'],
+  ['Accessible fraction from the plot',(v,p,m)=>Math.abs(v-m['True accessible fraction'])>0.15,'The fitted fraction is well off. With a buried population that is not quite inaccessible, or too little quencher, the extrapolation to infinite quencher is poorly determined.'],
+  ['Remaining intensity at the highest concentration',v=>v>0.7,'Little quenching even at the highest concentration, so the extrapolation is long and the intercept uncertain. The quencher range has to span the interesting part of the curve.'],
+  ['Quenching constant from the plot (M\u207b\u00b9)',(v,p)=>Math.abs(v-p.Ka)>0.2*p.Ka,'The recovered constant is some way from the true one for the accessible sites, which is what a non-zero buried constant does: the two populations are not cleanly separable.']]});
+
+A('fret-distance',{page:'photo_transfer',
+ try:'move the pair to twice the Forster radius and watch the efficiency vanish.',
+ ok:'Close to the Forster radius: an efficiency near a half, where the ruler is most sensitive.',
+ start:'The two lifetime averages differ, which is the signature of a distribution of distances. Which one to use depends on the question: the amplitude average is the one that relates to the efficiency.',
+ rules:[
+  ['Efficiency',v=>v>0.95,'The efficiency has saturated. Above about 0.9 the distance dependence is almost flat, so FRET can say the dyes are close and not how close.'],
+  ['Efficiency',v=>v<0.05,'Almost no transfer. Beyond about one and a half Forster radii the sixth-power law has run out, and the measurement reports only that the pair is far apart.'],
+  ['Efficiency',(v,p,m)=>Math.abs(v-m['Efficiency at the mean distance'])>0.03,'The mean efficiency is not the efficiency at the mean distance, because the sixth power weights the short distances heavily. A distance read from a mean efficiency is biased short.'],
+  ['Donor lifetime, amplitude average (ns)',(v,p,m)=>Math.abs(v-m['Donor lifetime, intensity average (ns)'])>0.1*v,'The two lifetime averages differ, which is the signature of a distribution of distances. Which one to use depends on the question: the amplitude average is the one that relates to the efficiency.']]});
+
+A('forster-radius',{page:'photo_transfer',
+ try:'detune the acceptor absorption from the donor emission and watch the radius shrink.',
+ ok:'Good spectral overlap: a Forster radius of six nanometres from the spectra alone.',
+ start:'The orientation factor can move the radius by a third between its extremes, which is the largest single uncertainty in any FRET distance.',
+ rules:[
+  ['F\u00f6rster radius (nm)',v=>v>8,'A very large Forster radius. It goes as the sixth root of everything else, so eight nanometres needs a bright donor, a strongly absorbing acceptor and excellent overlap all at once.'],
+  ['F\u00f6rster radius (nm)',v=>v<2,'A small radius, so this pair only reports on contact distances. Poor overlap or a dim donor will do it, and the sixth root means a tenfold change in overlap moves the radius by only about forty per cent.'],
+  ['Radius for \u03ba\u00b2 = 4 (nm)',(v,p,m)=>v>1.3*m['Radius for \u03ba\u00b2 = 2/3 (nm)'],'The orientation factor can move the radius by a third between its extremes, which is the largest single uncertainty in any FRET distance.'],
+  ['Overlap integral J (10\u00b9\u2075 M\u207b\u00b9 cm\u207b\u00b9 nm\u2074)',(v,p)=>p.la<p.ld,'The acceptor absorbs to the blue of the donor\u2019s emission, which is the wrong way round: transfer needs the acceptor to accept at energies the donor can give.']]});
+
+A('orientation-factor',{page:'photo_transfer',
+ try:'set both dyes along the line between them and watch kappa squared go to four.',
+ ok:'An unfavourable arrangement: kappa squared well below the dynamic average of two thirds.',
+ start:'Assuming the dynamic average gives a distance well away from the truth. Orientation is the hidden variable in every FRET measurement, and it enters as the sixth root, which is the only mercy. The random average comes out at two thirds, as it must. That value is right when both dyes rotate freely in much less than the donor lifetime, and only then.',
+ rules:[
+  ['Apparent distance if \u03ba\u00b2 = 2/3 is assumed (nm)',(v,p)=>Math.abs(v-p.r)>0.15*p.r,'Assuming the dynamic average gives a distance well away from the truth. Orientation is the hidden variable in every FRET measurement, and it enters as the sixth root, which is the only mercy.'],
+  ['Mean \u03ba\u00b2 of random pairs',(v,p,m)=>Math.abs(v-m['Expected mean'])<0.05,'The random average comes out at two thirds, as it must. That value is right when both dyes rotate freely in much less than the donor lifetime, and only then.'],
+  ['\u03ba\u00b2 of this arrangement',v=>v<0.1,'An almost forbidden geometry: the dipoles are nearly perpendicular, so transfer is slow however close they are. A single rigid pair can give any value from zero to four.'],
+  ['Efficiency, frozen random pairs',(v,p,m)=>Math.abs(v-m['Efficiency, fast rotation (\u03ba\u00b2 = 2/3)'])>0.05,'Frozen random pairs do not behave like freely rotating ones even on average, because the sixth power does not commute with averaging.']]});
+
+A('forster-decay',{page:'photo_transfer',
+ try:'switch to two dimensions and watch the stretching exponent change.',
+ ok:'Three dimensions: a decay stretched with exponent one half, which is Forster\u2019s own result.',
+ start:'The exponent is one half, which is the Forster result for randomly placed acceptors in three dimensions: d/6 with d = 3. The shape of the decay reports the dimensionality of the arrangement. The real efficiency is appreciably higher than a single average distance would give, because the nearest acceptor dominates and some donors have one very close.',
+ rules:[
+  ['Stretching exponent',v=>typeof v==='string'&&v.indexOf('1/2')>=0,'The exponent is one half, which is the Forster result for randomly placed acceptors in three dimensions: d/6 with d = 3. The shape of the decay reports the dimensionality of the arrangement.'],
+  ['Stretching exponent',v=>typeof v==='string'&&v.indexOf('1/2')<0,'A different exponent, because the acceptors are not spread in three dimensions. A membrane gives one third and a chain one sixth, so the decay shape alone distinguishes the geometries.'],
+  ['Transfer efficiency',(v,p,m)=>v>1.2*m['Efficiency without the spread of neighbours'],'The real efficiency is appreciably higher than a single average distance would give, because the nearest acceptor dominates and some donors have one very close.'],
+  ['Acceptors for half transfer',v=>v<1,'Less than one acceptor within a Forster radius is enough for half the excitations to transfer, which is why FRET-based sensors work at surprisingly low labelling densities.']]});
+
+A('dexter',{page:'photo_transfer',
+ try:'pull the pair apart by half a nanometre and watch the Dexter rate fall a thousandfold.',
+ ok:'Triplet donor at one nanometre: Dexter exchange only, and already slow.',
+ start:'No Forster transfer at all, because a triplet-to-triplet step is doubly spin-forbidden for the dipole mechanism. Triplet energy transfer goes by exchange, and exchange needs contact. The rate falls severalfold for every ångström. That exponential is why triplet transfer and electron transfer both demand van der Waals contact or a bridge.',
+ rules:[
+  ['F\u00f6rster rate (s\u207b\u00b9)',(v,p)=>v===0,'No Forster transfer at all, because a triplet-to-triplet step is doubly spin-forbidden for the dipole mechanism. Triplet energy transfer goes by exchange, and exchange needs contact.'],
+  ['Fall of the Dexter rate per 0.1 nm (factor)',v=>v>5,'The rate falls severalfold for every ångström. That exponential is why triplet transfer and electron transfer both demand van der Waals contact or a bridge.'],
+  ['Distance where Dexter transfer equals decay (nm)',(v,p)=>p.r>v,'Beyond the distance where exchange can compete with decay, so the donor will simply decay. For triplets that distance is rarely more than a nanometre.'],
+  ['Total transfer efficiency',v=>v>0.9,'Nearly complete transfer, which exchange manages only at contact. Collision, not distance, is the variable to think about here.']]});
+
+A('triplet-sensitization',{page:'photo_transfer',
+ try:'make the acceptor triplet higher than the sensitizer\u2019s and watch transfer switch off.',
+ ok:'Thirty kilojoules of driving force: transfer at the diffusion limit, and essentially quantitative.',
+ start:'Essentially all the triplets are passed on, which is what a few millimolar of acceptor achieves when the step is exothermic and diffusion-limited. The rate has saturated at the diffusion limit. Beyond about ten kilojoules of driving force, extra exothermicity buys nothing: every encounter already works.',
+ rules:[
+  ['Driving force (kJ/mol)',v=>v<0,'The acceptor triplet lies above the sensitizer\u2019s, so transfer is uphill and slow. This is how triplet energies are bracketed: a series of sensitizers, and the point where sensitization stops.'],
+  ['Transfer efficiency',v=>v>0.95,'Essentially all the triplets are passed on, which is what a few millimolar of acceptor achieves when the step is exothermic and diffusion-limited.'],
+  ['Transfer rate constant (10\u2079 M\u207b\u00b9 s\u207b\u00b9)',(v,p,m)=>m['Driving force (kJ/mol)']>10&&Math.abs(v-p.kd)<0.05*p.kd,'The rate has saturated at the diffusion limit. Beyond about ten kilojoules of driving force, extra exothermicity buys nothing: every encounter already works.'],
+  ['Transfer efficiency',v=>v<0.3,'Most of the sensitizer triplets decay before finding an acceptor. More acceptor, or a longer-lived sensitizer triplet, is what fixes that.']]});
+
+A('singlet-oxygen',{page:'photo_transfer',
+ try:'move to heavy water and watch the singlet-oxygen lifetime grow twentyfold.',
+ ok:'A yield near 0.7 in water, where the lifetime is only a few microseconds.',
+ start:'Singlet oxygen travels only a couple of hundred nanometres before relaxing. In a cell that is a subcellular radius, which is why photodynamic damage is localized to wherever the sensitizer sits.',
+ rules:[
+  ['Singlet oxygen lifetime (\u00b5s)',v=>v>50,'A lifetime of tens of microseconds, which is what deuterated or aprotic solvents give: O-H stretches are the main acceptor for that energy, so removing them lengthens the life enormously.'],
+  ['Diffusion length in water, \u221a(6D\u03c4) (nm)',v=>v<200,'Singlet oxygen travels only a couple of hundred nanometres before relaxing. In a cell that is a subcellular radius, which is why photodynamic damage is localized to wherever the sensitizer sits.'],
+  ['Singlet oxygen quantum yield',v=>v<0.2,'A poor singlet-oxygen yield. Either few triplets are formed, or oxygen is not catching them, or the quenching is physical rather than energy-transferring.'],
+  ['Reacting or quenched by the target (%)',v=>v>50,'The target is intercepting most of the singlet oxygen, which is the working regime for photodynamic therapy and for any quantitative assay of it.']]});
+
+A('tta-upconversion',{page:'photo_transfer',
+ try:'raise the power past the threshold and watch the yield stop growing with the square.',
+ ok:'Near the threshold: the yield is a few per cent, climbing towards its quadratic limit.',
+ start:'Near the threshold: the yield is a few per cent, climbing towards its quadratic limit.',
+ rules:[
+  ['Regime',v=>typeof v==='string'&&v.indexOf('quadratic')>=0,'Below threshold the output goes as the square of the input, because two triplets are needed for one photon. Above it the dependence becomes linear, and that is where the device should run.'],
+  ['Emitter triplets that annihilate (%)',v=>v<10,'Most triplets decay before meeting another. Upconversion needs the annihilation to outrun the triplet lifetime, which means either more light or a longer-lived triplet.'],
+  ['Upconversion quantum yield (highest possible 0.5)',v=>v>0.2,'Approaching the ceiling of a half: two absorbed photons give at most one emitted. The spin statistics of annihilation usually take a further large bite out of that.'],
+  ['Threshold power density (mW/cm\u00b2)',v=>v<100,'A threshold at or below one sun of excitation, which is the figure that matters for solar applications: below it the output is quadratic and vanishingly small.']]});
+
+A('exciton-migration',{page:'photo_transfer',
+ try:'slow the hopping and watch the diffusion length fall below the chain.',
+ ok:'About half the excitons reach the trap, with a diffusion length of fifteen nanometres.',
+ start:'About half the excitons reach the trap, with a diffusion length of fifteen nanometres.',
+ rules:[
+  ['Diffusion length \u221a(D\u03c4) (nm)',(v,p)=>v<p.N*p.a*0.3,'The diffusion length is much shorter than the chain, so most excitons decay before reaching the trap. In an organic solar cell this is why the donor domains have to be about ten nanometres wide.'],
+  ['Excitons caught by the trap (%)',v=>v>90,'Nearly every exciton is trapped, which is the regime a light-harvesting antenna needs: the trap is within a diffusion length of everywhere.'],
+  ['Number of hops in one lifetime',v=>v>1000,'Thousands of hops. The exciton visits many molecules, so it samples the energetic disorder and funnels downwards as it goes.'],
+  ['Excitons caught by the trap (%)',v=>v<20,'Most excitons are lost. Either the hopping is too slow, the chain too long, or the trapping at the trap itself is the bottleneck.']]});
+
+A('light-harvesting',{page:'photo_transfer',
+ try:'flatten the energy steps and watch the excitation wander back uphill.',
+ ok:'A downhill funnel: over ninety per cent reaches the reaction centre in under a nanosecond.',
+ start:'Almost every excitation reaches the centre. That is what the energy funnel buys: each step is downhill by a few kT, so the walk is biased rather than random.',
+ rules:[
+  ['Energy that reaches the reaction centre (%)',v=>v>95,'Almost every excitation reaches the centre. That is what the energy funnel buys: each step is downhill by a few kT, so the walk is biased rather than random.'],
+  ['Uphill rate (10\u2079 s\u207b\u00b9)',(v,p,m)=>v>0.3*p.k,'Uphill steps are a sizeable fraction of the downhill ones, so the excitation diffuses back and forth. A step of a few kT is what makes the funnel directional without wasting much energy.'],
+  ['Energy lost as heat (%)',v=>v>25,'A quarter of the photon energy is spent on making the funnel steep. There is a trade here: steeper funnels trap more reliably and deliver less energy.'],
+  ['Mean time until trapping or loss (ps)',v=>v>500,'Hundreds of picoseconds to trap, which is approaching the pigment lifetime: losses then compete with the funnel.']]});
+
+A('excimer',{page:'photo_transfer',
+ try:'dilute below the half-value concentration and watch the excimer band disappear.',
+ ok:'Well above the half-value concentration: the excimer band dominates the monomer.',
+ start:'The excimer band dominates. Pyrene’s long monomer lifetime is what makes it such a sensitive reporter: four hundred nanoseconds is a long time to wait for a partner.',
+ rules:[
+  ['Ratio excimer/monomer',v=>v>3,'The excimer band dominates. Pyrene\u2019s long monomer lifetime is what makes it such a sensitive reporter: four hundred nanoseconds is a long time to wait for a partner.'],
+  ['Ratio excimer/monomer',v=>v<0.1,'Almost no excimer. Below the half-value concentration the monomer decays before a partner arrives, which is why the ratio is used as a concentration or proximity sensor.'],
+  ['Half-value concentration (mM)',(v,p)=>v<0.1,'The half-value concentration is below a hundred micromolar, which is what a long monomer lifetime does: excimers form at concentrations where most molecules are far apart.'],
+  ['Rise time of the excimer (ns)',(v,p,m)=>v>0.5*p.te,'The excimer rises almost as slowly as it decays, so its time profile is a difference of two similar exponentials. Fitting those separately is harder than it looks.']]});
 })();
