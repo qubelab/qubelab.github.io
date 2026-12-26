@@ -4934,4 +4934,126 @@ A('errors-reach-the-answer',{page:'micro_segment',
   ['Spread of the measured difference over thresholds (%)',(v,p,m)=>v>0.3*Math.abs(m['True difference (%)']),'The answer moves a great deal as the threshold moves, which is the test worth running on any pipeline: if the conclusion depends on the threshold, the threshold is part of the result.'],
   ['Mean area, group A (pixels)',(v,p,m)=>Math.abs(v-m['True area'])>0.2*m['True area'],'The measured areas are well off the truth, chiefly from the threshold and the dilation. A ratio between groups can still survive that; an absolute size cannot.'],
   ['Objects measured, group A',(v,p,m)=>v<0.8*m['True number in each'],'A fifth of the objects or more are never measured, dropped by the minimum size or at the border. That is a selection, and it is not random with respect to size.']]});
+
+/* Microscopy Academy: measurement */
+
+A('counting-objects',{page:'micro_measure',
+ try:'move the objects apart and watch the count come right without any splitting.',
+ ok:'Touching objects are undercounted until they are split; after splitting the count is exact.',
+ start:'Touching objects are being counted as one. Splitting fixes it here; in real data the question is whether you can tell a pair from a large single object at all. The count is out by more than a sixth. A count looks like the simplest measurement in the picture and it is the one most sensitive to every choice above it.',
+ rules:[
+  ['Error of the count (%)',(v,p,m)=>Math.abs(v)>15&&Math.abs(m['Error after splitting (%)'])<5,'Touching objects are being counted as one. Splitting fixes it here; in real data the question is whether you can tell a pair from a large single object at all.'],
+  ['Error of the count (%)',v=>Math.abs(v)>15,'The count is out by more than a sixth. A count looks like the simplest measurement in the picture and it is the one most sensitive to every choice above it.'],
+  ['Kept after the size filter',(v,p,m)=>v<m['Blobs found'],'The size filter is removing objects. If the smallest kept area is near the real object size, the filter is selecting on the quantity being measured.'],
+  ['At the border',(v,p)=>v>0&&typeof p.border==='string'&&p.border.indexOf('Count them')>=0,'Border objects are being counted whole although only part of each is in the field. That biases the count upwards, and the usual fix is to count two edges and not the other two.']]});
+
+A('size-distributions',{page:'micro_measure',
+ try:'raise the smallest object kept and watch the distribution lose its left tail.',
+ ok:'The measured distribution follows the true one, once the blur is taken off in quadrature.',
+ start:'Subtracting the spot width in quadrature brings the mean back towards the truth. The microscope adds its own width to every object, and it adds it as a square, not as a length. Some objects are smaller than the microscope’s own spot. Their measured size is the spot, not the object, so the left side of this distribution is made by the optics.',
+ rules:[
+  ['after taking off the blur in quadrature',(v,p,m)=>Math.abs(v-m['Mean diameter, true (\u00b5m)'])<Math.abs(m['measured']-m['Mean diameter, true (\u00b5m)']),'Subtracting the spot width in quadrature brings the mean back towards the truth. The microscope adds its own width to every object, and it adds it as a square, not as a length.'],
+  ['True objects below that width',v=>v>0,'Some objects are smaller than the microscope\u2019s own spot. Their measured size is the spot, not the object, so the left side of this distribution is made by the optics.'],
+  ['Objects measured',(v,p,m)=>v<0.9*m['Objects drawn'],'Objects are being lost, chiefly to the minimum area. A size filter on a size distribution truncates exactly the quantity of interest.'],
+  ['Smallest diameter that can be measured (\u00b5m)',(v,p)=>v>p.mu*0.5,'The measurement floor is close to the middle of the distribution, so a good part of what is reported is the floor rather than the sample.']]});
+
+A('shape-descriptors',{page:'micro_measure',
+ try:'count the perimeter along pixel edges and watch circularity go past one.',
+ ok:'Area and elongation come back well; the perimeter needs its correction before circularity means anything.',
+ start:'Circularity from a naive perimeter is badly wrong, and it can exceed one, which is impossible. A staircase boundary is longer than the curve it approximates, by about four over pi for a circle. The corrected perimeter is close to the truth. Perimeter is the least robust of the common descriptors: it depends on the resolution at which you look.',
+ rules:[
+  ['Circularity from counting boundary pixels',(v,p,m)=>Math.abs(v-m['Circularity of the true shape'])>0.1,'Circularity from a naive perimeter is badly wrong, and it can exceed one, which is impossible. A staircase boundary is longer than the curve it approximates, by about four over pi for a circle.'],
+  ['Perimeter after the correction',(v,p,m)=>Math.abs(v-m['True perimeter'])<0.05*m['True perimeter'],'The corrected perimeter is close to the truth. Perimeter is the least robust of the common descriptors: it depends on the resolution at which you look.'],
+  ['Error of the area (%)',v=>Math.abs(v)>5,'The area is out by more than a twentieth, which propagates straight into every shape measure built on it.'],
+  ['Elongation measured',(v,p,m)=>Math.abs(v-m['True elongation'])>0.2&&p.rad<5,'The elongation is poorly recovered because the object is only a few pixels across. Second moments need pixels, and a short axis of three pixels has very little to say.']]});
+
+A('calibration-and-units',{page:'micro_measure',
+ try:'report a volume instead of a length and watch the calibration error triple.',
+ ok:'A two per cent calibration error becomes four per cent in an area, exactly as the power says.',
+ start:'The error is the calibration error times the power of length in the quantity. An area doubles it, a volume triples it, and a concentration has the volume in its denominator.',
+ rules:[
+  ['Error of the reported value (%)',(v,p,m)=>Math.abs(v-m['Error expected, error times the power (%)'])<0.5,'The error is the calibration error times the power of length in the quantity. An area doubles it, a volume triples it, and a concentration has the volume in its denominator.'],
+  ['Power of length in this quantity',v=>Math.abs(v)>=3,'A quantity cubic in length, so the calibration error is tripled. Volumes and concentrations are where a careless calibration does its worst damage.'],
+  ['Error of the reported value (%)',v=>Math.abs(v)>10,'More than a tenth out on the reported number, from the calibration alone. No amount of replication reduces this: it is the same error in every image.'],
+  ['Error put in (%)',v=>v===0,'A perfect calibration. Worth remembering that the stage micrometre is itself a measurement, and the camera and objective can be changed without anyone recalibrating.']]});
+
+A('intensity-and-background',{page:'micro_measure',
+ try:'grow the mask and watch the total brightness rise while the mean falls.',
+ ok:'With the background removed the mean no longer depends on size, and the total still does.',
+ start:'The mean is independent of object size and the total is not, which is as it should be: the mean is a concentration, the total is an amount. Choosing between them is a question about the biology. The background is a large part of what is being called brightness. With a pedestal left in, the mean of a dim object is pulled towards the mean of a bright one.',
+ rules:[
+  ['Does the mean depend on size? (counts per pixel of area)',(v,p,m)=>Math.abs(v)<0.01*Math.abs(m['Does the total? (counts per pixel of area)']),'The mean is independent of object size and the total is not, which is as it should be: the mean is a concentration, the total is an amount. Choosing between them is a question about the biology.'],
+  ['Mean brightness, nothing removed',(v,p,m)=>Math.abs(v-m['with the background removed'])>0.2*v,'The background is a large part of what is being called brightness. With a pedestal left in, the mean of a dim object is pulled towards the mean of a bright one.'],
+  ['Error of the total (%)',v=>Math.abs(v)>10,'The total brightness is out by more than a tenth, mostly because the mask does not hold all of the light: a blurred object has tails outside any threshold.'],
+  ['Background measured in a ring (counts)',(v,p,m)=>Math.abs(v-m['Background put in (photons)'])>0.25*m['Background put in (photons)']+2,'The ring is not measuring the background correctly, which happens when the objects are close enough that the ring contains their neighbours\u2019 light.']]});
+
+A('saturation-and-linearity',{page:'micro_measure',
+ try:'drop the full well and watch the slope bend while the faint objects stay honest.',
+ ok:'Only the brightest object saturates, and the unsaturated ones remain perfectly proportional.',
+ start:'The unsaturated objects are perfectly proportional, and including the saturated ones bends the line. Dropping saturated objects is the fix, and it is a selection on brightness, so it has to be reported. At least one object has pixels at the ceiling. A saturated object has no measurable brightness, only a lower bound, and it looks entirely normal in the picture.',
+ rules:[
+  ['using unsaturated objects only',(v,p,m)=>Math.abs(v-1)<0.01&&Math.abs(m['Slope of measured against true, all objects']-1)>0.03,'The unsaturated objects are perfectly proportional, and including the saturated ones bends the line. Dropping saturated objects is the fix, and it is a selection on brightness, so it has to be reported.'],
+  ['Objects with saturated pixels',v=>v>0,'At least one object has pixels at the ceiling. A saturated object has no measurable brightness, only a lower bound, and it looks entirely normal in the picture.'],
+  ['Error of the brightest object (%)',v=>Math.abs(v)>5,'The brightest object reads more than five per cent low. The error grows with brightness, which inverts comparisons: the brightest objects look closest to the others.'],
+  ['Range needed by the sample',(v,p,m)=>v>m['Useful range of the camera (brightest over noise)'],'The sample needs more range than the camera offers, so some objects must be either saturated or lost in the noise. Two exposures are the way out.']]});
+
+A('ratio-imaging',{page:'micro_measure',
+ try:'leave the background in and watch the ratio drift towards one.',
+ ok:'With background and bleed-through both corrected, the ratio is within a per cent of the truth.',
+ start:'Correcting the bleed-through brings the ratio right. Bleed-through is a fixed fraction between channels, so it can be measured once on single-stained samples and removed arithmetically.',
+ rules:[
+  ['after correction (%)',(v,p,m)=>Math.abs(v)<2&&Math.abs(m['Error of the measured ratio (%)'])>3,'Correcting the bleed-through brings the ratio right. Bleed-through is a fixed fraction between channels, so it can be measured once on single-stained samples and removed arithmetically.'],
+  ['Background removed?',v=>typeof v==='string'&&v.indexOf('No')>=0,'The background is still in both channels, which pulls every ratio towards one. A ratio needs a true zero in both numerator and denominator.'],
+  ['Error of the measured ratio (%)',v=>Math.abs(v)>10,'The ratio is out by more than a tenth. Ratios are used because they cancel thickness and illumination; they cancel nothing additive.'],
+  ['Does the ratio depend on thickness? (per unit)',v=>Math.abs(v)>0.05,'The ratio still depends on thickness, which is the thing it was supposed to be independent of. Something additive is left in one of the channels.']]});
+
+A('colocalisation',{page:'micro_measure',
+ try:'set the true sharing to nothing and watch Pearson stay above zero.',
+ ok:'Pearson and Manders both report partial overlap, well above the shuffled control.',
+ start:'The shuffled control is near zero while the real pair is not, which is the comparison that makes a coincidence number mean something. Without it, a Pearson value is uninterpretable.',
+ rules:[
+  ['Pearson correlation',(v,p,m)=>v>0.2&&m['Share truly sharing a place (%)']===0,'A correlation well above zero with nothing truly shared. Dense spots overlap by chance, and a correlation coefficient cannot tell chance overlap from association.'],
+  ['of the shuffled control',(v,p,m)=>Math.abs(v)<0.1&&m['Pearson correlation']>0.3,'The shuffled control is near zero while the real pair is not, which is the comparison that makes a coincidence number mean something. Without it, a Pearson value is uninterpretable.'],
+  ['expected by chance alone',(v,p,m)=>v>0.3*m['Spots of one with a partner nearby'],'A third or more of the partnerships expected by chance. At this spot density the measurement is as much about crowding as about biology.'],
+  ['Manders, share of channel one over channel two',(v,p,m)=>Math.abs(v-m['share of channel two over channel one'])>0.2,'The two Manders coefficients differ substantially, which Pearson would hide: one channel can lie largely inside the other without the reverse being true.']]});
+
+A('colocalisation-pitfalls',{page:'micro_measure',
+ try:'separate the partners by 300 nm and watch colocalisation refuse to notice.',
+ ok:'Partners at zero distance correlate strongly, and independent stains of the same density do not.',
+ start:'Partners at zero distance correlate strongly, and independent stains of the same density do not.',
+ rules:[
+  ['Pearson, true partners',(v,p,m)=>v>0.8&&p.dist>1.5*m['Resolution limit (nm)'],'Strong correlation although the partners are far beyond the resolution limit apart. Colocalisation at this resolution says the two are within a few hundred nanometres, which is a long way at molecular scale.'],
+  ['Spots inside one resolution spot',v=>v>0.3,'Several spots per few resolution volumes. At this density chance overlap dominates, and the honest answer is that the measurement cannot be made on this sample.'],
+  ['the same for the independent stain (%)',(v,p,m)=>v>0.5*m['Share of spots with a partner nearby (%)'],'The independent stain scores more than half what the true partners do. Whatever is being measured here, most of it is density.'],
+  ['Resolution limit (nm)',(v,p)=>p.dist>0&&p.dist<v,'The partners are separated by less than the resolution limit, so no light microscope of this kind can distinguish them from touching. Colocalisation is a statement about resolution, not about contact.']]});
+
+A('line-profiles',{page:'micro_measure',
+ try:'cross the structure at thirty degrees and watch the width read far too large.',
+ ok:'The fitted width, with the spot taken off in quadrature, is within a few nanometres of the truth.',
+ start:'The width comes back within a tenth of the truth, once the microscope’s own width is removed in quadrature and the profile is fitted rather than read off.',
+ rules:[
+  ['Error against the truth (nm)',(v,p,m)=>Math.abs(v)<0.1*m['True width (nm)'],'The width comes back within a tenth of the truth, once the microscope\u2019s own width is removed in quadrature and the profile is fitted rather than read off.'],
+  ['Angle of the line (\u00b0)',v=>v<75,'The line crosses the structure obliquely, so the profile is stretched by one over the sine of the angle: an oblique cut always reads too wide.'],
+  ['Width at half height, read off (nm)',(v,p,m)=>Math.abs(v-m['Width from a Gaussian fit (nm)'])>0.1*v,'Reading the half-height off the profile and fitting it disagree appreciably. With noise, the fit uses every point and the reading uses two.'],
+  ['True width (nm)',(v,p,m)=>v<0.5*m['Width of the microscope spot (nm)'],'The structure is much narrower than the microscope\u2019s spot, so the profile is essentially the spot. Subtracting in quadrature then amounts to taking a small difference of two large numbers.']]});
+
+A('counting-in-a-section',{page:'micro_measure',
+ try:'switch to the unbiased frame and watch the large objects stop being over-counted.',
+ ok:'Counting every profile over-represents the large objects; the correction brings the densities back.',
+ start:'Large objects are over-represented among the profiles, because a large object has more chance of meeting the section. This is the oldest bias in stereology and it depends only on geometry. A large object is appreciably more likely to appear in the section than a small one, in proportion to its diameter plus the thickness. Counting profiles counts that, not the objects.',
+ rules:[
+  ['Share counted that are large (%)',(v,p,m)=>Math.abs(v-m['True share that are large (%)'])>5,'Large objects are over-represented among the profiles, because a large object has more chance of meeting the section. This is the oldest bias in stereology and it depends only on geometry.'],
+  ['Chance of a large object appearing, over a small one',v=>v>1.5,'A large object is appreciably more likely to appear in the section than a small one, in proportion to its diameter plus the thickness. Counting profiles counts that, not the objects.'],
+  ['Small density after the Abercrombie correction',(v,p)=>Math.abs(v-p.n1)<0.15*p.n1,'The correction brings the density back to the truth. It needs the object sizes, which is why the modern answer is a counting rule that needs no sizes at all.'],
+  ['Density of the small objects, counted (per 1000 \u00b5m\u00b3)',(v,p)=>v>2*p.n1,'The counted density is several times the truth. A profile count divided by a volume is not a number density; it is a density of intersections.']]});
+
+A('replicates-and-statistics',{page:'micro_measure',
+ try:'count days rather than cells and watch the error bar grow tenfold.',
+ ok:'The cells give a tiny error bar and the days give an honest one, ten times larger.',
+ start:'The error bar from cells is several times smaller than the one from days. Cells in the same dish are not independent: the unit of replication is the thing you randomized, which is the day. Counting cells as repeats finds a difference most of the time when there is none. That is pseudoreplication, and it is the commonest statistical fault in microscopy papers.',
+ rules:[
+  ['Ratio of the two error bars',v=>v>3,'The error bar from cells is several times smaller than the one from days. Cells in the same dish are not independent: the unit of replication is the thing you randomized, which is the day.'],
+  ['False differences found when there is none, counting cells (%)',v=>v>50,'Counting cells as repeats finds a difference most of the time when there is none. That is pseudoreplication, and it is the commonest statistical fault in microscopy papers.'],
+  ['t value counting days as repeats',(v,p,m)=>v<2&&m['t value counting cells as repeats']>3,'Significant by cells and not by days, from the same data. Which test is right is not a matter of taste: only the days were independently prepared.'],
+  ['Days',v=>v<3,'Fewer than three days. With a handful of true replicates the estimate of the between-day spread is itself very uncertain, whatever the number of cells.']]});
 })();
