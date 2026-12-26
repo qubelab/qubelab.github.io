@@ -4568,4 +4568,126 @@ A('oct',{page:'optics_instruments',
   ['Mirror terms',v=>typeof v==='string'&&v.indexOf('none')<0,'A mirror artefact falls inside the range. Fourier-domain OCT measures a real spectrum, so it cannot tell a layer in front of the reference from one behind it unless the phase is resolved as well.'],
   ['Largest depth (\u00b5m)',(v,p)=>Math.max(p.z1,p.z2,p.z3)>v,'A layer lies beyond the depth the spectrometer can reach, which is set by the number of spectral pixels: it will fold back into the image.'],
   ['Depth resolution in the sample (\u00b5m)',v=>v<3,'Better than three microns, which is cellular-scale sectioning and why OCT became an ophthalmic instrument.']]});
+
+/* Microscopy Academy: pixels, cameras and noise */
+
+A('sampling-and-nyquist',{page:'micro_pixels',
+ try:'open the pixel out to 150 nm and watch two beads you could resolve become one.',
+ ok:'Three pixels across the spot: sampled well enough that the two beads stay apart.',
+ start:'Three pixels across the spot: sampled well enough that the two beads stay apart.',
+ rules:[
+  ['Pixels across the spot',v=>v<2,'Fewer than two pixels across the spot, so the camera is throwing away resolution the objective has already paid for. Nyquist asks for a pixel no larger than half the width, and about three pixels is what people actually use.'],
+  ['Two beads seen apart?',v=>typeof v==='string'&&v.indexOf('no')>=0,'The two beads have merged. Check whether that is the optics or the camera: if the separation is above the Abbe limit, it is the pixel, and a pixel is the cheapest thing here to change.'],
+  ['Pixels across the spot',v=>v>6,'Heavily oversampled. Nothing is lost except photons, which are spread over more pixels than they need: the picture gets noisier for no gain in detail.'],
+  ['Dip between the two beads (%)',(v,p,m)=>v>26&&p.d<m['Resolution limit of Abbe, \u03bb/2NA (nm)'],'The two beads are closer than the Abbe limit and still show a dip, which is a reminder that the limit is a convention about contrast, not a wall: with enough photons a little below it is still visible.']]});
+
+A('pixel-size-calibration',{page:'micro_pixels',
+ try:'tilt the grid and watch the calibration drift away from the truth.',
+ ok:'The grid gives the pixel size to within a few per cent of the truth.',
+ start:'That is what the error costs in practice: an object of a known size would be reported wrong by this much, consistently, in every image from this setup.',
+ rules:[
+  ['Error of the calibration (%)',v=>Math.abs(v)>5,'More than five per cent out, and every size measured on this microscope carries that error. A calibration is not a detail of the method: it multiplies every number in the paper.'],
+  ['Error of the calibration (%)',(v,p)=>p.tilt>10,'The grid is tilted, and a tilted grid reads as a longer period than it has. Rotate the slide, or measure along the grid rather than along the pixels.'],
+  ['Periods across the picture',v=>v<3,'Only a few periods in the field. The period is found from a Fourier peak, and a peak built from three cycles is broad: more cycles in view means a better calibration.'],
+  ['A 20 pixel object would be called (\u00b5m)',(v,p,m)=>Math.abs(v-m['and really is (\u00b5m)'])>0.1,'That is what the error costs in practice: an object of a known size would be reported wrong by this much, consistently, in every image from this setup.']]});
+
+A('bit-depth-and-clipping',{page:'micro_pixels',
+ try:'drop to eight bits and watch the rounding noise appear in the numbers.',
+ ok:'Twelve bits with a gain of two: rounding adds far less noise than the photons do.',
+ start:'Twelve bits with a gain of two: rounding adds far less noise than the photons do.',
+ rules:[
+  ['Pixels at the ceiling (%)',v=>v>0.5,'Pixels are hitting the ceiling. A clipped pixel has no measurable brightness at all, and nothing downstream can tell a saturated cell from a very bright one.'],
+  ['Noise added by rounding (photons, RMS)',(v,p,m)=>v>0.3*m['Shot noise of the brightest pixel (photons)'],'Rounding is now a real part of the noise, which means the gain is set too coarsely: the camera is writing in steps larger than the photon noise it is trying to record.'],
+  ['Smallest step in photons',v=>v>5,'Every count is worth several photons, so faint differences fall between the steps. More bits or a lower gain would record them.'],
+  ['Slope of read against true (1 is perfect)',v=>Math.abs(v-1)>0.02,'The read-out is no longer proportional to the light, which is usually clipping at the top. Any ratio taken from this image is wrong by a fraction that depends on brightness.']]});
+
+A('photon-shot-noise',{page:'micro_pixels',
+ try:'raise the photons tenfold and watch the relative error fall by only about three.',
+ ok:'The spread between repeats matches the square root of the mean, which is what photon noise means.',
+ start:'The spread equals the square root of the mean, within the sampling error. That is the signature of counting: the noise is not in the camera, it is in the light. Four hundred photons for five per cent, which is the arithmetic of the square root and the reason bright labels and long exposures matter more than clever processing.',
+ rules:[
+  ['Spread between repeats',(v,p,m)=>Math.abs(v-m['Square root of the mean'])<0.15*v,'The spread equals the square root of the mean, within the sampling error. That is the signature of counting: the noise is not in the camera, it is in the light.'],
+  ['Relative error of one pixel (%)',v=>v>20,'A single pixel is good to only a fifth of its value. Precision costs photons as the square, so ten times better needs a hundred times the light.'],
+  ['Photons needed for 5 % precision',v=>v>=400,'Four hundred photons for five per cent, which is the arithmetic of the square root and the reason bright labels and long exposures matter more than clever processing.'],
+  ['After averaging all repeats',(v,p,m)=>v>3*m['Signal to noise of one pixel'],'Averaging has bought a factor of several, as the root of the number of frames. It is the cheapest noise reduction there is, and it costs time and bleaching.']]});
+
+A('camera-gain',{page:'micro_pixels',
+ try:'use fewer pixels per level and watch the fitted gain wander.',
+ ok:'The photon transfer curve recovers the gain and the read noise to within a few per cent.',
+ start:'The gain comes back to within a few per cent, from nothing but the variance against the mean. This is how a camera is calibrated without ever knowing how many photons arrived.',
+ rules:[
+  ['Gain found (electrons per count)',(v,p,m)=>Math.abs(v-m['True gain'])<0.05*m['True gain'],'The gain comes back to within a few per cent, from nothing but the variance against the mean. This is how a camera is calibrated without ever knowing how many photons arrived.'],
+  ['Gain found (electrons per count)',(v,p,m)=>Math.abs(v-m['True gain'])>0.15*m['True gain'],'The fitted gain is well off. Too few pixels per level, or too few levels, and the variance itself is noisy: the slope of a line through noisy variances is a noisy slope.'],
+  ['Read noise found (electrons)',(v,p,m)=>Math.abs(v-m['True read noise'])>0.3*m['True read noise'],'The read noise is poorly recovered: it comes from the intercept, which is the hardest part of the line to pin down.'],
+  ['Counts at which the two noises are equal',(v,p)=>v>50,'Read noise dominates up to a high count, so this camera needs real signal before the photons take over. Below that level it is the electronics you are measuring.']]});
+
+A('read-noise-and-dark',{page:'micro_pixels',
+ try:'shorten the exposure until the read noise is what you are measuring.',
+ ok:'Within a tenth of the photon-limited ratio: the camera is barely adding anything.',
+ start:'Within a tenth of the photon limit. At this signal the camera is almost transparent, and nothing but more light will improve the picture.',
+ rules:[
+  ['Share of the best (%)',v=>v>90,'Within a tenth of the photon limit. At this signal the camera is almost transparent, and nothing but more light will improve the picture.'],
+  ['Share of the best (%)',v=>v<60,'The camera is costing nearly half the signal-to-noise. Read noise matters most where the signal is small, which is why faint work goes to a longer exposure rather than more frames.'],
+  ['Dark charge (electrons)',(v,p,m)=>v>m['Read noise used (electrons)'],'Dark current now exceeds the read noise, which only happens with long exposures or a warm sensor. Cooling buys time; nothing else does.'],
+  ['Exposure needed for a ratio of 5 (s)',(v,p)=>v>5,'Seconds of exposure for a modest ratio. That is the regime where bleaching and movement set the limit rather than the camera.']]});
+
+A('flat-field',{page:'micro_pixels',
+ try:'take only one flat-field picture and watch its own noise enter the data.',
+ ok:'Flat fielding has removed the illumination gradient and left the object\u2019s own.',
+ start:'Most of the gradient across the field is the illumination, not the sample. Without correction it would read as a real trend in brightness from the centre outwards, and it is a convincing one. After flat fielding the measured gradient matches the object’s own. The correction has done its job: what is left is the sample.',
+ rules:[
+  ['Brightness against distance, raw (% per field radius)',(v,p,m)=>Math.abs(v)>2*Math.abs(m['in the object itself (% per field radius)']),'Most of the gradient across the field is the illumination, not the sample. Without correction it would read as a real trend in brightness from the centre outwards, and it is a convincing one.'],
+  ['after flat fielding (% per field radius)',(v,p,m)=>Math.abs(v-m['in the object itself (% per field radius)'])<0.2*Math.abs(m['in the object itself (% per field radius)'])+1,'After flat fielding the measured gradient matches the object\u2019s own. The correction has done its job: what is left is the sample.'],
+  ['Noise added by the flat field (%)',v=>v>3,'The flat field is adding appreciable noise of its own, because too few flat pictures were averaged. A reference used on every image should be much quieter than the images.'],
+  ['Flat pictures averaged',v=>v<4,'Only a few flats. Their noise divides into every picture, so a dozen or more is usual.']]});
+
+A('background-and-offset',{page:'micro_pixels',
+ try:'remove the offset but not the background and watch the ratio land between the two.',
+ ok:'With offset and background both removed, the ratio of the two cells is nearly the true one.',
+ start:'The ratio of two cells is out by more than a tenth, and nothing is wrong with the microscope. An additive pedestal under both numbers pulls every ratio towards one.',
+ rules:[
+  ['Error of the untreated ratio (%)',v=>Math.abs(v)>10,'The ratio of two cells is out by more than a tenth, and nothing is wrong with the microscope. An additive pedestal under both numbers pulls every ratio towards one.'],
+  ['with offset and background removed',(v,p,m)=>Math.abs(v-m['true ratio of the two cells'])<0.05*m['true ratio of the two cells'],'With both the camera offset and the background light removed, the ratio is right. Ratios need a true zero, which is the whole reason this step exists.'],
+  ['Background measured beside the cells',(v,p,m)=>Math.abs(v-m['Background put in'])>0.2*m['Background put in']+2,'The background measured beside the cells does not match what is there, which happens when it slopes across the field: one number cannot describe it.'],
+  ['Offset written by the camera',(v,p)=>p.grad>50,'A strongly sloping background. Subtracting a single value cannot fix it; the gradient has to be estimated and removed as a surface.']]});
+
+A('hot-pixels',{page:'micro_pixels',
+ try:'repair the known bad pixels instead of filtering and watch the detail come back.',
+ ok:'Repairing the known bad pixels leaves a far smaller error than a median filter does.',
+ start:'Repairing the pixels you know about beats filtering the whole picture, and it leaves everything else untouched. A camera’s bad pixels are a fixed list, so they can be treated as one. A hot pixel brighter than anything real in the field. Any spot detector run on the raw picture will find it first, which is how single-molecule counts get inflated.',
+ rules:[
+  ['Error left by repairing the known pixels',(v,p,m)=>v<0.5*m['Error left by the median filter (RMS counts)'],'Repairing the pixels you know about beats filtering the whole picture, and it leaves everything else untouched. A camera\u2019s bad pixels are a fixed list, so they can be treated as one.'],
+  ['Brightest false spot in the raw picture',(v,p)=>v>500,'A hot pixel brighter than anything real in the field. Any spot detector run on the raw picture will find it first, which is how single-molecule counts get inflated.'],
+  ['Detail lost by the median filter (correlation with the true picture)',v=>v<0.98,'The median filter has cost real detail along with the bad pixels: it works on every pixel, including the good ones, and small bright features look much like noise to it.'],
+  ['Share of the picture (%)',v=>v>2,'A large fraction of the sensor is bad. At this level the sensor, not the processing, is the problem.']]});
+
+A('binning',{page:'micro_pixels',
+ try:'bin by four and watch the sampling fail while the ratio improves.',
+ ok:'Binning two by two beats the ideal factor of two, because read noise is paid once instead of four times.',
+ start:'Binning has gone too far: the pixel is now larger than half the spot, and the resolution the objective delivers is being thrown away to buy signal to noise. Better than the square-root gain that pure photon counting would allow, because binning on the sensor pays the read noise once for the whole group rather than once per pixel.',
+ rules:[
+  ['Still sampled well enough?',v=>typeof v==='string'&&v.indexOf('no')>=0,'Binning has gone too far: the pixel is now larger than half the spot, and the resolution the objective delivers is being thrown away to buy signal to noise.'],
+  ['Gain in signal to noise',(v,p,m)=>v>m['Best possible gain, if read noise were zero']+0.05,'Better than the square-root gain that pure photon counting would allow, because binning on the sensor pays the read noise once for the whole group rather than once per pixel.'],
+  ['Gain in signal to noise',(v,p,m)=>v<m['Best possible gain, if read noise were zero']+0.02,'The gain is just the square root of the pixels joined, which means read noise is negligible here: binning is buying nothing that averaging afterwards would not.'],
+  ['Pixels across the spot after binning',v=>v>=2&&v<3,'Still about two pixels across the spot, which is the Nyquist floor: any further binning crosses it.']]});
+
+A('exposure-and-dynamic-range',{page:'micro_pixels',
+ try:'join the two exposures and watch both the bright and the faint cell come out right.',
+ ok:'Neither exposure alone measures both cells; the pair of them does.',
+ start:'The long exposure has saturated the bright cell, so its brightness reads far too low. Saturation does not look like an error in the picture, which is what makes it dangerous. The two exposures together measure both cells correctly. This is high dynamic range by the oldest method: bracket, and stitch on the linear parts.',
+ rules:[
+  ['long (%)',v=>Math.abs(v)>20,'The long exposure has saturated the bright cell, so its brightness reads far too low. Saturation does not look like an error in the picture, which is what makes it dangerous.'],
+  ['two exposures joined (%)',(v,p,m)=>Math.abs(v)<2,'The two exposures together measure both cells correctly. This is high dynamic range by the oldest method: bracket, and stitch on the linear parts.'],
+  ['Range needed (brightest over faintest)',(v,p,m)=>v>m['Range the camera offers at best'],'The scene asks for more range than the camera has in a single frame, so no exposure can be right for both. Two exposures, or a different detector.'],
+  ['Faintest cell, signal to noise, short exposure',v=>v<3,'The faint cell is barely above the noise in the short exposure. Detection and quantification have different exposure needs, and this one serves neither well.']]});
+
+A('photobleaching',{page:'micro_pixels',
+ try:'set a real rise in the signal and watch bleaching hide it completely.',
+ ok:'Correcting for bleaching recovers the true change, which the raw series gets badly wrong.',
+ start:'The raw series says the signal fell, and the truth is something else entirely. Bleaching is a multiplicative decay on everything in the field, so it mimics exactly the kind of result people look for. With the decay fitted and divided out, the true change comes back. The fit needs a region that should not be changing, which is the part of the protocol worth arguing about.',
+ rules:[
+  ['Signal change measured, raw (%)',(v,p,m)=>Math.abs(v-m['True change (%)'])>20,'The raw series says the signal fell, and the truth is something else entirely. Bleaching is a multiplicative decay on everything in the field, so it mimics exactly the kind of result people look for.'],
+  ['after correcting for bleaching (%)',(v,p,m)=>Math.abs(v-m['True change (%)'])<5,'With the decay fitted and divided out, the true change comes back. The fit needs a region that should not be changing, which is the part of the protocol worth arguing about.'],
+  ['Photons left in the last frame (%)',v=>v<20,'Four fifths of the signal is gone by the end of the series. Beyond that point the later frames are mostly noise, whatever the correction does to their mean.'],
+  ['Rate found from the curve',(v,p,m)=>Math.abs(v-m['Bleaching rate put in (per frame)'])>0.3*m['Bleaching rate put in (per frame)']+0.002,'The fitted rate does not match the real one, usually because a fraction never bleaches: a single exponential cannot describe two populations.']]});
 })();
