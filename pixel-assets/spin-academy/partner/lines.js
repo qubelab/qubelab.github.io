@@ -6812,4 +6812,116 @@ A('signal-cascade',{page:'mag_crypto',
   ['Signal / scatter of one cell',v=>v<2,'The difference is smaller than the cell-to-cell scatter, so no single cell can report the direction. Amplification does not remove noise; it amplifies that too.'],
   ['Cells to average for signal / scatter = 5',v=>v>100,'A hundred cells or more must be averaged. That is not a problem for a retina, and it is a reason the receptor is expected to be an array rather than a single detector.'],
   ['Scatter of one cell from the number of proteins (% of the output)',v=>v>20,'Large scatter from the finite number of proteins in a cell. Cooperative steps are sensitive to this, because they amplify fluctuations in the input as faithfully as they amplify the signal.']]});
+
+/* Magnetism Academy: magnetite */
+
+A('domain-size',{page:'mag_magnetite',
+ try:'shrink the crystal below twenty nanometres and watch it stop remembering.',
+ ok:'Fifty nanometres: a stable single domain, which is what biology builds.',
+ start:'A stable single domain, which is the only size that works as a permanent needle. Magnetotactic bacteria grow crystals in precisely this window, and so does every magnetite particle proposed as a receptor. A single crystal of this size has less than kT of energy in the Earth’s field, which is why bacteria build chains rather than relying on one crystal.',
+ rules:[
+  ['State of the crystal',v=>typeof v==='string'&&v.indexOf('stable single domain')>=0,'A stable single domain, which is the only size that works as a permanent needle. Magnetotactic bacteria grow crystals in precisely this window, and so does every magnetite particle proposed as a receptor.'],
+  ['State of the crystal',v=>typeof v==='string'&&v.indexOf('super')>=0,'Superparamagnetic: the moment flips by itself, so the crystal has no memory and cannot act as a needle. It can still respond to a field, which is the basis of the alternative receptor designs.'],
+  ['State of the crystal',v=>typeof v==='string'&&(v.indexOf('vortex')>=0||v.indexOf('several')>=0),'Too large: the crystal breaks into domains that partly cancel, so the moment per unit volume falls. The useful window is only a few tens of nanometres wide.'],
+  ['Energy in 50 \u00b5T / heat energy',v=>v<1,'A single crystal of this size has less than kT of energy in the Earth\u2019s field, which is why bacteria build chains rather than relying on one crystal.']]});
+
+A('stoner-wohlfarth',{page:'mag_magnetite',
+ try:'set the field at forty-five degrees and find the easiest switching angle.',
+ ok:'Thirty degrees off the axis: switching at half the along-axis field.',
+ start:'The switching field is hundreds of times the Earth’s field, so a geomagnetic field can turn a crystal but never remagnetize it. That separation is what the pulse experiments exploit. Close to the easiest angle, where switching takes half the along-axis field. The astroid shape of this dependence is the signature of coherent rotation in a single domain.',
+ rules:[
+  ['Switching field / Earth\u2019s field',v=>v>100,'The switching field is hundreds of times the Earth\u2019s field, so a geomagnetic field can turn a crystal but never remagnetize it. That separation is what the pulse experiments exploit.'],
+  ['Switching field at this angle (mT)',(v,p,m)=>Math.abs(v-m['Smallest switching field, at 45\u00b0 (mT)'])<0.05*v,'Close to the easiest angle, where switching takes half the along-axis field. The astroid shape of this dependence is the signature of coherent rotation in a single domain.'],
+  ['Remaining magnetization / largest value',v=>v>0.9,'Nearly all the magnetization is retained when the field is removed, which is what makes the crystal a permanent needle.'],
+  ['Largest switching field, along the axis (mT)',(v,p)=>p.B<v,'The applied field never reaches the switching field, so the loop will not close. Worth raising the field range to see the whole hysteresis.']]});
+
+A('superparamagnetism',{page:'mag_magnetite',
+ try:'lower the temperature below blocking and watch the flipping stop.',
+ ok:'Above the blocking temperature: the moment flips freely on this timescale.',
+ start:'The moment flips faster than the measurement, so the particle looks non-magnetic on average. Blocking is a statement about timescales, not about the material: the same particle is blocked in a faster measurement. Flipping in under a microsecond, which is fast enough to show up in EPR or Mossbauer and not in a magnetometer. Which technique is used decides what the particle appears to be.',
+ rules:[
+  ['State in this measurement',v=>typeof v==='string'&&v.indexOf('flips freely')>=0,'The moment flips faster than the measurement, so the particle looks non-magnetic on average. Blocking is a statement about timescales, not about the material: the same particle is blocked in a faster measurement.'],
+  ['Barrier / heat energy',v=>v>25,'A barrier of more than twenty-five kT, which is the usual criterion for stability over laboratory times. Below that the moment leaks away by thermal flipping.'],
+  ['Time between flips at this temperature (s)',v=>typeof v==='number'&&v<1e-6,'Flipping in under a microsecond, which is fast enough to show up in EPR or Mossbauer and not in a magnetometer. Which technique is used decides what the particle appears to be.'],
+  ['Blocking temperature (K)',(v,p)=>p.T<v,'Below the blocking temperature, so the moment is frozen for this measurement. Zero-field-cooled and field-cooled curves diverge at exactly this point, which is how it is measured.']]});
+
+A('langevin-magnetization',{page:'mag_magnetite',
+ try:'drop to the Earth\u2019s field and watch the alignment become almost nothing.',
+ ok:'Twenty millitesla gives half alignment; the Earth\u2019s field gives a thousandth.',
+ start:'Loose particles are barely aligned by the Earth’s field: under a per cent. A free particle is not a compass, which is why the bacterial chain is held rigidly by a protein filament. Tens of thousands of Bohr magnetons in one particle, which is what makes nanoparticle magnetism so different from molecular magnetism: the moments add coherently inside a single domain.',
+ rules:[
+  ['Alignment in the Earth\u2019s field',v=>v<0.01,'Loose particles are barely aligned by the Earth\u2019s field: under a per cent. A free particle is not a compass, which is why the bacterial chain is held rigidly by a protein filament.'],
+  ['Magnetic energy / heat energy',v=>v>5,'Well into saturation, where the Langevin function flattens. Raising the field further cannot align the particles any better.'],
+  ['Field where both energies are equal (mT)',(v,p)=>p.B<v/10,'The field is far below the point where magnetic and thermal energies match, so the response is linear and small: this is the susceptibility regime.'],
+  ['Moment of one particle (Bohr magnetons)',v=>v>1e4,'Tens of thousands of Bohr magnetons in one particle, which is what makes nanoparticle magnetism so different from molecular magnetism: the moments add coherently inside a single domain.']]});
+
+A('magnetosome-chain',{page:'mag_magnetite',
+ try:'shorten the chain and watch the alignment fall away.',
+ ok:'Twenty crystals: fourteen kT in the Earth\u2019s field and a firm alignment.',
+ start:'Ten kT or more in the Earth’s field, which is what the chain is for: it adds the moments of many crystals so that one cell can be turned by a fifty microtesla field. Fewer than ten crystals suffice for a usable alignment, and real bacteria build twenty to forty. The margin is deliberate: the chain also has to survive division.',
+ rules:[
+  ['Magnetic energy / heat energy',v=>v>10,'Ten kT or more in the Earth\u2019s field, which is what the chain is for: it adds the moments of many crystals so that one cell can be turned by a fifty microtesla field.'],
+  ['Crystals for an alignment of 0.67 in 50 \u00b5T',v=>v<10,'Fewer than ten crystals suffice for a usable alignment, and real bacteria build twenty to forty. The margin is deliberate: the chain also has to survive division.'],
+  ['Typical angle to the field (\u00b0)',v=>v>40,'The cell wanders far from the field direction, so this chain is too short or the field too weak. Magnetotaxis needs the alignment to beat rotational diffusion.'],
+  ['Energy that holds the chain / heat energy',v=>v>1000,'The chain is held together thousands of times more strongly than thermal energy could break it, which is why the crystals stay in line and the cell can be a rigid needle.']]});
+
+A('magnetotaxis',{page:'mag_magnetite',
+ try:'turn the field off and watch the cells forget which way they were going.',
+ ok:'Forty-five microns a second along the field, close to the theory.',
+ start:'The cell turns into the field faster than diffusion can randomize it, which is the condition for magnetotaxis. Both times are of order a second, which is why the moment has to be as large as it is. The simulated speed matches the Langevin prediction, which is a useful check: the alignment statistics of a swimming cell are the same as those of a particle in a field.',
+ rules:[
+  ['Time to turn into the field (s)',(v,p,m)=>v<m['Time to forget the direction without a field (s)'],'The cell turns into the field faster than diffusion can randomize it, which is the condition for magnetotaxis. Both times are of order a second, which is why the moment has to be as large as it is.'],
+  ['Mean speed along the field, simulation (\u00b5m/s)',(v,p,m)=>Math.abs(v-m['Theory: v \u00b7 L(MB/kT) (\u00b5m/s)'])<0.1*v,'The simulated speed matches the Langevin prediction, which is a useful check: the alignment statistics of a swimming cell are the same as those of a particle in a field.'],
+  ['Magnetic energy / heat energy',v=>v<1,'Less than kT, so the cells are barely aligned and swim nearly at random. Magnetotaxis is not a sense of direction here; it is a bias.'],
+  ['Mean speed along the field, simulation (\u00b5m/s)',(v,p)=>p.B===0,'With no field the net speed along any axis averages to nothing, however fast the cells swim. The experiment that shows magnetotaxis is this one with the magnet taken away.']]});
+
+A('torque-channel',{page:'mag_magnetite',
+ try:'lengthen the lever arm and watch the force on the gate grow.',
+ ok:'A hundred and twenty piconewton-nanometres of torque: enough to bias a channel.',
+ start:'More than ten kT of torque in the Earth’s field, which is the attraction of the magnetite hypothesis: it needs no coherence, no light and no quantum argument, only a crystal and a lever. The thermal fluctuation of the tether exceeds the magnetic force on the gate, so a single channel cannot report the direction. Averaging over many channels is what recovers it.',
+ rules:[
+  ['Torque / heat energy',v=>v>10,'More than ten kT of torque in the Earth\u2019s field, which is the attraction of the magnetite hypothesis: it needs no coherence, no light and no quantum argument, only a crystal and a lever.'],
+  ['Heat trembling of the tether (pN)',(v,p,m)=>v>m['Largest force on the gate (pN)'],'The thermal fluctuation of the tether exceeds the magnetic force on the gate, so a single channel cannot report the direction. Averaging over many channels is what recovers it.'],
+  ['Smallest direction change that all channels can report (\u00b0)',v=>v<5,'Better than five degrees from a thousand channels, which would be a serviceable compass. The averaging, not the primary torque, is doing most of the work.'],
+  ['Change of the open share between the extremes (%)',v=>v<2,'Only a couple of per cent change in opening between the two extreme orientations. A stiffer tether or a longer lever would help, and both have anatomical limits.']]});
+
+A('intensity-receptor',{page:'mag_magnetite',
+ try:'reduce the cells and watch the detectable change in field grow.',
+ ok:'Twenty nanotesla detectable: a magnetic map would need about seven kilometres.',
+ start:'Better than a thousandth of the field, which is the sensitivity a magnetic map would require. Birds are reported to detect changes of this order, and this is the arithmetic of whether that is plausible. Within twenty kilometres, which would make a usable positional signal against the natural gradient of the field. Anything much coarser and the map is no map.',
+ rules:[
+  ['As a share of the field (%)',v=>v<0.1,'Better than a thousandth of the field, which is the sensitivity a magnetic map would require. Birds are reported to detect changes of this order, and this is the arithmetic of whether that is plausible.'],
+  ['Distance for this change at 3 nT/km (km)',v=>v<20,'Within twenty kilometres, which would make a usable positional signal against the natural gradient of the field. Anything much coarser and the map is no map.'],
+  ['Smallest change for one cell (nT)',(v,p,m)=>v>100*m['Smallest change of the field that all cells can report (nT)'],'A single cell is a hundred times worse than the array, because the noise averages down as the square root of the number of independent measurements.'],
+  ['Mean alignment',v=>v>0.95,'Nearly fully aligned, which is bad for an intensity receptor: a saturated response has no sensitivity left. The best place to sit is on the steep part of the Langevin curve.']]});
+
+A('pulse-experiment',{page:'mag_magnetite',
+ try:'reduce the pulse below the switching field and watch the reversals stop.',
+ ok:'A hundred millitesla pulse reverses nearly half the crystals.',
+ start:'Nearly half the crystals reversed, which is what a strong pulse does to a randomly oriented population. Pulse remagnetization changes the behaviour of birds, and nothing but magnetite should care about it. The population is left with a large net moment where it had none, which is the magnetic signature the behavioural experiments are built on.',
+ rules:[
+  ['Pulse against the switching field',v=>v<1,'The pulse is weaker than the typical switching field, so few crystals reverse and the experiment has no effect to interpret. The strong-pulse experiments use fields of a hundred millitesla for exactly this reason.'],
+  ['Crystals reversed by the pulse (%)',v=>v>40,'Nearly half the crystals reversed, which is what a strong pulse does to a randomly oriented population. Pulse remagnetization changes the behaviour of birds, and nothing but magnetite should care about it.'],
+  ['Pulse for 90 % of the possible reversals (mT)',(v,p)=>p.B<v,'The pulse is below what would reverse nine tenths of the crystals, so the treatment is partial. A dose-response in pulse strength is the cleanest version of this experiment.'],
+  ['Net moment after',v=>Math.abs(v)>0.8,'The population is left with a large net moment where it had none, which is the magnetic signature the behavioural experiments are built on.']]});
+
+A('iron-protein-limits',{page:'mag_magnetite',
+ try:'switch to magnetite of the same size and watch the factor of ten thousand appear.',
+ ok:'Ferritin is ten thousand times short of one kT: no receptor here.',
+ start:'Short of kT by a factor of a hundred or more. Ferritin and iron-sulfur clusters are often proposed as magnetoreceptors, and this is why they do not work: the iron is antiferromagnetically ordered, so the moments cancel instead of adding. Two such proteins attract each other a millionth of kT or less, so they will not assemble into anything. Whatever iron-rich structures are seen in tissue, this rules out their being held together magnetically.',
+ rules:[
+  ['Factor missing to 1 kT',v=>v>100,'Short of kT by a factor of a hundred or more. Ferritin and iron-sulfur clusters are often proposed as magnetoreceptors, and this is why they do not work: the iron is antiferromagnetically ordered, so the moments cancel instead of adding.'],
+  ['Factor missing to 1 kT',v=>v<2,'Within reach of kT, which only happens for ferrimagnetic ordering: the same iron atoms in magnetite rather than in ferritin. Ordering, not the amount of iron, is what decides.'],
+  ['Magnetic moment in this field (Bohr magnetons)',v=>v>1000,'Thousands of Bohr magnetons, which means the moments are adding coherently. That is magnetite, not a protein with iron in it.'],
+  ['Attraction of two proteins / heat energy',v=>v<1e-6,'Two such proteins attract each other a millionth of kT or less, so they will not assemble into anything. Whatever iron-rich structures are seen in tissue, this rules out their being held together magnetically.']]});
+
+A('cluster-membrane',{page:'mag_magnetite',
+ try:'soften the cluster and watch the field deform it.',
+ ok:'A slight elongation: the magnetic Bond number is of order one.',
+ start:'Less than kT even for a micron-sized cluster, so thermal motion dominates its shape. The soft-cluster proposals need the energy to beat kT before anything else about them matters. The deformation gains a hundredth of kT, so it will be swamped by thermal fluctuations of the same interface. The signal and the noise come from the same softness.',
+ rules:[
+  ['Magnetic energy / heat energy',v=>v<1,'Less than kT even for a micron-sized cluster, so thermal motion dominates its shape. The soft-cluster proposals need the energy to beat kT before anything else about them matters.'],
+  ['Magnetic Bond number',v=>v>1,'Magnetic stress exceeds surface tension, so the cluster really does deform in the field. That is the premise of the deformable-cluster receptor, and it needs a very soft interface.'],
+  ['Length / width in the field',v=>v>1.2,'A twenty per cent elongation, which a cell could plausibly detect through its membrane. Whether anything in a cell is this soft is the open question.'],
+  ['Energy gained by the change of shape / heat energy',v=>v<0.01,'The deformation gains a hundredth of kT, so it will be swamped by thermal fluctuations of the same interface. The signal and the noise come from the same softness.']]});
 })();
