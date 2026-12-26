@@ -8605,4 +8605,828 @@ A('crystal-slip',{page:'solid_crystals',
   ['Barrier for moving it by one step (meV)',v=>v<10,'A Peierls barrier of a few millielectronvolts, so the dislocation glides almost freely and the metal is soft. Covalent crystals have barriers thousands of times larger, which is why silicon is brittle instead.'],
   ['Width of the misfit (atoms)',v=>v<3,'A narrow dislocation, which means a large Peierls barrier: the core has to be reconstructed at each step. Width and mobility are inversely related, and that one relation separates ductile metals from brittle ceramics.'],
   ['Energy of the misfit (meV)',(v,p,m)=>Math.abs(v-m['Formula for a wide misfit (meV)'])<0.05*Math.abs(v),'The numerical energy matches the continuum formula, so the Frenkel-Kontorova chain is in its wide-dislocation limit. The model is a one-dimensional caricature that nonetheless gets the scaling of real dislocation cores right.']]});
+
+/* EM Academy: charges and fields */
+
+A('coulomb-field',{page:'em_charges',
+ try:'switch to two equal charges and look for the point where the field vanishes.',
+ ok:'A dipole: the potential is zero on the midplane but the field is not.',
+ start:'The potential is zero here while the field is not, which catches most people out: the field is the gradient of the potential, so a zero potential on a surface only means the field has no component along it. On the midplane of a dipole the field points straight across. There is no null between opposite charges: their fields add there rather than cancel. Equal charges give a null at the midpoint, and unequal ones give it outside the smaller charge.',
+ rules:[
+  ['Potential at the test point (V)',(v,p,m)=>Math.abs(v)<1e-9&&m['Field at the test point (kV/m)']>0.001,'The potential is zero here while the field is not, which catches most people out: the field is the gradient of the potential, so a zero potential on a surface only means the field has no component along it. On the midplane of a dipole the field points straight across.'],
+  ['Field vanishes on the axis at x (cm)',v=>typeof v==='string','There is no null between opposite charges: their fields add there rather than cancel. Equal charges give a null at the midpoint, and unequal ones give it outside the smaller charge.'],
+  ['Energy of the pair (\u00b5J)',v=>v<0,'A negative interaction energy, so work must be done to pull the charges apart. That same energy is what a bound ion pair owes to its lattice, and it is the whole of the Madelung problem.'],
+  ['Force between the charges (\u00b5N, positive pushes apart)',v=>v>0,'The charges repel. The inverse-square law was tested by Cavendish and then Maxwell to a part in 10^5 by the null-field-inside-a-shell method, not by weighing forces directly; the exponent is now known to be two to within 10^-16.']]});
+
+A('gauss-law',{page:'em_charges',
+ try:'move the point charge outside the box and watch the flux go to zero.',
+ ok:'All the flux through the box, a third of it through the nearest wall.',
+ start:'All the flux through the box, a third of it through the nearest wall.',
+ rules:[
+  ['Flux through the box / (charge / \u03b5\u2080)',v=>Math.abs(v)<0.01,'The charge is outside the box, so the net flux is zero: whatever enters leaves. Gauss\u2019s law is a statement about enclosed charge and nothing else, and it holds whatever the shape of the surface.'],
+  ['Part through the nearest wall',v=>v>0.5,'Most of the flux goes through the nearest wall, because the charge is close to it. Symmetry is what makes Gauss\u2019s law useful, and this is a case where there is none: the law still holds but gives no shortcut to the field.'],
+  ['Share of the charge inside this distance',v=>v<1,'Only part of the charge is enclosed, so the field is smaller than a point charge would give. Inside a uniform ball the field rises linearly with radius; inside a hollow shell it vanishes entirely.'],
+  ['Field at this distance (V/m)',(v,p)=>typeof p.s==='string'&&p.s.indexOf('Large plate')>=0,'The field of a large plate does not fall off at all with distance, since the flux spreads over no extra area. A wire falls as one over distance and a point as one over distance squared: the power counts the dimensions.']]});
+
+A('multipole-expansion',{page:'em_charges',
+ try:'cut the expansion to its lowest term and watch the error grow.',
+ ok:'Two terms give the potential of a dipole to half a per cent.',
+ start:'A dipole moment of several debye, which is the scale of a strongly polar bond: water is 1.85 D. The debye itself is defined as a pair of electron charges 0.208 Å apart, which tells you the unit was built for molecules.',
+ rules:[
+  ['Error of the terms used (% of the exact value)',v=>v>5,'The truncated expansion is well off, because the field point is not far enough out or too few terms are kept. Each term falls one power faster, so the series only converges usefully outside the charges.'],
+  ['Series works beyond (\u00c5)',(v,p)=>p.r<1.5*v,'Close to the convergence radius of the expansion, where it is slow and unreliable. Inside the charge distribution the multipole series diverges outright, which is why molecular electrostatics uses distributed multipoles rather than one centre.'],
+  ['First term that is not zero falls as 1 / distance to the power',v=>v>=3,'The leading term falls as the cube of the distance or faster, because the lower moments all vanish. A neutral, dipole-free molecule like benzene interacts through its quadrupole, and that is why benzene stacks the way it does.'],
+  ['Dipole moment (D)',v=>Math.abs(v)>1.5,'A dipole moment of several debye, which is the scale of a strongly polar bond: water is 1.85 D. The debye itself is defined as a pair of electron charges 0.208 \u00c5 apart, which tells you the unit was built for molecules.']]});
+
+A('image-charge',{page:'em_charges',
+ try:'swap the metal for glass and watch the image charge shrink.',
+ ok:'A full image charge in a metal, pulling with 58 piconewtons.',
+ start:'The image attraction is many times the thermal energy, so an ion near a metal surface is firmly bound. This is the main term in electrochemical double-layer theory and in why ions avoid oil-water interfaces. The image energy is half that of two real charges at the same separation. The factor of a half comes from the work done as the induced charge builds up with the approach, and forgetting it is the classic error here.',
+ rules:[
+  ['Image charge (elementary charges)',(v,p)=>Math.abs(v)<0.5*Math.abs(p.q),'A partial image charge, since the surface is a dielectric rather than a conductor: only the polarization of the medium responds. The factor is (eps-1)/(eps+1), which goes to one for a metal and to zero for vacuum.'],
+  ['Energy / thermal energy at 300 K',v=>Math.abs(v)>10,'The image attraction is many times the thermal energy, so an ion near a metal surface is firmly bound. This is the main term in electrochemical double-layer theory and in why ions avoid oil-water interfaces.'],
+  ['Energy of two real charges in place of charge and image (meV)',(v,p,m)=>Math.abs(v)>1.9*Math.abs(m['Energy at this distance (meV)']),'The image energy is half that of two real charges at the same separation. The factor of a half comes from the work done as the induced charge builds up with the approach, and forgetting it is the classic error here.'],
+  ['Share of the induced charge inside the disc (%)',v=>v<60,'The induced surface charge spreads out well beyond the disc: half of it lies further away than the distance to the surface. That slow spread is why image forces reach so far.']]});
+
+A('sphere-in-field',{page:'em_charges',
+ try:'make the ball less polarizable than its surroundings and watch the force reverse.',
+ ok:'A metal ball: no field inside and three times the field at its poles.',
+ start:'Three times the applied field at the poles of a conducting ball, which is the largest enhancement a sphere can give. Sharper shapes do far better, which is why breakdown always starts at a point. No field inside, which is what makes a conductor a shield. The surface charge rearranges in about 10^-18 seconds in a metal, so the screening is effectively instantaneous.',
+ rules:[
+  ['Strength factor (Clausius\u2013Mossotti, \u2212\u00bd to 1)',v=>v<0,'A negative factor, so the ball is pulled towards the weak field rather than the strong one. Negative dielectrophoresis is exactly this, and it is how cells are held in field cages without touching an electrode.'],
+  ['Largest field just outside / applied field',v=>v>2.5,'Three times the applied field at the poles of a conducting ball, which is the largest enhancement a sphere can give. Sharper shapes do far better, which is why breakdown always starts at a point.'],
+  ['Field inside / applied field',v=>v<0.01,'No field inside, which is what makes a conductor a shield. The surface charge rearranges in about 10^-18 seconds in a metal, so the screening is effectively instantaneous.'],
+  ['Force / weight of the same volume of water',v=>v>1,'The dielectrophoretic force exceeds the particle\u2019s own weight, so it can be levitated and sorted. The force goes as the cube of the radius and the gradient of the field squared, which is why these devices use very fine electrodes.']]});
+
+A('finite-capacitor',{page:'em_charges',
+ try:'widen the gap until the fringing fields dominate.',
+ ok:'A real capacitor holding thirty per cent more charge than the formula says.',
+ start:'The real capacitance exceeds the parallel-plate formula appreciably, because the fringing field outside the gap stores charge too. The formula is the limit of a gap much smaller than the plates, and here it is not. A single plate still has capacitance, to infinity: capacitance is not a property of a pair of conductors but of a configuration. That self-capacitance is what an isolated sphere or an antenna has.',
+ rules:[
+  ['Solved / formula',v=>v>1.2,'The real capacitance exceeds the parallel-plate formula appreciably, because the fringing field outside the gap stores charge too. The formula is the limit of a gap much smaller than the plates, and here it is not.'],
+  ['Solved / formula',v=>v<1.05,'The plates are close enough that the simple formula is good to a few per cent. Kirchhoff worked out the first correction in 1877, and it is logarithmic in the gap-to-size ratio.'],
+  ['One plate alone',(v,p)=>typeof v==='string','A single plate still has capacitance, to infinity: capacitance is not a property of a pair of conductors but of a configuration. That self-capacitance is what an isolated sphere or an antenna has.'],
+  ['Pull between the plates, formula',(v,p)=>typeof v==='string','The plates attract whatever the sign of the voltage, since the force goes as the square of the field. That is what a capacitive microphone and every MEMS actuator work on, and why they pull in and stick at a third of the gap.']]});
+
+A('dielectric-force',{page:'em_charges',
+ try:'compare the energy the source supplied with the energy now stored.',
+ ok:'The liquid rises 15 mm, held up by the field at its surface.',
+ start:'The battery supplied less energy than is now stored, with the rest coming from the work the field did lifting the liquid. Keeping track of which energy is held fixed is the whole difficulty of forces in dielectrics. The electrical force exactly balances the weight of the raised liquid, which is how the height is set. Measuring that height is a classical way of getting the permittivity of a liquid.',
+ rules:[
+  ['Energy delivered by the source while the liquid rose (mJ)',(v,p,m)=>typeof m['Stored energy (mJ)']==='number'&&v<m['Stored energy (mJ)'],'The battery supplied less energy than is now stored, with the rest coming from the work the field did lifting the liquid. Keeping track of which energy is held fixed is the whole difficulty of forces in dielectrics.'],
+  ['Weight of the lifted liquid (mN)',(v,p,m)=>Math.abs(v-m['Upward force (mN)'])<0.01*v,'The electrical force exactly balances the weight of the raised liquid, which is how the height is set. Measuring that height is a classical way of getting the permittivity of a liquid.'],
+  ['Field in the gap (kV/mm)',v=>v>10,'Above ten kilovolts per millimetre, which is near the breakdown strength of most insulating liquids. Transformer oil manages about 15, and water far less because of dissolved ions.'],
+  ['Rise of the liquid (mm)',(v,p)=>v>10*p.H,'The liquid would climb past the top of the plates, so the geometry no longer applies. The rise goes as the square of the voltage over the gap, and it saturates when the plates are full.']]});
+
+A('polar-liquids',{page:'em_charges',
+ try:'see what the Mossotti-Debye formula predicts for water.',
+ ok:'Onsager gets within a factor of three of water; Debye diverges completely.',
+ start:'The Clausius-Mossotti formula diverges, predicting a spontaneously polarized liquid. That catastrophe is real in the mathematics and absent in nature: Onsager fixed it in 1936 by letting the molecule react back on its own cavity field. A Kirkwood factor well above one, so neighbouring dipoles point the same way: water is strongly structured by its hydrogen bonds. Onsager’s theory assumes no such correlation, which is why it still underestimates water by a factor of three.',
+ rules:[
+  ['Mossotti and Debye formula',v=>typeof v==='string','The Clausius-Mossotti formula diverges, predicting a spontaneously polarized liquid. That catastrophe is real in the mathematics and absent in nature: Onsager fixed it in 1936 by letting the molecule react back on its own cavity field.'],
+  ['Order of neighbouring dipoles (Kirkwood factor)',v=>v>2,'A Kirkwood factor well above one, so neighbouring dipoles point the same way: water is strongly structured by its hydrogen bonds. Onsager\u2019s theory assumes no such correlation, which is why it still underestimates water by a factor of three.'],
+  ['From the polarizability alone',(v,p,m)=>typeof m['Square of the refractive index']==='number'&&Math.abs(v-m['Square of the refractive index'])<0.1*v,'The electronic part alone matches the square of the refractive index, as it must: at optical frequencies the dipoles cannot follow and only the electrons respond. The gap between that and the static value is the orientational part.'],
+  ['Molecules aligned at 1 V/nm (%)',v=>v>20,'A volt per nanometre aligns a sizeable fraction of the dipoles, which is a field only found in a double layer or next to an ion. In such fields water saturates and its permittivity drops towards the optical value.']]});
+
+A('field-at-a-tip',{page:'em_charges',
+ try:'sharpen the tip until electrons start to tunnel out of it.',
+ ok:'A lightning rod: 150 times the field, not yet enough to break down air.',
+ start:'A lightning rod: 150 times the field, not yet enough to break down air.',
+ rules:[
+  ['Width of the barrier for electrons (nm)',v=>typeof v==='number'&&v<3,'The barrier is thin enough for electrons to tunnel out: this is field emission, which needs a few volts per nanometre. Fowler and Nordheim worked out the current in 1928, and it is how a field emission gun and a field ion microscope both work.'],
+  ['Air breaks down at the tip (needs about 3 kV/mm)',v=>typeof v==='string'&&v.indexOf('yes')>=0,'The air at the tip has broken down, which is the corona a lightning rod relies on: it bleeds charge away continuously rather than waiting for a strike. Franklin had the mechanism roughly right.'],
+  ['Field at the tip / field far away',v=>v>1000,'An enhancement of over a thousand, which only a very slender object gives. Carbon nanotubes reach tens of thousands, which is the whole basis of their use as electron sources.'],
+  ['Height / tip radius',v=>v<20,'A blunt object, which barely enhances the field at all. The enhancement scales roughly with the aspect ratio, so it is the slenderness that matters and not the absolute size.']]});
+
+A('paul-trap',{page:'em_charges',
+ try:'raise the voltage until the stability number q passes 0.9.',
+ ok:'A trapped calcium ion, oscillating slowly at 760 kHz.',
+ start:'The small-q approximation has started to fail, as q is no longer small. The pseudopotential picture is a first-order result; beyond about q = 0.4 the exact Mathieu solution is needed. A trap depth of tens of electronvolts, which is enormous compared with any thermal energy. That is why trapped-ion work can hold a single ion for days, and why those ions make the best clocks and some of the best qubits.',
+ rules:[
+  ['Trapped',v=>typeof v==='string'&&v.indexOf('yes')<0,'The ion is lost: the stability numbers lie outside the Mathieu stability region. A Paul trap holds nothing at all with static fields, since Earnshaw\u2019s theorem forbids it, and the alternating field is what creates an effective well.'],
+  ['Estimate for small q (kHz)',(v,p,m)=>typeof m['Slow oscillation, x direction (kHz)']==='number'&&Math.abs(v-m['Slow oscillation, x direction (kHz)'])>0.05*v,'The small-q approximation has started to fail, as q is no longer small. The pseudopotential picture is a first-order result; beyond about q = 0.4 the exact Mathieu solution is needed.'],
+  ['Depth of the trap (eV)',v=>v>10,'A trap depth of tens of electronvolts, which is enormous compared with any thermal energy. That is why trapped-ion work can hold a single ion for days, and why those ions make the best clocks and some of the best qubits.'],
+  ['Lowest mass that is held at a = 0 (u)',(v,p)=>p.m<2*v,'Close to the low-mass cutoff of these settings, which is exactly how a quadrupole mass filter works: the stability region in q selects a mass window, and sweeping the voltage sweeps the mass.']]});
+
+A('millikan-drop',{page:'em_charges',
+ try:'turn off the small-drop friction correction and watch the answer drift.',
+ ok:'The charge unit recovered to within a hundredth of a per cent.',
+ start:'The charges cluster tightly on multiples of one unit, far better than chance would give. That clustering, not any single drop, is the proof that charge is quantized.',
+ rules:[
+  ['Friction is lower than the simple law by (%)',(v,p)=>typeof p.c==='string'&&p.c.indexOf('Not')>=0&&v>5,'Without the slip correction the drops are assumed more viscous-dragged than they are, so their radii and charges come out wrong. Millikan used the wrong viscosity of air, and his value of e was about 0.6 per cent low for decades because of it.'],
+  ['Difference (%)',v=>v>1,'The recovered unit is off by more than a per cent, from timing noise or too few drops. The method depends on finding a common divisor, which is only as sharp as the worst measurement.'],
+  ['Mean remainder (share of the unit, chance gives 0.29)',v=>v<0.1,'The charges cluster tightly on multiples of one unit, far better than chance would give. That clustering, not any single drop, is the proof that charge is quantized.'],
+  ['Time to fall 1 mm (s)',v=>v>30,'A very slow drop, which is what makes the experiment possible at all: the drop reaches terminal velocity almost immediately, so the speed measures the force directly.']]});
+
+A('paschen-breakdown',{page:'em_charges',
+ try:'lower the pressure past the Paschen minimum and watch the breakdown voltage rise again.',
+ ok:'Air at one atmosphere needs 5 kV across a millimetre.',
+ start:'A few hundred volts at the minimum, whatever the pressure and gap separately, since only their product matters. That similarity law is Paschen’s 1889 result and it holds over many decades.',
+ rules:[
+  ['Gap for the lowest voltage at this pressure (mm)',(v,p)=>p.d<v,'Below the Paschen minimum, where the breakdown voltage rises as the gap shrinks: the electrons reach the anode before they have ionized anything. That rise is why vacuum insulates, and why a very small gap can hold off more voltage than a larger one.'],
+  ['Lowest voltage that can ever break this gas (V)',v=>v<400,'A few hundred volts at the minimum, whatever the pressure and gap separately, since only their product matters. That similarity law is Paschen\u2019s 1889 result and it holds over many decades.'],
+  ['Spark at the applied voltage',v=>typeof v==='string'&&v.indexOf('yes')>=0,'A self-sustaining discharge: each avalanche releases enough ions to start the next one at the cathode. The Townsend criterion is that condition, and below it the current dies away however many electrons are injected.'],
+  ['Electrons needed for a self-fed discharge',v=>v>1000,'A thousand-fold multiplication is needed, because the cathode releases so few electrons per ion. That secondary coefficient depends on the electrode material, which is why Paschen curves are not quite universal.']]});
+
+/* EM Academy: magnets and currents */
+
+A('biot-savart',{page:'em_magnets',
+ try:'cut the number of pieces and watch the sum drift from the formula.',
+ ok:'Forty straight pieces reproduce the ring field to a third of a per cent.',
+ start:'Forty straight pieces reproduce the ring field to a third of a per cent.',
+ rules:[
+  ['Error of the sum (%)',v=>v>3,'The piecewise sum is well off the exact result, because the wire has been cut too coarsely. Biot-Savart is an integral and the discretization has to resolve the curvature on the scale of the distance to the field point.'],
+  ['Error of the sum (%)',v=>v<0.1,'The sum has converged to the exact formula, which is worth seeing: the law is genuinely additive over current elements, even though a single element on its own is not physical.'],
+  ['Field in the middle (\u00b5T)',(v,p)=>p.N>50,'A multi-turn coil, where the field simply scales with the number of turns. That linearity is why a solenoid is specified in ampere-turns and why the current and turns trade freely against each other.'],
+  ['Magnetic moment (A m\u00b2)',(v,p)=>typeof p.s==='string'&&p.s.indexOf('Straight')>=0,'A straight piece has no closed loop, so it has no magnetic moment and its field is not that of a dipole. An isolated current element does not satisfy charge conservation either, which is why only closed circuits are physical.']]});
+
+A('ampere-law',{page:'em_magnets',
+ try:'move outside the coaxial shield and watch the field vanish.',
+ ok:'A coaxial cable: a millitesla at the halfway point, nothing outside.',
+ start:'The textbook logarithm misses a fifth of the inductance, because it ignores the field inside the conductors themselves. That internal inductance matters at low frequency and disappears at high frequency, where the current flows only on the surface. The circulation of the field equals the enclosed current exactly, which is Ampere’s law. It holds for any loop, however awkward, and what makes it useful is only ever symmetry.',
+ rules:[
+  ['Current inside this circle (A)',v=>Math.abs(v)<1e-9,'No net current enclosed, so there is no field here at all: the shield carries the return current and cancels it exactly. That is why coaxial cable neither radiates nor picks up, and why it is the standard for signals.'],
+  ['Formula ln(b/a) without the fields in the metal (nH)',(v,p,m)=>typeof m['Inductance per metre from the field energy (nH)']==='number'&&Math.abs(v-m['Inductance per metre from the field energy (nH)'])>0.1*v,'The textbook logarithm misses a fifth of the inductance, because it ignores the field inside the conductors themselves. That internal inductance matters at low frequency and disappears at high frequency, where the current flows only on the surface.'],
+  ['Field times length of the circle / \u00b5\u2080 (A)',(v,p,m)=>typeof m['Current inside this circle (A)']==='number'&&Math.abs(v-m['Current inside this circle (A)'])<0.01*Math.max(1,Math.abs(v)),'The circulation of the field equals the enclosed current exactly, which is Ampere\u2019s law. It holds for any loop, however awkward, and what makes it useful is only ever symmetry.'],
+  ['Largest field (mT)',v=>v>100,'Over a hundred millitesla at the conductor surface, which means real forces on the cable and real heating. Fault currents in power cables tear them apart by exactly this mechanism.']]});
+
+A('parallel-wires',{page:'em_magnets',
+ try:'reverse one current and watch attraction turn into repulsion.',
+ ok:'Two parallel currents attracting with 40 millinewtons a metre.',
+ start:'Two times ten to the minus seven newtons per metre: that number defined the ampere from 1948 until 2019, when the elementary charge was fixed instead and mu-zero became a measured quantity.',
+ rules:[
+  ['Direction',v=>typeof v==='string'&&v.indexOf('repul')>=0,'Antiparallel currents repel, which is what blows a fuse holder apart and what shapes the field in a railgun. Parallel currents attract, which is the opposite of what two like charges do.'],
+  ['Force for 1 A each at 1 m (N/m)',v=>typeof v==='string',"Two times ten to the minus seven newtons per metre: that number defined the ampere from 1948 until 2019, when the elementary charge was fixed instead and mu-zero became a measured quantity."],
+  ['Bar is damaged (hard copper, 200 MPa)',v=>typeof v==='string'&&v.indexOf('yes')>=0,'The busbars would yield. Short-circuit forces are the reason switchgear is braced so heavily: the force goes as the square of the current, so a fault current fifty times normal gives twenty-five hundred times the force.'],
+  ['Field vanishes at x (cm, from the middle)',(v,p)=>typeof v==='number'&&Math.abs(p.i-p.j)>0.01*Math.abs(p.i),'The null sits off centre, towards the weaker current. With antiparallel currents there is no null between them at all, only outside.']]});
+
+A('two-magnets',{page:'em_magnets',
+ try:'close the gap and compare the point-dipole force with the real one.',
+ ok:'Two N42 magnets holding two kilograms across a millimetre gap.',
+ start:'The point-dipole formula badly overestimates the force at contact, since the magnets are nothing like points at this separation. It only becomes right at distances several times their size, which is a common trap in magnet calculations. A neodymium magnet holds many hundreds of times its own weight, which is why these are dangerous: a pair snapping together breaks fingers, and large ones have killed people.',
+ rules:[
+  ['Force of two point dipoles (N)',(v,p,m)=>typeof m['Force without a gap (N)']==='number'&&v>1.5*m['Force without a gap (N)'],'The point-dipole formula badly overestimates the force at contact, since the magnets are nothing like points at this separation. It only becomes right at distances several times their size, which is a common trap in magnet calculations.'],
+  ['Force without a gap / weight of one magnet',v=>v>500,'A neodymium magnet holds many hundreds of times its own weight, which is why these are dangerous: a pair snapping together breaks fingers, and large ones have killed people.'],
+  ['Limit for long magnets, B\u00b2A/2\u00b5\u2080 (N)',(v,p,m)=>typeof m['Force without a gap (N)']==='number'&&v>1.3*m['Force without a gap (N)'],'The Maxwell stress limit is well above the actual force, because these magnets are too short: the flux leaks out of the sides rather than crossing the gap. Making a magnet longer than its diameter is what approaches that limit.'],
+  ['Carries at this gap (kg)',(v,p,m)=>typeof m['Force without a gap (N)']==='number'&&m['Holding force (N)']<0.3*m['Force without a gap (N)'],'Most of the holding force has been lost to a small gap: a sheet of paper costs a magnet a third of its grip. That steep fall is why magnetic latches are machined flat.']]});
+
+A('two-dipoles',{page:'em_magnets',
+ try:'turn one dipole sideways and watch the energy change sign.',
+ ok:'Two electron spins 2 nm apart: 3.3 MHz of dipolar coupling.',
+ start:'Megahertz of dipolar coupling, which is exactly the regime of DEER and of spin labelling: the coupling goes as one over the cube of the distance, and measuring it gives the distance to within an angstrom or two. That is the lab’s own stock in trade. A few hundred microtesla, comparable with the Earth’s field: this is the scale of the local fields that broaden an EPR line and that drive spin relaxation in a solid.',
+ rules:[
+  ['Energy (positive is unfavourable)',v=>typeof v==='string'&&v.indexOf('MHz')>=0,'Megahertz of dipolar coupling, which is exactly the regime of DEER and of spin labelling: the coupling goes as one over the cube of the distance, and measuring it gives the distance to within an angstrom or two. That is the lab\u2019s own stock in trade.'],
+  ['Field of the first at the second',(v,p)=>typeof v==='string'&&v.indexOf('\u00b5T')>=0,'A few hundred microtesla, comparable with the Earth\u2019s field: this is the scale of the local fields that broaden an EPR line and that drive spin relaxation in a solid.'],
+  ['Torque on the second dipole',(v,p)=>Math.abs(v)>0,'A torque, so the second dipole is not at rest: left free it would swing to the orientation of minimum energy. In a solid the lattice prevents that, which is why dipolar coupling survives as a static splitting.'],
+  ['Second dipole rests at (\u00b0)',(v,p)=>Math.abs(((v-p.b)%360+360)%360)>5,'The second dipole is not at its resting orientation, so it feels a torque and would swing. The angular pattern of the dipolar interaction has its magic angle at 54.7 degrees, where the coupling vanishes entirely, and magic angle spinning lives on that.']]});
+
+A('vector-potential',{page:'em_magnets',
+ try:'put the path beside the coil instead of around it and watch the integral vanish.',
+ ok:'No field at the electron, and still a 137 degree phase shift.',
+ start:'A measurable fringe shift from a region the electron never enters. Tonomura confirmed it in 1986 with a superconductor-shielded toroid, which closed the last loophole about stray fields.',
+ rules:[
+  ['Magnetic field at this distance (mT)',(v,p,m)=>Math.abs(v)<1e-12&&Math.abs(m['Vector potential there (T m)'])>0,'There is no magnetic field where the electron goes, and the vector potential is nonetheless not zero. Aharonov and Bohm pointed out in 1959 that this is measurable, which settled that the potential is more than bookkeeping.'],
+  ['Shift of the interference stripes (stripes)',v=>Math.abs(v)>0.1,'A measurable fringe shift from a region the electron never enters. Tonomura confirmed it in 1986 with a superconductor-shielded toroid, which closed the last loophole about stray fields.'],
+  ['Integral along the path (T m\u00b2)',(v,p)=>typeof p.L==='string'&&p.L.indexOf('beside')>=0&&Math.abs(v)<1e-20,'A path that does not enclose the coil gives zero, as it must: only the enclosed flux counts. The shift is topological, which is why it is exactly periodic in the flux quantum.'],
+  ['Flux in the coil (flux quanta h/e)',v=>Math.abs(v-Math.round(v))<0.02,'A whole number of flux quanta, so the phase shift is a multiple of two pi and nothing is seen. The effect is periodic, and that periodicity is what makes it a measurement of flux rather than of field.']]});
+
+A('halbach-array',{page:'em_magnets',
+ try:'switch to alternating poles and watch the one-sidedness disappear.',
+ ok:'A Halbach row: ten times more field above than below.',
+ start:'The field is many times stronger on one side, which is the whole point of the arrangement: the rotating magnetization adds on one face and cancels on the other. Halbach found it for particle beams in the 1970s, and fridge magnets have used it ever since. The field decays within about one magnet width, as a Halbach array must: the period of the magnetization sets the decay length. Making the field reach further means making the magnets larger, not stronger.',
+ rules:[
+  ['Above / below',v=>v>5,'The field is many times stronger on one side, which is the whole point of the arrangement: the rotating magnetization adds on one face and cancels on the other. Halbach found it for particle beams in the 1970s, and fridge magnets have used it ever since.'],
+  ['Above / below',v=>v<1.5,'No one-sidedness here, because the magnetization does not rotate: alternating poles give a symmetric field. The quarter-turn progression is what breaks the symmetry.'],
+  ['Field falls to 1/e within (mm)',(v,p)=>v<1.5*p.w,'The field decays within about one magnet width, as a Halbach array must: the period of the magnetization sets the decay length. Making the field reach further means making the magnets larger, not stronger.'],
+  ['Magnetic pressure on iron above (kPa)',v=>v>50,'Tens of kilopascals of magnetic pressure, which is how maglev and magnetic bearings carry load. The pressure is the field squared over twice mu-zero, and one tesla gives about four atmospheres.']]});
+
+A('crossed-fields',{page:'em_magnets',
+ try:'tune the speed until the particle goes straight through.',
+ ok:'An E over B drift of 2000 km/s, independent of charge and mass.',
+ start:'The drift is exactly E over B, with no dependence on charge, mass or speed. Every species drifts together, which is why this drift carries no current and why it dominates the magnetosphere.',
+ rules:[
+  ['Drift speed E/B (km/s)',(v,p,m)=>typeof m['Drift speed, simulated (km/s)']==='number'&&Math.abs(v-m['Drift speed, simulated (km/s)'])<0.01*Math.max(1,v),'The drift is exactly E over B, with no dependence on charge, mass or speed. Every species drifts together, which is why this drift carries no current and why it dominates the magnetosphere.'],
+  ['Speed that goes straight through (km/s)',(v,p,m)=>Math.abs(p.v-v)<0.02*v,'The particle passes straight through: electric and magnetic forces cancel. That is a velocity selector, and Thomson used exactly this balance in 1897 to get the charge-to-mass ratio of the electron.'],
+  ['Extra drift from the uneven field, formula (km/s)',v=>Math.abs(v)>1,'A gradient drift on top of the E-cross-B one, and this one does depend on charge: electrons and ions drift apart. That separation is what drives the ring current in the magnetosphere.'],
+  ['Radius of the circles',(v,p)=>typeof v==='string'&&(v.indexOf('\u00b5m')>=0||v.indexOf('nm')>=0),'A gyroradius of microns or less, so the particle is tightly magnetized. Whether the gyroradius is small compared with the apparatus decides whether the guiding-centre picture works at all.']]});
+
+A('magnetic-mirror',{page:'em_magnets',
+ try:'tip the motion inside the loss cone and watch the particle escape.',
+ ok:'Trapped, with a turning point halfway along, and the moment conserved to 0.02 per cent.',
+ start:'The magnetic moment holds to a part in a thousand, which is what makes the whole picture work. It is an adiabatic invariant rather than a conserved quantity, and conserved only approximately and only while the field varies slowly.',
+ rules:[
+  ['Expected',v=>typeof v==='string'&&v.indexOf('trapped')<0,'The pitch angle lies inside the loss cone, so the particle escapes out of the end. The cone depends only on the mirror ratio and not on energy, which is why a magnetic bottle leaks the same fraction of any plasma.'],
+  ['Largest change of the magnetic moment (%)',v=>v>5,'The magnetic moment is not conserved here, because the field changes appreciably within one gyration. Adiabatic invariance needs a slow change, and when it fails the mirror no longer confines.'],
+  ['Largest change of the magnetic moment (%)',v=>v<0.1,'The magnetic moment holds to a part in a thousand, which is what makes the whole picture work. It is an adiabatic invariant rather than a conserved quantity, and conserved only approximately and only while the field varies slowly.'],
+  ['Share of particles held, all directions equal (%)',v=>v<50,'Fewer than half the particles are held, from a low mirror ratio. That leakage is why mirror machines lost out to tokamaks for fusion: the loss cone refills by scattering and cannot be closed.']]});
+
+A('mass-spectrometer',{page:'em_magnets',
+ try:'look at whether carbon monoxide and nitrogen can be told apart.',
+ ok:'A resolving power near a thousand: neon isotopes well separated.',
+ start:'A resolving power near a thousand: neon isotopes well separated.',
+ rules:[
+  ['Closest pair is separated',v=>typeof v==='string'&&v.indexOf('yes')<0,'The closest pair overlaps at this resolving power. Carbon monoxide and nitrogen both sit at mass 28 and differ by 0.011 u, so telling them apart needs a resolving power of about 2500: that is the standard benchmark for high resolution.'],
+  ['Resolving power, mass / width',v=>v>3000,'A resolving power in the thousands, which separates species of the same nominal mass by their mass defect. That is how an exact molecular formula is read off a spectrum.'],
+  ['Needed for the closest pair',(v,p,m)=>typeof m['Resolving power, mass / width']==='number'&&v>m['Resolving power, mass / width'],'More resolving power is needed than this instrument has. Narrowing the slits buys resolution at the cost of signal, which is the permanent trade of the technique.'],
+  ['Speed of the first ion (km/s)',v=>v>1000,'Over a thousand kilometres a second, which is a thousandth of light speed and still entirely non-relativistic. A sector instrument separates by momentum per charge, so the accelerating voltage and the field both enter.']]});
+
+A('cyclotron',{page:'em_magnets',
+ try:'raise the field until relativity puts the particle out of step.',
+ ok:'Protons to 9.7 MeV in 26 turns, just reaching the edge.',
+ start:'Protons to 9.7 MeV in 26 turns, just reaching the edge.',
+ rules:[
+  ['The particle',v=>typeof v==='string'&&v.indexOf('reaches')<0,'The particle never gets out: it has slipped out of phase with the accelerating voltage. As it gains energy it gets heavier and turns more slowly, and that is the relativistic limit Lawrence\u2019s cyclotron ran into at about 20 MeV.'],
+  ['Same without relativity (MeV)',(v,p,m)=>typeof m['Final energy (MeV)']==='number'&&Math.abs(v-m['Final energy (MeV)'])>0.02*v,'Relativity already shifts the final energy measurably. The synchrocyclotron sweeps the frequency to follow it and the isochronous cyclotron shapes the field instead; both were answers to this one problem.'],
+  ['Field needed at the edge / field in the middle',v=>v>1.02,'The field has to rise towards the edge to keep the turning frequency constant, which is what an isochronous cyclotron does. A rising field defocuses vertically, so the pole faces are shaped in sectors to win the focusing back.'],
+  ['Final speed / speed of light',v=>v>0.3,'Above a third of light speed, where the relativistic mass increase is tens of per cent. An electron cyclotron is hopeless for this reason: electrons are relativistic at a few hundred keV, which is why betatrons and linacs are used for them.']]});
+
+/* EM Academy: induction */
+
+A('falling-magnet',{page:'em_induction',
+ try:'lower the resistance and watch the magnet lose energy to the coil.',
+ ok:'A clean induction pulse, taking a hundredth of a per cent of the fall.',
+ start:'The area under the voltage pulse equals the flux change, exactly. That is Faraday’s law integrated, and it is why a fluxmeter measures flux by integrating a voltage rather than by measuring any field.',
+ rules:[
+  ['Voltage \u00d7 time of the first pulse (mV s)',(v,p,m)=>typeof m['Flux through all turns in the middle (mWb)']==='number'&&Math.abs(v-m['Flux through all turns in the middle (mWb)'])<0.05*Math.abs(v),'The area under the voltage pulse equals the flux change, exactly. That is Faraday\u2019s law integrated, and it is why a fluxmeter measures flux by integrating a voltage rather than by measuring any field.'],
+  ['Share of the energy of the fall (%)',v=>v>5,'A measurable fraction of the gravitational energy is now going into the coil, so the magnet is visibly braked. Lenz\u2019s law guarantees the sign: the induced current always opposes the change that made it.'],
+  ['Speed in the middle of the coil (m/s)',(v,p,m)=>typeof m['Speed of a free fall (m/s)']==='number'&&v<0.98*m['Speed of a free fall (m/s)'],'The magnet is falling measurably slower than free fall, which is the energy going into resistive heating. With the circuit open there is no current and no braking at all, however strong the magnet.'],
+  ['Largest voltage (V)',v=>v>10,'Over ten volts from a falling magnet, which needs many turns: the voltage goes with the number of turns and the speed, and that is the whole of a generator.']]});
+
+A('magnet-in-pipe',{page:'em_induction',
+ try:'cool the pipe to liquid nitrogen and watch the fall slow further.',
+ ok:'The magnet sinks at 6 cm/s, thirty times slower than free fall.',
+ start:'The ring-by-ring sum matches the closed formula, which is reassuring: the drag is proportional to speed, to conductivity and to wall thickness, and falls as the fourth power of the pipe radius. Ten times slower than free fall or more, from eddy currents alone. There is no contact and no magnetism in the copper: the braking is purely the induced current fighting the change in flux.',
+ rules:[
+  ['Closed formula (N s/m)',(v,p,m)=>typeof m['Drag per speed, sum over rings (N s/m)']==='number'&&Math.abs(v-m['Drag per speed, sum over rings (N s/m)'])<0.01*v,'The ring-by-ring sum matches the closed formula, which is reassuring: the drag is proportional to speed, to conductivity and to wall thickness, and falls as the fourth power of the pipe radius.'],
+  ['Time through the pipe (s)',(v,p,m)=>typeof m['Free fall over the same length (s)']==='number'&&v>10*m['Free fall over the same length (s)'],'Ten times slower than free fall or more, from eddy currents alone. There is no contact and no magnetism in the copper: the braking is purely the induced current fighting the change in flux.'],
+  ['Time to reach the final speed (ms)',v=>v<20,'The magnet reaches terminal velocity within a few milliseconds, so almost the whole fall is at constant speed. That is what makes the demonstration so striking and the measurement so easy.'],
+  ['Largest current density in the wall (A/mm\u00b2)',v=>v>2,'Current densities of several amps per square millimetre circulate in the wall, which is why the pipe warms measurably in a long experiment. Eddy current braking in trains works on exactly this, at megawatt scale.']]});
+
+A('sliding-rod',{page:'em_induction',
+ try:'compare the heat with the kinetic energy gained.',
+ ok:'The rod settles at 5 m/s, where the induced voltage balances the drive.',
+ start:'Most of the work has gone into resistive heat rather than into motion. At the terminal speed all of it does, which is why this arrangement is a brake and not an accelerator.',
+ rules:[
+  ['Heat (J)',(v,p,m)=>typeof m['Gain of energy of motion (J)']==='number'&&v>3*m['Gain of energy of motion (J)'],'Most of the work has gone into resistive heat rather than into motion. At the terminal speed all of it does, which is why this arrangement is a brake and not an accelerator.'],
+  ['Current at the end (A)',(v,p)=>typeof p.k==='string'&&p.k.indexOf('Battery')>=0&&Math.abs(v)<0.1,'The current has fallen to nothing because the back-EMF of the moving rod now cancels the battery. Every motor does this: its speed is set by where the back-EMF balances the supply, and a stalled motor draws its full short-circuit current.'],
+  ['Time constant (s)',v=>v>5,'A long time constant, so the rod takes many seconds to settle. It is the mass times the resistance over the square of field and length, which is the mechanical analogue of an L over R time.'],
+  ['Final speed (m/s)',(v,p,m)=>typeof v==='number'&&typeof m['Speed at the end of the plot (m/s)']==='number'&&m['Speed at the end of the plot (m/s)']<0.9*v,'The plot ends before the rod has reached its terminal speed, so the approach is still exponential. Extending the time shows it flatten out.']]});
+
+A('faraday-disc',{page:'em_induction',
+ try:'turn the magnet with the disc and see whether anything changes.',
+ ok:'Three quarters of a volt and five thousand amps: a homopolar generator.',
+ start:'Thousands of amps at under a volt, which is what a homopolar generator does: enormous current at tiny voltage. They were built for welding and for railgun experiments, and the brushes are always the problem. A large braking torque, which is simply the mechanical price of the electrical power. Multiply it by the angular speed and it matches the power generated, as it must.',
+ rules:[
+  ['Open voltage (mV)',(v,p)=>typeof p.k==='string'&&p.k.indexOf('Magnet')>=0&&p.k.indexOf('disc')<0&&Math.abs(v)<1,'Turning the magnet alone produces nothing. This is the old paradox: the flux rule fails here, and what matters is the motion of the conductor through the field, not the motion of the magnet. Faraday noticed it in 1832 and it still confuses people.'],
+  ['Current (A)',v=>v>1000,'Thousands of amps at under a volt, which is what a homopolar generator does: enormous current at tiny voltage. They were built for welding and for railgun experiments, and the brushes are always the problem.'],
+  ['Share that reaches the load (%)',v=>v<50,'Less than half the power reaches the load, with the rest lost in the brushes and the disc itself. Brush resistance is why homopolar machines use liquid metal contacts.'],
+  ['Braking torque (N m)',v=>v>5,'A large braking torque, which is simply the mechanical price of the electrical power. Multiply it by the angular speed and it matches the power generated, as it must.']]});
+
+A('mutual-inductance',{page:'em_induction',
+ try:'shift the coils sideways and watch the coupling collapse.',
+ ok:'A coupling factor of 0.21 between two coils three centimetres apart.',
+ start:'The dipole approximation is badly wrong at this separation, as it always is when the coils are closer than their own size. Neumann’s double integral is the honest calculation.',
+ rules:[
+  ['Coupling factor (at most 1)',v=>v<0.05,'Almost no coupling left: the coils are too far apart or too badly aligned. Coupling falls as the cube of the distance once the coils are well separated, which is why wireless charging only works within a coil radius or so.'],
+  ['Coupling factor (at most 1)',v=>v>0.7,'Tightly coupled, which is the transformer regime: nearly all the flux of one coil links the other. Perfect coupling is unattainable in air and nearly reached with a closed iron core.'],
+  ['Dipole estimate (\u00b5H)',(v,p,m)=>typeof m['Mutual inductance (\u00b5H)']==='number'&&v>2*m['Mutual inductance (\u00b5H)'],'The dipole approximation is badly wrong at this separation, as it always is when the coils are closer than their own size. Neumann\u2019s double integral is the honest calculation.'],
+  ['Pull with the same current in both coils (mN)',v=>v>1,'A measurable attraction between the coils, since parallel currents attract. That force is what makes a loudspeaker and a relay work, and what makes a badly braced transformer hum.']]});
+
+A('wireless-power',{page:'em_induction',
+ try:'look at the product of coupling and quality factor.',
+ ok:'Twenty watts across the gap at 94 per cent efficiency between the coils.',
+ start:'The figure of merit is well above ten, which is all that governs the best achievable efficiency: coupling and quality factor trade against each other freely. A loosely coupled pair of very high-Q coils does as well as a tightly coupled mediocre pair. The power peaks away from the nominal resonance, because strong coupling splits the resonance into two. That splitting is why over-coupled systems have to be detuned deliberately.',
+ rules:[
+  ['Coupling \u00d7 mean quality factor',v=>v>10,'The figure of merit is well above ten, which is all that governs the best achievable efficiency: coupling and quality factor trade against each other freely. A loosely coupled pair of very high-Q coils does as well as a tightly coupled mediocre pair.'],
+  ['Coupling \u00d7 mean quality factor',v=>v<2,'A figure of merit below two, so the efficiency is poor whatever the load. Raising the quality factor is usually easier than improving the coupling, which is why resonant schemes won out over simple induction.'],
+  ['Load for the best efficiency (\u03a9)',(v,p)=>Math.abs(p.R-v)>0.4*v,'The load is away from its optimum, so efficiency is being left on the table. The best load is not the one that gives the most power: those two optima are different, which is the standard confusion in power transfer.'],
+  ['Frequency of the largest power (kHz)',(v,p,m)=>Math.abs(v-p.f)>0.03*p.f,'The power peaks away from the nominal resonance, because strong coupling splits the resonance into two. That splitting is why over-coupled systems have to be detuned deliberately.']]});
+
+A('transformer',{page:'em_induction',
+ try:'raise the mains voltage until the iron saturates.',
+ ok:'230 V down to 12 V at 99 per cent efficiency, with the iron still linear.',
+ start:'230 V down to 12 V at 99 per cent efficiency, with the iron still linear.',
+ rules:[
+  ['Iron',v=>typeof v==='string'&&v.indexOf('linear')<0,'The core has saturated, so the magnetizing current rises steeply and the output distorts. Flux density goes as voltage over frequency, which is why a 50 Hz transformer burns out on 60 Hz nothing like as readily as a 60 Hz one does on 50.'],
+  ['Largest flux density in the iron (T)',v=>v>1.5,'Approaching the saturation flux density of silicon steel, around 1.8 T. Designers work at 1.5 or so: closer buys a smaller core and costs magnetizing current and noise.'],
+  ['Output voltage with load (V)',(v,p,m)=>typeof m['Ratio of the turns \u00d7 mains voltage (V)']==='number'&&v<0.9*m['Ratio of the turns \u00d7 mains voltage (V)'],'The loaded output has sagged well below the turns ratio, from winding resistance and leakage. That drop is the regulation of the transformer, and it is what a tap changer corrects for.'],
+  ['Magnetizing current (A)',(v,p,m)=>typeof m['Input current (A)']==='number'&&v>0.5*m['Input current (A)'],'The magnetizing current is a large part of the total, so the transformer is lightly loaded or the core is poor. It is the current that flows with the secondary open, and it is nearly all reactive.']]});
+
+A('energy-in-coils',{page:'em_induction',
+ try:'switch to a toroid and watch the field stop leaking out.',
+ ok:'A long coil storing 81 millijoules, close to the simple formula.',
+ start:'The simple formula overestimates the inductance, because it assumes the field is uniform right to the ends. Nagaoka’s correction accounts for the ends, and it matters as soon as the coil is not very much longer than it is wide.',
+ rules:[
+  ['Simple formula',(v,p)=>typeof v==='string','The simple formula overestimates the inductance, because it assumes the field is uniform right to the ends. Nagaoka\u2019s correction accounts for the ends, and it matters as soon as the coil is not very much longer than it is wide.'],
+  ['Outward pressure on the winding (kPa)',v=>v>100,'More than an atmosphere of magnetic pressure pushing the winding outwards. High-field magnets are limited by exactly this: at 20 tesla the pressure is 160 MPa, which is the strength of good steel.'],
+  ['Energy density there (kJ/m\u00b3)',v=>v>50,'A high energy density, though still modest compared with a capacitor or a battery. Superconducting magnetic energy storage exists but stores far less per litre than chemistry does.'],
+  ['Time constant',(v,p)=>typeof v==='string'&&v.indexOf('s')>=0&&p.r<0.01,'A very long time constant, because the resistance is nearly zero: the current cannot be changed quickly. That is why quenching a superconducting magnet is dangerous and why a dump resistor is always fitted.']]});
+
+A('rotating-field',{page:'em_induction',
+ try:'interrupt one phase and watch the rotating field break down.',
+ ok:'An induction motor at two per cent slip, taking 3 kW.',
+ start:'The starting current is many times the running current, which is why large motors need star-delta or soft starters. The rotor looks like a short-circuited secondary at standstill. The starting torque is well below the breakdown torque, because the rotor reactance dominates at full slip. Deep-bar and double-cage rotors were invented to raise it.',
+ rules:[
+  ['Slip (%)',v=>v>15,'A large slip, so the rotor is lagging far behind the field and dissipating heavily: the rotor loss is the slip times the air-gap power. A motor run at high slip for long will cook itself.'],
+  ['Current at the start / at this load',v=>v>6,'The starting current is many times the running current, which is why large motors need star-delta or soft starters. The rotor looks like a short-circuited secondary at standstill.'],
+  ['Torque at the start (N m)',(v,p,m)=>typeof m['Largest torque (N m)']==='number'&&v<0.6*m['Largest torque (N m)'],'The starting torque is well below the breakdown torque, because the rotor reactance dominates at full slip. Deep-bar and double-cage rotors were invented to raise it.'],
+  ['Speed of the field (turns per minute)',(v,p)=>p.P>4,'Many pole pairs, so the field turns slowly: synchronous speed is the frequency divided by the pole pairs. That is how a low-speed motor is made without gears, and why wind generators have so many poles.']]});
+
+A('displacement-current',{page:'em_induction',
+ try:'raise the frequency until the field departs from the simple formula.',
+ ok:'The field between the plates comes entirely from displacement current.',
+ start:'Only part of the displacement current is enclosed, and it is this term that keeps Ampere’s law consistent: no conduction current crosses the gap, yet the field around it is there. Maxwell added the term in 1861 and it is what makes light possible.',
+ rules:[
+  ['Share of the displacement current inside this circle',v=>v<1&&v>0,'Only part of the displacement current is enclosed, and it is this term that keeps Ampere\u2019s law consistent: no conduction current crosses the gap, yet the field around it is there. Maxwell added the term in 1861 and it is what makes light possible.'],
+  ['Simple formula, slowly changing field (\u00b5T)',(v,p,m)=>typeof m['Field at this distance (\u00b5T)']==='number'&&Math.abs(v-m['Field at this distance (\u00b5T)'])>0.02*Math.abs(v),'The quasi-static formula has started to fail, because the capacitor is becoming a resonator: the field no longer rises uniformly across the plates. That is the start of the transition from a lumped component to a cavity.'],
+  ['Voltage at the edge vanishes at (GHz)',(v,p)=>p.f/1000>0.5*v,'Approaching the first radial resonance of the plates, where the voltage at the edge goes to zero. Above that a capacitor stops being a capacitor, which is why every real component has a self-resonant frequency.'],
+  ['Electric field between the plates (V/m)',v=>v>3e6,'Above the breakdown field of air, so this capacitor would arc over. Three megavolts per metre is the practical ceiling, and vacuum or oil is used past it.']]});
+
+A('metal-detector',{page:'em_induction',
+ try:'switch between gold and iron and watch the phase of the answer flip.',
+ ok:'A gold ball answering almost perfectly out of phase: a good conductor.',
+ start:'The response is nearly opposite in phase to the drive, which is what a good conductor does: the induced currents oppose the field almost perfectly. Iron instead adds an in-phase component through its permeability, and discriminating by phase is exactly how a detector tells gold from a nail. The signal falls as the sixth power of the depth, because the field has to reach the object and the response has to come back. That brutal scaling is why a coin is found at 20 cm and never at a metre.',
+ rules:[
+  ['Phase of the answer (\u00b0)',v=>Math.abs(v)>150,'The response is nearly opposite in phase to the drive, which is what a good conductor does: the induced currents oppose the field almost perfectly. Iron instead adds an in-phase component through its permeability, and discriminating by phase is exactly how a detector tells gold from a nail.'],
+  ['Answer in step with the field (moment / 4\u03c0R\u00b3H)',v=>v>0.2,'A positive in-phase response, so the object is magnetic rather than merely conducting. That is the signature a treasure hunter discriminates against, and it is why a detector can be set to ignore iron.'],
+  ['Radius / skin depth',v=>v<1,'The skin depth exceeds the object, so the field penetrates it fully and the response is weak. Lowering the frequency makes the detector see deeper and respond less, which is the permanent compromise.'],
+  ['Fall of the signal with depth, far away',(v,p)=>typeof v==='string','The signal falls as the sixth power of the depth, because the field has to reach the object and the response has to come back. That brutal scaling is why a coin is found at 20 cm and never at a metre.']]});
+
+A('jumping-ring',{page:'em_induction',
+ try:'cool the ring in liquid nitrogen and watch it jump much higher.',
+ ok:'Fifteen times its own weight: the ring jumps.',
+ start:'Fifteen times its own weight: the ring jumps.',
+ rules:[
+  ['The ring',v=>typeof v==='string'&&v.indexOf('jump')<0,'The ring does not lift: the force is below its weight. A stainless steel ring usually fails for this reason, since the force depends on the current it can carry and so on its conductivity.'],
+  ['Delay of the current beyond a quarter period (\u00b0)',v=>v>45,'The current lags well past a quarter period, which is what produces a mean upward force at all: with a purely resistive ring the force would average to zero. Elihu Thomson\u2019s demonstration works entirely on that phase shift.'],
+  ['Force / weight',v=>v>20,'Twenty times its weight, so the ring flies off the core. Cooling in liquid nitrogen roughly triples aluminium\u2019s conductivity and is the standard way to make the demonstration dramatic.'],
+  ['Heating (K/s)',v=>v>20,'The ring heats by tens of degrees a second, which raises its resistance and weakens the force. That is why a ring left on the core stops jumping after a while.']]});
+
+/* EM Academy: waves in matter */
+
+A('plane-wave',{page:'em_waves',
+ try:'switch to a focused laser point and watch the field approach atomic strength.',
+ ok:'Sunlight: a kilovolt per metre, and 4 microwatts of pressure.',
+ start:'A few microtesla of magnetic field, a tenth of the Earth’s. In a wave the two fields are locked in the ratio c, so quoting one gives the other: the magnetic part of light is rarely what matters, because the force it exerts is smaller by v over c. An enormous photon flux, which is why classical fields describe light so well. Only when the count per mode falls near one does the quantization show, which is the whole difficulty of single-photon experiments.',
+ rules:[
+  ['Swinging speed of a free electron / speed of light',v=>v>0.1,'The electron driven by this wave is relativistic, which is where ordinary optics ends: above about 10^18 W/cm^2 the magnetic force matters as much as the electric one and the response becomes nonlinear in a completely different way.'],
+  ['Electric field, amplitude',(v,p,m)=>typeof m['Field that binds the electron in hydrogen (V/m)']==='number'&&typeof v==='string'&&v.indexOf('GV')>=0,'The field is approaching the one that binds an electron in hydrogen, about 5 \u00d7 10^11 V/m. At that point the atom is ionized within one optical cycle, which is the regime of attosecond physics.'],
+  ['Magnetic field, amplitude',(v,p)=>typeof v==='string'&&v.indexOf('\u00b5T')>=0,'A few microtesla of magnetic field, a tenth of the Earth\u2019s. In a wave the two fields are locked in the ratio c, so quoting one gives the other: the magnetic part of light is rarely what matters, because the force it exerts is smaller by v over c.'],
+  ['Photons on the area per second',(v,p)=>typeof v==='string','An enormous photon flux, which is why classical fields describe light so well. Only when the count per mode falls near one does the quantization show, which is the whole difficulty of single-photon experiments.']]});
+
+A('standing-wave',{page:'em_waves',
+ try:'move the sample a quarter wavelength from the mirror and watch the fields swap.',
+ ok:'At the mirror: no electric field, twice the magnetic field.',
+ start:'At the mirror the electric field vanishes and the magnetic field doubles. That is why a sample for magnetic resonance goes at the shorted wall of a cavity and a sample for electric-dipole absorption a quarter wavelength away: it is the same choice as positioning a sample in an EPR cavity. A complete standing wave: nothing is absorbed and all the power comes back. An infinite standing wave ratio is what a short or an open circuit gives, and matching is the business of getting it to one.',
+ rules:[
+  ['Electric field at the sample / incoming wave',(v,p,m)=>v<0.1&&m['Magnetic field at the sample / incoming wave']>1.5,'At the mirror the electric field vanishes and the magnetic field doubles. That is why a sample for magnetic resonance goes at the shorted wall of a cavity and a sample for electric-dipole absorption a quarter wavelength away: it is the same choice as positioning a sample in an EPR cavity.'],
+  ['Standing wave ratio, largest / smallest field',v=>typeof v==='string','A complete standing wave: nothing is absorbed and all the power comes back. An infinite standing wave ratio is what a short or an open circuit gives, and matching is the business of getting it to one.'],
+  ['Energy flow to the mirror / incoming (%)',v=>v>20,'A fifth of the power or more is being absorbed, so the reflection is partial. The standing wave ratio and the reflected power carry the same information, which is why one meter reads both.'],
+  ['First node of the electric field (mm from the mirror)',(v,p)=>Math.abs(p.p-180)>20&&v>0.01,'The node has moved off the surface, because the reflection phase is not 180 degrees. A dielectric or a lossy surface shifts it, and locating the node is how such a surface is characterized.']]});
+
+A('lossy-matter',{page:'em_waves',
+ try:'switch to sea water and watch the penetration collapse.',
+ ok:'A microwave oven frequency: 37 per cent of the power left after 19 mm.',
+ start:'More than half the power is reflected before it even enters, from the impedance mismatch. For tissue at microwave frequencies that reflection is the main limit on heating, not the absorption.',
+ rules:[
+  ['Conduction / displacement current',v=>typeof v==='number'&&v>1,'Conduction dominates over displacement, so the material behaves as a conductor at this frequency rather than as a dielectric. The crossover frequency is the conductivity over the permittivity, and it is what divides a lossy dielectric from a poor metal.'],
+  ['Depth at which the power has fallen to 37 %',(v,p)=>typeof v==='string'&&(v.indexOf('\u00b5m')>=0||v.indexOf('nm')>=0),'The wave penetrates only microns, which is the skin effect in a metal. It is why a Faraday cage works, why microwave ovens have a mesh door, and why high-frequency conductors are plated rather than solid.'],
+  ['Reflected at the surface (%)',v=>v>50,'More than half the power is reflected before it even enters, from the impedance mismatch. For tissue at microwave frequencies that reflection is the main limit on heating, not the absorption.'],
+  ['Power left at this depth (%)',(v,p,m)=>typeof v==='number'&&v>80,'Most of the power is still there, so this material is nearly transparent at this frequency. Dry soil and glass behave that way for radio, which is why ground-penetrating radar works at all.']]});
+
+A('lorentz-oscillator',{page:'em_waves',
+ try:'tune the photon energy into the resonance and watch the dispersion go anomalous.',
+ ok:'Below resonance: normal dispersion, index 1.43.',
+ start:'Below resonance: normal dispersion, index 1.43.',
+ rules:[
+  ['Dispersion here',v=>typeof v==='string'&&v.indexOf('normal')<0,'Anomalous dispersion, which happens only inside an absorption band: the index falls with frequency there. Every transparent material is transparent precisely because it is between its bands, and the two facts are the same fact.'],
+  ['Group index',v=>v>3||v<0,'The group index is far from the phase index, which is what strong dispersion does. A negative or very large group velocity carries no information faster than light: the front of a pulse always travels at c, as Sommerfeld and Brillouin showed in 1914.'],
+  ['Reflection of the surface (%)',v=>v>50,'Highly reflective, which is the band between the resonance and the plasma energy where the permittivity is negative. That is why metals shine and why ionic crystals have their reststrahlen band.'],
+  ['Light reaches a depth of',(v,p)=>typeof v==='string'&&(v.indexOf('nm')>=0),'Absorbed within nanometres, so this is an opaque band. The same oscillator that makes the material transparent elsewhere makes it opaque here; it is one function of frequency throughout.']]});
+
+A('kramers-kronig',{page:'em_waves',
+ try:'cut the measured range short and watch the reconstruction fail.',
+ ok:'The refractive index recovered from absorption alone, to two parts in a thousand.',
+ start:'Nearly the whole band system is covered, which is why the dispersion comes back so well. Causality alone forces this relation: an absorption spectrum determines the refraction, with no model of the material at all. The f-sum rule is satisfied: the total oscillator strength counts the electrons and cannot be changed by rearranging the bands. It is the most useful check there is on any measured optical spectrum.',
+ rules:[
+  ['Largest error inside the measured range',v=>Math.abs(v)>0.05,'The reconstruction is well off, because too little of the spectrum was measured. The Kramers-Kronig relation needs the absorption at all frequencies, and truncation is the standard practical difficulty with it.'],
+  ['Part of the band system that was measured (%)',v=>v>95,'Nearly the whole band system is covered, which is why the dispersion comes back so well. Causality alone forces this relation: an absorption spectrum determines the refraction, with no model of the material at all.'],
+  ['Total strength from the sum rule (eV\u00b2)',(v,p,m)=>typeof m['Sum of the strengths put in (eV\u00b2)']==='number'&&Math.abs(v-m['Sum of the strengths put in (eV\u00b2)'])<0.05*v,'The f-sum rule is satisfied: the total oscillator strength counts the electrons and cannot be changed by rearranging the bands. It is the most useful check there is on any measured optical spectrum.'],
+  ['Error at the band centre',v=>Math.abs(v)>0.02,'The error is worst at the band centre, where the dispersion is steepest. Anchoring the reconstruction to a known index at one frequency fixes most of it, which is why that option exists.']]});
+
+A('pulse-in-medium',{page:'em_waves',
+ try:'switch the line to amplifying and watch the peak arrive early.',
+ ok:'The peak leaves before it would in vacuum, with nothing travelling faster than light.',
+ start:'The peak emerges earlier than it would in vacuum, which looks like superluminal propagation and is not: the medium reshapes the pulse, amplifying its leading edge. Wang, Kuzmich and Dogariu measured exactly this in 2000, and causality is never threatened because the pulse front still moves at c. Most of the pulse has been absorbed, which is the usual price of slow light in an absorbing line. Electromagnetically induced transparency exists to avoid it: a window inside the line gives the steep dispersion without the loss.',
+ rules:[
+  ['Peak arrives',v=>typeof v==='string'&&v.indexOf('earlier')>=0,'The peak emerges earlier than it would in vacuum, which looks like superluminal propagation and is not: the medium reshapes the pulse, amplifying its leading edge. Wang, Kuzmich and Dogariu measured exactly this in 2000, and causality is never threatened because the pulse front still moves at c.'],
+  ['Height of the peak / before',v=>v>1,'The pulse has been amplified, which is how a gain medium produces a negative group delay. The information is in the front of the pulse, which arrives no sooner whatever the gain.'],
+  ['Delay of the peak (1 / line width)',(v,p,m)=>typeof m['Delay from the group velocity']==='number'&&Math.abs(v-m['Delay from the group velocity'])>0.3*Math.abs(v)+0.1,'The actual delay departs from the group-velocity prediction, because the pulse spectrum is too broad for a linear expansion of the dispersion. Group velocity is the first term of a series and it fails exactly when the reshaping is interesting.'],
+  ['Energy of the pulse behind the medium / before',v=>v<0.1,'Most of the pulse has been absorbed, which is the usual price of slow light in an absorbing line. Electromagnetically induced transparency exists to avoid it: a window inside the line gives the steep dispersion without the loss.']]});
+
+A('ionosphere',{page:'em_waves',
+ try:'raise the frequency past the critical value and watch the wave escape.',
+ ok:'Seven megahertz at 30 degrees: the wave comes back, 310 km away.',
+ start:'The echo appears to come from higher than the true turning point, because the wave slows as it climbs into the plasma. Every ionosonde reads this virtual height, and converting it to a real profile is the whole art of ionospheric sounding. The index is imaginary at the peak, so the wave cannot propagate there: it is evanescent and turns back. That is reflection without any surface, which is what makes the ionosphere a mirror.',
+ rules:[
+  ['This wave',v=>typeof v==='string'&&v.indexOf('returns')<0,'The wave punches through the layer and is lost to space. Above the critical frequency, raised by the secant of the angle, no reflection is possible: that is why shortwave propagation dies in the evening as the F layer thins.'],
+  ['Highest frequency reflected at this angle (MHz)',(v,p,m)=>typeof m['Highest frequency reflected straight up (MHz)']==='number'&&v>1.5*m['Highest frequency reflected straight up (MHz)'],'A shallow ray reflects much higher frequencies than a vertical one, by the secant law. That is why long-distance shortwave uses low take-off angles and why the maximum usable frequency depends on the path length.'],
+  ['Apparent height of the echo straight up (km)',(v,p,m)=>typeof m['Turning height (km)']==='number'&&v>m['Turning height (km)'],'The echo appears to come from higher than the true turning point, because the wave slows as it climbs into the plasma. Every ionosonde reads this virtual height, and converting it to a real profile is the whole art of ionospheric sounding.'],
+  ['Refractive index at the maximum',v=>typeof v==='string','The index is imaginary at the peak, so the wave cannot propagate there: it is evanescent and turns back. That is reflection without any surface, which is what makes the ionosphere a mirror.']]});
+
+A('magnetized-plasma',{page:'em_waves',
+ try:'switch to the magnetosphere and watch the whistler dispersion appear.',
+ ok:'Interstellar gas: three radians of Faraday rotation over 30 000 light years.',
+ start:'A large rotation measure, which is how the magnetic field of the Galaxy is mapped: the rotation goes as the square of the wavelength, so observing a pulsar at two frequencies gives the field along the line of sight. Combined with the dispersion measure it gives the mean field directly. A measurable dispersion delay, which is what identified the first pulsar as extragalactic in origin and what now measures electron columns across the Galaxy. Fast radio bursts are localized the same way.',
+ rules:[
+  ['Rotation measure (rad/m\u00b2)',v=>Math.abs(v)>10,'A large rotation measure, which is how the magnetic field of the Galaxy is mapped: the rotation goes as the square of the wavelength, so observing a pulsar at two frequencies gives the field along the line of sight. Combined with the dispersion measure it gives the mean field directly.'],
+  ['Delay against empty space, high frequency (s)',v=>v>0.01,'A measurable dispersion delay, which is what identified the first pulsar as extragalactic in origin and what now measures electron columns across the Galaxy. Fast radio bursts are localized the same way.'],
+  ['Index squared, right-handed wave',(v,p,m)=>typeof v==='string'&&typeof m['Index squared, left-handed wave']==='string'&&v!==m['Index squared, left-handed wave'],'The two circular polarisations see different indices, which is what Faraday rotation is: a linear wave is their sum, and the phase difference rotates the plane. Faraday found the effect in glass in 1845, looking for exactly this link between light and magnetism.'],
+  ['Turning frequency of the electrons',(v,p)=>typeof v==='string'&&p.f*1e6<1e4,'Below the electron cyclotron frequency, where only the whistler mode propagates: its group velocity rises with frequency, so a lightning impulse arrives as a descending tone. Barkhausen heard them on field telephones in 1919 and Storey explained them in 1953.']]});
+
+A('maxwell-grid',{page:'em_waves',
+ try:'push the time step past the stability limit and watch the solution explode.',
+ ok:'A stable grid run: the Fresnel reflection reproduced to a per cent.',
+ start:'The grid reproduces the Fresnel coefficient, which is the check that the method is right: Yee’s 1966 scheme solves the curl equations directly, with no wave equation and no basis functions.',
+ rules:[
+  ['Calculation',v=>typeof v==='string'&&v.indexOf('unstable')>=0,'The simulation has gone unstable, because the time step exceeds the Courant limit: light must not cross a cell in one step. That condition is absolute for this scheme, and exceeding it even slightly makes the fields grow without bound.'],
+  ['First reflection expected (Fresnel)',(v,p,m)=>typeof m['Largest field left of the slab']==='number'&&Math.abs(v-m['Largest field left of the slab'])<0.05*Math.abs(v),'The grid reproduces the Fresnel coefficient, which is the check that the method is right: Yee\u2019s 1966 scheme solves the curl equations directly, with no wave equation and no basis functions.'],
+  ['Cells per pulse length inside the slab',v=>v<6,'Fewer than six cells per wavelength inside the slab, which is too coarse: numerical dispersion will distort the pulse. Ten to twenty is the usual rule, and high-index materials need the grid refined in proportion.'],
+  ['Energy left on the grid / start',v=>Math.abs(v-1)>0.02,'Energy is not conserved on the grid, which points to either loss in the slab or numerical trouble. In a lossless problem this ratio is the cleanest diagnostic available.']]});
+
+A('radiation-pressure',{page:'em_waves',
+ try:'lighten the sail until light beats the Sun\u2019s gravity.',
+ ok:'A solar sail at 1.7 mm/s^2, a third of the way to beating gravity.',
+ start:'Over a hundred metres a second a day, which compounds: a sail accelerates continuously with no propellant, so it eventually beats any rocket on total velocity change.',
+ rules:[
+  ['Push of the light away from the Sun / gravity of the Sun',v=>v>1,'Light now pushes harder than the Sun pulls, so the sail is unbound: both fall off as the inverse square, so the ratio does not depend on distance at all. That single number decides whether a sail can leave the solar system.'],
+  ['Orbit',v=>typeof v==='string'&&v.indexOf('bound')<0,'The craft escapes. IKAROS flew the first true solar sail in 2010 and LightSail 2 raised its orbit in 2019, so this is demonstrated rather than theoretical.'],
+  ['Pressure of the light on this surface (\u00b5Pa)',v=>v<1,'Under a micropascal, which is a ten-billionth of an atmosphere. Radiation pressure only ever wins where mass per area is tiny, which is why sails are measured in grams per square metre.'],
+  ['Gain of speed in one day (m/s)',v=>v>100,'Over a hundred metres a second a day, which compounds: a sail accelerates continuously with no propellant, so it eventually beats any rocket on total velocity change.']]});
+
+A('surface-plasmon',{page:'em_waves',
+ try:'add a molecular layer and watch the resonance angle shift.',
+ ok:'A sharp dip at 71.8 degrees, reflecting under one per cent.',
+ start:'A thousandth of an index unit moves the dip by a measurable angle, which is what makes surface plasmon resonance a standard binding assay: the resonance senses the index within about 200 nm of the gold and nothing beyond it. The plasmon is absorbed within a few microns, which is why gold gives broad resonances and silver sharper ones. Silver is better optically and tarnishes, which is the standard compromise.',
+ rules:[
+  ['Shift for 0.001 of the liquid index (\u00b0)',v=>v>0.05,'A thousandth of an index unit moves the dip by a measurable angle, which is what makes surface plasmon resonance a standard binding assay: the resonance senses the index within about 200 nm of the gold and nothing beyond it.'],
+  ['Angle of the dip (\u00b0)',v=>typeof v==='string',"No plasmon is excited here. The surface wave needs a field component along the surface normal, so only p-polarised light couples: that selection rule is the first check that a dip is really a plasmon."],
+  ['Reach of the wave into the liquid (nm)',v=>v>150,'The evanescent field reaches well over a hundred nanometres into the liquid, which sets what the sensor can see: a protein monolayer sits well inside it and a whole cell does not.'],
+  ['The wave runs along the metal for (\u00b5m)',v=>v<5,'The plasmon is absorbed within a few microns, which is why gold gives broad resonances and silver sharper ones. Silver is better optically and tarnishes, which is the standard compromise.']]});
+
+A('radar-absorber',{page:'em_waves',
+ try:'add more sheets and watch the absorbing band widen.',
+ ok:'A single Salisbury screen: 60 dB down at its design frequency.',
+ start:'The wall now matches the impedance of free space, 377 ohms, so nothing reflects. A resistive sheet a quarter wavelength from a metal plate does exactly that: Salisbury patented it in 1952, and it is the simplest radar absorber there is. Forty decibels down, which means a ten-thousandth of the power comes back. Measuring that is itself difficult, which is why anechoic chambers are built the way they are.',
+ rules:[
+  ['Impedance of the wall, real part (\u03a9)',(v,p,m)=>typeof m['Impedance of the wave (\u03a9)']==='number'&&Math.abs(v-m['Impedance of the wave (\u03a9)'])<0.05*v,'The wall now matches the impedance of free space, 377 ohms, so nothing reflects. A resistive sheet a quarter wavelength from a metal plate does exactly that: Salisbury patented it in 1952, and it is the simplest radar absorber there is.'],
+  ['Width of this band / best frequency',v=>v>0.5,'A broad absorbing band, which is what extra graded sheets buy: a Jaumann absorber trades thickness for bandwidth. There is a hard limit on how thin a broadband absorber can be, which Rozanov derived in 2000.'],
+  ['Reflected power at this frequency (dB)',v=>v>-10,'Barely any absorption at this frequency: the quarter-wave condition is not met, or the sheet resistance is wrong. A screen designed for 10 GHz does very little at 5.'],
+  ['Reflected power at this frequency (dB)',v=>v<-40,'Forty decibels down, which means a ten-thousandth of the power comes back. Measuring that is itself difficult, which is why anechoic chambers are built the way they are.']]});
+
+/* EM Academy: radiation */
+
+A('small-dipole',{page:'em_radiation',
+ try:'move in to a hundredth of a wavelength and watch the near field take over.',
+ ok:'One wavelength out: the field ratio is already near the free-space value.',
+ start:'About 790 ohms times the squared length in wavelengths, which is the classic short-dipole result. A short antenna therefore has a tiny radiation resistance, and matching it without losing everything to ohmic loss is the hard part of low-frequency transmitting.',
+ rules:[
+  ['Electric / magnetic field (\u03a9, free wave 376.7)',v=>Math.abs(v-376.7)>100,'The field ratio is far from the free-space impedance, so this is the near field: energy is stored here rather than radiated. The near zone ends at about a sixth of a wavelength, and antenna measurements have to be made well beyond it.'],
+  ['Electric field along the line of sight (V/m)',(v,p,m)=>Math.abs(v)>0.1*Math.abs(m['Electric field, across the line of sight (V/m)']),'There is a field component along the line of sight, which a radiation field cannot have: that longitudinal part belongs to the near field and falls faster. Only the transverse part survives to infinity.'],
+  ['Radiation resistance per (length / wavelength)\u00b2 (\u03a9)',v=>Math.abs(v-789)<20,'About 790 ohms times the squared length in wavelengths, which is the classic short-dipole result. A short antenna therefore has a tiny radiation resistance, and matching it without losing everything to ohmic loss is the hard part of low-frequency transmitting.'],
+  ['Mean intensity here (W/m\u00b2)',(v,p)=>p.a<10||p.a>170,'Almost nothing is radiated along the axis of the dipole: the pattern goes as the square of the sine of the angle. An antenna does not radiate off its own ends, which is why a vertical whip hears nothing from straight overhead.']]});
+
+A('wire-antenna',{page:'em_radiation',
+ try:'trim the wire until the reactance at the feed goes to zero.',
+ ok:'A half-wave dipole at 74 ohms, four per cent reflected into the cable.',
+ start:'A half-wave dipole at 74 ohms, four per cent reflected into the cable.',
+ rules:[
+  ['Reactance at the feed (\u03a9)',v=>Math.abs(v)>30,'A large reactance at the feed, so the antenna is off resonance and the cable sees a bad match. Trimming the wire slightly shorter than half a wavelength is what cancels it, which is why real dipoles are about 0.47 wavelengths.'],
+  ['Power reflected into the cable (%)',v=>v>20,'A fifth of the power or more comes straight back down the cable. A transmitter does not like that, which is why a standing wave ratio above about 2 trips the protection in most of them.'],
+  ['Resistance at the feed (\u03a9)',v=>v>500,'A very high feed resistance, which is what a full-wave or end-fed antenna gives: the current at the feed point is near a node. Matching it takes a transformer rather than a cable.'],
+  ['Directivity, best direction (dBi)',v=>v>4,'More than four decibels of directivity, so the wire is long enough to break into multiple lobes. A longer wire concentrates power but splits it into cones, which is why a long wire is a poor substitute for an array.']]});
+
+A('antenna-array',{page:'em_radiation',
+ try:'space the elements more than half a wavelength and watch a second beam appear.',
+ ok:'Eight elements, steered 20 degrees, with a 14 degree beam.',
+ start:'Eight elements, steered 20 degrees, with a 14 degree beam.',
+ rules:[
+  ['Second full beam (grating lobe)',v=>typeof v==='string'&&v.indexOf('no')<0,'A grating lobe has appeared: the elements are too far apart for this steering angle, so the array radiates strongly in a second direction. The spacing limit tightens as the beam is steered, which is why phased arrays use about half a wavelength.'],
+  ['Largest side lobe (dB)',v=>v>-10,'Side lobes within ten decibels of the main beam, which is what uniform illumination always gives: minus 13.2 dB for a long array. Tapering the amplitudes pushes them down at the cost of a wider beam.'],
+  ['Largest side lobe (dB)',v=>v<-25,'Side lobes well suppressed by tapering, which is what a radar needs to avoid seeing clutter through its own sidelobes. Dolph worked out the optimal taper in 1946.'],
+  ['Width of the beam at half power (\u00b0)',(v,p)=>p.e>20||p.b>0&&p.b<4,'The beam is degraded by phase errors or coarse phase shifters. Three bits of phase resolution is about the practical minimum, and random errors raise the sidelobe floor rather than widening the beam.']]});
+
+A('radio-link',{page:'em_radiation',
+ try:'switch to the Voyager probe and look at the received power.',
+ ok:'Wi-Fi across a house: 31 dB of signal to noise, 211 Mbit/s available.',
+ start:'Wi-Fi across a house: 31 dB of signal to noise, 211 Mbit/s available.',
+ rules:[
+  ['Received power',v=>typeof v==='string'&&v.indexOf('10\u207b')>=0,'A received power of 10^-18 watts or less, which is the deep space regime: Voyager’s 20 watt transmitter delivers about that to a 70 metre dish from twenty billion kilometres. That it works at all is down to a cold receiver and very slow coding.'],
+  ['Signal to noise (dB)',v=>v<0,'The signal is below the noise, which is not fatal: spread spectrum and error coding work well below 0 dB in this bandwidth, and that is exactly how deep space links and GPS operate.'],
+  ['Loss of the way alone (dB)',v=>v>200,'Over 200 decibels of free-space loss. It is not absorption: the power simply spreads over a sphere, and the frequency enters only through the receiving antenna\u2019s collecting area.'],
+  ['Largest possible data rate',(v,p)=>typeof v==='string'&&v.indexOf('bit/s')>=0&&p.s>0,'A radar return rather than a link, where the echo falls as the fourth power of range: the wave has to get there and come back. Doubling the range costs sixteen times the power.']]});
+
+A('field-of-a-kick',{page:'em_radiation',
+ try:'raise the speed towards light and watch the radiation sweep forward.',
+ ok:'A shell of radiation moving out at light speed, with a sharp kink.',
+ start:'The transverse field in the shell is many times the static field at the same distance, because the kink is where the field lines have to catch up. Thomson’s 1903 picture of radiation as a kink in the field lines is exactly this, and it gets the Larmor formula right. Over a hundred keV of kinetic energy, so this is a hard X-ray bremsstrahlung problem. The spectrum of an X-ray tube is exactly these kinks, one per electron stopping in the anode.',
+ rules:[
+  ['Direction of the strongest radiation at full speed (\u00b0 to the motion)',v=>v<20,'The radiation has swept forward into a narrow cone, which is the relativistic beaming that makes synchrotron light so bright and so directional. The cone half-angle is roughly the rest energy over the total energy.'],
+  ['Field across, inside the shell / field of rest at the same distance, at 90\u00b0',v=>v>5,'The transverse field in the shell is many times the static field at the same distance, because the kink is where the field lines have to catch up. Thomson\u2019s 1903 picture of radiation as a kink in the field lines is exactly this, and it gets the Larmor formula right.'],
+  ['Thickness of the shell of radiation (length units)',v=>v<0.15,'A thin shell, because the kick was brief: the shorter the acceleration, the broader the spectrum it radiates. That is the whole content of bremsstrahlung, and why a hard X-ray tube needs a sudden stop rather than a strong one.'],
+  ['Energy of motion lost, electron (keV)',v=>v>100,'Over a hundred keV of kinetic energy, so this is a hard X-ray bremsstrahlung problem. The spectrum of an X-ray tube is exactly these kinks, one per electron stopping in the anode.']]});
+
+A('synchrotron-light',{page:'em_radiation',
+ try:'switch the particle to a proton and watch the radiation vanish.',
+ ok:'SPring-8: a 29 keV critical energy and 900 kW radiated by the beam.',
+ start:'The light is emitted into a cone a tenth of a milliradian wide, which is what gives a synchrotron its brilliance. That collimation, not the total power, is what makes the source useful.',
+ rules:[
+  ['Energy lost per turn and particle',(v,p)=>typeof p.M==='string'&&p.M.indexOf('Proton')>=0,'A proton radiates almost nothing: the loss goes as the inverse fourth power of the mass, so a proton at the same energy loses about 10^13 times less than an electron. That is why the LHC is a proton machine and why LEP had to stop at about 100 GeV per beam.'],
+  ['Loss / energy of the particle per turn (%)',v=>v>1,'The beam loses a per cent of its energy every turn, which the radiofrequency cavities must replace continuously. At LEP that reached 3 per cent per turn and set the end of the machine.'],
+  ['Critical photon energy',(v,p)=>typeof v==='string'&&(v.indexOf('MeV')>=0||v.indexOf('GeV')>=0),'A critical energy in the MeV range, which is gamma-ray territory. The critical energy divides the spectrum into equal radiated power above and below, and it goes as the square of the beam energy times the field.'],
+  ['Opening angle of the light (mrad)',v=>v<0.1,'The light is emitted into a cone a tenth of a milliradian wide, which is what gives a synchrotron its brilliance. That collimation, not the total power, is what makes the source useful.']]});
+
+A('undulator',{page:'em_radiation',
+ try:'raise the strength parameter past one and watch the harmonics appear.',
+ ok:'A 5 keV first harmonic, one per cent wide, from a hundred periods.',
+ start:'The electrons swing further than the natural opening angle of the radiation, so the cones from successive wiggles do not fully overlap: this is the wiggler regime, with a broad spectrum and many harmonics. Below that the device is a true undulator with narrow lines. Brilliance of order 10^18, which is a modern undulator beamline: the coherent addition over N periods gives N squared on axis rather than N. That is the whole reason undulators replaced bending magnets.',
+ rules:[
+  ['Width of the line (%)',(v,p)=>v>2,'The line is broadened well beyond the one-over-N limit, by the energy spread of the beam or by looking off axis. An undulator line is only as narrow as the electron beam is cold, which is why storage rings fight so hard for small emittance.'],
+  ['Largest angle of the path (\u00b5rad)',(v,p,m)=>typeof m['Opening angle of the line (\u00b5rad)']==='number'&&v>3*m['Opening angle of the line (\u00b5rad)'],'The electrons swing further than the natural opening angle of the radiation, so the cones from successive wiggles do not fully overlap: this is the wiggler regime, with a broad spectrum and many harmonics. Below that the device is a true undulator with narrow lines.'],
+  ['Photons on the axis (per s, mrad\u00b2, 0.1 % band)',(v,p)=>typeof v==='string','Brilliance of order 10^18, which is a modern undulator beamline: the coherent addition over N periods gives N squared on axis rather than N. That is the whole reason undulators replaced bending magnets.'],
+  ['Total power (kW)',v=>v>5,'Kilowatts of power in a beam millimetres across, which is a serious engineering problem: the first optical element has to survive it. Water-cooled diamond and glancing-incidence mirrors exist for this reason.']]});
+
+A('blue-sky',{page:'em_radiation',
+ try:'put the Sun on the horizon and watch the red light survive.',
+ ok:'Blue scattered four and a half times as strongly as red.',
+ start:'Blue is scattered four times more than red, which is the fourth-power law Rayleigh derived in 1871. Strutt also showed that this gives the right molecular number density, which was among the first good measurements of Avogadro’s number. Strongly polarised, because scattering at right angles to the Sun polarises almost completely. Bees and many insects navigate by that pattern, and a polarising filter deepens a blue sky for the same reason.',
+ rules:[
+  ['Scattered at 450 nm / at 650 nm',v=>v>4,'Blue is scattered four times more than red, which is the fourth-power law Rayleigh derived in 1871. Strutt also showed that this gives the right molecular number density, which was among the first good measurements of Avogadro\u2019s number.'],
+  ['Direct sunlight that arrives, this colour (%)',v=>v<20,'Most of this colour has been scattered out of the direct beam, which is what reddens a low Sun: the blue is removed, not the red added. The path length through the atmosphere is what does it.'],
+  ['Polarisation of the sky light here (%)',v=>v>80,'Strongly polarised, because scattering at right angles to the Sun polarises almost completely. Bees and many insects navigate by that pattern, and a polarising filter deepens a blue sky for the same reason.'],
+  ['Light falls to 37 % after (km)',(v,p)=>typeof p.g==='string'&&p.g.indexOf('Xenon')>=0,'Xenon scatters far more strongly than air, because the cross-section goes as the square of the polarizability. A heavy noble gas has a visibly blue column where air of the same density would look clear.']]});
+
+A('light-scattering-spheres',{page:'em_radiation',
+ try:'shrink the sphere well below the wavelength and watch Rayleigh take over.',
+ ok:'A fat droplet in milk, scattering about its geometric area.',
+ start:'The Rayleigh formula is not valid here: the sphere is comparable with the wavelength, so the full Mie solution is needed. Mie solved it in 1908 for exactly this problem, colloidal gold, and the series is still how it is computed. Scattering strongly forward, which is what a particle larger than the wavelength does. That is why fog is bright around the Sun and why milk looks white rather than blue: the size, not the material, decides the colour.',
+ rules:[
+  ['Small-ball formula for the scattering',v=>typeof v==='string','The Rayleigh formula is not valid here: the sphere is comparable with the wavelength, so the full Mie solution is needed. Mie solved it in 1908 for exactly this problem, colloidal gold, and the series is still how it is computed.'],
+  ['Mean cosine of the scattering angle',v=>v>0.8,'Scattering strongly forward, which is what a particle larger than the wavelength does. That is why fog is bright around the Sun and why milk looks white rather than blue: the size, not the material, decides the colour.'],
+  ['Absorption area / area of the ball',v=>v>0.5,'The sphere absorbs comparably to its own cross-section, which gold and soot both do. Gold nanoparticles absorb at their plasmon resonance, and that is what makes ruby glass red and what photothermal therapy uses.'],
+  ['Direction is lost after',(v,p)=>typeof v==='string'&&(v.indexOf('\u00b5m')>=0||v.indexOf('mm')>=0),'The direction randomizes within millimetres, so beyond that the light diffuses rather than travels. The transport mean free path, not the scattering one, is what sets that: forward scattering has to happen many times before the direction is lost.']]});
+
+A('cherenkov-light',{page:'em_radiation',
+ try:'lower the momentum below threshold and watch the light stop.',
+ ok:'Cherenkov light at 41 degrees: three thousand photons over ten centimetres.',
+ start:'The angle is measured to a few hundredths of a degree by averaging over the photons, which is how a ring imaging detector separates pions from kaons at high momentum. The resolution improves as the square root of the photon count.',
+ rules:[
+  ['Light',v=>typeof v==='string'&&v.indexOf('yes')<0,'Below threshold: the particle is slower than light in the medium, so there is no coherent wavefront and no light. That sharp threshold is what makes these detectors so good at identifying particles.'],
+  ['Error of the angle for one photon signal of 1\u00b0 (\u00b0)',v=>v<0.05,'The angle is measured to a few hundredths of a degree by averaging over the photons, which is how a ring imaging detector separates pions from kaons at high momentum. The resolution improves as the square root of the photon count.'],
+  ['Photons in this range of colours',v=>v<100,'Fewer than a hundred photons, which makes the ring hard to reconstruct. The Frank-Tamm yield goes as one over the wavelength squared, so these detectors always want ultraviolet sensitivity.'],
+  ['Threshold momentum (MeV/c)',v=>v>1000,'A high threshold, which is what a gas radiator gives: the index barely exceeds one, so only the fastest particles light up. Choosing the index is how a threshold counter is tuned to a particular mass.']]});
+
+A('antenna-over-ground',{page:'em_radiation',
+ try:'lower the antenna towards the ground and watch the low-angle radiation die.',
+ ok:'Half a wavelength up over perfect ground: 6 dB of gain at 30 degrees.',
+ start:'Six decibels from the ground reflection, which is the image antenna adding in phase: twice the field and four times the power. A horizontal antenna half a wavelength up puts its first lobe at 30 degrees, which is why that height is a standard choice. The field at the receiver is far below free space, because the direct and reflected rays nearly cancel at a low grazing angle. That two-ray cancellation makes the field fall as the square of distance rather than linearly, and it is why ground-level links fade so quickly.',
+ rules:[
+  ['Same in decibels',v=>v>5,'Six decibels from the ground reflection, which is the image antenna adding in phase: twice the field and four times the power. A horizontal antenna half a wavelength up puts its first lobe at 30 degrees, which is why that height is a standard choice.'],
+  ['Lowest beam at (\u00b0)',v=>v>45,'The lowest lobe is steep, so this antenna talks to nearby stations and not to distant ones. A low horizontal antenna is a cloud-warmer: for long paths it has to be high, or vertical over a good ground.'],
+  ['Reflection of the ground here, amplitude',v=>v<0.5,'The ground is absorbing much of the reflected wave rather than returning it, which costs the low-angle gain. Sea water is nearly a perfect mirror and dry soil is poor, which is why coastal stations have an advantage.'],
+  ['Field at the receiver / free space',v=>v<0.05,'The field at the receiver is far below free space, because the direct and reflected rays nearly cancel at a low grazing angle. That two-ray cancellation makes the field fall as the square of distance rather than linearly, and it is why ground-level links fade so quickly.']]});
+
+/* EM Academy: transmission lines and cavities */
+
+A('line-and-load',{page:'em_guides',
+ try:'make the load match the cable and watch the reflection vanish.',
+ ok:'A standing wave ratio of 2.6: a fifth of the power comes back.',
+ start:'The reactance seen at the source has the opposite sign to the load’s, because a length of line rotates the impedance round the Smith chart. A cable is a transformer, and what the transmitter sees has little to do with what is on the far end.',
+ rules:[
+  ['Standing wave ratio',v=>v<1.1,'Matched: essentially nothing comes back. Matching is not about resistance alone but about the complex impedance, and a line only looks transparent when both parts agree.'],
+  ['Power that comes back from the load (%)',v=>v>50,'Over half the power returns. A quarter-wavelength of line transforms the impedance to its inverse about the line impedance, which is why the impedance seen at the source changes so dramatically with cable length.'],
+  ['Impedance at the source, reactance (\u03a9)',(v,p)=>v*p.X<0,'The reactance seen at the source has the opposite sign to the load’s, because a length of line rotates the impedance round the Smith chart. A cable is a transformer, and what the transmitter sees has little to do with what is on the far end.'],
+  ['Share of the power sent that reaches the load (%)',(v,p)=>p.a>1&&v<50,'The cable loss is eating the power, and loss also hides a mismatch: a badly matched antenna on a long lossy cable can read as a good match at the shack end. That is the standard trap when a standing wave ratio looks too good.']]});
+
+A('impedance-matching',{page:'em_guides',
+ try:'compare the bandwidth of the three matching methods.',
+ ok:'A quarter-wave section matching 200 to 50 ohms over a 17 per cent band.',
+ start:'The section impedance is the geometric mean of the two it joins, which is the one thing to remember about quarter-wave transformers. At a quarter wavelength the line inverts, and that inversion is what does the matching.',
+ rules:[
+  ['Width of the band with less than 1 % reflection (%)',v=>v<5,'A narrow matching band, which is what a large impedance ratio costs: the bandwidth falls as the transformation becomes more extreme. Multiple sections in a Chebyshev taper are the way out, and Bode and Fano proved there is a hard limit.'],
+  ['Width of the band with less than 1 % reflection (%)',v=>v>25,'A broad match, because the impedances are not far apart. There is a theorem behind that: the integral of the achievable return loss over frequency is bounded by the load, so a mild transformation is always wideband.'],
+  ['Impedance of the section (\u03a9)',(v,p,m)=>typeof p.k==='string'&&p.k.indexOf('Quarter')>=0,'The section impedance is the geometric mean of the two it joins, which is the one thing to remember about quarter-wave transformers. At a quarter wavelength the line inverts, and that inversion is what does the matching.'],
+  ['Reflected power without matching (%)',v=>v>50,'More than half would be reflected unmatched, so matching is not optional here. With a reactive load the stub method is usually easiest, since a stub cancels reactance and transforms resistance at once.']]});
+
+A('branch-line-coupler',{page:'em_guides',
+ try:'move off the working frequency and watch the isolation collapse.',
+ ok:'An even split with 90 degrees between the outputs, nothing back to the input.',
+ start:'Ninety degrees between the outputs, which is what makes this a quadrature hybrid: feeding two antennas this way gives circular polarisation, and feeding a mixer this way gives image rejection.',
+ rules:[
+  ['Power at the silent port (%)',v=>v>5,'The isolated port is no longer isolated, because the coupler only works near its design frequency. Isolation and match degrade together, which is why these are always quoted with a bandwidth.'],
+  ['Phase between the outputs (\u00b0)',v=>Math.abs(Math.abs(v)-90)<1,'Ninety degrees between the outputs, which is what makes this a quadrature hybrid: feeding two antennas this way gives circular polarisation, and feeding a mixer this way gives image rejection.'],
+  ['Band with reflection and leak below 1 % (%)',v=>v<8,'A narrow usable band. Cascading two couplers widens it, which is how commercial hybrids reach an octave.'],
+  ['Impedance of the main lines (\u03a9)',(v,p)=>Math.abs(p.r-50)>20,'An unequal split, so the two branch impedances differ. The arrangement still keeps its isolation and its quadrature phase, which is why it is used as a coupler for monitoring power as well as for splitting it.']]});
+
+A('coaxial-cable',{page:'em_guides',
+ try:'raise the frequency until a second mode can propagate.',
+ ok:'Close to 50 ohms, with 3.6 dB lost over ten metres at 1 GHz.',
+ start:'Close to fifty ohms, which is a compromise: about 77 ohms gives the lowest loss in air and 30 ohms the highest power handling, and fifty sits between them. Video kept 75 ohms because loss mattered more than power.',
+ rules:[
+  ['Use at this frequency',v=>typeof v==='string'&&v.indexOf('yes')<0,'Above the cutoff of the first waveguide mode, so the cable no longer carries a single clean wave. That upper limit is why connectors come in families: SMA stops around 18 GHz and the smaller 1.85 mm series exists to push it higher.'],
+  ['Power that arrives (%)',v=>v<20,'Most of the power is lost in the cable. Loss goes as the square root of frequency from the skin effect and linearly from the dielectric, which is why long microwave runs use waveguide or fibre instead.'],
+  ['Impedance (\u03a9)',v=>Math.abs(v-50)<2,'Close to fifty ohms, which is a compromise: about 77 ohms gives the lowest loss in air and 30 ohms the highest power handling, and fifty sits between them. Video kept 75 ohms because loss mattered more than power.'],
+  ['Largest power, matched (kW)',v=>v>100,'Over a hundred kilowatts, limited by breakdown at the inner conductor where the field is highest. Pressurizing with sulfur hexafluoride is how transmitter feeders get beyond that.']]});
+
+A('microstrip-line',{page:'em_guides',
+ try:'compare the solved impedance with the closed formula.',
+ ok:'Close to 50 ohms on FR-4, and the formula agrees within half a per cent.',
+ start:'The closed formula matches the solved field to a per cent or two, which is why it is still used for every circuit board: Hammerstad fitted it in 1975 and nothing has displaced it for quick work.',
+ rules:[
+  ['Impedance, formula of Hammerstad (\u03a9)',(v,p,m)=>typeof m['Impedance from the solved field (\u03a9)']==='number'&&Math.abs(v-m['Impedance from the solved field (\u03a9)'])<0.02*v,'The closed formula matches the solved field to a per cent or two, which is why it is still used for every circuit board: Hammerstad fitted it in 1975 and nothing has displaced it for quick work.'],
+  ['Effective permittivity, solved',(v,p)=>v<0.7*p.e,'The effective permittivity is well below the board\u2019s, because much of the field travels in the air above the strip. That mixed path is what makes microstrip dispersive and what makes its wavelength awkward to predict.'],
+  ['Width for 50 \u03a9 on this board (mm)',(v,p)=>Math.abs(p.w-v)>0.2*v,'The strip is not at the width for fifty ohms on this board, so it will reflect. Line width scales with board thickness, which is why impedance control is really a stackup decision.'],
+  ['Delay (ps)',v=>v>1000,'Over a nanosecond of delay, which matters for any fast digital bus: at 2 ps per millimetre, trace length matching is a layout constraint long before the frequency is called microwave.']]});
+
+A('rectangular-waveguide',{page:'em_guides',
+ try:'drop the frequency below cutoff and watch the mode stop travelling.',
+ ok:'WR-90 at 9.5 GHz: one mode, with 0.11 dB per metre of loss.',
+ start:'The phase velocity exceeds the speed of light, which is allowed: no energy or information moves at that speed. The product of phase and group velocity is c squared, so the faster the crests the slower the energy. Hundreds of kilowatts, which is why radar transmitters use waveguide at all. A coaxial line of the same capability would be enormous and lossy.',
+ rules:[
+  ['This mode',v=>typeof v==='string'&&v.indexOf('travels')<0,'Below cutoff this mode does not propagate: it decays exponentially instead. That is not absorption, and a below-cutoff section makes an excellent attenuator with a precisely calculable value.'],
+  ['Speed of the wave crests / speed of light',v=>v>1.2,'The phase velocity exceeds the speed of light, which is allowed: no energy or information moves at that speed. The product of phase and group velocity is c squared, so the faster the crests the slower the energy.'],
+  ['Modes that can travel at this frequency',v=>v>1,'More than one mode propagates, so the guide is being used above its single-mode band. Power then splits unpredictably between modes at every bend, which is why standard bands stop well before the second cutoff.'],
+  ['Largest power in air at 3 kV/mm (kW)',v=>v>500,'Hundreds of kilowatts, which is why radar transmitters use waveguide at all. A coaxial line of the same capability would be enormous and lossy.']]});
+
+A('cavity-resonator',{page:'em_guides',
+ try:'raise the power and see how short a 90 degree pulse becomes.',
+ ok:'A TE102 cavity at 9.5 GHz, Q of 6300, with a 170 ns pulse on 200 mW.',
+ start:'A TE102 cavity at 9.5 GHz, Q of 6300, with a 170 ns pulse on 200 mW.',
+ rules:[
+  ['Shortest 90\u00b0 pulse of an electron spin (ns)',v=>v<30,'A pulse well under thirty nanoseconds, which is what pulsed EPR needs to cover a broad spectrum: the excitation bandwidth is roughly the inverse of the pulse length. Getting there means either more power or a smaller resonator.'],
+  ['Field per square root of the power (mT/\u221aW)',v=>v>0.3,'A high conversion factor, which is the figure of merit of a resonator for pulsed work: field per root watt. A small mode volume buys it, and that is exactly why loop-gap and dielectric resonators displaced rectangular cavities for pulsed EPR.'],
+  ['Quality factor, this surface',v=>v>20000,'A very high Q, which is excellent for continuous-wave sensitivity and bad for pulses: the ringdown lasts as long as the resonance is narrow. Continuous-wave and pulsed EPR want opposite resonators, which is why both exist.'],
+  ['Time until the stored energy is lost (ns)',v=>v>500,'A long ringdown, which sets the dead time after a pulse: the receiver cannot listen until the cavity has emptied. That dead time is why short echo times are difficult and why resonators are deliberately over-coupled for pulsed work.']]});
+
+A('cavity-coupling',{page:'em_guides',
+ try:'over-couple the resonator and watch the ringing shorten.',
+ ok:'Critically coupled: no reflected power, and the loaded Q halved.',
+ start:'The spin signal appears as a small change in the reflected amplitude, and at critical coupling that change is first-order in the spin absorption. That is why the bridge is balanced at the dip: the carrier is nulled and only the spins come through.',
+ rules:[
+  ['Coupling',v=>typeof v==='string'&&v.indexOf('critical')<0,'Away from critical coupling, so power is reflected rather than absorbed. Tuning the iris to the dip is exactly what critical coupling means, and the dip is how it is found in practice.'],
+  ['Quality factor with coupling',(v,p,m)=>p.b>3&&v<0.4*p.Q,'Heavily over-coupled, which deliberately spoils the Q: the ringdown becomes short enough to listen soon after a pulse. Pulsed EPR runs over-coupled for that reason and pays for it in sensitivity.'],
+  ['Change of the reflected amplitude by the spins (%)',(v,p,m)=>typeof m['Same for a small signal at critical coupling (%)']==='number'&&Math.abs(v-m['Same for a small signal at critical coupling (%)'])<0.1*Math.abs(v)+1e-9,'The spin signal appears as a small change in the reflected amplitude, and at critical coupling that change is first-order in the spin absorption. That is why the bridge is balanced at the dip: the carrier is nulled and only the spins come through.'],
+  ['Ringing falls by 100 dB in (ns)',v=>v>2000,'Microseconds of ringdown, which puts short echo sequences out of reach. Dead time and sensitivity trade through the coupling, and every pulsed EPR experiment is a choice on that curve.']]});
+
+A('loop-gap-resonator',{page:'em_guides',
+ try:'add gaps and watch the resonance climb.',
+ ok:'A one-gap resonator at 4.9 GHz, with a 15 ns pulse on a watt.',
+ start:'Almost all the magnetic energy is in the loop and almost all the electric energy in the gap, which is the point of the design: the sample sits in pure magnetic field with no dielectric loss. For lossy aqueous samples that separation is worth more than any Q. Under twenty nanoseconds, which a cavity of the same frequency cannot reach at this power: the mode volume is a hundred times smaller. Froncisz and Hyde introduced the loop-gap resonator in 1982 for exactly this.',
+ rules:[
+  ['Share of the magnetic energy in the loop (%)',v=>v>90,'Almost all the magnetic energy is in the loop and almost all the electric energy in the gap, which is the point of the design: the sample sits in pure magnetic field with no dielectric loss. For lossy aqueous samples that separation is worth more than any Q.'],
+  ['Shortest 90\u00b0 pulse of an electron spin (ns)',v=>v<20,'Under twenty nanoseconds, which a cavity of the same frequency cannot reach at this power: the mode volume is a hundred times smaller. Froncisz and Hyde introduced the loop-gap resonator in 1982 for exactly this.'],
+  ['Simple formula, no fringe field and no shield (GHz)',(v,p,m)=>typeof m['Resonance frequency (GHz)']==='number'&&Math.abs(v-m['Resonance frequency (GHz)'])>0.08*v,'The simple lumped formula is off by more than eight per cent, because the fringing field at the gap adds capacitance and the shield adds inductance. Both corrections matter at this size, which is why these are always tuned mechanically.'],
+  ['Quality factor (estimate)',v=>v<500,'A low Q, which for pulsed work is a feature: short ringdown and broad bandwidth. It costs continuous-wave sensitivity, which is the permanent trade between the two kinds of experiment.']]});
+
+A('sample-in-cavity',{page:'em_guides',
+ try:'switch to a flat cell in the field-free plane and watch the Q recover.',
+ ok:'A capillary of water costing a quarter of the cavity Q.',
+ start:'A capillary of water costing a quarter of the cavity Q.',
+ rules:[
+  ['Loss caused by the water (% of all losses)',v=>v>50,'The water now dominates the losses, which is what the electric field of the mode does to an aqueous sample. A flat cell in the plane where the electric field vanishes is the standard answer, and it is why aqueous EPR uses them at all.'],
+  ['Signal / best signal of this holder (%)',v=>v<60,'The sample is far from the optimal size: too small and there is little signal, too large and it destroys the Q. There is a genuine optimum, and finding it is worth more than most other improvements.'],
+  ['Shift of the frequency (MHz)',v=>Math.abs(v)>5,'A large frequency pull from the sample, which has to be retuned. The shift measures the real part of the permittivity while the Q drop measures the imaginary part, so a cavity is also a dielectric spectrometer.'],
+  ['Signal per sample is reduced to (%)',v=>v<60,'The sample is losing much of its potential signal, which for a precious or dilute spin sample is the thing to fix first. Temperature helps as well: water loses most of its microwave loss on freezing.']]});
+
+A('dielectric-slab-guide',{page:'em_guides',
+ try:'thin the slab until only one mode is guided.',
+ ok:'Three guided modes, with 99 per cent of the power inside the slab.',
+ start:'Three guided modes, with 99 per cent of the power inside the slab.',
+ rules:[
+  ['Number of guided modes (this polarisation)',v=>v===1,'Single mode, which is what a telecommunications fibre must be: multiple modes travel at different speeds and smear a pulse. The condition is on the product of thickness and index contrast, which is why single-mode fibre has such a small core.'],
+  ['Power inside the plate (%)',v=>v<80,'A fifth of the power or more travels outside the slab, which is the evanescent tail. That tail is what lets a fibre sensor feel its surroundings and what lets two guides couple without touching.'],
+  ['Light moves to a second plate after (mm)',(v,p)=>p.g>0&&v<10,'The light crosses to the second guide within millimetres, which is a directional coupler: the evanescent fields overlap and the power oscillates between them. Every fibre splitter and every silicon photonic coupler is this.'],
+  ['Reach of the field outside (\u00b5m)',v=>v>2,'A long evanescent reach, from weak confinement. Weakly guiding structures are easy to couple into and bend badly; high-contrast silicon waveguides are the opposite.']]});
+
+A('periodic-line',{page:'em_guides',
+ try:'move the frequency into the gap and watch the transmission collapse.',
+ ok:'Inside the first pass band: 93 per cent of the power gets through.',
+ start:'Inside the first pass band: 93 per cent of the power gets through.',
+ rules:[
+  ['This frequency',v=>typeof v==='string'&&v.indexOf('passes')<0,'The frequency lies in a stop band, so the wave decays through the structure without being absorbed. This is a one-dimensional band structure, identical in mathematics to electrons in a crystal: a periodic line is a Kronig-Penney model you can measure with a network analyser.'],
+  ['Power passed by this line (%)',(v,p)=>p.s>20&&v<60,'Scatter in the components has spoiled the pass band, which is Anderson localization in miniature: disorder in a periodic structure localizes the waves and kills transmission. The band edges blur first.'],
+  ['Speed of long waves / speed on the empty line',v=>v<0.6,'Long waves travel far slower than on the bare line, because the loading capacitors add to the line capacitance. That is a slow-wave structure, and travelling-wave tubes use the same trick to keep light in step with an electron beam.'],
+  ['Phase per cell (\u00b0)',v=>v>150,'Approaching 180 degrees per cell, which is the Bragg condition and the edge of the first band. The analogy with the Brillouin zone boundary is exact, which is why this is the clearest demonstration of a band gap there is.']]});
+
+/* EM Academy: relativity */
+
+A('magnetism-from-motion',{page:'em_relativity',
+ try:'compare the magnetic force with the electric force in the moving frame.',
+ ok:'The two forces agree exactly: magnetism is electricity seen from a moving frame.',
+ start:'The electric force in the moving frame equals the magnetic force in the wire frame, exactly. There is only one field: the moving observer sees the wire as charged because the Lorentz contraction of the ions and the electrons differ, and that tiny imbalance is the whole of magnetism. The net charge the moving observer sees is a fantastically small fraction of the charge present, something like a part in 10^18. Magnetism is a relativistic correction of that size, and it is strong only because electric forces are so enormous.',
+ rules:[
+  ['Electric / magnetic force',v=>Math.abs(v-1)<1e-6,'The electric force in the moving frame equals the magnetic force in the wire frame, exactly. There is only one field: the moving observer sees the wire as charged because the Lorentz contraction of the ions and the electrons differ, and that tiny imbalance is the whole of magnetism.'],
+  ['Same / charge of the electrons in the wire',v=>typeof v==='string','The net charge the moving observer sees is a fantastically small fraction of the charge present, something like a part in 10^18. Magnetism is a relativistic correction of that size, and it is strong only because electric forces are so enormous.'],
+  ['Force if the ions were not there / magnetic force',(v,p)=>typeof v==='string','Without the compensating ions the electric force would be 10^17 times the magnetic one. That is why a wire has to be neutral for magnetism to be the visible effect at all.'],
+  ['Drift speed of the electrons (mm/s)',v=>v<1,'The electrons drift at under a millimetre a second, slower than a snail. The signal travels at nearly light speed while the carriers barely move, which is the standard surprise about electrical conduction.']]});
+
+A('changing-observers',{page:'em_relativity',
+ try:'find the speed at which the electric field disappears.',
+ ok:'A magnetic-type field: some observer sees no electric field at all.',
+ start:'This field is magnetic in character: there is a frame in which the electric part vanishes entirely. Which of the two can be transformed away is decided by the invariants, not by appearances. The first invariant is unchanged, as it must be: every observer agrees on it however different their fields look. Together with E dot B it decides what kind of field this is.',
+ rules:[
+  ['Kind of field',v=>typeof v==='string'&&v.indexOf('magnetic')>=0,'This field is magnetic in character: there is a frame in which the electric part vanishes entirely. Which of the two can be transformed away is decided by the invariants, not by appearances.'],
+  ['c\u00b2B\u00b2 \u2212 E\u00b2, after ((MV/m)\u00b2)',(v,p,m)=>typeof m['c\u00b2B\u00b2 \u2212 E\u00b2, before ((MV/m)\u00b2)']==='number'&&Math.abs(v-m['c\u00b2B\u00b2 \u2212 E\u00b2, before ((MV/m)\u00b2)'])<1e-6*Math.max(1,Math.abs(v)),'The first invariant is unchanged, as it must be: every observer agrees on it however different their fields look. Together with E dot B it decides what kind of field this is.'],
+  ['E \u00b7 B, after (MV T/m)',v=>Math.abs(v)>1e-6,'The fields are not perpendicular, and no observer can make either vanish: that is what a nonzero E dot B means. A plane wave has both invariants zero, which is why light looks like light to everyone.'],
+  ['Speed at which the electric field vanishes',(v,p)=>typeof v==='number'&&Math.abs(v)>0.9,'The frame that removes the electric field is itself nearly light speed, so the field is only just of magnetic type. As the invariant approaches zero the required speed approaches c, and at zero no such frame exists.']]});
+
+A('time-and-simultaneity',{page:'em_relativity',
+ try:'compare the muons that arrive with what classical physics expects.',
+ ok:'Ten per cent of the muons reach the ground, against a billionth classically.',
+ start:'The two events are spacelike separated, so their time order depends on the observer: there is no fact of the matter about which came first. Nothing can connect them causally, which is why no paradox follows.',
+ rules:[
+  ['Expected without relativity (%)',(v,p,m)=>typeof v==='number'&&typeof m['Share of the particles that arrive (%)']==='number'&&m['Share of the particles that arrive (%)']>1000*v,'Classically almost no muons would reach the ground; relativistically a tenth do. Rossi and Hall measured exactly this in 1941 on Mount Washington, and it is still the cleanest everyday evidence for time dilation.'],
+  ['Relation to the origin',v=>typeof v==='string'&&v.indexOf('depends')>=0,'The two events are spacelike separated, so their time order depends on the observer: there is no fact of the matter about which came first. Nothing can connect them causally, which is why no paradox follows.'],
+  ['Factor \u03b3',v=>v>100,'A gamma above a hundred, where a second of proper time is minutes outside. The energy needed grows with gamma, which is why the last few per cent of light speed cost so much.'],
+  ['time\u00b2 \u2212 place\u00b2 for both observers',v=>v>0,'A timelike interval, so every observer agrees which event came first and a signal could connect them. The sign of this one number divides causally connected events from the rest.']]});
+
+A('field-of-a-fast-charge',{page:'em_relativity',
+ try:'raise the speed and watch the field flatten into a pancake.',
+ ok:'At 0.9c the sideways field is more than doubled and the forward field is gone.',
+ start:'The total flux is unchanged however the field is squashed, because charge is a relativistic invariant. Gauss’s law holds in every frame, and that is a stronger statement than it looks. The field pulse lasts attoseconds, so its spectrum reaches into the X-ray range. That is why a fast charged particle can excite inner-shell transitions as light would.',
+ rules:[
+  ['Field beside / field of a resting charge',v=>v>5,'The transverse field is boosted by gamma while the forward field is reduced by gamma squared: the Coulomb field has collapsed into a thin disc. That pancake is why a passing relativistic charge acts like a pulse of light, which is the Weizsacker-Williams method.'],
+  ['Flux through a closed surface / charge',v=>Math.abs(v-1)<1e-6,'The total flux is unchanged however the field is squashed, because charge is a relativistic invariant. Gauss\u2019s law holds in every frame, and that is a stronger statement than it looks.'],
+  ['Duration of the flash (s)',v=>typeof v==='string'&&(v.indexOf('10\u207b\u00b9\u2078')>=0||v.indexOf('10\u207b\u00b9\u2079')>=0||v.indexOf('10\u207b\u00b2')>=0),'The field pulse lasts attoseconds, so its spectrum reaches into the X-ray range. That is why a fast charged particle can excite inner-shell transitions as light would.'],
+  ['Field ahead / field of a resting charge',v=>v<0.2,'Almost nothing ahead of the charge, because the forward field falls as one over gamma squared. A relativistic bunch is electrically invisible along its own direction of travel.']]});
+
+A('fast-electrons',{page:'em_relativity',
+ try:'raise the voltage until the classical formula exceeds the speed of light.',
+ ok:'300 kV: 0.78c, where the classical answer already breaks down.',
+ start:'The classical formula gives more than the speed of light, which is where it plainly fails. Bertozzi’s 1964 experiment measured electron speeds against energy and showed the saturation directly; it remains the clearest demonstration. A de Broglie wavelength of picometres, which is what makes electron microscopy possible: the resolution limit of a 300 kV instrument is set by lens aberrations rather than by wavelength.',
+ rules:[
+  ['Classical speed / speed of light',v=>v>1,'The classical formula gives more than the speed of light, which is where it plainly fails. Bertozzi\u2019s 1964 experiment measured electron speeds against energy and showed the saturation directly; it remains the clearest demonstration.'],
+  ['Factor \u03b3',v=>v>10,'A gamma above ten, so the electron is more than ten times as hard to accelerate as at rest. Momentum rather than speed is what keeps growing, and a magnetic spectrometer measures that.'],
+  ['Wavelength of the particle (pm)',v=>v<5,'A de Broglie wavelength of picometres, which is what makes electron microscopy possible: the resolution limit of a 300 kV instrument is set by lens aberrations rather than by wavelength.'],
+  ['Missing to the speed of light (m/s)',v=>v<1e6,'Within a million metres a second of light speed, which is a thousandth of c. At a synchrotron the electrons are closer still, and the remaining difference is measured in parts per billion.']]});
+
+A('doppler-and-aberration',{page:'em_relativity',
+ try:'look at the light emitted sideways in the source frame.',
+ ok:'A source at half light speed: ultraviolet, and five times brighter.',
+ start:'Light emitted exactly sideways in the source frame is still shifted, which is the transverse Doppler effect: pure time dilation with no line-of-sight motion at all. Ives and Stilwell measured it in 1938 and it has no classical counterpart. The apparent brightness is boosted several times over, by the combination of beaming, Doppler shift and time compression. Relativistic beaming is why blazars outshine their host galaxies.',
+ rules:[
+  ['Frequency straight from the side',v=>Math.abs(v-1)>0.05,'Light emitted exactly sideways in the source frame is still shifted, which is the transverse Doppler effect: pure time dilation with no line-of-sight motion at all. Ives and Stilwell measured it in 1938 and it has no classical counterpart.'],
+  ['Half of all light lies within (\u00b0)',v=>v<30,'Half the light is beamed into a cone of under thirty degrees, which is relativistic headlight beaming. That is what makes a relativistic jet pointed at us appear so extraordinarily bright.'],
+  ['Received / sent brightness',v=>v>3,'The apparent brightness is boosted several times over, by the combination of beaming, Doppler shift and time compression. Relativistic beaming is why blazars outshine their host galaxies.'],
+  ['Shift of a traffic radar (Hz)',v=>v>1000,'Kilohertz of Doppler shift from a car, which is entirely classical: at 120 km/h the relativistic correction is a part in 10^16. The same instrument measures a relativistic jet and a speeding motorist with the same formula.']]});
+
+A('light-in-moving-water',{page:'em_relativity',
+ try:'compare Fresnel\u2019s drag coefficient with relativistic velocity addition.',
+ ok:'A drag coefficient of 0.437, exactly Fresnel\u2019s 1 minus 1 over n squared.',
+ start:'The dragged fraction is exactly Fresnel’s coefficient, which he guessed in 1818 from an aether argument and which falls out of relativistic velocity addition without any aether at all. Fizeau measured it in 1851 before anyone could explain it. Dispersion adds a correction to the drag, which Lorentz derived in 1895: the moving medium shifts the frequency the electrons see. Zeeman confirmed that extra term in 1914, which was a real test of the electron theory.',
+ rules:[
+  ['Value of Fresnel, 1 \u2212 1/n\u00b2',(v,p,m)=>typeof m['Share of the water speed that is added']==='number'&&Math.abs(v-m['Share of the water speed that is added'])<1e-6,'The dragged fraction is exactly Fresnel\u2019s coefficient, which he guessed in 1818 from an aether argument and which falls out of relativistic velocity addition without any aether at all. Fizeau measured it in 1851 before anyone could explain it.'],
+  ['With the effect of colour (Lorentz)',(v,p,m)=>typeof m['Value of Fresnel, 1 \u2212 1/n\u00b2']==='number'&&Math.abs(v-m['Value of Fresnel, 1 \u2212 1/n\u00b2'])>0.005,'Dispersion adds a correction to the drag, which Lorentz derived in 1895: the moving medium shifts the frequency the electrons see. Zeeman confirmed that extra term in 1914, which was a real test of the electron theory.'],
+  ['Shift of the fringes, both effects (fringes)',(v,p,m)=>typeof m['Shift if light were fully carried along (fringes)']==='number'&&v<0.6*m['Shift if light were fully carried along (fringes)'],'The water drags the light only partly, not fully: a complete drag would give twice this shift. That partial drag was the central puzzle of nineteenth-century optics and the first real evidence against a dragged aether.'],
+  ['Shift measured by Fizeau in his setup',(v,p,m)=>typeof m['Shift of the fringes, both effects (fringes)']==='number'&&Math.abs(m['Shift of the fringes, both effects (fringes)']-0.23)<0.04,'Fizeau measured about 0.23 fringes in 1851, which is what this setting predicts: close to the partial-drag value and against both a stationary and a fully dragged aether. Michelson and Morley repeated it in 1886 with better optics and got the same answer.']]});
+
+A('where-energy-flows',{page:'em_relativity',
+ try:'compare the field energy flow with voltage times current.',
+ ok:'The Poynting flux between the conductors equals 2300 W, exactly VI.',
+ start:'The energy flows in the space between the conductors, not in the metal, and integrating the Poynting vector there gives exactly VI. The wires guide the energy rather than carrying it, which is the single most counterintuitive thing in circuit theory. The sideways Poynting flux into the wire equals its ohmic heating exactly. Energy enters the conductor through its surface, which is also the honest way to see where resistive loss comes from.',
+ rules:[
+  ['Voltage \u00d7 current (W)',(v,p,m)=>typeof m['Power from the fields between the conductors (W)']==='number'&&Math.abs(v-m['Power from the fields between the conductors (W)'])<0.01*v,'The energy flows in the space between the conductors, not in the metal, and integrating the Poynting vector there gives exactly VI. The wires guide the energy rather than carrying it, which is the single most counterintuitive thing in circuit theory.'],
+  ['Heat in the wire, I\u00b2R (W/m)',(v,p,m)=>typeof m['Power flowing sideways into the wire (W/m)']==='number'&&Math.abs(v-m['Power flowing sideways into the wire (W/m)'])<0.01*Math.max(1e-12,v),'The sideways Poynting flux into the wire equals its ohmic heating exactly. Energy enters the conductor through its surface, which is also the honest way to see where resistive loss comes from.'],
+  ['Half of the power flows within (mm)',(v,p)=>v<0.5*p.b,'Most of the energy travels close to the inner conductor, where the fields are strongest. That is also where the loss is, which is why the inner conductor of a coaxial cable dominates its attenuation.'],
+  ['Momentum in the fields of the cable (kg m/s)',(v,p)=>typeof v==='string','The fields carry real momentum, small but not zero. That hidden momentum is what resolves several apparent paradoxes in electrodynamics, the Feynman disc among them.']]});
+
+A('field-stress',{page:'em_relativity',
+ try:'move the dividing plane and watch the stress integral stay put.',
+ ok:'The stress on the plane reproduces the direct force to a part in 10^5.',
+ start:'The Maxwell stress on a surface gives exactly the force on what is inside it, which is Faraday’s picture made quantitative: field lines pull along their length and push sideways. No action at a distance is needed, only a stress in the field. One tesla pulls on iron with about four atmospheres, which is the magnetic pressure B squared over two mu-zero. It is the number behind every magnetic clamp and every force calculation in a motor.',
+ rules:[
+  ['Ratio',v=>Math.abs(v-1)<0.001,'The Maxwell stress on a surface gives exactly the force on what is inside it, which is Faraday\u2019s picture made quantitative: field lines pull along their length and push sideways. No action at a distance is needed, only a stress in the field.'],
+  ['Ratio',v=>Math.abs(v-1)>0.02,'The stress integral disagrees with the direct force, because the surface has been cut off too close: the field falls as one over distance squared and the area grows as the square, so the tail converges slowly. Extending the plane fixes it.'],
+  ['Pull of 1 T on a surface (bar)',v=>v>3,'One tesla pulls on iron with about four atmospheres, which is the magnetic pressure B squared over two mu-zero. It is the number behind every magnetic clamp and every force calculation in a motor.'],
+  ['Force is',(v,p)=>typeof v==='string'&&v.indexOf('attraction')<0,'Repulsion, and the stress picture handles it as readily: the field lines between the objects now push rather than pull. The sign is in the geometry of the lines, not in any extra rule.']]});
+
+A('feynman-disc',{page:'em_relativity',
+ try:'switch off the coil and watch the disc pick up the field\u2019s angular momentum.',
+ ok:'The disc ends up with exactly the angular momentum the fields held.',
+ start:'An astronomical number of units of h-bar stored in the crossed electric and magnetic fields, and the disc ends up with exactly that. Feynman posed this as a paradox in his lectures: the resolution is that electromagnetic fields carry angular momentum, and it was there all along. One elementary charge and one superconducting flux quantum hold exactly half of h-bar of field angular momentum. The quantization is no accident: it is the same relation that makes the Aharonov-Bohm phase periodic.',
+ rules:[
+  ['Angular momentum / \u0127',v=>typeof v==='string','An astronomical number of units of h-bar stored in the crossed electric and magnetic fields, and the disc ends up with exactly that. Feynman posed this as a paradox in his lectures: the resolution is that electromagnetic fields carry angular momentum, and it was there all along.'],
+  ['One charge and one flux quantum h/2e hold (\u0127)',v=>typeof v==='string','One elementary charge and one superconducting flux quantum hold exactly half of h-bar of field angular momentum. The quantization is no accident: it is the same relation that makes the Aharonov-Bohm phase periodic.'],
+  ['Speed of the disc after (turns per hour)',v=>v<1,'Under a turn an hour, which is why the experiment is so hard: the effect is real and minute. Making it visible needs a very low friction suspension rather than a bigger field.'],
+  ['Voltage around the ring while switching (V)',(v,p)=>p.t<1&&Math.abs(v)>1,'Switching quickly induces a large voltage around the ring, which is what drives the disc. The final angular momentum does not depend on how fast the coil is switched, only on the flux that was there, which is the point of the paradox.']]});
+
+A('spin-in-a-storage-ring',{page:'em_relativity',
+ try:'tune the momentum to the magic value where the electric field does no harm.',
+ ok:'Muons at the magic momentum: the spin gains a full turn every 4.4 microseconds.',
+ start:'This is the magic momentum, 3.094 GeV/c for a muon, where the electric focusing field does not disturb the spin precession. Both the CERN and the Brookhaven and Fermilab g-2 experiments run there, and the whole measurement depends on it. The spin outruns the momentum at a few hundred kilohertz, and that difference frequency is proportional to g minus 2 alone. Measuring a small difference of two large numbers directly is what makes the muon anomaly known to parts per billion.',
+ rules:[
+  ['Momentum at which an electric field does no harm (GeV/c)',(v,p)=>Math.abs(p.P-v)<0.02*v,'This is the magic momentum, 3.094 GeV/c for a muon, where the electric focusing field does not disturb the spin precession. Both the CERN and the Brookhaven and Fermilab g-2 experiments run there, and the whole measurement depends on it.'],
+  ['Spin gains on the momentum with (kHz)',v=>v>100,'The spin outruns the momentum at a few hundred kilohertz, and that difference frequency is proportional to g minus 2 alone. Measuring a small difference of two large numbers directly is what makes the muon anomaly known to parts per billion.'],
+  ['Anomaly (g \u2212 2)/2',v=>Math.abs(v-0.00116592)<1e-7,'The muon anomaly, about 0.00116592: the electron\u2019s differs in the eighth decimal place, and the muon is more sensitive to heavy new particles by the square of the mass ratio. Whether the measured value departs from the Standard Model has been the central question in the field for twenty years.'],
+  ['Error of the frequency from counting alone (ppm)',v=>v<1,'Sub-part-per-million statistics, which needs enormous numbers of decays: the Fermilab experiment ran for years to reach 0.1 ppm. Systematic effects, above all the field calibration by proton NMR, then become the limit.']]});
 })();
