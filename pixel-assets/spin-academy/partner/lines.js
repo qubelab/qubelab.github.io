@@ -9195,4 +9195,126 @@ A('antenna-over-ground',{page:'em_radiation',
   ['Lowest beam at (\u00b0)',v=>v>45,'The lowest lobe is steep, so this antenna talks to nearby stations and not to distant ones. A low horizontal antenna is a cloud-warmer: for long paths it has to be high, or vertical over a good ground.'],
   ['Reflection of the ground here, amplitude',v=>v<0.5,'The ground is absorbing much of the reflected wave rather than returning it, which costs the low-angle gain. Sea water is nearly a perfect mirror and dry soil is poor, which is why coastal stations have an advantage.'],
   ['Field at the receiver / free space',v=>v<0.05,'The field at the receiver is far below free space, because the direct and reflected rays nearly cancel at a low grazing angle. That two-ray cancellation makes the field fall as the square of distance rather than linearly, and it is why ground-level links fade so quickly.']]});
+
+/* EM Academy: transmission lines and cavities */
+
+A('line-and-load',{page:'em_guides',
+ try:'make the load match the cable and watch the reflection vanish.',
+ ok:'A standing wave ratio of 2.6: a fifth of the power comes back.',
+ start:'The reactance seen at the source has the opposite sign to the load’s, because a length of line rotates the impedance round the Smith chart. A cable is a transformer, and what the transmitter sees has little to do with what is on the far end.',
+ rules:[
+  ['Standing wave ratio',v=>v<1.1,'Matched: essentially nothing comes back. Matching is not about resistance alone but about the complex impedance, and a line only looks transparent when both parts agree.'],
+  ['Power that comes back from the load (%)',v=>v>50,'Over half the power returns. A quarter-wavelength of line transforms the impedance to its inverse about the line impedance, which is why the impedance seen at the source changes so dramatically with cable length.'],
+  ['Impedance at the source, reactance (\u03a9)',(v,p)=>v*p.X<0,'The reactance seen at the source has the opposite sign to the load’s, because a length of line rotates the impedance round the Smith chart. A cable is a transformer, and what the transmitter sees has little to do with what is on the far end.'],
+  ['Share of the power sent that reaches the load (%)',(v,p)=>p.a>1&&v<50,'The cable loss is eating the power, and loss also hides a mismatch: a badly matched antenna on a long lossy cable can read as a good match at the shack end. That is the standard trap when a standing wave ratio looks too good.']]});
+
+A('impedance-matching',{page:'em_guides',
+ try:'compare the bandwidth of the three matching methods.',
+ ok:'A quarter-wave section matching 200 to 50 ohms over a 17 per cent band.',
+ start:'The section impedance is the geometric mean of the two it joins, which is the one thing to remember about quarter-wave transformers. At a quarter wavelength the line inverts, and that inversion is what does the matching.',
+ rules:[
+  ['Width of the band with less than 1 % reflection (%)',v=>v<5,'A narrow matching band, which is what a large impedance ratio costs: the bandwidth falls as the transformation becomes more extreme. Multiple sections in a Chebyshev taper are the way out, and Bode and Fano proved there is a hard limit.'],
+  ['Width of the band with less than 1 % reflection (%)',v=>v>25,'A broad match, because the impedances are not far apart. There is a theorem behind that: the integral of the achievable return loss over frequency is bounded by the load, so a mild transformation is always wideband.'],
+  ['Impedance of the section (\u03a9)',(v,p,m)=>typeof p.k==='string'&&p.k.indexOf('Quarter')>=0,'The section impedance is the geometric mean of the two it joins, which is the one thing to remember about quarter-wave transformers. At a quarter wavelength the line inverts, and that inversion is what does the matching.'],
+  ['Reflected power without matching (%)',v=>v>50,'More than half would be reflected unmatched, so matching is not optional here. With a reactive load the stub method is usually easiest, since a stub cancels reactance and transforms resistance at once.']]});
+
+A('branch-line-coupler',{page:'em_guides',
+ try:'move off the working frequency and watch the isolation collapse.',
+ ok:'An even split with 90 degrees between the outputs, nothing back to the input.',
+ start:'Ninety degrees between the outputs, which is what makes this a quadrature hybrid: feeding two antennas this way gives circular polarisation, and feeding a mixer this way gives image rejection.',
+ rules:[
+  ['Power at the silent port (%)',v=>v>5,'The isolated port is no longer isolated, because the coupler only works near its design frequency. Isolation and match degrade together, which is why these are always quoted with a bandwidth.'],
+  ['Phase between the outputs (\u00b0)',v=>Math.abs(Math.abs(v)-90)<1,'Ninety degrees between the outputs, which is what makes this a quadrature hybrid: feeding two antennas this way gives circular polarisation, and feeding a mixer this way gives image rejection.'],
+  ['Band with reflection and leak below 1 % (%)',v=>v<8,'A narrow usable band. Cascading two couplers widens it, which is how commercial hybrids reach an octave.'],
+  ['Impedance of the main lines (\u03a9)',(v,p)=>Math.abs(p.r-50)>20,'An unequal split, so the two branch impedances differ. The arrangement still keeps its isolation and its quadrature phase, which is why it is used as a coupler for monitoring power as well as for splitting it.']]});
+
+A('coaxial-cable',{page:'em_guides',
+ try:'raise the frequency until a second mode can propagate.',
+ ok:'Close to 50 ohms, with 3.6 dB lost over ten metres at 1 GHz.',
+ start:'Close to fifty ohms, which is a compromise: about 77 ohms gives the lowest loss in air and 30 ohms the highest power handling, and fifty sits between them. Video kept 75 ohms because loss mattered more than power.',
+ rules:[
+  ['Use at this frequency',v=>typeof v==='string'&&v.indexOf('yes')<0,'Above the cutoff of the first waveguide mode, so the cable no longer carries a single clean wave. That upper limit is why connectors come in families: SMA stops around 18 GHz and the smaller 1.85 mm series exists to push it higher.'],
+  ['Power that arrives (%)',v=>v<20,'Most of the power is lost in the cable. Loss goes as the square root of frequency from the skin effect and linearly from the dielectric, which is why long microwave runs use waveguide or fibre instead.'],
+  ['Impedance (\u03a9)',v=>Math.abs(v-50)<2,'Close to fifty ohms, which is a compromise: about 77 ohms gives the lowest loss in air and 30 ohms the highest power handling, and fifty sits between them. Video kept 75 ohms because loss mattered more than power.'],
+  ['Largest power, matched (kW)',v=>v>100,'Over a hundred kilowatts, limited by breakdown at the inner conductor where the field is highest. Pressurizing with sulfur hexafluoride is how transmitter feeders get beyond that.']]});
+
+A('microstrip-line',{page:'em_guides',
+ try:'compare the solved impedance with the closed formula.',
+ ok:'Close to 50 ohms on FR-4, and the formula agrees within half a per cent.',
+ start:'The closed formula matches the solved field to a per cent or two, which is why it is still used for every circuit board: Hammerstad fitted it in 1975 and nothing has displaced it for quick work.',
+ rules:[
+  ['Impedance, formula of Hammerstad (\u03a9)',(v,p,m)=>typeof m['Impedance from the solved field (\u03a9)']==='number'&&Math.abs(v-m['Impedance from the solved field (\u03a9)'])<0.02*v,'The closed formula matches the solved field to a per cent or two, which is why it is still used for every circuit board: Hammerstad fitted it in 1975 and nothing has displaced it for quick work.'],
+  ['Effective permittivity, solved',(v,p)=>v<0.7*p.e,'The effective permittivity is well below the board\u2019s, because much of the field travels in the air above the strip. That mixed path is what makes microstrip dispersive and what makes its wavelength awkward to predict.'],
+  ['Width for 50 \u03a9 on this board (mm)',(v,p)=>Math.abs(p.w-v)>0.2*v,'The strip is not at the width for fifty ohms on this board, so it will reflect. Line width scales with board thickness, which is why impedance control is really a stackup decision.'],
+  ['Delay (ps)',v=>v>1000,'Over a nanosecond of delay, which matters for any fast digital bus: at 2 ps per millimetre, trace length matching is a layout constraint long before the frequency is called microwave.']]});
+
+A('rectangular-waveguide',{page:'em_guides',
+ try:'drop the frequency below cutoff and watch the mode stop travelling.',
+ ok:'WR-90 at 9.5 GHz: one mode, with 0.11 dB per metre of loss.',
+ start:'The phase velocity exceeds the speed of light, which is allowed: no energy or information moves at that speed. The product of phase and group velocity is c squared, so the faster the crests the slower the energy. Hundreds of kilowatts, which is why radar transmitters use waveguide at all. A coaxial line of the same capability would be enormous and lossy.',
+ rules:[
+  ['This mode',v=>typeof v==='string'&&v.indexOf('travels')<0,'Below cutoff this mode does not propagate: it decays exponentially instead. That is not absorption, and a below-cutoff section makes an excellent attenuator with a precisely calculable value.'],
+  ['Speed of the wave crests / speed of light',v=>v>1.2,'The phase velocity exceeds the speed of light, which is allowed: no energy or information moves at that speed. The product of phase and group velocity is c squared, so the faster the crests the slower the energy.'],
+  ['Modes that can travel at this frequency',v=>v>1,'More than one mode propagates, so the guide is being used above its single-mode band. Power then splits unpredictably between modes at every bend, which is why standard bands stop well before the second cutoff.'],
+  ['Largest power in air at 3 kV/mm (kW)',v=>v>500,'Hundreds of kilowatts, which is why radar transmitters use waveguide at all. A coaxial line of the same capability would be enormous and lossy.']]});
+
+A('cavity-resonator',{page:'em_guides',
+ try:'raise the power and see how short a 90 degree pulse becomes.',
+ ok:'A TE102 cavity at 9.5 GHz, Q of 6300, with a 170 ns pulse on 200 mW.',
+ start:'A TE102 cavity at 9.5 GHz, Q of 6300, with a 170 ns pulse on 200 mW.',
+ rules:[
+  ['Shortest 90\u00b0 pulse of an electron spin (ns)',v=>v<30,'A pulse well under thirty nanoseconds, which is what pulsed EPR needs to cover a broad spectrum: the excitation bandwidth is roughly the inverse of the pulse length. Getting there means either more power or a smaller resonator.'],
+  ['Field per square root of the power (mT/\u221aW)',v=>v>0.3,'A high conversion factor, which is the figure of merit of a resonator for pulsed work: field per root watt. A small mode volume buys it, and that is exactly why loop-gap and dielectric resonators displaced rectangular cavities for pulsed EPR.'],
+  ['Quality factor, this surface',v=>v>20000,'A very high Q, which is excellent for continuous-wave sensitivity and bad for pulses: the ringdown lasts as long as the resonance is narrow. Continuous-wave and pulsed EPR want opposite resonators, which is why both exist.'],
+  ['Time until the stored energy is lost (ns)',v=>v>500,'A long ringdown, which sets the dead time after a pulse: the receiver cannot listen until the cavity has emptied. That dead time is why short echo times are difficult and why resonators are deliberately over-coupled for pulsed work.']]});
+
+A('cavity-coupling',{page:'em_guides',
+ try:'over-couple the resonator and watch the ringing shorten.',
+ ok:'Critically coupled: no reflected power, and the loaded Q halved.',
+ start:'The spin signal appears as a small change in the reflected amplitude, and at critical coupling that change is first-order in the spin absorption. That is why the bridge is balanced at the dip: the carrier is nulled and only the spins come through.',
+ rules:[
+  ['Coupling',v=>typeof v==='string'&&v.indexOf('critical')<0,'Away from critical coupling, so power is reflected rather than absorbed. Tuning the iris to the dip is exactly what critical coupling means, and the dip is how it is found in practice.'],
+  ['Quality factor with coupling',(v,p,m)=>p.b>3&&v<0.4*p.Q,'Heavily over-coupled, which deliberately spoils the Q: the ringdown becomes short enough to listen soon after a pulse. Pulsed EPR runs over-coupled for that reason and pays for it in sensitivity.'],
+  ['Change of the reflected amplitude by the spins (%)',(v,p,m)=>typeof m['Same for a small signal at critical coupling (%)']==='number'&&Math.abs(v-m['Same for a small signal at critical coupling (%)'])<0.1*Math.abs(v)+1e-9,'The spin signal appears as a small change in the reflected amplitude, and at critical coupling that change is first-order in the spin absorption. That is why the bridge is balanced at the dip: the carrier is nulled and only the spins come through.'],
+  ['Ringing falls by 100 dB in (ns)',v=>v>2000,'Microseconds of ringdown, which puts short echo sequences out of reach. Dead time and sensitivity trade through the coupling, and every pulsed EPR experiment is a choice on that curve.']]});
+
+A('loop-gap-resonator',{page:'em_guides',
+ try:'add gaps and watch the resonance climb.',
+ ok:'A one-gap resonator at 4.9 GHz, with a 15 ns pulse on a watt.',
+ start:'Almost all the magnetic energy is in the loop and almost all the electric energy in the gap, which is the point of the design: the sample sits in pure magnetic field with no dielectric loss. For lossy aqueous samples that separation is worth more than any Q. Under twenty nanoseconds, which a cavity of the same frequency cannot reach at this power: the mode volume is a hundred times smaller. Froncisz and Hyde introduced the loop-gap resonator in 1982 for exactly this.',
+ rules:[
+  ['Share of the magnetic energy in the loop (%)',v=>v>90,'Almost all the magnetic energy is in the loop and almost all the electric energy in the gap, which is the point of the design: the sample sits in pure magnetic field with no dielectric loss. For lossy aqueous samples that separation is worth more than any Q.'],
+  ['Shortest 90\u00b0 pulse of an electron spin (ns)',v=>v<20,'Under twenty nanoseconds, which a cavity of the same frequency cannot reach at this power: the mode volume is a hundred times smaller. Froncisz and Hyde introduced the loop-gap resonator in 1982 for exactly this.'],
+  ['Simple formula, no fringe field and no shield (GHz)',(v,p,m)=>typeof m['Resonance frequency (GHz)']==='number'&&Math.abs(v-m['Resonance frequency (GHz)'])>0.08*v,'The simple lumped formula is off by more than eight per cent, because the fringing field at the gap adds capacitance and the shield adds inductance. Both corrections matter at this size, which is why these are always tuned mechanically.'],
+  ['Quality factor (estimate)',v=>v<500,'A low Q, which for pulsed work is a feature: short ringdown and broad bandwidth. It costs continuous-wave sensitivity, which is the permanent trade between the two kinds of experiment.']]});
+
+A('sample-in-cavity',{page:'em_guides',
+ try:'switch to a flat cell in the field-free plane and watch the Q recover.',
+ ok:'A capillary of water costing a quarter of the cavity Q.',
+ start:'A capillary of water costing a quarter of the cavity Q.',
+ rules:[
+  ['Loss caused by the water (% of all losses)',v=>v>50,'The water now dominates the losses, which is what the electric field of the mode does to an aqueous sample. A flat cell in the plane where the electric field vanishes is the standard answer, and it is why aqueous EPR uses them at all.'],
+  ['Signal / best signal of this holder (%)',v=>v<60,'The sample is far from the optimal size: too small and there is little signal, too large and it destroys the Q. There is a genuine optimum, and finding it is worth more than most other improvements.'],
+  ['Shift of the frequency (MHz)',v=>Math.abs(v)>5,'A large frequency pull from the sample, which has to be retuned. The shift measures the real part of the permittivity while the Q drop measures the imaginary part, so a cavity is also a dielectric spectrometer.'],
+  ['Signal per sample is reduced to (%)',v=>v<60,'The sample is losing much of its potential signal, which for a precious or dilute spin sample is the thing to fix first. Temperature helps as well: water loses most of its microwave loss on freezing.']]});
+
+A('dielectric-slab-guide',{page:'em_guides',
+ try:'thin the slab until only one mode is guided.',
+ ok:'Three guided modes, with 99 per cent of the power inside the slab.',
+ start:'Three guided modes, with 99 per cent of the power inside the slab.',
+ rules:[
+  ['Number of guided modes (this polarisation)',v=>v===1,'Single mode, which is what a telecommunications fibre must be: multiple modes travel at different speeds and smear a pulse. The condition is on the product of thickness and index contrast, which is why single-mode fibre has such a small core.'],
+  ['Power inside the plate (%)',v=>v<80,'A fifth of the power or more travels outside the slab, which is the evanescent tail. That tail is what lets a fibre sensor feel its surroundings and what lets two guides couple without touching.'],
+  ['Light moves to a second plate after (mm)',(v,p)=>p.g>0&&v<10,'The light crosses to the second guide within millimetres, which is a directional coupler: the evanescent fields overlap and the power oscillates between them. Every fibre splitter and every silicon photonic coupler is this.'],
+  ['Reach of the field outside (\u00b5m)',v=>v>2,'A long evanescent reach, from weak confinement. Weakly guiding structures are easy to couple into and bend badly; high-contrast silicon waveguides are the opposite.']]});
+
+A('periodic-line',{page:'em_guides',
+ try:'move the frequency into the gap and watch the transmission collapse.',
+ ok:'Inside the first pass band: 93 per cent of the power gets through.',
+ start:'Inside the first pass band: 93 per cent of the power gets through.',
+ rules:[
+  ['This frequency',v=>typeof v==='string'&&v.indexOf('passes')<0,'The frequency lies in a stop band, so the wave decays through the structure without being absorbed. This is a one-dimensional band structure, identical in mathematics to electrons in a crystal: a periodic line is a Kronig-Penney model you can measure with a network analyser.'],
+  ['Power passed by this line (%)',(v,p)=>p.s>20&&v<60,'Scatter in the components has spoiled the pass band, which is Anderson localization in miniature: disorder in a periodic structure localizes the waves and kills transmission. The band edges blur first.'],
+  ['Speed of long waves / speed on the empty line',v=>v<0.6,'Long waves travel far slower than on the bare line, because the loading capacitors add to the line capacitance. That is a slow-wave structure, and travelling-wave tubes use the same trick to keep light in step with an electron beam.'],
+  ['Phase per cell (\u00b0)',v=>v>150,'Approaching 180 degrees per cell, which is the Bragg condition and the edge of the first band. The analogy with the Brillouin zone boundary is exact, which is why this is the clearest demonstration of a band gap there is.']]});
 })();
