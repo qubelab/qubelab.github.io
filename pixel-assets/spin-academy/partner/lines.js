@@ -4466,4 +4466,106 @@ A('ptychography',{page:'optics_fourier',
   ['RMS error of the complex object',v=>v>0.2,'The reconstruction has not converged. Overlap below about sixty per cent, too few photons or too few iterations will each do this.'],
   ['Scan positions',(v,p)=>p.ov<30,'Too little overlap between neighbouring probes. Ptychography lives on that redundancy, and below about a third it stops being overdetermined.'],
   ['Final Fourier error',(v,p)=>p.n<4,'Few photons per pattern. The algorithm can still converge, but to a noisier object: the information is in the counts.']]});
+
+/* Optics Academy: instruments */
+
+A('eye',{page:'optics_instruments',
+ try:'compare the spectacle and contact lens powers and watch the vertex distance matter.',
+ ok:'A short-sighted eye: the far point is a third of a metre, and three dioptres put it back to infinity.',
+ start:'A short-sighted eye: the far point is a third of a metre, and three dioptres put it back to infinity.',
+ rules:[
+  ['Spectacle power (dioptre)',(v,p,m)=>Math.abs(v-m['Contact lens power (dioptre)'])>0.25,'Spectacle and contact lens powers differ by more than a quarter of a dioptre, because a lens held away from the eye works at a different distance. The stronger the correction, the larger that difference.'],
+  ['Near point (m)',(v,p)=>p.A<2,'Almost no accommodation left, which is presbyopia: the near point has gone out beyond arm\u2019s length and reading glasses are what bring it back.'],
+  ['Blur of distant objects (arcmin)',v=>v>60,'More than a degree of blur, which is severe: the letters on a chart at six metres subtend only a few minutes each.'],
+  ['Far point (m)',(v,p)=>p.e>0,'A long-sighted eye has no far point in front of it at all: its relaxed focus falls behind the retina, and accommodation is spent on distance before any is left for near work.']]});
+
+A('magnifier',{page:'optics_instruments',
+ try:'push the virtual image out to infinity and watch the magnification settle at 250 over f.',
+ ok:'Sixfold magnification with the image at the near point, which is the comfortable way to use a lens.',
+ start:'One more than the catalogue figure, which is what you get with the image at the near point instead of at infinity. It is the same lens; the eye is doing the extra work.',
+ rules:[
+  ['Angular magnification',(v,p,m)=>Math.abs(v-m['With image at infinity, 250/f'])<0.1,'The magnification has settled at 250 over the focal length, which is the figure quoted on a magnifier: the image is at infinity and the eye is relaxed.'],
+  ['Angular magnification',(v,p,m)=>v>m['With image at infinity, 250/f']+0.5,'One more than the catalogue figure, which is what you get with the image at the near point instead of at infinity. It is the same lens; the eye is doing the extra work.'],
+  ['Angular magnification',v=>v>20,'Above about twenty, a simple lens cannot be made to work: the aberrations grow faster than the magnification, which is why this is where microscopes start.'],
+  ['Visual angle (\u00b0)',(v,p)=>p.l>50,'The eye is held well back from the lens, which costs field of view: the whole point of an eyepiece is to put the pupil where the rays are.']]});
+
+A('compound-microscope',{page:'optics_instruments',
+ try:'close the condenser and watch the Abbe limit fall back to the objective alone.',
+ ok:'A high-aperture objective resolving a third of a micron, at four hundred times.',
+ start:'The camera undersamples what the optics deliver. Nyquist wants about two and a half pixels across the resolution, and anything less throws away resolution that the objective has already paid for.',
+ rules:[
+  ['Camera sampling',v=>typeof v==='string'&&v.indexOf('coarse')>=0,'The camera undersamples what the optics deliver. Nyquist wants about two and a half pixels across the resolution, and anything less throws away resolution that the objective has already paid for.'],
+  ['Total visual magnification',(v,p,m)=>typeof m['Useful range']==='string'&&v>parseFloat(String(m['Useful range']).split('\u2013')[1]),'Beyond the useful range: this is empty magnification, making the image bigger without putting anything more into it.'],
+  ['Abbe limit with condenser (nm)',(v,p)=>p.NAc<0.2,'With the condenser nearly closed the illumination is almost axial, and the resolution falls back towards lambda over NA. Closing it raises contrast and costs resolution, which is the oldest trade in microscopy.'],
+  ['Depth of field (\u00b5m)',v=>v<0.5,'A depth of field under half a micron. At this aperture focusing is a continuous occupation, which is what drove the move to confocal sectioning.']]});
+
+A('telescope',{page:'optics_instruments',
+ try:'raise the magnification until the exit pupil is smaller than the eye can use.',
+ ok:'Twenty times, with an exit pupil of three millimetres: comfortable for a daylight eye.',
+ start:'Twenty times, with an exit pupil of three millimetres: comfortable for a daylight eye.',
+ rules:[
+  ['Exit pupil diameter (mm)',v=>v>7,'The exit pupil is wider than a dark-adapted eye, so some of the aperture is wasted: the eye becomes the stop rather than the objective.'],
+  ['Exit pupil diameter (mm)',v=>v<0.7,'A very small exit pupil. The eye\u2019s own floaters and diffraction become visible, which is the practical limit on magnification whatever the aperture.'],
+  ['Image',(v,p)=>typeof p.ty==='string'&&p.ty.indexOf('Galilean')>=0,'A Galilean telescope gives an upright image and a short tube, and its exit pupil lies inside the instrument where the eye cannot reach it: that is why the field is so narrow.'],
+  ['Diffraction limit (arcsec)',(v,p)=>Math.abs(p.f1/p.f2)>0.5*p.D,'The magnification is past about half the aperture in millimetres, which is the usual ceiling: beyond it the view is bigger and no sharper.']]});
+
+A('camera',{page:'optics_instruments',
+ try:'stop down until diffraction catches up with the depth of field you gained.',
+ ok:'A depth of field of under a metre at three, with diffraction still below the circle of confusion.',
+ start:'A depth of field of under a metre at three, with diffraction still below the circle of confusion.',
+ rules:[
+  ['Airy disk diameter (\u00b5m)',(v,p)=>v>p.c,'Diffraction now exceeds the circle of confusion, so stopping down further costs sharpness everywhere to buy depth of field. This is the diffraction limit of the aperture, not of the lens.'],
+  ['Far limit (m)',(v,p,m)=>!Number.isFinite(v)||v>1000,'The far limit has run to infinity, because the focus is at or beyond the hyperfocal distance. Focusing there is the old landscape trick.'],
+  ['Near limit (m)',(v,p,m)=>m['Far limit (m)']-v<0.1,'A depth of field of a few centimetres. Close focus and a wide aperture together leave almost nothing sharp.'],
+  ['Hyperfocal distance (m)',v=>v>100,'A hyperfocal distance of a hundred metres or more: a long lens at a wide aperture has effectively no depth of field at infinity.']]});
+
+A('spectrometer',{page:'optics_instruments',
+ try:'narrow the slit until diffraction, not geometry, sets the resolution.',
+ ok:'A resolution of about a seventh of a nanometre, dominated by the slit width.',
+ start:'The slit dominates. Narrowing it buys resolution directly until diffraction or the pixels take over, and it costs light in proportion.',
+ rules:[
+  ['Combined resolution (nm)',(v,p,m)=>m['Slit contribution (nm)']>2*Math.max(m['Diffraction contribution (nm)'],m['Pixel contribution (nm)']),'The slit dominates. Narrowing it buys resolution directly until diffraction or the pixels take over, and it costs light in proportion.'],
+  ['Combined resolution (nm)',(v,p,m)=>m['Pixel contribution (nm)']>m['Slit contribution (nm)'],'The detector is now the limit, not the slit. A narrower slit would only throw light away.'],
+  ['Resolving power',(v,p,m)=>v>0.8*p.g*p.W,'Close to the theoretical resolving power of the grating, which is the number of illuminated grooves: this instrument is being used as well as it can be.'],
+  ['Combined resolution (nm)',(v,p)=>v>p.dl,'The two lines are closer than the instrument can separate. Either the slit must close, the grating grow, or the focal length lengthen.']]});
+
+A('confocal',{page:'optics_instruments',
+ try:'open the pinhole past an Airy unit and watch the sectioning go before the resolution does.',
+ ok:'A one-Airy pinhole: slightly better lateral resolution than widefield, and genuine optical sectioning.',
+ start:'A little better than widefield. The famous root-two improvement needs a pinhole closed so far that almost no light passes; at one Airy unit the gain is a few per cent, and the sectioning is the real prize.',
+ rules:[
+  ['Lateral FWHM (nm)',(v,p,m)=>v<0.95*m['Widefield lateral FWHM, 0.51 \u03bb/NA (nm)'],'A little better than widefield. The famous root-two improvement needs a pinhole closed so far that almost no light passes; at one Airy unit the gain is a few per cent, and the sectioning is the real prize.'],
+  ['Axial FWHM (nm)',(v,p)=>p.ph>3,'With the pinhole this wide there is hardly any sectioning left: the microscope is collecting out-of-focus light much as a widefield one would.'],
+  ['Axial FWHM (nm)',(v,p,m)=>v<3*m['Lateral FWHM (nm)'],'The axial resolution is within three times the lateral, which is about as isotropic as a single objective can manage.'],
+  ['Pinhole radius in the sample (nm)',(v,p)=>p.ph<0.3,'A pinhole far inside the Airy disc. The resolution is at its best and the signal is tiny, which is a poor bargain for anything that bleaches.']]});
+
+A('light-sheet',{page:'optics_instruments',
+ try:'match the sheet thickness to the field of view and watch the edges come into focus.',
+ ok:'A thin sheet over the central region, spreading towards the edges of this field.',
+ start:'The sheet is more than twice as thick at the edge of the field as in the middle. A Gaussian sheet cannot be thin and long at once, which is why these instruments use Bessel or lattice beams, or scan. The sheet is away from the best thickness for this field of view. Thinner sections better in the middle and worse at the edges, and the optimum is the compromise.',
+ rules:[
+  ['Sheet FWHM at the edge (\u00b5m)',(v,p,m)=>v>2*m['Sheet FWHM at the centre (\u00b5m)'],'The sheet is more than twice as thick at the edge of the field as in the middle. A Gaussian sheet cannot be thin and long at once, which is why these instruments use Bessel or lattice beams, or scan.'],
+  ['Best w\u2080 for this field (\u00b5m)',(v,p)=>Math.abs(p.w-v)>0.5,'The sheet is away from the best thickness for this field of view. Thinner sections better in the middle and worse at the edges, and the optimum is the compromise.'],
+  ['Uniform range 2z_R (\u00b5m)',(v,p)=>v<0.5*p.L,'The uniform part of the sheet covers less than half the field, so the outer regions are illuminated by a much thicker sheet than the centre.'],
+  ['Axial resolution at the centre (\u00b5m)',(v,p,m)=>v<m['Detection depth, FWHM (\u00b5m)'],'The sheet is thinner than the detection objective\u2019s own depth of field, so the illumination is what sections the sample: that is the point of the geometry.']]});
+
+A('ellipsometer',{page:'optics_instruments',
+ try:'pass the thickness through a period and watch the same angles come back.',
+ ok:'A measurement good to a tenth of a nanometre in thickness, from two angles alone.',
+ start:'Better than a fifth of a nanometre. Ellipsometry measures a ratio of amplitudes and a phase difference, both of which are insensitive to the lamp and the detector.',
+ rules:[
+  ['Thickness error (nm)',v=>v<0.2,'Better than a fifth of a nanometre. Ellipsometry measures a ratio of amplitudes and a phase difference, both of which are insensitive to the lamp and the detector.'],
+  ['Thickness error (nm)',v=>v>2,'An uncertainty of nanometres. Near a multiple of the thickness period the measurement loses its grip, because the same angles recur.'],
+  ['Thickness period (nm)',(v,p)=>p.d>v,'The film is thicker than one period, so this thickness cannot be told from one a period thinner. A second wavelength or angle resolves the ambiguity.'],
+  ['\u03a8 (\u00b0)',(v,p)=>Math.abs(p.th-Math.atan(p.ns)*180/Math.PI)<3,'Close to the substrate\u2019s Brewster angle, which is where ellipsometry is most sensitive and where it is usually done.']]});
+
+A('oct',{page:'optics_instruments',
+ try:'broaden the source and watch the depth resolution improve while the range stays put.',
+ ok:'Four microns of depth resolution over nearly a millimetre of range, with the layers resolved.',
+ start:'Four microns of depth resolution over nearly a millimetre of range, with the layers resolved.',
+ rules:[
+  ['Layers 1 and 2',v=>typeof v==='string'&&v.indexOf('not')>=0,'The two layers are not resolved. In OCT the depth resolution comes from the bandwidth alone, not from the lens: a broader source is the only fix.'],
+  ['Mirror terms',v=>typeof v==='string'&&v.indexOf('none')<0,'A mirror artefact falls inside the range. Fourier-domain OCT measures a real spectrum, so it cannot tell a layer in front of the reference from one behind it unless the phase is resolved as well.'],
+  ['Largest depth (\u00b5m)',(v,p)=>Math.max(p.z1,p.z2,p.z3)>v,'A layer lies beyond the depth the spectrometer can reach, which is set by the number of spectral pixels: it will fold back into the image.'],
+  ['Depth resolution in the sample (\u00b5m)',v=>v<3,'Better than three microns, which is cellular-scale sectioning and why OCT became an ophthalmic instrument.']]});
 })();
