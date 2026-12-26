@@ -8839,4 +8839,126 @@ A('cyclotron',{page:'em_magnets',
   ['Same without relativity (MeV)',(v,p,m)=>typeof m['Final energy (MeV)']==='number'&&Math.abs(v-m['Final energy (MeV)'])>0.02*v,'Relativity already shifts the final energy measurably. The synchrocyclotron sweeps the frequency to follow it and the isochronous cyclotron shapes the field instead; both were answers to this one problem.'],
   ['Field needed at the edge / field in the middle',v=>v>1.02,'The field has to rise towards the edge to keep the turning frequency constant, which is what an isochronous cyclotron does. A rising field defocuses vertically, so the pole faces are shaped in sectors to win the focusing back.'],
   ['Final speed / speed of light',v=>v>0.3,'Above a third of light speed, where the relativistic mass increase is tens of per cent. An electron cyclotron is hopeless for this reason: electrons are relativistic at a few hundred keV, which is why betatrons and linacs are used for them.']]});
+
+/* EM Academy: induction */
+
+A('falling-magnet',{page:'em_induction',
+ try:'lower the resistance and watch the magnet lose energy to the coil.',
+ ok:'A clean induction pulse, taking a hundredth of a per cent of the fall.',
+ start:'The area under the voltage pulse equals the flux change, exactly. That is Faraday’s law integrated, and it is why a fluxmeter measures flux by integrating a voltage rather than by measuring any field.',
+ rules:[
+  ['Voltage \u00d7 time of the first pulse (mV s)',(v,p,m)=>typeof m['Flux through all turns in the middle (mWb)']==='number'&&Math.abs(v-m['Flux through all turns in the middle (mWb)'])<0.05*Math.abs(v),'The area under the voltage pulse equals the flux change, exactly. That is Faraday\u2019s law integrated, and it is why a fluxmeter measures flux by integrating a voltage rather than by measuring any field.'],
+  ['Share of the energy of the fall (%)',v=>v>5,'A measurable fraction of the gravitational energy is now going into the coil, so the magnet is visibly braked. Lenz\u2019s law guarantees the sign: the induced current always opposes the change that made it.'],
+  ['Speed in the middle of the coil (m/s)',(v,p,m)=>typeof m['Speed of a free fall (m/s)']==='number'&&v<0.98*m['Speed of a free fall (m/s)'],'The magnet is falling measurably slower than free fall, which is the energy going into resistive heating. With the circuit open there is no current and no braking at all, however strong the magnet.'],
+  ['Largest voltage (V)',v=>v>10,'Over ten volts from a falling magnet, which needs many turns: the voltage goes with the number of turns and the speed, and that is the whole of a generator.']]});
+
+A('magnet-in-pipe',{page:'em_induction',
+ try:'cool the pipe to liquid nitrogen and watch the fall slow further.',
+ ok:'The magnet sinks at 6 cm/s, thirty times slower than free fall.',
+ start:'The ring-by-ring sum matches the closed formula, which is reassuring: the drag is proportional to speed, to conductivity and to wall thickness, and falls as the fourth power of the pipe radius. Ten times slower than free fall or more, from eddy currents alone. There is no contact and no magnetism in the copper: the braking is purely the induced current fighting the change in flux.',
+ rules:[
+  ['Closed formula (N s/m)',(v,p,m)=>typeof m['Drag per speed, sum over rings (N s/m)']==='number'&&Math.abs(v-m['Drag per speed, sum over rings (N s/m)'])<0.01*v,'The ring-by-ring sum matches the closed formula, which is reassuring: the drag is proportional to speed, to conductivity and to wall thickness, and falls as the fourth power of the pipe radius.'],
+  ['Time through the pipe (s)',(v,p,m)=>typeof m['Free fall over the same length (s)']==='number'&&v>10*m['Free fall over the same length (s)'],'Ten times slower than free fall or more, from eddy currents alone. There is no contact and no magnetism in the copper: the braking is purely the induced current fighting the change in flux.'],
+  ['Time to reach the final speed (ms)',v=>v<20,'The magnet reaches terminal velocity within a few milliseconds, so almost the whole fall is at constant speed. That is what makes the demonstration so striking and the measurement so easy.'],
+  ['Largest current density in the wall (A/mm\u00b2)',v=>v>2,'Current densities of several amps per square millimetre circulate in the wall, which is why the pipe warms measurably in a long experiment. Eddy current braking in trains works on exactly this, at megawatt scale.']]});
+
+A('sliding-rod',{page:'em_induction',
+ try:'compare the heat with the kinetic energy gained.',
+ ok:'The rod settles at 5 m/s, where the induced voltage balances the drive.',
+ start:'Most of the work has gone into resistive heat rather than into motion. At the terminal speed all of it does, which is why this arrangement is a brake and not an accelerator.',
+ rules:[
+  ['Heat (J)',(v,p,m)=>typeof m['Gain of energy of motion (J)']==='number'&&v>3*m['Gain of energy of motion (J)'],'Most of the work has gone into resistive heat rather than into motion. At the terminal speed all of it does, which is why this arrangement is a brake and not an accelerator.'],
+  ['Current at the end (A)',(v,p)=>typeof p.k==='string'&&p.k.indexOf('Battery')>=0&&Math.abs(v)<0.1,'The current has fallen to nothing because the back-EMF of the moving rod now cancels the battery. Every motor does this: its speed is set by where the back-EMF balances the supply, and a stalled motor draws its full short-circuit current.'],
+  ['Time constant (s)',v=>v>5,'A long time constant, so the rod takes many seconds to settle. It is the mass times the resistance over the square of field and length, which is the mechanical analogue of an L over R time.'],
+  ['Final speed (m/s)',(v,p,m)=>typeof v==='number'&&typeof m['Speed at the end of the plot (m/s)']==='number'&&m['Speed at the end of the plot (m/s)']<0.9*v,'The plot ends before the rod has reached its terminal speed, so the approach is still exponential. Extending the time shows it flatten out.']]});
+
+A('faraday-disc',{page:'em_induction',
+ try:'turn the magnet with the disc and see whether anything changes.',
+ ok:'Three quarters of a volt and five thousand amps: a homopolar generator.',
+ start:'Thousands of amps at under a volt, which is what a homopolar generator does: enormous current at tiny voltage. They were built for welding and for railgun experiments, and the brushes are always the problem. A large braking torque, which is simply the mechanical price of the electrical power. Multiply it by the angular speed and it matches the power generated, as it must.',
+ rules:[
+  ['Open voltage (mV)',(v,p)=>typeof p.k==='string'&&p.k.indexOf('Magnet')>=0&&p.k.indexOf('disc')<0&&Math.abs(v)<1,'Turning the magnet alone produces nothing. This is the old paradox: the flux rule fails here, and what matters is the motion of the conductor through the field, not the motion of the magnet. Faraday noticed it in 1832 and it still confuses people.'],
+  ['Current (A)',v=>v>1000,'Thousands of amps at under a volt, which is what a homopolar generator does: enormous current at tiny voltage. They were built for welding and for railgun experiments, and the brushes are always the problem.'],
+  ['Share that reaches the load (%)',v=>v<50,'Less than half the power reaches the load, with the rest lost in the brushes and the disc itself. Brush resistance is why homopolar machines use liquid metal contacts.'],
+  ['Braking torque (N m)',v=>v>5,'A large braking torque, which is simply the mechanical price of the electrical power. Multiply it by the angular speed and it matches the power generated, as it must.']]});
+
+A('mutual-inductance',{page:'em_induction',
+ try:'shift the coils sideways and watch the coupling collapse.',
+ ok:'A coupling factor of 0.21 between two coils three centimetres apart.',
+ start:'The dipole approximation is badly wrong at this separation, as it always is when the coils are closer than their own size. Neumann’s double integral is the honest calculation.',
+ rules:[
+  ['Coupling factor (at most 1)',v=>v<0.05,'Almost no coupling left: the coils are too far apart or too badly aligned. Coupling falls as the cube of the distance once the coils are well separated, which is why wireless charging only works within a coil radius or so.'],
+  ['Coupling factor (at most 1)',v=>v>0.7,'Tightly coupled, which is the transformer regime: nearly all the flux of one coil links the other. Perfect coupling is unattainable in air and nearly reached with a closed iron core.'],
+  ['Dipole estimate (\u00b5H)',(v,p,m)=>typeof m['Mutual inductance (\u00b5H)']==='number'&&v>2*m['Mutual inductance (\u00b5H)'],'The dipole approximation is badly wrong at this separation, as it always is when the coils are closer than their own size. Neumann\u2019s double integral is the honest calculation.'],
+  ['Pull with the same current in both coils (mN)',v=>v>1,'A measurable attraction between the coils, since parallel currents attract. That force is what makes a loudspeaker and a relay work, and what makes a badly braced transformer hum.']]});
+
+A('wireless-power',{page:'em_induction',
+ try:'look at the product of coupling and quality factor.',
+ ok:'Twenty watts across the gap at 94 per cent efficiency between the coils.',
+ start:'The figure of merit is well above ten, which is all that governs the best achievable efficiency: coupling and quality factor trade against each other freely. A loosely coupled pair of very high-Q coils does as well as a tightly coupled mediocre pair. The power peaks away from the nominal resonance, because strong coupling splits the resonance into two. That splitting is why over-coupled systems have to be detuned deliberately.',
+ rules:[
+  ['Coupling \u00d7 mean quality factor',v=>v>10,'The figure of merit is well above ten, which is all that governs the best achievable efficiency: coupling and quality factor trade against each other freely. A loosely coupled pair of very high-Q coils does as well as a tightly coupled mediocre pair.'],
+  ['Coupling \u00d7 mean quality factor',v=>v<2,'A figure of merit below two, so the efficiency is poor whatever the load. Raising the quality factor is usually easier than improving the coupling, which is why resonant schemes won out over simple induction.'],
+  ['Load for the best efficiency (\u03a9)',(v,p)=>Math.abs(p.R-v)>0.4*v,'The load is away from its optimum, so efficiency is being left on the table. The best load is not the one that gives the most power: those two optima are different, which is the standard confusion in power transfer.'],
+  ['Frequency of the largest power (kHz)',(v,p,m)=>Math.abs(v-p.f)>0.03*p.f,'The power peaks away from the nominal resonance, because strong coupling splits the resonance into two. That splitting is why over-coupled systems have to be detuned deliberately.']]});
+
+A('transformer',{page:'em_induction',
+ try:'raise the mains voltage until the iron saturates.',
+ ok:'230 V down to 12 V at 99 per cent efficiency, with the iron still linear.',
+ start:'230 V down to 12 V at 99 per cent efficiency, with the iron still linear.',
+ rules:[
+  ['Iron',v=>typeof v==='string'&&v.indexOf('linear')<0,'The core has saturated, so the magnetizing current rises steeply and the output distorts. Flux density goes as voltage over frequency, which is why a 50 Hz transformer burns out on 60 Hz nothing like as readily as a 60 Hz one does on 50.'],
+  ['Largest flux density in the iron (T)',v=>v>1.5,'Approaching the saturation flux density of silicon steel, around 1.8 T. Designers work at 1.5 or so: closer buys a smaller core and costs magnetizing current and noise.'],
+  ['Output voltage with load (V)',(v,p,m)=>typeof m['Ratio of the turns \u00d7 mains voltage (V)']==='number'&&v<0.9*m['Ratio of the turns \u00d7 mains voltage (V)'],'The loaded output has sagged well below the turns ratio, from winding resistance and leakage. That drop is the regulation of the transformer, and it is what a tap changer corrects for.'],
+  ['Magnetizing current (A)',(v,p,m)=>typeof m['Input current (A)']==='number'&&v>0.5*m['Input current (A)'],'The magnetizing current is a large part of the total, so the transformer is lightly loaded or the core is poor. It is the current that flows with the secondary open, and it is nearly all reactive.']]});
+
+A('energy-in-coils',{page:'em_induction',
+ try:'switch to a toroid and watch the field stop leaking out.',
+ ok:'A long coil storing 81 millijoules, close to the simple formula.',
+ start:'The simple formula overestimates the inductance, because it assumes the field is uniform right to the ends. Nagaoka’s correction accounts for the ends, and it matters as soon as the coil is not very much longer than it is wide.',
+ rules:[
+  ['Simple formula',(v,p)=>typeof v==='string','The simple formula overestimates the inductance, because it assumes the field is uniform right to the ends. Nagaoka\u2019s correction accounts for the ends, and it matters as soon as the coil is not very much longer than it is wide.'],
+  ['Outward pressure on the winding (kPa)',v=>v>100,'More than an atmosphere of magnetic pressure pushing the winding outwards. High-field magnets are limited by exactly this: at 20 tesla the pressure is 160 MPa, which is the strength of good steel.'],
+  ['Energy density there (kJ/m\u00b3)',v=>v>50,'A high energy density, though still modest compared with a capacitor or a battery. Superconducting magnetic energy storage exists but stores far less per litre than chemistry does.'],
+  ['Time constant',(v,p)=>typeof v==='string'&&v.indexOf('s')>=0&&p.r<0.01,'A very long time constant, because the resistance is nearly zero: the current cannot be changed quickly. That is why quenching a superconducting magnet is dangerous and why a dump resistor is always fitted.']]});
+
+A('rotating-field',{page:'em_induction',
+ try:'interrupt one phase and watch the rotating field break down.',
+ ok:'An induction motor at two per cent slip, taking 3 kW.',
+ start:'The starting current is many times the running current, which is why large motors need star-delta or soft starters. The rotor looks like a short-circuited secondary at standstill. The starting torque is well below the breakdown torque, because the rotor reactance dominates at full slip. Deep-bar and double-cage rotors were invented to raise it.',
+ rules:[
+  ['Slip (%)',v=>v>15,'A large slip, so the rotor is lagging far behind the field and dissipating heavily: the rotor loss is the slip times the air-gap power. A motor run at high slip for long will cook itself.'],
+  ['Current at the start / at this load',v=>v>6,'The starting current is many times the running current, which is why large motors need star-delta or soft starters. The rotor looks like a short-circuited secondary at standstill.'],
+  ['Torque at the start (N m)',(v,p,m)=>typeof m['Largest torque (N m)']==='number'&&v<0.6*m['Largest torque (N m)'],'The starting torque is well below the breakdown torque, because the rotor reactance dominates at full slip. Deep-bar and double-cage rotors were invented to raise it.'],
+  ['Speed of the field (turns per minute)',(v,p)=>p.P>4,'Many pole pairs, so the field turns slowly: synchronous speed is the frequency divided by the pole pairs. That is how a low-speed motor is made without gears, and why wind generators have so many poles.']]});
+
+A('displacement-current',{page:'em_induction',
+ try:'raise the frequency until the field departs from the simple formula.',
+ ok:'The field between the plates comes entirely from displacement current.',
+ start:'Only part of the displacement current is enclosed, and it is this term that keeps Ampere’s law consistent: no conduction current crosses the gap, yet the field around it is there. Maxwell added the term in 1861 and it is what makes light possible.',
+ rules:[
+  ['Share of the displacement current inside this circle',v=>v<1&&v>0,'Only part of the displacement current is enclosed, and it is this term that keeps Ampere\u2019s law consistent: no conduction current crosses the gap, yet the field around it is there. Maxwell added the term in 1861 and it is what makes light possible.'],
+  ['Simple formula, slowly changing field (\u00b5T)',(v,p,m)=>typeof m['Field at this distance (\u00b5T)']==='number'&&Math.abs(v-m['Field at this distance (\u00b5T)'])>0.02*Math.abs(v),'The quasi-static formula has started to fail, because the capacitor is becoming a resonator: the field no longer rises uniformly across the plates. That is the start of the transition from a lumped component to a cavity.'],
+  ['Voltage at the edge vanishes at (GHz)',(v,p)=>p.f/1000>0.5*v,'Approaching the first radial resonance of the plates, where the voltage at the edge goes to zero. Above that a capacitor stops being a capacitor, which is why every real component has a self-resonant frequency.'],
+  ['Electric field between the plates (V/m)',v=>v>3e6,'Above the breakdown field of air, so this capacitor would arc over. Three megavolts per metre is the practical ceiling, and vacuum or oil is used past it.']]});
+
+A('metal-detector',{page:'em_induction',
+ try:'switch between gold and iron and watch the phase of the answer flip.',
+ ok:'A gold ball answering almost perfectly out of phase: a good conductor.',
+ start:'The response is nearly opposite in phase to the drive, which is what a good conductor does: the induced currents oppose the field almost perfectly. Iron instead adds an in-phase component through its permeability, and discriminating by phase is exactly how a detector tells gold from a nail. The signal falls as the sixth power of the depth, because the field has to reach the object and the response has to come back. That brutal scaling is why a coin is found at 20 cm and never at a metre.',
+ rules:[
+  ['Phase of the answer (\u00b0)',v=>Math.abs(v)>150,'The response is nearly opposite in phase to the drive, which is what a good conductor does: the induced currents oppose the field almost perfectly. Iron instead adds an in-phase component through its permeability, and discriminating by phase is exactly how a detector tells gold from a nail.'],
+  ['Answer in step with the field (moment / 4\u03c0R\u00b3H)',v=>v>0.2,'A positive in-phase response, so the object is magnetic rather than merely conducting. That is the signature a treasure hunter discriminates against, and it is why a detector can be set to ignore iron.'],
+  ['Radius / skin depth',v=>v<1,'The skin depth exceeds the object, so the field penetrates it fully and the response is weak. Lowering the frequency makes the detector see deeper and respond less, which is the permanent compromise.'],
+  ['Fall of the signal with depth, far away',(v,p)=>typeof v==='string','The signal falls as the sixth power of the depth, because the field has to reach the object and the response has to come back. That brutal scaling is why a coin is found at 20 cm and never at a metre.']]});
+
+A('jumping-ring',{page:'em_induction',
+ try:'cool the ring in liquid nitrogen and watch it jump much higher.',
+ ok:'Fifteen times its own weight: the ring jumps.',
+ start:'Fifteen times its own weight: the ring jumps.',
+ rules:[
+  ['The ring',v=>typeof v==='string'&&v.indexOf('jump')<0,'The ring does not lift: the force is below its weight. A stainless steel ring usually fails for this reason, since the force depends on the current it can carry and so on its conductivity.'],
+  ['Delay of the current beyond a quarter period (\u00b0)',v=>v>45,'The current lags well past a quarter period, which is what produces a mean upward force at all: with a purely resistive ring the force would average to zero. Elihu Thomson\u2019s demonstration works entirely on that phase shift.'],
+  ['Force / weight',v=>v>20,'Twenty times its weight, so the ring flies off the core. Cooling in liquid nitrogen roughly triples aluminium\u2019s conductivity and is the standard way to make the demonstration dramatic.'],
+  ['Heating (K/s)',v=>v>20,'The ring heats by tens of degrees a second, which raises its resistance and weakens the force. That is why a ring left on the core stops jumping after a while.']]});
 })();
