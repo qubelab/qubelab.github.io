@@ -6578,4 +6578,136 @@ A('molecular-alignment',{page:'mag_radical',
   ['Order parameter S',v=>v>0.8,'A well-ordered arrangement, which is what the cryptochrome-in-the-outer-segment picture requires. Measuring that order in a real retina is still an open problem.'],
   ['Signal left (%)',v=>v>90,'Nearly all the contrast survives this much disorder, which is encouraging: perfect alignment is not needed, only enough.'],
   ['Contrast with this order (%)',(v,p)=>typeof p.m==='string'&&p.m.indexOf('right angles')>=0,'Two populations at right angles, which can preserve a pattern while averaging the overall contrast. How the molecules are arranged matters as much as how well.']]});
+
+/* Magnetism Academy: magnetic field effects on chemistry */
+
+A('energy-comparison',{page:'mag_effects',
+ try:'raise the field until the spin energy matches kT and see how large it has to be.',
+ ok:'The spin energy is ten million times smaller than kT, and the chemistry still notices.',
+ start:'Hundreds of tesla would be needed for the spin energy to match kT at this temperature. This is the whole paradox of magnetic field effects, and the resolution is kinetic rather than thermodynamic: the field changes a rate, not an equilibrium. The spin energy is a millionth of kT or less. Nothing about populations can change; what changes is the coherent evolution of a pair of spins that is not yet in equilibrium with anything.',
+ rules:[
+  ['Field for an electron spin energy of 1 kT (T)',v=>v>100,'Hundreds of tesla would be needed for the spin energy to match kT at this temperature. This is the whole paradox of magnetic field effects, and the resolution is kinetic rather than thermodynamic: the field changes a rate, not an equilibrium.'],
+  ['Electron spin energy / heat energy',v=>v<1e-5,'The spin energy is a millionth of kT or less. Nothing about populations can change; what changes is the coherent evolution of a pair of spins that is not yet in equilibrium with anything.'],
+  ['Magnetite chain / heat energy',v=>v>1,'A magnetite chain does beat kT, which is exactly why it is the other candidate mechanism: a permanent moment large enough to be turned by the Earth\u2019s field needs no quantum coherence at all.'],
+  ['Magnetite chain / heat energy',v=>v<1,'Even the magnetite chain now falls below kT, so thermal buffeting would scramble it. The size of the crystal chain is not incidental: it is what makes the mechanism work.']]});
+
+A('field-ranges',{page:'mag_effects',
+ try:'raise the field to ten tesla and watch the g-value mechanism take over.',
+ ok:'Several regimes at once: a low-field effect, a half-field feature and a g-value effect above.',
+ start:'The g-value mechanism needs a much larger field than the hyperfine one, which is why the two show up in different experiments: millitesla for hyperfine, tesla for g values. The lifetime limit is only a few microtesla, so a pair this long-lived can respond to the Earth’s field. That limit, not the hyperfine coupling, is what sets the smallest useful field.',
+ rules:[
+  ['Field where different g values start to matter (mT)',(v,p,m)=>v>3*m['Half field from the hyperfine couplings (mT)'],'The g-value mechanism needs a much larger field than the hyperfine one, which is why the two show up in different experiments: millitesla for hyperfine, tesla for g values.'],
+  ['Field for the lifetime limit, 1/(\u03b3\u03c4) (mT)',v=>v<0.01,'The lifetime limit is only a few microtesla, so a pair this long-lived can respond to the Earth\u2019s field. That limit, not the hyperfine coupling, is what sets the smallest useful field.'],
+  ['Change at 10 mT (%)',(v,p,m)=>Math.abs(v-m['Change at 10 T (%)'])<1,'The effect has saturated well below ten millitesla, so everything above is the same plateau. A difference between ten millitesla and ten tesla would mean a g-value contribution.'],
+  ['Half field from the hyperfine couplings (mT)',v=>v>5,'Large hyperfine couplings push the half field well above the Earth\u2019s field. A pair like this responds to laboratory fields and not to geomagnetic ones.']]});
+
+A('semiclassical-spins',{page:'mag_effects',
+ try:'reduce the nuclei to one and watch the semiclassical picture fail.',
+ ok:'Four protons each: the semiclassical and exact curves agree closely.',
+ start:'The exact calculation is already at thirty-two levels per radical, and it grows as a power of the number of nuclei. That growth is why the semiclassical shortcut was invented. The applied field is well below the random hyperfine field, which is the low-field regime where the field can only perturb the mixing rather than control it.',
+ rules:[
+  ['Typical difference of the curves',v=>v<0.02,'The semiclassical and exact treatments agree, which is the useful result: with enough nuclei the hyperfine field behaves as a classical random vector and the quantum calculation can be skipped.'],
+  ['Typical difference of the curves',v=>v>0.06,'The two treatments disagree appreciably. With few nuclei the hyperfine field is not a smooth distribution and the discrete level structure matters: that is where the low-field effect and the quantum needle live.'],
+  ['Levels in the exact calculation',(v,p)=>p.n>=4,'The exact calculation is already at thirty-two levels per radical, and it grows as a power of the number of nuclei. That growth is why the semiclassical shortcut was invented.'],
+  ['Random field of radical 1, one axis (mT)',(v,p)=>Math.abs(p.B)<v/10,'The applied field is well below the random hyperfine field, which is the low-field regime where the field can only perturb the mixing rather than control it.']]});
+
+A('half-field',{page:'mag_effects',
+ try:'lengthen the lifetime and watch the low-field effect appear below the half field.',
+ ok:'A half field near 1.4 millitesla, close to the hyperfine estimate.',
+ start:'The calculated half field is close to the simple hyperfine estimate, which is why the estimate is worth knowing: the field at which half the effect appears is set by the size of the couplings, not by anything about the kinetics. A low-field effect of opposite sign to the high-field one. It comes from the level crossings that a weak field lifts, and it is the reason a weak field can do the opposite of a strong one.',
+ rules:[
+  ['Half field, calculated (mT)',(v,p,m)=>Math.abs(v-m['Estimate from the hyperfine couplings (mT)'])<0.3*v,'The calculated half field is close to the simple hyperfine estimate, which is why the estimate is worth knowing: the field at which half the effect appears is set by the size of the couplings, not by anything about the kinetics.'],
+  ['Largest low-field effect (%)',(v,p,m)=>Math.abs(v)>2&&v*m['Change of the yield at strong field (%)']<0,'A low-field effect of opposite sign to the high-field one. It comes from the level crossings that a weak field lifts, and it is the reason a weak field can do the opposite of a strong one.'],
+  ['Extra width from the lifetime, 1/(\u03b3\u03c4) (mT)',(v,p,m)=>v>0.3*m['Half field, calculated (mT)'],'The lifetime broadening is a sizeable fraction of the half field, so the measured curve is wider than the hyperfine couplings alone would make it. Short-lived pairs give blurred field dependences.'],
+  ['Change of the yield at strong field (%)',v=>Math.abs(v)<2,'Barely any effect at strong field. With couplings this small or a lifetime this short there is nothing for the field to act on.']]});
+
+A('micelle-cage',{page:'mag_effects',
+ try:'shorten the correlation time and watch relaxation stop limiting the escape.',
+ ok:'A fourfold change in escape between zero field and two hundred millitesla.',
+ start:'The field more than doubles the escape yield. Micelles give the largest field effects in solution chemistry precisely because the cage holds the pair together long enough for the spins to evolve. A large effect, well beyond anything a thermodynamic argument allows. The field is not changing an energy; it is closing two of the four spin channels back to the singlet.',
+ rules:[
+  ['Ratio',v=>v>2,'The field more than doubles the escape yield. Micelles give the largest field effects in solution chemistry precisely because the cage holds the pair together long enough for the spins to evolve.'],
+  ['Relaxation of T\u208a and T\u208b in the field (1/\u00b5s)',(v,p,m)=>v>1,'Relaxation of the outer triplet levels is fast, which refills the channel the field was meant to close. This is why the field effect in micelles passes through a maximum and then falls at high field.'],
+  ['Escaped radicals in the field (%)',(v,p,m)=>v>4*m['Escaped radicals without a field (%)'],'A large effect, well beyond anything a thermodynamic argument allows. The field is not changing an energy; it is closing two of the four spin channels back to the singlet.'],
+  ['Ratio',v=>v<1.2,'Almost no effect. Either escape is too fast for the spins to evolve, or relaxation is fast enough to keep all four states in communication.']]});
+
+A('reaction-centre',{page:'mag_effects',
+ try:'raise the field to thirty tesla and watch the triplet yield climb again.',
+ ok:'The field halves the triplet yield, with a half field of a few millitesla.',
+ start:'The maximum sits where the field matches twice the exchange coupling, which is the level crossing of the singlet with one triplet sublevel. That is how J is measured in a reaction centre: from the field at which the triplet yield peaks. At tens of tesla the triplet yield rises again, because the difference in g values takes over from the hyperfine mechanism. Both regimes were measured in bacterial reaction centres in the 1970s and 80s.',
+ rules:[
+  ['Field of the largest triplet yield (mT)',(v,p)=>Math.abs(2*p.J-v)<0.5||Math.abs(v-2*Math.abs(p.J))<0.5,'The maximum sits where the field matches twice the exchange coupling, which is the level crossing of the singlet with one triplet sublevel. That is how J is measured in a reaction centre: from the field at which the triplet yield peaks.'],
+  ['Triplet yield at 30 T (%)',(v,p,m)=>v>2*m['Triplet yield at the largest field (%)'],'At tens of tesla the triplet yield rises again, because the difference in g values takes over from the hyperfine mechanism. Both regimes were measured in bacterial reaction centres in the 1970s and 80s.'],
+  ['Ratio to zero field',v=>v<0.6,'The field nearly halves the triplet yield. This is one of the best-characterized magnetic field effects in biology, and it is also why the reaction centre is cited as proof that the mechanism can work in a protein.'],
+  ['Mean lifetime, singlet and triplet (ns)',(v,p)=>p.t>10*p.s,'The triplet pair returns much faster than the singlet, so the yield is set by a race the triplet usually loses. The field changes who enters that race, not how it is run.']]});
+
+A('enzyme-field-effect',{page:'mag_effects',
+ try:'lower the substrate and watch the effect move from kcat to kcat over KM.',
+ ok:'A field change in the pair\u2019s return propagates to a large change in kcat.',
+ start:'A large change in the catalytic rate from a modest change in the pair’s return. The enzyme amplifies, because the field acts on a step that is partly rate-limiting: that is the claim behind field effects on B12 enzymes and on cryptochrome-related kinetics. Only a small fraction of pairs go forward, so the return is dominant and the field has something to work with. A step that already goes forward every time cannot be helped.',
+ rules:[
+  ['Change of k_cat (%)',v=>Math.abs(v)>30,'A large change in the catalytic rate from a modest change in the pair\u2019s return. The enzyme amplifies, because the field acts on a step that is partly rate-limiting: that is the claim behind field effects on B12 enzymes and on cryptochrome-related kinetics.'],
+  ['Pairs that go forward at zero field (%)',v=>v<20,'Only a small fraction of pairs go forward, so the return is dominant and the field has something to work with. A step that already goes forward every time cannot be helped.'],
+  ['Change of k_cat (%)',v=>Math.abs(v)<5,'Almost no change in kcat, even though the pair\u2019s chemistry responds. The step the field acts on is not rate-limiting here, and the amplification is lost.'],
+  ['Change of the rate at this substrate level (%)',(v,p,m)=>Math.abs(v-m['Change of k_cat (%)'])>10,'The effect on the rate at this substrate concentration differs from the effect on kcat, which is worth remembering when comparing experiments: whether a field effect is seen can depend on how the assay was run.']]});
+
+A('reactive-oxygen',{page:'mag_effects',
+ try:'shorten the relaxation time of superoxide and watch the effect disappear.',
+ ok:'Four fifths superoxide, and a few per cent of field dependence in the split.',
+ start:'A field effect of several per cent on the peroxide yield. Measured changes in reactive oxygen species under weak fields are reported, and whether they come from a radical pair is still argued.',
+ rules:[
+  ['Change of superoxide without a field (%, against 50 \u00b5T)',v=>Math.abs(v)<0.5,'Essentially no field dependence in the product split. If the fast relaxation of superoxide is included honestly, this is usually the answer, and it is the main objection to the superoxide version of the mechanism.'],
+  ['Change of peroxide without a field (%, against 50 \u00b5T)',v=>Math.abs(v)>3,'A field effect of several per cent on the peroxide yield. Measured changes in reactive oxygen species under weak fields are reported, and whether they come from a radical pair is still argued.'],
+  ['Superoxide (% of the pairs)',v=>v>90,'Nearly all the pairs end as superoxide, so the branch the field could act on carries almost no flux. The effect lives in the minority channel.'],
+  ['Change of superoxide without a field (%, against 50 \u00b5T)',(v,p)=>p.x<10,'A relaxation time of a few nanoseconds, which is realistic for superoxide and leaves no time for the field to act. Spin-orbit coupling in a species with orbital degeneracy is what does it.']]});
+
+A('lipid-peroxidation',{page:'mag_effects',
+ try:'remove the vitamin E and watch the chain run unchecked.',
+ ok:'A ten per cent change in termination becomes five per cent in the peroxide formed.',
+ start:'A thousand propagation steps for each initiation, which is the amplification a chain reaction gives: a small change in one radical step becomes a large change in product.',
+ rules:[
+  ['Chain length without vitamin E',v=>v>1000,'A thousand propagation steps for each initiation, which is the amplification a chain reaction gives: a small change in one radical step becomes a large change in product.'],
+  ['Change (%)',(v,p)=>Math.abs(v)>Math.abs(p.f),'The change in product exceeds the change in the termination step itself, which is the point of the chain: the square-root dependence on termination still leaves an amplifier.'],
+  ['Protection time by vitamin E (h)',(v,p)=>p.h<v,'Still inside the protected period, where the antioxidant is consuming the chain-carrying radicals. Nothing much happens until it is used up, and then it happens quickly.'],
+  ['Change (%)',v=>Math.abs(v)<1,'Almost no change in the peroxide. Chain amplification is not automatic: it needs the field to act on a step that controls the chain length.']]});
+
+A('switch-amplifier',{page:'mag_effects',
+ try:'move the signal away from the tipping point and watch the amplification vanish.',
+ ok:'A five per cent signal change becomes a two-hundred per cent change in state.',
+ start:'Tenfold amplification or more, because the system sits near its tipping point. This is the standard answer to the objection that the primary field effect is too small to matter: biology is full of switches. The system is bistable, so a small push can flip it between two states and it will stay there. That is amplification and memory in one, and it needs no further machinery.',
+ rules:[
+  ['Amplification',v=>v>10,'Tenfold amplification or more, because the system sits near its tipping point. This is the standard answer to the objection that the primary field effect is too small to matter: biology is full of switches.'],
+  ['Stable states without a field',v=>v>1,'The system is bistable, so a small push can flip it between two states and it will stay there. That is amplification and memory in one, and it needs no further machinery.'],
+  ['Tipping point of the signal',(v,p)=>Math.abs(p.s-v)>0.1,'The signal is well away from the tipping point, so the response is nearly linear and the amplification is gone. Living near a bifurcation is what buys the gain, and it is also what makes the system noisy.'],
+  ['Change of the state (%)',v=>Math.abs(v)<10,'The state barely moves. A switch only amplifies in the narrow region where it is about to flip.']]});
+
+A('oxygen-gradient',{page:'mag_effects',
+ try:'raise the field to tens of tesla and watch how little the enrichment changes.',
+ ok:'Oxygen is paramagnetic and the field still does essentially nothing to it.',
+ start:'The enrichment is a thousandth of a per cent. Oxygen is the most paramagnetic common molecule and a 1.5 tesla field still cannot concentrate it against diffusion: this is the arithmetic that disposes of many claims about magnets and oxygen in tissue. The magnetic drift moves a molecule a tiny fraction of how far diffusion carries it in the same second. Any ordering the field imposes is erased immediately.',
+ rules:[
+  ['Enrichment at the strong end in equilibrium (%)',v=>Math.abs(v)<0.1,'The enrichment is a thousandth of a per cent. Oxygen is the most paramagnetic common molecule and a 1.5 tesla field still cannot concentrate it against diffusion: this is the arithmetic that disposes of many claims about magnets and oxygen in tissue.'],
+  ['Drift speed of one molecule at the strong end (nm/s)',(v,p,m)=>v*1e-3<0.01*m['Diffusion distance in one second (\u00b5m)'],'The magnetic drift moves a molecule a tiny fraction of how far diffusion carries it in the same second. Any ordering the field imposes is erased immediately.'],
+  ['Magnetic energy of one molecule / heat energy',v=>v>0.01,'The magnetic energy is approaching a per cent of kT, which needs a field of tens of tesla. Even then the enrichment is small, and such fields exist in a handful of laboratories.'],
+  ['Molar susceptibility of O\u2082 (10\u207b\u2076 cm\u00b3/mol, cgs)',v=>v>1000,'Oxygen\u2019s susceptibility is a thousand times a typical diamagnetic molecule\u2019s, which is why magnetic levitation of liquid oxygen is easy and why pulling dissolved oxygen about still is not.']]});
+
+A('equilibrium-shift',{page:'mag_effects',
+ try:'raise the field to a hundred tesla and watch the equilibrium barely move.',
+ ok:'Ten tesla moves the equilibrium constant by a fifth of a per cent.',
+ start:'Under one per cent, at ten tesla, for a reaction that makes four unpaired electrons. Thermodynamic magnetic effects on chemical equilibria are real and negligible, which is exactly why the kinetic radical-pair route is the interesting one. A few joules per mole, against the kilojoules that ordinary chemistry deals in. No equilibrium of consequence moves on this.',
+ rules:[
+  ['Change of the equilibrium constant (%)',v=>Math.abs(v)<1,'Under one per cent, at ten tesla, for a reaction that makes four unpaired electrons. Thermodynamic magnetic effects on chemical equilibria are real and negligible, which is exactly why the kinetic radical-pair route is the interesting one.'],
+  ['Change of the free energy (J/mol)',v=>Math.abs(v)<100,'A few joules per mole, against the kilojoules that ordinary chemistry deals in. No equilibrium of consequence moves on this.'],
+  ['Part of the unpaired electrons (J/mol)',(v,p,m)=>Math.abs(v)>10*Math.abs(m['Diamagnetic part (J/mol)']),'The paramagnetic term dominates the diamagnetic one, as it must: unpaired electrons respond to a field far more strongly than closed shells do.'],
+  ['Change of the equilibrium constant (%)',(v,p)=>p.T<20,'At a few kelvin the paramagnetic term scales as one over temperature and the effect becomes real. Magnetochemistry at low temperature is a different subject from magnetochemistry at body temperature.']]});
+
+A('ion-cyclotron-claim',{page:'mag_effects',
+ try:'lengthen the time between collisions and see what it would take for a resonance to survive.',
+ ok:'A trillion collisions per orbit: the proposed resonance cannot exist.',
+ start:'The ion is scattered more than a trillion times before completing one orbit, so there is no orbit and no resonance. Ion cyclotron resonance in cells is not a small effect; it is a category error, and this calculation is how to show it. The ion turns through a billionth of a degree between collisions. The cyclotron picture needs a free ion in a vacuum, which is not what a cell contains.',
+ rules:[
+  ['Can there be a resonance?',v=>typeof v==='string'&&v.indexOf('no')>=0,'The ion is scattered more than a trillion times before completing one orbit, so there is no orbit and no resonance. Ion cyclotron resonance in cells is not a small effect; it is a category error, and this calculation is how to show it.'],
+  ['Turn between two collisions (\u00b0)',v=>v<1e-6,'The ion turns through a billionth of a degree between collisions. The cyclotron picture needs a free ion in a vacuum, which is not what a cell contains.'],
+  ['Collisions during one full turn',v=>v<1,'Fewer than one collision per orbit, which is the vacuum limit the mechanism assumes. It needs a time between collisions no solution at any temperature provides.'],
+  ['Magnetic energy scale \u0127\u03c9 / heat energy',v=>v<1e-9,'The quantum of the cyclotron motion is a billionth of kT or less. Even without collisions there would be nothing to resolve.']]});
 })();
