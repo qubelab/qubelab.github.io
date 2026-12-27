@@ -113,7 +113,7 @@ Oxygen has two unpaired electrons and is attracted by magnets. For a single mole
 - Gas flow makes the simple equilibrium formula useless in open air.
 - The gradient near a magnet edge can be much larger than the mean value.
 #equilibrium-shift
-A field lowers the energy of a paramagnetic substance. If a reaction makes unpaired electrons, the field pulls it to this side. The shift grows with the square of the field and is about 5 J/mol at 10 T, compared with 2500 J/mol of heat energy. Only reactions that repeat this gain over many atoms, as in some metals, show a clear shift.
+A field lowers the energy of a paramagnetic substance. If a reaction makes unpaired electrons, the field pulls it to this side. The shift grows with the square of the field and is about 5 J/mol at 10 T for a spin of S = 2, compared with 2500 J/mol of heat energy. Only reactions that repeat this gain over many atoms, as in some metals, show a clear shift.
 = ΔG(B) = ΔG(0)-RT ln\frac{Z(B)}{Z(0)}-\frac{Δχ_{\text{m}}B^2}{2µ_0} || Free energy with the paramagnetic and the diamagnetic part
 = Z = \frac{sinh((2S+1)x)}{sinh x}\quad x = \frac{µ_{\text{B}}B}{k_{\text{B}}T} || Sum over the spin levels, g = 2
 = \frac{K(B)}{K(0)} = e^{-(ΔG(B)-ΔG(0))/RT} || Change of the equilibrium constant

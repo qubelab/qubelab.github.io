@@ -23,7 +23,7 @@ If two residues touch, a change in one tends to be compensated by a change in th
 - Precision against depth is a calibration from published benchmarks.
 - No alignment is actually built or analysed.
 #homology-model
-A known structure of a relative can be used as a template, and how good the model is depends almost entirely on how similar the two sequences are. Chothia and Lesk measured that relation on pairs of known structures: the deviation over the conserved core grows roughly exponentially as identity falls, passing one ångström near thirty-five percent. Below about thirty percent the alignment itself becomes unreliable, and an error there shifts a whole stretch of chain by a residue or more. Loops and insertions, for which no template exists, are always the worst part of such a model.
+A known structure of a relative can be used as a template, and how good the model is depends almost entirely on how similar the two sequences are. Chothia and Lesk measured that relation on pairs of known structures: the deviation over the conserved core grows roughly exponentially as identity falls, passing one ångström near fifty percent. Below about thirty percent the alignment itself becomes unreliable, and an error there shifts a whole stretch of chain by a residue or more. Loops and insertions, for which no template exists, are always the worst part of such a model.
 = \text{r.m.s.d.} ≈ 0.4 e^{1.87(1-I)} || Deviation against fractional identity I
 = \text{TM} > 0.5 \text{ means the same fold} || Length-independent criterion
 = \text{alignment errors dominate below about 30 \% identity} || The twilight zone

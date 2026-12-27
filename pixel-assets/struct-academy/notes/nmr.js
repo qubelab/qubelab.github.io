@@ -49,7 +49,7 @@ Three measurements on each amide nitrogen, the two relaxation rates and the Over
 = J(ω) = \frac{2}{5}(\frac{S^2 τ_c}{1+ω^2τ_c^2}+\frac{(1-S^2)τ}{1+ω^2τ^2}) || Model-free spectral density
 = R_1 = \frac{d^2}{4}(J(ω_H-ω_N)+3J(ω_N)+6J(ω_H+ω_N))+c^2 J(ω_N) || Longitudinal rate
 = R_2 = \frac{d^2}{8}(4J(0)+J(ω_H-ω_N)+3J(ω_N)+6J(ω_H)+6J(ω_H+ω_N))+\frac{c^2}{6}(4J(0)+3J(ω_N)) || Transverse rate
-= S^2 = (\frac{3cos^2θ_0-1}{2})^2 || The cone a bond sweeps
+= S^2 = (\frac{cosθ_0(1+cosθ_0)}{2})^2 || A bond that moves freely inside a cone of half-angle θ₀
 @ lipariszabo1982 kaybax1989 palmer2004 mandel1995
 ? The relaxation rates and enhancement of an amide group, and the amplitude of its local motion.
 + The rates are computed from the full expressions with dipolar and anisotropy terms.

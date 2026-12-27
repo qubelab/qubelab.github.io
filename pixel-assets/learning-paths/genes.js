@@ -53,7 +53,7 @@ Q What does glucose do to the lac operon?
 - It makes the operon leaky.
 X Catabolite repression is a second, independent input to the same promoter.
 N Add 1000 µM of inducer with no glucose. What percentage of the maximum is expressed? || i:Inducer (µM) := 1000 || Expression (% of the maximum) || 28.822 || 4
-X {a} per cent, against 0.3 per cent uninduced: a swing of more than a hundredfold from one small molecule.
+X {a} per cent, against 0.3 per cent uninduced: a swing of about a hundredfold from one small molecule.
 K A promoter is a small logic gate. Its inputs are concentrations and its output is a rate.
 @ molbio_expression#transcription-bursts | Why identical cells differ
 W A gene switches on and off, and while it is on many messages are made at once. The result is that genetically identical cells hold very different numbers of them.
@@ -87,7 +87,7 @@ Q Why is a mean coverage of 10× not enough to call every position?
 - Because reads are too short.
 - Because the genome is repetitive.
 - It is enough; 10× is the standard.
-X The distribution is Poisson, so with a mean of ten, about one position in twenty thousand has fewer than two reads.
+X The distribution is Poisson, so with a mean of ten, about one position in two thousand has fewer than two reads.
 N Lower the reads to 100 million. What percentage of positions have fewer than ten reads? || N:Reads (millions) := 100 || Positions with fewer than 10 reads (%) || 98.855 || 4
 X {a} per cent, against 0.004 per cent with 650 million reads. The tail of the distribution is what costs the money.
 K Plan sequencing from the coverage you need at the worst position, and remember the duplicates.
@@ -112,8 +112,8 @@ Q Why does the growth rate stay almost constant until the sugar is nearly gone?
 - Because the rate is set by the temperature.
 - Because the sugar is used slowly.
 X With a half-speed constant of 1 mg/L, growth is still at 99 per cent when only 100 mg/L remain.
-N Lower the sugar to 50 mg/L. What is the highest cell number, per mL? || s:Sugar (mg/L) := 50 || Highest cell number (per mL) || 4.9961e+10 || 4
-X {a} per mL, a third of the density with 200 mg/L: yield follows the nutrient, growth rate does not.
+N Lower the sugar to 50 mg/L. What is the highest cell number, per mL? || s:Sugar (mg/L) := 50 || Highest cell number (per mL) || 4.9971e+7 || 4
+X {a} per mL, a quarter of the density with 200 mg/L: yield follows the nutrient, growth rate does not.
 K Rate and yield are different quantities with different causes. Read both from the curve.
 @ molbio_cells#chemotaxis | Swimming up a gradient without seeing it
 W A bacterium is too small to compare two ends of itself. It swims, compares what it smells now with a moment ago, and tumbles less often when things improve.

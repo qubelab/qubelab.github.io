@@ -143,7 +143,7 @@ K Optimize the experiment, not only the model. Exploration has to be paid for de
 W The force is the slope of the energy. A smooth model gives forces by differentiation, and training on measured forces adds many numbers per structure at almost no cost.
 D Train on energies only, then on energies and forces, with the same number of structures.
 Q Why does training on forces help so much?
-+ Each structure then provides three numbers per atom instead of one.
++ Each structure then provides three numbers per atom instead of one for the whole structure.
 - Forces are measured more accurately than energies.
 - The model becomes smaller.
 - It removes the need for a kernel.

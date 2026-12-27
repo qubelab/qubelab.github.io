@@ -23,10 +23,10 @@ A hydrogen bond is a distance and an angle together, and both must be reasonable
 - The energy function is a simple empirical form, not a quantum calculation.
 - Bifurcated bonds and water-mediated bridges are not treated.
 #packing-and-voids
-The inside of a protein is packed about as tightly as a crystal of small organic molecules, with a packing density of some 0.72 to 0.75, which is close to the best that spheres can do and is why protein interiors behave as solids rather than as oil drops. The packing is not perfect: small cavities remain, found by rolling a probe of a chosen radius over the surface, and they matter for stability and for movement. Replacing a large buried side chain with a small one leaves a cavity and costs roughly a kilocalorie per mole for every twenty-five cubic ångström.
+The inside of a protein is packed about as tightly as a crystal of small organic molecules, with a packing density of some 0.72 to 0.75, which is close to the best that spheres can do and is why protein interiors behave as solids rather than as oil drops. The packing is not perfect: small cavities remain, found by rolling a probe of a chosen radius over the surface, and they matter for stability and for movement. Replacing a large buried side chain with a small one leaves a cavity and costs about two kilocalories per mole plus another for every forty cubic ångström of the hole.
 = \text{packing density} = \frac{\sum V_{\text{atom}}}{V_{\text{molecule}}} || How tightly the atoms fill the volume
 = \text{close packing of equal spheres gives } 0.74 || The comparison
-= ΔΔG ≈ -\frac{ΔV_{\text{cavity}}}{25}\text{ kcal/mol} || Cost of leaving a cavity
+= ΔΔG ≈ -(1.9+0.024 ΔV_{\text{cavity}})\text{ kcal/mol} || Cost of leaving a cavity, volume in Å³
 @ richards1974 matthews1995 eriksson1992 liang1998
 ? The packing density, the cavity volume found with a given probe, and the cost of a cavity-creating mutation.
 + Compares the protein with close packing of spheres, which is the right reference.

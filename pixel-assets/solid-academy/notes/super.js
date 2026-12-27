@@ -36,7 +36,7 @@ A weak attraction binds electrons of opposite momentum and spin to pairs. All pa
 - Strong coupling, as in lead, gives larger ratios.
 - The same gap in all directions is assumed.
 #transition-temperature
-An electron pulls the positive ions together, and the slow ions still attract a second electron later. This delay allows a net attraction although electrons repel each other. The formula of McMillan, improved by Allen and Dynes, connects the coupling, the frequency of the vibrations and the repulsion. A heavier isotope vibrates more slowly and lowers the transition temperature. Light hydrogen under high pressure reaches more than 200 K.
+An electron pulls the positive ions together, and the slow ions still attract a second electron later. This delay allows a net attraction although electrons repel each other. The formula of McMillan, improved by Allen and Dynes, connects the coupling, the frequency of the vibrations and the repulsion. A heavier isotope vibrates more slowly and lowers the transition temperature. Compounds rich in hydrogen, the lightest atom, reach more than 200 K under high pressure.
 = T_c = \frac{f_1ω}{1.2} exp(-\frac{1.04(1+λ)}{λ-μ^*(1+0.62λ)}) || McMillan, Allen and Dynes (ω in kelvin)
 = f_1 = (1+(\frac{λ}{2.46(1+3.8μ^*)})^{3/2})^{1/3} || Strong coupling
 = α = -\frac{d ln T_c}{d ln M} || Isotope exponent, 1/2 for simple metals

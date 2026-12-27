@@ -56,7 +56,7 @@ E('treadmilling','Subunits in at one end, out at the other','','Between the two 
  nets=cs.map(c=>(p.a*c-p.b)+(p.A*c-p.B)),
  tread=p.c>CcF&&p.c<CcS;
  return {metrics:[['Critical concentration, fast end (µmol/L)',CcF],['Critical concentration, slow end (µmol/L)',CcS],['Steady-state concentration (µmol/L)',Css],['Gain at the fast end (subunits/s)',rF],['Loss at the slow end (subunits/s)',-rS],['Net change in length (subunits/s)',net],['Treadmilling flux (subunits/s)',Math.max(0,flux)],['Speed a subunit travels (µm/min)',Math.max(0,speed)],['Time for a subunit to pass through (s)',through],['Reading',tread?'the filament treadmills: it keeps its length while subunits flow through':'both ends do the same thing: no treadmilling']],
- note:'Treadmilling needs energy, and in actin it comes from hydrolysis of ATP after the subunit is added, which makes the two ends behave differently. The flux is small, around half a subunit a second, but a lamellipodium contains enough filaments that the network still advances micrometres a minute.',
+ note:'Treadmilling needs energy, and in actin it comes from hydrolysis of ATP after the subunit is added, which makes the two ends behave differently. The flux is small, around half a subunit a second, and a lamellipodium advances micrometres a minute only because cofilin, profilin and other proteins speed up the cycle.',
  plots:[plot('Flux against concentration','Free subunits (µmol/L)','Subunits per second',[['Treadmilling flux',cs,fs],['Net growth',cs,nets,'dash'],['Zero',cs,cs.map(()=>0),'dash'],['This concentration',[p.c],[flux],'dots']])]};});
 
 E('polymerisation-force','Pushing with a growing filament','','A filament can push a membrane simply by growing: thermal motion opens a gap, a subunit slips in, and the gap cannot close again. The force follows from the free energy of adding one subunit.',
@@ -89,7 +89,7 @@ E('motor-force-velocity','How a motor slows under load','','A motor steps fastes
  as=lin(1,5000,80),avs=as.map(A=>vmax*A/(A+p.K)*Math.max(0,1-p.F/stall)),
  work=p.F*d;
  return {metrics:[['Motor',p.m],['Unloaded speed (nm/s)',vmax],['Stall force (pN)',stall],['Step size (nm)',d],['Saturation by ATP',atp],['Speed under this load (nm/s)',vel],['Steps per second',rate],['Work per step (pN·nm)',work],['Power output (pN·nm/s)',power*1e3],['Reading',p.F<stall?'the motor still moves forwards':'the motor is stalled or walking backwards']],
- note:'Kinesin stalls near six piconewtons and takes eight-nanometre steps, so one step does about fifty piconewton-nanometres of work against half its stall force, a quarter of what a molecule of ATP provides. The speed saturates with ATP like an enzyme, with a Michaelis constant near fifty micromolar, well below the millimolar concentration in a cell.',
+ note:'Kinesin stalls near six piconewtons and takes eight-nanometre steps, so one step against half the stall force does about twenty-five piconewton-nanometres of work, a quarter of what a molecule of ATP provides. The speed saturates with ATP like an enzyme, with a Michaelis constant near fifty micromolar, well below the millimolar concentration in a cell.',
  plots:[plot('Speed against load','Load (pN)','Speed (nm/s)',[['Force-velocity',fs,vs],['This load',[p.F],[vel],'dots']]),
   plot('Speed against ATP','ATP (µmol/L)','Speed (nm/s)',[['Michaelis curve',as,avs]])]};});
 

@@ -75,7 +75,7 @@ Palladium can insert into a carbon–halogen bond, exchange the halogen for a ca
 - Constants are typical and not taken from one system.
 - The role of base and of ligands is hidden in the rate constants.
 #enantioselectivity
-In a chiral surrounding the paths to the two mirror images have different barriers. The ratio of products depends exponentially on the difference, so 7.6 kJ/mol gives 90 % ee at room temperature and 13.1 gives 99 %. Cooling usually raises selectivity. If enthalpy and entropy pull in opposite directions there is a temperature at which the preference vanishes and beyond which it is reversed.
+In a chiral surrounding the paths to the two mirror images have different barriers. The ratio of products depends exponentially on the difference, so 7.3 kJ/mol gives 90 % ee at room temperature and 13.1 gives 99 %. Cooling usually raises selectivity. If enthalpy and entropy pull in opposite directions there is a temperature at which the preference vanishes and beyond which it is reversed.
 = ee = tanh(\frac{ΔΔG^‡}{2RT}) || Purity from the difference of barriers
 = ΔΔG^‡ = ΔΔH^‡-TΔΔS^‡ || Heat and disorder
 = T_0 = \frac{ΔΔH^‡}{ΔΔS^‡} || Temperature where the preference turns round

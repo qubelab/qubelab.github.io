@@ -5172,9 +5172,9 @@ A('resolution-after-deconvolution',{page:'micro_restore',
 /* Microscopy Academy: volumes, stacks and pipelines */
 
 A('z-stacks-and-sampling',{page:'micro_volumes',
- try:'halve the step in depth and watch the axial spot become properly sampled.',
- ok:'A 300 nm step: under-sampled along the axis, where the spot is nearly four times wider.',
- start:'The step is larger than Nyquist allows along the axis, so the stack cannot represent what the objective delivers in depth. Deconvolution on an under-sampled stack produces artefacts rather than detail. The spot is three or more times longer along the axis than across it. Everything in a stack is elongated in depth, and no amount of processing changes that it was recorded that way.',
+ try:'raise the step in depth to 500 nm and watch the stack fall short of what the axis needs.',
+ ok:'A 300 nm step: just fine enough along the axis, where the spot is nearly four times wider.',
+ start:'The spot is three or more times longer along the axis than across it. Everything in a stack is elongated in depth, and no amount of processing changes that it was recorded that way. The voxel is far from cubic, which most three-dimensional measurements and most display tools quietly assume. Either sample it as a cube or tell the software the spacing.',
  rules:[
   ['Step in depth used (nm)',(v,p,m)=>v>m['Largest step that samples fully (nm)'],'The step is larger than Nyquist allows along the axis, so the stack cannot represent what the objective delivers in depth. Deconvolution on an under-sampled stack produces artefacts rather than detail.'],
   ['Ratio, along over across',v=>v>3,'The spot is three or more times longer along the axis than across it. Everything in a stack is elongated in depth, and no amount of processing changes that it was recorded that way.'],
@@ -5184,12 +5184,12 @@ A('z-stacks-and-sampling',{page:'micro_volumes',
 A('axial-resolution',{page:'micro_volumes',
  try:'put the same separation side by side instead of along the axis and watch it resolve.',
  ok:'Six hundred nanometres along the axis: just resolved, where the same distance across would be easy.',
- start:'Nearly four times blunter along the axis than across. This is the single most important fact about three-dimensional light microscopy, and it is set by the aperture angle. The objects are within one depth of field of each other, which is roughly the point at which the microscope stops distinguishing depth at all.',
+ start:'Nearly four times blunter along the axis than across. This is the single most important fact about three-dimensional light microscopy, and it is set by the aperture angle.',
  rules:[
   ['Separated at a dip of 0.26?',(v,p)=>!v&&typeof p.dir==='string'&&p.dir.indexOf('axis')>=0,'Not resolved along the axis. The same separation across the field would be resolved several times over: axial resolution is the poor relation, and it is poor by a factor of three or four.'],
   ['Ratio of the two',v=>v>3.5,'Nearly four times blunter along the axis than across. This is the single most important fact about three-dimensional light microscopy, and it is set by the aperture angle.'],
   ['Points between the two objects',v=>v<2,'Barely a sample or two between the objects, so the dip is not sampled even if the optics could produce it. Resolution and sampling are separate failures and they look alike.'],
-  ['Depth of field, 2n\u03bb/NA\u00b2 (nm)',(v,p,m)=>p.sep<v&&p.dir.indexOf('axis')>=0,'The objects are within one depth of field of each other, which is roughly the point at which the microscope stops distinguishing depth at all.']]});
+  ['Depth of field, n\u03bb/NA\u00b2 (nm)',(v,p,m)=>p.sep<v&&p.dir.indexOf('axis')>=0,'The objects are within one depth of field of each other, which is roughly the point at which the microscope stops distinguishing depth at all.']]});
 
 A('out-of-focus-light',{page:'micro_volumes',
  try:'switch to confocal and watch the haze fall while the photons go with it.',
@@ -9486,7 +9486,7 @@ A('vertical-resolution',{page:'instr_scope',
  rules:[
   ['Clipped',v=>typeof v==='string'&&v.indexOf('yes')===0,'The signal runs off the screen. A clipped trace is not merely inaccurate at the top: every measurement taken from it, amplitude, frequency content and area alike, is wrong.'],
   ['Share of the screen used (%)',v=>v<20,'The signal uses under a fifth of the screen, so more than two bits are being thrown away. Resolution belongs to the whole screen, not to the trace: turning up the volts per division is free resolution.'],
-  ['Averaging helps',v=>typeof v==='string'&&v.indexOf('yes')===0,'There is more than a step of noise here, so averaging really does buy resolution \u2014 half a bit for every factor of four. Noise as dither is the one case where a noisier signal measures better.'],
+  ['Averaging helps',v=>typeof v==='string'&&v.indexOf('yes')===0,'There is more than a step of noise here, so averaging really does buy resolution \u2014 one bit for every factor of four. Noise as dither is the one case where a noisier signal measures better.'],
   ['Steps used by the signal',v=>v<20,'Only a handful of converter steps across the whole signal. The staircase on the screen is the instrument, and no amount of averaging will smooth it without noise to dither against.']]});
 
 A('trigger-jitter',{page:'instr_scope',
@@ -9618,7 +9618,7 @@ A('arbitrary-waveform',{page:'instr_pulses',
   ['Points per period',v=>v<4,'Fewer than four points a period is not a waveform, it is a staircase: the shape you asked for is mostly in the images now.'],
   ['Sinc roll-off at this frequency (dB)',v=>v<-2,'The sample-and-hold is already costing more than two decibels at this frequency, and it costs it smoothly, so nothing on the screen announces it.'],
   ['After the reconstruction filter (dB)',v=>v>-40,'The first image is less than forty decibels down after filtering, which in a pulse experiment is an excitation at a frequency you did not choose.'],
-  ['Spurious-free range of the converter (dB)',v=>v<50,'Under fifty decibels of spurious-free range leaves spurs that a spectrum of the pulse will show plainly.']]});
+  ['Signal to quantisation noise of the converter (dB)',v=>v<50,'Under fifty decibels between the signal and the quantisation noise leaves a floor that a spectrum of the pulse will show plainly.']]});
 
 A('trigger-distribution',{page:'instr_pulses',
  try:'add instruments to the tree and watch the jitter and the delay grow together.',
@@ -9995,10 +9995,10 @@ A('group-delay',{page:'instr_analysers',
 A('ground-loops',{page:'instr_shielding',
  try:'shrink the loop, then break it, and watch the pickup fall by orders of magnitude.',
  ok:'The loop is small enough, or broken, so the pickup stays under the signal.',
- start:'The interference is not twenty decibels below the signal, so it will be visible on every trace. The area of the loop is the whole of the problem. The pickup is more than a tenth of the signal. Twisting halves the area turn by turn; a single earth leaves no loop at all; isolation leaves no conductor.',
+ start:'The interference is not twenty decibels below the signal, so it will be visible on every trace. The area of the loop is the whole of the problem. The pickup is more than a tenth of the signal. Twisting makes many small loops whose signs cancel; a single earth leaves no loop at all; isolation leaves no conductor.',
  rules:[
   ['Clean enough',v=>typeof v==='string'&&v.indexOf('no')===0,'The interference is not twenty decibels below the signal, so it will be visible on every trace. The area of the loop is the whole of the problem.'],
-  ['As a fraction of the signal (%)',v=>v>10,'The pickup is more than a tenth of the signal. Twisting halves the area turn by turn; a single earth leaves no loop at all; isolation leaves no conductor.'],
+  ['As a fraction of the signal (%)',v=>v>10,'The pickup is more than a tenth of the signal. Twisting makes many small loops whose signs cancel; a single earth leaves no loop at all; isolation leaves no conductor.'],
   ['Area of the loop (m²)',v=>v>1,'A loop of more than a square metre is an antenna for everything in the building, and no cable quality changes that.'],
   ['Current circulating in the ground (A)',v=>v>.01,'Tens of milliamperes are circulating in the ground conductor. That current is what turns a shared earth into a shared signal.']]});
 

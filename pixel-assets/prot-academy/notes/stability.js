@@ -12,7 +12,7 @@ Protein stability is not a constant but a curve. Because unfolding has a large p
 - The heat capacity change is taken as independent of temperature.
 - Two-state behaviour is assumed throughout.
 #heat-capacity-and-burial
-The heat capacity change on unfolding is almost entirely a count of the oily surface the unfolded chain exposes, because hydrocarbon in water has an anomalously large heat capacity. Empirically it is about zero point four five calories per mole per kelvin for each square ångström of non-polar area exposed, minus about a quarter of that for polar area, which comes to twelve to sixteen calories per mole per kelvin per residue for a typical globular protein. Privalov's observation that the enthalpies and entropies per residue converge near one hundred and ten degrees is the thermodynamic signature of the same effect, and it is what lets a calorimeter be read as a measurement of buried area.
+The heat capacity change on unfolding is almost entirely a count of the oily surface the unfolded chain exposes, because hydrocarbon in water has an anomalously large heat capacity. Empirically it is about zero point four five calories per mole per kelvin for each square ångström of non-polar area exposed, minus about a quarter of a calorie for each square ångström of polar area, which comes to twelve to sixteen calories per mole per kelvin per residue for a typical globular protein. Privalov's observation that the enthalpies and entropies per residue converge near one hundred and ten degrees is the thermodynamic signature of the same effect, and it is what lets a calorimeter be read as a measurement of buried area.
 = ΔC_p = a ΔA_{np} + b ΔA_{pol} || Heat capacity from buried area
 = ΔH(T) = ΔH_m + ΔC_p(T-T_m) || Enthalpy away from the midpoint
 = ΔS(T) = ΔS_m + ΔC_p ln\frac{T}{T_m} || Entropy away from the midpoint
@@ -34,7 +34,7 @@ A scanning calorimeter measures the heat a solution absorbs as it is warmed, and
 - Irreversible aggregation on heating, which spoils many real experiments, is not modelled.
 - The baseline is treated as a simple linear change in heat capacity.
 #m-value-and-burial
-Urea and guanidinium unfold proteins because they interact more favourably with the backbone and with exposed side chains than water does, so their effect is proportional to the new surface that unfolding exposes. The slope of stability against denaturant concentration, the m value, is therefore a measurement of how much area the protein buries, and Myers, Pace and Scholtz showed the correlation holds across a hundred proteins. Guanidinium is worth about twice urea at the same molarity and also screens charge, which is why the two denaturants can disagree about highly charged proteins. An m value well below the prediction from chain length is the clearest sign that an intermediate is hiding in the transition.
+Urea and guanidinium unfold proteins because they interact more favourably with the backbone and with exposed side chains than water does, so their effect is proportional to the new surface that unfolding exposes. The slope of stability against denaturant concentration, the m value, is therefore a measurement of how much area the protein buries, and Myers, Pace and Scholtz showed the correlation holds across forty-five proteins. Guanidinium is worth about twice urea at the same molarity and also screens charge, which is why the two denaturants can disagree about highly charged proteins. An m value well below the prediction from chain length is the clearest sign that an intermediate is hiding in the transition.
 = ΔG(c) = ΔG_{\text{H}_2\text{O}} - mc || Linear extrapolation method
 = m ≈ α + βΔA || m value from the area exposed
 = c_m = \frac{ΔG_{\text{H}_2\text{O}}}{m} || Midpoint of the transition
@@ -81,7 +81,7 @@ Anything that binds the folded state and not the unfolded one raises the melting
 Cells protect their proteins with small molecules that are excluded from the backbone and with the sheer bulk of everything else in the cytoplasm. Both work the same way: anything that is pushed away from the chain makes the compact state more likely, because the compact state has less surface to be pushed away from. Trimethylamine oxide is the standard stabiliser at about a kilocalorie per mole per molar, and deep-sea animals carry it in proportion to the urea they also carry. Scaled particle theory turns a volume fraction of crowders into a free energy, and for a typical globular protein at twenty-five per cent occupancy it comes to one or two kilocalories per mole.
 = ΔG_{\text{osm}} = m_{\text{osm}}c || Osmolyte effect, linear in concentration
 = ΔG_{\text{crowd}} = ΔG_{ins}(R_U)-ΔG_{ins}(R_N) || Crowding from the two insertion energies
-= ΔG_{ins} = -RT ln(1-φ) + RT\frac{(3q+3q^2+q^3)φ}{1-φ} || Scaled particle insertion energy
+= ΔG_{ins} = -RT ln(1-φ) + RT\frac{(3q+3q^2+q^3)φ}{1-φ}+… || Scaled particle insertion energy, first terms; q is the size over that of the crowder
 @ bolen2008 timasheff2002 minton2001 zhou2008 yancey1982
 ? How much an osmolyte or a crowded solution changes the stability of a protein.
 + Crowding comes from scaled particle theory rather than a fitted constant.

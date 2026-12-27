@@ -8,7 +8,7 @@ Chemotaxis|molbio_cells.html#chemotaxis|The biased random walk by which bacteria
 Coalescent|molbio_genetics.html#coalescent-diversity|The backward model of ancestry that predicts how much variation a population carries.
 Codon usage|molbio_expression.html#codon-usage|The unequal use of synonymous codons, which follows the abundance of tRNAs and affects translation speed.
 CRISPR editing|molbio_methods.html#crispr-editing|Targeted cutting of DNA by a guided nuclease, after which repair leaves insertions, deletions or an edit.
-Feed-forward loop|molbio_expression.html#feedforward-loop|A three-gene circuit that filters out short signals, the commonest motif in regulatory networks.
+Feed-forward loop|molbio_expression.html#feedforward-loop|A three-gene circuit that filters out short signals, a common motif in regulatory networks.
 Fluctuation test|molbio_dna.html#fluctuation-test|The experiment of Luria and Delbrück, whose variance shows that mutations arise before selection.
 Genetic drift|molbio_genetics.html#genetic-drift|The random change of allele frequencies in a small population, which fixes or loses variants by chance.
 Genetic code|molbio_expression.html#genetic-code|The mapping of 64 codons onto 20 amino acids and stop, arranged so that many point mutations are conservative.

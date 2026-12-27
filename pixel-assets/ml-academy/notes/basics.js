@@ -33,9 +33,9 @@ Data are split into a few groups. Each group in turn is held back while the mode
 - Leaving out single points gives a nearly unbiased but noisy estimate.
 #ridge-and-lasso
 A penalty on the size of the coefficients keeps a flexible model under control. A penalty on the squares shrinks all coefficients smoothly towards zero; a penalty on the absolute values sets most of them exactly to zero and so selects features. Above a known penalty every coefficient of the second kind vanishes.
-= \hat w = \text{arg}min ‖y-Xw‖^2 + λ‖w‖_2^2 || Ridge
-= \hat w = \text{arg}min ‖y-Xw‖^2 + λ‖w‖_1 || Lasso
-= λ_{max} = max_j |x_j^{\text{T}}y| || Above this the lasso gives only zeros
+= \hat w = \text{arg}min \frac{1}{2n}‖y-Xw‖^2 + \frac{λ}{2}‖w‖_2^2 || Ridge
+= \hat w = \text{arg}min \frac{1}{2n}‖y-Xw‖^2 + λ‖w‖_1 || Lasso
+= λ_{max} = \frac{1}{n}max_j |x_j^{\text{T}}y| || Above this the lasso gives only zeros
 @ hoerl1970 tibshirani1996 efron2004
 ? How many features a fit keeps, and its error on new data, as the penalty is raised.
 + The absolute-value penalty gives a short, readable model.
@@ -95,7 +95,7 @@ If anything about the test data enters the training, the measured error is far t
 #test-set-size
 The measured error is itself an estimate with an error bar. A test set of a hundred points gives a share of correct answers with an uncertainty of several per cent, which is often larger than the difference between two models. Comparing two models on the same test set is easier, because the points they both get right cancel out.
 = \text{SE} = \sqrt{\frac{p(1-p)}{m}} || Uncertainty of a share from m test points
-= m ≈ \frac{4p(1-p)}{w^2} || Points needed for a confidence interval of width w
+= m ≈ \frac{4p(1-p)}{w^2} || Points needed for a confidence interval of ± w
 @ dietterich1998 hastie2009
 ? The spread of the measured error over many independent test sets of the same size.
 + Gives the size of the test set needed before it is collected.

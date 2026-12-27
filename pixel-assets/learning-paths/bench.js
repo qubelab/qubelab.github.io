@@ -125,8 +125,8 @@ Q Why does a decibel of loss in front of the first amplifier cost a full decibel
 - It raises the noise temperature of the mixer.
 X A passive loss has a noise figure equal to the loss, and at the front of a chain nothing can divide it down.
 N Reduce the loss before the amplifier to 0.3 dB. What is the noise figure of the receiver then, in dB? || l:Loss before the amplifier (dB) := 0.3 || Noise figure of the receiver (dB) || 1.3448 || 3
-X {a} dB, against 2.54 dB with 1.5 dB in front: the improvement is the whole of the loss removed, which is why switches and limiters belong behind the first amplifier whenever they can be.
-K Put gain first and loss last. Every decibel in front of the first amplifier is paid for twice.
+X {a} dB, against 2.54 dB with 1.5 dB in front: the improvement is the whole of the loss removed, which is why the switch and the limiter in front of the amplifier are chosen for low loss.
+K Put gain first and loss last. Every decibel lost in front of the first amplifier is paid for in full.
 @ instr_spectrometer#dead-time | Adding up the dead time
 W Dead time is a sum: the resonator emptying, the limiter recovering, the amplifier coming back and the digitizer settling. Which term dominates decides what is worth improving.
 D Lower the quality factor and watch the ring-down term shrink until the electronics dominate instead.

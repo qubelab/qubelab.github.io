@@ -1,7 +1,7 @@
 /* Theory, equations and reference keys: crystals and diffraction. */
 QSeq.notes(String.raw`
 #unit-cells
-A crystal is one box, the unit cell, repeated in three directions. The box is described by three edges and three angles, and its volume follows from them. How much protein can be inside is fixed once the mass of the molecule and the number of copies are known, and the rest of the box is water. Matthews noticed that the volume per dalton of protein in a crystal is almost always between 1.9 and 3.5 cubic ångström, which corresponds to between thirty and seventy percent water. That water is held loosely, which is why protein crystals are soft, fragile and able to let substrates diffuse in.
+A crystal is one box, the unit cell, repeated in three directions. The box is described by three edges and three angles, and its volume follows from them. How much protein can be inside is fixed once the mass of the molecule and the number of copies are known, and the rest of the box is water. Matthews noticed that the volume per dalton of protein in a crystal is almost always between 1.9 and 3.5 cubic ångström, which corresponds to between thirty-five and sixty-five percent water. That water is held loosely, which is why protein crystals are soft, fragile and able to let substrates diffuse in.
 = V = a b c \sqrt{1-cos^2α-cos^2β-cos^2γ+2cosαcosβcosγ} || Volume of a triclinic cell
 = V_M = \frac{V}{n z M} || Matthews coefficient, in Å³ per dalton
 = f_{\text{solvent}} = 1-\frac{1.23}{V_M} || Water content from the Matthews coefficient
@@ -61,7 +61,7 @@ Atoms vibrate about their positions and parts of a molecule occupy slightly diff
 - Movement is treated as the same in all directions, while real atoms move anisotropically.
 - Static disorder between cells and genuine vibration are deliberately not separated.
 #data-completeness
-A data set is judged by three numbers: how much of the unique data was measured, how often each reflection was measured, and how strong the weakest shell still is. Symmetry decides how much of reciprocal space must be covered, so a cubic crystal needs a few degrees of rotation and a triclinic one a full half turn. Measuring each reflection several times averages away errors and allows outliers to be found, which is why multiplicity is collected deliberately rather than by accident. The usual cut is where the signal of the outer shell falls to about one or two, though correlation between half data sets is now preferred to that.
+A data set is judged by three numbers: how much of the unique data was measured, how often each reflection was measured, and how strong the weakest shell still is. Symmetry decides how much of reciprocal space must be covered, so a cubic crystal needs a few tens of degrees of rotation and a triclinic one a full half turn. Measuring each reflection several times averages away errors and allows outliers to be found, which is why multiplicity is collected deliberately rather than by accident. The usual cut is where the signal of the outer shell falls to about one or two, though correlation between half data sets is now preferred to that.
 = \text{R}_{\text{merge}} = \frac{\sum_h\sum_i |I_i(h)-⟨I(h)⟩|}{\sum_h\sum_i I_i(h)} || Agreement between repeated measurements
 = \text{R}_{\text{pim}} = \text{R}_{\text{merge}}\sqrt{\frac{1}{n-1}} || The same, corrected for multiplicity
 = \frac{I}{σ} ∝ \sqrt{n} || Gain from measuring each reflection n times
@@ -117,7 +117,7 @@ Many small crystals in random orientations turn every spot into a ring, because 
 - Preferred orientation of the crystals, common in practice, is not simulated.
 - Strain broadening is lumped into one extra width rather than modelled.
 #twinning
-A twinned crystal looks like one crystal but the data are a sum from two orientations, so each measurement contains two reflections. That mixing removes the very weak reflections, because a weak one is almost always paired with a stronger one, and the statistics of the intensities give it away before any structure is solved. The ratio of the mean square intensity to the square of the mean falls from two towards 1.5, and the test of Padilla and Yeates on neighbouring pairs shows the same thing without needing the twin law. Pseudo-symmetry in the real structure imitates both signatures, so the two must be separated with care.
+A twinned crystal looks like one crystal but the data are a sum from two orientations, so each measurement contains two reflections. That mixing removes the very weak reflections, because a weak one is almost always paired with a stronger one, and the statistics of the intensities give it away before any structure is solved. The ratio of the mean square intensity to the square of the mean falls from two towards 1.5, and the test of Padilla and Yeates on neighbouring pairs shows the same thing without needing the twin law. Pseudo-symmetry in the real structure can hide both signatures, because it makes the two overlapping reflections alike, so a normal ratio does not rule a twin out.
 = I_{\text{obs}}(h_1) = (1-α) I(h_1)+α I(h_2) || Twinning with fraction α
 = \frac{⟨I^2⟩}{⟨I⟩^2} = 2 \text{ (untwinned), } 1.5 \text{ (perfect twin)} || Intensity statistics
 = L = \frac{|I_1-I_2|}{I_1+I_2} || Statistic of Padilla and Yeates
@@ -125,7 +125,7 @@ A twinned crystal looks like one crystal but the data are a sum from two orienta
 @ yeates1997 padillayeates2003 rees1980 parsons2003
 ? The distribution of intensities and the L statistic, and from them whether the crystal is twinned and by how much.
 + Both standard tests are computed from the same simulated data.
-+ Shows how pseudo-symmetry imitates twinning, which is the real difficulty.
++ Shows how pseudo-symmetry hides twinning, which is the real difficulty.
 - Only twinning by merohedry is treated, not the partial overlap of non-merohedral twins.
 - Intensities are drawn from the ideal distribution rather than measured with errors.
 `);

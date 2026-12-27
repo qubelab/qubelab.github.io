@@ -15,7 +15,7 @@ Q Why is inclination, and not declination, the usual candidate for a compass in 
 - It is larger.
 - It changes less with the year.
 - It can be measured without a magnet.
-X An inclination compass reads the axis of the field, which is why reversing the vertical component confuses a bird and reversing the whole field does not.
+X An inclination compass reads the axis of the field, which is why reversing the vertical component turns a bird round and reversing the whole field does not.
 N Choose Tromsø. What is the inclination there, in degrees? || q:Place := Tromsø || Inclination I (°) || 78.6 || 3
 X {a} degrees: the field points almost straight down near the pole, and the horizontal part that a needle follows is small.
 K Three numbers, all varying over the Earth and over time. A magnetic map has to be relearned as the field drifts.
@@ -32,7 +32,7 @@ N Choose Nairobi. What is the position error east–west, in km? || q:Place := N
 X {a} km, against 24 km north–south at the same place. The east–west position is always the weak one, wherever the animal is.
 K A bicoordinate magnetic map is possible in principle and poor in one direction in practice.
 @ mag_effects#energy-comparison | A million times too small
-W The energy of an electron spin in the Earth's field is ten million times smaller than kT. Any mechanism that works must avoid thermal equilibrium altogether.
+W The energy of an electron spin in the Earth's field is millions of times smaller than kT. Any mechanism that works must avoid thermal equilibrium altogether.
 D Compare the spin energy, the hyperfine energy and the energy of a magnetite chain with kT.
 Q How can a 50 µT field change a chemical yield when its energy is 10⁻⁷ of kT?
 + The field acts on the coherent spin evolution of a pair, not on the equilibrium populations.
@@ -77,7 +77,7 @@ Q Why must a radical pair live for at least a microsecond to work as a compass?
 - Because diffusion is slow.
 X That requirement is severe: most radical pairs in solution recombine far faster.
 N Shorten the lifetime to 0.1 µs. What is the contrast, in per cent? || t:Lifetime of the pair (µs) := 0.1 || Contrast (%) || 7.7992 || 4
-X {a} per cent, well below the 19 per cent at 1 µs. In a tenth of a microsecond the Earth's field turns a spin by only a twentieth of a turn.
+X {a} per cent, well below the 19 per cent at 1 µs. In a tenth of a microsecond the Earth's field turns a spin by only a seventh of a turn.
 K Lifetime against turning time. Everything about the chemical compass follows from that comparison.
 @ mag_radical#rf-disorientation | The experiment that points at spins
 W Birds lose their orientation in a weak radio-frequency field at the frequency of a free electron spin in the Earth's field. No magnetite mechanism predicts that.

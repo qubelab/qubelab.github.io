@@ -82,7 +82,7 @@ E('helix-propensities','Which residues like to be in a helix','','Alanine makes 
  frac=p.f/100,
  /* Zimm and Bragg for a chain of n residues, by transfer matrix */
  theta=(n,s1,s2,fr)=>{let M=[[1,0],[0,1]];const mul=(A,B)=>[[A[0][0]*B[0][0]+A[0][1]*B[1][0],A[0][0]*B[0][1]+A[0][1]*B[1][1]],[A[1][0]*B[0][0]+A[1][1]*B[1][0],A[1][0]*B[0][1]+A[1][1]*B[1][1]]];
-  const Zof=d=>{let A=[[1,0],[0,1]];for(let i=0;i<n;i++){const si=(i/n<fr?s1:s2)*(1+d);A=mul(A,[[si,1],[p.sg*si,1]]);}return A[0][0]+A[0][1];};
+  const Zof=d=>{let A=[[1,0],[0,1]];for(let i=0;i<n;i++){const si=(i/n<fr?s1:s2)*(1+d);A=mul(A,[[si,1],[p.sg*si,1]]);}return A[1][0]+A[1][1];/* the residue before the chain counts as coil */};
   const e=1e-4,Z=Zof(0);return (Math.log(Zof(e))-Math.log(Zof(-e)))/(2*e)/n;},
  fHelix=theta(p.h,sRes,p.sa,frac),
  fAla=theta(p.h,p.sa,p.sa,1),
@@ -91,7 +91,7 @@ E('helix-propensities','Which residues like to be in a helix','','Alanine makes 
  best=codes.slice().sort((x,y)=>AA[x].hp-AA[y].hp)[0],
  dGres=-R*T*Math.log(sRes);
  return {metrics:[['Residue tested',a.n],['Propensity relative to alanine (kcal/mol)',a.hp],['Propagation constant of this residue',sRes],['Free energy of adding one residue (kcal/mol)',dGres],['Helix content (%)',100*fHelix],['Helix content of an all-alanine peptide (%)',100*fAla],['Residues in helix on average',fHelix*p.h],['Best helix former',AA[best].n],['Reading',fHelix>0.5?'this peptide is mostly helical':'mostly disordered, as short peptides usually are']],
- note:'Pace and Scholtz measured the whole set in a helical host peptide: alanine is the best by a nose, glycine costs about a kilocalorie per mole and proline more than three. Nucleation is the real obstacle, since starting a helix costs the equivalent of three or four residues, which is why peptides shorter than about ten residues barely form one on their own.',
+ note:'Pace and Scholtz measured the whole set in a helical host peptide: alanine is the best by a nose, glycine costs about a kilocalorie per mole and proline more than three. Nucleation is the real obstacle, since starting a helix costs about three kilocalories per mole, as much as a dozen alanines give back, which is why peptides shorter than about ten residues barely form one on their own.',
  plots:[plot('Helix content against length','Residues in the helix','Helix content',[['This peptide',ls,fs],['Chosen length',[p.h],[fHelix],'dots']],{ymin:0,ymax:1}),
   plot('Propensity of every residue','Residue','Cost relative to alanine (kcal/mol)',[['Residue',lin(0,19,20),hp,'bar']],{labels:codes.map(c=>AA[c].n)})]};});
 
@@ -100,7 +100,7 @@ E('aromatic-and-cation-pi','Rings that stick to things','','Aromatic rings stack
  p=>{const T=p.T+273.15,R=kcal,
  base={'Cation–π':-3.3,'π stacking':-2.0,'π edge-to-face':-1.5}[p.m],
  ref={'Cation–π':4.0,'π stacking':3.8,'π edge-to-face':5.0}[p.m],
- pw={'Cation–π':4,'π stacking':6,'π edge-to-face':6}[p.m],
+ pw={'Cation–π':3,'π stacking':6,'π edge-to-face':6}[p.m],
  ang=p.m==='π stacking'?Math.cos(p.a*Math.PI/180)**2:p.m==='π edge-to-face'?Math.sin(p.a*Math.PI/180)**2:1,
  screen=p.m==='Cation–π'?(10/p.e):1,
  q=p.m==='Cation–π'?p.z:1,

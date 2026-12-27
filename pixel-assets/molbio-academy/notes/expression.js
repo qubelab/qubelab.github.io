@@ -25,7 +25,7 @@ The genes for using lactose are switched off by a repressor that binds two opera
 #transcription-bursts
 A promoter switches between an active and a silent state. While it is active several messages are made, so mRNA appears in bursts and identical cells differ. Fast switching gives counts close to a Poisson distribution, slow switching with large bursts gives a long tail with a variance well above the mean.
 = \bar m = \frac{k_m}{γ_m}\frac{k_{\text{on}}}{k_{\text{on}}+k_{\text{off}}} || Mean number of messages
-= F = \frac{σ^2}{\bar m} = 1+\frac{b k_{\text{off}}}{k_{\text{off}}+γ_m} || Fano factor with burst size b
+= F = \frac{σ^2}{\bar m} = 1+\frac{k_mk_{\text{off}}}{(k_{\text{on}}+k_{\text{off}})(k_{\text{on}}+k_{\text{off}}+γ_m)} || Fano factor; close to 1 + b for rare, short bursts
 = b = \frac{k_m}{k_{\text{off}}} || Messages per burst
 @ peccoud raj golding sanchez
 ? The distribution of mRNA counts over single cells and the size of the bursts.

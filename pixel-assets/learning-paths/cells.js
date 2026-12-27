@@ -99,7 +99,7 @@ Q What happens to the speed of kinesin when the load reaches its stall force?
 - It halves.
 - It stays constant.
 - The motor detaches at once.
-X For kinesin the stall force is about 6 pN, a few times kT per nanometre.
+X For kinesin the stall force is about 6 pN, one and a half times kT per nanometre.
 N Lower the ATP to 50 µmol/L. What is the speed under a 2 pN load, in nm/s? || A:ATP (µmol/L) := 50 || Speed under this load (nm/s) || 266.67 || 4
 X {a} nm/s, about half the speed at saturating ATP: at the Michaelis constant the motor spends half its time waiting for fuel.
 K Force and fuel both limit a motor. The force–velocity curve separates them.

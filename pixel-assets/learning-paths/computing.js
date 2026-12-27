@@ -87,7 +87,7 @@ Q Why is a small J coupling a problem for a quantum gate?
 - Small couplings give the wrong rotation angle.
 - Small couplings cannot be measured.
 - It is not a problem; only the pulses matter.
-X A 5 Hz coupling needs 100 ms, which is longer than T₂ for most molecules.
+X A 5 Hz coupling needs 100 ms, which is longer than T₂ in a large molecule such as a protein.
 N Lower the coupling to 50 Hz. What is the gate time, in ms? || J:J (Hz) := 50 || Gate time (ms) || 10 || 3
 X {a} ms, four times the 2.5 ms at 200 Hz. The coupling is the clock of the gate.
 K Every two-qubit gate takes a time set by the interaction. Stronger coupling, faster gate, more crosstalk.

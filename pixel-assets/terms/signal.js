@@ -16,9 +16,9 @@ Error propagation|signal_data.html#error-propagation|The rule by which the uncer
 Fluxgate magnetometer|signal_coils.html#fluxgate|A sensor that detects a field from the asymmetry of the saturation of a driven magnetic core.
 Gradient coil|signal_coils.html#gradient-coil|A coil that adds a linear variation of the field, which encodes position in imaging.
 Hadamard transform|signal_fourier.html#hadamard-transform|A scheme that measures many channels at once in weighted combinations, gaining signal from the multiplex advantage.
-Helmholtz coil|signal_coils.html#helmholtz-coil|Two coils one radius apart, which produce a field uniform to fourth order at the centre.
+Helmholtz coil|signal_coils.html#helmholtz-coil|Two coils one radius apart, whose field near the centre changes only with the fourth power of the distance.
 Heterodyne detection|signal_detection.html#heterodyne-receiver|Mixing a signal with a local oscillator, so it can be processed at a convenient intermediate frequency.
-Johnson noise|signal_noise.html#thermal-noise|The thermal voltage noise of a resistor, 4k_BTR per hertz of bandwidth, independent of what it is made of.
+Johnson noise|signal_noise.html#thermal-noise|The thermal voltage noise of a resistor, with a mean square of 4k_BTR per hertz of bandwidth, independent of what it is made of.
 Kalman filter|signal_data.html#kalman-filter|A recursive estimator that combines a model prediction with each new measurement, weighted by their uncertainties.
 Lock-in amplifier|signal_detection.html#lock-in|A detector that multiplies the signal by a reference and averages, which keeps only a narrow band around the modulation.
 Matched filter|signal_detection.html#matched-filter|The filter shaped like the expected pulse, which gives the best signal-to-noise ratio for a known shape.
@@ -34,7 +34,7 @@ Quadrature detection|signal_detection.html#quadrature-errors|Detection of both c
 Quantization noise|signal_fourier.html#quantization|The error of rounding to the steps of a converter, equal to one step divided by √12.
 Robust fitting|signal_data.html#robust-fit|A fit that limits the influence of outliers, through a Huber loss or least absolute deviations.
 Savitzky–Golay filter|signal_data.html#savitzky-golay|Smoothing by a local polynomial fit, which preserves peak height and width better than a moving average.
-Shot noise|signal_noise.html#shot-noise|The noise of discrete arrivals, √(2eI) per hertz for a current; it sets the limit when the light is weak.
+Shot noise|signal_noise.html#shot-noise|The noise of discrete arrivals, √(2eI) per root hertz for a current; it sets the limit when the light is weak.
 Sigma-delta conversion|signal_fourier.html#sigma-delta|Oversampling with noise shaping, which pushes quantization noise out of the band of interest.
 Skin depth|signal_coils.html#skin-effect|The depth to which alternating current flows in a conductor, which raises the resistance of a coil at high frequency.
 Spectrogram|signal_fourier.html#spectrogram|A short-time Fourier transform shown as frequency against time, with a resolution trade-off set by the window.

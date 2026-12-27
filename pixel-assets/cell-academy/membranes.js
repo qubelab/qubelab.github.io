@@ -18,7 +18,7 @@ E('bilayer-capacitance','The membrane as a capacitor','','A lipid bilayer is two
  Efield=Math.abs(p.V)*1e-3/(p.d*1e-9),
  ds=lin(1.5,5,80),Cs=ds.map(d=>p.e*e0/(d*1e-9)*1e2);
  return {metrics:[['Specific capacitance (µF/cm²)',Cu],['Capacitance of the whole cell (pF)',Ctot*1e12],['Charge stored (fC)',Q*1e15],['Charges moved',ions],['Lipids in the membrane',lipids],['Charges per lipid',ions/lipids],['Field across the membrane (MV/m)',Efield/1e6],['Change in internal concentration (µmol/L)',dC],['Is the inside noticeably depleted?',dC<100?'no, the bulk concentrations hardly move':'yes, this is a very small compartment']],
- note:'A bilayer holds about one microfarad per square centimetre whatever the cell, because the thickness of the oily core hardly varies. Charging it to the resting potential moves only one ion for every few thousand lipids, which is why the potential costs so little and changes so fast.',
+ note:'A bilayer holds about one microfarad per square centimetre whatever the cell, because the thickness of the oily core hardly varies. Charging it to the resting potential moves only about one ion for every nine hundred lipids, which is why the potential costs so little and changes so fast.',
  plots:[plot('Capacitance against thickness','Thickness of the core (nm)','Specific capacitance (µF/cm²)',[['Parallel plate',ds,Cs],['This membrane',[p.d],[Cu],'dots']])]};});
 
 E('membrane-permeability','What crosses a bilayer unaided','','Small greasy molecules dissolve in the bilayer and cross it; ions and sugars do not. The rule Overton found in 1899 still predicts the rate over ten orders of magnitude.',
@@ -32,7 +32,7 @@ E('membrane-permeability','What crosses a bilayer unaided','','Small greasy mole
  vol=4/3*PI*Math.pow(Math.sqrt(p.A*1e-12/(4*PI)),3)*1e3,
  t=p.c*1e-3*vol/(flux*p.A*1e-12+1e-30),
  Ks=lin(-13,-4,100).map(x=>Math.pow(10,x)),Ps=Ks.map(K=>K*p.D*1e-8/(p.d*1e-7));
- return {metrics:[['Partition coefficient of '+p.s,K],['Permeability from the model (cm/s)',P],['Measured for '+p.s+' (cm/s)',Pmeas],['Ratio of model to measurement',P/Pmeas],['Flux at this concentration (mol m⁻² s⁻¹)',flux],['Molecules crossing per second',N],['Time to fill the cell (s)',t],['Half-time for a 10 µm cell (s)',Math.log(2)*(1e-4/6)/(P+1e-30)],['Does it need a protein?',Pmeas>1e-7?'no, it crosses the bilayer on its own':'yes, a channel or carrier is needed']],
+ return {metrics:[['Partition coefficient of '+p.s,K],['Permeability from the model (cm/s)',P],['Measured for '+p.s+' (cm/s)',Pmeas],['Ratio of model to measurement',P/Pmeas],['Flux at this concentration (mol m⁻² s⁻¹)',flux],['Molecules crossing per second',N],['Time to fill the cell (s)',t],['Half-time for a 10 µm cell (s)',Math.log(2)*(1e-3/6)/(P+1e-30)],['Does it need a protein?',Pmeas>1e-7?'no, it crosses the bilayer on its own':'yes, a channel or carrier is needed']],
  note:'Permeability is how much solute dissolves in the oil times how fast it moves there, divided by the thickness. Over nine decades of partition coefficient the measured permeabilities follow that line, which is why an ion, with a partition coefficient near 10⁻¹³, needs a protein.',
  plots:[plot('Overton rule','log₁₀ partition coefficient','log₁₀ permeability (cm/s)',[['Model',Ks.map(Math.log10),Ps.map(Math.log10)],['Measured solutes',Object.values(lib).map(v=>Math.log10(v[0])),Object.values(lib).map(v=>Math.log10(v[1])),'dots'],['This solute',[Math.log10(K)],[Math.log10(P)],'dots']])]};});
 

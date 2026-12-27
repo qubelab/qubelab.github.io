@@ -23,7 +23,7 @@ Only ribosomes make ribosomes, so a cell that grows twice as fast must devote tw
 - Inactive ribosomes are summarised in one share.
 - Other machinery that also limits growth is left out.
 #cell-cycle-control
-A dividing cell must on average double in size, otherwise the population drifts. Three rules do this: divide above a fixed size, divide after a fixed time, or add a fixed amount before dividing. Only the last two agree with the slope of one half seen between birth size and division size in bacteria, and the adder corrects a wrong size over several generations rather than at once.
+A dividing cell must on average double in size, otherwise the population drifts. Three rules do this: divide above a fixed size, divide after a fixed time, or add a fixed amount before dividing. Only the last agrees with the slope of one half seen in bacteria between the birth sizes of mother and daughter; the fixed size gives zero and the fixed time gives one. The adder corrects a wrong size over several generations rather than at once.
 = x_{d} = x_b+Δ || The adder rule
 = \text{corr}(x_b,x_b') = \frac{1}{2} || Correction per generation for the adder
 = \text{CV} = \frac{σ_Δ}{\sqrt{3}\,\bar Δ} || Spread of the sizes
@@ -36,7 +36,7 @@ A dividing cell must on average double in size, otherwise the population drifts.
 #receptor-occupancy
 Binding follows a simple curve whose middle sits at the dissociation constant, but the answer of the cell can be much more sensitive, because the machinery behind the receptor saturates. If ten percent of the receptors give the full answer, the dose for half the answer lies well below the binding constant, and ninety percent of the receptors are spare.
 = θ = \frac{[L]}{[L]+K_D} || Receptors occupied
-= \text{EC}_{50} = K_D\frac{q}{1-q} || Dose for half the answer with a threshold q
+= \text{EC}_{50} = K_D\frac{q/2}{1-q/2} || Dose for half the answer when a share q of the receptors gives all of it
 = \text{answer} = \text{min}(1,\frac{θR}{R_{\text{needed}}}) || Answer with spare receptors
 @ stephenson blackleff kenakin ariens
 ? The share of occupied receptors and the answer of the cell at the same dose.

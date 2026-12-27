@@ -75,7 +75,7 @@ Factoring is reduced to finding the period of modular powers. Phase estimation g
 @ shor1997 vandersypen2001
 ? The factors of a number, through its order.
 + Exponential advantage over the best known classical methods.
-- Needs millions of physical qubits for real keys.
+- Needs of the order of a million physical qubits for real keys.
 - Demonstrations use tiny numbers.
 #vqe
 A parameterized circuit prepares trial states and a classical optimizer lowers the measured energy. The variational principle guarantees an upper bound.

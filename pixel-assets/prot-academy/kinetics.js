@@ -21,7 +21,7 @@ E('two-state-kinetics','Folding and unfolding as one step','','If a protein has 
  plots:[plot('Relaxation','Time (s)','Unfolded fraction',[['This jump',ts,ys],['Equilibrium',ts,ts.map(()=>eqU),'dash'],['This time',[p.t],[now],'dots']],{ymin:0,ymax:1}),
   plot('The same on a logarithmic scale','log₁₀ time (s)','Unfolded fraction',[['This jump',lin(-6,2,81),lin(-6,2,81).map(l=>eqU+(start-eqU)*Math.exp(-kobs*Math.pow(10,l)))]],{ymin:0,ymax:1})]};});
 
-E('chevron-plot','The chevron','','Plot the logarithm of the measured rate against denaturant and you get a V on its side. The two arms give the folding and unfolding rates and their slopes say how much surface the transition state has already buried.',
+E('chevron-plot','The chevron','','Plot the logarithm of the measured rate against denaturant and you get a V. The two arms give the folding and unfolding rates and their slopes say how much surface the transition state has already buried.',
  'f:Folding rate in water (per s):2000:1:1e7;u:Unfolding rate in water (per s):0.1:1e-7:100;a:Slope of the folding arm (per mol/L):1.6:0.1:3;b:Slope of the unfolding arm (per mol/L):0.5:0.05:2;c:Denaturant (mol/L):2:0:8;r:Rollover above (mol/L):0:0:8;T:Temperature (°C):25:0:60',
  p=>{const RT=R*T0(p.T),
  kfold=c=>p.f*Math.exp(-p.a*c)*(p.r>0&&c<p.r?Math.exp(-0.3*(p.r-c)):1),
@@ -65,10 +65,10 @@ E('contact-order','Topology sets the speed','','Proteins whose contacts are all 
  logk=p.b+p.a*rco,
  k=Math.pow(10,logk),
  tau=1/k,
- speed=1e6/p.n,                                       /* the n/100 µs speed limit */
+ speed=1e8/p.n,                                       /* the n/100 µs speed limit */
  ratio=k/speed,
  cs=lin(5,35,61),ks=cs.map(x=>p.b+p.a*x),
- ns=lin(30,400,60),ss=ns.map(x=>Math.log10(1e6/x)),
+ ns=lin(30,400,60),ss=ns.map(x=>Math.log10(1e8/x)),
  absCO=rco/100*p.n;
  return {metrics:[['Relative contact order (%)',rco],['Absolute contact order (residues)',absCO],['Predicted folding rate (per s)',k],['log₁₀ of the rate',logk],['Folding time',tau<1e-3?(tau*1e6).toPrecision(3)+' µs':tau<1?(tau*1e3).toPrecision(3)+' ms':tau.toPrecision(3)+' s'],['Speed limit for this size (per s)',speed],['Fraction of the speed limit (%)',100*ratio],['Residues',p.n],['Reading',ratio>0.3?'close to the speed limit, so this protein folds downhill or nearly so':'well below the speed limit, so there is a real barrier']],
  note:'Plaxco, Simons and Baker found that the logarithm of the folding rate falls almost linearly with relative contact order across unrelated proteins, while chain length hardly matters. Helical proteins with their local contacts sit at the fast end and β sandwiches at the slow end, and the famous microsecond folders are all helical bundles.',

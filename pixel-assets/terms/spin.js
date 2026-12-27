@@ -66,7 +66,7 @@ Karplus equation|nmr_biomolecular.html#hnha|Relation between a three-bond J coup
 Kramers doublet|epr_cw.html#parallel-mode|Pair of levels that stays degenerate without a field, for half-integer spin.
 Larmor frequency|nmr_fundamentals.html#one-pulse|Precession frequency of a spin in a field.
 Leakage|qis_characterization.html#drag|Loss of population to levels outside the qubit.
-LFE|spin_chemistry.html#low-field-effect|Low-field effect, the rise in reaction yield in a field weaker than the hyperfine coupling.
+LFE|spin_chemistry.html#low-field-effect|Low-field effect, a change of the reaction yield in a field weaker than the hyperfine coupling, opposite to that in stronger fields.
 MARY|spin_chemistry.html#mary|Magnetic field effect on reaction yield.
 MAS|nmr_solids.html#mas|Magic-angle spinning at 54.74°.
 MFE|spin_chemistry.html#mary|Magnetic field effect.

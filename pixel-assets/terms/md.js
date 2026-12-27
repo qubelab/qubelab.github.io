@@ -40,7 +40,7 @@ Steered molecular dynamics|md_freeenergy.html#steered-md|Pulling a system along 
 Surface hopping|md_quantum.html#surface-hopping|Non-adiabatic dynamics in which a trajectory jumps between electronic surfaces with a probability from their coupling.
 Thermodynamic integration|md_freeenergy.html#thermodynamic-integration|A free energy from integrating ⟨∂H/∂λ⟩ along a path between two states.
 tICA|md_analysis.html#tica|A transformation that finds the slowest coordinates of a trajectory rather than the widest ones.
-Time step|md_integrators.html#time-step|The integration interval; it must be short compared with the fastest vibration, typically 1–2 fs with constrained bonds.
+Time step|md_integrators.html#time-step|The integration interval; it must be short compared with the fastest vibration, typically 1 fs, or 2 fs with constrained bonds.
 Umbrella sampling|md_freeenergy.html#umbrella-sampling|Biased windows along a coordinate, recombined by WHAM into one free energy profile.
 Velocity Verlet|md_integrators.html#harmonic-integrators|The standard integrator of molecular dynamics: time-reversible, symplectic and cheap.
 Virial|md_ensembles.html#pressure|The sum of r·F over the pairs, from which the pressure of a simulation is calculated.

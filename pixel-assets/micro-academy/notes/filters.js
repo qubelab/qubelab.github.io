@@ -107,7 +107,7 @@ Averaging n independent pictures of the same scene reduces the noise by the squa
 - Needs a sample that does not move or bleach between frames.
 - The total light, and therefore the total damage, is the same as one long exposure.
 #variance-stabilisation
-Poisson noise grows with brightness, which breaks every method that assumes a single noise level. The Anscombe transform, twice the square root of the counts plus three eighths, turns it into noise of roughly constant spread of one, so ordinary filters can be applied and the result transformed back with the exact unbiased inverse. For mixed Poisson and Gaussian noise the generalised version includes the read noise, and below about half a photon per pixel no transform works and a Poisson method must be used directly.
+Poisson noise grows with brightness, which breaks every method that assumes a single noise level. The Anscombe transform, twice the square root of the counts plus three eighths, turns it into noise of roughly constant spread of one, so ordinary filters can be applied and the result transformed back with the exact unbiased inverse. For mixed Poisson and Gaussian noise the generalised version includes the read noise, and below about four photons per pixel the spread is no longer constant and a Poisson method must be used directly.
 = A(x) = 2\sqrt{x + \frac{3}{8}} || Anscombe transform
 = A_{g}(x) = \frac{2}{g}\sqrt{gx + \frac{3}{8}g^2 + σ^2} || The generalised form
 = \text{var}(A(x)) ≈ 1 || Spread after the transform

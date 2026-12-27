@@ -33,7 +33,7 @@ E('dead-time','Adding up the dead time','','Dead time is not one number but a su
   plot('Dead time against quality factor','Loaded quality factor (log₁₀)','Dead time (ns)',[['This spectrometer',x,x.map(u=>(10**u)/(PI*f0)*Math.log(10**(p.r/20))*1e9+p.l+p.a+p.d)],['The decay you want',[1,5],[p.T,p.T],'dash'],['Now',[L10(p.Q)],[tot],'dots']],{ymin:0})]};});
 
 /* ---- 03 power and heat --------------------------------------------------------------------------------- */
-E('duty-and-heat','Pulse power, average power and what it heats','','A kilowatt for forty nanoseconds is a milliwatt on average, and the two numbers answer different questions. One decides the turning angle, the other decides whether anything melts.',
+E('duty-and-heat','Pulse power, average power and what it heats','','A kilowatt for forty nanoseconds, a thousand times a second, is forty milliwatts on average, and the two numbers answer different questions. One decides the turning angle, the other decides whether anything melts.',
 'P:Pulse power (W):1000:0.001:100000;w:Pulse length (ns):12:1:1000000;n#:Pulses in the sequence:2:1:4096;r:Repetition rate (Hz):1000:0.001:1000000;Q:Loaded quality factor:100:1:1000000;f:Frequency (GHz):9.5:0.001:300;V:Volume of the resonator (mm³):50:0.001:1000000;m:Loss in the sample (fraction):0.05:0:0.9;k:Conversion efficiency at the sample (fraction):0.15:0.01:1',
  p=>{const duty=p.n*p.w*1e-9*p.r,avg=p.P*duty,heat=avg*p.m;
  const f0=p.f*1e9,V=p.V*1e-9,B1=p.k*.5*Math.sqrt(2*MU0*p.Q*p.P/(TAU*f0*V));

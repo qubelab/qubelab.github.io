@@ -23,7 +23,7 @@ A microtubule does not settle at a length. It grows steadily, switches without w
 - Nucleation at a centrosome is replaced by renucleating from zero length.
 - The GTP cap is implicit in the rate constants rather than modelled.
 #treadmilling
-If the two ends of a filament have different critical concentrations, there is a range between them in which one end gains subunits while the other loses them, and the filament keeps its length while material flows through it from end to end. The energy comes from hydrolysis after the subunit has been added, which makes the two ends chemically different; without it the second law would forbid the flux. The rate is slow, under a subunit a second, but a lamellipodium has enough filaments for the network to advance micrometres a minute.
+If the two ends of a filament have different critical concentrations, there is a range between them in which one end gains subunits while the other loses them, and the filament keeps its length while material flows through it from end to end. The energy comes from hydrolysis after the subunit has been added, which makes the two ends chemically different; without it the second law would forbid the flux. The rate is slow, under a subunit a second or about a tenth of a micrometre a minute. The networks of a lamellipodium move ten times faster or more because cofilin, profilin and other proteins speed up the cycle.
 = c_{\text{ss}} = \frac{k_{\text{off}}^++k_{\text{off}}^-}{k_{\text{on}}^++k_{\text{on}}^-} || Steady-state concentration
 = J = k_{\text{on}}^+c_{\text{ss}}-k_{\text{off}}^+ || Treadmilling flux
 = t_{\text{transit}} = \frac{L}{Jd} || Time for a subunit to pass through
@@ -45,7 +45,7 @@ A filament can push without a motor. Thermal motion of the membrane occasionally
 - The elastic Brownian ratchet, in which the filament itself bends, is not treated.
 - Attachment of the filament tip to the membrane is ignored.
 #motor-force-velocity
-A motor steps fastest with nothing to pull and stops at its stall force, and the shape between those limits says how the chemistry and the mechanics are coupled. Kinesin stalls near six piconewtons and takes eight-nanometre steps, so one step does about fifty piconewton-nanometres of work at half stall, a quarter of what a molecule of ATP provides. The speed saturates with ATP exactly as an enzyme does, with a Michaelis constant near fifty micromolar, well below the millimolar concentration in a cell.
+A motor steps fastest with nothing to pull and stops at its stall force, and the shape between those limits says how the chemistry and the mechanics are coupled. Kinesin stalls near six piconewtons and takes eight-nanometre steps, so one step at half stall does about twenty-five piconewton-nanometres of work, a quarter of what a molecule of ATP provides. The speed saturates with ATP exactly as an enzyme does, with a Michaelis constant near fifty micromolar, well below the millimolar concentration in a cell.
 = v(F) = v_0(1-\frac{F}{F_{\text{stall}}}) || Linear force and velocity relation
 = v([\text{ATP}]) = v_{max}\frac{[\text{ATP}]}{K_m+[\text{ATP}]} || Michaelis dependence
 = P = Fv || Mechanical power

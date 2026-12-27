@@ -75,7 +75,7 @@ E('voltage-gating','A sensor that feels the field','','Voltage-gated channels ca
  Qmax=p.z*1.602176634e-19,
  dPo=p.z/vt*.25;
  return {metrics:[['Open probability at this voltage',po],['Half-activation voltage (mV)',p.h],['Gating charges',p.z],['Voltage for an e-fold change (mV)',slope],['Voltage for a ten-fold change (mV)',tenfold],['Steepest slope (per mV)',dPo],['Conductance now (nS)',p.g*po],['Current now (pA)',I],['Charge moved per channel (10⁻¹⁹ C)',Qmax*1e19],['Reading',p.z>3?'a steep sensor: a few millivolts change everything':'a shallow sensor: activation is gradual']],
- note:'The Boltzmann curve of open probability against voltage has a steepness set by the gating charge: four charges give an e-fold change every seven millivolts at room temperature. The current curve is that probability times the driving force, which is why it turns over near the reversal potential.',
+ note:'The Boltzmann curve of open probability against voltage has a steepness set by the gating charge: four charges give an e-fold change about every six millivolts at room temperature. The current curve is that probability times the driving force, which is why it turns over near the reversal potential.',
  plots:[plot('Activation curve','Membrane potential (mV)','Open probability',[['Boltzmann',vs,vs.map(Po)],['This voltage',[p.V],[po],'dots']]),
   plot('Current against voltage','Membrane potential (mV)','Current (pA)',[['Whole-cell current',vs,iv],['Zero',vs,vs.map(()=>0),'dash']])]};});
 
@@ -152,13 +152,13 @@ E('patch-clamp-recording','What a patch clamp can resolve','','The limit of a re
  p=>{const T=p.T+273.15,kT=1.380649e-23*T,
  B=p.B*1e3,
  iSeal=Math.sqrt(4*kT*B/(p.R*1e9))*1e12,          /* pA RMS */
- iDiel=Math.sqrt(4*kT*2*PI*p.C*1e-12*B*B*.02)*1e12,
+ iDiel=Math.sqrt(4*kT*PI*p.C*1e-12*B*B*.02)*1e12,
  iTot=Math.hypot(iSeal,iDiel),
  snr=p.i/iTot,
  rise=.34/B*1e6,                                   /* µs */
  tauCell=p.r*1e6*p.c*1e-12*1e6,                    /* µs of series charging */
  err=100*p.r/(p.r+p.R*1e3),
- Bs=lin(.1,50,80),ns=Bs.map(b=>Math.hypot(Math.sqrt(4*kT*b*1e3/(p.R*1e9))*1e12,Math.sqrt(4*kT*2*PI*p.C*1e-12*Math.pow(b*1e3,2)*.02)*1e12));
+ Bs=lin(.1,50,80),ns=Bs.map(b=>Math.hypot(Math.sqrt(4*kT*b*1e3/(p.R*1e9))*1e12,Math.sqrt(4*kT*PI*p.C*1e-12*Math.pow(b*1e3,2)*.02)*1e12));
  return {metrics:[['Thermal noise of the seal (pA RMS)',iSeal],['Noise from the pipette capacitance (pA RMS)',iDiel],['Total noise (pA RMS)',iTot],['Single-channel current (pA)',p.i],['Signal over noise',snr],['Rise time of the filter (µs)',rise],['Charging time of the cell (µs)',tauCell],['Voltage error from the series resistance (%)',err],['Seal resistance (GΩ)',p.R],['Verdict',snr>3?'single channels are resolved':'the seal or the bandwidth is not good enough']],
  note:'Johnson noise falls as the square root of the seal resistance, which is why a gigaohm seal was the step that made single-channel recording possible, and rises as the square root of the bandwidth, so every recording trades time resolution against noise. The series resistance of the pipette costs voltage whenever the current is large.',
  plots:[plot('Noise against bandwidth','Bandwidth (kHz)','Noise (pA RMS)',[['Total noise',Bs,ns],['Single-channel current',Bs,Bs.map(()=>p.i),'dash'],['This setting',[p.B],[iTot],'dots']])]};});

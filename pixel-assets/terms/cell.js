@@ -5,7 +5,7 @@ ATP synthase|cell_energetics.html#atp-synthase|The rotary motor that makes ATP f
 Cable equation|cell_excitability.html#cable-and-length-constant|The equation for voltage spread along a process, with a length constant set by membrane and axial resistance.
 Cell cortex|cell_mechanics.html#cortical-tension|The actin layer under the membrane whose tension keeps a cell round.
 Chemiosmosis|cell_energetics.html#proton-motive-force|Energy storage in a proton gradient across a membrane, used to drive ATP synthesis and transport.
-Cooperative gating|cell_channels.html#voltage-gating|The dependence of channel opening on voltage, whose steepness gives the effective gating charge.
+Voltage gating|cell_channels.html#voltage-gating|The dependence of channel opening on voltage, whose steepness gives the effective gating charge.
 Cytoplasmic crowding|cell_transport.html#crowding-and-binding|The high total concentration of macromolecules in a cell, which slows diffusion and favours binding.
 Donnan equilibrium|cell_membranes.html#donnan-equilibrium|The ion imbalance and potential caused by charged molecules that cannot cross the membrane.
 Dwell time|cell_channels.html#dwell-times|The time a channel stays in one conductance state, whose distribution reveals the number of states.
@@ -19,7 +19,7 @@ Mechanosensing|cell_mechanics.html#mechanosensing|The conversion of force into a
 Membrane capacitance|cell_membranes.html#bilayer-capacitance|About 1 µF per square centimetre for a lipid bilayer, which sets how fast a membrane charges.
 Membrane tension|cell_mechanics.html#membrane-tension|The force per unit length in a bilayer, which couples shape, trafficking and channel gating.
 Michaelis-type transport|cell_membranes.html#carrier-transport|Carrier-mediated transport that saturates with concentration, unlike a channel whose flux stays proportional.
-Nernst potential|cell_membranes.html#nernst-potential|The equilibrium potential of one ion, 61 mV per decade of concentration ratio at body temperature.
+Nernst potential|cell_membranes.html#nernst-potential|The equilibrium potential of one ion, 61 mV per decade of concentration ratio at body temperature for a single charge.
 Noise analysis|cell_channels.html#channel-noise-analysis|The estimation of single-channel current and channel number from the variance of a macroscopic current.
 Patch clamp|cell_channels.html#patch-clamp-recording|The technique that records currents through one or all channels of a cell with a glass pipette seal.
 Phase separation|cell_transport.html#phase-separation|The demixing of molecules into droplets inside a cell, which concentrates reactions without a membrane.

@@ -38,7 +38,7 @@ const vol=(n,nz)=>new Float64Array(n*n*nz),V=(a,n,z,i,j)=>a[(z*n+i)*n+j],
 const fitLine=(x,y)=>{const mx=mean(x),my=mean(y);let sxy=0,sxx=0;for(let i=0;i<x.length;i++){sxy+=(x[i]-mx)*(y[i]-my);sxx+=(x[i]-mx)**2;}
  const b=sxy/(sxx||1);return {b,a:my-b*mx};};
 
-E('z-stacks-and-sampling','Stepping through the sample','','A stack is a sampled volume, and the step in depth has its own Nyquist limit, usually around a fifth of a micrometre.',
+E('z-stacks-and-sampling','Stepping through the sample','','A stack is a sampled volume, and the step in depth has its own Nyquist limit, usually between a tenth and a third of a micrometre.',
  'dz:Step in depth (nm):300:50:1500;na:Numerical aperture:1.2:0.4:1.49;ni:Refractive index:1.33:1:1.6;px:Pixel in the sample (nm):100:30:300;rad:Radius of the objects (µm):0.6:0.2:2;ph#:Photons:500:50:3000;n#:Picture size:64:48:96;S#:Random seed:1:1:999',p=>{
  const r=rng(p.S),n=p.n,px=p.px/1000,dz=p.dz/1000,lam=.52,
   fwXY=.51*lam/p.na,fwZ=1.77*p.ni*lam/(p.na*p.na), /* the usual widefield estimates */
@@ -48,7 +48,7 @@ E('z-stacks-and-sampling','Stepping through the sample','','A stack is a sampled
  const t=ballsIn(n,nz,balls,true),bl=blur3(t,n,nz,sxy,sz),mx=peak(bl)||1,
   st=Float64Array.from(bl,v=>v/mx);
  const stn=vol(n,nz);for(let i=0;i<stn.length;i++){const ph=st[i]*p.ph+15;stn[i]=100+ph+Math.sqrt(ph+4)*r.normal();}
- const nyqZ=lam/(4*p.ni*(1-Math.cos(Math.asin(Math.min(.999,p.na/p.ni)))))*1000, /* the usual axial Nyquist step */
+ const nyqZ=lam/(2*p.ni*(1-Math.cos(Math.asin(Math.min(.999,p.na/p.ni)))))*1000, /* the usual axial Nyquist step */
   nyqXY=lam/(4*p.na)*1000;
  /* how well the shape is recovered along the axis at this step */
  const prof=idx(nz).map(z=>V(st,n,z,Math.round(n/2),Math.round(n/2))),
@@ -60,7 +60,7 @@ E('z-stacks-and-sampling','Stepping through the sample','','A stack is a sampled
   ['Ratio, along over across',fwZ/fwXY],['Slices in the stack',nz],
   ['Points across the axial spot',fwZ*1000/p.dz],['Width of the object along the axis, measured (nm)',measZ],
   ['Voxel, is it a cube?',dz/px]],
- note:'The axial width of the spot is two to four times the lateral one, so the stack must be stepped finely in depth even though the structures look coarser there. The Nyquist step is the wavelength over four times the index times one minus the cosine of the half angle, which for a good oil lens is about a hundred and twenty nanometres; a step of half a micrometre, often chosen to save time, under-samples badly and makes every object look taller and smoother than it is. Voxels are usually not cubes, and every three dimensional measurement must take account of that.',
+ note:'The axial width of the spot is two to four times the lateral one, so the stack must be stepped finely in depth even though the structures look coarser there. The Nyquist step is the wavelength over twice the index times one minus the cosine of the half angle, which for a good oil lens is a little under three hundred nanometres in widefield, and half of that in a confocal microscope; a step of half a micrometre, often chosen to save time, under-samples badly and makes every object look taller and smoother than it is. Voxels are usually not cubes, and every three dimensional measurement must take account of that.',
  plots:[plot('Brightness through the middle, along the axis','Depth (µm)','Brightness',[['Measured',idx(nz).map(z=>z*dz),prof],['Half height',[0,(nz-1)*dz],[peak(prof)/2,peak(prof)/2],'dash']],{}),
   plot('Spot width against numerical aperture','Numerical aperture','Width (nm)',(()=>{const as=lin(.4,1.45,20);
    return [['Along the axis',as,as.map(q=>1770*p.ni*lam/(q*q)/1000*1000)],['Across',as,as.map(q=>510*lam/q)],['This lens',[p.na,p.na],[0,1770*p.ni*lam/(p.na*p.na)],'dash']];})(),{})],
@@ -88,7 +88,7 @@ E('axial-resolution','Blunt along the axis','','The same lens separates two obje
   ['Resolution across (nm)',limXY],['Resolution along the axis (nm)',limZ],
   ['Ratio of the two',limZ/limXY],
   ['Contrast of the dip between them',contrast],['Separated at a dip of 0.26?',contrast>.26?1:0],
-  ['Depth of field, 2nλ/NA² (nm)',2*p.ni*lam/(p.na*p.na)*1000],
+  ['Depth of field, nλ/NA² (nm)',p.ni*lam/(p.na*p.na)*1000],
   ['Step used in this direction (nm)',stepNm],['Points between the two objects',p.sep/stepNm]],
  note:'The axial width of the point spread function goes as the index times the wavelength over the square of the numerical aperture, while the lateral width goes as the wavelength over the aperture, so the ratio of the two grows as the aperture falls: a dry lens of aperture 0.6 is five or six times worse along the axis than across it. Two objects half a micrometre apart in depth therefore merge where the same pair side by side are clearly separate, and any claim about an object being above or below another needs that distance to be compared with the axial limit, not the lateral one.',
  plots:[plot('The profile joining the two objects','Position (nm)','Counts',[['Measured',idx(prof.length).map(i=>(i-prof.length/2)*stepNm),prof],['Dip',[(0-prof.length/2)*stepNm,(prof.length/2)*stepNm],[dip,dip],'dash']],{}),

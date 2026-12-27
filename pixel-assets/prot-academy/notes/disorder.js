@@ -34,7 +34,7 @@ An unfolded or disordered protein is a polymer, and its size follows a scaling l
 - A single scaling exponent cannot describe a chain with both compact and expanded parts.
 - Sequence patterning, which matters for charged chains, enters only through the net charge.
 #coupled-folding-and-binding
-Many disordered regions fold only when they meet their partner, and the folding is paid for out of the binding energy. Two or three kilocalories per mole turns a nanomolar interaction into a micromolar one without changing the interface at all, which is how the same short motif can be read specifically and still let go in seconds. That combination, high specificity with low affinity, is what signalling needs and what a preformed rigid interface cannot easily give. Whether the chain folds before or after it binds changes the on rate rather than the affinity, and fly-casting makes the disordered route the faster one.
+Many disordered regions fold only when they meet their partner, and the folding is paid for out of the binding energy. About four kilocalories per mole turns a nanomolar interaction into a micromolar one without changing the interface at all, which is how the same short motif can be read specifically and still let go in seconds. That combination, high specificity with low affinity, is what signalling needs and what a preformed rigid interface cannot easily give. Whether the chain folds before or after it binds changes the on rate rather than the affinity, and fly-casting makes the disordered route the faster one.
 = K_d^{obs} = K_d^{folded}exp(\frac{ΔG_{fold}}{RT}) || Affinity reduced by the price of folding
 = k_{off} = k_{on}K_d || Lifetime from the two rates
 = ΔG_{bind} = RT ln K_d || Binding free energy

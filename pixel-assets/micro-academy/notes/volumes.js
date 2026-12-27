@@ -1,8 +1,8 @@
 /* Theory, equations and reference keys: volumes, registration and reproducibility. */
 QSeq.notes(String.raw`
 #z-stacks-and-sampling
-The axial width of the spot is two to four times the lateral one, so a stack must be stepped finely in depth even though structures look coarser there. The Nyquist step is the wavelength over four times the index times one minus the cosine of the half angle, about a hundred and twenty nanometres for a good oil lens; a step of half a micrometre under-samples badly and makes every object look taller and smoother than it is. Voxels are rarely cubes.
-= Δz ≤ \frac{λ}{4n(1 - \text{cos}α)} \quad \text{sin}α = \frac{\text{NA}}{n} || Axial Nyquist step
+The axial width of the spot is two to four times the lateral one, so a stack must be stepped finely in depth even though structures look coarser there. The Nyquist step is the wavelength over twice the index times one minus the cosine of the half angle, a little under three hundred nanometres for a good oil lens in widefield and half of that in a confocal microscope; a step of half a micrometre under-samples badly and makes every object look taller and smoother than it is. Voxels are rarely cubes.
+= Δz ≤ \frac{λ}{2n(1 - \text{cos}α)} \quad \text{sin}α = \frac{\text{NA}}{n} || Axial Nyquist step in widefield; half of this in a confocal microscope
 = d_z ≈ \frac{1.77nλ}{\text{NA}^2} || Axial width of the spot
 = \frac{d_z}{d_{xy}} ≈ \frac{3.5n}{\text{NA}} || Why depth is the weak direction
 @ pawley2006 heintzmann2006 shannon1949 jonkman2020
@@ -15,7 +15,7 @@ The axial width of the spot is two to four times the lateral one, so a stack mus
 The axial width goes as the index times the wavelength over the square of the numerical aperture, while the lateral width goes as the wavelength over the aperture, so the ratio grows as the aperture falls: a dry lens of aperture 0.6 is five or six times worse along the axis than across it. Two objects half a micrometre apart in depth merge where the same pair side by side are clearly separate, so any claim about one structure lying above another needs the axial limit.
 = d_{xy} ≈ \frac{0.51λ}{\text{NA}} || Across
 = d_z ≈ \frac{1.77nλ}{\text{NA}^2} || Along the axis
-= \text{DOF} = \frac{2nλ}{\text{NA}^2} || Depth of field
+= \text{DOF} ≈ \frac{nλ}{\text{NA}^2} || Depth of field
 @ born1999 pawley2006 wilson2011 cole2011
 ? The dip between two objects against their distance, in each direction.
 + The same pair of objects is measured both ways, so the ratio is direct.

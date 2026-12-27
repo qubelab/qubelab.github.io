@@ -61,7 +61,7 @@ If the field acts on the pair made by light, it must be on during the light. If 
 - The growth of plants varies strongly, so many plants are needed.
 - Plant responses to weak fields have been hard to reproduce.
 #fluorescence-field
-Excited flavin glows or forms a radical pair. Molecules that wait as separated radicals cannot be excited again and are dark. A field changes the number of these dark molecules, and the glow follows. In human cells the autofluorescence fell by up to a few per cent in fields of some millitesla.
+Excited flavin glows or forms a radical pair. Molecules that wait as separated radicals cannot be excited again and are dark. A field changes the number of these dark molecules, and the glow follows. In human cells the autofluorescence fell by up to a few per cent in fields of up to 25 mT.
 = F ∝ \frac{1}{1+k_{\text{ex}}Φ_{\text{esc}}(B)τ_{\text{r}}} || Fluorescence with waiting radicals of the lifetime τ_r
 = Φ_{\text{esc}}(B) = Φ_0(1+m\frac{B^2}{B^2+B_{1/2}^2}) || Escape against the field
 = \frac{δF}{F} = \frac{1}{\sqrt{N}} || Counting error for N photons

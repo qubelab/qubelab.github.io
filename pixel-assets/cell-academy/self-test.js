@@ -400,11 +400,11 @@ require('../spin-academy/academy-test.js')(__dirname,['membranes','channels','ex
   ok('The track is far from straight',straight<0.6);
   const [,,,,,,drift]=M('cell-migration',{S:1,P:20,t:240,n:80,g:30,d:0,s:7},'Speed','Persistence','Path','Net','Straightness','Random motility','Mean displacement');
   ok('A gradient biases the displacement',Math.abs(drift)>0.02);});
- T('turgor-and-wall',()=>{const [P,atm,hoop,axial,,bp,sf]=M('turgor-and-wall',{c:600,o:100,T:25,r:1,h:30,E:0.5,s:100},'Turgor pressure','In atmospheres','Hoop stress','Stress along','Strain','Pressure that would burst','Safety factor');
+ T('turgor-and-wall',()=>{const [P,atm,hoop,axial,,bp,sf]=M('turgor-and-wall',{c:600,o:100,T:25,r:1,h:30,E:0.5,s:100},'Turgor pressure','In atmospheres','Hoop stress in the wall','Hoop stress if the cell is a rod','Strain','Pressure that would burst','Safety factor');
   near('Π = RTΔc, kPa',P,500*8.314462618*298.15*1e-3,1e-6);
   near('In atmospheres',atm,P*1e3/101325,1e-6);
   near('Hoop stress = Pr/2h, MPa',hoop,P*1e3*1e-6/(2*30e-9)*1e-6,1e-6);
-  near('Axial stress is half the hoop stress',axial,hoop/2,1e-9);
+  near('A rod of the same radius carries Pr/h, twice as much',axial,2*hoop,1e-9);
   near('Safety factor = strength/stress',sf,100/hoop,1e-6);});
  T('mechanosensing',()=>{const [w,,po,half,efold]=M('mechanosensing',{s:3,A:20,G:15,T:37,F:5,x:10,u:20},'Work done by the tension','Free energy of opening','Open probability','Tension for half','Tension for an e-fold');
   const kT=1.380649e-23*310.15;

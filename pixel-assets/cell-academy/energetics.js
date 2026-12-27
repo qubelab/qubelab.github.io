@@ -116,11 +116,11 @@ E('free-energy-of-atp','What ATP is really worth','','The textbook thirty kilojo
  ds=lin(1,1000,80),gs=ds.map(d=>p.G+RT*Math.log((d*1e-6*p.i*1e-3)/(p.a*1e-3))),
  charge=p.a/(p.a+p.d*1e-3);
  return {metrics:[['Mass-action ratio',Q],['Free energy of hydrolysis (kJ/mol)',dG],['Standard free energy (kJ/mol)',p.G],['Extra from the concentrations (kJ/mol)',dG-p.G],['Equilibrium constant',eq],['How far from equilibrium (times)',away],['Energy in units of kT',perAtp],['Energy charge of the pool',charge],['Reading',dG<-50?'the pool is held far from equilibrium, as in a living cell':'the pool is running down towards equilibrium']],
- note:'Holding the ATP to ADP ratio at a hundred thousand to one is what makes hydrolysis worth around fifty-seven kilojoules per mole, some twenty-two times the thermal energy. That margin is why a single molecule of ATP can drive a motor step of eight nanometres against several piconewtons.',
+ note:'Holding ATP at a hundred times the ADP, billions of times further than equilibrium would allow, is what makes hydrolysis worth around fifty-seven kilojoules per mole, some twenty-two times the thermal energy. That margin is why a single molecule of ATP can drive a motor step of eight nanometres against several piconewtons.',
  plots:[plot('Free energy against ADP','ADP (µmol/L)','Free energy (kJ/mol)',[['Hydrolysis',ds,gs],['Standard value',ds,ds.map(()=>p.G),'dash'],['This cell',[p.d],[dG],'dots']])]};});
 
-E('atp-budget','What a cell spends its ATP on','','A cell makes and spends its own weight in ATP every day. Knowing where it goes explains why the sodium pump and protein synthesis are the first things to stop when oxygen runs out.',
- 'v:Volume of the cell (µm³):2000:100:50000;a:ATP concentration (mmol/L):3:0.5:10;t:Turnover of the pool (per minute):60:1:600;p:Spent on the sodium pump (%):40:0:80;s:Spent on protein synthesis (%):30:0:80;g:Glucose used (amol/s):200:1:2000;o:ATP per glucose:30:2:38',
+E('atp-budget','What a cell spends its ATP on','','A person makes and spends about their own weight in ATP every day, and a busy cell many times its weight. Knowing where it goes explains why the sodium pump and protein synthesis are the first things to stop when oxygen runs out.',
+ 'v:Volume of the cell (µm³):2000:100:50000;a:ATP concentration (mmol/L):3:0.5:10;t:Turnover of the pool (per minute):12:0.1:600;p:Spent on the sodium pump (%):40:0:80;s:Spent on protein synthesis (%):30:0:80;g:Glucose used (amol/s):40:1:2000;o:ATP per glucose:30:2:38',
  p=>{const pool=p.a*1e-3*p.v*1e-15*6.02214076e23,      /* molecules */
  rate=pool*p.t/60,                                    /* per second */
  fromGlucose=p.g*1e-18*6.02214076e23*p.o,
@@ -131,7 +131,7 @@ E('atp-budget','What a cell spends its ATP on','','A cell makes and spends its o
  mass=p.v*1e-15*1.1*1e3*1e3,                          /* mg of cell */
   ps=[p.p,p.s,100-p.p-p.s];
  return {metrics:[['ATP molecules in the cell',pool],['ATP used per second',rate],['Lifetime of one ATP molecule (s)',life],['ATP made from glucose per second',fromGlucose],['Does glycolysis and respiration keep up? (%)',cover],['Used by the sodium pump (per second)',pump],['Used by protein synthesis (per second)',synth],['Everything else (per second)',other],['ATP turned over per day (mg)',perDay],['Mass of the cell (mg)',mass],['ATP per day as a multiple of the cell\u2019s mass',perDay/mass],['Reading',life<60?'the whole pool turns over in under a minute':'a slowly turning pool']],
- note:'The pool is tiny and the flux is enormous: a molecule of ATP survives about a second, so a cell carries no energy reserve worth the name. That is why stopping oxidative phosphorylation stops the sodium pump within a minute or two, and the cell swells.',
+ note:'The pool is tiny and the flux is enormous: a molecule of ATP survives only a few seconds, so a cell carries no energy reserve worth the name. That is why stopping oxidative phosphorylation stops the sodium pump within a minute or two, and the cell swells.',
  plots:[plot('Where the ATP goes','','Share (%)',[['Sodium pump, protein synthesis, everything else',[1,2,3],ps,'bar']])]};});
 
 E('photosynthesis-light-reactions','Counting photons into sugar','','Two photosystems in series lift an electron from water to NADPH. Counting the photons needed, and what they buy, gives the efficiency of the whole process.',

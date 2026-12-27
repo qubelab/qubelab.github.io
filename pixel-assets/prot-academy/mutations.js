@@ -173,7 +173,7 @@ E('backbone-substitutions','Glycine, proline and the backbone','','Two residues 
  ts=lin(0,80,81),es=ts.map(t=>p.s*1e-3*T0(t)*(p.m==='Alanine to glycine'?-1:1)),
  ns=lin(1,10,10).map(Math.round),gs=ns.map(x=>p.g+per*x);
  return {metrics:[['Mutation',p.m],['Entropy term at this temperature (kcal/mol)',ent],['Change per site (kcal/mol)',per],['Penalty for being in a turn (kcal/mol)',pen],['Sites changed',p.n],['Total change in stability (kcal/mol)',total],['Stability after (kcal/mol)',after],['Factor in the folding equilibrium',Math.exp(total/(R*T))],['Reading',per>0.3?'a real gain, of the kind used to stabilise enzymes':per<-0.3?'destabilising, as replacing a turn residue usually is':'close to neutral']],
- note:'Matthews stabilised T4 lysozyme by putting glycines into alanines and alanines into glycines in the right places, gaining a few tenths of a kilocalorie per mole each time. The gain is entropic and so grows with temperature, which is one reason thermophilic proteins are rich in proline at the ends of their loops.',
+ note:'Matthews stabilised T4 lysozyme by changing a glycine to alanine and an alanine to proline in the right places, gaining a few tenths of a kilocalorie per mole each time. The gain is entropic and so grows with temperature, which is one reason thermophilic proteins are rich in proline at the ends of their loops.',
  plots:[plot('Entropic term against temperature','Temperature (°C)','Change in stability (kcal/mol)',[['Backbone entropy',ts,es],['This temperature',[p.T],[per],'dots']]),
   plot('Stability as sites are changed','Sites changed','Stability (kcal/mol)',[['This protein',ns,gs],['Parent',ns,ns.map(()=>p.g),'dash']])]};});
 })();

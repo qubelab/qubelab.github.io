@@ -15,7 +15,7 @@ Q Why does the temperature of a small simulation fluctuate?
 - Because the thermostat is imperfect.
 - Because the time step is too large.
 - It does not; temperature is fixed by the input.
-X With a hundred atoms the spread is a few per cent, which is why small systems need long averages.
+X With a hundred atoms the spread is about eight per cent, which is why small systems need long averages.
 N Lower the number of molecules to 200. What spread is expected on the temperature, in K? || N:Molecules drawn := 200 || Expected spread of this value (K) || 17.321 || 4
 X {a} K, against 3.5 K with 5000 molecules: the spread grows as one over the square root of the number.
 K Temperature is an average, and in a simulation it is an average over very few particles.
@@ -59,7 +59,7 @@ K Constraints buy a larger time step. Remember to take the frozen degrees of fre
 W Cutting an interaction off creates a jump in the force, which heats the system. Shifting, switching and a tail correction each fix a different part of the damage.
 D Shorten the cut-off to 1.5 σ and watch the energy at the cut-off and the tail correction grow.
 Q Why does a plain cut-off heat a simulation?
-+ The force jumps at the cut-off, and the jump does no reversible work.
++ The force jumps at the cut-off, and the integrator cannot follow a jump.
 - Because the energy at the cut-off is not zero.
 - Because the neighbour list is too small.
 - Because the tail correction is missing.
@@ -128,7 +128,7 @@ N Lower the density to 0.5. What is the diffusion constant from the displacement
 X {a}, four times the value at a density of 0.8. A less crowded liquid moves much more freely.
 K Two estimators and a box-size correction. Quote the extrapolated value, or say that you did not extrapolate.
 @ md_freeenergy#umbrella-sampling | A free energy along a coordinate
-W A barrier of ten kT is never crossed in a plain simulation. Restraining the system in overlapping windows and stitching the histograms together gives the whole profile.
+W A barrier well above ten kT is hardly ever crossed in a plain simulation. Restraining the system in overlapping windows and stitching the histograms together gives the whole profile.
 D Lower the number of windows until the overlap between neighbours vanishes.
 Q Why must neighbouring umbrella windows overlap?
 + Without overlap there is no way to fix their relative free energies.

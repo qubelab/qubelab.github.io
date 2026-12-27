@@ -44,7 +44,7 @@ N Raise the first component of the potential to 2 eV. What is the gap at the zon
 X It is {a} eV, close to twice the component, as the simple estimate says.
 K A weak lattice is enough. Gaps, and so insulators, come from interference, not from strong binding.
 @ solid_semis#doping | One atom in a million
-W A foreign atom with one electron too many donates it to the crystal. One in a million changes the conductivity ten-thousandfold, and that is the whole of semiconductor technology.
+W A foreign atom with one electron too many donates it to the crystal. One in a million raises the conductivity of silicon more than a millionfold, and that is the whole of semiconductor technology.
 D Cool the crystal until the donors keep their electrons again, and heat it until the crystal makes its own carriers.
 Q Why does a doped semiconductor lose its usefulness when it is heated far enough?
 + The pure crystal produces more carriers of both kinds than the doping provides.
@@ -125,7 +125,7 @@ Q Why does a longer spin lifetime give a narrower Hanle curve?
 - The g-factor changes.
 X Width times lifetime is roughly constant: the curve is a clock.
 N Raise the spin lifetime to 10 ns. What is the half width of the curve, in mT? || t:Spin lifetime (ns) := 10 || Half width of the curve (mT) || 0.79777 || 3
-X {a} mT, much narrower than the 4.4 mT at 1 ns. The same measurement in a semiconductor gives nanoseconds and in graphene hundreds.
+X {a} mT, much narrower than the 4.4 mT at 1 ns. Metals give picoseconds, graphene up to some nanoseconds, and lightly doped gallium arsenide more than a hundred.
 K Precession plus diffusion equals a measurement of time. This is the standard tool of spin transport.
 @ solid_spins#chiral-spin-filter | Chirality that sorts spins
 W Electrons passing through a layer of helical molecules come out polarized, and the mirror-image molecule prefers the other spin. The effect is large, and its explanation is still argued over.

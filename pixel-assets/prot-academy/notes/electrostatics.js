@@ -78,7 +78,7 @@ Ions in solution gather around a charge and hide it beyond the Debye length, whi
 - Debye and Hückel theory assumes point ions and a uniform dielectric.
 - Specific ion effects, the Hofmeister series, are outside the model.
 #electrostatic-steering
-Two proteins whose interfaces carry opposite charges find each other faster than diffusion alone would allow, because the long-range attraction funnels approaches that would otherwise miss. Barnase and barstar associate at close to ten to the ninth per molar per second at low salt, some three orders of magnitude above an uncharged pair of the same size, and the rate falls by two orders when the salt is raised to half a molar. The charges change the rate of approach, not the final affinity, which is the clean experimental signature: the on rate is salt-dependent and the off rate is not.
+Two proteins whose interfaces carry opposite charges find each other faster than diffusion alone would allow, because the long-range attraction funnels approaches that would otherwise miss. Barnase and barstar associate at close to ten to the ninth per molar per second at low salt, some three orders of magnitude above an uncharged pair of the same size, and the rate falls by two orders when the salt is raised to half a molar. The charges change the rate of approach and, through it, the affinity, and there is a clean experimental signature: the on rate depends strongly on salt and the off rate hardly at all.
 = k_{on} = k_0 exp(-\frac{U}{RT}) || Rate enhanced by the interaction energy
 = k_{\text{diff}} = 4πDR N_A || Smoluchowski limit for two spheres
 = U(R) = \frac{332 z_1 z_2}{εR}exp(-\frac{R}{λ_D}) || Energy at closest approach
