@@ -76,7 +76,7 @@
                 <div class="game-window">
                     <div class="game-titlebar"><span><i></i><i></i><i></i> QUBE_WORLD.EXE</span><span><span
                                 id="labStage">STAGE 01/04</span> <b>✕</b></span></div>
-                    <div aria-label="Animated 16-bit laboratory featuring Lewis at experimental stations"
+                    <div aria-label="Animated 16-bit laboratory: Lewis moves between the magnet, the microscope and the screen"
                         class="game-scene" role="group">
                         <svg aria-hidden="true" preserveaspectratio="xMidYMid meet" shape-rendering="crispEdges"
                             viewbox="0 0 576 396" xmlns="http://www.w3.org/2000/svg">
@@ -89,6 +89,18 @@
                                     <path d="M0 23H48M47 0V24" fill="none" opacity=".7" stroke="#3b395f"
                                         stroke-width="2"></path>
                                 </pattern>
+                                <clipPath id="clipScreen">
+                                    <rect height="43" width="74" x="77" y="196"></rect>
+                                </clipPath>
+                                <clipPath id="clipTorso">
+                                    <rect height="95" width="61" x="120" y="148"></rect>
+                                </clipPath>
+                                <clipPath id="clipLegL">
+                                    <rect height="47" width="27" x="122" y="243"></rect>
+                                </clipPath>
+                                <clipPath id="clipLegR">
+                                    <rect height="47" width="29" x="149" y="243"></rect>
+                                </clipPath>
                             </defs>
                             <rect fill="#1b2549" height="396" width="576"></rect>
                             <rect fill="#172043" height="262" width="576" x="0" y="0"></rect>
@@ -115,10 +127,17 @@
                             <!-- hanging lamps -->
                             <rect fill="#8f86a6" height="50" width="7" x="100" y="40"></rect>
                             <rect fill="#62678c" height="12" width="44" x="82" y="86"></rect>
-                            <rect fill="#b8f3ec" height="7" width="26" x="91" y="98"></rect>
+                            <rect fill="#b8f3ec" height="7" id="labLampA" width="26" x="91" y="98"></rect>
                             <rect fill="#8f86a6" height="50" width="7" x="467" y="40"></rect>
                             <rect fill="#62678c" height="12" width="42" x="450" y="86"></rect>
-                            <rect fill="#b8f3ec" height="7" width="28" x="457" y="98"></rect>
+                            <rect fill="#b8f3ec" height="7" id="labLampB" width="28" x="457" y="98"></rect>
+                            <g id="labStars">
+                                <rect fill="#cdf4ee" height="3" width="3" x="206" y="64"></rect>
+                                <rect fill="#f1dbb7" height="3" width="3" x="333" y="52"></rect>
+                                <rect fill="#cdf4ee" height="3" width="3" x="480" y="140"></rect>
+                                <rect fill="#f1dbb7" height="3" width="3" x="128" y="118"></rect>
+                                <rect fill="#cdf4ee" height="3" width="3" x="390" y="86"></rect>
+                            </g>
                             <!-- floor -->
                             <rect fill="#242441" height="118" width="576" x="0" y="278"></rect>
                             <rect fill="#7b7299" height="8" width="576" x="0" y="278"></rect>
@@ -127,8 +146,17 @@
                             <rect fill="#11192f" height="73" width="103" x="63" y="184"></rect>
                             <rect fill="#3a466e" height="55" width="86" x="71" y="190"></rect>
                             <rect fill="#131c37" height="43" width="74" x="77" y="196"></rect>
-                            <path d="M81 219h9v-8h8v14h9v-18h8v12h7v-8h8v15h13" fill="none" stroke="#91fff1"
-                                stroke-width="4"></path>
+                            <g clip-path="url(#clipScreen)">
+                                <polyline fill="none" id="labTrace" points="81,219 90,219 90,211 98,211 98,225 107,225 107,207 115,207 115,219 122,219 122,211 130,211 130,226 143,226"
+                                    stroke="#91fff1" stroke-width="4"></polyline>
+                                <g id="labBars" opacity="0">
+                                    <rect fill="#91fff1" height="10" width="8" x="83" y="227"></rect>
+                                    <rect fill="#91fff1" height="20" width="8" x="95" y="217"></rect>
+                                    <rect fill="#91fff1" height="30" width="8" x="107" y="207"></rect>
+                                    <rect fill="#91fff1" height="16" width="8" x="119" y="221"></rect>
+                                    <rect fill="#91fff1" height="8" width="8" x="131" y="229"></rect>
+                                </g>
+                            </g>
                             <rect fill="#b3a7c0" height="16" width="8" x="111" y="257"></rect>
                             <rect fill="#b3a7c0" height="7" width="45" x="93" y="270"></rect>
                             <!-- table -->
@@ -141,11 +169,40 @@
                             <rect fill="#96adc1" height="13" width="103" x="236" y="183"></rect>
                             <rect fill="#d7d7ce" height="10" width="77" x="249" y="175"></rect>
                             <rect fill="#1c2d52" height="48" width="57" x="260" y="215"></rect>
+                            <g id="labFieldLines" opacity="0">
+                                <path d="M259 224h58M259 234h58M259 244h58M259 254h58" id="labFlux" stroke="#ffe3a3"
+                                    stroke-dasharray="5 4" stroke-width="2"></path>
+                            </g>
                             <rect fill="#77e4cc" height="31" width="40" x="268" y="224"></rect>
                             <rect fill="#c5fff0" height="21" width="23" x="277" y="230"></rect>
+                            <rect fill="#eafff8" height="31" id="labSampleGlow" opacity="0" width="40" x="268"
+                                y="224"></rect>
                             <rect fill="#f9d19f" height="19" width="7" x="287" y="201"></rect>
                             <rect fill="#f6ad92" height="11" width="11" x="329" y="219"></rect>
                             <rect fill="#9ce7e1" height="11" width="11" x="329" y="239"></rect>
+                            <!-- Helmholtz pair around the sample window, and the field between them -->
+                            <g id="labCoils">
+                                <rect fill="#262c4e" height="46" width="9" x="248" y="216"></rect>
+                                <rect fill="#9aa6c6" height="3" width="13" x="246" y="213"></rect>
+                                <rect fill="#9aa6c6" height="3" width="13" x="246" y="262"></rect>
+                                <rect fill="#d6904e" height="4" width="9" x="248" y="218"></rect>
+                                <rect fill="#b9733c" height="4" width="9" x="248" y="226"></rect>
+                                <rect fill="#d6904e" height="4" width="9" x="248" y="234"></rect>
+                                <rect fill="#b9733c" height="4" width="9" x="248" y="242"></rect>
+                                <rect fill="#d6904e" height="4" width="9" x="248" y="250"></rect>
+                                <rect fill="#b9733c" height="4" width="9" x="248" y="258"></rect>
+                                <rect fill="#262c4e" height="46" width="9" x="319" y="216"></rect>
+                                <rect fill="#9aa6c6" height="3" width="13" x="317" y="213"></rect>
+                                <rect fill="#9aa6c6" height="3" width="13" x="317" y="262"></rect>
+                                <rect fill="#d6904e" height="4" width="9" x="319" y="218"></rect>
+                                <rect fill="#b9733c" height="4" width="9" x="319" y="226"></rect>
+                                <rect fill="#d6904e" height="4" width="9" x="319" y="234"></rect>
+                                <rect fill="#b9733c" height="4" width="9" x="319" y="242"></rect>
+                                <rect fill="#d6904e" height="4" width="9" x="319" y="250"></rect>
+                                <rect fill="#b9733c" height="4" width="9" x="319" y="258"></rect>
+                                <rect fill="#ffe3a3" height="46" id="labCoilGlowL" opacity="0" width="9" x="248" y="216"></rect>
+                                <rect fill="#ffe3a3" height="46" id="labCoilGlowR" opacity="0" width="9" x="319" y="216"></rect>
+                            </g>
                             <!-- molecule above sample -->
                             <g class="molecule-glow">
                                 <rect fill="#8ef5d3" height="24" width="24" x="266" y="119"></rect>
@@ -161,14 +218,36 @@
                             <rect fill="#8394aa" height="37" width="18" x="464" y="193"></rect>
                             <rect fill="#6be2c6" height="19" width="12" x="467" y="222"></rect>
                             <rect fill="#95a6bd" height="8" width="58" x="433" y="237"></rect>
+                            <!-- the sample on the stage: one cell, and the light it gives back -->
+                            <g id="labPhotons" opacity="0">
+                                <rect fill="#d8fff2" height="3" width="3" x="458" y="240"></rect>
+                                <rect fill="#d8fff2" height="3" width="3" x="465" y="236"></rect>
+                                <rect fill="#d8fff2" height="3" width="3" x="471" y="243"></rect>
+                            </g>
+                            <g id="labCell">
+                                <rect fill="#4f8f88" height="3" width="11" x="459" y="247"></rect>
+                                <rect fill="#6fc0ad" height="5" width="16" x="456" y="250"></rect>
+                                <rect fill="#4f8f88" height="3" width="11" x="459" y="255"></rect>
+                                <rect fill="#a9f0da" height="3" width="7" x="461" y="251"></rect>
+                                <rect fill="#1f5f63" height="3" width="4" x="464" y="251"></rect>
+                            </g>
                             <!-- small flasks -->
                             <rect fill="#c8d8d7" height="24" width="11" x="187" y="251"></rect>
                             <rect fill="#7ae9dc" height="11" width="27" x="179" y="265"></rect>
                             <rect fill="#d6cbd5" height="31" width="11" x="369" y="244"></rect>
                             <rect fill="#e9a8e0" height="18" width="27" x="361" y="258"></rect>
-                            <!-- Lewis: transparent pixel sprite matching the PI's new party portrait. -->
-                            <image class="scientist-sprite" height="136" href="pixel-assets/sprites/lewis-hero.png"
-                                preserveaspectratio="xMidYMax meet" width="57" x="122" y="150" />
+                            <!-- Lewis, in three pieces so that the legs can take a step. -->
+                            <g class="scientist-sprite" id="labLewis">
+                                <g id="labLegL">
+                                    <g clip-path="url(#clipLegL)"><image height="136" href="pixel-assets/sprites/lewis-hero.png" preserveaspectratio="xMidYMax meet" width="57" x="122" y="150" /></g>
+                                </g>
+                                <g id="labLegR">
+                                    <g clip-path="url(#clipLegR)"><image height="136" href="pixel-assets/sprites/lewis-hero.png" preserveaspectratio="xMidYMax meet" width="57" x="122" y="150" /></g>
+                                </g>
+                                <g id="labTorso">
+                                    <g clip-path="url(#clipTorso)"><image height="136" href="pixel-assets/sprites/lewis-hero.png" preserveaspectratio="xMidYMax meet" width="57" x="122" y="150" /></g>
+                                </g>
+                            </g>
                             <!-- foreground deco -->
                             <rect fill="#39466a" height="38" width="38" x="13" y="357"></rect>
                             <rect fill="#4f947f" height="19" width="21" x="23" y="344"></rect>
@@ -177,18 +256,12 @@
                             <rect fill="#4f947f" height="19" width="48" x="515" y="338"></rect>
                             <rect fill="#70b79e" height="28" width="11" x="533" y="317"></rect>
                         </svg>
-                        <video aria-label="Illustrative animation of the QUBE Lab experimental workflow"
-                            class="lab-animation-video" height="792" id="labAnimation" loop="" muted="" playsinline=""
-                            poster="pixel-assets/lab-animation/lab-poster.png" preload="metadata" tabindex="-1"
-                            width="1152">
-                            <source src="pixel-assets/lab-animation/lab-loop.mp4" type="video/mp4" />
-                        </video>
-                        <span class="game-caption"><span class="indicator"></span> <span id="labCaption">QUANTUM SIGNAL
-                                DETECTED</span></span>
+                        <span class="game-caption"><span class="indicator"></span> <span
+                                id="labCaption">MAGNETIC FIELD ON</span></span>
                         <button aria-label="Play laboratory animation" class="lab-animation-toggle" hidden=""
                             id="labAnimationToggle" type="button">▶ PLAY</button>
-                        <span class="scene-coordinates"><span id="labCoordinates">X:024 Y:088</span><br /><span
-                                id="labField">FIELD: STANDBY</span></span>
+                        <span class="scene-coordinates"><span id="labCoordinates">X:203 Y:286</span><br /><span
+                                id="labField">FIELD: ACTIVE</span></span>
                     </div>
                     <div class="game-status"><span><b>♥ ♥ ♥</b> DISCOVERY MODE</span><span>POSTECH · KR <span
                                 class="save-icon">▣</span></span></div>
