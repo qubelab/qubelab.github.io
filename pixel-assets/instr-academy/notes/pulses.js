@@ -70,7 +70,7 @@ A trigger is a logic signal, so it has thresholds and a noise margin, and it has
 A waveform generator is a converter running backwards. Holding each sample for one clock period multiplies the spectrum by a sinc, which droops the top of the band predictably and can be corrected in the waveform itself. What cannot be corrected is the image mirrored about the sample rate: only an analogue reconstruction filter removes it, which is why the useful band stops at about 40 % of the sample rate.
 = H(f) = \text{sinc}(f/f_s) || Droop from the hold
 = f_\text{image} = f_s - f || Where the mirror lands
-= \text{SFDR} ≈ 6.02N+1.76\ \text{dB} || Range of the converter
+= \text{SNR} ≈ 6.02N+1.76\ \text{dB} || Signal over quantisation noise of an ideal converter
 @ kester2005 smith1997 shannon1949
 ? The amplitude and purity of a waveform the instrument was asked to synthesize.
 + The droop is deterministic and can be pre-corrected.

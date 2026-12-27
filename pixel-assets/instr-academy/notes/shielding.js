@@ -1,7 +1,7 @@
 /* Theory, equations and reference keys: grounding, shielding and interference. */
 QSeq.notes(String.raw`
 #ground-loops
-Two instruments earthed in two places enclose a loop, and the voltage it picks up is the rate of change of the flux through it: frequency times field times area, and nothing about cable quality enters. Twisting halves the area turn by turn with alternating sign; a single earth leaves no loop; isolation leaves no conductor. Only the last scales to a laboratory full of instruments.
+Two instruments earthed in two places enclose a loop, and the voltage it picks up is the rate of change of the flux through it: frequency times field times area, and nothing about cable quality enters. Twisting breaks the loop into many small ones whose signs alternate and cancel; a single earth leaves no loop; isolation leaves no conductor. Only the last scales to a laboratory full of instruments.
 = V = -\frac{\text{d}Φ}{\text{d}t} = 2π f B A || Pickup in a loop
 = I = \frac{V}{R} || Current it drives
 = A_\text{max} = \frac{V_\text{allowed}}{2π f B} || Area you can afford
@@ -26,7 +26,7 @@ A shield reflects because its impedance does not match the wave's, and absorbs b
 Below the audio band there is no wave to reflect and little current to induce, so what keeps a slow magnetic field out is permeability: an easier path for the flux than through your sample. One cylinder gives roughly one plus the permeability times the thickness over the diameter; nesting multiplies the factors, which is why shielded rooms are built in layers. Saturation ends it all, and mu-metal must be annealed and degaussed.
 = S ≈ 1+\frac{μ_r t}{D} || One cylindrical shell
 = S_\text{total} ≈ S_1 S_2 (1-D_1^2/D_2^2) || Nested shells
-= B_\text{wall} ≈ \frac{B_0 D}{4t} || Flux in the metal
+= B_\text{wall} ≈ \frac{B_0 D}{t} || Flux density in the metal, where the wall carries most
 @ ott2009 morrison2016 schelkunoff1943
 ? The attenuation of a slow or static magnetic field inside a shield.
 + Shows that nesting multiplies where thickness only adds.
@@ -111,7 +111,7 @@ A screened room is a conductor with openings, and every seam or window is a slot
 - Slot radiation is modelled by its length alone.
 - Resonances of the cavity itself are not included.
 #instrument-noise-budget
-Every interference path ends as a voltage at the detector, so the only honest comparison adds them in the same units. Random terms fall as the square root of the number of shots; coherent interference does not fall at all, and once it dominates, more averaging is wasted time. Bandwidth is the cheapest decibel of all: halving it buys as much as four times the averaging.
+Every interference path ends as a voltage at the detector, so the only honest comparison adds them in the same units. Random terms fall as the square root of the number of shots; coherent interference does not fall at all, and once it dominates, more averaging is wasted time. Bandwidth is the cheapest decibel of all: halving it buys as much as twice the averaging.
 = v_n = \sqrt{\sum_k v_k^2} || Adding random terms
 = v_n(N) = \frac{v_n}{\sqrt{N}} || Averaging
 = v_n = e_n\sqrt{Δf} || Density to a voltage

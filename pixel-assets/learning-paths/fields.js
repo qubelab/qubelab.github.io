@@ -71,11 +71,11 @@ K Volts per turn follow the frequency times the flux. Saturation sets the floor 
 W Two resonant coils can pass energy across a gap. What matters is not the coupling alone but the coupling times the quality factor.
 D Lower the coupling and raise the quality factors so that their product stays the same. Watch the efficiency.
 Q Two coils are moved apart so the coupling halves. What keeps the efficiency the same?
-+ Four times the quality factor of each coil.
++ Twice the quality factor of each coil.
 - Twice the voltage of the source.
 - Half the load resistance.
 - Twice the frequency.
-X Efficiency depends on k²Q₁Q₂, so halving k must be met by four times the quality.
+X Efficiency depends on k²Q₁Q₂, so halving k must be met by four times the product, twice the quality factor in each coil.
 N Lower the coupling factor to 0.1. What is the best possible efficiency between the coils, in per cent? || k:Coupling factor := 0.1 || Best possible efficiency for these coils (%) || 87.526 || 3
 X It is {a} per cent, down from 94 per cent at k = 0.2. The product kQ has fallen from 30 to 15.
 K Resonance buys distance. The figure of merit is the coupling times the quality factor.
@@ -89,7 +89,7 @@ Q The intensity of a beam is quadrupled. What happens to the electric field ampl
 - It stays the same.
 X Intensity goes with the square of the field.
 N Choose the microwave oven. What is the amplitude of the electric field, in kV/m? || k:Source := Microwave oven || Electric field, amplitude || 3.882 || 3
-X About {a} kV/m, far below the 3 kV/mm at which air breaks down, and far above the field of sunlight.
+X About {a} kV/m, far below the 3 kV/mm at which air breaks down, and about four times the field of sunlight.
 K One number, the intensity, fixes the fields, the energy density, the pressure and the photon flux.
 @ em_guides#coaxial-cable | Why cables are fifty ohms
 W A coaxial cable can be built for the lowest loss, the highest voltage or the largest power. The three best shapes differ, and 50 Ω is the compromise everyone settled on.
@@ -118,9 +118,9 @@ K Quality factor and power both enter as a square root. Everything about pulse l
 @ em_radiation#small-dipole | Where a wave comes loose
 W Close to a small antenna the field stores energy and falls steeply. Beyond about a sixth of a wavelength a wave detaches and carries energy away for ever.
 D Move from a hundredth of a wavelength out to a hundred wavelengths and watch the ratio of the electric to the magnetic field settle at 377 ohms.
-Q Why does the radiated power of a short antenna grow with the fourth power of the frequency?
-+ The radiation resistance grows with the square of the length in wavelengths, and the power with its square again.
-- Because the current grows with frequency.
+Q The same charge swings up and down a short antenna, only faster. Why does the radiated power grow with the fourth power of the frequency?
++ The current grows with the frequency, so its square with the frequency squared, and the radiation resistance grows with the frequency squared as well.
+- Because the antenna becomes longer.
 - Because the wavelength shrinks.
 - It does not; it is independent of frequency.
 X This is the same factor that makes the sky blue: short waves radiate and scatter far more strongly.

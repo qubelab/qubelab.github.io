@@ -52,11 +52,11 @@ require('../spin-academy/academy-test.js')(__dirname,['crystals','phasing','cryo
  T('patterson-map',()=>{const [n,v,found]=M('patterson-map',{n:3,l:0},'Heavy atoms','Vectors between them','Vectors found');
   near('n(n − 1) vectors',v,6,1e-9);near('With no light atoms every vector is found, %',found,100,1e-9);
   const [,v4]=M('patterson-map',{n:4,l:0},'Heavy atoms','Vectors between them');near('Four atoms give twelve vectors',v4,12,1e-9);});
- T('isomorphous-replacement',()=>{const [,,fh,dF]=M('isomorphous-replacement',{z:80,n:1,M:25,e:1,i:0},'Electrons','Typical protein','Heavy-atom contribution','Expected change');
+ T('isomorphous-replacement',()=>{const [,,fh,dF]=M('isomorphous-replacement',{z:80,n:1,M:25,e:1,i:0},'Atoms in the protein','Typical protein','Heavy-atom contribution','Expected change');
   near('√N_H × Z_H electrons',fh,80,1e-9);
-  const [,,,dF4]=M('isomorphous-replacement',{z:80,n:4,M:25,e:1,i:0},'Electrons','Typical','Heavy-atom','Expected change');
+  const [,,,dF4]=M('isomorphous-replacement',{z:80,n:4,M:25,e:1,i:0},'Atoms in the protein','Typical','Heavy-atom','Expected change');
   near('Four heavy atoms double the signal',dF4,2*dF,1e-6);
-  const [,,,dFbig]=M('isomorphous-replacement',{z:80,n:1,M:400,e:1,i:0},'Electrons','Typical','Heavy-atom','Expected change');
+  const [,,,dFbig]=M('isomorphous-replacement',{z:80,n:1,M:400,e:1,i:0},'Atoms in the protein','Typical','Heavy-atom','Expected change');
   near('Signal falls as the square root of the mass',dFbig,dF*Math.sqrt(25/400),1e-6);});
  T('anomalous-scattering',()=>{const [,fpp,,bij,,noise]=M('anomalous-scattering',{a:'Selenium (K edge)',n:4,M:30,m:8,e:1.5,w:'At the peak'},'Energy of the edge','f″ at this','f′ at this','Bijvoet difference','Dispersive','Noise after');
   near('Selenium f″ at the peak, electrons',fpp,3.9,1e-9);

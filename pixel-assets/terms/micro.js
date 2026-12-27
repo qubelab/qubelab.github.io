@@ -1,6 +1,6 @@
 /* Terms of the Image Processing for Microscopy Academy for the index of terms. */
 QTerms.add('micro',"Image Processing for Microscopy","micro_academy.html",String.raw`
-Axial resolution|micro_volumes.html#axial-resolution|The resolution along the optical axis, two to three times worse than in the image plane.
+Axial resolution|micro_volumes.html#axial-resolution|The resolution along the optical axis, three or more times worse than in the image plane.
 Background subtraction|micro_filters.html#rolling-ball-background|The removal of a slowly varying background, for example by a rolling ball, before anything is measured.
 Binning|micro_pixels.html#binning|Summing neighbouring pixels on the chip, which raises the signal per pixel and lowers the sampling.
 Bit depth|micro_pixels.html#bit-depth-and-clipping|The number of grey levels a camera records; too few rounds the data, and the top level clips it.

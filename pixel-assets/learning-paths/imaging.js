@@ -63,7 +63,7 @@ Q Why is the resolution along the axis so much worse than across it?
 - Because the sample moves.
 - Because the camera has square pixels.
 - Because of spherical aberration.
-X Even a perfect objective has an axial resolution two to three times worse than its lateral one.
+X Even a perfect objective has an axial resolution about three times worse than its lateral one.
 N Lower the numerical aperture to 0.8. Where is the first dark ring of the Airy pattern, in nm? || na:Numerical aperture := 0.8 || First dark ring of Airy, 0.61λ/NA (nm) || 396.5 || 3
 X {a} nm, against 227 nm at NA 1.4. Resolution is bought with aperture.
 K The point spread function is the fingerprint of the microscope. Measure it with beads before trusting any restoration.
@@ -141,7 +141,7 @@ X {a} µm²/s against the true 0.2. Shorter tracks still give the right answer o
 K The slope is the answer, the intercept is the localisation error, and the number of tracks is the precision.
 = FINAL
 Q A camera has 6.5 µm pixels and the objective magnifies 60 times. Is 520 nm light at NA 1.4 properly sampled?
-+ Yes: a pixel covers 108 nm in the sample, just above half the 191 nm spot.
++ Very nearly: a pixel covers 108 nm in the sample, just above half the 191 nm spot.
 - No: the pixels are far too large.
 - No: the pixels are far too small.
 - It cannot be decided without the camera's gain.

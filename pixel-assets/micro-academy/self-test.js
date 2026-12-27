@@ -298,7 +298,7 @@ require('../spin-academy/academy-test.js')(__dirname,['pixels','filters','restor
   ok('the voxel is not a cube',abs(q(id,{},'Voxel, is it a cube?')-1)>.5);});
  T('axial-resolution',id=>{ok('the axial limit is several times the lateral one',q(id,{},'Ratio of the two')>2);
   ok('the same pair is resolved across but not along',q(id,{dir:'Side by side'},'Contrast of the dip between them')>q(id,{dir:'Along the axis'},'Contrast of the dip between them'));
-  rel('the depth of field is 2nλ/NA²',q(id,{},'Depth of field, 2nλ/NA² (nm)'),2*1.33*520/(1.2*1.2),.02);
+  rel('the depth of field is nλ/NA²',q(id,{},'Depth of field, nλ/NA² (nm)'),1.33*520/(1.2*1.2),.02);
   ok('a wide separation is resolved in both directions',q(id,{sep:3000,dir:'Side by side'},'Separated at a dip of 0.26?')>0&&q(id,{sep:3000,dir:'Along the axis'},'Separated at a dip of 0.26?')>0);});
  T('out-of-focus-light',id=>{ok('the pinhole keeps the light of the plane in focus',q(id,{mode:'Confocal'},'Share of the brightness that is the object itself (%)')>q(id,{mode:'Widefield'},'Share of the brightness that is the object itself (%)'));
   ok('a wider pinhole keeps a thicker section',q(id,{pin:4,mode:'Confocal'},'Optical section thickness (µm)')>q(id,{pin:1,mode:'Confocal'},'Optical section thickness (µm)'));

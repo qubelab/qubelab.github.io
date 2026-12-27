@@ -68,7 +68,7 @@ Evolution takes one step at a time and each step must be an improvement, so when
 - Population dynamics are reduced to a mutation supply rate.
 #constraint-and-depletion
 Count the variants a large population actually carries and compare with the number expected if they were neutral. Genes that matter are missing variants, and the size of the shortfall measures the strength of selection. The method is simple and its weakness is power: a short gene has too few expected variants for any shortfall to reach significance, so it scores as unconstrained whatever its biology. That is why constraint scores come with confidence intervals, why they describe genes rather than variants, and why using one to classify a single variant is a mistake.
-= E[\text{variants}] = Lμ θ ln(2N) || Expected count under neutrality
+= E[\text{variants}] = Lθ ln(2n), \quad θ = 4N_eμ || Expected count under neutrality for L sites and n people
 = \frac{O}{E} = (1-f) + \frac{f}{1+4N_es} || Depletion from selection
 = z = \frac{E-O}{\sqrt{E}} || Significance of the shortfall
 @ lek2016 karczewski2020 samocha2014 cassa2017 fuller2019

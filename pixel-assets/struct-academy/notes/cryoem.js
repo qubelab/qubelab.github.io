@@ -24,7 +24,7 @@ Electrons destroy the specimen while imaging it, and high-resolution information
 - Beam-induced motion, which also degrades early frames, is not included.
 - The treatment of ice thickness is a single exponential for multiple scattering.
 #particle-picking
-A cryo-EM picture is mostly noise, and finding particles in it is a detection problem. The signal of one particle grows with the square root of the number of electrons that pass through its projected area, so small particles are harder in a way that no software can fix, and the usual guide is that below about fifty kilodaltons single particles cannot be seen at all. The threshold set for picking trades missed particles against junk: a low threshold collects ice contamination and empty background, a high one throws away genuine views, and because preferred orientations differ in contrast the threshold also biases which views are kept.
+A cryo-EM picture is mostly noise, and finding particles in it is a detection problem. The signal of one particle grows with the square root of the number of electrons that pass through its projected area, so small particles are harder in a way that no software can fix, and the usual guide is that below about fifty kilodaltons single particles are very hard to see and to align. The threshold set for picking trades missed particles against junk: a low threshold collects ice contamination and empty background, a high one throws away genuine views, and because preferred orientations differ in contrast the threshold also biases which views are kept.
 = \text{SNR} ∝ C\sqrt{D A} || Signal of one particle, with dose D and area A
 = P_{\text{found}} = 1-Φ(T-\text{SNR}) || Chance of picking a particle at threshold T
 = P_{\text{false}} ∝ 1-Φ(T) || False picks per picture
@@ -47,7 +47,7 @@ One particle is invisible and a hundred thousand give an atomic model, because t
 - Alignment error is treated as isotropic and the same for every particle.
 #resolution-and-particles
 Rosenthal and Henderson turned the cost of resolution into a law: the number of images needed grows as the exponential of a B factor divided by twice the square of the resolution. That B factor collects everything that blurs the average, from beam-induced motion and specimen movement to residual alignment error, and it is the single most useful number for judging a project. Because it sits in an exponential, halving the B factor by better sample preparation is worth far more than weeks of extra microscope time, and symmetry reduces the requirement directly.
-= N(d) ∝ \frac{e^{B/(2 d^2)}}{M^{3/2} c} || Images needed at resolution d
+= N(d) ∝ \frac{e^{B/(2 d^2)}}{M^{3/2} c} || Images needed at resolution d; the mass term is an empirical allowance for small particles being harder to align
 = \text{ln} N = \text{ln} N_0+\frac{B}{2 d^2} || The law as a straight line
 = B \text{ from the slope of a Guinier plot of the map} || How B is measured
 @ rosenthalhenderson2003 henderson1995 glaeser2016 naydenova2019
@@ -90,7 +90,7 @@ A reconstruction is blurred by everything that the averaging could not correct, 
 - The map is represented by a radial amplitude profile, not a real three-dimensional map.
 - Local sharpening, now common, is not treated.
 #tomography-missing-wedge
-A specimen can only be tilted so far before it becomes too thick for electrons, so a cone of directions is never measured and every tomogram is stretched along the beam. Crowther's sampling condition says the resolution of a tomogram is the thickness times pi divided by the number of views, so a thick specimen needs many images and each one gets very few electrons. The elongation that the missing wedge causes was quantified by Radermacher, and dual-axis collection reduces the gap from a wedge to a cone but cannot remove it.
+A specimen can only be tilted so far before it becomes too thick for electrons, so a wedge of directions is never measured and every tomogram is stretched along the beam. Crowther's sampling condition says the resolution of a tomogram is the thickness times pi divided by the number of views, so a thick specimen needs many images and each one gets very few electrons. The elongation that the missing wedge causes was quantified by Radermacher, and dual-axis collection reduces the gap from a wedge to a pyramid but cannot remove it.
 = d = \frac{π D}{N} || Crowther's limit for thickness D and N views
 = e_{xz} = \sqrt{\frac{α+sinαcosα}{α-sinαcosα}} || Elongation for a tilt range of ±α
 = t(α) = \frac{t_0}{cosα} || Thickness seen at tilt α

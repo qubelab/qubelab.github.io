@@ -1,7 +1,7 @@
 /* Theory, equations and reference keys: transport and organisation. */
 QSeq.notes(String.raw`
 #diffusion-in-the-cytoplasm
-Diffusion is quick over a micrometre and hopeless over a centimetre, because the time goes as the square of the distance. The coefficient itself is insensitive to size, since the radius of a protein rises as the cube root of its mass, so doubling the mass slows it by only a quarter; crowding in cytoplasm costs more, a factor of three or four below water. Green fluorescent protein crosses a bacterium in about five milliseconds and would take a day to cross a metre, which is the single fact that sets the scale of cells.
+Diffusion is quick over a micrometre and hopeless over a centimetre, because the time goes as the square of the distance. The coefficient itself is insensitive to size, since the radius of a protein rises as the cube root of its mass, so doubling the mass slows it by only a quarter; crowding in cytoplasm costs more, a factor of three or four below water. Green fluorescent protein crosses a bacterium in about five milliseconds and would take more than a century to cross a metre, which is the single fact that sets the scale of cells.
 = D = \frac{k_BT}{6πηa} || Stokes and Einstein relation
 = ⟨ r^2 ⟩ = 6Dt || Mean square displacement in three dimensions
 = a ∝ M^{1/3} || Why mass matters little

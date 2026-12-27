@@ -57,7 +57,7 @@ require('../spin-academy/academy-test.js')(__dirname,['residues','electrostatics
  T('aromatic-and-cation-pi',()=>{const [,dG,kT,K,tot,ref,ang,scr]=M('aromatic-and-cation-pi',{m:'Cation–π',d:4.5,a:0,e:10,z:1,T:25,s:4},'Interaction','Energy of one contact','Same in units of kT','Equilibrium constant it buys','Energy of 4 such','Best distance','Angle factor','Screening factor');
   near('Best distance for a cation–π contact, Å',ref,4.0,1e-9);near('No angle dependence for a cation over a face',ang,1,1e-9);
   near('Screening at ε = 10',scr,1,1e-9);
-  near('−3.3 kcal/mol scaled by (4.0/4.5)⁴',dG,-3.3*Math.pow(4/4.5,4),1e-9);
+  near('−3.3 kcal/mol scaled by (4.0/4.5)³',dG,-3.3*Math.pow(4/4.5,3),1e-9);
   near('Energy in units of kT',kT,-dG/RT(25),1e-9);near('K = exp(−ΔG/RT)',K,e(-dG/RT(25)),1e-9);
   near('Four contacts',tot,4*dG,1e-9);
   ok('A cation–π pair is worth about two kilocalories per mole',dG<-1.5&&dG>-3);
@@ -421,7 +421,7 @@ require('../spin-academy/academy-test.js')(__dirname,['residues','electrostatics
   near('No adjustment for a mixed topology, %',rco,15,1e-9);
   near('Absolute contact order = relative × length, residues',abs1,15,1e-9);
   near('log₁₀ k = 7.0 − 0.3 × 15',logk,7-0.3*15,1e-9);near('Rate, per s',k,Math.pow(10,logk),1e-6);
-  near('The speed limit is n/100 µs, per s',speed,1e6/100,1e-9);
+  near('The speed limit is n/100 µs, per s',speed,1e8/100,1e-9);
   near('Fraction of the speed limit, %',frac,100*k/speed,1e-6);near('Residues as given',n,100,1e-9);
   ok('A middling contact order gives a millisecond folder',k>50&&k>1/1&&1/k<0.05);
   const [rcoA,,kA]=M('contact-order',{n:100,c:15,a:-0.3,b:7,t:'All α',T:25},'Relative contact order','Absolute contact order','Predicted folding rate');

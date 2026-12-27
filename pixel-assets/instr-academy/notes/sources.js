@@ -78,7 +78,7 @@ A mixer multiplies, and multiplication makes sums and differences of every harmo
 - Spur levels follow a rule of thumb, not a measurement.
 - Says nothing about the mixer's own noise and compression.
 #iq-modulation
-Shaped pulses and phase cycling are made by adding two carriers ninety degrees apart. Amplitude imbalance, phase error and delay mismatch between the two paths each leave an unwanted sideband mirrored about the carrier: two per cent or two degrees is about forty decibels of suppression. Offset in the converters is a separate fault with its own signature, a tone at the carrier whether or not a pulse is playing.
+Shaped pulses and phase cycling are made by adding two carriers ninety degrees apart. Amplitude imbalance, phase error and delay mismatch between the two paths each leave an unwanted sideband mirrored about the carrier: two per cent or a little over one degree is about forty decibels of suppression. Offset in the converters is a separate fault with its own signature, a tone at the carrier whether or not a pulse is playing.
 = \text{IRR} = \frac{1+g^2+2g\,\text{cos}\,φ}{1+g^2-2g\,\text{cos}\,φ} || Image rejection
 = Δφ = 2π f_m Δt || Phase error from a delay mismatch
 = \text{leakage} = 20\,\text{log}_{10}\frac{V_\text{offset}}{V_\text{full}} || Carrier feedthrough

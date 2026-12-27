@@ -1,7 +1,7 @@
 /* Theory, equations and reference keys: cell mechanics. */
 QSeq.notes(String.raw`
 #membrane-tension
-A bilayer costs little to bend and a great deal to stretch. The bending modulus is around twenty times the thermal energy, so a vesicle of any size costs the same modest amount to make, which is why they form so readily; the area expansion modulus is a thousand times larger, so a membrane tears after a few percent of stretch. Pulling a tube out of a membrane needs a force set by the geometric mean of bending and tension, tens of piconewtons, and the tube finds a radius at which those two balance.
+A bilayer costs little to bend and a great deal to stretch. The bending modulus is around twenty times the thermal energy, so a vesicle of any size costs the same modest amount to make, which is why they form so readily; stretching by even one percent takes a tension of more than two millinewtons per metre, so a membrane tears after a few percent of stretch. Pulling a tube out of a membrane needs a force set by the geometric mean of bending and tension, tens of piconewtons, and the tube finds a radius at which those two balance.
 = E = \frac{κ}{2}\int(c_1+c_2-c_0)^2 dA+σA || Helfrich energy
 = f_{\text{tether}} = 2π\sqrt{2κσ} || Force to hold a tube
 = r_{\text{tether}} = \sqrt{\frac{κ}{2σ}} || Radius of the tube
@@ -23,10 +23,10 @@ Apply a suction to a cell with a glass pipette and the law of Laplace, applied t
 - The cell is treated as a liquid drop with a tense surface.
 - Viscous flow into the pipette, which sets the time course, is not simulated.
 #cortical-tension
-A thin layer of actin and myosin under the membrane pulls the surface tight, so a cell in suspension behaves as a drop with a pressure inside it. Half a millinewton per metre across a cell of eight micrometres is a hundred pascals, a millimetre of water, and that is what rounds a cell up as it enters mitosis. Whether it spreads on a surface instead is the same competition a drop faces, between the energy gained by adhering and the tension that resists the deformation.
+A thin layer of actin and myosin under the membrane pulls the surface tight, so a cell in suspension behaves as a drop with a pressure inside it. Half a millinewton per metre across a cell of eight micrometres is just over a hundred pascals, a centimetre of water, and that is what rounds a cell up as it enters mitosis. Whether it spreads on a surface instead is the same competition a drop faces, between the energy gained by adhering and the tension that resists the deformation.
 = ΔP = \frac{2σ}{R} || Laplace pressure of a cell
 = σ_{\text{cortex}} = \frac{τ}{h} || Stress in the cortical layer
-= cos θ = 1-\frac{W_{\text{adh}}}{σ} || Contact angle from adhesion
+= cos θ = 1-\frac{W_{\text{adh}}}{σ} || Angle at the edge of the contact, zero for a cell that only touches the surface
 @ bray1988 tinevez2009 clark2014 chugh2018
 ? The pressure inside a rounded cell and the contact it makes with a surface.
 + Tension, thickness and stress are related explicitly.
@@ -45,7 +45,7 @@ A bond under force does not have a strength; it has a lifetime, and that lifetim
 - The barrier is a single sharp one, so multiple barriers appear only as a change of slope.
 - Rebinding during the pull is not included.
 #adhesion-in-flow
-A white cell in a vessel is pulled by the flow with a force that Goldman worked out for a sphere near a wall, about thirty-two times the wall shear stress and the square of the radius, which at a tenth of a pascal is around ten piconewtons. That is shared between a handful of bonds, each carrying a few piconewtons and living for tens of milliseconds. Rolling is that cycle repeated: bonds at the leading edge form as fast as bonds at the trailing edge break, and whether the cell rolls, sticks or is swept away is the ratio of those two rates.
+A white cell in a vessel is pulled by the flow with a force that Goldman worked out for a sphere near a wall, about thirty-two times the wall shear stress and the square of the radius, which at a tenth of a pascal is around fifty piconewtons. That is shared between a handful of bonds, each carrying about ten piconewtons and living for a fraction of a second. Rolling is that cycle repeated: bonds at the leading edge form as fast as bonds at the trailing edge break, and whether the cell rolls, sticks or is swept away is the ratio of those two rates.
 = F = 32τ_wa^2 || Drag on a sphere at a wall
 = \frac{k_{\text{on}}}{k_{\text{off}}(F/N)} || Balance that decides the outcome
 = v_{\text{roll}} ≈ \frac{d_{\text{bond}}}{t_{\text{bond}}} || Rolling velocity
@@ -56,7 +56,7 @@ A white cell in a vessel is pulled by the flow with a force that Goldman worked 
 - The cell is rigid; real leukocytes deform and increase their contact area.
 - Receptor and ligand densities are summarised by one on rate.
 #traction-forces
-A cell on a soft gel dimples it, and because the gel is a linear elastic half-space the displacement at a distance from a point force follows from Boussinesq's solution. A single focal adhesion pulling with tens of nanonewtons moves the surface of a ten-kilopascal gel by tens of nanometres a few micrometres away, which is why tracking embedded beads works at all. Cells read stiffness over roughly the range from brain tissue at a kilopascal to muscle at ten, and they spread, pull and differentiate differently across it.
+A cell on a soft gel dimples it, and because the gel is a linear elastic half-space the displacement at a distance from a point force follows from Boussinesq's solution. A single focal adhesion pulling with tens of nanonewtons moves the surface of a ten-kilopascal gel by one or two hundred nanometres a few micrometres away, which is why tracking embedded beads works at all. Cells read stiffness over roughly the range from brain tissue at a kilopascal to muscle at ten, and they spread, pull and differentiate differently across it.
 = u(r) = \frac{F(1+ν)}{πEr} || Displacement from a point force
 = σ_{\text{traction}} = \frac{\sum F}{A_{\text{cell}}} || Mean traction stress
 = F_{\text{min}} ∝ Eδ_{\text{track}} || Force resolution from the tracking precision
@@ -89,7 +89,7 @@ A crawling cell keeps its direction for a while and then forgets it, so its mean
 - Cells are independent and do not interact or follow trails.
 - The persistence time is fixed, whereas real cells switch between modes.
 #turgor-and-wall
-A plant or bacterial cell is a pressure vessel. A few hundred milliosmolar of extra solute is several atmospheres, as much as a car tyre, and because the wall is thin the hoop stress in it is tens of megapascals, an order of magnitude more than the pressure itself. That is what makes a plant rigid, what drives growth when the wall is loosened, and why removing the wall leaves a cell that bursts in water within seconds unless it is given osmotic support.
+A plant or bacterial cell is a pressure vessel. A few hundred milliosmolar of extra solute is several atmospheres, more than a car tyre, and because the wall is thin the hoop stress in it is tens of megapascals, an order of magnitude more than the pressure itself. That is what makes a plant rigid, what drives growth when the wall is loosened, and why removing the wall leaves a cell that bursts in water within seconds unless it is given osmotic support.
 = Π = iRTΔc || Turgor from the solute difference
 = σ_{\text{hoop}} = \frac{Pr}{2h} || Stress in a thin-walled sphere
 = P_{\text{burst}} = \frac{2σ_{max}h}{r} || Pressure the wall can hold

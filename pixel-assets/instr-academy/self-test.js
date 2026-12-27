@@ -182,7 +182,7 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
   near('sinc roll-off at a tenth of the clock',q(id,{S:1000,f:100},'Sinc roll-off at this frequency (dB)'),20*Math.log10(Math.sin(PI*.1)/(PI*.1)),.01);
   rel('time resolution is one clock',q(id,{S:1000},'Time resolution (ns)'),1,1e-9);
   rel('the longest waveform is the memory over the clock',q(id,{S:1000,M:65536},'Longest waveform (µs)'),65536/1000,1e-9);
-  rel('spurious-free range is about six decibels a bit',q(id,{b:14},'Spurious-free range of the converter (dB)'),6.02*14+1.76,.02);
+  rel('signal to quantisation noise is about six decibels a bit',q(id,{b:14},'Signal to quantisation noise of the converter (dB)'),6.02*14+1.76,.02);
   ok('the filter buys a quieter image',q(id,{F:200},'After the reconstruction filter (dB)')<q(id,{F:450},'After the reconstruction filter (dB)'));});
 
  T('trigger-distribution',id=>{

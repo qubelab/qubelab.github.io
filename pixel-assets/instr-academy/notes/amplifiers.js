@@ -100,7 +100,7 @@ A hybrid combiner adds its two inputs at one port and subtracts them at the othe
 - Assumes an ideal combiner with perfect isolation between inputs.
 - Thermal and ageing drift between the two amplifiers is not modelled.
 #amplifier-recovery
-After a kilowatt, every stage downstream has to forget what happened. Recovery from saturation is roughly exponential, and until it is complete the gain is wrong, so the start of every trace carries a baseline artefact that averages beautifully and is entirely spurious. Blanking is cheaper than waiting: each ten decibels of extra isolation saves about two and a half time constants.
+After a kilowatt, every stage downstream has to forget what happened. Recovery from saturation is roughly exponential, and until it is complete the gain is wrong, so the start of every trace carries a baseline artefact that averages beautifully and is entirely spurious. Blanking is cheaper than waiting: isolation that keeps the stage below saturation removes the wait altogether.
 = ΔG(t) = ΔG_0 e^{-t/τ} || Recovery
 = t = τ\,\text{ln}\frac{ΔG_0}{ΔG_\text{tol}} || Time to settle
 = P_\text{stage} = P - B || After blanking, in decibels

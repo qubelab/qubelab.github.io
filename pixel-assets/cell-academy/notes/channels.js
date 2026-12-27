@@ -34,7 +34,7 @@ A channel with no memory leaves a state at a constant rate, so its dwell times a
 - Rates are voltage-independent and there is no inactivated state.
 - Maximum-likelihood fitting with a missed-event correction is not performed.
 #voltage-gating
-A voltage-gated channel carries charged residues that move through the membrane field when it opens, and the work done on that charge is what couples the gate to the potential. The open probability therefore follows a Boltzmann curve whose steepness measures the charge: about four elementary charges for a potassium channel, which gives a sixth of an e-fold change per millivolt. Moving the charge makes a tiny current of its own, the gating current, which was predicted decades before it was measured.
+A voltage-gated channel carries charged residues that move through the membrane field when it opens, and the work done on that charge is what couples the gate to the potential. The open probability therefore follows a Boltzmann curve whose steepness measures the charge: a fit of a whole-cell curve usually gives an apparent charge of about four, a sixth of an e-fold change per millivolt, while the full charge measured on a single potassium channel is twelve to thirteen. Moving the charge makes a tiny current of its own, the gating current, which was predicted decades before it was measured.
 = p_o = \frac{1}{1+exp(-\frac{zF(V-V_{1/2})}{RT})} || Boltzmann activation
 = \frac{dV}{dln p_o} = \frac{RT}{zF} || Millivolts per e-fold
 = Q_{\text{gate}} = zeN || Charge moved by the sensor
@@ -89,15 +89,15 @@ A drug that blocks a channel can bind to the resting state, to the open state or
 - State-dependent affinities are represented by one blocking fraction per opening.
 - Drug binding to the inactivated state is not treated separately.
 #patch-clamp-recording
-The reason single channels can be seen at all is the gigaseal: once the glass and the membrane adhere, the resistance between them is tens of gigaohms and the thermal current noise through it falls to a fraction of a picoampere. What then limits the recording is the capacitance of the pipette and holder driven by the voltage noise of the amplifier, which rises with the square of the bandwidth, so there is always a trade between seeing small currents and seeing fast ones. The filter setting is therefore part of the experiment, not a detail.
+The reason single channels can be seen at all is the gigaseal: once the glass and the membrane adhere, the resistance between them is tens of gigaohms and the thermal current noise through it falls to a fraction of a picoampere. What then limits the recording is the capacitance of the pipette and holder. The lossy glass adds a noise that rises in proportion to the bandwidth, and the voltage noise of the amplifier across the same capacitance rises faster still, so there is always a trade between seeing small currents and seeing fast ones. The filter setting is therefore part of the experiment, not a detail.
 = \bar{i}^2 = \frac{4k_BTΔf}{R_{\text{seal}}} || Johnson noise of the seal
-= \bar{i}^2 = \frac{4}{3}(2π)^2e_n^2C^2Δf^3 || Noise from the input capacitance
+= \bar{i}^2 = 4πk_BT D CΔf^2 || Dielectric noise of a pipette of capacitance C and dissipation factor D (0.02 here)
 = t_r = \frac{0.34}{f_c} || Rise time of the filter
 @ hamill1981 sigworth1995 levis1993 benndorf1995
 ? The noise of a patch recording and whether a channel of a given size can be resolved in it.
 + Both noise sources are computed and compared, not quoted as one figure.
 + Shows the trade between bandwidth and resolution explicitly.
-- Dielectric loss in the glass, a real noise source, is omitted.
+- The voltage noise of the amplifier on the input capacitance, which dominates at the widest bandwidths, is omitted.
 - Series resistance errors are estimated but not corrected for.
 #whole-cell-currents
 Going from one channel to a cell is multiplication: the macroscopic conductance is the number of channels times their unitary conductance times the open probability, and the density needed is set by what the cell has to do. A squid axon needs tens of millisiemens per square centimetre of sodium conductance to make an action potential, which at twenty picosiemens a channel is a few tens of channels per square micrometre, a figure confirmed by counting toxin binding sites. The same arithmetic tells you when a patch is too small to contain a representative sample.

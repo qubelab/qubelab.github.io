@@ -11,7 +11,7 @@ Identical particles cannot be labelled. Exchanging them must leave all probabili
 - Interactions are left out here.
 - The effect needs overlapping wavefunctions.
 #helium-atom
-The repulsion of the electrons prevents an exact solution. First-order perturbation theory is already within 5 % of the measured energy. A trial function with a reduced nuclear charge takes the screening into account. In excited states the exchange integral K separates the singlet from the triplet, although the repulsion does not depend on the spin.
+The repulsion of the electrons prevents an exact solution. First-order perturbation theory is already within about 5 % of the measured energy. A trial function with a reduced nuclear charge takes the screening into account. In excited states the exchange integral K separates the singlet from the triplet, although the repulsion does not depend on the spin.
 = H = \sum_{i=1}^2(-\frac{1}{2}∇_i^2-\frac{Z}{r_i})+\frac{1}{r_{12}} || Hamiltonian in atomic units
 = E(ζ) = ζ^2-2Zζ+\frac{5}{8}ζ || Mean energy of the trial function
 = ζ = Z-\frac{5}{16} || Best effective charge

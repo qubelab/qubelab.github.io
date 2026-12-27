@@ -18,7 +18,7 @@ The solvent and the bonds must reach a shape in which the electron has the same 
 @ marcus56 closs marcussutin
 ? Rates of electron transfer against the driving force.
 + Three numbers describe the reaction.
-+ Predicted the inverted region 28 years before the clear proof.
++ Predicted the inverted region more than twenty years before the clear proof.
 - The nuclei are treated classically.
 - Valid only for weak coupling.
 #marcus-jortner

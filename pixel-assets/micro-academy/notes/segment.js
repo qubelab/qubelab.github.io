@@ -25,7 +25,7 @@ Where the background varies across the field, a threshold computed in a window a
 #threshold-bias
 Every threshold sits on the slope of a blurred edge, so moving it moves the boundary. For a Gaussian edge the area changes by about the perimeter times the shift of the boundary, which makes a small change in threshold a large change in area for small objects, and almost none for large ones. Since the slope depends on brightness, a threshold fixed in counts measures dim objects as smaller than bright ones of the same size.
 = A(t) ≈ A_0 - P\,δr(t) || Area against the shift of the boundary
-= δr ≈ σ_{\text{blur}}\frac{t - t_{1/2}}{I_{\text{peak}}} || How far the boundary moves
+= δr ≈ -\sqrt{2π}σ_{\text{blur}}\frac{t - t_{1/2}}{I_{\text{peak}}} || How far the boundary moves
 = \frac{δA}{A} ≈ \frac{2δr}{r} || The relative error for a disc
 @ waters2009 sezgin2004 russ2017 niederlein2009
 ? The measured area of objects of known size against the threshold and their brightness.

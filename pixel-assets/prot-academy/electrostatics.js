@@ -36,7 +36,7 @@ E('pka-shifts','Why a buried group changes its mind','','Take a charged group ou
  ds=lin(3,20,60),is=ds.map(x=>{const d=desolv+coulomb(zSelf,p.z,x,p.e,p.I)+hb;return base+d/(RT(298.15)*LN10)*(acid?1:-1);}),
  at7=protonated(pKa,7);
  return {metrics:[['Group',p.g],['Model pKa',base],['Desolvation penalty (kcal/mol)',desolv],['Interaction with the neighbour (kcal/mol)',inter],['Hydrogen bond to the charged form (kcal/mol)',hb],['Total cost of being charged (kcal/mol)',dG],['Shift in pKa',shift],['pKa in this protein',pKa],['Protonated at pH 7 (%)',100*at7],['Reading',Math.abs(shift)>2?'a shift of this size can only come from burial, and it is how catalytic residues are made':'a shift typical of a surface group']],
- note:'The record holders are extreme: a lysine buried in the core of a staphylococcal nuclease variant titrates near pH 5 instead of 10, and the catalytic aspartate of pepsin stays protonated at neutral pH. Both are desolvation, and both are tuned back by placing another charge nearby.',
+ note:'The record holders are extreme: a lysine buried in the core of a staphylococcal nuclease variant titrates near pH 5 instead of 10, and the catalytic glutamate of lysozyme titrates near pH 6 instead of 4. Both are desolvation, and both are tuned back by placing another charge nearby.',
  plots:[plot('pKa against burial','Fraction buried (%)','pKa',[['This group',bs,ss],['This burial',[p.b],[pKa],'dots']]),
   plot('pKa against the distance to a neighbour','Distance (Å)','pKa',[['This group',ds,is],['This distance',[p.d],[pKa],'dots']])]};},
  [['A buried aspartate',{g:'Asp',b:95,e:12,z:0}],['A lysine pushed into the core',{g:'Lys',b:95,e:12,z:0}]]);
@@ -142,7 +142,7 @@ E('electrostatic-steering','Charges that guide a partner in','','Two proteins th
  diff=4*Math.PI*(2*1e-6)*(p.d*1e-8)*6.022e23/1e3,     /* M^-1 s^-1, Smoluchowski for two 10 µm²/s partners */
  frac=kOn/diff;
  return {metrics:[['Interaction energy at contact (kcal/mol)',U],['Speed-up from charge (times)',boost],['Association rate (per M per s)',kOn],['Rate with no charges (per M per s)',p.k],['Debye length (Å)',lam],['Diffusion limit (per M per s)',diff],['Fraction of the diffusion limit (%)',100*frac],['Half-life of finding a partner at 1 µmol/L (ms)',Math.log(2)/(kOn*1e-6)*1e3],['Reading',boost>100?'steering of the kind barnase and barstar show':'charge makes little difference here']],
- note:'Barnase and barstar associate at about ten to the ninth per molar per second at low salt, some three orders of magnitude faster than an uncharged pair of the same size, and the rate falls by two orders when the salt is raised to half a molar. The charges do not change the final affinity much; they change how quickly it is reached.',
+ note:'Barnase and barstar associate at about ten to the ninth per molar per second at low salt, some three orders of magnitude faster than an uncharged pair of the same size, and the rate falls by two orders when the salt is raised to half a molar. The rate of leaving hardly changes, so the faster approach appears in full as a tighter complex.',
  plots:[plot('Speed-up against salt','Ionic strength (mol/L)','Speed-up (times)',[['This pair',Is,bs],['This salt',[p.I],[boost],'dots']],{ymin:0}),
   plot('Association rate against salt','Ionic strength (mol/L)','log₁₀ rate (per M per s)',[['This pair',Is,ks],['This salt',[p.I],[Math.log10(kOn)],'dots']])]};},
  [['Barnase and barstar at low salt',{z:-20,I:0.02}],['The same pair in physiological salt',{z:-20,I:0.15}]]);

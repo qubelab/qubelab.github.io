@@ -67,7 +67,7 @@ Not every proton that is pumped out comes back through the synthase. Some leak, 
 - Blood flow and heat loss are not modelled, so the warming rate is an upper bound.
 - The leak is treated as a conductance at a fixed force.
 #free-energy-of-atp
-The free energy released by hydrolysing ATP is not a constant. Its standard value is about thirty kilojoules a mole, but a cell holds the reaction far from equilibrium, with ATP a thousand or more times above where it would settle, and the actual free energy is nearer sixty, which is twenty-two times the thermal energy. That is the currency that every motor, pump and biosynthetic step is paid in, and it is why a single molecule of ATP can do several piconewton-nanometres of work against a load.
+The free energy released by hydrolysing ATP is not a constant. Its standard value is about thirty kilojoules a mole, but a cell holds the reaction far from equilibrium, with the ratio of ATP to its products billions of times above where it would settle, and the actual free energy is nearer sixty, which is twenty-two times the thermal energy. That is the currency that every motor, pump and biosynthetic step is paid in, and it is why a single molecule of ATP can do several tens of piconewton-nanometres of work against a load.
 = ΔG = ΔG^{0'}+RTln\frac{[\text{ADP}][P_i]}{[\text{ATP}]} || Actual free energy of hydrolysis
 = \frac{ΔG}{k_BT} ≈ 22 || In units of thermal energy
 = \text{energy charge} = \frac{[\text{ATP}]+\frac{1}{2}[\text{ADP}]}{[\text{ATP}]+[\text{ADP}]+[\text{AMP}]} || Adenylate energy charge
@@ -78,10 +78,10 @@ The free energy released by hydrolysing ATP is not a constant. Its standard valu
 - Magnesium binding, which shifts the standard value, is folded into one constant.
 - Ionic strength and pH corrections are not applied separately.
 #atp-budget
-A cell contains only a few seconds' worth of ATP. The pool turns over so fast that the whole of it is remade many times a minute, and a human remakes something close to their own body weight in ATP each day without ever holding more than a few grams of it. Writing the budget out shows where it goes: in most cells protein synthesis and the sodium pump take the largest shares, and in a firing neuron the pump takes most of it.
+A cell contains only a few seconds' worth of ATP. The pool turns over so fast that a busy cell remakes the whole of it several times a minute, and a human remakes something close to their own body weight in ATP each day without ever holding more than about a hundred grams of it. Writing the budget out shows where it goes: in most cells protein synthesis and the sodium pump take the largest shares, and in a firing neuron the pump takes most of it.
 = t_{\text{pool}} = \frac{[\text{ATP}]V}{J_{\text{demand}}} || Lifetime of the pool
 = J_{\text{glycolysis}} = 2J_{\text{glucose}}\text{, } J_{\text{oxidative}} ≈ 30J_{\text{glucose}} || Yields per glucose
-= \frac{\text{ATP per day}}{\text{body mass}} ≈ 1 || Why the turnover is striking
+= \frac{\text{ATP per day}}{\text{body mass}} ≈ 1 || For a person at rest; a busy cell turns over many times its own mass
 @ milo2015 rolfe1997 attwelllaughlin2001 buttgereit1995
 ? The rate at which a cell uses ATP, where it goes, and how long its pool would last.
 + Demands are listed separately so their shares can be compared.
@@ -91,7 +91,7 @@ A cell contains only a few seconds' worth of ATP. The pool turns over so fast th
 #photosynthesis-light-reactions
 Two photosystems in series lift an electron from water, at plus eight hundred and twenty millivolts, to ferredoxin at minus four hundred and thirty, which is more than one photon can do, hence the Z scheme. Eight photons move four electrons, which releases one molecule of oxygen and stores energy in NADPH and in the proton gradient that makes ATP. A photon at six hundred and eighty nanometres carries a hundred and seventy-six kilojoules a mole, so the stored fraction is around a third, with the rest lost in thermalisation and in the energy needed to keep the reactions irreversible.
 = E_{\text{photon}} = \frac{hc}{λ}N_A || Energy per mole of photons
-= 2\text{H}_2\text{O}+8hν → \text{O}_2+4\text{H}^+ || Quantum requirement
+= 2\text{H}_2\text{O}+8hν → \text{O}_2+4\text{H}^++4e^- || Quantum requirement
 = η = \frac{\text{energy stored}}{\text{energy absorbed}} || Efficiency of the light reactions
 @ hilbendall1960 blankenship2014 emerson1957 dau2008
 ? The rate of oxygen evolution and the share of absorbed light that is stored chemically.

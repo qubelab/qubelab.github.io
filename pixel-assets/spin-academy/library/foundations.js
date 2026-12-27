@@ -49,7 +49,7 @@ E3('thermal_polarization','Thermal Spin Polarization','B₀:=static_field+bath:=
   if(p.tmax<=p.tmin)throw Error('The maximum temperature must exceed the minimum.');
   const x=lin(Math.log10(p.tmin),Math.log10(p.tmax),201),show=[...new Set([p.species,'e','1H','13C','15N','2H'])].map(s=>spinList.find(q=>q[0]===s));
   return {metrics:[['Signed polarization',P],['Magnitude (ppm)',Math.abs(P)*1e6],['Larmor frequency (MHz)',Math.abs(a[2])*p.B],['Frequency relative to ¹H',Math.abs(a[2])/42.577],['Spins in surplus per million',Math.abs(P)*1e6/2]],
-   note:'At room temperature and a high field barely a few nuclei in a million take part in the signal; an electron, with a ratio 658 times larger, is far ahead of any nucleus.',
+   note:'At room temperature and a high field only some tens of nuclei in a million take part in the signal; an electron, with a ratio 658 times larger, is far ahead of any nucleus.',
    plots:[plot('Thermal polarization against temperature','log₁₀ temperature (K)','log₁₀ |P|',show.map(s=>[s[0],x,x.map(t=>Math.log10(Math.max(1e-18,Math.abs(Q.polarization(s[1],s[2],p.B,10**t)))))]),{marker:Math.log10(p.T)})]};});
 
 /* ---- 4. Triplet zero-field splitting ------------------------------------------------------- */

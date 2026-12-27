@@ -24,7 +24,7 @@ m value|prot_stability.html#m-value-and-burial|The slope of stability against de
 Molecular crowding|prot_stability.html#osmolytes-and-crowding|The effect of a cell's high total protein concentration, which favours compact states.
 Phi value|prot_kinetics.html#phi-value-analysis|The fraction of a residue's interactions already formed in the transition state of folding.
 pK_a shift|prot_electrostatics.html#pka-shifts|The change of a group's pK_a when it is buried or near a charge, which can be several units.
-Proline|prot_residues.html#peptide-bond-and-proline|The one residue whose peptide bond is often cis, which makes its isomerization a slow folding step.
+Proline|prot_residues.html#peptide-bond-and-proline|The one residue whose preceding peptide bond is quite often cis, which makes its isomerization a slow folding step.
 Protein stability|prot_stability.html#gibbs-helmholtz|The free energy difference between folded and unfolded states, typically only 5–15 kcal/mol.
 Rotamer|prot_residues.html#rotamers-and-entropy|One of the preferred side-chain conformations; fixing one costs entropy.
 Salt bridge|prot_electrostatics.html#salt-bridges|An ion pair between charged side chains, worth little on average because desolvation cancels the attraction.

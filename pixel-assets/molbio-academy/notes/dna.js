@@ -59,7 +59,7 @@ Heated and separated strands find their partners again when cooled. Two strands 
 Each new double helix keeps one old strand. Meselson and Stahl showed this by growing bacteria in heavy nitrogen and then in light nitrogen, and separating the DNA by density in a spinning tube of caesium chloride. After one generation all DNA was half heavy, which rules out copying that keeps the old helix intact, and after two generations a light band appeared, which rules out mixing the strands.
 = ρ(f) = ρ_{\text{light}}+f(ρ_{\text{heavy}}-ρ_{\text{light}}) || Density of a molecule with a share f of heavy strands
 = \frac{\text{d}ρ}{\text{d}r} = \frac{ω^2r}{β} || Gradient built by spinning
-= σ = \sqrt{\frac{R T}{M(\text{d}ρ/\text{d}r)ω^2r}} || Width of a band
+= σ = \sqrt{\frac{ρR T}{M(\text{d}ρ/\text{d}r)ω^2r}} || Width of a band at density ρ
 @ meselsonstahl meselsonvinograd ifft
 ? The density of DNA after growth in light medium, which shows how the strands are passed on.
 + Decides between three models with one measurement.

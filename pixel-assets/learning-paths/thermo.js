@@ -163,7 +163,7 @@ Q A protein diffuses across a bacterium in 0.1 s. How long would it need across 
 - About 10 s
 - About 100 s
 - About 0.1 s
-X The time grows with the square of the distance, so a hundred times the size is ten thousand times the time, nearly three hours.
+X The time grows with the square of the distance, so a hundred times the size is ten thousand times the time, about a quarter of an hour.
 Q What does Gillespie's method give that a rate equation cannot?
 + The fluctuations of a small system, exactly.
 - A faster calculation for large systems.

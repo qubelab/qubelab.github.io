@@ -106,14 +106,14 @@ require('../spin-academy/academy-test.js')(__dirname,['dna','expression','protei
  T('rna-seq-counts',()=>{const [a,c,r,se,no,nr]=M('rna-seq-counts',{m:100,f:2,a:.01},'Counts in group A','Measured change','Real change','Uncertainty of the change','Counting noise alone','Repeats needed');near('Real change as entered, log₂',r,1,1e-9);ok('Measured close to the real change',Math.abs(c-r)<.6);near('Counting noise = 1/√counts, %',no,10,.02);ok('Counts positive',a>0);ok('A few repeats are enough for this change',nr>0&&nr<10);});
  T('multiple-testing',()=>{const [g,r,b,f,th]=M('multiple-testing',{g:20000,a:.05},'Genes tested','Hits at the raw threshold','Hits with that strict','Hits controlling the false','Threshold after the correction');near('Genes as entered',g,20000,1e-9);near('α / m',th,.05/20000,.02);ok('Bonferroni is the strictest, then the false discovery rate',b<=f&&f<=r);});
  /* cells */
- T('bacterial-growth',()=>{const [g,d,n]=M('bacterial-growth',{m:30,t:0,s:200,y:1e9,n:1e4},'Fastest growth rate','Shortest doubling time','Expected from the sugar');near('ln2 per half hour',g,Math.LN2/.5,.05);near('Doubling time, min',d,30,.05);near('Cells = yield × sugar + start',n,200*1e9+1e4,1e-6);});
+ T('bacterial-growth',()=>{const [g,d,n]=M('bacterial-growth',{m:30,t:0,s:200,y:1e9,n:1e4},'Fastest growth rate','Shortest doubling time','Expected from the sugar');near('ln2 per half hour',g,Math.LN2/.5,.05);near('Doubling time, min',d,30,.05);near('Cells per mL = yield × sugar per litre / 1000 + start',n,200*1e9/1e3+1e4,1e-6);});
  T('growth-laws',()=>{const [t,p]=M('growth-laws',{g:1},'Doubling time','Protein that is ribosomal');near('One doubling per hour, min',t,60,1e-9);ok('Ribosomal share between 10 and 50 %',p>10&&p<50);
   const f=M('growth-laws',{g:2},'Protein that is ribosomal')[0];near('The share grows in proportion to the rate',f,2*p,.02);});
  T('cell-cycle-control',()=>{near('The adder corrects by one half each generation',M('cell-cycle-control',{r:'Add a constant amount'},'Correction of a wrong size')[0],.5,.1);
   ok('The timer does not correct at all',M('cell-cycle-control',{r:'Divide after a time'},'Correction of a wrong size')[0]>.9);
   ok('A size threshold corrects at once',Math.abs(M('cell-cycle-control',{r:'Divide above a size'},'Correction of a wrong size')[0])<.15);});
  T('receptor-occupancy',()=>{near('Half occupied at the binding constant, %',M('receptor-occupancy',{K:5,c:5},'Receptors occupied')[0],50,1e-6);
-  near('EC50 = K q/(1−q)',M('receptor-occupancy',{K:5,e:10},'Ligand for half the answer')[0],5*.1/.9,1e-6);
+  near('EC50 = K (q/2)/(1−q/2)',M('receptor-occupancy',{K:5,e:10},'Ligand for half the answer')[0],5*.05/.95,1e-6);near('Without spare receptors EC50 = K',M('receptor-occupancy',{K:5,e:100},'Ligand for half the answer')[0],5,1e-6);
   near('Spare receptors = 1 − threshold, %',M('receptor-occupancy',{e:10},'Spare receptors')[0],90,1e-9);});
  T('signal-cascade',()=>{const [n,s,one]=M('signal-cascade',{n:3,a:1.5,f:0},'Hill coefficient of the whole','Sharpening by the cascade','Hill coefficient of one step');ok('Three steps sharpen the answer',s>1.5);near('One step as entered',one,1.5,1e-9);ok('The cascade is sharper than one step',n>one);});
  T('chemotaxis',()=>{ok('The population drifts up the gradient',M('chemotaxis',{g:50},'Mean speed up the gradient')[0]>.2);
@@ -147,7 +147,7 @@ require('../spin-academy/academy-test.js')(__dirname,['dna','expression','protei
  T('selection-dynamics',()=>{const dom=M('selection-dynamics',{s:5,h:1,p:.01,g:800,N:0},'Frequency at the end','Generations to reach 95 %');ok('A dominant advantage nearly takes over',dom[0]>.9);ok('95 % reached inside 800 generations',dom[1]<800);
   ok('A disadvantage is lost',M('selection-dynamics',{s:-5,h:1,p:.01,g:800,N:0},'Frequency at the end')[0]<.01);
   ok('A recessive advantage spreads far more slowly',M('selection-dynamics',{s:5,h:0,p:.01,g:300,N:0},'Frequency at the end')[0]<M('selection-dynamics',{s:5,h:1,p:.01,g:300,N:0},'Frequency at the end')[0]);
-  near('Balance point of overdominance (h−1)/(2h−1)',M('selection-dynamics',{s:5,h:2,p:.01,N:0},'Balance point if overdominant')[0],1/3,1e-6);});
+  near('Balance point of overdominance h/(2h−1)',M('selection-dynamics',{s:5,h:2,p:.01,N:0},'Balance point if overdominant')[0],2/3,1e-6);});
  T('mutation-selection',()=>{const [q,f]=M('mutation-selection',{u:-5,s:50,h:0,g:5000},'Equilibrium frequency','Frequency after');near('√(u/s) for a recessive allele',q,Math.sqrt(1e-5/.5),1e-9);near('The simulation reaches the balance',f,q,.03);
   near('u/(hs) with damage in carriers',M('mutation-selection',{u:-5,s:50,h:2},'Equilibrium frequency')[0],1e-5/(.02*.5),1e-6);});
  T('quantitative-traits',()=>{const [vg,ex,h2,S,R]=M('quantitative-traits',{n:20,a:1,p:.5,e:3,N:20000},'Genetic variance','Expected genetic variance','Heritability','Selection differential','Answer in the next generation');

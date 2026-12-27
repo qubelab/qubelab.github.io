@@ -90,7 +90,7 @@ The gate and the channel are the two plates of a capacitor. Above the threshold 
 - The leakage through a very thin oxide is ignored.
 #electron-layer
 Donors in a wide-gap layer give their electrons to the neighbouring material with the smaller gap. The electrons are trapped at the interface in a triangular well and move freely only along it. As the donors stay behind, they hardly scatter the electrons. The free path can reach a tenth of a millimetre at low temperature. The quantum Hall effect and many quantum dots start from such layers.
-= E_i ≈ (\frac{ħ^2}{2m})^{1/3}(\frac{9πe F}{8}(i+\frac{3}{4}))^{2/3} || Levels, estimate for a triangular well
+= E_i ≈ (\frac{ħ^2}{2m})^{1/3}(\frac{3πe F}{2}(i+\frac{3}{4}))^{2/3} || Levels, estimate for a triangular well
 = n = \frac{m}{πħ^2}\sum_i(E_F-E_i) || Electrons in the levels
 = ℓ = \frac{ħk_F}{e}μ, \quad k_F = \sqrt{2πn} || Free path
 @ dingle1978 ando1982 davies1997

@@ -17,7 +17,7 @@ E('membrane-tension','Bending and stretching a bilayer','','A bilayer costs litt
  ss=lin(.1,5000,100),ts=ss.map(s=>2*PI*Math.sqrt(2*kappa*s*1e-6)*1e12),
  rs=ss.map(s=>Math.sqrt(kappa/(2*s*1e-6))*1e9);
  return {metrics:[['Bending modulus (kT)',p.k],['Energy to make a sphere of any size (kT)',Ebend],['Tension (µN/m)',p.s],['Force to hold a tube (pN)',tether],['Natural radius of that tube (nm)',rTube],['Areal strain at this tension (%)',strain],['Tension as a fraction of what bursts a cell',ratio],['Area hidden in thermal undulations (%)',100*undul],['Laplace pressure of the vesicle (Pa)',2*sig/(p.R*1e-6)],['Reading',ratio>1?'this tension would burst the membrane':'a tension a cell can hold']],
- note:'Twenty kT is a small energy for a whole sphere, which is why vesicles form so readily, but the area expansion modulus is a thousand times larger, so a bilayer breaks after only a few percent of stretch. Pulling a tube costs a force set by the geometric mean of bending and tension, typically tens of piconewtons.',
+ note:'Twenty kT is a small energy for a whole sphere, which is why vesicles form so readily, but stretching is resisted by an area expansion modulus of some two hundred and forty millinewtons per metre, so a bilayer breaks after only a few percent of stretch. Pulling a tube costs a force set by the geometric mean of bending and tension, typically tens of piconewtons.',
  plots:[plot('Tether force against tension','Tension (µN/m)','Force (pN)',[['Tether force',ss,ts],['This tension',[p.s],[tether],'dots']]),
   plot('Tube radius against tension','Tension (µN/m)','Radius (nm)',[['Radius',ss,rs]])]};});
 
@@ -50,7 +50,7 @@ E('cortical-tension','Why cells are round','','A thin layer of actin and myosin 
  ss=lin(.01,5,80),ps=ss.map(s=>2*s*1e-3*p.m/R),
  round=dP>20;
  return {metrics:[['Cortical tension (mN/m)',sig*1e3],['Pressure inside the cell (Pa)',dP],['Pressure in millimetres of water',dP/9.81],['Stress in the cortex (kPa)',stress/1e3],['Force on the dish (nN)',force/1e3],['Contact angle (°)',theta],['Radius of the contact (µm)',contact],['Doubling the radius gives (Pa)',dP/2],['Reading',p.a*1e-6>sig?'adhesion wins: the cell spreads':round?'tension wins: the cell stays round':'a soft, easily deformed cell']],
- note:'Half a millinewton per metre over a cell of eight micrometres is a pressure of a hundred pascals, a millimetre of water, and that is what rounds a cell up as it enters mitosis. Whether a cell spreads is a competition between that tension and the energy it gains by sticking, exactly as for a drop on a surface.',
+ note:'Half a millinewton per metre over a cell of eight micrometres is a pressure of just over a hundred pascals, a centimetre of water, and that is what rounds a cell up as it enters mitosis. Whether a cell spreads is a competition between that tension and the energy it gains by sticking, exactly as for a drop on a surface.',
  plots:[plot('Pressure against tension','Cortical tension (mN/m)','Pressure (Pa)',[['Laplace',ss,ps],['This cell',[p.s],[dP],'dots']])]};});
 
 E('bond-rupture','Pulling a bond apart','','A bond under force does not have a strength; it has a lifetime, and that lifetime shortens exponentially with force. Pull faster and it breaks at a higher force, by a logarithm.',
@@ -86,7 +86,7 @@ E('adhesion-in-flow','Holding on in a flowing vessel','','A white cell in a bloo
  ls=ws.map(w=>1/(p.k*Math.exp(32*w*R*R*1e12/p.n*p.x/kT))),
  state=bal>3?'firm adhesion':bal>.3?'rolling':'swept away';
  return {metrics:[['Drag force on the cell (pN)',F],['Torque (pN·µm)',Tq*1e12*1e6],['Force per bond (pN)',perBond],['Off rate under load (1/s)',off],['Lifetime of a bond (ms)',roll],['Free velocity if it let go (µm/s)',vel],['On rate per receptor (1/s)',p.o],['Formation over rupture',bal],['Bonds needed to roll instead of detach',Math.max(1,Math.ceil(perBond*p.n/(kT/p.x*Math.log(p.o/p.k))))],['Reading',state]],
- note:'At a tenth of a pascal the drag on a white cell is around ten piconewtons, shared between a few bonds, so each carries a few piconewtons and lives for tens of milliseconds. Rolling is that cycle repeated: bonds at the front form as fast as bonds at the back break.',
+ note:'At a tenth of a pascal the drag on a white cell is around fifty piconewtons, shared between a few bonds, so each carries about ten piconewtons and lives for a fraction of a second. Rolling is that cycle repeated: bonds at the front form as fast as bonds at the back break.',
  plots:[plot('Force against shear stress','Wall shear stress (Pa)','Drag force (pN)',[['Drag',ws,fs],['This flow',[p.w],[F],'dots']]),
   plot('Bond lifetime against shear stress','Wall shear stress (Pa)','Lifetime (s)',[['Lifetime',ws,ls]])]};});
 
@@ -102,7 +102,7 @@ E('traction-forces','Measuring the pull of a cell','','A cell on a soft gel dimp
  reach=p.F*1e-9*(1+p.v)/(PI*Eg*p.d*1e-9)*1e6,
  sense=p.E>.5&&p.E<50;
  return {metrics:[['Displacement at '+p.r+' µm (nm)',u],['Total force of the cell (nN)',total],['Mean traction stress (Pa)',stress],['Stiffness of the gel (kPa)',p.E],['Resolution of the tracking (nm)',p.d],['How far the displacement is visible (µm)',reach],['Displacement on a gel ten times stiffer (nm)',u/10],['Force resolved by one bead (nN)',p.F*p.d/u],['Can this adhesion be seen?',visible?'yes':'no, the gel is too stiff for this force'],['Reading',sense?'in the range cells respond to, from brain to muscle':'outside the range most cells can tell apart']],
- note:'A single focal adhesion pulls with tens of nanonewtons and moves the surface of a ten-kilopascal gel by tens of nanometres a few micrometres away, which is why bead tracking works at all. Cells read the stiffness of their surroundings over roughly the range from brain tissue at a kilopascal to muscle at ten.',
+ note:'A single focal adhesion pulls with tens of nanonewtons and moves the surface of a ten-kilopascal gel by one or two hundred nanometres a few micrometres away, which is why bead tracking works at all. Cells read the stiffness of their surroundings over roughly the range from brain tissue at a kilopascal to muscle at ten.',
  plots:[plot('Displacement against distance','Distance from the adhesion (µm)','Displacement (nm)',[['Elastic half-space',rs,us],['Tracking resolution',rs,rs.map(()=>p.d),'dash'],['This point',[p.r],[u],'dots']]),
   plot('Displacement against stiffness','Stiffness (kPa)','Displacement (nm)',[['Displacement',Es,ues]])]};});
 
@@ -153,15 +153,15 @@ E('turgor-and-wall','Pressure inside a walled cell','','A plant or bacterial cel
  p=>{const T=p.T+273.15,
  P=(p.c-p.o)*8.314462618*T,                          /* Pa, since 1 mOsm/L = 1 mol/m³ */
  hoop=P*(p.r*1e-6)/(2*p.h*1e-9),
- axial=hoop/2,
+ rod=2*hoop,
  strain=100*hoop/(p.E*1e9),
  burst=2*p.s*1e6*(p.h*1e-9)/(p.r*1e-6),
  atm=P/101325,
  safety=p.s*1e6/hoop,
  cs=lin(50,2000,80),Ps=cs.map(c=>(c-p.o)*8.314462618*T/101325),
  fine=safety>2;
- return {metrics:[['Turgor pressure (kPa)',P/1e3],['In atmospheres',atm],['Hoop stress in the wall (MPa)',hoop/1e6],['Stress along the axis (MPa)',axial/1e6],['Strain in the wall (%)',strain],['Pressure that would burst it (kPa)',burst/1e3],['Safety factor',safety],['Stress over pressure (times)',hoop/P],['Reading',fine?'the wall holds the pressure comfortably':'the wall is close to its strength']],
- note:'A few hundred milliosmolar of extra solute is several atmospheres, as much as a car tyre, and the thin wall multiplies that into tens of megapascals of stress. Removing the wall leaves a cell that bursts in water within seconds, which is why making protoplasts needs an osmotic support.',
+ return {metrics:[['Turgor pressure (kPa)',P/1e3],['In atmospheres',atm],['Hoop stress in the wall (MPa)',hoop/1e6],['Hoop stress if the cell is a rod (MPa)',rod/1e6],['Strain in the wall (%)',strain],['Pressure that would burst it (kPa)',burst/1e3],['Safety factor',safety],['Stress over pressure (times)',hoop/P],['Reading',fine?'the wall holds the pressure comfortably':'the wall is close to its strength']],
+ note:'A few hundred milliosmolar of extra solute is several atmospheres, more than a car tyre, and the thin wall multiplies that into tens of megapascals of stress. Removing the wall leaves a cell that bursts in water within seconds, which is why making protoplasts needs an osmotic support.',
  plots:[plot('Pressure against solute','Solute inside (mOsm/L)','Pressure (atmospheres)',[['Turgor',cs,Ps],['This cell',[p.c],[atm],'dots']])]};});
 
 E('mechanosensing','Feeling a force','','A protein senses force by being pulled open. Whether it opens depends on the work the force does against the energy difference between its two shapes.',

@@ -45,9 +45,9 @@ The peptide bond has partial double-bond character, so the six atoms around it a
 - The preceding residue is handled with a single empirical shift.
 - Ignores the dependence of the barrier on solvent and on neighbouring charges.
 #helix-propensities
-Put each residue in turn into the middle of a helical host peptide and measure how much helix is left, and the twenty answers span about a kilocalorie per mole: alanine is best, glycine costs around a kilocalorie and proline more than three. The differences come mostly from how much backbone entropy a residue loses when the chain is constrained, with side-chain contacts and the helix dipole adding corrections. Helix formation itself is cooperative, because starting a helix costs the equivalent of three or four residues, and the Zimm and Bragg treatment captures that with one nucleation parameter and one propagation constant per residue.
+Put each residue in turn into the middle of a helical host peptide and measure how much helix is left, and the twenty answers span about a kilocalorie per mole: alanine is best, glycine costs around a kilocalorie and proline more than three. The differences come mostly from how much backbone entropy a residue loses when the chain is constrained, with side-chain contacts and the helix dipole adding corrections. Helix formation itself is cooperative, because starting a helix costs about three kilocalories per mole, as much as a dozen alanines give back, and the Zimm and Bragg treatment captures that with one nucleation parameter and one propagation constant per residue.
 = Z = \mathbf{v}_0 \prod_i \mathbf{M}_i \mathbf{v}_1 || Partition function as a product of matrices
-= Z_n = sZ_{n-1} + σsZ_{n-2} || Recursion for the partition function
+= Z_n = (1+s)Z_{n-1} - s(1-σ)Z_{n-2} || Recursion for the partition function, from the transfer matrix
 = θ = \frac{1}{n}\frac{d ln Z}{d ln s} || Helix content from the partition function
 @ zimmbragg1959 lifsonroig1961 pacescholtz1998 chakrabartty1994 marqusee1989
 ? The helix content of a short peptide and how much each residue contributes to it.
@@ -58,7 +58,7 @@ Put each residue in turn into the middle of a helical host peptide and measure h
 #aromatic-and-cation-pi
 The face of an aromatic ring carries a region of negative electrostatic potential, so it attracts cations and stacks with other rings. A cation over a tryptophan face is worth two to five kilocalories per mole in a protein interior, which is comparable with a buried salt bridge, and unlike a salt bridge it costs the cation little desolvation because the ring is a poor solvent replacement in only one direction. Stacking between rings is weaker, one to three kilocalories per mole, and prefers an offset or edge-to-face geometry rather than a direct overlap, because the quadrupoles repel face to face.
 = U(r) = U_0\frac{r_0^n}{r^n} || Distance dependence of the contact
-= U_{\text{cat-π}} ∝ \frac{q}{εr^4} || Charge and quadrupole interaction
+= U_{\text{cat-π}} ∝ \frac{q}{εr^3} || Charge and quadrupole interaction
 = K = exp(-\frac{ΔG}{RT}) || Equilibrium constant from the energy
 @ dougherty1996 gallivan1999 burleypetsko1985 ma1997 hunter1990
 ? The energy of a cation–π or stacking contact as a function of distance, angle and screening.

@@ -47,7 +47,7 @@ In a finite population allele frequencies wander at random and sooner or later o
 #selection-dynamics
 How fast an allele spreads depends on dominance. A rare dominant advantage spreads at once, a rare recessive one almost not at all, because rare alleles sit nearly always in heterozygotes. When the heterozygote is the fittest, both alleles are kept at a stable balance, which is why some harmful alleles stay common where they protect against a disease.
 = Δp = \frac{p(1-p)[p(w_{AA}-w_{Aa})+(1-p)(w_{Aa}-w_{aa})]}{\bar w} || Change per generation
-= p^* = \frac{h-1}{2h-1} || Balance with overdominance
+= p^* = \frac{h}{2h-1} || Frequency of A at the balance with overdominance, h > 1
 = P(\text{fixation}) ≈ 2s \text{ for } s ≪ 1 || Chance for one advantageous copy
 @ haldaneselection fisherbook kimurafix allison
 ? How quickly an allele spreads, and whether chance or selection decides.
@@ -59,7 +59,7 @@ How fast an allele spreads depends on dominance. A rare dominant advantage sprea
 New harmful mutations appear in every generation and selection removes them. The two meet at a level that depends only on the mutation rate and the damage: the ratio for a dominant allele, its square root for a recessive one. That is why recessive alleles are far more common than the illnesses they cause, and why even a slight damage in carriers lowers the level strongly.
 = q^* = \sqrt{\frac{u}{s}} || Balance for a recessive allele
 = q^* = \frac{u}{hs} || With damage in carriers
-= \text{load} = 1-\bar w ≈ 2u || Cost to the population
+= \text{load} = 1-\bar w ≈ 2u || Cost to the population when carriers are harmed; only u for a fully recessive allele
 @ haldaneload mullerload crowload lynchmut
 ? The frequency at which a harmful allele settles, and how many carriers that means.
 + Shows the large difference between dominant and recessive alleles.

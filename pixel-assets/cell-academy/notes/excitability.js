@@ -56,7 +56,7 @@ Under voltage clamp the two currents separate cleanly: a fast inward sodium curr
 - Only the two classical conductances are present; modern axons have more.
 - Series resistance and space clamp errors of a real voltage clamp are not simulated.
 #propagation-speed
-A spike travels because the current from the active region charges the membrane ahead of it, so the speed is set by how far that current spreads, the length constant, and how quickly it charges what it finds, the time constant. In an unmyelinated axon the result scales as the square root of the diameter, which is why a squid needs an axon half a millimetre wide for twenty metres a second. Myelin changes the scaling to proportionality, so a twenty micrometre vertebrate fibre beats it several times over at a hundredth of the volume.
+A spike travels because the current from the active region charges the membrane ahead of it, so the speed is set by how far that current spreads, the length constant, and how quickly it charges what it finds, the time constant. In an unmyelinated axon the result scales as the square root of the diameter, which is why a squid needs an axon half a millimetre wide for twenty metres a second. Myelin changes the scaling to proportionality, so a twenty micrometre vertebrate fibre beats it several times over at about a six-hundredth of the volume.
 = θ ∝ \frac{λ}{τ_m} ∝ \sqrt{d} || Unmyelinated conduction speed
 = θ ≈ 6d\text{ (m/s per µm)} || Myelinated rule of thumb
 = Q_{10} ≈ 1.8 || Temperature dependence

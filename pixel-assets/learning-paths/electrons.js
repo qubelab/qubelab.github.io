@@ -137,7 +137,7 @@ Q Why is the highest occupied Kohn–Sham orbital energy a poor ionization energ
 - It is not; it agrees with experiment.
 X The difference between two total energies is far more reliable, and this experiment shows both.
 N Set the atomic number to 18. What is the error of the method, in per cent? || Z:Atomic number := 18 || Error of this method (%) || 0.30494 || 4
-X {a} per cent for argon, even better than the 0.55 per cent for neon in relative terms, although a third of a per cent of a total energy this large is still hundreds of kJ/mol.
+X {a} per cent for argon, even better than the 0.55 per cent for neon in relative terms, although a third of a per cent of a total energy this large is still thousands of kJ/mol.
 K Judge a functional by energy differences, not by total energies or orbital energies.
 @ qchem_correlation#dispersion-force | Attraction between neutral atoms
 W Two neutral atoms with no overlap still attract, because their fluctuating dipoles correlate. The energy falls as the inverse sixth power, and most simple functionals miss it entirely.

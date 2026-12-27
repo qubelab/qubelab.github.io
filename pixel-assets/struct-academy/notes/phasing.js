@@ -23,8 +23,8 @@ The transform of the intensities needs no phases at all, and Patterson showed wh
 - The calculation is two-dimensional and uses points rather than real atoms.
 - Harker sections, which is how the symmetry is actually used, are not shown separately.
 #isomorphous-replacement
-Soaking a heavy atom into a crystal changes every amplitude a little, and the pattern of those changes gives the phase of each reflection. Crick and Magdoff worked out how large the change should be: it grows with the square root of the ratio of heavy-atom to protein scattering, so one mercury atom gives a few percent on a small protein and almost nothing on a ribosome. The method's weakness is not the measurement but the assumption that soaking changed nothing else; non-isomorphism, meaning a small change of the cell or the structure, usually limits what can be achieved.
-= \frac{⟨ΔF⟩}{⟨F_P⟩} ≈ \sqrt{2}\frac{\sqrt{N_H} Z_H}{\sqrt{N_P} Z_{\text{eff}}} || Rule of Crick and Magdoff
+Soaking a heavy atom into a crystal changes every amplitude a little, and the pattern of those changes gives the phase of each reflection. Crick and Magdoff worked out how large the change should be: it grows with the square root of the ratio of heavy-atom to protein scattering, so one mercury atom changes the amplitudes by about twenty percent on a small protein and by only two on a ribosome. The method's weakness is not the measurement but the assumption that soaking changed nothing else; non-isomorphism, meaning a small change of the cell or the structure, usually limits what can be achieved.
+= \frac{⟨ΔF⟩}{⟨F_P⟩} ≈ \frac{1}{\sqrt{2}}\frac{\sqrt{N_H} Z_H}{\sqrt{N_P} Z_{\text{eff}}} || Rule of Crick and Magdoff for amplitudes; intensities change twice as much
 = F_{PH} = F_P+F_H || Vector sum that gives the phase
 = m = ⟨cos Δφ⟩ || Figure of merit of the phases
 @ crickmagdoff1956 greeningrambleyperutz1954 blow1959 taylor2003
@@ -45,7 +45,7 @@ Close to an absorption edge an atom scatters partly out of step with the others,
 - The corrections are scaled by a simple factor for each wavelength choice rather than from a measured spectrum.
 - Absorption and radiation damage, which limit such experiments in practice, are not included.
 #molecular-replacement
-If a structure of a relative is known, it can be placed in the new cell by searching for its orientation and then its position. Whether that works depends on how closely the model matches, and Chothia and Lesk measured the relation: the backbone deviation grows roughly exponentially as sequence identity falls, passing one ångström near thirty-five percent. The quality of a model is summarised by σA, which weights the model's contribution to each structure factor, and the search is scored by a log-likelihood gain or a Z score. Predicted models changed this field completely, because they often reach the accuracy of a close homologue when no relative is known at all.
+If a structure of a relative is known, it can be placed in the new cell by searching for its orientation and then its position. Whether that works depends on how closely the model matches, and Chothia and Lesk measured the relation: the backbone deviation grows roughly exponentially as sequence identity falls, passing one ångström near fifty percent. The quality of a model is summarised by σA, which weights the model's contribution to each structure factor, and the search is scored by a log-likelihood gain or a Z score. Predicted models changed this field completely, because they often reach the accuracy of a close homologue when no relative is known at all.
 = \text{r.m.s.d.} ≈ 0.4 e^{1.87(1-I)} || Chothia and Lesk, with I the fractional identity
 = σ_A = \sqrt{\frac{Σ_P}{Σ_N}} e^{-2π^2 Δ^2 s^2/3} || Quality of a model with coordinate error Δ
 = Z = \frac{\text{TF}-⟨\text{TF}⟩}{σ} || Score of the translation search

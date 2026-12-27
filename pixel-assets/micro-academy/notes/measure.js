@@ -67,7 +67,7 @@ Brightness is proportional to the amount of dye only between the noise floor and
 - One ceiling for all pixels; real sensors saturate unevenly.
 - Nonlinearity below the ceiling is not modelled.
 #ratio-imaging
-A ratio divides out everything two channels share: thickness, illumination, exposure, and bleaching if both are measured at once. It does not divide out anything they do not share. A background left in one channel pulls the ratio towards one in dim cells and leaves bright cells almost untouched, creating a false dependence on brightness. Bleed-through adds a fixed share of the donor and must be measured on singly stained samples and subtracted before any ratio is formed.
+A ratio divides out everything two channels share: thickness, illumination, exposure, and bleaching if both are measured at once. It does not divide out anything they do not share. A background left in both channels pulls the ratio towards one in dim cells and leaves bright cells almost untouched, creating a false dependence on brightness. Bleed-through adds a fixed share of the donor and must be measured on singly stained samples and subtracted before any ratio is formed.
 = R = \frac{I_2 - B_2}{I_1 - B_1} || Ratio, after both backgrounds
 = I_2^{\text{obs}} = I_2 + βI_1 || Bleed-through of a share β
 = R → 1 \quad \text{as} \quad B → ∞ || What a left background does

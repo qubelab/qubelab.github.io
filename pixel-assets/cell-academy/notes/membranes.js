@@ -1,10 +1,10 @@
 /* Theory, equations and reference keys: membranes and transport. */
 QSeq.notes(String.raw`
 #bilayer-capacitance
-A lipid bilayer is five nanometres of hydrocarbon between two conducting solutions, so it is a capacitor, and a good one: about one microfarad per square centimetre, a figure so reproducible that it is used to measure the area of a cell. The number follows from the dielectric constant of hydrocarbon, near two, and the thickness of the hydrophobic core. Its consequence is that very little charge has to move to change the potential across a membrane. Charging a whole cell by a hundred millivolts moves only one ion for every hundred thousand lipids, which is why a cell can fire for hours without measurably changing the concentration of anything inside it.
+A lipid bilayer has a core of two to three nanometres of hydrocarbon between two conducting solutions, so it is a capacitor, and a good one: about one microfarad per square centimetre, a figure so reproducible that it is used to measure the area of a cell. The number follows from the dielectric constant of hydrocarbon, near two, and the thickness of the hydrophobic core. Its consequence is that very little charge has to move to change the potential across a membrane. Charging a whole cell by a hundred millivolts moves only about one ion for every six hundred lipids, which is why a large cell can fire thousands of times before the concentrations inside it change much, even with its pumps stopped.
 = C = \frac{ε_0ε_r}{d} || Capacitance of a parallel plate
 = Q = CV || Charge needed for a given potential
-= \frac{N_{\text{ions}}}{N_{\text{lipids}}} = \frac{CVa}{e} || Charges moved per lipid
+= \frac{N_{\text{ions}}}{N_{\text{lipids}}} = \frac{CVa}{2e} || Charges moved per lipid, for an area a per lipid in each of the two leaflets
 @ fricke1925 cole1968 hille2001 benz1975
 ? The capacitance of a patch of membrane and how many ions must cross to change its potential.
 + Uses the dielectric constant and thickness rather than a quoted value.
@@ -12,7 +12,7 @@ A lipid bilayer is five nanometres of hydrocarbon between two conducting solutio
 - Treats the bilayer as a uniform slab, ignoring the polar head groups.
 - Proteins in the membrane raise the real capacitance a little and are not included.
 #membrane-permeability
-Overton found in the eighteen nineties that a substance crosses a cell membrane at a rate that tracks how well it dissolves in olive oil. That is still the best single rule in membrane transport: a molecule must leave the water, dissolve in the hydrocarbon, diffuse across and come out the other side, so its permeability is the product of a partition coefficient and a diffusion coefficient divided by the thickness. Water is a famous exception, crossing faster than its partitioning predicts, and ions are the other extreme, so slow that a bare sodium ion would take hours to cross a bilayer. Everything a cell needs quickly therefore needs a protein.
+Overton found in the eighteen nineties that a substance crosses a cell membrane at a rate that tracks how well it dissolves in olive oil. That is still the best single rule in membrane transport: a molecule must leave the water, dissolve in the hydrocarbon, diffuse across and come out the other side, so its permeability is the product of a partition coefficient and a diffusion coefficient divided by the thickness. Water is a famous exception, crossing faster than its partitioning predicts, and ions are the other extreme, so slow that sodium would take years to fill a cell through a bare bilayer. Everything a cell needs quickly therefore needs a protein.
 = P = \frac{KD}{d} || Permeability from solubility and diffusion
 = J = P(c_{\text{out}}-c_{\text{in}}) || Flux across the membrane
 = t_{1/2} = \frac{ln 2 V}{PA} || Time for a cell to equilibrate
@@ -48,7 +48,7 @@ When a membrane is permeable to one ion only, that ion comes to equilibrium when
 A cell is full of protein and nucleic acid that cannot leave, and almost all of it is negatively charged. Small ions then redistribute so that the product of the permeable cation and anion concentrations is the same on both sides, which leaves more cations inside, a small negative potential, and, awkwardly, more total solute inside than out. A cell held by Donnan equilibrium alone would take in water and burst; animal cells escape by pumping sodium out, which is the double Donnan arrangement, while plants and bacteria escape by having a wall.
 = \frac{[C^+]_{\text{in}}}{[C^+]_{\text{out}}} = \frac{[A^-]_{\text{out}}}{[A^-]_{\text{in}}} = r || Donnan ratio
 = [C^+]_{\text{in}}[A^-]_{\text{in}} = [C^+]_{\text{out}}[A^-]_{\text{out}} || Equal products
-= E_{\text{D}} = \frac{RT}{F}ln r || Donnan potential
+= E_{\text{D}} = -\frac{RT}{F}ln r || Donnan potential, negative inside when the trapped charge is negative
 @ donnan1911 overbeek1956 tosteson1960 macknight1977
 ? The way small ions sit either side of a membrane with trapped charge, and the pressure that results.
 + The osmotic consequence, not just the potential, is worked out.
@@ -80,7 +80,7 @@ A carrier is not a hole; it is an enzyme that binds its substrate on one side, c
 #sodium-pump
 The sodium and potassium pump carries three sodium ions out and two potassium in for each molecule of ATP, so it moves net charge and makes a current. A cell of ordinary size carries about a million of them, each turning over a hundred times a second, which is enough to consume a fifth of the resting energy of the whole body and, in a neuron, considerably more. Its stoichiometry is what makes the arrangement stable: without the pump a cell with trapped protein swells, and with it the sodium that leaks in is returned at a cost the cell can meet.
 = 3\text{Na}^+_{\text{in}}+2\text{K}^+_{\text{out}}+\text{ATP} → 3\text{Na}^+_{\text{out}}+2\text{K}^+_{\text{in}} || Stoichiometry
-= I_{\text{pump}} = eN\frac{k_{\text{cat}}}{1}\frac{1}{3} || Net current from the turnover
+= I_{\text{pump}} = eNk_{\text{cat}} || Net current: one charge per cycle
 = P_{\text{pump}} = N k_{\text{cat}}ΔG_{\text{ATP}} || Power consumed
 @ skou1957 post1972 glynn1985 morth2007
 ? The current and the energy consumption of the pumps on a cell.
@@ -90,7 +90,7 @@ The sodium and potassium pump carries three sodium ions out and two potassium in
 - Pump isoforms with different affinities are not distinguished.
 #cotransport
 A gradient of sodium is a store of free energy, and a protein that carries sodium and a sugar together can spend it to drive the sugar uphill. The limit of the accumulation follows from the energetics alone: with one sodium per sugar it is the exponential of the sodium electrochemical driving force over the thermal voltage, and with two sodium ions it is that squared, which is how the kidney recovers glucose almost completely. Running the carrier backwards, as the sodium and calcium exchanger does when a cell depolarises, is the same arithmetic in reverse.
-= Δμ_{Na} = \frac{RT}{F}ln\frac{[Na]_o}{[Na]_i}+V_m || Driving force on sodium
+= Δμ_{Na} = \frac{RT}{F}ln\frac{[Na]_o}{[Na]_i}-V_m || Inward driving force on sodium, in volts
 = \frac{[S]_i}{[S]_o} = exp(\frac{nFΔμ_{Na}}{RT}) || Limit of accumulation
 = ΔG = -nFΔμ_{Na}+RTln\frac{[S]_i}{[S]_o} || Free energy of the cycle
 @ crane1960 wright2007 kanner1983 hilgemann1991

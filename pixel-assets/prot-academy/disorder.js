@@ -70,7 +70,7 @@ E('coupled-folding-and-binding','Folding only when it has to','','Many disordere
  ks=lin(-2,8,61),kd=ks.map(x=>Math.log10(p.k*Math.exp(x/RT))),
  cs=lin(-1,5,61),os=cs.map(x=>{const c=Math.pow(10,x);return c/(c+Kd);});
  return {metrics:[['Affinity if already folded (nmol/L)',p.k],['Price of folding (kcal/mol)',pen],['Affinity measured (nmol/L)',Kd],['Binding free energy (kcal/mol)',dG],['Association rate (per M per s)',kon],['Dissociation rate (per s)',koff],['Lifetime of the complex (s)',life],['Partner bound at this concentration (%)',100*occ],['Reading',Kd>100?'weak and short-lived, exactly what a signalling switch needs':'tight enough to behave like a permanent complex']],
- note:'Paying two or three kilocalories per mole to fold turns a nanomolar interaction into a micromolar one without changing anything about the interface. That is how the same short motif can be read specifically and still let go in seconds, and it is why so much of signalling is built out of disordered regions.',
+ note:'Paying about four kilocalories per mole to fold turns a nanomolar interaction into a micromolar one without changing anything about the interface. That is how the same short motif can be read specifically and still let go in seconds, and it is why so much of signalling is built out of disordered regions.',
  plots:[plot('Affinity against the price of folding','Free energy of folding alone (kcal/mol)','log₁₀ affinity (nmol/L)',[['This motif',ks,kd],['This case',[p.f],[Math.log10(Kd)],'dots']]),
   plot('Occupancy against partner concentration','log₁₀ partner (nmol/L)','Fraction bound',[['This motif',cs,os],['This concentration',[Math.log10(p.o)],[occ],'dots']],{ymin:0,ymax:1})]};});
 

@@ -85,7 +85,7 @@ E4('rp_isotopes','Magnetic Isotope Effect','light:=excitation+B₀:/swept+yield:
 
 /* ---- 5. Exchange and dipolar coupling --------------------------------------------------------- */
 const E5=QSeq.family('rp-dipolar',{title:'Exchange & Dipolar Coupling',tag:'SPIN CHEMISTRY',blurb:'What the two couplings between the radicals do to the field response, and how they can cancel.',
- model:'The same exact pair model is solved with four sets of couplings and over the angle of the inter-radical axis. The dipolar term is secular, d = −2.785 (g_A g_B / g_e²) / r³ GHz nm³, and the exchange term is isotropic.'});
+ model:'The same exact pair model is solved with four sets of couplings and over the angle of the inter-radical axis. The dipolar term is the full tensor, with d = 52.04 (g_A g_B / g_e²) / r³ MHz nm³, and the exchange term is isotropic.'});
 E5('rp_dipolar','Exchange & Dipolar Coupling','light:=excitation+B₀:/swept+yield:!Φ(B₀)','Compare a pair with no coupling, with exchange, and with a dipolar partner at two distances.',
  common+'; maxB:Maximum field (mT):10:0.001:1000; r2:Comparison distance (nm):1.5:0.5:100; j2:Comparison exchange (MHz):10:-500:500',
  p=>{const q=pars(p),x=fieldGrid(p.maxB),

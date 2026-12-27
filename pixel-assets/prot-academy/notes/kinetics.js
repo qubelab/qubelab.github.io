@@ -12,7 +12,7 @@ A protein with no intermediates relaxes to equilibrium with a single rate consta
 - Only one kinetic phase is allowed.
 - Instrument response and mixing artefacts are not modelled.
 #chevron-plot
-Plotting the logarithm of the observed rate against denaturant gives a V on its side whose arms are the folding and unfolding rates. The slopes are kinetic m values, and their ratio gives the Tanford β value: the fraction of the surface already buried at the top of the barrier, which for small single-domain proteins is usually between zero point six and zero point nine. The equilibrium stability can be read from the chevron in two independent ways, from the ratio of the rates and from the crossing point, and when they disagree the two-state assumption has failed. A curved arm, a rollover, usually means an intermediate accumulates or the transition state moves.
+Plotting the logarithm of the observed rate against denaturant gives a V whose arms are the folding and unfolding rates. The slopes are kinetic m values, and their ratio gives the Tanford β value: the fraction of the surface already buried at the top of the barrier, which for small single-domain proteins is usually between zero point six and zero point nine. The equilibrium stability can be read from the chevron in two independent ways, from the ratio of the rates and from the crossing point, and when they disagree the two-state assumption has failed. A curved arm, a rollover, usually means an intermediate accumulates or the transition state moves.
 = ln k_{obs} = ln(k_f^{\text{H}_2\text{O}}e^{-m_fc}+k_u^{\text{H}_2\text{O}}e^{m_uc}) || The chevron
 = β_T = \frac{m_f}{m_f+m_u} || Tanford beta of the transition state
 = ΔG = RT ln\frac{k_f}{k_u} || Stability from the two rates
@@ -37,7 +37,7 @@ Mutate a residue, measure how much it slows folding and how much it destabilises
 Proteins whose contacts are mostly between residues close in sequence fold in microseconds; proteins stitched together from distant parts of the chain take seconds. Plaxco, Simons and Baker found that the logarithm of the folding rate falls almost linearly with relative contact order across unrelated small proteins, while chain length hardly matters at all. Helical bundles sit at the fast end and β sandwiches at the slow end, and the famous microsecond folders are all helical. The speed limit itself, of order a microsecond per hundred residues, comes from how fast a chain can diffuse into contact at all.
 = CO_{rel} = \frac{1}{LN}\sum_{ij}|i-j| || Relative contact order
 = log k_f = a - b\,CO_{rel} || The empirical correlation
-= k_{limit} ≈ \frac{10^6}{N}\,\text{s}^{-1} || Speed limit for N residues
+= k_{limit} ≈ \frac{10^8}{N}\,\text{s}^{-1} || Speed limit for N residues
 @ plaxco1998 baker2000 kubelka2004 ivankov2003 hagen1996
 ? The folding rate expected from the topology of a protein, and how close it is to the speed limit.
 + Compares the predicted rate with the chain-length speed limit.

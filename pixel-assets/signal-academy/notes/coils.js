@@ -31,7 +31,7 @@ Inside a long coil the fields of all turns add up, outside they nearly cancel. T
 + Highest field for a given power without iron.
 + Superconducting solenoids need no power at all for a constant field.
 - Access only through the ends.
-- Heat limits copper coils to a few tenths of a tesla.
+- Heat limits copper coils without strong water cooling to a few tenths of a tesla.
 #gradient-coil
 Two rings with opposite currents cancel each other in the middle and give a field that grows linearly with position. At a distance of √3 radii the third derivative vanishes as well. In such a gradient, spins at different places precess at different frequencies, so that the spectrum is a picture of the sample along the gradient.
 = G = 0.641\frac{μ_0NI}{R^2} || Gradient of a Maxwell pair

@@ -7,7 +7,7 @@ Bayesian optimization|ml_probab.html#bayesian-optimization|Finding the best sett
 Bias–variance trade-off|ml_basics.html#bias-variance|Simple models are consistently wrong, flexible ones vary with the sample; the total error has a minimum between.
 Calibration|ml_classify.html#calibration|Whether a stated probability matches the observed frequency; many confident models are badly calibrated.
 Conformal prediction|ml_probab.html#guaranteed-ranges|A method that turns any model into intervals with a guaranteed coverage, using the errors on held-out data.
-Convolutional layer|ml_nets.html#image-filters|A layer that applies the same small filter everywhere, so the features it learns are translation invariant.
+Convolutional layer|ml_nets.html#image-filters|A layer that applies the same small filter everywhere, so a shifted input gives shifted features.
 Cross-validation|ml_basics.html#cross-validation|Repeated splitting into training and test parts, which uses all the data to estimate the error honestly.
 Curse of dimensionality|ml_basics.html#curse-of-dimensionality|In many dimensions all points are nearly equidistant, so distance-based methods stop working.
 Data leakage|ml_basics.html#data-leakage|Information from the test set reaching the model, which makes an evaluation look far better than reality.
