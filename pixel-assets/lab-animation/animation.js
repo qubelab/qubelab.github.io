@@ -30,7 +30,8 @@
     {to: MAGNET, cap: 'RESULT RECORDED',          read: 'DATA: READY',    trace: 'bars',      hold: 3.2}
   ];
   // Walk from the previous station, then stand for `hold`.
-  let from = HOME, t0 = 0;
+  // The first stage starts where the last one ends, so the loop closes without a jump.
+  let from = plan[plan.length - 1].to, t0 = 0;
   for (const st of plan) {
     st.start = t0;
     st.walk = Math.abs(st.to - from) / SPEED;
@@ -61,7 +62,7 @@
 
   // --- state ------------------------------------------------------------------
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let playing = !reduce.matches, inView = true, t = 0, last = 0, raf = 0, shown = -1;
+  let playing = !reduce.matches, inView = true, t = 0, clock = 0, last = 0, raf = 0, shown = -1;
 
   const draw = () => {
     // which stage, and where Lewis is inside it
@@ -101,12 +102,12 @@
     bars.setAttribute('opacity', st.trace === 'bars' ? 1 : 0);
     trace.setAttribute('opacity', st.trace === 'bars' ? 0 : 1);
     if (st.trace !== 'bars') trace.setAttribute('points', traceFor(st.trace, t));
-    else bars.children[Math.floor(t * 3) % 5].setAttribute('opacity', 0.55);
+    else [...bars.children].forEach((b, k) => b.setAttribute('opacity', k === Math.floor(t * 3) % 5 ? 0.55 : 1));
 
     // lamps and stars
-    lampA.setAttribute('opacity', (0.82 + 0.18 * Math.sin(t * 1.1)).toFixed(2));
-    lampB.setAttribute('opacity', (0.82 + 0.18 * Math.sin(t * 1.1 + 2)).toFixed(2));
-    stars.forEach((s, k) => s.setAttribute('opacity', (0.35 + 0.45 * (1 + Math.sin(t * 1.7 + k * 1.9)) / 2).toFixed(2)));
+    lampA.setAttribute('opacity', (0.82 + 0.18 * Math.sin(clock * 1.1)).toFixed(2));
+    lampB.setAttribute('opacity', (0.82 + 0.18 * Math.sin(clock * 1.1 + 2)).toFixed(2));
+    stars.forEach((s, k) => s.setAttribute('opacity', (0.35 + 0.45 * (1 + Math.sin(clock * 1.7 + k * 1.9)) / 2).toFixed(2)));
 
     // the readouts
     if (i !== shown) {
@@ -120,7 +121,11 @@
 
   const frame = now => {
     raf = 0;
-    if (last) t = (t + Math.min(0.1, (now - last) / 1000)) % LOOP;
+    if (last) {
+      const dt = Math.min(0.1, (now - last) / 1000);
+      t = (t + dt) % LOOP;
+      clock += dt;                                 // never wraps: lamps and stars
+    }
     last = now;
     draw();
     if (playing && inView && !document.hidden) raf = requestAnimationFrame(frame);
