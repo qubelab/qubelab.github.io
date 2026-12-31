@@ -20,7 +20,7 @@ E('the-point-spread-function','The spot a point becomes','','A single molecule i
  /* light along the axis: the same pattern defocused step by step */
  const zs=lin(-1.5,1.5,31),axial=zs.map(q=>{const a=airy(n,{na,lam,px,z:Math.abs(q)});return a[Math.round(c)*n+Math.round(c)];}),am=peak(axial);
  return {metrics:[['First dark ring of Airy, 0.61λ/NA (nm)',air],['Width of the spot at half height (nm)',fw],
-  ['Resolution limit of Abbe, λ/2NA (nm)',abbe],['Depth of field, about 2nλ/NA² (nm)',ax],
+  ['Resolution limit of Abbe, λ/2NA (nm)',abbe],['Centre to first dark point along the axis, 2nλ/NA² (nm)',ax],
   ['Share of the light inside the first dark ring (%)',100*ring],
   ['Width at this defocus (nm)',fwz],['Peak brightness left at this defocus (%)',100*psz[Math.round(c)*n+Math.round(c)]/psf[Math.round(c)*n+Math.round(c)]],
   ['Highest spatial frequency passed (per µm)',cut(na,lam)]],
