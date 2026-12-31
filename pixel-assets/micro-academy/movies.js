@@ -20,7 +20,8 @@ E('spot-detection','Finding the spots','','A spot finder smooths at the size of 
   seen=pos.filter(o=>found.some(q=>Math.hypot(o[0]-q[0],o[1]-q[1])<tol));
  const ths=lin(2,80,25),sweep=ths.map(q=>{const f=localMax(resp,n,Math.max(2,Math.round(2*p.sig)),peak(resp)*q/100);
   const h=f.filter(z=>pos.some(o=>Math.hypot(o[0]-z[0],o[1]-z[1])<tol)).length;
-  return [h/Math.max(1,f.length),h/pos.length];});
+  const got=pos.filter(o=>f.some(z=>Math.hypot(o[0]-z[0],o[1]-z[1])<tol)).length;
+  return [h/Math.max(1,f.length),got/pos.length];});
  const best=ths[sweep.reduce((a,v,i)=>{const f=q=>2*q[0]*q[1]/Math.max(1e-9,q[0]+q[1]);return f(sweep[i])>f(sweep[a])?i:a;},0)];
  return {metrics:[['Spots drawn',pos.length],['Spots found',found.length],['Correct',hits.length],['False',found.length-hits.length],
   ['Found share of the real spots (%)',100*seen.length/pos.length],['Correct share of what was found (%)',100*hits.length/Math.max(1,found.length)],

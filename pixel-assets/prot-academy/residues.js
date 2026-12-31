@@ -70,7 +70,7 @@ E('peptide-bond-and-proline','The peptide bond, and the one residue that breaks 
  ts=lin(0,80,60),cs=ts.map(t=>1/(1+Math.exp(dG/(R*(t+273.15))))),
  bs=lin(10,30,60),ls=bs.map(b=>Math.log10(1/(p.k*Math.exp(-b/(R*T)))));
  return {metrics:[['Free energy difference (kcal/mol)',dG],['Cis fraction at one proline (%)',100*cis],['Chance of a cis proline somewhere (%)',100*anyCis],['Rate of isomerisation (per s)',rate],['Time constant (s)',tau],['Energy of a '+p.w+'° twist (kcal/mol)',strain],['Barrier (kcal/mol)',p.b],['Same barrier in units of kT',p.b/(R*T)],['Reading',tau>1?'slow enough to show up as a separate phase in folding':'fast on the folding timescale']],
- note:'About five per cent of prolines sit cis in folded proteins, against a few parts in a thousand for every other residue. The barrier of twenty kilocalories per mole makes the swap take tens of seconds at room temperature, which is why refolding curves have a slow tail and why cells keep a family of prolyl isomerases.',
+ note:'About five per cent of prolines sit cis in folded proteins, against a few in ten thousand of the bonds before every other residue. The barrier of twenty kilocalories per mole makes the swap take tens of seconds at room temperature, which is why refolding curves have a slow tail and why cells keep a family of prolyl isomerases.',
  plots:[plot('Cis fraction against temperature','Temperature (°C)','Cis fraction',[['Proline',ts,cs],['This temperature',[p.T],[cis],'dots']],{ymin:0}),
   plot('How long isomerisation takes','Barrier (kcal/mol)','log₁₀ time constant (s)',[['Time constant',bs,ls],['This barrier',[p.b],[Math.log10(tau)],'dots']])]};});
 

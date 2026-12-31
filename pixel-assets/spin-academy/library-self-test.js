@@ -50,6 +50,7 @@ T('pulsepol',()=>near('PulsePol full transfer',Math.max(...run('pulsepol').plots
 const preset=(id,n)=>{const v=Q.registry[id].presets.values,k=Object.keys(v).find(x=>x.includes(n));return {sys:k,...v[k]};};
 T('odmr lines',()=>{const f=(n,B=0)=>run('odmr-cw',{...preset('odmr-cw',n),B}).tables[0].rows.map(r=>r[0]).sort((a,b)=>a-b);near('PL5 lower line',f('PL5')[1],1341.7,.1);near('PL5 upper line',f('PL5')[2],1374.3,.1);near('Pentacene X–Z',f('Pentacene')[2],1448.9,.1);near('V2 zero-field line',f('V2').at(-1),70,1e-6);near('NV at 5 mT',f('¹⁴N',5)[2],2870+5*13.99624493*2.0028,1e-3);});
 T('odmr revival',()=>{const s=run('odmr-hahn-echo',{tm:80}).plots[1].series[0],at=x=>s.y[Array.from(s.x).findIndex(v=>v>=x)];near('¹³C revival at 2τ = 2/ν_L',at(37.36),Math.exp(-37.36/300),.03);near('Echo collapse between revivals',at(18.7),0,.1);});
+T('odmr cycle without light',()=>{for(const [id,k] of [['odmr-g2','w'],['odmr-optical-cycle','kr'],['odmr-pl-field','k1']]){let m='';try{run(id,{[k]:0});}catch(e){m=e.message;}if(!/above zero/.test(m))throw Error(id+' should explain itself');}});
 T('odmr cycle',()=>near('Optical pumping steady state',run('odmr-g2',{tm:20,bg:0}).plots[0].series[0].y.at(-1),1,1e-3));
 const top=(o,i=0,j=0)=>{const s=o.plots[i].series[j];return [s.x,s.y];},peak=([x,y],f=Math.max)=>x[y.indexOf(f(...y))];
 T('radical pair, analytical',()=>{const o=run('delta-g-mechanism',{a1:0,a2:0,a3:0,dg:2,k:100,Bm:10}),[x,y]=top(o),B=x.at(-1),w=2*Math.PI*.002*13.99624493*B*1e3;near('Δg-only singlet yield',y.at(-1),.5+.5*1e4/(1e4+w*w),1e-6);});
