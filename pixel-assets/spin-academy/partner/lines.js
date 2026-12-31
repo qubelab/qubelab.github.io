@@ -13441,4 +13441,741 @@ M('where-the-model-fails',{page:'ml_molecules',
   ['Largest error inside',(v,p,m)=>v>4*m['Error inside the known region (RMS)'],'Even inside the region one molecule is far off. The rule is about most molecules and gives no promise for a single one.'],
   ['Molecules called outside (%)',v=>v>15,'Many of the test molecules are outside. A quality score from the training set would say little about them.']]});
 
+/* Chemical Reactions and Biochemistry */
+M('curved-arrows',{page:'chem_reactivity',
+ try:'choose the radical ring closure and see how the arrows change their heads.',
+ ok:'Follow each arrow from its tail: that is where the electrons are now. The head shows where they will be.',
+ start:'The minus charge has moved and has not vanished. Check the total on both sides each time, because it finds most drawing mistakes.',
+ rules:[
+  ['Kind of arrow',v=>/^half/.test(v),'Half-headed arrows move one electron each, so a new bond needs two of them. Never mix them with full arrows in one drawing.'],
+  ['Curved arrows drawn',v=>v===3,'Three arrows move six electrons in one step. Draw them as one chain, each starting where the last one made room.'],
+  ['Bonds broken',v=>v==='none','A bond forms and none breaks, so one arrow is enough. Steps like this are usually very fast.'],
+  ['Total charge before',v=>v===-1,'The minus charge has moved and has not vanished. Check the total on both sides each time, because it finds most drawing mistakes.'],
+  ['Timing',v=>/slow/.test(v),'This step makes charges out of nothing, which costs energy. A solvent that holds ions well helps it along.']]});
+
+M('reaction-energy-diagram',{page:'chem_reactivity',
+ try:'raise the second barrier until it becomes the highest point, and see what the rate does.',
+ ok:'The two barriers are close in height, so neither step alone sets the pace.',
+ start:'The first step holds the highest point, so work on that one. Making the second step faster would gain you nothing.',
+ rules:[
+  ['Is the steady state a fair picture?',v=>/^no/.test(v),'The intermediate lies so low that it piles up. Look for it in the flask, because the simple steady-state rate law no longer holds.'],
+  ['Product at equilibrium (%)',v=>v<50,'The product lies uphill, and no patience or catalyst will change that. Take the product out as it forms or couple the reaction to a downhill one.'],
+  ['Converted after this time (%)',(v,p,m)=>v<0.5*m['Product at equilibrium (%)']&&m['Product at equilibrium (%)']>=50,'The reaction is held up by its barrier and has not come close to equilibrium. Give it time, heat or a catalyst.'],
+  ['Highest point (kJ/mol)',(v,p)=>p.a>p.i+p.b+5,'The first step holds the highest point, so work on that one. Making the second step faster would gain you nothing.'],
+  ['Highest point (kJ/mol)',(v,p)=>p.i+p.b>p.a+5,'The second step holds the highest point. What matters is its height above the start and not its own climb from the intermediate.']]});
+
+M('transition-state-position',{page:'chem_reactivity',
+ try:'make the reaction 80 kJ/mol uphill and see how much of the change now reaches the barrier.',
+ ok:'The top of the barrier lies about half way, so a change made to the product is only half felt.',
+ start:'The top of the barrier lies about half way, so a change made to the product is only half felt.',
+ rules:[
+  ['Barrier (kJ/mol)',v=>v===0,'The step is so far downhill that no barrier is left. Diffusion then sets the rate, and nothing in the product can influence it.'],
+  ['Position of the transition state (0 = start, 1 = product)',v=>v<0.4,'The transition state is early and looks like the starting material. It hardly notices the product, so expect little selectivity.'],
+  ['Position of the transition state (0 = start, 1 = product)',v=>v>0.6,'The transition state is late and looks like the product. Whatever makes the product more stable also makes it form faster.'],
+  ['Barrier after the change (kJ/mol)',(v,p)=>p.x===0,'You have made no change to the product, so there is nothing to compare. Enter a few kilojoules.']]});
+
+M('acid-strength',{page:'chem_reactivity',
+ try:'compare the three chlorobutanoic acids and see how fast the effect fades along the chain.',
+ ok:'The group near the acid spreads the charge of the anion and makes the acid moderately stronger.',
+ start:'The group near the acid spreads the charge of the anion and makes the acid moderately stronger.',
+ rules:[
+  ['Stronger than acetic acid by a factor of',v=>v<1.01,'This one is no stronger than acetic acid. A plain carbon chain has nothing that pulls electrons.'],
+  ['Stronger than acetic acid by a factor of',v=>v>400,'Several halogens pull together and the acid is hundreds of times stronger or more. Weigh such acids into water with care, because they burn like mineral acids.'],
+  ['Ionized at this concentration (%)',v=>v>50,'More than half is ionized, so the short formula for weak acids fails here. Solve the full equation.'],
+  ['Ionized at this concentration (%)',v=>v<5,'Almost all of the acid is still whole. The short formula, the square root of Ka times concentration, is good enough here.'],
+  ['Stronger than acetic acid by a factor of',v=>v>=1.01&&v<5,'The effect is small. Either the group is weak or it sits too far along the chain.']]});
+
+M('acid-base-equilibrium',{page:'chem_reactivity',
+ try:'mix phenol with acetate and compare the two pKa values before you look at the answer.',
+ ok:'Compare the two pKa values: the proton goes to the base whose acid has the higher one.',
+ start:'The proton is handed over almost completely. A gap of three units or more is all you need to call it finished.',
+ rules:[
+  ['log₁₀ of the equilibrium constant',v=>Math.abs(v)<=0.05,'Acid and base differ only by the proton itself, so nothing is won either way.'],
+  ['Where the pKa values come from',v=>/^one lies/.test(v),'One partner cannot last in water, because water itself reacts with it. Its pKa is an estimate, but the direction is safe when the gap is large.'],
+  ['log₁₀ of the equilibrium constant',(v,p)=>v>3&&p.cb>=0.5*p.ca,'The proton is handed over almost completely. A gap of three units or more is all you need to call it finished.'],
+  ['log₁₀ of the equilibrium constant',v=>v<-3,'The base is far too weak for this acid. Pick a base whose own acid has a higher pKa than the acid you want to use.'],
+  ['Proton transferred (%)',(v,p)=>p.cb<0.5*p.ca,'There is much less base than acid, so most of the acid stays as it is. Count moles before you count pKa values.']]});
+
+M('intermediate-stability',{page:'chem_reactivity',
+ try:'keep the two groups and switch from cation to radical to see how much smaller the gap becomes.',
+ ok:'The order is what counts here. The size of the gap holds for the gas phase only.',
+ start:'Nobody will ever measure a rate ratio like this. Take it as a sign that the poorer path is closed, and remember that solvents shrink the gap.',
+ rules:[
+  ['First more stable by (kJ/mol)',v=>v===0,'You are comparing a group with itself. Choose two different groups.'],
+  ['Main reason',(v,p)=>/π system/.test(v)&&p.x!==p.y,'A neighbouring π system shares the load. This help works for cations, radicals and anions alike, which is rare.'],
+  ['Main reason',(v,p)=>p.k==='Anion'&&p.x!==p.y,'Extra methyl groups do little for an anion. In solution even the order can change, because small ions are held better by the solvent.'],
+  ['log₁₀ of the rate ratio this would give',v=>Math.abs(v)>12,'Nobody will ever measure a rate ratio like this. Take it as a sign that the poorer path is closed, and remember that solvents shrink the gap.'],
+  ['First more stable by (kJ/mol)',(v,p)=>p.k==='Radical'&&v!==0,'Radicals differ much less than cations with the same groups. That is why radicals rarely rearrange by moving a hydrogen next door.']]});
+
+M('resonance-energy',{page:'chem_reactivity',
+ try:'choose 1,3-butadiene and compare its extra stability with that of benzene.',
+ ok:'The molecule is a little more stable than its separate double bonds. That is ordinary conjugation.',
+ start:'The gap is far larger than ordinary conjugation can explain. This is why benzene swaps a hydrogen for something else and refuses to add.',
+ rules:[
+  ['Extra stability (kJ/mol)',v=>v<0,'A negative stability makes no sense here. The heat you chose for one ordinary double bond is too small for this molecule.'],
+  ['Double bonds counted in one drawing',v=>v===5,'Two rings share their stability, so naphthalene holds less than twice what benzene does. It gives up one ring easily and keeps the other.'],
+  ['Extra stability (kJ/mol)',v=>v>100,'The gap is far larger than ordinary conjugation can explain. This is why benzene swaps a hydrogen for something else and refuses to add.'],
+  ['Heat expected for separate double bonds (kJ/mol)',(v,p)=>p.r!==119.7,'You have changed the reference, and the answer moved with it. Always say which double bond you compared with.']]});
+
+M('nucleophile-strength',{page:'chem_reactivity',
+ try:'lower the first concentration to 0.001 mol/L and see whether water catches up.',
+ ok:'Both reagents take a fair share of the product. Expect a mixture to separate.',
+ start:'The first nucleophile gives nearly all of the product. You can run this without worrying about the other one.',
+ rules:[
+  ['Product from the first (%)',(v,p)=>p.a===p.b,'Both nucleophiles are the same, so only their amounts count.'],
+  ['First faster per mole by a factor of',(v,p,m)=>v>1&&m['Product from the first (%)']<50,'The first one is the better nucleophile and still loses, because there is so much of the second. Add more of the first.'],
+  ['First faster per mole by a factor of',(v,p,m)=>v<1&&m['Product from the first (%)']>50,'The first one is the weaker nucleophile and wins by numbers alone.'],
+  ['Product from the first (%)',v=>v>90,'The first nucleophile gives nearly all of the product. You can run this without worrying about the other one.'],
+  ['Product from the first (%)',(v,p,m)=>v<10&&m['First faster per mole by a factor of']<=1,'Hardly any product comes from the first nucleophile, and it is not the better one per mole either. Leave the second one out if you can.'],
+  ['Sensitivity s of the substrate',v=>v<0.8,'This substrate is less choosy, so the gap between nucleophiles shrinks. Do not carry a selectivity over from methyl bromide.']]});
+
+M('mayr-reactivity',{page:'chem_reactivity',
+ try:'switch to 1-morpholinocyclohexene and see what an electron-rich nitrogen does to the rate.',
+ ok:'The rate can be measured with ordinary equipment. Trust the prediction to a factor of ten or so.',
+ start:'The rate can be measured with ordinary equipment. Trust the prediction to a factor of ten or so.',
+ rules:[
+  ['log₁₀ of the predicted rate constant',v=>v>8,'This is close to the speed at which molecules meet. Selectivity is lost here, because every encounter leads to a product.'],
+  ['log₁₀ of the predicted rate constant',v=>v<-5,'This is too slow to be useful at room temperature. Take a stronger nucleophile, because heat alone will not rescue the pair.'],
+  ['Nucleophilicity N',v=>v>9,'The nitrogen pushes its electrons into the double bond, which makes this one of the strongest carbon nucleophiles in the list.'],
+  ['Electrophilicity E',v=>v<-5,'The two amino groups calm this cation so much that it can be kept in a bottle. It needs a strong partner.']]});
+
+M('leaving-groups',{page:'chem_reactivity',
+ try:'put fluoride first and work out how long you would have to wait.',
+ ok:'Both groups leave at comparable speed, so price and handling can decide between them.',
+ start:'The first group is an excellent leaving group. Its compounds react with moisture as well, so make them fresh and keep them cold. The first group is clearly the better choice of the two.',
+ rules:[
+  ['First leaves faster by a factor of',(v,p)=>p.a===p.b,'You are comparing a group with itself. Choose two different ones.'],
+  ['Relative rate, first',v=>v>1e4,'The first group is an excellent leaving group. Its compounds react with moisture as well, so make them fresh and keep them cold.'],
+  ['Relative rate, first',v=>v<0.01,'The first group hardly leaves at all. Turn it into a better one before you try a substitution.'],
+  ['pKa of the acid of the first',(v,p,m)=>(v-m['pKa of the acid of the second'])*(m['First leaves faster by a factor of']-1)>0,'The pKa values point the wrong way for this pair. Weak bases leave well as a rule, but the rule has exceptions.'],
+  ['First leaves faster by a factor of',v=>v<0.1,'The second group is clearly the better choice here.'],
+  ['First leaves faster by a factor of',v=>v>10,'The first group is clearly the better choice of the two.']]});
+
+M('newman-projections',{page:'chem_stereo',
+ try:'turn the angle slowly from 180° to 0° and find the two hills.',
+ ok:'You are on a slope between a hill and a valley. The molecule will not stay here for long.',
+ start:'This is the anti form, the deepest valley. Draw chains in this zigzag and you will rarely be wrong.',
+ rules:[
+  ['Shape',(v,p)=>v==='eclipsed'&&p.m==='butane'&&(p.a<15||p.a>345),'Both methyl groups stand right behind each other, which is the highest hill of all.'],
+  ['Shape',(v,p)=>v==='eclipsed'&&!(p.m==='butane'&&(p.a<15||p.a>345)),'The bonds stand behind each other and the energy is near a hilltop. Molecules pass through here and do not rest.'],
+  ['Shape',(v,p)=>v==='staggered'&&p.m==='butane'&&p.a>=165&&p.a<=195,'This is the anti form, the deepest valley. Draw chains in this zigzag and you will rarely be wrong.'],
+  ['Shape',(v,p)=>v==='staggered'&&p.m==='butane'&&(p.a<165||p.a>195),'This is a gauche form: staggered, with the two methyl groups a little too close.'],
+  ['Shape',(v,p)=>v==='staggered'&&p.m!=='butane','The bonds are staggered and the energy is near its lowest. In this molecule the three valleys are equal.'],
+  ['Hops over the lowest barrier (per s)',v=>v<1e6,'In this cold the hops are slow enough to follow with fast instruments. A little lower and the forms would be frozen in.']]});
+
+M('cyclohexane-chair',{page:'chem_stereo',
+ try:'cool the sample to −80 °C and check whether the two chairs can be told apart.',
+ ok:'Both chairs are present in useful amounts, so expect both in every reaction.',
+ start:'Nearly every molecule points the group outwards. The few that do not can still be the ones that react.',
+ rules:[
+  ['Preference for outward (kcal/mol)',v=>v>4,'This group locks the ring in practice. Chemists add it on purpose when they need one chair to study.'],
+  ['Can the two be seen apart?',v=>/^yes/.test(v),'The flip is now slower than the instrument, so the two chairs show separate lines. Integrate them and you have the preference directly.'],
+  ['Preference for outward (kcal/mol)',v=>v<0.7,'This group hardly cares where it points. Small atoms, long bonds and thin rods meet little resistance above the ring.'],
+  ['Outward at this temperature (%)',v=>v>90,'Nearly every molecule points the group outwards. The few that do not can still be the ones that react.']]});
+
+M('disubstituted-rings',{page:'chem_stereo',
+ try:'switch the 1,3 pair from trans to cis and see which one is the comfortable isomer.',
+ ok:'The two chairs share the load, and neither can point both groups outwards.',
+ start:'Both groups point outwards, but as neighbours they still touch. That contact costs a little and cannot be avoided.',
+ rules:[
+  ['First chair present (%)',(v,p,m)=>/outward, .*upright/.test(m['First chair'])&&(p.x==='tert-butyl')!==(p.y==='tert-butyl'),'The tert-butyl group takes the outward place and the other group has to stand upright. The larger one decides.'],
+  ['First chair',(v,p)=>v==='both outward'&&p.n!=='1,2','One chair has both groups pointing outwards and no clash at all. This is the isomer that wins at equilibrium.'],
+  ['First chair',(v,p)=>v==='both outward'&&p.n==='1,2','Both groups point outwards, but as neighbours they still touch. That contact costs a little and cannot be avoided.'],
+  ['Mirror images',v=>/interconvert/.test(v),'Each chair is the mirror image of the other and the ring flips between them all the time. You will never separate the two hands at room temperature.'],
+  ['First chair present (%)',(v,p,m)=>/upright/.test(m['First chair'])&&v>40&&v<60,'One group is up and one is out in either chair, so the ring gains nothing by flipping.']]});
+
+M('ring-strain',{page:'chem_stereo',
+ try:'go through the ring sizes and look for the second hump near nine and ten.',
+ ok:'There is some strain here, and it is too little to make the ring open by itself.',
+ start:'This ring is loaded like a spring. It opens in reactions that no ordinary ether or alkane would undergo.',
+ rules:[
+  ['Strain per CH₂ (kcal/mol)',v=>v>5,'This ring is loaded like a spring. It opens in reactions that no ordinary ether or alkane would undergo.'],
+  ['Strain per CH₂ (kcal/mol)',v=>v<0.1,'There is practically no strain. The ring puckers until every angle and every neighbour is comfortable.'],
+  ['Main cause',v=>/across the ring/.test(v),'The angles are fine and the crowd is inside: hydrogens bump into each other across the ring. Rings like this are hard to close.'],
+  ['Bending needed from 109.5° if flat (°)',(v,p)=>v>10,'Ignore the flat angle here. A ring of this size is never flat, so the number tells you nothing about its strain.']]});
+
+M('r-or-s',{page:'chem_stereo',
+ try:'swap the groups at the left and at the top and watch the name turn round.',
+ ok:'Rank first, then look from the side opposite to rank 4, then read the turn.',
+ start:'The ranks run clockwise, so this is R. It says nothing about the direction in which the solution turns light.',
+ rules:[
+  ['Name of this centre',v=>/not/.test(v),'Two groups are the same, so there is no handedness to name. Check for this before you start to rank.'],
+  ['Rank 4 (points away)',(v,p,m)=>p.d!==v&&!/not/.test(m['Name of this centre']),'The lowest group does not point away in your drawing. Read the turn as you see it only after you have moved it to the back, or you will get the wrong letter.'],
+  ['Rank 1',(v,p,m)=>v==='SH'&&!/not/.test(m['Name of this centre']),'Sulfur outranks oxygen and carbon with all its branches. This is why cysteine is R while the other common L amino acids are S.'],
+  ['Name of this centre',v=>v==='R','The ranks run clockwise, so this is R. It says nothing about the direction in which the solution turns light.'],
+  ['Name of this centre',v=>v==='S','The ranks run anticlockwise, so this is S. It says nothing about the direction in which the solution turns light.']]});
+
+M('stereoisomer-counting',{page:'chem_stereo',
+ try:'give the chain two different ends and see which forms come back.',
+ ok:'Some forms are their own mirror image, so the count stays below two to the power n.',
+ start:'One form is its own mirror image although it has two stereocentres. Look for the mirror plane in the middle before you count.',
+ rules:[
+  ['Stereoisomers in total',v=>v===1,'With equal ends the single carbon is no stereocentre. Only one molecule exists.'],
+  ['Stereoisomers in total',v=>v>100,'There are more forms than anyone would make and test. Nature builds one of them, which is what makes enzymes so impressive.'],
+  ['Forms that are their own mirror image',(v,p)=>v===0,'The ends differ, so every form has a mirror image of its own and the full two to the power n is reached.'],
+  ['Forms that are their own mirror image',(v,p)=>v===1&&p.n===2,'One form is its own mirror image although it has two stereocentres. Look for the mirror plane in the middle before you count.']]});
+
+M('enantiomeric-excess',{page:'chem_stereo',
+ try:'dilute the sample to 0.005 g/mL and watch the uncertainty of the ee.',
+ ok:'The reading gives the purity to within about one percentage point.',
+ start:'The angle is large compared with its error, so the polarimeter does the job. Do check that no coloured or chiral impurity is present.',
+ rules:[
+  ['Excess of one hand, ee (%)',v=>v===0,'Equal amounts of both hands turn the light by nothing. A zero reading can also mean an empty tube, so check the concentration.'],
+  ['Uncertainty of the ee (percentage points)',v=>v>1,'The angle is too small for this instrument. Use a longer tube, more material or a chiral column.'],
+  ['Excess of one hand, ee (%)',v=>v>=98,'This is almost pure, and here rotation is a poor judge. The last per cent is seen far better on a chiral column.'],
+  ['Uncertainty of the ee (percentage points)',(v,p,m)=>v<0.3&&m['Excess of one hand, ee (%)']<98,'The angle is large compared with its error, so the polarimeter does the job. Do check that no coloured or chiral impurity is present.']]});
+
+M('kinetic-resolution',{page:'chem_stereo',
+ try:'run the reaction to 60 % and see what it does to the material that is left.',
+ ok:'The catalyst is selective enough to work with. Choose the conversion by the side you want to keep.',
+ start:'What is left is not pure enough yet. Go to higher conversion and accept that you keep less of it.',
+ rules:[
+  ['Difference of the two barriers (kJ/mol at 25 °C)',v=>v===0,'Both hands react at the same speed, so nothing is separated however long you wait.'],
+  ['Purity of what is left (% ee)',(v,p)=>v>=p.e,'What is left is already as pure as you asked for. Stop now, because every further minute costs yield.'],
+  ['Difference of the two barriers (kJ/mol at 25 °C)',(v,p)=>p.s>200,'The catalyst almost ignores the slow hand. Let it stop by itself near half conversion and keep both parts.'],
+  ['Purity of what is left (% ee)',(v,p)=>v<p.e&&p.s>1&&p.s<=20,'What is left is not pure enough yet. Go to higher conversion and accept that you keep less of it.'],
+  ['Purity of the product (% ee)',(v,p,m)=>v>m['Purity of what is left (% ee)']+20,'At this early stage the product is the purer part. It gets worse from here on, so stop early if you want the product.']]});
+
+M('racemisation-dating',{page:'chem_stereo',
+ try:'lower the temperature by ten degrees and see how much older the sample becomes.',
+ ok:'The ratio lies in the range where the clock can be read.',
+ start:'One degree changes the age by more than ten per cent. You need the history of the temperature and not just the value of today.',
+ rules:[
+  ['Measured ratio below the fresh value?',v=>/^yes/.test(v),'The ratio is lower than in fresh tissue, so there is no age to read. Suspect the starting value or a contaminated sample.'],
+  ['Age (years)',(v,p)=>p.r>0.9,'D and L are almost equal and the clock has run down. A small error in the ratio now changes the age enormously.'],
+  ['Age (years)',(v,p)=>p.r>p.o&&p.r-p.o<0.01,'The ratio is barely above the fresh value. Most of this age is the uncertainty of the starting value.'],
+  ['Error in the age if the temperature is wrong by 1 °C (%)',(v,p,m)=>v>12&&m['Age (years)']>0,'One degree changes the age by more than ten per cent. You need the history of the temperature and not just the value of today.']]});
+
+M('mutarotation',{page:'chem_stereo',
+ try:'set the pH to 9 and see how much faster the rotation settles.',
+ ok:'The rotation is still drifting. A reading taken now belongs to neither pure form.',
+ start:'Near this pH the change is about as slow as it gets. Leave the solution overnight or add a trace of ammonia before you measure.',
+ rules:[
+  ['α form now (%)',(v,p,m)=>Math.abs(v-m['α form at equilibrium (%)'])<0.5,'The rotation has settled, and this is the value to quote for glucose in water.'],
+  ['Half-life (min)',v=>v<1,'The ring opens so fast that you would miss the drift. By the time the tube is filled it is over.'],
+  ['Half-life (min)',(v,p,m)=>v>25&&Math.abs(m['α form now (%)']-m['α form at equilibrium (%)'])>=0.5,'Near this pH the change is about as slow as it gets. Leave the solution overnight or add a trace of ammonia before you measure.'],
+  ['α form now (%)',(v,p)=>p.t===0,'This is the pure form at the moment it dissolves. In the laboratory you find it by drawing the curve back to time zero.']]});
+
+M('sn2-reaction',{page:'chem_substitution',
+ try:'change ethyl to neopentyl and count the hours again.',
+ ok:'Both partners are in the rate law, so more of either one speeds things up.',
+ start:'Both partners are in the rate law, so more of either one speeds things up.',
+ rules:[
+  ['Rate relative to ethyl',v=>v<0.001,'The way in from behind is blocked, and this group almost never reacts in one step. Change the route and not the temperature.'],
+  ['Highest conversion possible (%)',v=>v<95,'There is too little nucleophile to use up the bromide. Weigh in at least one equivalent.'],
+  ['Rate relative to ethyl',v=>v>25,'This carbon is open or gets help from its neighbour, so the reaction is quick. Such bromides also attack skin and lungs, so work in the hood.'],
+  ['Bromide converted at this time (%)',(v,p,m)=>v<10&&m['Rate relative to ethyl']>=0.001,'Little has happened so far. A stronger nucleophile or a solvent such as DMSO does more than waiting.'],
+  ['Bromide converted at this time (%)',v=>v>95,'The bromide is as good as gone. You could have stopped earlier.']]});
+
+M('walden-inversion',{page:'chem_substitution',
+ try:'set the inverting swaps to 50 % and see how the ratio falls to one.',
+ ok:'Compare the two rates and not the two curves: their ratio is the evidence.',
+ start:'The rotation fades twice as fast as the label goes in, so every swap turns the carbon inside out. This one ratio settled a long argument.',
+ rules:[
+  ['Ratio of the two',v=>v>1.94,'The rotation fades twice as fast as the label goes in, so every swap turns the carbon inside out. This one ratio settled a long argument.'],
+  ['Ratio of the two',v=>v<0.94,'Most swaps keep the shape. A direct attack cannot do that, so look for two steps in a row or a neighbouring group that helps.'],
+  ['Ratio of the two',v=>v>=0.94&&v<=1.06,'The ratio is one: the iodide goes to either side without choosing. That speaks for a flat cation.'],
+  ['Iodine exchanged now (%)',v=>v>99,'The exchange is complete and there is nothing left to compare. Take your samples during the first half-life or two.']]});
+
+M('sn1-reaction',{page:'chem_substitution',
+ try:'add 0.5 mol/L of chloride salt and see how much it holds the reaction back.',
+ ok:'The first step sets the pace, and what is in the solution only shares out the cation.',
+ start:'Azide shows up in the product and hardly at all in the rate. That is the mark of a slow first step without it.',
+ rules:[
+  ['Slowing by returning ions at the start (%)',v=>v>50,'The added chloride catches most of the cations and sends them back. This slowing is your proof that a free cation exists.'],
+  ['Azide product now (%)',(v,p,m)=>p.n>0&&v>m['Alcohol now (%)'],'Azide takes most of the cations although water is everywhere. The speed at which the chloride disappears need not change for that.'],
+  ['Chloride compound left now (%)',v=>v>90,'Most of the chloride compound is still there. Only heat, a more polar solvent or a better leaving group will help.'],
+  ['Azide product now (%)',(v,p,m)=>p.n>0&&v<=m['Alcohol now (%)']&&p.r*p.s<=0.3*(1+p.z*p.n),'Azide shows up in the product and hardly at all in the rate. That is the mark of a slow first step without it.'],
+  ['Chloride compound left now (%)',v=>v<1,'The chloride compound is used up. Any later sample tells you only the ratio of the products.']]});
+
+M('solvent-ionising-power',{page:'chem_substitution',
+ try:'keep the molecule and go from water to ethanol.',
+ ok:'The solvent helps or hinders this molecule only moderately.',
+ start:'This solvent wraps the ions and the reaction runs away. Control it by the solvent before you reach for the ice bath. An m near one says that the leaving group is almost gone at the top of the barrier. Expect a cation and all that comes with it.',
+ rules:[
+  ['Faster than in 80 % ethanol by a factor of',(v,p)=>p.m<0.1,'With so small an m the solvent does not matter. No charge builds up on the way to the top of the barrier.'],
+  ['Faster than in 80 % ethanol by a factor of',v=>v>100,'This solvent wraps the ions and the reaction runs away. Control it by the solvent before you reach for the ice bath.'],
+  ['Faster than in 80 % ethanol by a factor of',v=>v<0.1,'This solvent is poor at holding ions apart, and the reaction pays for it. Add water and it wakes up.'],
+  ['Reading of m',(v,p)=>p.m<0.4&&p.m>=0.1,'A small m says that little charge develops. The carbon is attacked directly and the nucleophile matters more than the solvent.'],
+  ['Reading of m',v=>/^charge/.test(v),'An m near one says that the leaving group is almost gone at the top of the barrier. Expect a cation and all that comes with it.']]});
+
+M('ion-pairs',{page:'chem_substitution',
+ try:'raise the separation of the pair to 20 and watch the inversion fade.',
+ ok:'Partial inversion, as here, is the usual case when a cation is formed. Textbook extremes are rare.',
+ start:'Partial inversion, as here, is the usual case when a cation is formed. Textbook extremes are rare.',
+ rules:[
+  ['Net inversion (%)',v=>v>95,'Practically all of the product is inverted. From this result alone you could not tell it from a reaction in one step.'],
+  ['Net inversion (%)',v=>v<10,'The product has almost lost its memory of the starting shape. The cation lived long enough to be free.'],
+  ['Ionizations that go back unseen (%)',v=>v>60,'Most ionizations undo themselves and you never see them in the product. Follow the rotation of the starting material to catch them.'],
+  ['Net inversion (%)',(v,p)=>p.q>70&&v<=95,'You let the free ion favour one side. Something must still shield the other side, so it is not quite free.']]});
+
+M('carbocation-rearrangement',{page:'chem_substitution',
+ try:'raise the barrier to 40 kJ/mol and see who wins the race.',
+ ok:'Neither the shift nor the capture wins outright, so you get both skeletons.',
+ start:'Most of the product has the new skeleton. The rest has the old one, so check both spectra before you name your compound.',
+ rules:[
+  ['Rearranged product (%)',v=>v>95,'The hydrogen moves long before a nucleophile arrives. If you need the original skeleton, avoid the cation altogether.'],
+  ['Rearranged product (%)',v=>v<5,'The cation is caught before it can improve itself. A strong nucleophile at high concentration is the usual reason.'],
+  ['Shift back from tertiary (per s)',(v,p,m)=>v>0.1*m['Rate of the shift (per s)']&&m['Rearranged product (%)']>=5&&m['Rearranged product (%)']<=95,'The two cations are so close in energy that the shift runs both ways. Do not count on a clean result.'],
+  ['Rearranged product (%)',v=>v>=80&&v<=95,'Most of the product has the new skeleton. The rest has the old one, so check both spectra before you name your compound.']]});
+
+M('e2-elimination',{page:'chem_substitution',
+ try:'take the largest base and see which alkene it prefers.',
+ ok:'The angle is not ideal but still allows the reaction to run.',
+ start:'A small base gives mostly the more stable alkene. It is still a mixture, so plan the separation.',
+ rules:[
+  ['Overlap of the breaking bonds (1 = best)',v=>v<0.02,'At this angle the two bonds cannot work together and nothing happens. In a ring, flip the chair before you blame the base.'],
+  ['Alkene with fewer groups (2-methyl-1-butene, %)',(v,p,m)=>v>50&&m['Overlap of the breaking bonds (1 = best)']>=0.02,'The bulky base takes the hydrogen on the outside because it cannot reach the inner one. Use it when you want the less stable alkene.'],
+  ['Alkene with more groups (2-methyl-2-butene, %)',(v,p,m)=>v>50&&m['Overlap of the breaking bonds (1 = best)']>=0.02,'A small base gives mostly the more stable alkene. It is still a mixture, so plan the separation.'],
+  ['Overlap of the breaking bonds (1 = best)',(v,p)=>p.a<60&&v>=0.02,'The bonds point to the same side. That works, but at least ten times worse than from opposite sides.']]});
+
+M('elimination-map',{page:'chem_substitution',
+ try:'lower the energy of the carbanion to 20 kJ/mol and follow the pass across the map.',
+ ok:'Both bonds break in the same step. Move one corner at a time to see what draws the pass.',
+ start:'Both bonds are broken to about the same extent at the top. Expect a clear isotope effect when you put deuterium on that carbon.',
+ rules:[
+  ['Mechanism',v=>/^E1:/.test(v),'The leaving group goes first and a cation is left. The base is not in the rate law, and you should expect substitution as a side reaction.'],
+  ['Mechanism',v=>/^E1cB/.test(v),'The hydrogen goes first and leaves a carbanion. Look for a carbonyl group next door, because it is what makes this path possible.'],
+  ['Mechanism',(v,p,m)=>/evenly/.test(v)&&m['Hydrogen isotope effect expected']==='large','Both bonds are broken to about the same extent at the top. Expect a clear isotope effect when you put deuterium on that carbon.'],
+  ['Mechanism',v=>/carbanion character/.test(v),'It is one step, but the hydrogen is ahead. A stronger base or an electron-pulling group pushes it further this way.'],
+  ['Mechanism',v=>/cation character/.test(v),'It is one step, but the leaving group is ahead. A more polar solvent pushes it further this way.']]});
+
+M('substitution-or-elimination',{page:'chem_substitution',
+ try:'use acetate with the same bromide and see the balance turn round.',
+ ok:'You get a real mixture. Change the base first and the temperature second.',
+ start:'Elimination wins. If you wanted the ether, make it the other way round, from the small halide and the large alkoxide.',
+ rules:[
+  ['Elimination (%)',(v,p)=>p.s==='tert-butyl','A tertiary carbon is closed to attack from behind, so the alkene is what you get. Do not plan a substitution with a base here.'],
+  ['Elimination (%)',(v,p)=>v>70&&p.s!=='tert-butyl','Elimination wins. If you wanted the ether, make it the other way round, from the small halide and the large alkoxide.'],
+  ['Elimination (%)',v=>v<10,'Substitution has the field to itself. The carbon is easy to reach or the reagent is too weak a base to pull off a hydrogen.'],
+  ['Elimination at 100 °C (%)',(v,p,m)=>v>m['Elimination at 25 °C (%)']+15&&p.s!=='tert-butyl','Heat makes a real difference here. Stay cool if you want substitution.']]});
+
+M('ring-closure',{page:'chem_substitution',
+ try:'go from a ring of five to a ring of nine at the same concentration.',
+ ok:'Ring and chain compete. Dilute, or add the material slowly from a syringe.',
+ start:'You reach the yield you want at this concentration. Do not dilute further, because solvent costs money and time.',
+ rules:[
+  ['Yield of ring (%)',(v,p)=>v<50&&v<p.y,'The ends find strangers before they find each other, so you make chains. Work at much higher dilution.'],
+  ['Yield of ring (%)',(v,p)=>v>=p.y,'You reach the yield you want at this concentration. Do not dilute further, because solvent costs money and time.'],
+  ['Main obstacle',v=>/strain/.test(v),'The small ring is strained, yet its ends are always close together. That is why three-membered rings close at all.'],
+  ['Main obstacle',v=>/crowding/.test(v),'Rings of this size are the hardest to close, because hydrogens crowd the inside. Even good chemists avoid them.'],
+  ['Main obstacle',v=>/ends meet/.test(v),'The ring itself is comfortable and the ends simply rarely meet. High dilution is the whole trick.']]});
+
+M('markovnikov-addition',{page:'chem_additions',
+ try:'add a peroxide to propene and look where the bromine goes.',
+ ok:'Both paths run side by side here, so the product is a mixture.',
+ start:'The proton goes to the end and leaves the better cation inside, where bromide arrives. Think of the cation and you need no rule.',
+ rules:[
+  ['Name of the result',v=>/only one/.test(v),'Both ends are the same, so the question does not arise. Try propene.'],
+  ['Name of the result',(v,p,m)=>v==='anti-Markovnikov'&&m['Bromine on the end carbon (%)']>90,'The radical chain has taken over and bromine sits at the end. Old bottles of alkene contain peroxides, so this can happen without your wish.'],
+  ['Bromine on the inner carbon (%)',(v,p,m)=>v>90&&!/only/.test(m['Name of the result']),'The proton goes to the end and leaves the better cation inside, where bromide arrives. Think of the cation and you need no rule.'],
+  ['Bromine on the inner carbon (%)',(v,p,m)=>v<=90&&p.m==='no peroxide'&&!/only/.test(m['Name of the result']),'You let the transition state feel very little of the cation, so the ionic path has little reason to choose.']]});
+
+M('diene-addition',{page:'chem_additions',
+ try:'warm the flask to 40 °C and give it a day.',
+ ok:'The product is on its way from the fast one to the stable one. The ratio depends on when you stop.',
+ start:'The products have not had the chance to trade places, so whatever formed first is still there. To store it, keep it cold and free of acid.',
+ rules:[
+  ['Control',v=>/^kinetic/.test(v),'The products have not had the chance to trade places, so whatever formed first is still there. To store it, keep it cold and free of acid.'],
+  ['Control',(v,p)=>/^thermo/.test(v)&&p.g>=0.3,'The products have had time to settle, and the stable one leads. The time no longer matters.'],
+  ['1,2-product if only speed counts (%)',(v,p)=>p.k<0.3,'Neither path is faster, so the early ratio tells you nothing about the mechanism.'],
+  ['1,2-product at equilibrium (%)',(v,p)=>p.g<0.3,'The two products are equally stable, so even long heating leaves you with a mixture.']]});
+
+M('carbonyl-hydration',{page:'chem_additions',
+ try:'compare formaldehyde with acetone and think about the size of the groups.',
+ ok:'Both forms are present in amounts that you can see in an NMR spectrum.',
+ start:'About half is hydrated. A reagent that attacks the carbonyl still gets everything, because water comes off again.',
+ rules:[
+  ['Hydration constant (water included)',v=>v>100,'In water there is hardly any free carbonyl left. Do not look for the C=O band in the infrared spectrum.'],
+  ['Hydration constant (water included)',v=>v<0.05,'Water hardly adds. The groups on both sides push electrons or need the double bond, and the carbonyl stays as it is.'],
+  ['Free C=O (%)',(v,p,m)=>p.w<20&&m['Hydration constant (water included)']<=100,'You have taken much of the water away, and the hydrate falls with it. This is how carbonyl compounds are dried.'],
+  ['Free C=O (%)',v=>v>40&&v<60,'About half is hydrated. A reagent that attacks the carbonyl still gets everything, because water comes off again.']]});
+
+M('imine-formation',{page:'chem_additions',
+ try:'lower the pH to 2 and see which step becomes slow.',
+ ok:'You are some way from the best pH and lose part of the speed.',
+ start:'You are close to the best pH. A buffer that holds it there is worth more than extra amine.',
+ rules:[
+  ['Rate here relative to the best (%)',v=>v>80,'You are close to the best pH. A buffer that holds it there is worth more than extra amine.'],
+  ['Slow step here',(v,p,m)=>/attack/.test(v)&&m['Rate here relative to the best (%)']<20,'There is too much acid. Most of the amine carries a proton and has no electrons to attack with.'],
+  ['Slow step here',(v,p,m)=>/loss/.test(v)&&m['Rate here relative to the best (%)']<20,'There is too little acid to pull the water off. The adduct forms and falls apart again.'],
+  ['Amine that is free to attack (%)',(v,p,m)=>v<1&&m['Rate here relative to the best (%)']>=20,'Less than one per cent of the amine is free, and the reaction still works. The free part is refilled as fast as it is used.']]});
+
+M('acyl-substitution',{page:'chem_additions',
+ try:'pick the thioester and compare its lifetime with that of the ordinary ester.',
+ ok:'The compound reacts slowly enough to handle and fast enough to notice. Watch the pH.',
+ start:'Hydroxide does the work here, so each pH unit upwards makes it ten times faster. Check the pH before you leave it overnight.',
+ rules:[
+  ['Position on the ladder (1 = most reactive)',v=>v<=2,'This compound reacts with the moisture in the air. Keep the bottle dry and add it slowly to anything with an O–H or N–H bond.'],
+  ['Hydrolysed after this time (%)',v=>v>90,'Nearly all of it has been split by water. Work faster, colder or nearer to the pH where it lasts longest.'],
+  ['Position on the ladder (1 = most reactive)',v=>v===5,'Amides last for centuries in neutral water. This is why your proteins do not fall apart and why digestion needs enzymes.'],
+  ['Main path here',(v,p,m)=>v==='base'&&m['Position on the ladder (1 = most reactive)']>2,'Hydroxide does the work here, so each pH unit upwards makes it ten times faster. Check the pH before you leave it overnight.'],
+  ['Main path here',(v,p,m)=>v==='acid'&&[3,4].includes(m['Position on the ladder (1 = most reactive)']),'Acid does the work here, and the same acid would also bring the reaction back. Only the excess of water drives it.']]});
+
+M('esterification',{page:'chem_additions',
+ try:'remove 95 % of the water and compare the yield.',
+ ok:'The yield at equilibrium is fair, and there is still room to push it.',
+ start:'The mixture has not reached equilibrium yet. Wait or add more catalyst before you change the recipe.',
+ rules:[
+  ['Yield after this time (% of the acid)',(v,p,m)=>v<0.8*m['Yield at equilibrium (% of the acid)'],'The mixture has not reached equilibrium yet. Wait or add more catalyst before you change the recipe.'],
+  ['Yield at equilibrium (% of the acid)',v=>v>90,'More than nine tenths of the acid can turn into ester. Excess alcohol or missing water has done its work.'],
+  ['Yield at equilibrium (% of the acid)',(v,p)=>v<50&&p.b<p.a,'There is less alcohol than acid, so the yield counted on the acid must stay low. Look at the yield on the scarcer partner.'],
+  ['Yield at equilibrium (% of the acid)',(v,p)=>v<50&&p.b>=p.a,'The balance holds you below one half. Distil the water out or use an acyl chloride.'],
+  ['Ester at equilibrium (mol)',(v,p)=>p.w>=1,'You started with water in the flask, and water pushes the wrong way. Dry the alcohol first.']]});
+
+M('enolate-selectivity',{page:'chem_additions',
+ try:'use 0.95 equivalents of base at 0 °C and wait an hour.',
+ ok:'The mixture is somewhere between the fast enolate and the stable one. Fix the time and the temperature if you want to repeat it.',
+ start:'With enough base no free ketone is left to carry protons, so the first enolate stays. Add the ketone to the base and never the other way round.',
+ rules:[
+  ['Control',(v,p)=>v==='kinetic'&&p.e>=1,'With enough base no free ketone is left to carry protons, so the first enolate stays. Add the ketone to the base and never the other way round.'],
+  ['Control',(v,p)=>v==='kinetic'&&p.e<1,'There is free ketone, but the exchange has been too slow to matter so far. Warmth or patience would spoil the ratio.'],
+  ['Control',v=>v==='thermodynamic','The enolates have traded protons until the stable one leads. This is the way to alkylate the crowded side.'],
+  ['Ketone turned into enolate (%)',v=>v<80,'A good part of the ketone has not reacted. It can join with the enolate in an aldol reaction and spoil your yield.']]});
+
+M('aldol-equilibrium',{page:'chem_additions',
+ try:'switch to acetone and see how little joins.',
+ ok:'Joined and single molecules are both present. Losing water would pull the rest through.',
+ start:'Nearly everything has joined. In practice such an aldehyde goes on joining, so stop the reaction early.',
+ rules:[
+  ['Product after losing water (mol/L)',(v,p,m)=>p.d>0&&v>m['Addition product (mol/L)'],'Most of the product has lost water, and that is what pulls the reaction through. The new double bond next to C=O pays for it.'],
+  ['Starting material joined (%)',v=>v>90,'Nearly everything has joined. In practice such an aldehyde goes on joining, so stop the reaction early.'],
+  ['Starting material joined (%)',v=>v<20,'Most of it stays as it was. Take the product out as it forms, or make the enolate first and add the partner afterwards.'],
+  ['Monomer left (mol/L)',(v,p)=>p.c<0.1,'The solution is dilute, which favours the single molecules. Two become one here, so work concentrated.']]});
+
+M('aromatic-substitution',{page:'chem_additions',
+ try:'choose nitro and compare the speed as well as the position.',
+ ok:'The group decides the place and the speed at the same time.',
+ start:'The group feeds electrons into the ring, so the ring reacts faster and next to or opposite the group. Take care that it does not react twice.',
+ rules:[
+  ['Kind of group',v=>/^activating/.test(v),'The group feeds electrons into the ring, so the ring reacts faster and next to or opposite the group. Take care that it does not react twice.'],
+  ['Kind of group',v=>/yet ortho/.test(v),'Chlorine slows the ring down and still sends the newcomer next to it or opposite. It pulls through the bond and gives through its lone pairs.'],
+  ['Kind of group',v=>/meta/.test(v),'The nitro group shuts the ring down, and the meta position is merely hurt least. A second nitration needs much harsher conditions.'],
+  ['Ortho to para ratio, corrected for two positions',v=>v<0.2,'The group is so bulky that almost nothing reaches the places beside it. Chemists use it as a shield and take it off afterwards.']]});
+
+M('directing-effects',{page:'chem_additions',
+ try:'put a nitro group opposite a methyl group and see how well the two agree.',
+ ok:'The groups agree on a favoured position, and what goes elsewhere is a side product. Plan one separation.',
+ start:'The groups disagree and the stronger one gets its way. The group that feeds electrons in usually wins.',
+ rules:[
+  ['Share there (%)',v=>v>90,'Nearly everything ends up in one kind of position. That is what you plan a synthesis around.'],
+  ['Do the groups agree?',(v,p,m)=>/^no/.test(v)&&m['Share there (%)']>55,'The groups disagree and the stronger one gets its way. The group that feeds electrons in usually wins.'],
+  ['Share there (%)',v=>v<=55,'You would get a mixture that is hard to separate. Try to bring the groups in a different order.'],
+  ['Rate against benzene',v=>v<0.001,'The ring is very slow now. Expect to need heat and strong acid, and ask whether the group could come later.'],
+  ['Rate against benzene',v=>v>50,'The ring is far more reactive than benzene. Keep it cold and add one equivalent only.']]});
+
+M('radical-halogenation',{page:'chem_catalysis',
+ try:'switch to chlorine and compare the shares with the number of hydrogens.',
+ ok:'One position leads without ruling the others out. Expect to separate a mixture.',
+ start:'Bromine picks out the tertiary hydrogen although it is outnumbered. It is slow, and being slow makes it choosy.',
+ rules:[
+  ['Transition state',(v,p,m)=>/^early/.test(v)&&p.x==='fluorine','Fluorine takes whatever hydrogen it meets, so numbers decide. The heat it sets free makes this a reaction for specialists only.'],
+  ['Transition state',(v,p,m)=>/^early/.test(v)&&p.x==='chlorine','Chlorine cares a little about the radical and a lot about the number of hydrogens. Count both before you predict.'],
+  ['Product at tertiary carbon (%)',v=>v>95,'Bromine picks out the tertiary hydrogen although it is outnumbered. It is slow, and being slow makes it choosy.'],
+  ['Product at secondary carbon (%)',v=>v>90,'With no tertiary hydrogen around, nearly all of it goes to the secondary carbon. You may call this clean.'],
+  ['Product at primary carbon (%)',v=>v>30,'A large part goes to the ends of the molecule, simply because so many hydrogens sit there.']]});
+
+M('radical-clock',{page:'chem_catalysis',
+ try:'choose the cyclopropylmethyl clock and see how much hydride it takes to compete.',
+ ok:'Both products are there in good amounts, which is where a clock reads best.',
+ start:'The two products are nearly equal, so their ratio can be measured well. This is the setting you want.',
+ rules:[
+  ['Rearranged (%)',v=>v>95,'The clock is too fast for this trap: nearly everything rearranges. Use a slower clock or more hydride.'],
+  ['Rearranged (%)',v=>v<5,'The clock is too slow for this trap and hardly ticks. Use a faster one or less hydride.'],
+  ['Rearranged (%)',v=>v>=30&&v<=70,'The two products are nearly equal, so their ratio can be measured well. This is the setting you want.'],
+  ['Hydride needed for equal amounts (mol/L)',v=>v>3.7,'You would need more hydride than fits into the flask to reach equal amounts. Pure tributyltin hydride is only about 3.7 mol/L.']]});
+
+M('antioxidants',{page:'chem_catalysis',
+ try:'set the time to half an hour and compare vitamin E with BHT.',
+ ok:'The antioxidant holds the chain down as long as it lasts. Note the time at which it runs out.',
+ start:'The protection has run out before the end, and from then on the oil spoils at full speed. This is why food goes off all at once.',
+ rules:[
+  ['Rate with antioxidant over rate without',(v,p)=>p.a==='none'||p.c===0,'Nothing stops the chain here. Each start burns through many molecules before two radicals meet.'],
+  ['Time protected (h)',(v,p)=>v>0&&v<p.t,'The protection has run out before the end, and from then on the oil spoils at full speed. This is why food goes off all at once.'],
+  ['Rate with antioxidant over rate without',(v,p)=>v>0.1&&p.a!=='none'&&p.c>0,'The rate falls only a little. This antioxidant is too slow or too thin here to catch the radicals in time.'],
+  ['Antioxidant left now (%)',(v,p,m)=>v>70&&m['Rate with antioxidant over rate without']<=0.1,'Most of the antioxidant is still there and the chain is held down. You have time in hand.']]});
+
+M('diels-alder-rates',{page:'chem_catalysis',
+ try:'put the two CN groups on the same carbon and compare with one on each.',
+ ok:'The reaction runs at a speed you can follow over hours. Count the CN groups to guess the next one.',
+ start:'The reaction runs at a speed you can follow over hours. Count the CN groups to guess the next one.',
+ rules:[
+  ['Scarce partner converted (%)',v=>v<10,'Very little has reacted. One more CN group on the alkene does more than a week of waiting.'],
+  ['Faster than acrylonitrile by a factor of',v=>v>1e4,'This partner is hungry for electrons and reacts almost on contact. Add it slowly and keep the flask cool.'],
+  ['Endo product (%)',(v,p)=>p.n<-1,'You have made the exo path the better one. That is unusual under kinetic control, so check the assignment by NMR.'],
+  ['Scarce partner converted (%)',v=>v>95,'The scarce partner is used up. Stop here, because the dimer of cyclopentadiene is the next thing to form.'],
+  ['Endo product (%)',(v,p)=>Math.abs(p.n)<=1,'Endo and exo come out nearly equal, so be ready to separate them.']]});
+
+M('diels-alder-equilibrium',{page:'chem_catalysis',
+ try:'raise the temperature to 170 °C and compare the two half-lives.',
+ ok:'Part of the monomer has joined. The bottle in the cupboard does the same.',
+ start:'Left at this temperature, a good part of the monomer turns into dimer. Crack it freshly on the day you need it.',
+ rules:[
+  ['Joined at equilibrium (%)',v=>v<50,'Under these conditions the two halves prefer to be apart. If you want the monomer, distil it off and use it at once.'],
+  ['Joined after this time (%)',(v,p,m)=>m['Joined at equilibrium (%)']>90&&v<10,'The balance favours the dimer, but the reaction is too slow to show it yet. Cold storage buys you this time.'],
+  ['Joined after this time (%)',(v,p)=>v>90,'Nearly all of it is dimer now. To get the monomer back you have to crack it with heat.'],
+  ['Joined after this time (%)',(v,p,m)=>v>=30&&v<=90&&p.T<=40&&m['Joined at equilibrium (%)']>=50,'Left at this temperature, a good part of the monomer turns into dimer. Crack it freshly on the day you need it.']]});
+
+M('claisen-rearrangement',{page:'chem_catalysis',
+ try:'choose chorismate with its enzyme at 25 °C and compare the half-lives.',
+ ok:'The reaction is under way. Ten degrees more would roughly double its speed.',
+ start:'The reaction is under way. Ten degrees more would roughly double its speed.',
+ rules:[
+  ['Realistic?',v=>/^no/.test(v),'The formula still gives a number, but the enzyme would be cooked. Never trust a fitted line outside the range in which it was measured.'],
+  ['Free energy barrier here (kcal/mol)',(v,p,m)=>v<18&&!/^no/.test(m['Realistic?']),'The enzyme holds the chain already folded, so most of the price is paid before the bond moves.'],
+  ['Converted after this time (%)',(v,p)=>v<5&&!/enzyme/.test(p.m),'Hardly anything has moved. Without a catalyst this ring of six electrons needs real heat.'],
+  ['Converted after this time (%)',(v,p,m)=>v>95&&!/^no/.test(m['Realistic?']),'It is finished. The product keeps the shape information of the starting material, which is why chemists like this reaction.']]});
+
+M('cross-coupling-cycle',{page:'chem_catalysis',
+ try:'use the chloride and see where the palladium waits.',
+ ok:'The cycle turns, and no trouble shows up at this point.',
+ start:'The palladium waits for the halide, so the halide sets the speed. More boronic acid would not help.',
+ rules:[
+  ['Yield (%)',(v,p,m)=>v<50&&m['Active palladium left (%)']<5,'The catalyst died before the job was done. Better protection for the metal helps more than a longer reaction time.'],
+  ['Slow step',(v,p)=>/^insertion/.test(v)&&p.x==='chloride','The strong C–Cl bond holds everything up. A bulky ligand that pushes electrons onto the palladium is made for this.'],
+  ['Slow step',(v,p)=>/^insertion/.test(v)&&p.x!=='chloride','The palladium waits for the halide, so the halide sets the speed. More boronic acid would not help.'],
+  ['Slow step',v=>/boron/.test(v),'The palladium waits for the boron partner. Check the base and the water, because they switch the boronic acid on.'],
+  ['Slow step',v=>/^joining/.test(v),'The two groups already sit on the metal and hesitate to join. A bulky ligand squeezes them together.']]});
+
+M('enantioselectivity',{page:'chem_catalysis',
+ try:'lower the difference to 5 kJ/mol and cool to −78 °C to win the purity back.',
+ ok:'The catalyst has a clear preference that would still need a crystallization afterwards.',
+ start:'You are below the purity you want. Cooling is the cheapest thing to try before you change the ligand.',
+ rules:[
+  ['Excess of one hand (% ee)',v=>v<1,'The two paths are equal and you get both hands in equal amounts. The catalyst may be fast and still be useless for this.'],
+  ['Excess of one hand (% ee)',(v,p)=>v>=p.w,'You have reached the purity you wanted. From here on every extra kilojoule changes very little.'],
+  ['Cooling helps?',(v,p,m)=>/^no/.test(v)&&p.h!==0&&m['Excess of one hand (% ee)']>=1,'Entropy decides here, so cooling makes things worse. Test the temperature in both directions before you fix it.'],
+  ['Excess of one hand (% ee)',(v,p,m)=>v<p.w&&v>=1&&/^yes/.test(m['Cooling helps?']),'You are below the purity you want. Cooling is the cheapest thing to try before you change the ligand.']]});
+
+M('curtin-hammett',{page:'chem_catalysis',
+ try:'raise the hydrogen to 20 mol/L, as under high pressure, and watch the purity suffer.',
+ ok:'Judge the catalyst by its product and not by the complex that you see in the spectrum.',
+ start:'The complex you see in the spectrum is not the one that makes your product. The rare one does the work because it reacts so much faster.',
+ rules:[
+  ['Product from the rare complex (%)',(v,p,m)=>v>50&&m['Rare complex among those present (%)']<50,'The complex you see in the spectrum is not the one that makes your product. The rare one does the work because it reacts so much faster.'],
+  ['Do the complexes interconvert in time?',v=>/^not/.test(v),'Hydrogen arrives before the complexes can change places. Now it matters how fast each one was formed.'],
+  ['Rare form reacts faster by a factor of',v=>v<10,'Without a big gap in speed the rare form cannot win by its speed. The amounts begin to matter as well.'],
+  ['Enantiomeric excess (%)',v=>v<30,'The two paths give nearly equal amounts. This is a catalyst to improve and not one to scale up.']]});
+
+M('nonlinear-effects',{page:'chem_catalysis',
+ try:'make the mixed complex ten times as active as the pure ones and see the curve bend the other way.',
+ ok:'Here the product simply follows the purity of the ligand.',
+ start:'The mixed pairs lock the wrong hand away and the rest works as if it were purer. You can use a cheaper ligand and still get a good product. The reaction is slower than with a pure ligand, because a good part of the metal is asleep in mixed pairs.',
+ rules:[
+  ['Purity of the product (% ee)',(v,p)=>p.e===0,'With equal amounts of both hands in the ligand there is nothing to amplify. The product has no preference.'],
+  ['Kind of effect',v=>/^positive/.test(v),'The mixed pairs lock the wrong hand away and the rest works as if it were purer. You can use a cheaper ligand and still get a good product.'],
+  ['Kind of effect',v=>/^negative/.test(v),'The mixed pairs do most of the work and they have no preference. Here the ligand must be as pure as you can get it.'],
+  ['Rate relative to a pure ligand',(v,p,m)=>v<0.7,'The reaction is slower than with a pure ligand, because a good part of the metal is asleep in mixed pairs.']]});
+
+M('enzyme-rate-enhancement',{page:'chem_enzymes',
+ try:'choose carbonic anhydrase and compare the speed-up with the turnover.',
+ ok:'The enzyme makes the reaction fit the pace of a living cell.',
+ start:'This speed-up is enormous mainly because the reaction in water is so slow. The turnover itself is quite ordinary. The substrate is far above the Michaelis constant, so the enzyme is saturated. More substrate changes nothing now.',
+ rules:[
+  ['Speed-up (kcat over uncatalysed)',v=>v>1e13,'This speed-up is enormous mainly because the reaction in water is so slow. The turnover itself is quite ordinary.'],
+  ['Speed-up (kcat over uncatalysed)',v=>v<2e7,'The speed-up looks modest because the reaction also runs without help. Compare the lowering of the barrier and not only the turnover.'],
+  ['Close to the limit set by diffusion?',v=>v==='yes','Nearly every meeting of enzyme and substrate leads to product. No mutation can make this enzyme much better at low substrate.'],
+  ['Michaelis constant (µmol/L)',(v,p)=>p.c>10*v,'The substrate is far above the Michaelis constant, so the enzyme is saturated. More substrate changes nothing now.'],
+  ['Michaelis constant (µmol/L)',(v,p)=>p.c<0.1*v,'The substrate is far below the Michaelis constant and most of the enzyme is idle. The rate rises in step with the substrate here.']]});
+
+M('transition-state-analogue',{page:'chem_enzymes',
+ try:'raise the enzyme to 50 nmol/L and see what happens to the half-inhibition value.',
+ ok:'The simple formula is close to the truth here.',
+ start:'The inhibitor binds so tightly that you are only counting enzyme molecules. The half-inhibition value tells you about the enzyme and not about the drug. Once bound, it stays for a quarter of an hour or longer. Wait long enough before you read the activity, or you will underrate it.',
+ rules:[
+  ['Activity left (%)',(v,p)=>p.i===0,'There is no inhibitor in the tube. Keep this value as your 100 per cent.'],
+  ['Regime',(v,p)=>/^titration/.test(v)&&p.i>0,'The inhibitor binds so tightly that you are only counting enzyme molecules. The half-inhibition value tells you about the enzyme and not about the drug.'],
+  ['Activity expected from the simple formula (%)',(v,p,m)=>p.i>0&&m['Activity left (%)']-v>3&&!/^titration/.test(m['Regime']),'The simple formula promises more inhibition than you get, because it forgets the inhibitor that is already bound. Use the exact one.'],
+  ['Rate of release (per s)',v=>v<1e-3,'Once bound, it stays for a quarter of an hour or longer. Wait long enough before you read the activity, or you will underrate it.'],
+  ['Regime',(v,p)=>/^ordinary/.test(v)&&p.i>0,'The inhibitor binds loosely compared with the amount of enzyme, so the textbook formula holds. You can quote a half-inhibition value here.']]});
+
+M('serine-protease-burst',{page:'chem_enzymes',
+ try:'speed up the release of the acyl group to 3 per second and look for the burst.',
+ ok:'The burst is real but smaller than the amount of enzyme, so do not use it to count active sites.',
+ start:'Each enzyme gives one quick product and then waits. The height of the burst counts your working enzyme, which is better than weighing it.',
+ rules:[
+  ['Burst per enzyme',v=>v>0.9,'Each enzyme gives one quick product and then waits. The height of the burst counts your working enzyme, which is better than weighing it.'],
+  ['Burst per enzyme',v=>v<0.05,'There is no burst to speak of, because the acyl group leaves as fast as it is made or the substrate is thin. The line starts straight.'],
+  ['Slow step',v=>/^making/.test(v),'The first stage is the slow one, so no acyl-enzyme piles up. You would miss it completely in a steady-state experiment.'],
+  ['Burst over after about (s)',v=>v<0.05,'The burst is over before you have mixed by hand. You need a stopped-flow instrument for this.']]});
+
+M('catalytic-triad',{page:'chem_enzymes',
+ try:'remove all three residues and compare the loss with that of the serine alone.',
+ ok:'One residue is gone and the machine has lost most of its speed.',
+ start:'The enzyme is complete. Note the turnover, then take the residues away one at a time.',
+ rules:[
+  ['Slower than natural by a factor of',v=>v===1,'The enzyme is complete. Note the turnover, then take the residues away one at a time.'],
+  ['Slower than natural by a factor of',(v,p)=>/^all three/.test(p.m),'Losing all three costs about as much as losing one. They work as a team, so the losses do not add up.'],
+  ['Slower than natural by a factor of',(v,p)=>/^(Ser|His)/.test(p.m),'The attack needs both the serine and the histidine, so losing either one stops it. The rate drops about a million-fold.'],
+  ['Slower than natural by a factor of',(v,p)=>/^Asp/.test(p.m),'The aspartate only steadies the histidine, so its loss hurts less. It still costs a factor of tens of thousands.'],
+  ['Still faster than water by a factor of',v=>v<100,'Hardly anything is left above plain water. Make sure that a trace of natural enzyme is not doing the work.']]});
+
+M('two-substrate-kinetics',{page:'chem_enzymes',
+ try:'switch the mechanism and see whether the lines still cross.',
+ ok:'Neither substrate is saturating, so both still influence the rate.',
+ start:'The slope changes with the second substrate, so both must sit on the enzyme together. The plot does not tell you which one came first.',
+ rules:[
+  ['Lines on the reciprocal plot',v=>v==='parallel','The lines are parallel. The first substrate leaves a piece on the enzyme and goes before the second one arrives.'],
+  ['Slope at low B over slope at high B',(v,p)=>v>1.2&&/both/.test(p.m),'The slope changes with the second substrate, so both must sit on the enzyme together. The plot does not tell you which one came first.'],
+  ['Share of the highest rate (%)',v=>v>80,'Both substrates are close to saturation. A rate taken here gives you the turnover but no Michaelis constant.'],
+  ['Share of the highest rate (%)',v=>v<10,'The enzyme is starved. Raise the substrate with the larger Michaelis constant relative to its amount first.']]});
+
+M('nadh-hydride-transfer',{page:'chem_enzymes',
+ try:'set the pH to 9 and start with 50 mmol/L of lactate and 5 mmol/L of NAD⁺.',
+ ok:'The reaction stops part of the way, with all four partners present.',
+ start:'Practically all of the pyruvate becomes lactate. The drop in absorption therefore counts the pyruvate you put in.',
+ rules:[
+  ['Pyruvate turned into lactate (mmol/L)',v=>v<0,'The reaction runs backwards: lactate gives its hydride to NAD⁺ and the absorption rises. This is the direction used to measure lactate.'],
+  ['Light absorbed at 340 nm at the start',v=>v>2,'Too little light gets through for a reliable reading. Dilute the sample or take a shorter cell.'],
+  ['Pyruvate converted (%)',(v,p)=>v>95&&p.n>=p.p,'Practically all of the pyruvate becomes lactate. The drop in absorption therefore counts the pyruvate you put in.'],
+  ['Pyruvate converted (%)',(v,p)=>v>=0&&p.n<0.98*p.p&&v>90*p.n/p.p,'NADH is the scarce partner and runs out first. The drop in absorption tells you about the NADH and not about the pyruvate.']]});
+
+M('covalent-inhibitors',{page:'chem_enzymes',
+ try:'keep the drug and extend the time to four hours.',
+ ok:'Some enzyme is bonded and some still works. The result depends on when you look, so always state the time.',
+ start:'Some enzyme is bonded and some still works. The result depends on when you look, so always state the time.',
+ rules:[
+  ['Enzyme bonded to the drug now (%)',(v,p)=>p.i===0,'There is no drug here, so nothing bonds.'],
+  ['Enzyme bonded to the drug now (%)',v=>v>95,'Nearly every enzyme is bonded. Washing the drug out changes nothing now, and only new protein brings the activity back.'],
+  ['Enzyme bonded to the drug now (%)',(v,p)=>v<10&&p.i>0,'Few enzymes are bonded so far. A half-inhibition value taken now would reflect mainly the loose binding.'],
+  ['Bonded in the long run at this exposure (%)',(v,p)=>v<70&&p.i>0,'The cell makes new enzyme nearly as fast as the drug silences it. A higher dose or a faster bond is needed.'],
+  ['Efficiency kinact/KI (L mol⁻¹ s⁻¹)',v=>v>1e5,'This drug finds and bonds its target very efficiently. Check that it leaves similar proteins alone.']]});
+
+M('enzyme-tunnelling',{page:'chem_enzymes',
+ try:'shorten the distance to 0.4 Å and see how much of the effect is left.',
+ ok:'The ratio lies above the classical limit, but not by much. Look at the temperature dependence before you claim tunnelling.',
+ start:'No ordinary barrier gives a ratio like this. The hydrogen goes through, and the heavier deuterium can hardly follow.',
+ rules:[
+  ['Rate ratio H over D',(v,p,m)=>v>2*m['Limit without tunnelling (H over D)'],'No ordinary barrier gives a ratio like this. The hydrogen goes through, and the heavier deuterium can hardly follow.'],
+  ['Rate ratio H over D',(v,p,m)=>v<=m['Limit without tunnelling (H over D)'],'A ratio of this size can come from ordinary chemistry as well. It does not rule tunnelling out, because short jumps are easy for deuterium too.'],
+  ['Ratio 5 °C over 45 °C',v=>v<1.05,'The ratio hardly changes with temperature. The distance is fixed firmly, and that is a stronger hint of tunnelling than the size alone.'],
+  ['Ratio 5 °C over 45 °C',v=>v>1.4,'The ratio falls clearly on warming. The two sides swing towards each other, and that swing helps deuterium most.']]});
+
+M('b12-radical-enzymes',{page:'chem_enzymes',
+ try:'slow the closing to 10³ per second and see how many pairs get away.',
+ ok:'The enzyme opens the bond at a useful speed, and the radical pair has a real choice between closing and reacting.',
+ start:'Most pairs close again before they react. A process that repeats itself so often is where a magnetic field would have a chance to act.',
+ rules:[
+  ['Turnover (per s)',v=>v<0.01,'This is far too slow for a living cell. The bond opens too rarely or closes again before anything happens.'],
+  ['Radical pairs that go on to react (%)',v=>v<10,'Most pairs close again before they react. A process that repeats itself so often is where a magnetic field would have a chance to act.'],
+  ['Radical pairs that go on to react (%)',v=>v>90,'Nearly every pair goes on to react, so nothing is wasted. A magnetic field would find no closing step to change.'],
+  ['Slow part',v=>/^opening the bond/.test(v),'Opening the bond is the slow part, so the radicals never pile up. You would hardly see them in an EPR spectrum.']]});
+
+M('allosteric-enzymes',{page:'chem_enzymes',
+ try:'add inhibitor at 5 times its constant and see how far the curve moves.',
+ ok:'The enzyme responds to its substrate a little more sharply than a simple one.',
+ start:'The curve is steep: a small change in substrate has a large effect. That is what a switch in a pathway is for.',
+ rules:[
+  ['Hill coefficient at half activity',v=>v<1.1,'The parts hardly talk to each other and the curve is an ordinary one. This enzyme could not act as a switch.'],
+  ['Substrate for half activity (in units of its constant)',(v,p,m)=>v>1.3*m['Same without inhibitor or activator'],'The regulators hold the enzyme in its tense shape and the curve moves to the right. The cell uses this as a brake.'],
+  ['Substrate for half activity (in units of its constant)',(v,p,m)=>v<0.77*m['Same without inhibitor or activator'],'The regulators keep the enzyme relaxed, so less substrate is enough. The curve also becomes less steep.'],
+  ['Hill coefficient at half activity',(v,p)=>v>2&&p.a===0,'The curve is steep: a small change in substrate has a large effect. That is what a switch in a pathway is for.'],
+  ['Activity (% of the highest)',v=>v<2,'At this level of substrate the enzyme is practically off.']]});
+
+M('reaction-coupling',{page:'chem_metabolism',
+ try:'take the driving reaction away and see which way things run.',
+ ok:'The sum has little to spare in either direction. Watch the concentrations, because they decide which way it runs.',
+ start:'The sum runs far downhill, so this step works as a one-way valve. Such steps are the ones that cells control.',
+ rules:[
+  ['Driving reaction, here (kJ/mol)',(v,p)=>p.d==='nothing','Nothing pays for this reaction, so only the concentrations can pull it forwards. The cell would have to keep the product very low.'],
+  ['Sum (kJ/mol)',(v,p)=>v>5&&p.d!=='nothing','Even with help the sum runs uphill here. Take a stronger donor or remove the product.'],
+  ['Sum (kJ/mol)',(v,p)=>v<-20&&p.d!=='nothing','The sum runs far downhill, so this step works as a one-way valve. Such steps are the ones that cells control.'],
+  ['Sum under standard conditions (kJ/mol)',(v,p,m)=>v*m['Sum (kJ/mol)']<0&&p.d!=='nothing','The standard value has the wrong sign for the cell. Always put in the real concentrations before you decide.']]});
+
+M('glycolysis-energetics',{page:'chem_metabolism',
+ try:'lower the ratio of NAD⁺ to NADH to 10 and see which step protests.',
+ ok:'The pathway runs downhill as a whole, whatever the single steps do.',
+ start:'Three steps run far downhill, and these are the ones that the cell controls. All others sit near balance and can run either way.',
+ rules:[
+  ['ATP splitting here (kJ/mol)',v=>v>-48,'The cell is short of energy: ATP is worth clearly less than usual. Muscles that work without enough oxygen come close to this.'],
+  ['Steps pushed uphill by these numbers',v=>/GAPDH/.test(v),'The oxidation step stalls here, usually for want of NAD⁺. Making lactate is how a cell gets its NAD⁺ back.'],
+  ['Steps far downhill',v=>v==='HK, PFK, PK','Three steps run far downhill, and these are the ones that the cell controls. All others sit near balance and can run either way.'],
+  ['Phosphofructokinase (kJ/mol)',v=>v>-10,'Phosphofructokinase has lost most of its drive. A step like this can no longer act as a one-way valve.']]});
+
+M('glycolytic-oscillations',{page:'chem_metabolism',
+ try:'raise the supply of sugar slowly and find the point at which the rhythm stops.',
+ ok:'The pathway finds its balance directly.',
+ start:'The pathway beats by itself although the sugar comes in at a steady pace. The rhythm lies in the feedback and not in the supply.',
+ rules:[
+  ['Behaviour',v=>/rhythm/.test(v),'The pathway beats by itself although the sugar comes in at a steady pace. The rhythm lies in the feedback and not in the supply.'],
+  ['Behaviour',v=>/waves/.test(v),'It swings a few times and then settles. A push from outside would make it ring again.'],
+  ['Supply that gives a rhythm',v=>/^none/.test(v),'The slow rate without feedback is too large, and no supply will give a rhythm. Lower it first.'],
+  ['Period of the rhythm',(v,p,m)=>typeof v==='number'&&v>1.5*m['Period expected close to the threshold'],'The beat is much slower than the simple estimate. Far from the threshold the pathway waits, then fires, and the formula no longer applies.']]});
+
+M('citric-acid-cycle',{page:'chem_metabolism',
+ try:'mark the carbonyl carbon and see in which turn it leaves.',
+ ok:'Follow the marked carbon turn by turn, because its position decides when it can leave.',
+ start:'The methyl carbon loses half of what is left in every turn from the third on. A small rest stays for a long time.',
+ rules:[
+  ['One pulse: released as CO₂ so far (%)',(v,p)=>p.n===1,'Nothing marked comes out in the first turn. The two CO₂ of this turn were already in the cycle, which surprised everyone at first.'],
+  ['One pulse: released as CO₂ so far (%)',(v,p)=>/^carbonyl/.test(p.c)&&p.n>1,'Whatever was left of the carbonyl carbon went out as CO₂ in the second turn. After that there is nothing marked to find from the pulse.'],
+  ['One pulse: marked carbon still in the cycle after these turns (%)',(v,p)=>/^methyl/.test(p.c)&&p.n>2&&p.d===0,'The methyl carbon loses half of what is left in every turn from the third on. A small rest stays for a long time.'],
+  ['One pulse: released as CO₂ so far (%)',(v,p)=>p.d>30&&p.n>1,'A good part of the cycle is drawn off for building material, and the label goes with it. CO₂ alone would mislead you here.'],
+  ['Steady feeding: marked CO₂ per acetyl in this turn (%)',v=>v>95,'With steady feeding the CO₂ now carries as much label as the food. The cycle has reached its steady state.']]});
+
+M('atp-yield',{page:'chem_metabolism',
+ try:'compare glucose and palmitate per gram, and then per O₂.',
+ ok:'Most of the ATP comes from the carriers and very little is made directly.',
+ start:'Per O₂ glucose does better than fat, so sugar is the choice when oxygen is scarce.',
+ rules:[
+  ['ATP per molecule',(v,p)=>p.f==='glucose without oxygen','Without oxygen you keep only two ATP per glucose, but you get them fast. That is what a sprinter lives on.'],
+  ['ATP per gram (mmol)',v=>v>350,'Fat gives far more per gram than sugar, because its carbon has hardly been oxidized yet. Birds cross oceans on it.'],
+  ['ATP per O₂',(v,p)=>p.f==='glucose'&&p.n===2.5&&p.q===1.5,'Per O₂ glucose does better than fat, so sugar is the choice when oxygen is scarce.'],
+  ['Energy kept as ATP (%)',v=>v<30,'Less than a third of the energy is kept as ATP, and the rest warms the cell. Leaky membranes do this on purpose in brown fat.'],
+  ['CO₂ released per O₂ taken up',v=>typeof v==='number'&&v<0.8,'Less CO₂ comes out than O₂ goes in. Measure this ratio in the breath and you know which fuel is burning.']]});
+
+M('metabolic-control',{page:'chem_metabolism',
+ try:'raise enzyme 4 tenfold and see how little the flow cares.',
+ ok:'Control is shared between several steps, so expect only a modest gain from any single one.',
+ start:'The first enzyme holds most of the control. Raise it far enough and the control moves on to the others. The flow follows this enzyme almost one to one. Now is the time to work on it.',
+ rules:[
+  ['Flow (mmol L⁻¹ min⁻¹)',v=>v<=0,'There is so much end product that the pathway stands still or runs backwards. Control is hard to read in this state.'],
+  ['Control held by enzyme 1',(v,p,m)=>v>0.7&&m['Flow (mmol L⁻¹ min⁻¹)']>0,'The first enzyme holds most of the control. Raise it far enough and the control moves on to the others.'],
+  ['Flow after the change relative to before',(v,p,m)=>p.f>1.5&&v<1.1&&m['Flow (mmol L⁻¹ min⁻¹)']>0,'You raised this enzyme and the flow hardly noticed. Many attempts to improve a pathway end exactly here.'],
+  ['Flow after the change relative to before',(v,p,m)=>p.f>=2&&v>0.8*p.f&&m['Flow (mmol L⁻¹ min⁻¹)']>0,'The flow follows this enzyme almost one to one. Now is the time to work on it.'],
+  ['Sum of the four',(v,p,m)=>[2,3,4].some(i=>m['Control held by enzyme '+i]>0.7)&&m['Flow (mmol L⁻¹ min⁻¹)']>0,'One of the later enzymes holds most of the control. The first step is not always the one to blame.'],
+  ['Highest gain from this enzyme alone',(v,p,m)=>typeof v==='number'&&v<1.2&&m['Flow (mmol L⁻¹ min⁻¹)']>0&&p.f<=1.5,'Even an unlimited amount of this enzyme would gain you less than a fifth. Choose another one.']]});
+
+M('feedback-inhibition',{page:'chem_metabolism',
+ try:'sharpen the brake to 20 and see whether the pathway still settles.',
+ ok:'The brake works, but it is gentle, so the end product moves when demand changes.',
+ start:'The flow follows demand and the end product stays fairly steady. The user of the product steers the pathway and not the first enzyme.',
+ rules:[
+  ['Behaviour',v=>/^swings/.test(v),'The brake is so sharp that it answers too late and too hard, and the pathway swings. A steeper response is not always better.'],
+  ['Strength of the brake after the change',v=>v<0.05,'The brake is off. The first enzyme alone sets the flow, and the end product goes wherever demand lets it.'],
+  ['Flow follows demand by (%)',(v,p,m)=>v>70&&!/^swings/.test(m['Behaviour']),'The flow follows demand and the end product stays fairly steady. The user of the product steers the pathway and not the first enzyme.'],
+  ['Strength of the brake after the change',(v,p,m)=>v>0.7*m['Strength at which it starts to swing']&&!/^swings/.test(m['Behaviour']),'It still settles, but it is close to the point where it would swing. Expect a long ringing after each change.']]});
+
+M('isotope-labelling-flux',{page:'chem_metabolism',
+ try:'make pool A ten times larger and compare the true flow with the simple estimate.',
+ ok:'The label is on its way in. Take several samples while it still climbs, because a single one cannot give you the flow.',
+ start:'If you ignore pool A, you get a flow that is clearly too small. Measure both pools.',
+ rules:[
+  ['Label in B now (%)',(v,p,m)=>v>0.95*m['Final label in both (%)'],'The label has reached its final level, so this sample tells you about the sources and nothing about the flow. Sample earlier.'],
+  ['Label in B now (%)',(v,p,m)=>v<0.05*m['Final label in both (%)'],'Almost no label has arrived in B yet. Wait longer, or look at A first.'],
+  ['Flow if the delay in A were ignored (mmol L⁻¹ min⁻¹)',(v,p)=>v<0.8*p.j,'If you ignore pool A, you get a flow that is clearly too small. Measure both pools.'],
+  ['Final label in both (%)',v=>v<60,'The label levels off well below 100 per cent, because another source feeds the pathway. That level is a result in itself.']]});
+
+M('overflow-metabolism',{page:'chem_metabolism',
+ try:'lower the growth rate to 0.6 per hour and see the waste disappear.',
+ ok:'The cell grows slowly enough to burn its sugar completely. Respiration alone pays for everything.',
+ start:'The cell ferments although oxygen is there. This looks wasteful, but it saves protein, and protein is what limits it. Each sugar gives little ATP now, so the cell must eat much more of it. In a fermenter you would feed slowly to avoid this.',
+ rules:[
+  ['Can the cell grow this fast?',v=>/^no/.test(v),'The cell cannot do it: there is not enough protein for growth and energy together. It would have to grow more slowly.'],
+  ['Growth rate where waste begins (per h)',v=>/^never/.test(v),'Fermentation has no advantage per protein here, so a cell that has oxygen would never waste sugar.'],
+  ['ATP from fermentation (%)',(v,p,m)=>v>0&&/^yes/.test(m['Can the cell grow this fast?']),'The cell ferments although oxygen is there. This looks wasteful, but it saves protein, and protein is what limits it.'],
+  ['ATP per sugar',(v,p,m)=>v>0&&v<16&&/^yes/.test(m['Can the cell grow this fast?']),'Each sugar gives little ATP now, so the cell must eat much more of it. In a fermenter you would feed slowly to avoid this.']]});
+
+M('flux-balance',{page:'chem_metabolism',
+ try:'cut the oxygen to 5 and see which waste product appears.',
+ ok:'Something is excreted, because the cell cannot burn all of its sugar.',
+ start:'All sugar that is not built in is burned completely. Growth is limited by the food and not by oxygen.',
+ rules:[
+  ['Growth (sugar built in, mmol per g per h)',v=>typeof v!=='number','There is no way to balance this network, so the cell cannot live here. Give it more sugar, more oxygen or a lower cost of staying alive.'],
+  ['Growth relative to the intact cell (%)',(v,p,m)=>p.k!=='nothing'&&v>99&&typeof m['Growth (sugar built in, mmol per g per h)']==='number','The cell does not miss this reaction under these conditions. It may well do so when the food or the oxygen changes.'],
+  ['Growth relative to the intact cell (%)',(v,p,m)=>p.k!=='nothing'&&v<=99&&typeof m['Growth (sugar built in, mmol per g per h)']==='number','Without this reaction the cell takes a detour and grows more slowly. The new waste product tells you which way it went.'],
+  ['Lactate excreted',v=>v>0.01,'Lactate comes out, which means that oxygen is the limit. It is the last way to get rid of the electrons.'],
+  ['Acetate excreted',(v,p,m)=>p.k!=='citric acid cycle'&&v>0.01&&m['Lactate excreted']<=0.01,'Acetate comes out: the cell burns its sugar only half way. Oxygen is short, but not absent.'],
+  ['Citric acid cycle',(v,p,m)=>v>0.01&&m['Lactate excreted']<=0.01&&m['Acetate excreted']<=0.01,'All sugar that is not built in is burned completely. Growth is limited by the food and not by oxygen.']]});
+
 })();

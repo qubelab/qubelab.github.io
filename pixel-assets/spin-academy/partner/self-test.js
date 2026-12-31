@@ -11,7 +11,9 @@ const pages={};function family(page){if(pages[page])return pages[page];const h=f
 const sentence=s=>typeof s==='string'&&s.length>25&&!/ {2}/.test(s);
 /* Settings that turn on a rule which the sweeps below never meet, because it needs one exact point (a pole,
    a resonance, a quiet window in the chaos). The experiment is run there for real. */
-const REACH={'ml_basics#data-leakage':[{k:'Features chosen before the split'}],'ml_basics#learning-curve':[{d:6,m:'Nearest neighbour'}],'ml_classify#logistic-regression':[{n:8,m:10,w:0.01}],
+const REACH={'chem_stereo#disubstituted-rings':[{c:'cis',n:'1,2'}],'chem_substitution#elimination-map':[{a:84},{c:84}],'chem_reactivity#transition-state-position':[{x:0}],'chem_reactivity#nucleophile-strength':[{a:'acetate',ca:5,b:'azide',cb:0.01}],
+ 'chem_metabolism#glycolytic-oscillations':[{a:0.005}],'chem_metabolism#glycolysis-energetics':[{a:0.149,d:1.35},{a:0.1,d:3}],'chem_enzymes#nadh-hydride-transfer':[{h:9,l:50,d:5}],
+ 'ml_basics#data-leakage':[{k:'Features chosen before the split'}],'ml_basics#learning-curve':[{d:6,m:'Nearest neighbour'}],'ml_classify#logistic-regression':[{n:8,m:10,w:0.01}],
  'ml_classify#linear-discriminant':[{c:0}],'ml_probab#network-ensemble':[{M:2,a:'relu',g:0}],'ml_probab#optimal-design':[{w:'Random',n:3}],'ml_probab#multi-armed-bandit':[{b:50,c:50},{T:20,b:52},{e:0}],
  'ml_unsup#principal-components':[{a:0,b:0}],'ml_unsup#gaussian-mixture':[{d:'Two moons',k:4},{s:0.5},{n:50,k:6},{k:5}],'ml_unsup#density-clustering':[{o:0,s:0.06}],
  'ml_unsup#independent-components':[{a:'Bell-shaped noise',b:'Bell-shaped noise'}],'ml_nets#hidden-layers':[{d:'Two moons',s:0.6,L:3}],'ml_nets#learning-rate':[{l:1,h:30,o:'Momentum'},{l:1}],
