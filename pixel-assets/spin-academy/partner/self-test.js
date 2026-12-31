@@ -15,7 +15,12 @@ const REACH={'math_calculus#taylor-series':[{f:'ln(1 + x)',x:1},{f:'ln(1 + x)',x
  'math_calculus#residue-theorem':[{x:-1}],'math_calculus#vector-fields':[{x:1,y:0}],'math_computing#optimizers':[{r:-1}],
  'math_differential#bifurcations':[{k:'Pitchfork (\u03bcx \u2212 x\u00b3)',m:-0.08}],'math_differential#logistic-map':[{r:3.83}],
  'math_differential#greens-function':[{g:0,v:3},{g:3}],'math_operators#random-field-relaxation':[{b:16.5}],'math_symmetry#wigner-matrices':[{m:3}],
- 'math_fields#laplace-relaxation':[{m:'Over-relaxation',w:1.96}],'math_fields#split-operator':[{v:'Barrier',k:2}],'math_fields#kdv-solitons':[{a:6}]};
+ 'math_fields#laplace-relaxation':[{m:'Over-relaxation',w:1.96}],'math_fields#split-operator':[{v:'Barrier',k:2}],'math_fields#kdv-solitons':[{a:6}],
+ 'stat_networks#autocatalysis-front':[{m:'A + 2 B \u2192 3 B',w:1}],'stat_networks#consecutive-reactions':[{b:1}],'stat_networks#lotka-volterra':[{K:100}],
+ 'stat_networks#thermal-runaway':[{t:300}],'stat_networks#turing-pattern':[{a:0.4,b:0.3}],'stat_partition#counting-states':[{n:50,m:50}],
+ 'stat_partition#quantum-statistics':[{k:'Bosons',d:5}],'stat_phases#percolation':[{p:0.58}],'stat_phases#regular-solution':[{x:0.205}],
+ 'stat_random#anomalous-diffusion':[{m:'Moves with memory (fractional)'},{m:'Moves with memory (fractional)',H:0.8},{m:'Long jumps (L\u00e9vy flights)'}],
+ 'stat_random#detailed-balance':[{d:0}],'stat_rates#hammett-plot':[{r:0,q:0},{r:2,q:2},{r:-2,q:-2}]};
 const wired=new Set();
 const ONLY=process.env.QPONLY?new Set(process.env.QPONLY.split(',')):null;
 for(const [key,e] of Object.entries(E)){const id=key.slice(key.indexOf('#')+1);if(ONLY&&!ONLY.has(id)&&!ONLY.has(key))continue;const w='partner '+key;

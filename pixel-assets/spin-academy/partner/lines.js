@@ -11784,4 +11784,810 @@ A('block-diagonalization',{page:'math_symmetry',
   ['Different energies',(v,p)=>!p.b&&/^All/.test(p.s),'When all couplings are equal the energy depends only on the total spin, so a handful of values replaces the whole list. Equivalent nuclei in a radical are treated like this.'],
   ['Work compared with the full matrix (%)',v=>v<10,'The blocks cost less than a tenth of the full matrix, since the work grows with the cube of the size. The saving improves with every added spin.']]});
 
+/* Statistical Mechanics & Kinetics */
+A('counting-states',{page:'stat_partition',
+ try:'make both solids and the energy four times larger and see the relative scatter halve.',
+ ok:'The most likely split gives both solids the same temperature, and the scatter around it is small.',
+ start:'Your starting split is one in more than ten billion. Nothing forbids it, but the system moves away from it and will not come back while you watch.',
+ rules:[
+  ['Scatter / mean (%)',v=>v>25,'With so few packets or oscillators the split jumps about widely. Temperature is a sharp idea only for large systems.'],
+  ['Chance of the starting split, log₁₀',v=>v<-10,'Your starting split is one in more than ten billion. Nothing forbids it, but the system moves away from it and will not come back while you watch.'],
+  ['Scatter / mean (%)',v=>v<6,'The scatter is only a few per cent of the mean and shrinks with the square root of the size. For a real crystal it is far too small to measure.'],
+  ['Mean packets in A',(v,p)=>p.n===p.m,'Two equal solids share the energy equally on average, whatever the split at the start.']]});
+
+A('level-populations',{page:'stat_partition',
+ try:'lower the temperature until nearly everything sits in the lowest level.',
+ ok:'A few levels are occupied, so both the spacing and the temperature matter.',
+ start:'The spacing is comparable with kT, so the populations react strongly to temperature. A spectrum taken here works as a thermometer.',
+ rules:[
+  ['Lowest level (%)',v=>v>99.9,'Nearly all molecules are in the lowest level, because the spacing is large compared with kT. The heat capacity is close to zero: there is nowhere for a little heat to go.'],
+  ['Most populated level',(v,p)=>/^Rotation/.test(p.sys)&&v>0,'The most populated level is not the lowest one. Each level holds 2J + 1 states, and at first their number grows faster than the Boltzmann factor falls.'],
+  ['Level spacing / kT',(v,p)=>v<0.05&&!/^Two/.test(p.sys),'The levels lie so close together that they act like a continuous range. This is where classical physics gives the right heat capacity.'],
+  ['Level spacing / kT',v=>v>0.3&&v<3,'The spacing is comparable with kT, so the populations react strongly to temperature. A spectrum taken here works as a thermometer.']]});
+
+A('two-level-system',{page:'stat_partition',
+ try:'choose the proton spin and see how tiny the population difference is.',
+ ok:'The two levels share the population, and the heat capacity shows how fast that share changes.',
+ start:'You are well above the peak, so the populations are close to their limit and further heating changes little. The heat capacity falls as one over the temperature squared.',
+ rules:[
+  ['Upper level (%)',(v,p)=>p.T<0,'The temperature is negative, so the upper level holds more than its share. Such a system gives heat to any system with a positive temperature.'],
+  ['Difference, lower − upper (%)',(v,p)=>v>=0&&v<0.1&&(p.g===1||!/^Your/.test(p.s)),'The two levels are populated almost equally. Magnetic resonance lives from this tiny difference, which is why its signals are weak.'],
+  ['Heat capacity (J/(mol K))',(v,p,m)=>p.T>0&&v>0.8*m['Peak heat capacity (J/(mol K))'],'You are close to the peak of the heat capacity, where kT is somewhat below half the gap. This Schottky peak betrays hidden pairs of levels in a solid.'],
+  ['Upper level (%)',v=>v<0.1,'The upper level is almost empty, since kT is small compared with the gap. The entropy is close to zero.'],
+  ['Difference, lower − upper (%)',(v,p,m)=>p.T>3*m['Temperature of the peak (K)']&&v>=0.1,'You are well above the peak, so the populations are close to their limit and further heating changes little. The heat capacity falls as one over the temperature squared.']]});
+
+A('heat-capacity-solid',{page:'stat_partition',
+ try:'compare diamond and lead at room temperature.',
+ ok:'The solid is partly frozen: some lattice vibrations are too stiff for this temperature.',
+ start:'The heat capacity is close to 3R, the rule of Dulong and Petit. Nearly all vibrations have kT to spare.',
+ rules:[
+  ['Conduction electrons (J/(mol K))',(v,p,m)=>v>m['Heat capacity, Debye (J/(mol K))'],'At this low temperature the electrons hold more heat than the lattice. Theirs falls in proportion to the temperature, that of the lattice with its cube.'],
+  ['Heat capacity, Debye (J/(mol K))',(v,p,m)=>v>0.9*m['Classical value 3R (J/(mol K))'],'The heat capacity is close to 3R, the rule of Dulong and Petit. Nearly all vibrations have kT to spare.'],
+  ['Heat capacity, Einstein (J/(mol K))',(v,p,m)=>v<0.5*m['Heat capacity, Debye (J/(mol K))'],'The Einstein model falls too fast in the cold, because it gives all atoms one frequency. Real crystals have long waves with very small energies, which Debye included.'],
+  ['Heat capacity, Debye (J/(mol K))',(v,p,m)=>v<0.4*m['Classical value 3R (J/(mol K))'],'Most of the vibrations are frozen. One quantum costs more than kT, and light atoms with stiff bonds, as in diamond, stay frozen up to high temperatures.']]});
+
+A('sackur-tetrode',{page:'stat_partition',
+ try:'choose the same gas twice and look at the entropy of mixing.',
+ ok:'The two gases are different, so mixing them raises the entropy.',
+ start:'Fewer than one state in ten thousand is occupied, so counting identical atoms by dividing by N! is accurate. That is why the calculated entropy matches the table.',
+ rules:[
+  ['Entropy of mixing (J/(mol K))',(v,p,m)=>v<1e-9&&m['Entropy of mixing if atoms were numbered (J/(mol K))']>0,'The same gas twice: nothing changes when the wall is removed, and the entropy agrees. Numbering the atoms would give an entropy that nobody can measure, the paradox of Gibbs.'],
+  ['Occupied share of the quantum states',v=>v>0.1,'The atoms fill a good part of the quantum states, so this formula is no longer valid. A real gas would condense, or show Fermi or Bose behaviour.'],
+  ['Occupied share of the quantum states',(v,p)=>v<1e-4&&p.a!==p.b,'Fewer than one state in ten thousand is occupied, so counting identical atoms by dividing by N! is accurate. That is why the calculated entropy matches the table.'],
+  ['Work to separate one mole of the mixture (kJ/mol)',(v,p)=>v>0&&v<0.5&&(p.x<0.05||p.x>0.95),'The total work is small because there is little of one gas. Counted per mole of the rare gas it is large, and it grows as the gas gets rarer.']]});
+
+A('molecular-entropy',{page:'stat_partition',
+ try:'compare hydrogen with iodine and see where the difference comes from.',
+ ok:'Translation gives most of the entropy, and rotation adds the next largest part.',
+ start:'Spectra and calorimetry agree to better than one part in two thousand. Entropy from counting states is the same as entropy from heat. The vibrations are frozen: one quantum costs far more than kT. They add almost nothing yet.',
+ rules:[
+  ['Rotational states in use',(v,p)=>v>0&&v<3&&p.m!=='Ar','Only a few rotational states are in use, because the molecule is light or cold. Formulas that treat rotation as continuous fail here.'],
+  ['Vibrational states in use',v=>v>1.5,'The vibrations take part, so they add to the entropy and to the heat capacity. Heavy molecules with weak bonds reach this first.'],
+  ['Difference (%)',v=>Math.abs(v)<0.05,'Spectra and calorimetry agree to better than one part in two thousand. Entropy from counting states is the same as entropy from heat.'],
+  ['Vibrational states in use',(v,p)=>v<1.002&&p.m!=='Ar','The vibrations are frozen: one quantum costs far more than kT. They add almost nothing yet.']]});
+
+A('ortho-para-hydrogen',{page:'stat_partition',
+ try:'cool the catalyst to 20 K and see how pure the para form becomes.',
+ ok:'The gas is richer in para than normal, so it can be used to boost an NMR signal.',
+ start:'Cooling with liquid nitrogen gives about half para hydrogen, a third of the full spin order. That is cheap and already far beyond what a magnet alone gives.',
+ rules:[
+  ['Para share after the catalyst (%)',(v,p)=>/^H/.test(p.m)&&v>95,'Almost pure para hydrogen. All of these molecules have their proton spins paired, and a hydrogenation can pass that order on to a product.'],
+  ['Para share after the catalyst (%)',(v,p)=>/^H/.test(p.m)&&v<27,'The catalyst is too warm to change the shares, so you have normal hydrogen with one para molecule in four. There is no spin order to use.'],
+  ['Distance between J = 0 and J = 1 (K)',(v,p)=>/^D/.test(p.m),'In deuterium the names are swapped in the cold: ortho is the stable form, because deuterons have spin 1 and are bosons.'],
+  ['Order usable for NMR, (4x − 1)/3 (%)',(v,p)=>/^H/.test(p.m)&&v>20&&v<50,'Cooling with liquid nitrogen gives about half para hydrogen, a third of the full spin order. That is cheap and already far beyond what a magnet alone gives.']]});
+
+A('gas-equilibrium',{page:'stat_partition',
+ try:'heat the iodine until most of it has split, then raise the pressure.',
+ ok:'The balance lies between the two sides, and temperature shifts it.',
+ start:'The energy speaks against splitting and the entropy for it. Entropy is multiplied by the temperature, so it wins in the end.',
+ rules:[
+  ['Conversion of the starting gases (%)',(v,p)=>/HD/.test(p.r),'Counting alone drives this reaction: HD can be arranged in twice as many ways as H₂ or D₂. The constant tends to 4 when the gas is hot, and the energy matters only in the cold.'],
+  ['Conversion of the starting gases (%)',(v,p,m)=>/NH/.test(p.r)&&v<10,'Ammonia gives off heat when it forms and takes up fewer molecules, so heat works against it and pressure helps. Industry needs the heat for speed and pays with pressure.'],
+  ['Entropy of reaction (J/(mol K))',(v,p,m)=>v>50&&m['Heat of reaction (kJ/mol)']>0,'The energy speaks against splitting and the entropy for it. Entropy is multiplied by the temperature, so it wins in the end.'],
+  ['log₁₀ of the equilibrium constant',v=>v>3,'The balance lies almost entirely on the side of the products.'],
+  ['Heat of reaction (kJ/mol)',v=>v<0,'The reaction gives off heat, so a higher temperature pushes it back.']]});
+
+A('quantum-statistics',{page:'stat_partition',
+ try:'raise the density with bosons until it passes 2.612.',
+ ok:'The particles are few enough that all three statistics agree.',
+ start:'Fermions avoid each other, so their pressure is above the classical one. The effect grows when the thermal wavelength reaches the distance between particles.',
+ rules:[
+  ['State of the gas',v=>v==='condensed','The excited states are full, so all further particles go into the lowest state. No attraction is needed for this condensation.'],
+  ['Pressure / classical pressure',(v,p)=>p.k==='Fermions'&&v>2,'The fermions press much harder than a classical gas, because each needs a state of its own. This pressure holds up white dwarfs and keeps metals from being squeezed.'],
+  ['Pressure / classical pressure',(v,p)=>p.k==='Fermions'&&v>1.02&&v<=2,'Fermions avoid each other, so their pressure is above the classical one. The effect grows when the thermal wavelength reaches the distance between particles.'],
+  ['Pressure / classical pressure',(v,p)=>p.k==='Bosons'&&v<0.98,'Bosons gather in the same states, so their pressure is below the classical one, as if they attracted each other.'],
+  ['State of the gas',v=>v==='classical','The gas is thin or hot enough to be classical. Air at room temperature is millions of times below the density where quantum statistics matters.']]});
+
+A('bose-condensation',{page:'stat_partition',
+ try:'cool the cloud through the critical temperature and watch the narrow peak appear.',
+ ok:'A condensate and a thermal cloud exist side by side.',
+ start:'After the flight the thermal cloud is much wider than the condensate. The picture after expansion shows the velocities, and atoms in the condensate have the smallest ones that the trap allows.',
+ rules:[
+  ['Atoms in the lowest state (%)',v=>v<1,'The cloud is too warm: hardly any atom is in the lowest state. Cool it, add atoms or make the trap tighter.'],
+  ['Atoms in the lowest state (%)',v=>v>95,'Nearly all atoms share one state. In a real trap the repulsion between them would now set the size of the cloud.'],
+  ['With the correction for the atom number (nK)',(v,p,m)=>v<0.95*m['Critical temperature (nK)'],'With so few atoms the transition is rounded and lies several per cent below the simple formula.'],
+  ['Width of the thermal cloud in the picture (µm)',(v,p,m)=>p.t>5&&m['Atoms in the lowest state (%)']>1&&v>3*m['Width of the condensate in the picture (µm)'],'After the flight the thermal cloud is much wider than the condensate. The picture after expansion shows the velocities, and atoms in the condensate have the smallest ones that the trap allows.'],
+  ['Atoms in the lowest state (%)',(v,p)=>p.t<1,'Without a time of flight both parts still sit on top of each other in the trap and are hard to tell apart.']]});
+
+A('saha-ionization',{page:'stat_partition',
+ try:'lower the density and see the gas ionize at a lower temperature.',
+ ok:'Atoms and ions are both present, so small changes of temperature shift the balance.',
+ start:'Half of the atoms split while kT is still less than a tenth of the ionization energy. The large number of states for a free electron makes up for the energy.',
+ rules:[
+  ['Ionized (%)',v=>v<0.01,'The gas is practically neutral. Even so, a few free electrons can already make a flame conduct.'],
+  ['Ionized (%)',v=>v>99,'The gas is fully ionized. Few electrons meet an ion again, because the freed electrons have so many states to choose from.'],
+  ['Ionization energy / kT at that point',(v,p,m)=>v>10&&m['Ionized (%)']>=0.01&&m['Ionized (%)']<=99,'Half of the atoms split while kT is still less than a tenth of the ionization energy. The large number of states for a free electron makes up for the energy.'],
+  ['Electrons per m³',(v,p)=>p.n>26&&v>1e25,'The gas is so dense that neighbours disturb the atoms, and this simple balance is no longer reliable.']]});
+
+A('paramagnet',{page:'stat_partition',
+ try:'raise the starting field and watch the final temperature after demagnetization.',
+ ok:'The field orders part of the spins and lowers their entropy.',
+ start:'Most spins point along the field, so the magnetization is near its limit. The law of Curie would give too much here. Removing the field has cooled the salt to less than a third of its starting temperature. The entropy stays the same, so the smaller splitting demands a lower temperature.',
+ rules:[
+  ['Share of the full alignment (%)',v=>v>75,'Most spins point along the field, so the magnetization is near its limit. The law of Curie would give too much here.'],
+  ['Temperature after demagnetization (K)',(v,p,m)=>v<0.3*p.T&&p.b<p.B&&p.T<=20&&m['Spin entropy in the field (J/(mol K))']<0.95*m['Without field, R ln(2J+1) (J/(mol K))'],'Removing the field has cooled the salt to less than a third of its starting temperature. The entropy stays the same, so the smaller splitting demands a lower temperature.'],
+  ['Share of the full alignment (%)',v=>v<5,'Only a few per cent of the full alignment, so the magnetization is proportional to field over temperature. This is the range of the law of Curie.'],
+  ['Heat given to the bath while magnetizing (J/mol)',(v,p,m)=>m['Spin entropy in the field (J/(mol K))']>0.95*m['Without field, R ln(2J+1) (J/(mol K))'],'The field has removed very little entropy, so there is little to gain by demagnetizing. Start colder or with a stronger field.']]});
+
+A('rate-laws',{page:'stat_rates',
+ try:'add noise and shorten the observation until two orders fit equally well.',
+ ok:'The order is found correctly, and the half-lives agree with it.',
+ start:'Both half-lives are equal, the sign of first order. Each molecule decides for itself, so the concentration does not matter.',
+ rules:[
+  ['Order that fits best',(v,p)=>Math.abs(v-p.n)>0.5,'The best fit names the wrong order. The noise is too large or the decay was followed over too short a time.'],
+  ['Left at the end (%)',v=>v>45,'Only about one half-life or less has been watched, and over so short a stretch all orders look alike. Measure until most of the substance is gone.'],
+  ['Next half-life (s)',(v,p,m)=>v>1.2*m['Half-life (s)'],'The second half-life is longer than the first, so the order is above one. The fewer molecules are left, the harder it is for them to meet.'],
+  ['Next half-life (s)',(v,p,m)=>v<0.8*m['Half-life (s)'],'The second half-life is shorter than the first, so the order is below one. This happens on a full surface or with a saturated enzyme.'],
+  ['Next half-life (s)',(v,p,m)=>Math.abs(v/m['Half-life (s)']-1)<0.01,'Both half-lives are equal, the sign of first order. Each molecule decides for itself, so the concentration does not matter.']]});
+
+A('arrhenius-plot',{page:'stat_rates',
+ try:'halve the temperature range and see what happens to the error of the prefactor.',
+ ok:'The fit gives back the true barrier within its error.',
+ start:'Ten degrees more than triple the rate. The rule that it doubles holds only for barriers of about 50 kJ/mol near room temperature.',
+ rules:[
+  ['Its error (± kJ/mol)',(v,p,m)=>v>0.05*m['True activation energy (kJ/mol)'],'The barrier is uncertain by more than five per cent. A wider temperature range helps more than additional points in the same range.'],
+  ['Its error (±)',v=>v>1,'The prefactor is uncertain by more than a factor of ten. It is read off at infinite temperature, a long way outside the data.'],
+  ['Speed-up for 10 K more',v=>v>3,'Ten degrees more than triple the rate. The rule that it doubles holds only for barriers of about 50 kJ/mol near room temperature.'],
+  ['Speed-up for 10 K more',v=>v<1.3,'Temperature hardly matters: the barrier is low or the sample already hot. In a liquid so weak a response often means that diffusion sets the pace.']]});
+
+A('collision-theory',{page:'stat_rates',
+ try:'choose potassium with bromine and see a steric factor above one.',
+ ok:'The theory gives an upper estimate, since every collision with enough energy is counted.',
+ start:'Fewer than one energetic collision in a thousand succeeds. Two molecules must meet in exactly the right position, and theory with spheres knows nothing about that. Fewer than one collision in ten billion has enough energy. That gases react at all is due to the enormous number of collisions.',
+ rules:[
+  ['Steric factor, measured / theory',v=>v>1,'More reactions than collisions. Potassium throws an electron to the bromine from far away and is then pulled in, so the hard-sphere size is too small. This is the harpoon mechanism.'],
+  ['Steric factor, measured / theory',v=>v>0&&v<1e-3,'Fewer than one energetic collision in a thousand succeeds. Two molecules must meet in exactly the right position, and theory with spheres knows nothing about that.'],
+  ['Steric factor, measured / theory',v=>v>=1e-3&&v<=1,'The measured prefactor is below the theory by a modest factor, which is normal for small molecules: some directions of attack do not work.'],
+  ['Collisions with enough energy, log₁₀ of the share',v=>v<-10,'Fewer than one collision in ten billion has enough energy. That gases react at all is due to the enormous number of collisions.']]});
+
+A('transition-state',{page:'stat_rates',
+ try:'cool to 200 K with the Eckart barrier and watch tunnelling take over.',
+ ok:'The rate follows from masses, shape and vibrations at the top of the barrier.',
+ start:'Tunnelling more than halves the time that this reaction needs. Hydrogen is light enough to pass through the top of the barrier.',
+ rules:[
+  ['Tunnelling factor',v=>v>10,'Tunnelling carries most of the reaction. The Arrhenius plot bends here, and the apparent barrier is far below the real one.'],
+  ['Tunnelling factor',(v,p)=>/^Wigner/.test(p.q)&&v>1.5,'The Wigner formula is a first correction and is meant for small effects. With a factor like this the Eckart barrier is the safer choice.'],
+  ['Tunnelling factor',(v,p)=>p.q==='None','Tunnelling is switched off, so the rate is too low for such light atoms, most of all in the cold.'],
+  ['Tunnelling factor',(v,p)=>v>2&&v<=10,'Tunnelling more than halves the time that this reaction needs. Hydrogen is light enough to pass through the top of the barrier.'],
+  ['Tunnelling factor',(v,p)=>v<=1.5&&p.q!=='None','It is hot enough for nearly all of the atoms to go over the barrier. Tunnelling is a small correction here.']]});
+
+A('eyring-plot',{page:'stat_rates',
+ try:'raise the pressure to 500 MPa and use the sign of the change to read the volume.',
+ ok:'Enthalpy and entropy of activation come out close to the values that were put in.',
+ start:'The entropy of activation is clearly negative: order is needed on the way up. Two partners that join, or solvent that is held in place, have this effect.',
+ rules:[
+  ['Speed-up by the pressure',v=>v>1.5,'Pressure speeds the reaction up, so the transition state takes less room than the reactants. That points to a bond being formed or to charges being created.'],
+  ['Speed-up by the pressure',v=>v<0.67,'Pressure slows the reaction down, so the transition state needs more room. That points to a bond being broken or to charges that disappear.'],
+  ['Error (± J/(mol K))',v=>v>10,'The entropy is uncertain by more than 10 J/(mol K). It comes from an extrapolation to infinite temperature, so do not build a mechanism on it.'],
+  ['Free energy of activation (kJ/mol)',(v,p)=>p.S<-40,'The entropy of activation is clearly negative: order is needed on the way up. Two partners that join, or solvent that is held in place, have this effect.'],
+  ['Free energy of activation (kJ/mol)',(v,p)=>p.S>40,'The entropy of activation is clearly positive: the transition state is looser than the reactants, as when a molecule falls apart.']]});
+
+A('isotope-effect',{page:'stat_rates',
+ try:'leave part of the stretch at the transition state and see the effect shrink.',
+ ok:'The size of the effect reflects how much of the bond is lost at the transition state.',
+ start:'Tunnelling raises the effect clearly above what the zero-point energies give, since hydrogen tunnels more easily than deuterium. A large effect, so the bond to hydrogen breaks in the step that sets the rate.',
+ rules:[
+  ['Isotope effect with tunnelling',v=>typeof v==='string','The tunnelling formula has failed: tunnelling is no longer a small correction. Very large effects of this kind are known from some enzymes and from cold samples.'],
+  ['Kind',v=>v==='inverse','Deuterium reacts faster here, because its bonds become stiffer at the transition state. Bending vibrations do this when a carbon atom goes from three neighbours to four.'],
+  ['Tunnelling factor of the ratio (Bell)',v=>typeof v==='number'&&v>1.3,'Tunnelling raises the effect clearly above what the zero-point energies give, since hydrogen tunnels more easily than deuterium.'],
+  ['Kind',v=>typeof v==='string'&&v.indexOf('primary')===0,'A large effect, so the bond to hydrogen breaks in the step that sets the rate.'],
+  ['Kind',v=>typeof v==='string'&&v.indexOf('secondary')===0,'The effect is small. Either the bond to hydrogen stays intact, or it breaks in a step that does not set the rate.']]});
+
+A('lindemann-mechanism',{page:'stat_rates',
+ try:'change the pressure over many powers of ten and watch the order go from two to one.',
+ ok:'You are between the two limits, where both the collisions and the molecule itself matter.',
+ start:'The order lies between one and two. A measured order like this marks the fall-off range and is not a sign of a bad experiment.',
+ rules:[
+  ['Share of the high-pressure limit (%)',v=>v>95,'Collisions are so frequent that energetic molecules are always replaced. The rate depends on the molecule alone, and the order is one.'],
+  ['Share of the high-pressure limit (%)',v=>v<5,'Nearly every molecule that gains enough energy reacts before it loses it again. The rate counts collisions, so the order is close to two.'],
+  ['Pressure of half the limit, without broadening (Pa)',(v,p)=>p.s>=10,'Many vibrations share the energy, so it takes long to gather in one bond. Large molecules reach the high-pressure limit at low pressure for this reason.'],
+  ['Order of the reaction here',v=>v>1.2&&v<1.95,'The order lies between one and two. A measured order like this marks the fall-off range and is not a sign of a bad experiment.']]});
+
+A('rrkm-rate',{page:'stat_rates',
+ try:'raise the excess energy and see how much shorter the life of one molecule becomes.',
+ ok:'The rate at each energy follows from counting states at the barrier and in the molecule.',
+ start:'The classical estimate is more than a hundred times too low. It lets energy sit in any amount in any vibration, while real vibrations take only whole quanta.',
+ rules:[
+  ['Classical RRK estimate (1/s)',(v,p,m)=>v<0.01*m['Rate at the chosen excess energy (1/s)'],'The classical estimate is more than a hundred times too low. It lets energy sit in any amount in any vibration, while real vibrations take only whole quanta.'],
+  ['Share of the high-pressure limit (%)',v=>v<10,'At this pressure collisions cannot replace the energetic molecules fast enough, so the measured rate falls far below transition state theory.'],
+  ['Share of the high-pressure limit (%)',v=>v>95,'The pressure is high enough for a full thermal population, and RRKM agrees with transition state theory.'],
+  ['Mean life at this energy (ns)',v=>v>1000,'With so little excess energy the molecule lives longer than a microsecond, a very large number of vibrations. It takes long to collect the energy in one bond.'],
+  ['Mean life at this energy (ns)',v=>v<0.001,'The molecule lives less than a picosecond. The energy may not have time to spread over all vibrations, which this theory takes for granted.']]});
+
+A('diffusion-control',{page:'stat_rates',
+ try:'give both partners the same charge and then lower the dielectric constant.',
+ ok:'Both the search in the liquid and the step in contact take time.',
+ start:'Nearly every meeting leads to a reaction, so the liquid sets the pace. Changing the viscosity is the test: the rate should fall in proportion.',
+ rules:[
+  ['Factor from the charges (Debye)',v=>v<0.5,'Equal charges keep the partners apart, so they meet less than half as often as neutral ones. Added salt would screen this.'],
+  ['Factor from the charges (Debye)',v=>v>3,'Opposite charges pull the partners together from far away. The effect is strong where the solvent screens charges poorly.'],
+  ['Control',v=>v==='diffusion','Nearly every meeting leads to a reaction, so the liquid sets the pace. Changing the viscosity is the test: the rate should fall in proportion.'],
+  ['Control',v=>v==='chemical step','The partners meet many times before they react. Viscosity then hardly matters, while temperature usually does.']]});
+
+A('salt-effect',{page:'stat_rates',
+ try:'make one partner neutral and see the effect disappear.',
+ ok:'Salt changes the rate, and the slope gives the product of the charges.',
+ start:'Opposite charges react more slowly with salt, because the ion cloud weakens their attraction.',
+ rules:[
+  ['True product',v=>v===0,'One partner is neutral, so salt has no effect at this level of theory. A small change that is still seen has other causes.'],
+  ['Its error (±)',(v,p,m)=>v>0.4,'The error is too large to decide between neighbouring whole numbers. Use a wider range of salt or better rates.'],
+  ['From the simple limiting law',(v,p,m)=>p.e<=5&&m['True product']!==0&&Math.abs(v-m['True product'])>0.3*Math.abs(m['True product']),'The simple limiting law gives a product that is well off, because it holds only for very little salt. The extended formula corrects for the size of the ions.'],
+  ['Change by the salt (%)',v=>v>5,'Equal charges react faster with salt: the ion cloud screens the repulsion between them.'],
+  ['Change by the salt (%)',v=>v<-5,'Opposite charges react more slowly with salt, because the ion cloud weakens their attraction.']]});
+
+A('temperature-jump',{page:'stat_rates',
+ try:'measure at several concentrations, or choose A ⇌ B and see that they no longer matter.',
+ ok:'The return to balance is exponential, and its time holds the sum of both directions.',
+ start:'The rate of return grows with the concentrations. Plotted against them it gives a line: the slope is the forward constant and the intercept the backward one.',
+ rules:[
+  ['Relaxation time from the signal (s)',(v,p,m)=>Math.abs(v/m['Relaxation time, theory (s)']-1)>0.1,'The time read from the signal is more than ten per cent off. The noise is large compared with the small change that the jump has caused.'],
+  ['After the jump (%)',(v,p,m)=>Math.abs(v-m['Bound or converted before the jump (%)'])<0.5,'The jump hardly moves the balance, so there is little to see. Either the heat of reaction is small, or the balance lies almost entirely on one side.'],
+  ['After the jump (%)',(v,p,m)=>Math.abs(v-m['Bound or converted before the jump (%)'])>15,'The jump has moved the balance a long way. The simple exponential assumes a small disturbance, so use a smaller step.'],
+  ['Relaxation time, theory (s)',(v,p)=>/^A ⇌/.test(p.m),'For A ⇌ B the rate of return is the sum of the two rate constants and does not depend on concentration.'],
+  ['Relaxation time, theory (s)',(v,p)=>/^A \+/.test(p.m),'The rate of return grows with the concentrations. Plotted against them it gives a line: the slope is the forward constant and the intercept the backward one.']]});
+
+A('hammett-plot',{page:'stat_rates',
+ try:'choose the steps one after the other and see the plot bend downwards.',
+ ok:'The points lie on a line, so one mechanism holds for all groups.',
+ start:'The plot bends upwards. A second mechanism takes over at one end, so a single line and its slope have no clear meaning.',
+ rules:[
+  ['Curvature of the plot',(v,p)=>v>1&&p.e<=30,'The plot bends upwards. A second mechanism takes over at one end, so a single line and its slope have no clear meaning.'],
+  ['Curvature of the plot',(v,p)=>v<-1&&p.e<=30,'The plot bends downwards. The mechanism is the same, but another step has become the slowest one.'],
+  ['Meaning',(v,p,m)=>Math.abs(m['Curvature of the plot'])<=1&&/^almost/.test(v),'The groups on the ring hardly matter, so little charge appears near it in the step that sets the rate.'],
+  ['Meaning',(v,p,m)=>Math.abs(m['Curvature of the plot'])<=1&&/^negative/.test(v),'Groups that pull electrons speed the reaction up, so negative charge builds up near the ring, or positive charge is lost there.'],
+  ['Meaning',(v,p,m)=>Math.abs(m['Curvature of the plot'])<=1&&/^positive/.test(v),'Groups that push electrons speed the reaction up, so positive charge builds up near the ring. A strongly negative slope suggests a cation.'],
+  ['R² of the line',(v,p,m)=>p.e>30&&Math.abs(m['Curvature of the plot'])>1,'The rates are so uncertain that a bend in the plot means nothing yet. Measure them better before you think about mechanisms.']]});
+
+A('consecutive-reactions',{page:'stat_networks',
+ try:'make the second step a hundred times faster and check the steady-state approximation again.',
+ ok:'The intermediate disappears faster than it forms, but not by much, so both constants still shape the curves.',
+ start:'The steady-state approximation fails here. B needs time to build up, and the simple formula knows nothing of this delay.',
+ rules:[
+  ['Is the approximation good?',(v,p)=>v==='yes','The intermediate is used up much faster than it forms, so its amount stays tiny. The steady-state approximation is safe here.'],
+  ['Slow decay constant (1/s)',(v,p)=>p.r===0&&Math.abs(p.a/p.b-1)<0.1,'The two constants are nearly equal. From the curve of C alone you could not say which step is which.'],
+  ['Largest amount of B (mM)',(v,p)=>v>0.6*p.c,'The intermediate piles up, because the second step is the slow one. This is the time to stop if B is what you want.'],
+  ['Largest error of this approximation (% of A)',(v,p)=>p.r>5*p.b&&p.r>p.a,'The first step runs back faster than B can go on. A and B stay nearly in balance, so the overall rate is their equilibrium constant times the second step.'],
+  ['Is the approximation good?',v=>v==='no','The steady-state approximation fails here. B needs time to build up, and the simple formula knows nothing of this delay.']]});
+
+A('kinetic-control',{page:'stat_networks',
+ try:'heat the mixture or wait much longer and see the more stable product take over.',
+ ok:'The mixture is on its way from the faster product to the more stable one.',
+ start:'The faster product rules, although the other one is more stable. There has not been enough time or heat to go back over the barrier.',
+ rules:[
+  ['Regime',v=>v==='too early','The reaction has hardly begun, so the products are still in the ratio of their rates.'],
+  ['Regime',(v,p,m)=>v==='kinetic control'&&(m['Ratio K : T at the start']-1)*(m['Ratio K : T at equilibrium']-1)<0,'The faster product rules, although the other one is more stable. There has not been enough time or heat to go back over the barrier.'],
+  ['Regime',(v,p,m)=>v==='thermodynamic control','The products have had time to exchange, so stability alone decides. The barriers no longer matter for the ratio.'],
+  ['Regime',v=>v==='between both','The products are just exchanging, so the ratio depends on when you stop. Small changes of time or temperature make this hard to repeat.'],
+  ['Ratio K : T at the start',(v,p,m)=>(v-1)*(m['Ratio K : T at equilibrium']-1)>0,'The same product is both faster and more stable. No choice of conditions gives you mainly the other one.']]});
+
+A('michaelis-menten',{page:'stat_networks',
+ try:'raise the error of the rates and compare the two ways of finding the Michaelis constant.',
+ ok:'The rate still responds to the substrate, and the enzyme is partly busy.',
+ start:'The substrate leaves several times more often than it reacts, so the Michaelis constant is close to the dissociation constant. That is not true for every enzyme.',
+ rules:[
+  ['Enzyme with substrate (%)',v=>v>90,'The enzyme is nearly always busy, so more substrate changes little. A measurement here gives the largest rate and says little about the Michaelis constant.'],
+  ['Enzyme with substrate (%)',v=>v<10,'Most of the enzyme is empty, and the rate is proportional to the substrate. Only the ratio of turnover number and Michaelis constant can be read here.'],
+  ['From the double reciprocal plot (µM)',(v,p,m)=>Math.abs(v/m['Michaelis constant (µM)']-1)>0.2&&Math.abs(m['Michaelis constant from the fit (µM)']/m['Michaelis constant (µM)']-1)<0.15,'The double reciprocal plot is far off, while the direct fit is good. Taking reciprocals gives the smallest and least certain rates the most weight.'],
+  ['Turnover number / Michaelis constant (1/(M s))',v=>v>1e8,'This enzyme is close to the limit set by diffusion: nearly every meeting with a substrate leads to a product. A better enzyme could not find its substrate any faster.'],
+  ['Michaelis constant (µM)',(v,p,m)=>v<=1.25*m['Dissociation constant of the complex (µM)'],'The substrate leaves several times more often than it reacts, so the Michaelis constant is close to the dissociation constant. That is not true for every enzyme.'],
+  ['Michaelis constant (µM)',(v,p,m)=>v>3*m['Dissociation constant of the complex (µM)'],'The Michaelis constant is several times the dissociation constant, since the complex reacts before it can fall apart. It must not be read as binding strength.']]});
+
+A('enzyme-inhibition',{page:'stat_networks',
+ try:'raise the substrate and see which type of inhibition can be overcome.',
+ ok:'The inhibitor lowers the rate, and the pattern shows where it binds.',
+ start:'A competitive inhibitor sits in the place of the substrate, so more substrate pushes it out. Quote its constant and not the IC₅₀, because the IC₅₀ changes with the substrate.',
+ rules:[
+  ['Inhibition (%)',(v,p)=>p.I===0&&p.m[0]!=='S','No inhibitor has been added, so this is the plain enzyme.'],
+  ['Can more substrate overcome it?',(v,p)=>/^Comp/.test(p.m)&&p.I>0,'A competitive inhibitor sits in the place of the substrate, so more substrate pushes it out. Quote its constant and not the IC₅₀, because the IC₅₀ changes with the substrate.'],
+  ['Inhibition (%)',(v,p)=>/^Unc/.test(p.m)&&p.I>0,'This inhibitor binds only when the substrate is already there, so more substrate makes it work better. In a cell the blocked substrate piles up and strengthens the effect.'],
+  ['Inhibition (%)',(v,p)=>/^Mix/.test(p.m)&&p.I>0,'The inhibitor binds to the free enzyme and to the complex. Both the largest rate and the apparent Michaelis constant change, and substrate cannot fully undo it.'],
+  ['Rate (µM/s)',(v,p)=>/^Sub/.test(p.m),'Too much substrate slows this enzyme down, because a second molecule binds to the complex. The rate has a maximum, so adding more is not always better.']]});
+
+A('surface-catalysis',{page:'stat_networks',
+ try:'raise the pressure of the gas that covers the surface and see the rate fall.',
+ ok:'Both gases find places on the surface, which is what this reaction needs.',
+ start:'A covers most of the surface and leaves no room for B. Carbon monoxide does this on platinum, which is one reason why a cold car catalyst does not work. The order in A is negative: more of this reactant makes the reaction slower.',
+ rules:[
+  ['Limit',(v,p)=>v==='poisoned by A'&&/^Both/.test(p.m),'A covers most of the surface and leaves no room for B. Carbon monoxide does this on platinum, which is one reason why a cold car catalyst does not work.'],
+  ['Limit',(v,p)=>v==='poisoned by B','B covers most of the surface and leaves no room for A. Less B would give more product.'],
+  ['Order in A',v=>v<-0.1,'The order in A is negative: more of this reactant makes the reaction slower.'],
+  ['Limit',v=>v==='surface almost empty','It is so hot that the gases hardly stay on the surface. The rate then rises less steeply with temperature and can even fall, although the barrier is easier to pass.'],
+  ['Limit',(v,p)=>/^One/.test(p.m),'Here A reacts straight from the gas and needs no place of its own. Whatever A sticks to the surface only takes room away from B.']]});
+
+A('volcano-plot',{page:'stat_networks',
+ try:'change the binding energy step by step and climb to the top of the volcano.',
+ ok:'Your catalyst is close to the top, where splitting and removal are in balance.',
+ start:'The atoms are bound too strongly: they fill the surface and leave too slowly. A metal with weaker binding would be faster, although it splits the gas less easily.',
+ rules:[
+  ['Your catalyst / best one',v=>v>0.7,'You are close to the top of the volcano. The atom is held strongly enough to split the gas and weakly enough to leave again.'],
+  ['Limit',(v,p,m)=>/^binds too strongly/.test(v)&&m['Your catalyst / best one']<=0.7,'The atoms are bound too strongly: they fill the surface and leave too slowly. A metal with weaker binding would be faster, although it splits the gas less easily.'],
+  ['Limit',(v,p,m)=>/^binds too weakly/.test(v)&&m['Your catalyst / best one']<=0.7,'The atoms are bound too weakly, so much of the surface stays empty and splitting the gas is the slow step. Look for a metal that holds them better.'],
+  ['Best binding energy (kJ/mol)',(v,p)=>p.T>900,'At high temperature the best catalyst binds more strongly, because heat helps the atoms to leave. The top of a volcano belongs to one set of conditions.']]});
+
+A('chain-reaction',{page:'stat_networks',
+ try:'add hydrogen bromide at the start and see the reaction slow down.',
+ ok:'The chain runs steadily, and the rate law describes it well.',
+ start:'This takes hours or longer, since very few bromine molecules split at this temperature. A little more heat or light speeds it up greatly. The product slows its own formation. Without that observation nobody would have guessed that hydrogen atoms take part.',
+ rules:[
+  ['Rate at the start (mmol/(L s))',(v,p)=>p.c>=p.b,'The product is there in quantity from the start and slows the reaction. Hydrogen atoms react with HBr and turn it back into a bromine atom and hydrogen.'],
+  ['Hydrogen bromide per started chain',v=>v>1000,'More than a thousand molecules for each chain that starts. A trace of something that catches bromine atoms would stop nearly all of it.'],
+  ['Hydrogen bromide per started chain',v=>v<10,'The chains are short, because the atoms find each other before they have done much work.'],
+  ['Time to the chosen conversion, exact (s)',(v,p,m)=>v>3600&&p.c<p.b,'This takes hours or longer, since very few bromine molecules split at this temperature. A little more heat or light speeds it up greatly.'],
+  ['Slowing by HBr when half is converted (factor)',v=>v>1.1,'The product slows its own formation. Without that observation nobody would have guessed that hydrogen atoms take part.']]});
+
+A('branching-explosion',{page:'stat_networks',
+ try:'raise the pressure from very low to very high and cross both limits.',
+ ok:'The mixture reacts slowly, since atoms are lost faster than they multiply.',
+ start:'It explodes, and the wall is the main brake. A narrower vessel would lose more atoms and could prevent it.',
+ rules:[
+  ['Lower limit at this temperature (kPa)',v=>/^no/.test(v),'No pressure leads to an explosion here: branching never beats the losses. The mixture is too cold, the vessel too narrow or one gas too scarce.'],
+  ['Result',(v,p,m)=>v==='slow reaction'&&typeof m['Lower limit at this temperature (kPa)']==='number'&&p.P<m['Lower limit at this temperature (kPa)'],'The gas is too thin. The hydrogen atoms reach the wall and are lost there before they can branch.'],
+  ['Result',(v,p,m)=>v==='slow reaction'&&typeof m['Upper limit at this temperature (kPa)']==='number'&&p.P>m['Upper limit at this temperature (kPa)'],'The gas is too dense. Collisions with a third molecule catch the hydrogen atoms before they branch. A real mixture has a third limit at higher pressure, so do not call this safe.'],
+  ['Loss at the wall (1/s)',(v,p,m)=>m['Result']==='explosion'&&v>m['Loss in collisions with a third molecule (1/s)'],'It explodes, and the wall is the main brake. A narrower vessel would lose more atoms and could prevent it.'],
+  ['Result',(v,p,m)=>v==='explosion'&&m['Loss at the wall (1/s)']<=m['Loss in collisions with a third molecule (1/s)'],'It explodes: each branching adds atoms faster than collisions remove them, so their number grows exponentially.']]});
+
+A('thermal-runaway',{page:'stat_networks',
+ try:'lower the wall temperature by ten degrees and see whether the reactor survives.',
+ ok:'The wall carries the heat away, and there is some distance to the critical point.',
+ start:'The heat is produced faster than the wall can remove it, and the warmer the mixture gets the faster it reacts. Once this has started, cooling the wall usually comes too late. The mixture can warm itself by only a few degrees before it is too late. That is the size of warning you get.',
+ rules:[
+  ['Result',(v,p,m)=>v==='runaway','The heat is produced faster than the wall can remove it, and the warmer the mixture gets the faster it reacts. Once this has started, cooling the wall usually comes too late.'],
+  ['Semenov number (critical value 0.368)',(v,p,m)=>m['Result']==='safe'&&v>0.25,'It is still safe, but close to the edge. A dirty wall, a failed stirrer or a warm day could be enough to tip it.'],
+  ['Largest safe self-heating, RT²/E (K)',(v,p,m)=>m['Result']==='runaway'&&v<15,'The mixture can warm itself by only a few degrees before it is too late. That is the size of warning you get.'],
+  ['Semenov number (critical value 0.368)',v=>v<0.05,'The cooling is far stronger than needed at this temperature. The margin shrinks quickly with warming, since the rate grows exponentially.']]});
+
+A('stirred-reactor',{page:'stat_networks',
+ try:'start the same reactor hot instead of cold.',
+ ok:'There is one steady state, so the history of the reactor does not matter.',
+ start:'The reactor stays cold, although a hot state exists at the very same settings. A spark or a warm start would take it there. Lighting up and going out lie more than a factor of ten apart in residence time. In between, the history of the reactor decides, and the flow alone tells you nothing.',
+ rules:[
+  ['Number of steady states',(v,p,m)=>v>=3&&/Cold/.test(p.s)&&m['Conversion (%)']<50,'The reactor stays cold, although a hot state exists at the very same settings. A spark or a warm start would take it there.'],
+  ['Number of steady states',(v,p,m)=>v>=3&&/Hot/.test(p.s)&&m['Conversion (%)']>50,'The reactor burns, although a cold state exists at the very same settings. If it goes out once, these settings will not light it again.'],
+  ['Conversion (%)',(v,p,m)=>m['Number of steady states']<3&&v>90,'Nearly everything reacts. There is no cold state to fall into, so a disturbance cannot put this reactor out.'],
+  ['Conversion (%)',(v,p,m)=>m['Number of steady states']<3&&v<10,'Little reacts: the feed passes through too quickly. A longer residence time or a warmer inlet would help.'],
+  ['Range where both states exist',v=>typeof v==='number'&&v>10,'Lighting up and going out lie more than a factor of ten apart in residence time. In between, the history of the reactor decides, and the flow alone tells you nothing.']]});
+
+A('autocatalysis-front',{page:'stat_networks',
+ try:'choose the cubic rate law and start with a very small seed.',
+ ok:'The front has reached its steady speed.',
+ start:'The front has travelled several times further than diffusion alone. Its way grows with time and that of diffusion only with the square root, so the lead keeps growing. The front is still a little slower than its final speed and creeps up to it from below. This is typical for a front that is pulled by its thin leading edge.',
+ rules:[
+  ['Speed of the front, simulation (mm/min)',(v,p)=>typeof v==='string'&&/3 B/.test(p.m),'No front has formed. With the cubic law a small seed is thinned out by diffusion before it can grow.'],
+  ['Way of the front (mm)',(v,p,m)=>typeof v==='number'&&v>4*m['Way of diffusion alone, √(2Dt) (mm)'],'The front has travelled several times further than diffusion alone. Its way grows with time and that of diffusion only with the square root, so the lead keeps growing.'],
+  ['Simulation / exact',(v,p)=>typeof v==='number'&&v<0.98&&/2 B$/.test(p.m)&&!/2 B →/.test(p.m),'The front is still a little slower than its final speed and creeps up to it from below. This is typical for a front that is pulled by its thin leading edge.'],
+  ['Simulation / exact',(v,p)=>typeof v==='number'&&/3 B/.test(p.m),'With the cubic law the front is pushed from behind and soon reaches its final speed. It needs a seed above a certain size, much like a flame.']]});
+
+A('lotka-volterra',{page:'stat_networks',
+ try:'add a limit to the land and watch the swings die out.',
+ ok:'Hunters and prey keep swinging, with the hunters always behind.',
+ start:'Each start has its own closed curve, and a push moves the system to another one for good. Real oscillators usually return to one fixed cycle.',
+ rules:[
+  ['Balance point, hunters',v=>typeof v==='string','The land feeds too few prey to keep any hunters alive. They die out whatever the start.'],
+  ['One random run',(v,p,m)=>typeof m['Balance point, hunters']==='number'&&/died out/.test(v),'In the random run one kind has died out, while the smooth curves never quite reach zero. With few individuals the low points of a swing are deadly.'],
+  ['Period (years)',(v,p,m)=>p.K>0&&typeof m['Balance point, hunters']==='number','The limit of the land damps the swings, so both numbers settle at the balance point in time.'],
+  ['Most prey',(v,p,m)=>v>4*m['Balance point, prey'],'The swings are very large, with long times near zero between short bursts. Real populations would often not survive such lows.'],
+  ['Change of the conserved quantity (%)',v=>v<1e-3,'Each start has its own closed curve, and a push moves the system to another one for good. Real oscillators usually return to one fixed cycle.']]});
+
+A('brusselator',{page:'stat_networks',
+ try:'lower B to just below its critical value and watch the oscillation fade.',
+ ok:'The concentrations return to the steady state.',
+ start:'Every start ends on the same closed curve. Size and period belong to the reaction and not to the start, which is what makes it a clock.',
+ rules:[
+  ['State',(v,p,m)=>v==='oscillates'&&p.B>2*m['Critical B = 1 + A²'],'You are far above the limit, so X jumps in sharp pulses with long pauses. The period is now much longer than the simple formula says.'],
+  ['State',v=>v==='oscillates','Every start ends on the same closed curve. Size and period belong to the reaction and not to the start, which is what makes it a clock.'],
+  ['Growth rate of small disturbances',(v,p)=>v<0&&v>-0.1,'You are just below the critical value, so disturbances swing for a long time before they fade.'],
+  ['State',v=>v==='returns with swings','The steady state is stable and is reached with fading swings, like a pendulum in air.'],
+  ['State',v=>v==='returns directly','The steady state is reached without any swing.']]});
+
+A('bz-reaction',{page:'stat_networks',
+ try:'change the brake factor f and find where the oscillation stops.',
+ ok:'The mixture oscillates: a fast switch and a slow brake take turns.',
+ start:'The switch is much faster than the recovery, so the colour changes suddenly and then waits. An oscillation of this kind is called a relaxation oscillation.',
+ rules:[
+  ['State',v=>v==='steady','No oscillation. The brake has to be strong enough to reset the switch and weak enough to let it fire again, and the mixture needs enough acid and bromate.'],
+  ['Period (s)',v=>typeof v==='number'&&v>600,'More than ten minutes from one colour change to the next. The slow part is the organic acid, which has to turn the catalyst back.'],
+  ['Period (s)',v=>typeof v==='number'&&v<60,'Less than a minute between colour changes, which is lively enough for a lecture demonstration.'],
+  ['Speed ratio ε',(v,p,m)=>m['State']==='oscillates'&&v<0.05,'The switch is much faster than the recovery, so the colour changes suddenly and then waits. An oscillation of this kind is called a relaxation oscillation.']]});
+
+A('turing-pattern',{page:'stat_networks',
+ try:'let the brake diffuse less quickly and find where the pattern no longer forms.',
+ ok:'The mixture stays even, because diffusion smooths every difference.',
+ start:'Diffusion alone has made spots or stripes from noise. Their spacing follows from the reaction and the diffusion, and hardly depends on the start.',
+ rules:[
+  ['Smallest ratio of the diffusion coefficients',v=>typeof v==='string','With these supplies no ratio of diffusion coefficients can make a pattern. The brake needs a larger supply than the driver.'],
+  ['State',(v,p,m)=>v==='stays even'&&typeof m['Smallest ratio of the diffusion coefficients']==='number','The brake does not spread fast enough. It has to be well ahead of the driver to hold down the surroundings of each spot.'],
+  ['Contrast at the end (standard deviation of u)',(v,p,m)=>m['State']==='pattern grows'&&v<0.1,'A pattern is growing and still very faint. Give it more time or start with more noise.'],
+  ['Wavelength that grows fastest',(v,p,m)=>typeof v==='number'&&m['Contrast at the end (standard deviation of u)']>=0.1,'Diffusion alone has made spots or stripes from noise. Their spacing follows from the reaction and the diffusion, and hardly depends on the start.']]});
+
+A('ligand-binding',{page:'stat_binding',
+ try:'raise the protein far above the dissociation constant and see the simple formula fail.',
+ ok:'The sites are partly filled, so the amount bound still responds to the ligand.',
+ start:'The simple formula is a few points too high, because part of the ligand is bound and no longer free. Less protein would make it better.',
+ rules:[
+  ['Sites with ligand (%)',(v,p)=>p.P>10*p.K&&p.L>0&&p.L<=p.P&&p.I===0,'There is far more protein than the dissociation constant, so almost every ligand is caught. A titration here counts the sites and says little about the strength.'],
+  ['Simple formula L/(L + K) (%)',(v,p,m)=>p.I===0&&v-m['Sites with ligand (%)']>5,'The simple formula is off by more than five points. It takes the total ligand as free, and here the protein has bound a good part of it.'],
+  ['Sites with competitor (%)',v=>v>20,'The competitor holds a good share of the sites. The IC₅₀ is larger than its dissociation constant, and it grows with the amount of ligand.'],
+  ['Sites with ligand (%)',v=>v>95,'The sites are nearly full. More ligand changes little, so the constant cannot be measured here.'],
+  ['Simple formula L/(L + K) (%)',(v,p,m)=>p.I===0&&v-m['Sites with ligand (%)']>2&&v-m['Sites with ligand (%)']<=5,'The simple formula is a few points too high, because part of the ligand is bound and no longer free. Less protein would make it better.']]});
+
+A('itc-titration',{page:'stat_binding',
+ try:'lower the protein until c falls below one and watch the step disappear.',
+ ok:'The curve has a clear step, so one run gives strength, heat and number of sites.',
+ start:'Heat drives the binding and entropy works against it. Two partners give up freedom when they join.',
+ rules:[
+  ['Wiseman number c = nP/K',v=>v<1,'c is below one, so the curve has no step. Heat and number of sites cannot be told apart, so fix the number of sites from another experiment.'],
+  ['Wiseman number c = nP/K',v=>v>1000,'c is above 1000, so the curve is a sharp step. The number of sites and the heat come out well and the constant does not. A weaker competitor can help.'],
+  ['Ligand per protein at the end',(v,p)=>v<1.5*p.n,'The titration stops too early to reach the flat end of the curve. Put more ligand into the syringe.'],
+  ['Heat of binding from the fit (kJ/mol)',(v,p)=>Math.abs(p.H)<5,'The heat of binding is close to zero, so there is hardly a signal. The binding may still be strong if entropy drives it; try another temperature.'],
+  ['Entropy part −TΔS (kJ/mol)',(v,p,m)=>v>0&&m['Heat of binding from the fit (kJ/mol)']<0,'Heat drives the binding and entropy works against it. Two partners give up freedom when they join.'],
+  ['Entropy part −TΔS (kJ/mol)',(v,p,m)=>v<0&&m['Heat of binding from the fit (kJ/mol)']>0,'The binding takes up heat and happens all the same, so entropy drives it. Water that is set free from oily surfaces often does this.']]});
+
+A('cooperative-binding',{page:'stat_binding',
+ try:'compare haemoglobin with myoglobin at the pressure of the muscle.',
+ ok:'The sites help each other a little, so the curve is slightly steeper than for independent sites.',
+ start:'Haemoglobin loads almost fully in the lung and gives away more than half in a working muscle. Without cooperation the same drop in pressure would free much less.',
+ rules:[
+  ['Oxygen given away, lung to 27 mbar (%)',(v,p)=>p.m==='Myoglobin','Myoglobin holds on to its oxygen until the pressure is very low. That makes it a good store in the muscle and a poor carrier in the blood.'],
+  ['Oxygen given away, lung to 27 mbar (%)',(v,p)=>p.m==='Haemoglobin'&&v>50,'Haemoglobin loads almost fully in the lung and gives away more than half in a working muscle. Without cooperation the same drop in pressure would free much less.'],
+  ['Largest Hill number',(v,p)=>/^Your/.test(p.m)&&v<1.1,'The Hill number is close to one, so the sites act independently. There is only one site, or both forms bind alike, or one form rules at every pressure.'],
+  ['Largest Hill number',(v,p)=>/^Your/.test(p.m)&&v>0.8*p.n&&p.n>1,'The Hill number is close to the number of sites, so the protein is nearly all empty or all full. It can never be larger than the number of sites.'],
+  ['Largest Hill number',(v,p)=>/^Your/.test(p.m)&&v>1.5,'The sites help each other. The Hill number measures the steepness of the curve and is only a lower limit for the number of sites.']]});
+
+A('gas-adsorption',{page:'stat_binding',
+ try:'cool below the critical temperature and watch the coverage jump at one pressure.',
+ ok:'The neighbours change the curve a little, and it stays smooth.',
+ start:'The forces between neighbours change the coverage completely. The Langmuir curve treats every place as if it were alone.',
+ rules:[
+  ['Critical temperature, exact (K)',(v,p)=>typeof v==='number'&&p.T<v,'You are below the critical temperature, so the coverage jumps at one pressure. The atoms condense into islands on the surface.'],
+  ['Coverage, simulation (%)',(v,p,m)=>Math.abs(v-m['Coverage without attraction, Langmuir (%)'])>30,'The forces between neighbours change the coverage completely. The Langmuir curve treats every place as if it were alone.'],
+  ['Critical temperature, exact (K)',(v,p)=>v==='none'&&p.w*1000/(8.314*p.T)<-1.8,'The neighbours repel each other, so the surface fills in two stages. At half coverage the atoms avoid sitting side by side.'],
+  ['Coverage, average field (%)',(v,p,m)=>Math.abs(v-m['Coverage, simulation (%)'])>10,'The average field is well off, since it ignores that atoms gather in groups. It also puts the critical temperature much too high.']]});
+
+A('bet-surface-area',{page:'stat_binding',
+ try:'extend the fit to half of the saturation pressure and see the error grow.',
+ ok:'The fit stays in the range where the straight line is reliable.',
+ start:'The fit stays in the range where the straight line is reliable.',
+ rules:[
+  ['Error (%)',v=>Math.abs(v)>5,'The surface is off by more than five per cent. Noise is one cause; a fit range that reaches too far is another.'],
+  ['True constant C',v=>v<30,'C is small, so the first layer is hardly bound more strongly than the next ones. There is then no clear point where one layer is complete.'],
+  ['True constant C',(v,p)=>p.b>0.45,'The fit reaches into the range where many layers and small pores fill. Real samples leave the straight line there, even if this model does not.'],
+  ['Pressure where one layer is reached (p/p₀)',(v,p,m)=>(v<0.5*p.a||v>p.b)&&m['True constant C']>=30,'One full layer is reached outside the range of the fit. With a very large C this happens easily; move the range to lower pressures.'],
+  ['Surface from the fit (m²/g)',v=>v>1000,'More than a thousand square metres in one gram. Numbers like this belong to activated carbon and porous frameworks, where layers can hardly form and the model is stretched.']]});
+
+A('helix-coil',{page:'stat_binding',
+ try:'shorten the chain to ten units and see the helix melt away.',
+ ok:'Helix and coil are both present, and the chain switches between them.',
+ start:'Most of the chain is helical, in one or two long pieces. The ends are frayed, because a helix can only melt or grow there easily.',
+ rules:[
+  ['Units in helices (%)',(v,p,m)=>v<0.6*m['Endless chain (%)']&&m['Growth constant s here']>1,'The chain is too short: starting a helix costs as much as many units can repay. An endless chain of the same kind would be mostly helical.'],
+  ['Growth constant s here',v=>v<1,'Each further unit costs free energy, so helices do not grow. Short pieces appear and vanish by chance.'],
+  ['Length of the cooperative unit, 1/√σ',v=>v>50,'Starting is very hard, so the chain changes over in long blocks and the transition is sharp.'],
+  ['Length of the cooperative unit, 1/√σ',v=>v<3,'Starting costs almost nothing, so each unit decides nearly for itself and the change is gradual.'],
+  ['Units in helices (%)',(v,p,m)=>v>75&&m['Helical pieces per chain']<2.5,'Most of the chain is helical, in one or two long pieces. The ends are frayed, because a helix can only melt or grow there easily.']]});
+
+A('dna-melting',{page:'stat_binding',
+ try:'raise the salt to 1 M and compare the melting temperature with the rule of thumb.',
+ ok:'You are close to the melting temperature, so paired and single strands are both present.',
+ start:'You are close to the melting temperature, so paired and single strands are both present.',
+ rules:[
+  ['Strand pairs with itself',v=>v==='yes','This sequence is its own partner, so it pairs with a copy of itself. As a primer it would make dimers and hairpins.'],
+  ['Strands in pairs here (%)',v=>v<5,'Nearly all strands are single at this temperature. Cool the sample, or add salt or more DNA.'],
+  ['Strands in pairs here (%)',v=>v>95,'Nearly all strands are paired. At a temperature this far below melting, wrong partners can hold on as well.'],
+  ['Melting temperature (°C)',(v,p,m)=>Math.abs(v-m['Rule of thumb 2 AT + 4 GC (°C)'])>8,'The rule of thumb is more than eight degrees off. It ignores the neighbours in the sequence, the salt and the amount of DNA.'],
+  ['G and C (%)',v=>v===0,'Only A and T: weak pairs and weak stacking. Genes often start copying at places like this, because they open easily.']]});
+
+A('debye-huckel',{page:'stat_binding',
+ try:'change the salt from NaCl to CuSO₄ at the same concentration.',
+ ok:'The solution is dilute enough for the formulas to agree.',
+ start:'The solution is dilute enough for the formulas to agree.',
+ rules:[
+  ['Ionic strength (mol/L)',v=>v>0.5,'The solution is far too concentrated for this theory. The ions touch and share their water, and real activity coefficients can even rise again.'],
+  ['Mean activity coefficient, limiting law',(v,p,m)=>v<0.85*m['With the size of the ions'],'The limiting law falls much too low, since it treats the ions as points. The size of the ions has to be included here.'],
+  ['Distance where the pair energy is kT, Bjerrum length (nm)',v=>v>2,'In this solvent the ions feel each other over several nanometres. Many of them form pairs, which the theory does not count.'],
+  ['Mean activity coefficient, limiting law',(v,p)=>/2, 2/.test(p.s)&&v<0.8,'Double charges make the effect much stronger, because the exponent holds the product of both charges. Such salts also form pairs.'],
+  ['Debye length (nm)',v=>v>5,'The ion cloud is thick, since there are few ions to build it. In very pure water charged surfaces feel each other over long distances.'],
+  ['Debye length (nm)',(v,p)=>v<1&&p.c<=0.5,'The cloud is less than a nanometre thick, as in a living cell. Beyond a few of these lengths charges no longer feel each other.']]});
+
+A('donnan-potential',{page:'stat_binding',
+ try:'lower the salt outside to 1 mM and watch the voltage grow.',
+ ok:'The salt evens out most of the effect, so voltage and extra pressure are small.',
+ start:'Even with this much salt, the trapped ions add noticeably to the osmotic pressure. For blood the proteins and their ions act together in this way.',
+ rules:[
+  ['Voltage inside against outside (mV)',(v,p)=>p.M===0||p.z===0,'Without charged molecules that are held back, the salt is the same on both sides and there is no voltage.'],
+  ['Voltage inside against outside (mV)',v=>Math.abs(v)>25,'The voltage is larger than kT per charge, so salt ions with the same sign as the molecules are largely kept out. No pump is needed for this.'],
+  ['Part from the trapped salt ions (kPa)',(v,p,m)=>v>m['Part from the molecules themselves (kPa)'],'Most of the pressure comes from the small ions and not from the molecules. A molar mass taken from this pressure would be far too low; add salt before you measure.'],
+  ['pH inside minus pH outside',v=>Math.abs(v)>0.3,'The pH differs clearly between the two sides, because protons spread like any other positive ion.'],
+  ['Part from the trapped salt ions (kPa)',(v,p,m)=>v>0.2*m['Part from the molecules themselves (kPa)']&&v<=m['Part from the molecules themselves (kPa)'],'Even with this much salt, the trapped ions add noticeably to the osmotic pressure. For blood the proteins and their ions act together in this way.']]});
+
+A('membrane-potential',{page:'stat_binding',
+ try:'raise the potassium outside to 50 mM and see the resting voltage collapse.',
+ ok:'The voltage lies between the balance voltages of the ions, weighted by how easily each one passes.',
+ start:'Both the voltage and the concentration push sodium into the cell. As soon as its channels open, it rushes in.',
+ rules:[
+  ['Membrane voltage (mV)',(v,p,m)=>Math.abs(v-m['Balance voltage of sodium (mV)'])<20,'The voltage is close to the balance point of sodium, so sodium channels are open. This is the peak of a nerve pulse, and only few ions have to cross for it.'],
+  ['Membrane voltage (mV)',(v,p,m)=>Math.abs(v-m['Balance voltage of potassium (mV)'])<10&&p.k<=30,'The voltage is close to the balance point of potassium, because the membrane lets hardly anything else through.'],
+  ['Membrane voltage (mV)',(v,p)=>p.k>30&&v>-45&&/rest/.test(p.c),'So much potassium outside takes away most of the resting voltage. Sodium channels then stay blocked, and for a heart this is deadly.'],
+  ['Driving force on sodium (mV)',v=>v<-80,'Both the voltage and the concentration push sodium into the cell. As soon as its channels open, it rushes in.']]});
+
+A('titration-curve',{page:'stat_binding',
+ try:'stop at half of the base and compare the pH with the pK of the acid.',
+ ok:'The pH follows from how much of the acid has given its proton to the base.',
+ start:'Half of the acid is neutralized, so the pH is close to its first pK. A buffer works best around this point.',
+ rules:[
+  ['pH',(v,p,m)=>Math.abs(p.b-0.5)<0.05&&p.c>=1&&(!/^Your/.test(p.a)||p.k>4&&p.k<10),'Half of the acid is neutralized, so the pH is close to its first pK. A buffer works best around this point.'],
+  ['pH',(v,p,m)=>Math.abs(p.b-1)<0.03&&m['Buffer strength (mM per pH unit)']<0.05*p.c/m['Dilution by the base (factor)'],'You are at the first equivalence point. A single drop changes the pH a great deal, so choose an indicator that turns here.'],
+  ['pH',(v,p,m)=>p.b===0&&p.a!=='Glycine'&&Math.abs(m['Mean charge of the acid'])<0.2,'No base has been added yet. A weak acid gives away only a small part of its protons in water.'],
+  ['Dilution by the base (factor)',v=>v>3,'The base has diluted the sample more than threefold, which flattens the curve. Use a stronger base solution.'],
+  ['pH at the first equivalence point',(v,p)=>p.c<0.1,'The acid is so dilute that water itself takes part, and the jump at the equivalence point is almost gone.'],
+  ['Buffer strength (mM per pH unit)',v=>v<3,'There is little buffer left, so a small amount of acid or base would move the pH a long way.']]});
+
+A('ising-chain',{page:'stat_phases',
+ try:'cool the chain and see the ordered pieces grow without ever filling it.',
+ ok:'Neighbours agree over a few spins, and beyond that the chain has forgotten.',
+ start:'The chain reacts to a field many times more strongly than free spins, since whole pieces turn together. Still there is no order without a field.',
+ rules:[
+  ['Magnetization, exact',(v,p)=>p.h!==0&&Math.abs(v)>0.9,'The field has lined up almost the whole chain. Because ordered pieces turn as one, a small field is enough in the cold.'],
+  ['Correlation length (spins)',(v,p)=>p.J<0&&p.h===0,'The coupling is negative, so neighbours point in opposite ways. The order alternates, and the chain shows almost no magnetization.'],
+  ['Correlation length (spins)',(v,p)=>p.J>0&&p.h===0&&v>p.n/4,'The ordered pieces are as long as a good part of the picture. It looks like a magnet, but a longer chain would show pieces of both signs.'],
+  ['Magnetization of the simulated chain',(v,p)=>p.J>0&&p.h===0&&Math.abs(v)>0.15,'The simulated chain has a sizeable magnetization by chance. The exact mean is zero, and another run would give another value.'],
+  ['Susceptibility × k_B T',(v,p)=>p.h===0&&v>5,'The chain reacts to a field many times more strongly than free spins, since whole pieces turn together. Still there is no order without a field.'],
+  ['Correlation length (spins)',(v,p)=>p.h===0&&p.J>=0&&v<1.5,'The spins hardly notice each other at this temperature and behave almost as if they were free.']]});
+
+A('ising-square',{page:'stat_phases',
+ try:'go to T = 2.27 and compare single spins with clusters.',
+ ok:'The spins are disordered, and the patches stay small.',
+ start:'The magnetization should be zero above the critical temperature. What remains comes from the small lattice and shrinks when you make it larger.',
+ rules:[
+  ['State',v=>v==='aligned by the field','The field decides the direction, so there is no sharp transition any more, only a smooth change.'],
+  ['Magnetization, simulation (size)',(v,p,m)=>typeof m['Magnetization, exact']==='number'&&p.T<2.2&&v<0.8*m['Magnetization, exact'],'The simulation shows far less order than the exact result. It is stuck with domains of both signs; start with all spins up or flip clusters.'],
+  ['Critical temperature, exact (J / k_B)',(v,p)=>p.h===0&&Math.abs(p.T-v)<0.1,'You are at the critical point, where patches of every size exist. Single spins need very long runs here, while clusters move whole patches at once.'],
+  ['Magnetization, simulation (size)',(v,p)=>p.h===0&&p.T>2.3&&v>0.1,'The magnetization should be zero above the critical temperature. What remains comes from the small lattice and shrinks when you make it larger.'],
+  ['State',(v,p,m)=>v==='ordered'&&m['Magnetization, simulation (size)']>=0.8*m['Magnetization, exact'],'The spins have chosen one direction, although nothing in the model prefers it. This is spontaneous symmetry breaking.']]});
+
+A('critical-scaling',{page:'stat_phases',
+ try:'use fewer cluster steps and see how far the crossing moves.',
+ ok:'The crossing and the exponents agree with the exact values within the noise.',
+ start:'Lattices far too small to show a sharp transition still give the critical temperature to about one per cent. The curves of all sizes cross there.',
+ rules:[
+  ['Critical temperature from the crossing (J / k_B)',(v,p,m)=>Math.abs(v-m['Exact value'])>=0.02,'The crossing is off by about one per cent or more. More steps per point or larger lattices would bring it closer.'],
+  ['Exponent β/ν from the magnetization',v=>Math.abs(v-0.125)>0.02,'The exponent of the magnetization is off by more than a sixth. Exponents need more care than the critical temperature, because they come from small slopes.'],
+  ['Critical temperature from the crossing (J / k_B)',(v,p,m)=>Math.abs(v-m['Exact value'])<0.02,'Lattices far too small to show a sharp transition still give the critical temperature to about one per cent. The curves of all sizes cross there.'],
+  ['Exponent γ/ν from the susceptibility',(v,p)=>p.n<600,'So few steps make the exponents scatter. Repeat with other seeds before you trust the last digit.']]});
+
+A('mean-field-magnet',{page:'stat_phases',
+ try:'go from the honeycomb to the face-centred lattice and watch the error shrink.',
+ ok:'The average of the neighbours decides, and at this temperature the simple picture finds the right phase.',
+ start:'Mean-field theory sees a magnet here, and in truth the order is gone. The average ignores that neighbours fluctuate together.',
+ rules:[
+  ['Magnetization, mean field',(v,p,m)=>p.h===0&&Math.abs(v)>0.01&&p.T>m['Best known value (J / k_B)'],'Mean-field theory sees a magnet here, and in truth the order is gone. The average ignores that neighbours fluctuate together.'],
+  ['Mean field is too high by (%)',(v,p)=>v<25,'With twelve or so neighbours the average is a fair guess, and the critical temperature is off by a fifth or less.'],
+  ['Susceptibility (1/J)',(v,p,m)=>p.h===0&&Math.abs(p.T/m['Critical temperature, mean field (J / k_B)']-1)<0.05,'Close to its critical temperature the model reacts enormously to the smallest field. Mean-field exponents are simple numbers, and real ones differ.'],
+  ['Magnetization, mean field',(v,p)=>p.h===0&&Math.abs(v)>0.95,'The magnet is almost fully ordered. Far below the transition even this simple picture is close to the truth.'],
+  ['Magnetization, mean field',(v,p)=>p.h!==0,'With a field the magnet is polarized at every temperature and the transition is smoothed out.']]});
+
+A('landau-theory',{page:'stat_phases',
+ try:'choose a negative B and find the range where both phases can exist.',
+ ok:'The system is in the phase without order.',
+ start:'The order grows from zero with the square root of the distance from the transition. The theory gets this exponent from symmetry alone, and close to the transition fluctuations change it.',
+ rules:[
+  ['Order parameter',(v,p)=>p.h!==0,'A field gives some order at every temperature, so a smooth transition is rounded off and a jump is shifted.'],
+  ['Latent heat (J/mol)',(v,p,m)=>v>0&&p.t>m['Warm phase can be undercooled to (K)']&&p.t<m['Cold phase can be overheated to (K)'],'Both phases can exist at this temperature, one of them only for a while. The state you find depends on whether you came from warm or from cold.'],
+  ['Latent heat (J/mol)',v=>v>0,'With a negative B the order appears with a jump and a latent heat, as when a liquid freezes or a liquid crystal forms.'],
+  ['Order parameter',(v,p,m)=>p.h===0&&v>0&&/^Border/.test(p.k),'On the border between both kinds the order grows with the fourth root of the distance, faster than usual. Such a point is called tricritical.'],
+  ['Order parameter',(v,p)=>p.h===0&&v>0&&/^Cont/.test(p.k),'The order grows from zero with the square root of the distance from the transition. The theory gets this exponent from symmetry alone, and close to the transition fluctuations change it.']]});
+
+A('van-der-waals',{page:'stat_phases',
+ try:'raise the temperature above the critical one and watch the wave in the curve vanish.',
+ ok:'One phase fills the whole volume.',
+ start:'Liquid and vapour share the volume, and the pressure stays the same while one turns into the other. The equal-area rule fixes that pressure. The substance takes much less room than an ideal gas, because the molecules attract each other.',
+ rules:[
+  ['State',(v,p)=>p.t>=1,'Above the critical temperature there is no difference between liquid and gas, however hard you press.'],
+  ['State',v=>typeof v==='string'&&v.indexOf('unstable')>=0,'A single phase cannot exist at this volume, not even for a moment. It splits into liquid and vapour at once.'],
+  ['State',v=>typeof v==='string'&&v.indexOf('liquid and vapour')===0,'Liquid and vapour share the volume, and the pressure stays the same while one turns into the other. The equal-area rule fixes that pressure.'],
+  ['Vapour pressure (bar)',(v,p)=>typeof v==='number'&&p.t<0.65,'So far below the critical point the model gives a vapour pressure that is several times too high. Trust the picture and not the number.'],
+  ['Compression factor',v=>v<0.6,'The substance takes much less room than an ideal gas, because the molecules attract each other.']]});
+
+A('virial-coefficient',{page:'stat_phases',
+ try:'find the Boyle temperature, where the real gas behaves like an ideal one.',
+ ok:'Pairs of molecules change the pressure only slightly.',
+ start:'Attraction wins slightly, so the pressure is a little below the ideal value. The gas also cools on expansion, which is how air is liquefied.',
+ rules:[
+  ['Compression factor PV/(RT)',v=>typeof v==='string','The gas is so dense here that three and more molecules meet at once. The second coefficient alone cannot describe it.'],
+  ['Boyle temperature (K)',v=>typeof v==='string','Hard spheres only repel, so the coefficient is positive at every temperature. Such a gas never cools when it expands through a valve.'],
+  ['Cooling on expansion, C_p = 29.1 J/(mol K) (K/bar)',(v,p)=>v<0&&p.m!=='Hard spheres','This gas warms up when it expands through a valve, as helium, hydrogen and neon do at room temperature. It has to be cooled first before it can be liquefied this way.'],
+  ['Second virial coefficient (cm³/mol)',v=>v<-100,'Attraction rules at this temperature, and the gas is not far from condensing.'],
+  ['Second virial coefficient (cm³/mol)',(v,p)=>v>0&&p.m!=='Hard spheres','You are above the Boyle temperature. Collisions are so hard that the size of the molecules matters more than their attraction.'],
+  ['Second virial coefficient (cm³/mol)',v=>v<=0&&v>=-100,'Attraction wins slightly, so the pressure is a little below the ideal value. The gas also cools on expansion, which is how air is liquefied.']]});
+
+A('regular-solution',{page:'stat_phases',
+ try:'give both molecules a length of 1000 and see how small χ must be for them to mix.',
+ ok:'The entropy of mixing wins, and the two liquids form one phase.',
+ start:'Every small difference in composition grows by itself, so the mixture separates everywhere at once. Only the interfaces slow it down.',
+ rules:[
+  ['State',v=>typeof v==='string'&&v.indexOf('unstable')===0,'Every small difference in composition grows by itself, so the mixture separates everywhere at once. Only the interfaces slow it down.'],
+  ['State',v=>typeof v==='string'&&v.indexOf('metastable')===0,'The mixture would rather separate but first needs a nucleus. It can stay clear for a long time and then turn cloudy.'],
+  ['Critical χ',v=>v<0.1,'The chains are so long that there is little entropy to gain. A tiny dislike per unit is enough, which is why most polymers do not mix.'],
+  ['Critical temperature (K)',v=>typeof v==='string','A and B attract each other, so energy and entropy both favour mixing. They mix at every temperature.'],
+  ['Interaction χ at this temperature',(v,p,m)=>v>0&&v>0.8*m['Critical χ']&&m['State']==='mixed','It is mixed, though the interaction is close to the critical value or beyond it. A different composition or some cooling would make it separate.']]});
+
+A('spinodal-decomposition',{page:'stat_phases',
+ try:'move the mean composition to 0.4 and see droplets take the place of the maze.',
+ ok:'The mixture has separated, and the domains keep growing slowly.',
+ start:'The domains grow with about the cube root of time: eight times longer for twice the size. The equal shares give a maze in which both phases run through.',
+ rules:[
+  ['State of the starting mixture',v=>v==='metastable','This mixture is outside the unstable region. Small noise fades, and only a large enough droplet could start the separation.'],
+  ['Typical size at the end',(v,p)=>p.t<60,'The pattern is just forming, and its size is still set by the wavelength that grows fastest.'],
+  ['Growth exponent of the size, late part',v=>typeof v==='number'&&Math.abs(v-1/3)>0.1,'The exponent is still far from one third. The growth law holds only late, after the domains are clear and before they feel the size of the box.'],
+  ['Growth exponent of the size, late part',(v,p)=>typeof v==='number'&&Math.abs(v-1/3)<=0.1&&Math.abs(p.c)<0.15,'The domains grow with about the cube root of time: eight times longer for twice the size. The equal shares give a maze in which both phases run through.'],
+  ['Area of the rich phase (%)',(v,p,m)=>Math.abs(p.c)>=0.25&&m['State of the starting mixture']==='unstable','One phase is in the minority and forms droplets. Large ones grow at the expense of small ones, which is called Ostwald ripening.']]});
+
+A('percolation',{page:'stat_phases',
+ try:'change the share by one or two per cent around the threshold and watch the path appear.',
+ ok:'You are away from the threshold, so the answer does not depend on chance.',
+ start:'You are at the threshold, where the largest cluster is a fractal full of holes. Whether a path exists depends on the seed here, so repeat it.',
+ rules:[
+  ['Distance from the threshold',v=>Math.abs(v)<0.03,'You are at the threshold, where the largest cluster is a fractal full of holes. Whether a path exists depends on the seed here, so repeat it.'],
+  ['Path from top to bottom',(v,p,m)=>v==='yes'&&m['Distance from the threshold']<0,'A path exists although you are below the threshold. On a small lattice chance can do this; on a large one it could not.'],
+  ['Distance from the threshold',v=>v<-0.1,'The clusters are small and separate. Nothing flows from one side to the other, although many places are filled.'],
+  ['Largest cluster (% of the lattice)',(v,p,m)=>m['Distance from the threshold']>0.1,'Nearly all filled places belong to one cluster. Removing a few of them no longer cuts the path.']]});
+
+A('nucleation',{page:'stat_phases',
+ try:'lower the contact angle to 60° and compare the barrier.',
+ ok:'Droplets form at a moderate rate, somewhere between never and at once.',
+ start:'You are above the supersaturation where droplets appear in numbers. The rate depends on it so steeply that a small step leads from hardly any droplets to a fog.',
+ rules:[
+  ['log₁₀ nucleation rate (m⁻³ s⁻¹)',(v,p)=>v<0&&p.q>=150,'Clean vapour would wait here for a very long time. In a real room it condenses on dust, on walls or on salt grains.'],
+  ['Barrier compared with free droplets (%)',v=>v<50,'The surface takes over a good part of the work, so the barrier is less than half. Clouds need dust for this reason.'],
+  ['Molecules in it (full sphere)',v=>v<20,'The critical droplet holds only a handful of molecules. Using the surface tension of a flat liquid for it is a bold assumption.'],
+  ['Supersaturation for 1 droplet per cm³ and second',(v,p)=>p.S>v&&p.q>=150,'You are above the supersaturation where droplets appear in numbers. The rate depends on it so steeply that a small step leads from hardly any droplets to a fog.'],
+  ['Supersaturation for 1 droplet per cm³ and second',(v,p)=>p.S<0.7*v&&p.q>=150,'You are well below the supersaturation at which droplets form by themselves. The vapour is ready to condense and still waits for a start.']]});
+
+A('phase-diagram',{page:'stat_phases',
+ try:'choose carbon dioxide at normal pressure and look for the liquid.',
+ ok:'One phase is stable here, and the lines around it show how far the others are.',
+ start:'The liquid is stable, since the outer pressure is above its vapour pressure. It would boil when the two become equal.',
+ rules:[
+  ['Slope of the melting line (MPa/K)',(v,p,m)=>v<0&&/liquid|solid/.test(m['Stable phase'])&&p.P>6.5,'For water the melting line leans backwards, because ice takes more room than the liquid. Pressure therefore melts ice.'],
+  ['Stable phase',(v,p)=>/dioxide/.test(p.m)&&p.P<5.7,'Below about five bar carbon dioxide has no liquid. Dry ice turns straight into gas.'],
+  ['Heat of evaporation here (kJ/mol)',v=>typeof v==='string','You are above the critical temperature, where liquid and gas can no longer be told apart and evaporation has no meaning.'],
+  ['Stable phase',(v,p,m)=>/gas|vapour/.test(v),'The vapour is stable: at this temperature and pressure the molecules gain more from their freedom than from sticking together.'],
+  ['Vapour pressure at this temperature (Pa)',(v,p,m)=>/liquid/.test(m['Stable phase'])&&typeof v==='number'&&v<Math.pow(10,p.P),'The liquid is stable, since the outer pressure is above its vapour pressure. It would boil when the two become equal.']]});
+
+A('random-walk',{page:'stat_random',
+ try:'go to three dimensions and compare how many walkers ever come back.',
+ ok:'The walkers spread as the square root of time says.',
+ start:'The walker has gone a long way and ended close to where it began. Four times as many steps only double the distance.',
+ rules:[
+  ['Mean position (nm)',(v,p)=>p.b!==0&&Math.abs(v)>2*p.a*Math.sqrt(p.n),'The drift has overtaken the random spread. It grows in proportion to time and the spread only with the square root, so a drift always wins in the end.'],
+  ['Mean squared distance (nm²)',(v,p,m)=>p.b===0&&Math.abs(v/m['Theory (nm²)']-1)>0.1,'The average is more than ten per cent off the theory, because there are too few walkers. The scatter shrinks with the square root of their number.'],
+  ['Walkers that came back to the start (%)',(v,p)=>p.d==='Three'&&p.b===0,'In three dimensions about one walker in three ever returns. The others get lost for good, because there is so much more room.'],
+  ['Typical distance (nm)',(v,p,m)=>p.b===0&&v<0.1*m['Length of the path (nm)'],'The walker has gone a long way and ended close to where it began. Four times as many steps only double the distance.']]});
+
+A('diffusion-profile',{page:'stat_random',
+ try:'make the thickness ten times larger and compare the time to cross it.',
+ ok:'The profile is changing, and the walls begin to matter.',
+ start:'The spread grows with the square root of time: twice as far takes four times as long.',
+ rules:[
+  ['Time to cross the thickness, L²/D (s)',(v,p)=>p.t>0.5*v,'The time is long compared with what diffusion needs to cross, so the profile has nearly reached its final shape. Little changes from now on.'],
+  ['Distance √(2Dt) (µm)',(v,p)=>v<0.05*p.L,'Diffusion has moved only a few per cent of the thickness, so the change stays close to where it began. The rest of the thickness knows nothing of it yet.'],
+  ['Time to cross the thickness, L²/D (s)',v=>v>86400,'Crossing this thickness takes more than a day. Diffusion is quick over micrometres and hopeless over centimetres, which is why bodies need blood and beakers need stirring.'],
+  ['Distance √(2Dt) (µm)',(v,p)=>v>=0.05*p.L&&v<p.L,'The spread grows with the square root of time: twice as far takes four times as long.']]});
+
+A('first-passage',{page:'stat_random',
+ try:'put a wall on one side and compare the mean and the median time.',
+ ok:'The times are spread widely, as always when chance does the searching.',
+ start:'The mean is well above the median: most particles arrive early, and a few wander for very long. A single number describes such times poorly.',
+ rules:[
+  ['Mean time, simulation (s)',(v,p,m)=>v>1.3*m['Median time, simulation (s)'],'The mean is well above the median: most particles arrive early, and a few wander for very long. A single number describes such times poorly.'],
+  ['Mean time, exact (s)',(v,p)=>Math.abs(p.v)*p.L>10*p.D&&(p.v<0||/both/.test(p.g)),'The drift is strong enough to carry the particles, so the time is close to distance over speed.'],
+  ['Mean time, exact (s)',(v,p,m)=>p.v===0&&v<0.1*m['Time scale L²/D (s)'],'The start lies near a target, so most particles are caught soon. The few that escape into the middle set the mean.'],
+  ['Time scale L²/D (s)',(v,p,m)=>p.v>0&&/wall/.test(p.g)&&m['Mean time, exact (s)']>2*v,'The drift pushes the particles against the wall, away from the target. Only a rare run of luck brings one back, and the time grows exponentially with the drift.'],
+  ['Scatter / mean',v=>v<0.5,'The scatter is less than half the mean, so the arrival time is fairly well defined.']]});
+
+A('fokker-planck',{page:'stat_random',
+ try:'raise the barrier between the wells and see the slowest time grow.',
+ ok:'The probability is spreading towards its final shape, and the free energy falls on the way.',
+ start:'Two very different times: the probability settles quickly within a well and crosses the barrier slowly. Such a gap is what lets us speak of two states and one rate.',
+ rules:[
+  ['Slowest relaxation time (µs)',(v,p,m)=>/^Two/.test(p.u)&&v>20*m['Second slowest (µs)'],'Two very different times: the probability settles quickly within a well and crosses the barrier slowly. Such a gap is what lets us speak of two states and one rate.'],
+  ['Free energy above the minimum (kT)',v=>v>0.5,'The distribution is still far from the final one, and the free energy keeps falling until it arrives there.'],
+  ['Mean position at the end of time (nm)',(v,p)=>/^Tilted/.test(p.u)&&Math.abs(v)>1,'The tilt drives the particle towards one end, where a closed wall stops it. Without the wall it would keep drifting.'],
+  ['Free energy above the minimum (kT)',v=>v<0.001,'Nothing changes any more: the probability has reached the Boltzmann distribution and has forgotten the start.']]});
+
+A('anomalous-diffusion',{page:'stat_random',
+ try:'choose the long jumps and watch single leaps decide the distance.',
+ ok:'The motion is close to normal diffusion.',
+ start:'The mean waiting time is infinite, so there is always a longer pause to come. The walkers slow down with age, and a time average along one of them misleads.',
+ rules:[
+  ['Mean waiting time',(v,p)=>/^Long wait/.test(p.m)&&v==='infinite','The mean waiting time is infinite, so there is always a longer pause to come. The walkers slow down with age, and a time average along one of them misleads.'],
+  ['Exponent from the simulation',(v,p,m)=>!/^Moves/.test(p.m)&&Math.abs(v-m['Theory for long times'])>0.15,'The exponent is still well off the theory. It holds for long times and many walkers, and heavy tails converge slowly.'],
+  ['Kind of motion',(v,p)=>/^Moves/.test(p.m)&&v==='slower than normal','Each move tends to be taken back, as in the elastic network of a crowded cell. Every walker shows the same slow law, unlike with traps.'],
+  ['Kind of motion',(v,p)=>/^Moves/.test(p.m)&&v==='faster than normal','Moves tend to go on in the same direction, so the walkers get further than by normal diffusion.'],
+  ['Kind of motion',(v,p)=>/^Long jump/.test(p.m)&&v==='faster than normal','A few very long jumps do most of the travelling. The mean squared distance has no limit here, so other measures of the width are used.']]});
+
+A('brownian-ratchet',{page:'stat_random',
+ try:'make both sides of the teeth equally steep and see the motion stop.',
+ ok:'The ratchet moves, though the times are not the best ones for it.',
+ start:'Heat supplies the motion and the shape of the teeth the direction, but the energy is paid by the switching. A potential that stays on would give nothing.',
+ rules:[
+  ['Direction',(v,p)=>p.a===50&&p.F===0,'The teeth are symmetric, so nothing tells left from right and there is no motion on average.'],
+  ['Direction',(v,p)=>p.U===0&&p.F===0,'Without teeth there is only plain diffusion, and it has no direction.'],
+  ['Mean progress per cycle (nm)',(v,p)=>p.F>0&&v<-0.002,'The load now drags the particle its own way. The ratchet has a stall force like a real motor protein, and you have passed it.'],
+  ['Mean progress per cycle (nm)',(v,p,m)=>v>0.002&&p.F===0&&v<0.3*m['Progress per cycle if every phase is long enough (nm)'],'Each cycle gains much less than it could. The time without teeth is too short to reach the next tooth, or the time with them too short to slide down.'],
+  ['Mean progress per cycle (nm)',(v,p)=>v>0.002&&p.F===0,'Heat supplies the motion and the shape of the teeth the direction, but the energy is paid by the switching. A potential that stays on would give nothing.']]});
+
+A('stochastic-kinetics',{page:'stat_random',
+ try:'raise the number of molecules to 2000 and see the scatter shrink.',
+ ok:'The mean roughly follows the rate equation, and the scatter around it is clearly visible.',
+ start:'Fewer than two molecules are left on average, so in most runs it is none, one or two. A smooth concentration has lost its meaning. The scatter is more than a third of the mean. Two cells that start the same would look quite different.',
+ rules:[
+  ['Mean number of A at the end',(v,p)=>v<2,'Fewer than two molecules are left on average, so in most runs it is none, one or two. A smooth concentration has lost its meaning.'],
+  ['Scatter / mean (%)',v=>typeof v==='number'&&v>34,'The scatter is more than a third of the mean. Two cells that start the same would look quite different.'],
+  ['Mean number of A at the end',(v,p,m)=>/^Pairing/.test(p.r)&&Math.abs(v/m['Rate equation (many molecules)']-1)>0.05,'For pairing the mean of the random runs differs from the rate equation. Two molecules must meet, and the last ones may not find a partner.'],
+  ['Variance / mean',(v,p)=>/^Birth/.test(p.r)&&Math.abs(v-1)<0.2,'The variance equals the mean, as for a Poisson distribution. Birth and death at constant rates always end there.'],
+  ['Scatter / mean (%)',v=>typeof v==='number'&&v<5,'The scatter is only a few per cent, so the rate equation is good enough. It falls with the square root of the number of molecules.']]});
+
+A('gene-bursts',{page:'stat_random',
+ try:'halve the RNA copies and double the proteins per copy, and compare the scatter.',
+ ok:'The noise is moderate, and the theory describes it.',
+ start:'The variance is many times the mean, a clear sign of bursts. The excess tells how many proteins each RNA makes.',
+ rules:[
+  ['Scatter / mean',(v,p,m)=>v>1&&m['Bursts per protein lifetime']<2,'The scatter is larger than the mean: many cells hold almost nothing and a few hold a great deal. The bursts are rare compared with the life of the protein.'],
+  ['Variance / mean (Fano factor)',v=>v>5,'The variance is many times the mean, a clear sign of bursts. The excess tells how many proteins each RNA makes.'],
+  ['Fano factor, theory',v=>v<1.5,'Each RNA makes hardly one protein, so there are no bursts and the noise is close to the Poisson limit.'],
+  ['Bursts per protein lifetime',v=>v>50,'Many bursts are averaged within the life of one protein, so cells look alike. A cell can buy this calm with more RNA copies.']]});
+
+A('detailed-balance',{page:'stat_random',
+ try:'set the fuel to zero and see the turning stop while the steps go on.',
+ ok:'The fuel drives the cycle gently.',
+ start:'The shares differ from the Boltzmann values, although nothing changes in time. A steady state is not the same as equilibrium, and it needs fuel all the time.',
+ rules:[
+  ['Situation',v=>typeof v==='string'&&v.indexOf('equilibrium')===0,'Without fuel every step runs equally often in both directions. There is plenty of motion, but it goes nowhere and makes no heat.'],
+  ['Turns per second, exact',(v,p)=>p.d<0&&v<0,'The fuel is negative, so the cycle runs backwards. An enzyme like this could make fuel in place of using it.'],
+  ['Heat produced (kT/s)',(v,p)=>p.d>15,'The cycle is driven so hard that backward steps hardly occur. It is reliable, and every turn costs a large amount of heat.'],
+  ['State 1 (%)',(v,p,m)=>Math.abs(p.d)>1&&Math.abs(v-parseFloat(m['Boltzmann values of the states (%)']))>5,'The shares differ from the Boltzmann values, although nothing changes in time. A steady state is not the same as equilibrium, and it needs fuel all the time.']]});
+
+A('crooks-theorem',{page:'stat_random',
+ try:'pull a hundred times faster and compare the Jarzynski value with the exact one.',
+ ok:'The pulling is slow enough for all estimates to agree.',
+ start:'Many single tries need less work than the free energy difference. That does not break the second law, which speaks only about the average.',
+ rules:[
+  ['From Jarzynski, forward (kT)',(v,p,m)=>Math.abs(v-m['Exact free energy difference (kT)'])>0.3,'The Jarzynski value is clearly off. It rests on rare tries with very little work, and too few of them were seen. Using both directions is more reliable.'],
+  ['Lost work forward (kT)',v=>v>3,'Several kT are lost on each try, because the bead cannot follow. The mean work alone would badly overestimate the free energy.'],
+  ['Lost work forward (kT)',v=>v<0.05,'The change is so slow that hardly any work is lost. The mean work is then already the free energy difference.'],
+  ['Tries that need less work than the free energy (%)',v=>v>5,'Many single tries need less work than the free energy difference. That does not break the second law, which speaks only about the average.']]});
+
+A('szilard-engine',{page:'stat_random',
+ try:'clear the memory ten times more slowly and see whether the engine can ever win.',
+ ok:'The engine gains work from its knowledge, less than the memory costs.',
+ start:'With the cost of clearing the memory included, the engine loses. This is how the second law survives the demon of Maxwell.',
+ rules:[
+  ['Mean work with your final volume (kT)',v=>v<0,'The engine loses work. It trusts its measurement more than it deserves, and the wrong cases cost more than the right ones bring.'],
+  ['Information gained per measurement (bits)',v=>v<0.01,'The measurement is no better than tossing a coin, so there is no knowledge to turn into work.'],
+  ['Heat for clearing in your time (kT)',(v,p,m)=>v>2*m['Least heat for clearing one bit (kT)'],'Clearing the memory in a hurry costs more than twice the limit of Landauer. Taking ten times longer cuts the extra cost by about ten.'],
+  ['Mean work with your final volume (kT)',(v,p,m)=>v<0.9*m['Largest work per cycle, kT × information (kT)'],'You leave work on the table. The best final volume share equals the chance that the measurement is right.'],
+  ['Net work per cycle with memory (kT)',v=>v<=-0.05,'With the cost of clearing the memory included, the engine loses. This is how the second law survives the demon of Maxwell.'],
+  ['Net work per cycle with memory (kT)',v=>v>-0.05,'The engine almost breaks even. With good measurements and a slow, careful clearing this is the best that the second law allows.']]});
+
+A('fluctuation-dissipation',{page:'stat_random',
+ try:'add active kicks and see the bead seem hotter than the water.',
+ ok:'Heat alone explains the trembling, so it can be used to calibrate the trap.',
+ start:'The trembling alone gives the stiffness to within five per cent. No known force has to be applied, only the temperature must be known.',
+ rules:[
+  ['Effective temperature at low frequency (K)',(v,p)=>p.a>0&&v>1.3*p.T,'The bead trembles as if the water were much hotter. Something puts in energy at low frequencies, as motors in a living cell do, so this is not equilibrium.'],
+  ['Stiffness from the trembling, assuming heat only (pN/µm)',(v,p)=>p.a>0&&v<0.8*p.k,'The trap looks softer than it is, because the extra kicks are taken for heat. This is a common calibration error in living samples.'],
+  ['Corner frequency (Hz)',v=>v<10,'The bead reacts slowly, so a long recording is needed before the trembling is averaged well.'],
+  ['Stiffness from the trembling, assuming heat only (pN/µm)',(v,p)=>p.a===0&&Math.abs(v/p.k-1)<0.05,'The trembling alone gives the stiffness to within five per cent. No known force has to be applied, only the temperature must be known.']]});
+
+A('channel-gating',{page:'stat_random',
+ try:'move the voltage until the channel is open most of the time.',
+ ok:'The channel opens and closes at random, and long averages give its rates.',
+ start:'The noise of the whole patch gives the number of channels to within ten per cent. Nobody had to see a single one of them.',
+ rules:[
+  ['Current of one open channel (pA)',v=>Math.abs(v)<0.1,'The voltage is close to the balance point of the ion, so there is hardly any current, although the channel still opens and closes.'],
+  ['Chance to be open (%)',v=>v<2,'The channel is almost always closed. You would wait long for a pulse in the record of a single one.'],
+  ['Chance to be open (%)',v=>v>98,'The channel is almost always open, so there is little noise. The noise method works only where channels are partly open.'],
+  ['Relaxation time after a voltage step (ms)',v=>v<0.05,'The channel flips faster than twenty times per millisecond. A real amplifier would smear such short pulses, and many would be missed.'],
+  ['Number of channels from the noise',(v,p)=>typeof v==='number'&&Math.abs(v/p.n-1)<0.1&&p.V!==p.E,'The noise of the whole patch gives the number of channels to within ten per cent. Nobody had to see a single one of them.']]});
+
 })();
