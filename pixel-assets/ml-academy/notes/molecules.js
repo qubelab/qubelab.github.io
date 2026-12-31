@@ -94,7 +94,7 @@ The enrichment is the share of hits among the tested candidates divided by their
 - It depends on the share of hits in the library.
 - The top of the list may be enriched in artefacts of the model.
 #learned-functional
-The kinetic energy of electrons as a function of their density is an exact but unknown formula. Here the Schrödinger equation is solved on a grid, so density and energy are known for every potential, and a kernel model learns the map from one to the other without ever seeing the potential. Classical approximations are far worse, but the model is only valid for densities like those it has seen.
+The kinetic energy of electrons as a function of their density is an exact but unknown formula. Here the Schrödinger equation is solved on a grid, so density and energy are known for every potential, and a kernel model learns the map from one to the other without ever seeing the potential. The formula of von Weizsäcker is exact for one electron, that of Thomas and Fermi improves with many electrons. The model is only valid for densities like those it has seen.
 = T[n] = \sum_{k}\int \frac12|∇φ_k|^2\text{d}x || Exact kinetic energy of the orbitals
 = T_{\text{TF}}[n] = \frac{π^2}{6}\int n^3\,\text{d}x \;\text{(one dimension)} || Thomas–Fermi
 = T_{\text{vW}}[n] = \int\frac{|∇ n|^2}{8n}\,\text{d}x || Von Weizsäcker
