@@ -4,7 +4,7 @@ const E=family('prot-kinetics',{title:'Folding Kinetics',tag:'KINETICS',blurb:'R
 const R=kcal,T0=c=>c+273.15;
 
 E('two-state-kinetics','Folding and unfolding as one step','','If a protein has no intermediates then only one rate can be measured, and it is the sum of the folding and unfolding rates. Everything else has to be teased out of how that sum changes.',
- 'f:Folding rate in water (per s):1000:0.01:1e6;u:Unfolding rate in water (per s):0.01:1e-6:1000;t:Time of the measurement (s):0.01:0.0001:100;T:Temperature (°C):25:0:60;s:Signal of the unfolded state:1:0:2;j:Jump=Refolding|Unfolding',
+ 'f:Folding rate in water (per s):1000:0.01:1e6;u:Unfolding rate in water (per s):0.01:1e-6:1000;t:Time of the measurement (s):0.01:0.0001:100;T:Temperature (°C):25:0:60;j:Jump=Refolding|Unfolding',
  p=>{const kobs=p.f+p.u,
  tau=1/kobs,
  Keq=p.f/p.u,
@@ -41,7 +41,7 @@ E('chevron-plot','The chevron','','Plot the logarithm of the measured rate again
  [['A fast two-state protein',{f:2000,u:0.1}],['One with a rollover',{f:2000,u:0.1,r:2}]]);
 
 E('phi-value-analysis','Where the transition state is formed','','Mutate a residue, see how much it slows folding and how much it destabilises the protein, and the ratio says whether that part of the structure was already made at the top of the barrier.',
- 'g:Destabilisation by the mutation (kcal/mol):1.5:0.1:4;k:Change in the folding rate (times slower):5:1:1000;u:Change in the unfolding rate (times faster):1:0.1:1000;T:Temperature (°C):25:0:60;n:Mutations in the set#:25:1:100;s:Scatter of the set:0.15:0:0.5;S:Seed#:11:1:999',
+ 'g:Destabilisation by the mutation (kcal/mol):1.5:0.1:4;k:Change in the folding rate (times slower):5:1:1000;u:Change in the unfolding rate (times faster):2.5:0.1:1000;T:Temperature (°C):25:0:60;n:Mutations in the set#:25:1:100;s:Scatter of the set:0.15:0:0.5;S:Seed#:11:1:999',
  p=>{const RT=R*T0(p.T),G=rng(p.S),
  ddGf=RT*Math.log(p.k),
  ddGu=-RT*Math.log(p.u),
@@ -52,14 +52,14 @@ E('phi-value-analysis','Where the transition state is formed','','Mutate a resid
  avg=mean(ph),
  nucleus=ph.filter(x=>x>0.6).length,
  open=ph.filter(x=>x<0.2).length,
- fit=(()=>{const mx=mean(xs),my=mean(ys);let a=0,b=0;xs.forEach((x,i)=>{a+=(x-mx)*(ys[i]-my);b+=(x-mx)**2;});return a/b;})();
+ fit=(()=>{const mx=mean(xs),my=mean(ys);let a=0,b=0;xs.forEach((x,i)=>{a+=(x-mx)*(ys[i]-my);b+=(x-mx)**2;});return b>0?a/b:avg;})();
  return {metrics:[['Destabilisation by this mutation (kcal/mol)',ddG],['Change in the barrier to folding (kcal/mol)',ddGf],['Change in the barrier to unfolding (kcal/mol)',ddGu],['φ value',phi],['Average φ of the set',avg],['Residues with φ above 0.6',nucleus],['Residues with φ below 0.2',open],['Slope of the set, a β for the whole protein',fit],['Reading',phi>0.7?'this residue is as well packed in the transition state as in the folded protein':phi<0.3?'this part of the structure has not formed yet at the barrier':'partly formed, which is what most residues give']],
  note:'A φ of one means the interactions that residue makes are already present at the top of the barrier; zero means they are not. Chymotrypsin inhibitor 2 gave a nearly uniform spread of low values, which is how the idea of a diffuse nucleus with a few high-φ residues at its heart came about. Values outside the range zero to one are usually a sign that the mutation has changed the pathway, not probed it.',
  plots:[plot('The set of mutations','Destabilisation (kcal/mol)','Change in the folding barrier (kcal/mol)',[['Mutations',xs,ys,'dots'],['φ = 1',xs,xs,'dash'],['φ = 0',xs,xs.map(()=>0),'dash'],['This mutation',[ddG],[ddGf],'dots']]),
   plot('Distribution of φ','Rank','φ value',[['Mutations',lin(1,p.n,p.n),ph.slice().sort((a,b)=>a-b),'bar']],{ymin:0,ymax:1.2})]};});
 
 E('contact-order','Topology sets the speed','','Proteins whose contacts are all local fold in microseconds; proteins stitched together from distant parts of the chain take seconds. One number about the topology predicts the rate over eight orders of magnitude.',
- 'n:Residues#:100:30:400;c:Relative contact order (%):15:5:35;a:Slope of the correlation:-0.3:-0.6:-0.1;b:Intercept (log₁₀ rate):7.0:4:10;t:Topology=Mixed α and β|All α|All β;T:Temperature (°C):25:0:60',
+ 'n:Residues#:100:30:400;c:Relative contact order (%):15:5:35;a:Slope of the correlation:-0.3:-0.6:-0.1;b:Intercept (log₁₀ rate):7.0:4:10;t:Topology=Mixed α and β|All α|All β',
  p=>{const adj={'Mixed α and β':0,'All α':-3,'All β':4}[p.t],
  rco=p.c+adj,
  logk=p.b+p.a*rco,
@@ -77,7 +77,7 @@ E('contact-order','Topology sets the speed','','Proteins whose contacts are all 
  [['A helical bundle',{t:'All α',c:10}],['A β sandwich',{t:'All β',c:20}]]);
 
 E('folding-funnel','Levinthal, and why folding is not a search','','If a chain had to try every shape it would never fold. It does not search: the landscape slopes towards the folded state, and the slope is what makes seconds out of eternity.',
- 'n:Residues#:100:10:400;c:Conformations per residue:3:2:10;t:Time to try one shape (ps):1:0.1:100;b:Energy bias per correct residue (kT):0.5:0:3;r:Roughness of the landscape (kT):1.5:0:5;q:Nucleation barrier (kT):12:0:25;T:Temperature (°C):25:0:60',
+ 'n:Residues#:100:10:400;c:Conformations per residue:3:2:10;t:Time to try one shape (ps):1:0.1:100;b:Energy bias per correct residue (kT):0.5:0:3;r:Roughness of the landscape (kT):1.5:0:5;q:Nucleation barrier (kT):12:0:25',
  p=>{const states=Math.pow(p.c,p.n),
  levin=states*p.t*1e-12,
  logL=p.n*Math.log10(p.c)+Math.log10(p.t*1e-12),
@@ -90,8 +90,8 @@ E('folding-funnel','Levinthal, and why folding is not a search','','If a chain h
  real=biased*slow*barrier,
  ns=lin(10,400,60),ls=ns.map(x=>x*Math.log10(p.c)+Math.log10(p.t*1e-12)),
  bs=lin(0,3,61),rs=bs.map(b=>{const q=Math.exp(b)/(Math.exp(b)+p.c-1);return Math.log10(p.t*1e-12*p.n/q*slow*barrier);}),
- age=4.3e17;
- return {metrics:[['Shapes available',states],['log₁₀ of that number',p.n*Math.log10(p.c)],['Levinthal search time (s)',levin],['log₁₀ of the search time (s)',logL],['Times the age of the universe',levin/age],['Chance a residue is right',pr],['Time for a guided search (s)',biased],['Slowing from roughness (times)',slow],['Slowing from the nucleation barrier (times)',barrier],['Folding time in the end (s)',real],['Reading',real<1?'folds in under a second, as real proteins do':'still too slow, so the bias is not enough']],
+ age=4.3e17,big=x=>Number.isFinite(x)?x:'more than 10³⁰⁸';
+ return {metrics:[['Shapes available',big(states)],['log₁₀ of that number',p.n*Math.log10(p.c)],['Levinthal search time (s)',big(levin)],['log₁₀ of the search time (s)',logL],['Times the age of the universe',big(levin/age)],['Chance a residue is right',pr],['Time for a guided search (s)',biased],['Slowing from roughness (times)',slow],['Slowing from the nucleation barrier (times)',barrier],['Folding time in the end (s)',real],['Reading',real<1?'folds in under a second, as real proteins do':'still too slow, so the bias is not enough']],
  note:'Levinthal\u2019s point was never that folding is impossible but that it cannot be a blind search. A bias of half a thermal unit per residue is enough to turn an impossible number into milliseconds, and the residual roughness of the landscape is what separates a fast folder from one that gets stuck.',
  plots:[plot('Levinthal time against length','Residues','log₁₀ search time (s)',[['Blind search',ns,ls],['Age of the universe',ns,ns.map(()=>Math.log10(age)),'dash'],['This protein',[p.n],[logL],'dots']]),
   plot('Folding time against the bias','Energy bias per residue (kT)','log₁₀ folding time (s)',[['Biased search',bs,rs],['This bias',[p.b],[Math.log10(real)],'dots']])]};});
@@ -114,15 +114,16 @@ E('burst-phase','What happened before the first measurement','','Mix a protein w
   plot('What the dead time costs','Dead time (ms)','Signal already lost (%)',[['This protein',ds,ms],['This instrument',[p.d],[missed],'dots']],{ymin:0})]};});
 
 E('proline-isomerisation','The slow phase nobody wanted','','Refolding curves often have a tail that takes a minute and has nothing to do with the fold. It is a proline turning over, and the cell keeps enzymes whose only job is to hurry it along.',
- 'n:Prolines#:4:1:20;c:Fraction cis in the unfolded chain (%):12:0:40;k:Isomerisation rate (per s):0.013:0.0005:1;f:Folding rate of the fast fraction (per s):50:0.1:1000;e:Isomerase concentration (µmol/L):0:0:50;K:Catalytic efficiency (per µmol/L per s):0.02:0.001:0.2;T:Temperature (°C):25:0:50;t:Time followed (s):300:10:3000',
+ 'n:Prolines#:4:1:20;c:Fraction cis in the unfolded chain (%):12:0:40;k:Isomerisation rate at 25 °C (per s):0.013:0.0005:1;f:Folding rate of the fast fraction (per s):50:0.1:1000;e:Isomerase concentration (µmol/L):0:0:50;K:Catalytic efficiency (per µmol/L per s):0.02:0.001:0.2;T:Temperature (°C):25:0:50;t:Time followed (s):300:10:3000',
  p=>{const fast=Math.pow(1-p.c/100,p.n),
  slow=1-fast,
- kobs=p.k+p.e*p.K,
+ k0=p.k*Math.exp(20/R*(1/298.15-1/T0(p.T))),        /* a barrier of 20 kcal/mol, the usual value for prolyl bonds */
+ kobs=k0+p.e*p.K,
  ts=lin(0,p.t,300),
  ys=ts.map(t=>fast*(1-Math.exp(-p.f*t))+slow*(1-Math.exp(-kobs*t))),
  half=Math.log(2)/kobs,
- speed=kobs/p.k,
- es=lin(0,50,51),hs=es.map(e=>Math.log(2)/(p.k+e*p.K)),
+ speed=kobs/k0,
+ es=lin(0,50,51),hs=es.map(e=>Math.log(2)/(k0+e*p.K)),
  at60=fast*(1-Math.exp(-p.f*60))+slow*(1-Math.exp(-kobs*60));
  return {metrics:[['Prolines',p.n],['Molecules with every proline already right (%)',100*fast],['Molecules that must wait (%)',100*slow],['Rate of the slow phase (per s)',kobs],['Half-life of the slow phase (s)',half],['Speed-up from the isomerase (times)',speed],['Folded after 60 s (%)',100*at60],['Folded after the whole '+p.t+' s (%)',100*ys[ys.length-1]],['Reading',slow>0.3?'a large slow phase, as ribonuclease A famously shows':'most molecules fold fast']],
  note:'Ribonuclease A refolds in two phases whose amplitudes match the proline statistics almost exactly, which is how the explanation was found. Cyclophilin and the FK506-binding proteins catalyse the step a hundredfold, and both were discovered as drug targets before anyone connected them to folding.',
@@ -131,10 +132,10 @@ E('proline-isomerisation','The slow phase nobody wanted','','Refolding curves of
 
 E('chaperone-cycle','Buying a protein another chance','','A chaperone does not fold anything. It holds a chain that is going wrong, lets it go, and lets it try again, paying in ATP for every attempt.',
  'f:Chance of folding in one attempt (%):10:0.5:90;a:Chance of aggregating instead (%):20:0:80;c:Cycle time (s):10:0.5:60;A:ATP per cycle#:7:1:14;n:Attempts allowed#:20:1:200;x:Chaperone concentration (µmol/L):10:0.1:100;k:Binding rate (per µmol/L per s):0.5:0.01:5',
- p=>{const f=p.f/100,a=p.a/100,
+ p=>{const over=Math.max(1,(p.f+p.a)/100),f=p.f/100/over,a=p.a/100/over,   /* the two chances cannot add to more than one */
  /* each cycle: fold, aggregate, or go round again */
  pf=f/(f+a),
- survive=Array.from({length:p.n},(_,i)=>Math.pow(1-f-a,i)),
+ survive=Array.from({length:p.n},(_,i)=>Math.pow(Math.max(0,1-f-a),i)),
  folded=survive.reduce((s,x)=>s+x*f,0),
  lost=survive.reduce((s,x)=>s+x*a,0),
  cycles=survive.reduce((s,x)=>s+x,0),
@@ -142,9 +143,9 @@ E('chaperone-cycle','Buying a protein another chance','','A chaperone does not f
  time=cycles*p.c,
  onRate=p.x*p.k,
  cs=lin(1,200,60).map(Math.round),
- ys=cs.map(n=>{let s=0;for(let i=0;i<n;i++)s+=Math.pow(1-f-a,i)*f;return s;}),
+ ys=cs.map(n=>{let s=0;for(let i=0;i<n;i++)s+=Math.pow(Math.max(0,1-f-a),i)*f;return s;}),
  noChap=f/(f+a);
- return {metrics:[['Folded in the end (%)',100*folded],['Lost to aggregation (%)',100*lost],['Still cycling after '+p.n+' attempts (%)',100*Math.pow(1-f-a,p.n)],['Average number of cycles',cycles],['ATP spent per molecule',atp],['Time spent (s)',time],['Yield with no limit on attempts (%)',100*pf],['Rate of capture (per s)',onRate],['Reading',folded>0.8?'the chaperone rescues nearly everything, at a price in ATP':'even with help a good share is lost']],
+ return {metrics:[['Folded in the end (%)',100*folded],['Lost to aggregation (%)',100*lost],['Still cycling after '+p.n+' attempts (%)',100*Math.pow(Math.max(0,1-f-a),p.n)],['Average number of cycles',cycles],['ATP spent per molecule',atp],['Time spent (s)',time],['Yield with no limit on attempts (%)',100*pf],['Rate of capture (per s)',onRate],['Reading',folded>0.8?'the chaperone rescues nearly everything, at a price in ATP':'even with help a good share is lost']],
  note:'GroEL hydrolyses seven ATP per cycle and holds a substrate for about ten seconds, and the yield comes from repetition rather than from any folding instruction. A cell spends a few per cent of its ATP this way, and the proteins that need it most are the large multi-domain ones that aggregate fastest.',
  plots:[plot('Yield against the number of attempts','Attempts allowed','Folded fraction',[['With the chaperone',cs,ys],['Limit',cs,cs.map(()=>noChap),'dash'],['This case',[p.n],[folded],'dots']],{ymin:0,ymax:1}),
   plot('Where the molecules end up','Attempt','Fraction of molecules',[['Folded on this attempt',lin(1,p.n,p.n),survive.map(x=>x*f)],['Lost on this attempt',lin(1,p.n,p.n),survive.map(x=>x*a)]],{ymin:0})]};});
@@ -158,11 +159,16 @@ E('single-molecule-folding','One molecule at a time, under force','','Pull on th
  kF0=p.k*Math.exp(dGkT),
  kF=kF0*Math.exp(-p.f*xf/kT),
  fEq=dGkT*kT/p.L,                                     /* pN, where the two rates are equal */
- G=rng(p.S),dt=Math.min(1e-3,0.2/Math.max(kU,kF,1)),n=Math.round(p.t/dt),
- trace=[],times=[];let st=1,tnow=0,nU=0;
- for(let i=0;i<n;i++){const r=st?kU*dt:kF*dt;if(G()<r){st=1-st;if(st===0)nU++;}
-  if(i%Math.max(1,Math.round(n/1500))===0){trace.push(st?0:p.L);times.push(tnow);}tnow+=dt;}
- const folded=trace.filter(x=>x===0).length/trace.length,
+ G=rng(p.S),times=lin(0,p.t,1500),trace=[],
+ hops=p.t*kU*kF/(kU+kF),                              /* unfolding events expected in the time watched */
+ fast=hops>1e5;                                       /* too fast to follow one by one: draw each reading from equilibrium */
+ let st=1,now=0,nU=0,inF=0,k=0;
+ if(fast){const pf=kF/(kU+kF);times.forEach(()=>trace.push(G()<pf?0:p.L));nU=Math.round(hops);inF=pf*p.t;}
+ else while(now<p.t){const end=now-Math.log(1-G())/(st?kU:kF),stop=Math.min(p.t,end);   /* jump straight to the next event */
+  if(st)inF+=stop-now;
+  while(k<times.length&&(times[k]<stop||stop===p.t)){trace.push(st?0:p.L);k++;}
+  now=end;if(now<p.t){st=1-st;if(!st)nU++;}}
+ const folded=inF/p.t,
  fs=lin(0,40,81),ks=fs.map(x=>Math.log10(p.k*Math.exp(x*xu/kT))),
  kfs=fs.map(x=>Math.log10(kF0*Math.exp(-x*xf/kT))),
  life=1/kU,

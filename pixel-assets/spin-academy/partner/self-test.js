@@ -11,7 +11,11 @@ const pages={};function family(page){if(pages[page])return pages[page];const h=f
 const sentence=s=>typeof s==='string'&&s.length>25&&!/ {2}/.test(s);
 /* Settings that turn on a rule which the sweeps below never meet, because it needs one exact point (a pole,
    a resonance, a quiet window in the chaos). The experiment is run there for real. */
-const REACH={'md_integrators#energy-conservation':[{dt:0.02},{t:1}],'md_integrators#reversibility':[{ty:'Single (32 bit)',t:1}],'md_integrators#rigid-body':[{e:0.5,dt:0.2}],'md_integrators#langevin-splitting':[{n:3000},{g:0.02},{g:12}],
+const REACH={'math_calculus#orthogonal-polynomials':[{n:2,m:2}],'prot_electrostatics#electrostatic-steering':[{k:1000,z:0}],'prot_residues#transfer-free-energy':[{r:'Lys'},{r:'Gly'}],'prot_residues#helix-propensities':[{r:'Pro'},{r:'Gly'}],'prot_residues#peptide-bond-and-proline':[{d:0,r:'Aromatic'}],'prot_residues#composition-and-cost':[{c:100,v:1000}],'prot_mutations#cavity-mutations':[{f:'Val',t:'Val'}],
+ 'prot_variants#substitution-matrices':[{a:'Ala',b:'Ala'}],'prot_electrostatics#titratable-groups':[{g:'Lys',p:14}],'prot_electrostatics#salt-and-screening':[{z:0}],
+ 'prot_kinetics#two-state-kinetics':[{f:0.01,u:0.000001}],'prot_kinetics#folding-funnel':[{n:400,q:25,r:3}],'prot_kinetics#chaperone-cycle':[{f:0.5,a:0,n:200}],'prot_kinetics#activation-thermodynamics':[{c:0}],
+ 'prot_disorder#multisite-phosphorylation':[{n:30,t:15}],'prot_disorder#helical-bundle-design':[{n:4,r:7}],
+ 'md_integrators#energy-conservation':[{dt:0.02},{t:1}],'md_integrators#reversibility':[{ty:'Single (32 bit)',t:1}],'md_integrators#rigid-body':[{e:0.5,dt:0.2}],'md_integrators#langevin-splitting':[{n:3000},{g:0.02},{g:12}],
  'md_forcefields#bond-stretching':[{D:10,nu:5000,mu:2},{D:60},{T:5000}],'md_forcefields#electrostatics':[{er:2,I:0}],'md_forcefields#ewald':[{nr:0,al:6}],'md_forcefields#polarization':[{q:0}],
  'md_ensembles#thermostats':[{tau:2},{n:1000},{tau:0.04}],'md_ensembles#barostats':[{P:0.05},{P:8},{n:1200}],'md_ensembles#fluctuations':[{n:1200},{rho:0.9},{rho:0.1}],'md_ensembles#widom':[{rho:0.9},{rho:0.2}],'md_ensembles#annealing':[{N:20},{T0:15,c:18000}],
  'md_liquids#lj-fluid':[{T:2,rho:0.1},{T:3,rho:0.95},{eq:250},{T:0.2,rho:1}],'md_liquids#radial-distribution':[{T:0.5,rho:1},{rho:0.1},{T:3}],'md_liquids#melting':[{T0:0.9,T1:3,rho:0.85},{k:4},{T0:0.05}],

@@ -45,7 +45,7 @@ Most pairs of mutations add their effects, which is what makes protein engineeri
 - Only pairwise terms are included, and higher-order epistasis is real.
 - Couplings are drawn at random rather than taken from a structure.
 #thermostability-design
-Raising a melting temperature costs about a tenth to a fifth of a kilocalorie per mole per degree for a typical small protein, so twenty degrees needs two to four kilocalories per mole: a handful of good mutations. There are only a few reliable ways to find them. Consensus design takes the commonest residue at each position in a family and usually gains ten to twenty degrees for a dozen changes without needing a structure. Rigidifying loops with proline and glycine, building ion-pair networks, and adding disulfides all work, and all risk the active site, because the margin being spent is the same margin function uses.
+Raising a melting temperature costs about a quarter to a half of a kilocalorie per mole per degree for a typical small protein, so twenty degrees needs five to ten kilocalories per mole: a dozen good mutations. There are only a few reliable ways to find them. Consensus design takes the commonest residue at each position in a family and usually gains ten to twenty degrees for a dozen changes without needing a structure. Rigidifying loops with proline and glycine, building ion-pair networks, and adding disulfides all work, and all risk the active site, because the margin being spent is the same margin function uses.
 = ΔT_m ≈ \frac{ΔΔG}{ΔS_m} || Rise in melting temperature from added stability
 = ΔΔG_{\text{needed}} = -ΔG(T_{\text{target}}) || Stability needed at the target temperature
 = N_{\text{tried}} = \frac{N_{\text{needed}}}{p_{\text{success}}} || How many mutations must be made

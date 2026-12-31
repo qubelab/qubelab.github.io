@@ -5,7 +5,7 @@ const R=kcal,T0=c=>c+273.15;
 const CODE={TTT:'F',TTC:'F',TTA:'L',TTG:'L',CTT:'L',CTC:'L',CTA:'L',CTG:'L',ATT:'I',ATC:'I',ATA:'I',ATG:'M',GTT:'V',GTC:'V',GTA:'V',GTG:'V',TCT:'S',TCC:'S',TCA:'S',TCG:'S',CCT:'P',CCC:'P',CCA:'P',CCG:'P',ACT:'T',ACC:'T',ACA:'T',ACG:'T',GCT:'A',GCC:'A',GCA:'A',GCG:'A',TAT:'Y',TAC:'Y',TAA:'*',TAG:'*',CAT:'H',CAC:'H',CAA:'Q',CAG:'Q',AAT:'N',AAC:'N',AAA:'K',AAG:'K',GAT:'D',GAC:'D',GAA:'E',GAG:'E',TGT:'C',TGC:'C',TGA:'*',TGG:'W',CGT:'R',CGC:'R',CGA:'R',CGG:'R',AGT:'S',AGC:'S',AGA:'R',AGG:'R',GGT:'G',GGC:'G',GGA:'G',GGG:'G'};
 
 E('substitution-matrices','What a scoring matrix knows','','A substitution matrix is a table of how often one residue replaces another in proteins that are related. It has no structure in it at all, and yet it encodes size, charge and water-hating almost perfectly.',
- 'a:Residue=Leu|Ala|Asp|Lys|Trp|Gly|Cys|Ser|Phe|Arg;b:Replaced by=Ile|Val|Glu|Arg|Phe|Ala|Ser|Pro|Tyr|Gly;s:Sequences compared#:200:10:5000;l:Length of the alignment#:150:20:1000;t:Score threshold for a conservative change:0:-2:3',
+ 'a:Residue=Leu|Ala|Asp|Lys|Trp|Gly|Cys|Ser|Phe|Arg;b:Replaced by=Ile|Val|Glu|Arg|Phe|Ala|Ser|Pro|Tyr|Gly;t:Score threshold for a conservative change:0:-2:3',
  p=>{const A=Object.keys(AA).find(c=>AA[c].n===p.a),B=Object.keys(AA).find(c=>AA[c].n===p.b),
  sc=blosum(A,B),
  odds=Math.pow(2,sc/2),                               /* BLOSUM62 is in half bits */
@@ -14,7 +14,6 @@ E('substitution-matrices','What a scoring matrix knows','','A substitution matri
  worst=[...ORD].sort((x,y)=>blosum(A,x)-blosum(A,y))[0],
  row=[...ORD].map(c=>blosum(A,c)),
  cons=row.filter(x=>x>=p.t).length,
- expect=p.s*p.l*odds/400,
  dv=Math.abs(AA[A].v-AA[B].v),dh=Math.abs(AA[A].kd-AA[B].kd),
  corr=(()=>{const xs=[...ORD].map(c=>blosum(A,c)),ys=[...ORD].map(c=>-Math.abs(AA[A].kd-AA[c].kd));
   const mx=mean(xs),my=mean(ys);let n=0,d1=0,d2=0;xs.forEach((x,i)=>{n+=(x-mx)*(ys[i]-my);d1+=(x-mx)**2;d2+=(ys[i]-my)**2;});return n/Math.sqrt(d1*d2);})();
@@ -135,9 +134,8 @@ E('fitness-landscape','Walking uphill','','Evolution can only take one step at a
   plot('All genotypes','Genotype','Fitness',[['Genotypes',lin(0,N-1,N),all,'bar']])]};});
 
 E('constraint-and-depletion','What is missing from a population','','Count the variants a large population actually carries and compare it with the number expected by chance. Genes that matter are missing variants, and the shortfall measures how strongly they are held.',
- 'n:People sampled:140000:1000:1000000;l:Coding length (bases)#:1500:300:10000;u:Mutation rate per base per generation:1.2e-8:1e-9:1e-7;s:Selection coefficient against a missense variant:0.002:0:0.1;f:Fraction of sites that are constrained (%):40:0:100;S:Seed#:103:1:999',
- p=>{const G=rng(p.S),
- sites=p.l,
+ 'n:People sampled:140000:1000:1000000;l:Coding length (bases)#:1500:300:10000;u:Mutation rate per base per generation:1.2e-8:1e-9:1e-7;s:Selection coefficient against a missense variant:0.002:0:0.1;f:Fraction of sites that are constrained (%):40:0:100',
+ p=>{const sites=p.l,
  expMis=sites*0.72,                                   /* roughly three quarters of changes are missense */
  theta=4*1e4*p.u,                                     /* expected diversity per site for Ne = 10⁴ */
  neutral=expMis*theta*Math.log(2*p.n),
@@ -164,13 +162,14 @@ E('classifier-performance','How good is the predictor really','','A predictor th
  sens=tp/Math.max(1,nP),spec=tn/Math.max(1,nB),
  ppvTest=tp/Math.max(1,tp+fp),
  prev=p.p/100,
- ppvClinic=sens*prev/(sens*prev+(1-spec)*(1-prev)),
- npv=spec*(1-prev)/(spec*(1-prev)+(1-sens)*prev),
+ called=sens*prev+(1-spec)*(1-prev),cleared=spec*(1-prev)+(1-sens)*prev,
+ ppvClinic=called>0?sens*prev/called:0,
+ npv=cleared>0?spec*(1-prev)/cleared:0,
  ts=lin(-4,7,111),
  roc=ts.map(t=>[1-ben.filter(x=>x>t).length/Math.max(1,nB),path.filter(x=>x>t).length/Math.max(1,nP)]),
  auc=(()=>{let a=0;for(let i=1;i<roc.length;i++)a+=Math.abs(roc[i-1][0]-roc[i][0])*(roc[i][1]+roc[i-1][1])/2;return a;})(),
  hp=hist(path,-4,7,28),hb=hist(ben,-4,7,28);
- return {metrics:[['Variants tested',p.n],['Sensitivity (%)',100*sens],['Specificity (%)',100*spec],['Area under the curve',auc],['Positive predictive value in this test set (%)',100*ppvTest],['Positive predictive value at a '+p.p+'% prevalence (%)',100*ppvClinic],['Negative predictive value (%)',100*npv],['False positives per true positive in the clinic',(1-ppvClinic)/Math.max(1e-9,ppvClinic)],['Reading',ppvClinic<0.5?'most positive calls would be wrong at a realistic prevalence, however good the area under the curve looks':'the predictor is usable at this prevalence']],
+ return {metrics:[['Variants tested',p.n],['Sensitivity (%)',100*sens],['Specificity (%)',100*spec],['Area under the curve',auc],['Positive predictive value in this test set (%)',100*ppvTest],['Positive predictive value at a '+p.p+'% prevalence (%)',called>0?100*ppvClinic:'no positive calls'],['Negative predictive value (%)',cleared>0?100*npv:'no negative calls'],['False positives per true positive in the clinic',called===0?'no positive calls':ppvClinic>0?(1-ppvClinic)/ppvClinic:'every positive call is false'],['Reading',called===0?'the threshold is so high that nothing is called pathogenic':ppvClinic<0.5?'most positive calls would be wrong at a realistic prevalence, however good the area under the curve looks':'the predictor is usable at this prevalence']],
  note:'An area under the curve of nine tenths sounds decisive and still gives more false than true positives when only one variant in fifty is pathogenic. Test sets are also circular: many predictors were trained on the same databases they are tested against, which inflates every number here.',
  plots:[plot('Receiver operating characteristic','1 − specificity','Sensitivity',[['Predictor',roc.map(r=>r[0]),roc.map(r=>r[1])],['Chance',[0,1],[0,1],'dash'],['This threshold',[1-spec],[sens],'dots']],{ymin:0,ymax:1}),
   plot('The two score distributions','Score','Variants',[['Benign',hb.x,hb.n,'bar'],['Pathogenic',hp.x,hp.n,'bar'],['Threshold',[p.t,p.t],[0,Math.max(...hp.n,...hb.n)],'dash']],{ymin:0})]};});
@@ -183,11 +182,14 @@ E('recurrent-variants','The same change again and again','','Some positions turn
  isCpG=i=>i%13===0,
  rate=i=>baseRate*(isHot(i)?p.s:1)*(isCpG(i)?p.c:1),
  counts=Array.from({length:L},(_,i)=>{let k=0;const lam=rate(i)*p.n;
-  /* Poisson by inversion */
-  let L0=Math.exp(-Math.min(500,lam)),q=1,x=0;do{x++;q*=G();}while(q>L0&&x<1e5);k=x-1;return k;}),
+  /* Poisson by inversion, normal when large; a sample counts once at a position */
+  if(lam>500)return Math.min(p.n,Math.max(0,Math.round(lam+Math.sqrt(lam)*G.normal())));
+  let L0=Math.exp(-lam),q=1,x=0;do{x++;q*=G();}while(q>L0&&x<1e5);k=x-1;return Math.min(p.n,k);}),
  expected=p.n*baseRate,
  top=counts.map((c,i)=>[c,i]).sort((a,b)=>b[0]-a[0]).slice(0,6),
- pval=k=>{let s=0,t=Math.exp(-expected);for(let i=0;i<k;i++){s+=t;t*=expected/(i+1);}return 1-s;},
+ pval=k=>{let s=0,t=Math.exp(-expected);for(let i=0;i<k;i++){s+=t;t*=expected/(i+1);}if(k<=expected)return 1-s;
+  /* sum the tail itself, since one minus the rest runs out of digits */
+  let u=0;for(let i=k;i<k+400;i++){u+=t;t*=expected/(i+1);}return u;},
  sig=counts.filter((c,i)=>pval(c)*L<0.05).length,
  found=top.filter(([,i])=>isHot(i)).length,
  cpgCalled=counts.filter((c,i)=>pval(c)*L<0.05&&isCpG(i)&&!isHot(i)).length,

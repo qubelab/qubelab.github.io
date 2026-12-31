@@ -23,13 +23,12 @@ E('cavity-mutations','Cutting a side chain back','','Replace a large buried resi
  [['Leucine to alanine in a core',{f:'Leu',t:'Ala',b:95}],['A surface mutation',{f:'Leu',t:'Ala',b:10}]]);
 
 E('double-mutant-cycles','Measuring one interaction','','Make two mutations separately and then together. If the effects simply add, the two residues were not talking to each other; if they do not, the difference is the energy of the interaction between them.',
- 'a:First mutation alone (kcal/mol):1.8:0:5;b:Second mutation alone (kcal/mol):2.1:0:5;d:Both together (kcal/mol):2.7:0:10;e:Error on each measurement (kcal/mol):0.1:0:0.5;r:Distance between the residues (Å):4:2:20;T:Temperature (°C):25:0:60;S:Seed#:31:1:999',
+ 'a:First mutation alone (kcal/mol):1.8:0:5;b:Second mutation alone (kcal/mol):2.1:0:5;d:Both together (kcal/mol):2.7:0:10;e:Error on each measurement (kcal/mol):0.1:0:0.5;T:Temperature (°C):25:0:60;S:Seed#:31:1:999',
  p=>{const G=rng(p.S),
  coupling=p.a+p.b-p.d,
  err=p.e*2,
  fold=Math.exp(coupling/(R*T0(p.T))),
  sig=Math.abs(coupling)/Math.max(err,1e-9),
- rs=lin(2,20,60),cs=rs.map(x=>coupling*Math.exp(-(x-p.r)/3)),
  reps=Array.from({length:40},()=>p.a+p.b-p.d+G.normal()*err),
  m=mean(reps),s=sd(reps),
  h=hist(reps,m-4*s-1e-9,m+4*s+1e-9,14);
@@ -81,14 +80,14 @@ E('thermostability-design','Making a protein survive the heat','','There are onl
  p=>{const Tm=T0(p.m),Td=T0(p.d),
  need=(()=>{const dG=t=>p.h*(1-t/Tm)-p.c*((Tm-t)+t*Math.log(t/Tm));return -dG(Td);})(),
  per=p.s*{Consensus:1,'Proline and glycine':0.9,'Salt-bridge networks':1.1,Disulfides:1.6}[p.m2],
- nMut=need/per,
+ nMut=Math.max(0,need)/per,
  tried=nMut/(p.f/100),
- ds=lin(0,60,61),ns=ds.map(d=>{const t=T0(p.m+d);const dG=p.h*(1-t/Tm)-p.c*((Tm-t)+t*Math.log(t/Tm));return -dG/per;}),
+ ds=lin(0,60,61),ns=ds.map(d=>{const t=T0(p.m+d);const dG=p.h*(1-t/Tm)-p.c*((Tm-t)+t*Math.log(t/Tm));return Math.max(0,-dG)/per;}),
  perDeg=ns[10]/10,
  risk=nMut>12?'high':nMut>6?'moderate':'low',
  dGat25=p.h*(1-298.15/Tm)-p.c*((Tm-298.15)+298.15*Math.log(298.15/Tm));
  return {metrics:[['Melting temperature now (°C)',p.m],['Target (°C)',p.d],['Stability needed at the target (kcal/mol)',need],['Strategy',p.m2],['Stability per successful mutation (kcal/mol)',per],['Successful mutations needed',nMut],['Mutations that must be tried',tried],['Mutations per degree',perDeg],['Risk to activity',risk],['Stability at 25 °C now (kcal/mol)',dGat25]],
- note:'A degree of melting temperature costs roughly a tenth to a fifth of a kilocalorie per mole for a typical small protein, so twenty degrees takes two to four kilocalories per mole and a handful of good mutations. Consensus design finds them without a structure by taking the commonest residue at each position in a family, and typically gets ten to twenty degrees for a dozen changes.',
+ note:'A degree of melting temperature costs the enthalpy of unfolding divided by the melting temperature in kelvin, roughly a quarter to a half of a kilocalorie per mole for a typical small protein, so twenty degrees takes five to ten kilocalories per mole and a dozen good mutations. Consensus design finds them without a structure by taking the commonest residue at each position in a family, and typically gets ten to twenty degrees for a dozen changes.',
  plots:[plot('Mutations needed for a given rise','Rise in melting temperature (°C)','Successful mutations needed',[['This protein',ds,ns],['This target',[p.d-p.m],[nMut],'dots']],{ymin:0}),
   plot('Stability curve now and after','Temperature (°C)','Stability (kcal/mol)',[['Now',lin(0,120,121),lin(0,120,121).map(t=>{const x=T0(t);return p.h*(1-x/Tm)-p.c*((Tm-x)+x*Math.log(x/Tm));})],['After',lin(0,120,121),lin(0,120,121).map(t=>{const x=T0(t);return p.h*(1-x/Tm)-p.c*((Tm-x)+x*Math.log(x/Tm))+need;})],['Zero',lin(0,120,121),lin(0,120,121).map(()=>0),'dash']])]};});
 
@@ -111,7 +110,7 @@ E('ddg-distribution','Every mutation of a whole protein','','Mutate every residu
   plot('Fraction of the protein left folded','Change in stability (kcal/mol)','Mutations that still fold (%)',[['Cumulative',h.x,h.x.map(x=>100*vals.filter(v=>v<=x&&p.g-v>=p.t).length/N)]],{ymin:0})]};});
 
 E('stability-function-tradeoff','Function costs stability','','Active sites are made of strained geometry and buried charges, which is exactly what a stable fold avoids. Taking the active site apart almost always makes the protein more stable and useless.',
- 'g:Stability of the enzyme (kcal/mol):7:0:20;n:Active-site residues#:5:1:15;c:Stability each costs (kcal/mol):1.2:0:3;k:Turnover number (per s):300:0.1:10000;r:Activity kept after removing one (%):5:0:100;t:Threshold for folding (kcal/mol):2:0:8;T:Temperature (°C):37:0:80;m:Mutations removed#:0:0:15',
+ 'g:Stability of the enzyme (kcal/mol):7:0:20;n:Active-site residues#:5:1:15;c:Stability each costs (kcal/mol):1.2:0:3;k:Turnover number (per s):300:0.1:10000;r:Activity kept after removing one (%):5:0:100;t:Threshold for folding (kcal/mol):2:0:8;m:Mutations removed#:0:0:15',
  p=>{const removed=Math.min(p.m,p.n),
  gain=removed*p.c,
  stab=p.g+gain,
@@ -120,7 +119,6 @@ E('stability-function-tradeoff','Function costs stability','','Active sites are 
  ms=lin(0,p.n,p.n+1).map(Math.round),
  gs=ms.map(x=>p.g+x*p.c),
  as=ms.map(x=>Math.log10(Math.max(1e-12,p.k*Math.pow(p.r/100,x)))),
- f=fracFolded(stab,T0(p.T)),
  margin=stab-p.t;
  return {metrics:[['Active-site residues',p.n],['Residues removed',removed],['Stability now (kcal/mol)',stab],['Stability if the site were taken out entirely (kcal/mol)',ideal],['Price the active site charges (kcal/mol)',p.n*p.c],['Turnover number now (per s)',act],['Activity left (%)',100*act/p.k],['Margin above the folding threshold (kcal/mol)',margin],['Reading',removed===0?'the working enzyme, paying for its active site in stability':act/p.k<0.01?'stable and nearly dead, the usual outcome of this experiment':'part way along the trade-off']],
  note:'Barnase, T4 lysozyme and triosephosphate isomerase all gain one to four kilocalories per mole when their catalytic residues are replaced, and all lose most of their activity. The trade-off is why enzymes are marginally stable: evolution has spent the margin on the active site rather than on the fold.',

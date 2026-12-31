@@ -74,7 +74,7 @@ Refolding curves often have a tail that takes a minute and has nothing to do wit
 @ brandts1975 schmid1978 kiefhaber1992 fischer1989 lu2007
 ? The size and speed of the slow refolding phase caused by proline isomerisation.
 + The amplitude is computed from the proline statistics rather than fitted.
-+ An isomerase can be added to see how much it helps.
++ An isomerase can be added to see how much it helps, and the temperature can be changed.
 - All prolines are treated as equivalent.
 - Native-state proline isomerisation, which some proteins use as a switch, is not covered.
 #chaperone-cycle

@@ -41,7 +41,7 @@ E('heat-capacity-and-burial','Where the heat capacity comes from','','The heat c
   plot('Heat capacity against non-polar burial','Non-polar area per residue (Å²)','Heat capacity change (kcal per mol per K)',[['This protein',ar,cr],['This burial',[p.a],[dCp],'dots']])]};});
 
 E('dsc-thermogram','Reading a calorimeter','','A scanning calorimeter measures the heat a protein absorbs as it unfolds. The area under the peak is the true enthalpy and the shape gives another; if the two disagree, the protein is not unfolding in one step.',
- 'h:Enthalpy of unfolding (kcal/mol):110:20:400;m:Melting temperature (°C):62:20:110;c:Heat capacity change (kcal per mol per K):1.6:0:4;u:Cooperative unit (molecules per unit):1:0.3:3;r:Scan rate (°C per min):1:0.1:5;n:Noise (µcal per °C):0:0:200;S:Seed#:3:1:999',
+ 'h:Enthalpy of unfolding (kcal/mol):110:20:400;m:Melting temperature (°C):62:20:110;c:Heat capacity change (kcal per mol per K):1.6:0:4;u:Cooperative unit (molecules per unit):1:0.3:3;n:Noise (µcal per °C):0:0:200;S:Seed#:3:1:999',
  p=>{const Tm=T0(p.m),vH=p.h*p.u,G=rng(p.S),
  ts=lin(p.m-30,p.m+30,241),
  K=t=>Math.exp(-vH/R*(1/T0(t)-1/Tm)),
@@ -121,14 +121,17 @@ E('thermal-shift','A ligand raises the melting temperature','','Anything that bi
  /* Brandts and Lin: the shift from a ligand bound only to the folded state */
  free=Math.max(1e-9,p.c-p.p*p.n*0.5),
  lnTerm=p.n*Math.log(1+free/p.k),
- shift=(1/Tm-R*lnTerm/p.h)**-1-Tm,
- Tm2=p.m+shift,
+ /* the temperature where unfolding, with its heat capacity, balances the binding term */
+ melt=ln=>{const g=t=>p.h*(1-t/Tm)-p.c2*((Tm-t)+t*Math.log(t/Tm))+R*t*ln;let lo=Tm,hi=473.15;if(g(hi)>0)return hi-Tm;
+  for(let i=0;i<60;i++){const m=(lo+hi)/2;if(g(m)>0)lo=m;else hi=m;}return (lo+hi)/2-Tm;},
+ shift=melt(lnTerm),
+ Tm2=p.m+shift,off=Tm2>199.99,
  cs=[0.1,1,10,100,1000,10000],
- shifts=cs.map(x=>{const f=Math.max(1e-9,x-p.p*p.n*0.5);return (1/Tm-R*p.n*Math.log(1+f/p.k)/p.h)**-1-Tm;}),
- ks=lin(-3,3,61),kshift=ks.map(lk=>{const K=Math.pow(10,lk);return (1/Tm-R*p.n*Math.log(1+free/K)/p.h)**-1-Tm;}),
+ shifts=cs.map(x=>{const f=Math.max(1e-9,x-p.p*p.n*0.5);return melt(p.n*Math.log(1+f/p.k));}),
+ ks=lin(-3,3,61),kshift=ks.map(lk=>{const K=Math.pow(10,lk);return melt(p.n*Math.log(1+free/K));}),
  occ=free/(free+p.k),
  dG=-R*Tm*Math.log(1/(p.k*1e-6));
- return {metrics:[['Melting temperature with no ligand (°C)',p.m],['Melting temperature with ligand (°C)',Tm2],['Shift (°C)',shift],['Free ligand (µmol/L)',free],['Site occupied at Tm (%)',100*occ],['Binding free energy at Tm (kcal/mol)',dG],['Enthalpy of unfolding (kcal/mol)',p.h],['Shift per tenfold in affinity (°C)',kshift[30]-kshift[40]],['Reading',shift>2?'a shift any screen would call a hit':'too small to call, which is what weak binders look like']],
+ return {metrics:[['Melting temperature with no ligand (°C)',p.m],['Melting temperature with ligand (°C)',off?'above 200 °C':Tm2],['Shift (°C)',shift],['Free ligand (µmol/L)',free],['Site occupied at Tm (%)',100*occ],['Binding free energy at Tm (kcal/mol)',dG],['Enthalpy of unfolding (kcal/mol)',p.h],['Shift per tenfold in affinity (°C)',kshift[30]-kshift[40]],['Reading',shift>2?'a shift any screen would call a hit':'too small to call, which is what weak binders look like']],
  note:'A millimolar binder shifts a melting temperature by a degree or so and a nanomolar one by ten or more, which is why thermal shift screens find tight binders easily and miss fragments. The relation needs the enthalpy of unfolding, so a shift alone is a rank order, not an affinity.',
  plots:[plot('Shift against ligand','log₁₀ ligand (µmol/L)','Shift (°C)',[['This protein',cs.map(Math.log10),shifts],['This concentration',[Math.log10(p.c)],[shift],'dots']]),
   plot('Shift against affinity','log₁₀ dissociation constant (µmol/L)','Shift (°C)',[['This protein',ks,kshift],['This binder',[Math.log10(p.k)],[shift],'dots']])]};});
@@ -153,7 +156,7 @@ E('osmolytes-and-crowding','Sugars, salts and a crowded cell','','Cells defend t
  [['An osmolyte that protects',{o:'Trimethylamine oxide',c:1}],['A crowded cytoplasm',{o:'Glycerol',c:0,f:35}]]);
 
 E('hydrogen-exchange','Counting the breathing of a fold','','Amide protons swap with the solvent whenever the structure around them opens. Measuring how fast gives the free energy of opening, residue by residue, without ever unfolding the protein.',
- 'g:Free energy of opening (kcal/mol):8:1:15;k:Intrinsic exchange rate (per s):10:0.01:1000;c:Closing rate (per s):1e4:1:1e8;p:pH:7.0:2:11;T:Temperature (°C):25:0:60;d:Time of the experiment (h):24:0.01:720;n:Protons followed#:60:1:300',
+ 'g:Free energy of opening (kcal/mol):8:1:15;k:Intrinsic exchange rate (per s):10:0.01:1000;c:Closing rate (per s):1e4:1:1e8;p:pH:7.0:2:11;T:Temperature (°C):25:0:60;d:Time of the experiment (h):24:0.01:720',
  p=>{const T=T0(p.T),
  kint=p.k*Math.pow(10,p.p-7)*Math.exp(17*(1/298.15-1/T)*1e3/1.987),
  Kop=Math.exp(-p.g/(R*T)),
