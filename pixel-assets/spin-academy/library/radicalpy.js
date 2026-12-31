@@ -56,7 +56,9 @@ E2('radicalpy_time','Radical Pair Time Evolution','light:pair_formed |t| populat
  'a:Hyperfine coupling (mT):1.5:0:5; B:Magnetic field (mT):0:0:50; J:Exchange (mT):0:-5:5; D:Dipolar (mT):0:-5:5; rate:Recombination rate (s⁻¹)='+RATES+'; initial:Initial state='+STATE+'; mode:Populations=Conditional on survival|Multiplied by survival; duration:Time window (µs):0.3:0.1:5',
  p=>{const k=rateOf(p.rate),H=build(p),x=lin(0,p.duration,601),surv=p.mode!=='Conditional on survival',
   names=Object.keys(proj),ys=names.map(nm=>[nm,x,trace(H,p.initial,nm,k,x,surv)]),
-  S=ys[0][2],first=S.indexOf(Math.min(...S));
+  S=ys[0][2],low=Math.min(...S);
+  /* equal minima repeat, so take the bottom of the first dip that reaches the lowest value */
+  let first=S.findIndex(v=>v<=low+.005);while(first+1<S.length&&S[first+1]<S[first])first++;
   return {metrics:[['Recombination rate (µs⁻¹)',k],['Lifetime (µs)',1/k],['Singlet at t = 0',S[0]],['Lowest singlet population',Math.min(...S)],
     ['Time of that minimum (µs)',x[first]],['Hyperfine coupling (MHz)',GAM*p.a]],
    note:'The pair oscillates between singlet and triplet at the frequency of the coupling that mixes them, and the reaction removes pairs all the while, so the oscillation is read out against a falling survival.',
@@ -74,7 +76,7 @@ E3('radicalpy_mary','Magnetically Affected Reaction Yield','light:=excitation+B�
   lfe=Math.min(...y)<zero-1e-6?Math.min(...y)-zero:0;
   return {metrics:[['Yield at zero field',zero],['Yield at the highest field',sat],['Field effect (percentage points)',100*(sat-zero)],
     ['Half-saturation field (mT)',Number.isFinite(half)?half:'the curve does not reach half'],['Low-field effect (percentage points)',100*lfe],['Hyperfine coupling (mT)',p.a]],
-   note:'The width of the curve is set by the hyperfine coupling, not by the reaction rate: the field has to beat the field the nucleus already applies before it can stop the mixing.',
+   note:'The width of the curve is set mainly by the hyperfine coupling: the field has to beat the field the nucleus already applies before it can stop the mixing. Only a very fast reaction, faster than the mixing itself, makes the curve wider.',
    plots:[plot('Magnetically affected reaction yield','Magnetic field B (mT)','Yield change (percentage points)',[['MARY',x,change]]),
     plot('Absolute product yield','Magnetic field B (mT)','Yield',[[p.observable,x,y]],{ymin:0,ymax:1})]};});
 

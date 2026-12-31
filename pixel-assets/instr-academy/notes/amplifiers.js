@@ -67,8 +67,8 @@ How much of the cycle the device conducts for decides everything. A full cycle i
 - Idealized: a real device has knee voltage and finite switching speed.
 - Assumes the harmonics are shorted by the output network.
 #gain-ripple-and-ghosts
-A sinusoidal ripple in the gain across the band is exactly a pair of echoes in time, one before the pulse and one after, at a delay equal to one over the period of the ripple and an amplitude of half the ripple. The usual cause is a double reflection in a cable, so the delay points straight at the length of line responsible. If the echo lands inside the pulse the shape and the flip angle change instead.
-= a = \frac{10^{r/20}-1}{2} || Echo amplitude
+A sinusoidal ripple in the gain across the band is exactly a pair of echoes in time, one before the pulse and one after, at a delay equal to one over the period of the ripple and an amplitude of half the ripple. The usual cause is a double reflection in a cable, which puts the whole echo after the pulse, and the delay points straight at the length of line responsible. If the echo lands inside the pulse the shape and the flip angle change instead.
+= a = \frac{10^{r/20}-1}{4} || Height of each echo
 = τ = \frac{1}{Δf} || Where the echo lands
 = l = \frac{v τ}{2} || Length of line responsible
 @ pozar2011 johnson1993 harris1978

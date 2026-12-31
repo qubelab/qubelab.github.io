@@ -25,17 +25,19 @@ E('pulse-shaping','The shape of a pulse and the band it occupies','','A rectangu
  p=>{const kind=SH[p.k],T=p.w*1e-9,N=2**Math.round(Math.log2(p.n)),span=4*T,dt=span/N;
  const env=x=>{const u=(x-span/2)/T;if(Math.abs(u)>.5&&kind!=='g')return 0;
   return kind==='r'?1:kind==='g'?Math.exp(-u*u*2*Math.log(2)*4):kind==='c'?.5*(1+Math.cos(TAU*u)):sinc(6*u)/1;};
- const t=idx(N).map(i=>i*dt),y=t.map(x=>env(x)*(p.f?Math.cos(TAU*p.f*1e6*(x-span/2)):1));
- const re=Float64Array.from(y),im=new Float64Array(N);fft(re,im);
+ const t=idx(N).map(i=>i*dt),e=t.map(env),y=t.map((x,i)=>e[i]*(p.f?Math.cos(TAU*p.f*1e6*(x-span/2)):1));
+ // everything is read from the envelope; a carrier only moves the spectrum
+ const re=Float64Array.from(e),im=new Float64Array(N);fft(re,im);
  const half=N/2,fs=idx(half).map(i=>i/(N*dt)),sp=idx(half).map(i=>Math.hypot(re[i],im[i])),pk=Math.max(...sp);
- const lev=sp.map(v=>db(v/pk)),area=sum(y.map(Math.abs))*dt,pw=sum(y.map(v=>v*v))*dt;
- const b3=(()=>{for(let i=1;i<half;i++)if(lev[i]<-3)return fs[i-1]+(fs[i]-fs[i-1])*(-3-lev[i-1])/(lev[i]-lev[i-1]);return fs[half-1];})();
+ const lev=sp.map(v=>db(v/pk)),area=sum(e.map(Math.abs))*dt,pw=sum(e.map(v=>v*v))*dt;
+ const amp=f=>Math.abs(sum(e.map((v,i)=>v*Math.cos(TAU*f*(t[i]-span/2)))))*dt,a0=amp(0);
+ const b3=(()=>{const k=lev.findIndex((v,i)=>i&&v<-3.0103);let lo=fs[Math.max(0,k-1)],hi=fs[k<0?half-1:k];for(let q=0;q<22;q++){const m=(lo+hi)/2;if(amp(m)>a0*Math.SQRT1_2)lo=m;else hi=m;}return lo+hi;})();
  const i0=(()=>{for(let i=2;i<half-1;i++)if(lev[i]<lev[i-1]&&lev[i]<lev[i+1])return i;return half-1;})();
  const side=Math.max(-300,...lev.slice(i0));
  return {metrics:[['Area of the pulse (V ns)',area*1e9],['Energy, relative to a rectangle of the same height',pw/(T*1)],['Bandwidth at −3 dB (MHz)',b3/1e6],['Bandwidth × length',b3*T],['Highest side lobe (dB)',side],['First null of the spectrum (MHz)',side<-60?'none: the spectrum falls smoothly':fs[i0]/1e6],['Amplitude needed for the same area as a rectangle (×)',T/Math.max(area,1e-18)],['Peak power, relative to a rectangle of the same area',(T/Math.max(area,1e-18))**2]],
  note:`${kind==='r'?'A rectangular pulse is a sinc in frequency: the side lobes fall only as one over frequency, so the first one is only 13 decibels down and the pulse excites a great deal that it was not aimed at.':kind==='g'?'A Gaussian pulse has a Gaussian spectrum with no side lobes at all, the cleanest excitation profile there is, at the cost of needing more peak amplitude for the same area.':kind==='c'?'A raised cosine is smooth at both ends, which kills the side lobes far faster than a rectangle and costs only a little bandwidth.':'A truncated sinc approximates a rectangular slice in frequency, which is what a selective pulse needs, and the truncation is what sets how square that slice really is.'} The product of bandwidth and length is the invariant: ${(b3*T).toFixed(2)} here. Shorter pulses are wider in frequency, and no amount of shaping escapes that.`,
  plots:[plot('The pulse','Time (ns)','Voltage (V)',[['Envelope',thin(t.map(x=>x*1e9),t.map(x=>p.A*env(x)))[0],thin(t.map(x=>x*1e9),t.map(x=>p.A*env(x)))[1]],['Pulse',thin(t.map(x=>x*1e9),y.map(v=>p.A*v))[0],thin(t.map(x=>x*1e9),y.map(v=>p.A*v))[1]]]),
-  plot('Its spectrum','Frequency (MHz)','Level (dB)',[['This shape',thin(fs.map(v=>v/1e6),lev)[0],thin(fs.map(v=>v/1e6),lev)[1]],['−3 dB',[0,fs[half-1]/1e6],[-3,-3],'dash']],{ymin:-80,ymax:3,xmax:Math.min(fs[half-1],8/T)/1e6})]};});
+  (()=>{const top=Math.min(fs[half-1],8/T),k=fs.filter(f=>f<=top).length,x=fs.slice(0,k).map(f=>f/1e6),L=lev.slice(0,k),[u,v]=p.f?[[...x.slice(1).reverse().map(f=>p.f-f),...x.map(f=>p.f+f)],[...L.slice(1).reverse(),...L]]:[x,L];return plot('Its spectrum','Frequency (MHz)','Level (dB)',[['This shape',thin(u,v)[0],thin(u,v)[1]],['−3 dB',[u[0],u.at(-1)],[-3,-3],'dash']],{ymin:-80,ymax:3});})()]};});
 
 /* ---- 03 jitter of a generator ---------------------------------------------------------------------- */
 E('timing-jitter-sources','Where the jitter comes from','','Random jitter grows as the square root of the delay; deterministic jitter does not. The two are told apart by how the histogram of arrival times looks, not by its width.',
@@ -64,9 +66,12 @@ E('delay-and-skew','Delays, skew and matching the lengths','','Everything in the
 /* ---- 05 droop and duty cycle ------------------------------------------------------------------------ */
 E('duty-cycle-and-droop','Droop, baseline shift and duty cycle','','An amplifier that will not pass direct current cannot hold a flat top, and it cannot hold a flat baseline either. The two faults are the same fault.',
 'w:Pulse width (µs):10:0.001:100000;R:Repetition rate (Hz):1000:0.01:10000000;f:Low cut-off of the chain (Hz):10:0.001:1000000;A:Amplitude (V):1:0.001:1000;P:Peak power into 50 Ω (W):100:0.001:100000;T:Average power the amplifier can take (W):10:0.01:10000',
- p=>{const T=p.w*1e-6,tau=1/(TAU*p.f),droop=100*(1-Math.exp(-T/tau)),duty=T*p.R,base=-p.A*duty/(1-duty||1),avg=p.P*duty;
+ p=>{const T=p.w*1e-6,tau=1/(TAU*p.f),droop=100*(1-Math.exp(-T/tau)),duty=T*p.R,avg=p.P*duty;
+ if(duty>=1)throw Error('The pulses would overlap: shorten the pulse or lower the repetition rate.');
+ /* steady state of a pulse train behind a high-pass: no charge passes on average, so the baseline sits at −A × duty for a slow coupling */
+ const top0=p.A*Math.expm1(-(1/p.R-T)/tau)/Math.expm1(-1/p.R/tau),base=-p.A*Math.expm1(-T/tau)/Math.expm1(-1/p.R/tau);
  const n=800,per=1/p.R,ts=lin(0,Math.min(3*per,3*(T+per)),n);
- const y=ts.map(x=>{const u=x%per;return u<T?p.A*Math.exp(-u/tau)+base:base*Math.exp(-(u-T)/tau);});
+ const y=ts.map(x=>{const u=x%per;return u<T?top0*Math.exp(-u/tau):base*Math.exp(-(u-T)/tau);});
  const fs=lin(-2,6,200);
  return {metrics:[['Duty cycle (%)',100*duty],['Droop over the pulse (%)',droop],['Baseline between pulses (mV)',base*1e3],['Time constant of the coupling (µs)',tau*1e6],['Low cut-off for 1 % droop (Hz)',.01/(TAU*T)],['Average power (W)',avg],['Within the rating of the amplifier',avg<=p.T?'yes':'no: it will overheat'],['Longest pulse at this rate and rating (µs)',p.T/p.P/p.R*1e6],['Flat top left after the droop (%)',Math.max(0,100-droop)]],
  note:`A high-pass corner of ${QSeq.fmt(p.f)} Hz has a time constant of ${QSeq.fmt(tau*1e6)} µs, so a ${QSeq.fmt(p.w)} µs pulse droops by ${droop.toFixed(1)} %. The charge has to go somewhere: what the top loses the baseline gains, shifted the other way and in proportion to the duty cycle, which is why a burst of pulses sits on a sagging line. ${avg>p.T?'The average power is also above what the amplifier can dissipate: duty cycle, not peak power, is what burns output stages.':'The average power is within the rating here, which is the other thing duty cycle decides.'}`,
@@ -128,14 +133,14 @@ E('pulse-sequence-timing','Timing a pulse sequence','','A sequencer has a clock,
 E('edge-rate-and-emission','A fast edge is a radio transmitter','','The spectrum of a trigger pulse reaches up to about one over π times its rise time. Everything in the rack with a receiver will hear it, including yours.',
 'A:Amplitude of the edge (V):3.3:0.01:100;t:Rise time (ns):1:0.005:1000;R:Repetition rate (MHz):10:0.001:1000;l:Length of the loop the current makes (mm):50:1:2000;d:Distance to the victim (m):1:0.01:100;Z:Impedance of the line (Ω):50:1:1000;f:Frequency the victim listens at (MHz):500:0.1:100000',
  p=>{const tr=p.t*1e-9,knee=1/(PI*tr),I=p.A/p.Z,area=(p.l*1e-3)**2/4,f=p.f*1e6;
- const nth=Math.max(1,Math.round(f/(p.R*1e6))),env=2*p.A*p.R*1e6*tr*Math.abs(sinc(nth*p.R*1e6*tr));
- const amp=f<knee?env:env*Math.exp(-(f/knee-1));
- const In=amp/p.Z,B=1.26e-6*In*area/(4*PI*p.d**3),Efar=1.32e-14*In*area*f*f/p.d;
+ // envelope of a square wave with sloping edges: 2A/(pi n) up to the knee, then falling twice as fast; full field of a small loop
+ const nth=Math.max(1,Math.round(f/(p.R*1e6))),env=fq=>2*p.A/(PI*Math.max(1,fq/(p.R*1e6)))*Math.min(1,knee/fq),amp=env(f);
+ const In=amp/p.Z,kw=TAU*f/299792458,Bat=d=>1.2566e-6*In*area/(4*PI*d**3)*Math.sqrt(1-(kw*d)**2+(kw*d)**4),B=Bat(p.d),Efar=1.3177e-14*In*area*f*f/p.d*Math.sqrt(1+1/(kw*p.d)**2);
  const x=lin(L10(p.R),Math.min(5,L10(knee/1e6)+1),200);
  return {metrics:[['Knee frequency, 1 / π t_r (MHz)',knee/1e6],['Harmonic of the repetition rate nearest the victim',nth],['Amplitude of that harmonic on the line (mV)',amp*1e3],['Current of that harmonic (mA)',In*1e3],['Area of the loop (cm²)',area*1e4],['Magnetic field at the victim (nT)',B*1e9],['Electric field at the victim (µV/m)',Efar*1e6],['Slowing the edge to 10 ns would move the knee to (MHz)',1/(PI*10e-9)/1e6],['Worth slowing the edge',f<knee?'yes: the victim listens below the knee, where this edge is loud':'no: the victim listens above the knee, where the edge has little left']],
  note:`A trapezoidal pulse train has a spectrum that falls as one over frequency up to one over π times the rise time, and as one over frequency squared above it. The knee is at ${QSeq.fmt(knee/1e6)} MHz here, so ${f<knee?'the victim sits inside the loud part of the spectrum':'the victim sits above the knee and hears comparatively little'}. Two things cut the emission and both are free: slow the edge to the slowest the logic will tolerate, and shrink the loop the return current has to make — the field goes as the area, so routing the return beside the signal is worth more than any amount of shielding afterwards.`,
- plots:[plot('Spectrum of the pulse train','Frequency (log₁₀ MHz)','Level (dB relative to the amplitude)',[['Envelope',x,x.map(u=>{const fq=10**u*1e6;return db(2*p.R*1e6*tr*Math.abs(sinc(fq*tr))*(fq<knee?1:Math.exp(-(fq/knee-1))));})],['Knee',[L10(knee/1e6),L10(knee/1e6)],[-120,0],'dash'],['Victim',[L10(p.f)],[db(Math.max(amp/p.A,1e-12))],'dots']],{ymin:-120,ymax:3}),
-  plot('Field against distance','Distance (log₁₀ m)','Magnetic field (log₁₀ T)',[['From this loop',lin(-2,2,200),lin(-2,2,200).map(u=>L10(1.26e-6*In*area/(4*PI*(10**u)**3)))],['Now',[L10(p.d)],[L10(B)],'dots']])]};});
+ plots:[plot('Spectrum of the pulse train','Frequency (log₁₀ MHz)','Level (dB relative to the amplitude)',[['Envelope',x,x.map(u=>db(env(10**u*1e6)/p.A))],['Knee',[L10(knee/1e6),L10(knee/1e6)],[-120,0],'dash'],['Victim',[L10(p.f)],[db(Math.max(amp/p.A,1e-12))],'dots']],{ymin:-120,ymax:3}),
+  plot('Field against distance','Distance (log₁₀ m)','Magnetic field (log₁₀ T)',[['From this loop',lin(-2,2,200),lin(-2,2,200).map(u=>L10(Bat(10**u)))],['Now',[L10(p.d)],[L10(B)],'dots']])]};});
 
 /* ---- 11 blanking a receiver -------------------------------------------------------------------------------- */
 E('gating-and-blanking','Blanking the receiver while the pulse is on','','A kilowatt of transmitter and a nanovolt of signal share one cable. The switch that separates them, and how fast it recovers, is what sets the shortest echo time.',

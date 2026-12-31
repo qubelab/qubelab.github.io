@@ -104,8 +104,8 @@ Q Why can a long mixing time give wrong distances?
 - The protons change into deuterium.
 - The magnet loses its field.
 X A peak between two distant protons can then come from a third proton between them.
-N The distance A–B is 3.0 Å. What is the cross-relaxation rate of the isolated pair? || rab:r(A–B) (Å) := 3 || Isolated-pair σ(AB) (s⁻¹) || 0.78056 || 3
-X It is {a} per second. Going from 2.4 to 3.0 Å divides the rate by almost four.
+N The distance A–B is 3.0 Å. What is the cross-relaxation rate of the isolated pair? || rab:r(A–B) (Å) := 3 || Isolated-pair σ(AB) (s⁻¹) || -0.78056 || 3
+X It is {a} per second. Going from 2.4 to 3.0 Å divides the rate by almost four. The minus sign belongs to a large, slow molecule: its cross-peaks have the same sign as the diagonal.
 K The NOE falls with the sixth power of the distance and reaches about 5 Å.
 @ nmr_2d#hsqc | One peak for each C–H pair
 W Crowded proton spectra open up when each proton is spread out by its carbon or nitrogen. HSQC is the standard fingerprint, also for proteins.

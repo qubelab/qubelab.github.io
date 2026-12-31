@@ -204,7 +204,9 @@ const line=(a,n,y0,x0,y1,x1,m)=>{const d=Math.ceil(Math.hypot(y1-y0,x1-x0)*2),o=
  for(let q=0;q<=d;q++){const f=q/d,y=y0+f*(y1-y0),x=x0+f*(x1-x0),i=Math.floor(y),j=Math.floor(x),fy=y-i,fx=x-j;
   o.push((1-fy)*((1-fx)*at(a,n,i,j)+fx*at(a,n,i,j+1))+fy*((1-fx)*at(a,n,i+1,j)+fx*at(a,n,i+1,j+1)));}
  return o;};
-QSeq.mi={idx,clamp,sum,mean,vari,sd,peak,low,img,at,cp,apply,add,mul,norm,rms,corr,pois,camera,airy,gaussPSF,fwhmOf,fft2,fshift,spec,convF,freqs,
+/* light of a point in focus that passes a round pinhole, whose diameter is given in Airy units (1.22 λ/NA) */
+const pinholeLight=q=>{const v=3.8317*q;return 1-QSeq.opt.J0(v)**2-QSeq.opt.J1(v)**2;};
+QSeq.mi={pinholeLight,idx,clamp,sum,mean,vari,sd,peak,low,img,at,cp,apply,add,mul,norm,rms,corr,pois,camera,airy,gaussPSF,fwhmOf,fft2,fshift,spec,convF,freqs,
  conv,blur,medianF,sobel,laplace,log,unsharp,bilat,disc,dilate,erode,open,close,greyOpen,tophat,fillHoles,hist,otsu,localTh,thresh,label,edt,watershed,
  localMax,centroid,props,iou,dice,scene,shade,acquire,wiener,richLucy,frc,linkFrames,msd,show,showPix,overlay,colourLabels,line};
 if(typeof module!=='undefined')module.exports=QSeq.mi;})();

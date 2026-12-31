@@ -5,16 +5,17 @@ const E=tidy(family('instr-analysers',{title:'Spectrum & Network Analysers',tag:
 
 /* ---- 01 resolution bandwidth and sweep time ------------------------------------------------------- */
 E('swept-analyser','Resolution bandwidth, sweep time and the noise floor','','Three settings on a spectrum analyser are really one setting. Narrow the resolution and the floor falls, the sweep slows as the square, and if you hurry it the amplitude is wrong.',
-'s:Span (MHz):10:0.001:50000;r:Resolution bandwidth (kHz):10:0.001:10000;v:Video bandwidth (kHz):10:0.0001:10000;t:Sweep time (ms):100:0.01:100000;n:Noise figure of the analyser (dB):20:0:50;a:Input attenuation (dB):10:0:70;S:Signal level (dBm):-30:-150:30;u:Sweep time=Set by hand|Coupled automatically',
+'s:Span (MHz):10:0.001:50000;r:Resolution bandwidth (kHz):10:0.001:10000;v:Video bandwidth (kHz):10:0.0001:10000;t:Sweep time (ms):10:0.01:100000;n:Noise figure of the analyser (dB):20:0:50;a:Input attenuation (dB):10:0:70;S:Signal level (dBm):-30:-150:30;u:Sweep time=Set by hand|Coupled automatically',
  p=>{const span=p.s*1e6,rbw=p.r*1e3,vbw=p.v*1e3,k=2.5;
  const need=k*span/(rbw*Math.min(rbw,vbw)),T=p.u==='Set by hand'?p.t*1e-3:need;
- const ratio=T/need,loss=-10*Math.log10(1+1/Math.max(ratio,1e-9)**2),wide=Math.sqrt(1+1/Math.max(ratio,1e-9)**2);
+ // a Gaussian filter swept at S resolution bandwidths squared per second: height (1+0.195 S^2)^(-1/4), width (1+0.195 S^2)^(1/2)
+ const ratio=T/need,S=1/(k*Math.max(ratio,1e-9)),blur=1+(2*Math.LN2/PI)**2*S*S,loss=-5*Math.log10(blur),wide=Math.sqrt(blur);
  const danl=-174+p.n+p.a+10*Math.log10(rbw),snr=p.S-danl,pts=span/rbw;
  const x=lin(-2,4,200);
  return {metrics:[['Sweep time needed (ms)',need*1e3],['Sweep time used (ms)',T*1e3],['Amplitude error from sweeping too fast (dB)',loss],['Apparent widening of a line (×)',wide],['Displayed noise floor (dBm)',danl],['Signal to noise on the screen (dB)',snr],['Resolution cells across the span',pts],['Noise floor if the resolution were ten times narrower (dBm)',danl-10],['Sweep time it would then need (ms)',need*100*1e3]],
  note:`Sweep time goes as the span over the square of the resolution bandwidth, so every factor of ten in resolution costs a hundred in time: ${QSeq.fmt(need*1e3)} ms here. ${ratio<1?`This sweep is ${(1/ratio).toFixed(1)} times too fast, so lines read ${Math.abs(loss).toFixed(1)} dB low and appear ${wide.toFixed(1)} times wider than they are — the classic way to miss a spur and under-read a carrier.`:'This sweep is slow enough for the filters to settle, so the amplitudes can be believed.'} The noise floor follows the resolution bandwidth directly, ten decibels per decade, which is why a narrow resolution is the first thing to reach for when hunting a small signal — and why it is the last when you are in a hurry.`,
  plots:[plot('Sweep time and floor against resolution','Resolution bandwidth (log₁₀ Hz)','Value',[['Sweep time needed (log₁₀ s)',x,x.map(u=>L10(k*span/(10**u)**2))],['Noise floor (dBm/10)',x,x.map(u=>(-174+p.n+p.a+10*u)/10)],['Now',[L10(rbw)],[L10(need)],'dots']]),
-  plot('A line swept at this speed','Frequency from the line (kHz)','Level (dB)',[['True line',lin(-5*p.r,5*p.r,300),lin(-5*p.r,5*p.r,300).map(u=>-3*(u/p.r)**2)],['As displayed',lin(-5*p.r,5*p.r,300),lin(-5*p.r,5*p.r,300).map(u=>loss-3*(u/(p.r*wide))**2)]],{ymin:-40,ymax:3})]};});
+  plot('A line swept at this speed','Frequency from the line (kHz)','Level (dB)',[['True line',lin(-5*p.r,5*p.r,300),lin(-5*p.r,5*p.r,300).map(u=>-3.0103*(2*u/p.r)**2)],['As displayed',lin(-5*p.r,5*p.r,300),lin(-5*p.r,5*p.r,300).map(u=>loss-3.0103*(2*u/(p.r*wide))**2)]],{ymin:-40,ymax:3})]};});
 
 /* ---- 02 the mixer level that buys the most range ---------------------------------------------------- */
 E('dynamic-range','The mixer level that buys the most range','','Turn the attenuator down and the analyser distorts; turn it up and the signal sinks into the noise. There is one setting in the middle, and the analyser will not choose it for you.',
@@ -31,16 +32,17 @@ E('dynamic-range','The mixer level that buys the most range','','Turn the attenu
 
 /* ---- 03 filter shape and resolving two tones --------------------------------------------------------- */
 E('resolution-and-shape','Filter shape and telling two tones apart','','Two tones of equal size separate when they are a resolution bandwidth apart. A small tone beside a big one needs far more than that, and how much more is the shape factor of the filter.',
-'r:Resolution bandwidth (kHz):10:0.001:10000;k:Filter=Analogue, 4 poles (Gaussian)|Analogue, 5 poles|Digital (flat-topped);s:Separation of the tones (kHz):15:0.001:100000;d:The second tone is weaker by (dB):30:0:100;f:Centre frequency (MHz):1000:0.001:200000',
- p=>{const SF={'Analogue, 4 poles (Gaussian)':[4.6,2],'Analogue, 5 poles':[3.5,2],'Digital (flat-topped)':[1.1,6]}[p.k];
- const shape=SF[0],ordr=SF[1],rbw=p.r*1e3,s=p.s*1e3;
- const resp=o=>-3*Math.pow(Math.abs(2*o/rbw),Math.log(20)/Math.log(shape)+1.2);
- const atten=Math.abs(resp(s)),ok=atten>p.d+3;
- const needed=rbw*Math.pow(Math.max(p.d,3)/3,1/(Math.log(20)/Math.log(shape)+1.2));
+'r:Resolution bandwidth (kHz):10:0.001:10000;k:Filter=Analogue, 4 poles|Analogue, 5 poles|Digital (Gaussian)|Digital (flat-topped);s:Separation of the tones (kHz):15:0.001:100000;d:The second tone is weaker by (dB):30:0:100;f:Centre frequency (MHz):1000:0.001:200000',
+ p=>{// n synchronously tuned poles: 10 n log10(1 + a (2o/B)^2) with a = 2^(1/n) - 1; the digital filters are 3 dB (2o/B)^m
+ const np={'Analogue, 4 poles':4,'Analogue, 5 poles':5}[p.k],m=p.k==='Digital (Gaussian)'?2:Math.log(20)/Math.log(1.1),a=np?2**(1/np)-1:0;
+ const off=A=>np?Math.sqrt((10**(A/(10*np))-1)/a)/2:Math.pow(A/3.0103,1/m)/2;
+ const shape=2*off(60),rbw=p.r*1e3,s=p.s*1e3;
+ const resp=o=>np?-10*np*Math.log10(1+a*(2*o/rbw)**2):-3.0103*Math.pow(Math.abs(2*o/rbw),m);
+ const atten=Math.abs(resp(s)),needed=rbw*Math.max(1,off(p.d+3)),ok=s>=needed;
  const bw60=rbw*shape,x=lin(-3*Math.max(s,rbw),3*Math.max(s,rbw),500);
  const curve=o=>Math.max(resp(o),-110);
  return {metrics:[['Resolution bandwidth (kHz)',p.r],['Shape factor, 60 dB over 3 dB',shape],['Width 60 dB down (kHz)',bw60/1e3],['Skirt of the filter at the separation (dB)',-atten],['The weaker tone is visible',ok?'yes':'no: it is inside the skirt of the stronger one'],['Separation needed for this pair (kHz)',needed/1e3],['Resolution bandwidth that would do it (kHz)',p.r*s/Math.max(needed,1e-9)],['Two equal tones separate from (kHz)',p.r],['Sweep time penalty of that narrower filter (×)',(Math.max(needed,1e-9)/s)**2]],
- note:`Two equal tones separate when they are about one resolution bandwidth apart, and that is the easy case. A tone ${QSeq.fmt(p.d)} dB weaker has to clear the skirt of its neighbour, which for this filter is ${shape}:1 between the three and sixty decibel widths: ${ok?'here it clears it and can be seen':`here it does not, and only a narrower filter — about ${QSeq.fmt(p.r*s/Math.max(needed,1e-9))} kHz — will show it`}. ${p.k.startsWith('Digital')?'Digital filters have shape factors near one, which is most of the reason they replaced analogue ones.':'An analogue filter with few poles has gentle skirts, which is where the shape factor comes from.'}`,
+ note:`Two equal tones separate when they are about one resolution bandwidth apart, and that is the easy case. A tone ${QSeq.fmt(p.d)} dB weaker has to clear the skirt of its neighbour, which for this filter is ${shape.toFixed(1)}:1 between the three and sixty decibel widths: ${ok?'here it clears it and can be seen':`here it does not, and only a narrower filter — about ${QSeq.fmt(p.r*s/Math.max(needed,1e-9))} kHz — will show it`}. ${p.k==='Digital (flat-topped)'?'A flat-topped digital filter has a shape factor near one, at the price of a slower sweep.':p.k==='Digital (Gaussian)'?'A digital Gaussian filter has a shape factor of about 4.5, less than half that of the analogue ones it replaced.':'An analogue filter is a chain of a few simple resonators and has gentle skirts: about 13 to 1 with four poles and 10 to 1 with five.'}`,
  plots:[plot('The two tones through this filter','Frequency from the first tone (kHz)','Level (dB)',[['Strong tone',x.map(u=>u/1e3),x.map(u=>curve(u))],['Weak tone',x.map(u=>u/1e3),x.map(u=>Math.max(curve(u-s)-p.d,-110))],['Sum',x.map(u=>u/1e3),x.map(u=>Math.max(10*Math.log10(10**(curve(u)/10)+10**((curve(u-s)-p.d)/10)),-110))]],{ymin:-100,ymax:5}),
   plot('Skirt of the filter','Offset / resolution bandwidth','Attenuation (dB)',[['This filter',lin(0,6,200),lin(0,6,200).map(u=>Math.max(resp(u*rbw),-110))],['60 dB',[0,6],[-60,-60],'dash']],{ymin:-100,ymax:5})]};});
 
@@ -62,11 +64,11 @@ E('swept-or-fft','Swept filter or Fourier transform','','The two kinds of analys
 's:Span (MHz):10:0.000001:50000;r:Resolution bandwidth (kHz):1:0.0001:10000;S:Sample rate of the digitizer (MSa/s):100:0.1:50000;b:Bits of the digitizer:14:8:16;o:Overlap of the transforms (%):50:0:90;w:Window=Hann|Flat top|Blackman',
  p=>{const span=p.s*1e6,rbw=p.r*1e3,sw=2.5*span/(rbw*rbw);
  const nb={'Hann':1.5,'Flat top':3.77,'Blackman':1.73}[p.w],M=Math.pow(2,Math.ceil(Math.log2(nb*p.S*1e6/rbw)));
- const T=M/(p.S*1e6),fft=T*(1-p.o/100)*Math.max(1,span/(p.S*1e6/2)),faster=fft<sw;
+ const T=M/(p.S*1e6),fft=T*Math.max(1,Math.ceil(span/(p.S*1e6/2)-1e-9)),faster=fft<sw;
  const dr=6.02*p.b+1.76+10*Math.log10(M/2),rt=p.S*1e6/2;
- return {metrics:[['Sweep time of a swept analyser (ms)',sw*1e3],['Record length for a transform (points)',M],['Time one record covers (ms)',T*1e3],['Time for the transform measurement (ms)',fft*1e3],['Faster here',faster?'the transform':'the swept filter'],['Speed advantage (×)',faster?sw/fft:fft/sw],['Dynamic range of the transform (dB)',dr],['Widest span taken at once (MHz)',rt/1e6],['Noise bandwidth of this window (× the bin)',nb]],
+ return {metrics:[['Sweep time of a swept analyser (ms)',sw*1e3],['Record length for a transform (points)',M],['Time one record covers (ms)',T*1e3],['Time for the transform measurement (ms)',fft*1e3],['After that a new spectrum every (ms)',fft*(1-p.o/100)*1e3],['Faster here',faster?'the transform':'the swept filter'],['Speed advantage (×)',faster?sw/fft:fft/sw],['Dynamic range of the transform (dB)',dr],['Widest span taken at once (MHz)',rt/1e6],['Noise bandwidth of this window (× the bin)',nb]],
  note:`A swept analyser pays the square of the resolution in time; a transform pays only one over the resolution, because every bin is computed at once. ${faster?`Here the transform wins by ${(sw/fft).toFixed(0)} times, which is the usual answer at narrow resolution.`:'Here the sweep wins, because the span is far wider than the digitizer can take in one go and the transform has to step through it anyway.'} The swept instrument keeps two advantages: its span is limited only by its first mixer, and its dynamic range is set by that mixer rather than by a converter — ${dr.toFixed(0)} dB here for the transform, against a hundred or more for a good swept analyser.`,
- plots:[plot('Time against resolution','Resolution bandwidth (log₁₀ Hz)','Time (log₁₀ s)',[['Swept',lin(0,6,200),lin(0,6,200).map(u=>L10(2.5*span/(10**u)**2))],['Transform',lin(0,6,200),lin(0,6,200).map(u=>L10(Math.max(1,span/rt)*(1-p.o/100)*nb/(10**u)))],['Now',[L10(rbw)],[L10(faster?fft:sw)],'dots']]),
+ plots:[plot('Time against resolution','Resolution bandwidth (log₁₀ Hz)','Time (log₁₀ s)',[['Swept',lin(0,6,200),lin(0,6,200).map(u=>L10(2.5*span/(10**u)**2))],['Transform',lin(0,6,200),lin(0,6,200).map(u=>L10(Math.max(1,Math.ceil(span/rt-1e-9))*nb/(10**u)))],['Now',[L10(rbw)],[L10(faster?fft:sw)],'dots']]),
   plot('Dynamic range of the transform','Record length (log₁₀ points)','Range (dB)',[['At this converter',lin(8,20,200),lin(8,20,200).map(u=>6.02*p.b+1.76+10*Math.log10(2**u/2))],['Now',[Math.log10(M)],[dr],'dots']])]};});
 
 /* ---- 06 scattering parameters ----------------------------------------------------------------------------- */

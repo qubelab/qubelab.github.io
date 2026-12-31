@@ -2188,7 +2188,7 @@ A('inadequate-2d',{page:'nmr_2d',
 A('noesy',{page:'nmr_2d',
  try:'lengthen the mixing time and watch the indirect peak grow through spin diffusion.',
  ok:'A NOESY in the slow-tumbling regime, with the direct peak much stronger than the relayed one.',
- start:'A positive cross-relaxation rate, so cross peaks have the opposite sign to the diagonal: the small-molecule regime.',
+ start:'A NOESY in the slow-tumbling regime, with the direct peak much stronger than the relayed one.',
  rules:[
   ['A\u2013C cross / diagonal',(v,p,m)=>v>0.3*m['A\u2013B cross / diagonal'],'The long-distance peak is a large fraction of the short-distance one, which at this mixing time means spin diffusion: the magnetization has gone by way of the middle proton.'],
   ['A\u2013B cross / diagonal',v=>v<0.02,'Very weak cross peaks. Either the mixing time is short or the molecule is near the zero crossing, where the laboratory-frame NOE vanishes.'],
@@ -2198,9 +2198,9 @@ A('noesy',{page:'nmr_2d',
 A('roesy',{page:'nmr_2d',
  try:'slow the tumbling and watch the rotating-frame peaks keep their sign where NOESY would lose them.',
  ok:'Rotating-frame cross peaks, which stay negative at every tumbling rate.',
- start:'The rotating-frame rate is negative at every correlation time, which is the point of the experiment: a medium-sized molecule gives no NOESY peaks at all but good ROESY ones.',
+ start:'The rotating-frame rate is positive at every correlation time, which is the point of the experiment: a medium-sized molecule gives no NOESY peaks at all but good ROESY ones.',
  rules:[
-  ['Isolated-pair \u03c3(AB) (s\u207b\u00b9)',v=>v<0,'The rotating-frame rate is negative at every correlation time, which is the point of the experiment: a medium-sized molecule gives no NOESY peaks at all but good ROESY ones.'],
+  ['Isolated-pair \u03c3(AB) (s\u207b\u00b9)',v=>v>0,'The rotating-frame rate is positive at every correlation time, which is the point of the experiment: a medium-sized molecule gives no NOESY peaks at all but good ROESY ones.'],
   ['A\u2013B cross / diagonal',v=>Math.abs(v)<0.01,'Barely any transfer. The spin lock has to be long enough for the cross-relaxation to act, and here it is not.'],
   ['A\u2013C cross / diagonal',(v,p,m)=>v*m['A\u2013B cross / diagonal']<0,'The relayed peak has the opposite sign to the direct one, which is how ROESY distinguishes genuine contacts from relayed transfer. NOESY cannot do that.'],
   ['A\u2013B cross / diagonal',(v,p)=>p.tm>400,'A long spin lock. Sample heating and TOCSY transfer through couplings both grow with it, and the second can be mistaken for a contact.']]});
@@ -5785,7 +5785,7 @@ A('singlet-oxygen',{page:'photo_transfer',
  start:'Singlet oxygen travels only a couple of hundred nanometres before relaxing. In a cell that is a subcellular radius, which is why photodynamic damage is localized to wherever the sensitizer sits.',
  rules:[
   ['Singlet oxygen lifetime (\u00b5s)',v=>v>50,'A lifetime of tens of microseconds, which is what deuterated or aprotic solvents give: O-H stretches are the main acceptor for that energy, so removing them lengthens the life enormously.'],
-  ['Diffusion length in water, \u221a(6D\u03c4) (nm)',v=>v<200,'Singlet oxygen travels only a couple of hundred nanometres before relaxing. In a cell that is a subcellular radius, which is why photodynamic damage is localized to wherever the sensitizer sits.'],
+  ['Diffusion length in water, \u221a(6D\u03c4) (nm)',v=>v<250,'Singlet oxygen travels only a couple of hundred nanometres before relaxing. In a cell that is a subcellular radius, which is why photodynamic damage is localized to wherever the sensitizer sits.'],
   ['Singlet oxygen quantum yield',v=>v<0.2,'A poor singlet-oxygen yield. Either few triplets are formed, or oxygen is not catching them, or the quenching is physical rather than energy-transferring.'],
   ['Reacting or quenched by the target (%)',v=>v>50,'The target is intercepting most of the singlet oxygen, which is the working regime for photodynamic therapy and for any quantitative assay of it.']]});
 
@@ -8589,12 +8589,12 @@ A('thermal-expansion',{page:'solid_crystals',
 A('heat-conduction',{page:'solid_crystals',
  try:'switch to isotopically pure silicon and watch the conductivity rise.',
  ok:'148 W/mK at room temperature, limited by phonon-phonon scattering.',
- start:'A phonon mean free path of microns or more, far longer than any electron’s. That is why thin films and superlattices conduct heat so much worse than bulk, and why thermoelectrics are built from them.',
+ start:'148 W/mK at room temperature, limited by phonon-phonon scattering.',
  rules:[
   ['Resistance from isotopes and impurities (%)',v=>v>40,'Isotope and impurity scattering now dominates. Isotopically pure silicon-28 conducts heat appreciably better than the natural mixture, and in diamond the effect is dramatic: one per cent of carbon-13 costs tens of per cent of the conductivity.'],
   ['Resistance from surfaces (%)',v=>v>40,'Boundary scattering dominates, which is the low-temperature regime where the conductivity depends on the size of the crystal rather than on the material. Casimir worked that out, and it is why nanostructuring lowers thermal conductivity so effectively.'],
   ['Thermal conductivity (W per m and K)',(v,p,m)=>typeof m['Highest value over all temperatures']==='number'&&v>0.5*m['Highest value over all temperatures'],'Near the conductivity maximum, where boundary scattering is fading and umklapp scattering has not yet taken over. Every crystal has such a peak, usually somewhere near a twentieth of the Debye temperature.'],
-  ['Mean free path of the heat carriers',v=>typeof v==='string'&&(v.indexOf('\u00b5m')>=0||v.indexOf('mm')>=0),'A phonon mean free path of microns or more, far longer than any electron\u2019s. That is why thin films and superlattices conduct heat so much worse than bulk, and why thermoelectrics are built from them.']]});
+  ['Free path that half of the heat exceeds',v=>typeof v==='string'&&(v.indexOf('\u00b5m')>=0||v.indexOf('mm')>=0),'A phonon mean free path of microns or more, far longer than any electron\u2019s. That is why thin films and superlattices conduct heat so much worse than bulk, and why thermoelectrics are built from them.']]});
 
 A('crystal-slip',{page:'solid_crystals',
  try:'compare the force to move the dislocation with the force to shear the whole plane.',
@@ -9567,7 +9567,7 @@ A('pulse-shaping',{page:'instr_pulses',
  rules:[
   ['Highest side lobe (dB)',v=>v>-20,'The side lobes are barely twenty decibels down, so this pulse excites a long way from where you aimed it. That is what a sharp edge in time costs in frequency.'],
   ['Peak power, relative to a rectangle of the same area',v=>v>3,'A shaped pulse needs several times the peak power of a rectangle to do the same turning, and the amplifier has to supply it. Clean excitation is not free.'],
-  ['Bandwidth × length',v=>v>1,'The product of bandwidth and length is well above the limit a rectangle sets, which means this shape is buying its smoothness with bandwidth you may not have.'],
+  ['Bandwidth × length',v=>v>1.2,'The product of bandwidth and length is well above the limit a rectangle sets, which means this shape is buying its smoothness with bandwidth you may not have.'],
   ['Bandwidth at −3 dB (MHz)',v=>v>500,'Hundreds of megahertz of excitation bandwidth asks a great deal of the resonator and the amplifier, both of which are narrower than they look.']]});
 
 A('timing-jitter-sources',{page:'instr_pulses',
@@ -9902,9 +9902,9 @@ A('dynamic-range',{page:'instr_analysers',
   ['Dynamic range as set (dB)',v=>v<60,'Under sixty decibels of usable range as set, when the instrument could give more at the right attenuator setting.']]});
 
 A('resolution-and-shape',{page:'instr_analysers',
- try:'switch to a digital filter and watch the weak tone climb out of its neighbour’s skirt.',
+ try:'switch to the flat-topped digital filter and watch the weak tone climb out of its neighbour’s skirt.',
  ok:'The filter separates these two tones at this spacing and this level difference.',
- start:'A shape factor above three means gentle skirts, and gentle skirts hide small signals beside big ones however narrow the nominal bandwidth is.',
+ start:'The weaker tone is inside the skirt of the stronger one. A narrower filter, or one with a better shape factor, is the only way to see it. A shape factor above three means gentle skirts, and gentle skirts hide small signals beside big ones however narrow the nominal bandwidth is.',
  rules:[
   ['The weaker tone is visible',v=>typeof v==='string'&&v.indexOf('no')===0,'The weaker tone is inside the skirt of the stronger one. A narrower filter, or one with a better shape factor, is the only way to see it.'],
   ['Shape factor, 60 dB over 3 dB',v=>v>3,'A shape factor above three means gentle skirts, and gentle skirts hide small signals beside big ones however narrow the nominal bandwidth is.'],
@@ -10025,10 +10025,10 @@ A('magnetic-shielding',{page:'instr_shielding',
 A('mains-hum',{page:'instr_shielding',
  try:'swap the balance of magnetic and capacitive pickup and watch which harmonic leads.',
  ok:'The hum sits far enough below the signal to leave alone.',
- start:'The hum is within twenty decibels of the signal. Averaging will not help: it is locked to the mains and adds coherently, shot after shot. Averaging is doing nothing here, which is the signature of coherent interference rather than noise. Either break the lock to the mains or remove the route.',
+ start:'The hum is within twenty decibels of the signal. Find the route before you average: at this level it shapes the baseline of every trace. Averaging is doing nothing here, because every sweep starts at the same point of the mains cycle. Change the repetition rate a little, or remove the route.',
  rules:[
-  ['Signal to hum (dB)',v=>v<20,'The hum is within twenty decibels of the signal. Averaging will not help: it is locked to the mains and adds coherently, shot after shot.'],
-  ['Averaging helps',v=>typeof v==='string'&&v.indexOf('no')===0,'Averaging is doing nothing here, which is the signature of coherent interference rather than noise. Either break the lock to the mains or remove the route.'],
+  ['Signal to hum (dB)',v=>v<20,'The hum is within twenty decibels of the signal. Find the route before you average: at this level it shapes the baseline of every trace.'],
+  ['Averaging helps',v=>typeof v==='string'&&v.indexOf('no: every')===0,'Averaging is doing nothing here, because every sweep starts at the same point of the mains cycle. Change the repetition rate a little, or remove the route.'],
   ['Strongest harmonic',v=>v>2,'The strongest line is a harmonic rather than the fundamental, which points at the power lead or a rectifier rather than at a loop or a stray wire.'],
   ['Notch cost at the signal frequency (dB)',v=>v>.2,'The notch is taking a measurable bite out of the signal as well as the hum, and it rings for a long time after every pulse.']]});
 
@@ -10065,10 +10065,10 @@ A('cable-crosstalk',{page:'instr_shielding',
 A('power-line-filtering',{page:'instr_shielding',
  try:'push the frequency past the self-resonance and watch the filter stop working.',
  ok:'The filter is doing its job at this frequency and the leakage current is within the limit.',
- start:'Under twenty decibels of common-mode attenuation. A filter is a deliberate mismatch, and it works only while the choke is large compared with the capacitors.',
+ start:'The filter is doing its job at this frequency and the leakage current is within the limit.',
  rules:[
   ['Within the leakage limit',v=>typeof v==='string'&&v.indexOf('no')===0,'The capacitors to earth leak more current than is allowed. That is a safety limit rather than an electrical one, and it is why you cannot simply fit a bigger one.'],
-  ['Common-mode attenuation (dB)',v=>v<20,'Under twenty decibels of common-mode attenuation. A filter is a deliberate mismatch, and it works only while the choke is large compared with the capacitors.'],
+  ['Common-mode attenuation (dB)',v=>v<20,'Under twenty decibels of common-mode attenuation. A filter is a deliberate mismatch, and it needs a large choke in series with a small impedance to earth.'],
   ['Self-resonance of the choke (MHz)',v=>v<1,'The choke self-resonates below a megahertz, so above that it is a capacitor and the filter has stopped filtering. Every filter has such a frequency; this one is low.'],
   ['At its ninth harmonic (dB)',v=>v<30,'The filter does little at the ninth harmonic of the switching frequency, which is exactly where a switching supply is loudest.']]});
 
@@ -10133,11 +10133,12 @@ A('duty-and-heat',{page:'instr_spectrometer',
   ['Length of a π/2 pulse (ns)',v=>v>100,'A hundred nanoseconds for a ninety-degree pulse means an excitation bandwidth of a few megahertz, which is narrow for most spectra.']]});
 
 A('detection-and-cycling',{page:'instr_spectrometer',
- try:'turn on a phase cycle with the receiver following the pulse and watch the image vanish.',
+ try:'turn on a phase cycle of four steps with the receiver following the pulse and watch the image vanish.',
  ok:'The detection is clean: image and offset are both well below the signal.',
  start:'With a single step there is no cycle, so the detector offset and the image stay exactly as the hardware leaves them.',
  rules:[
-  ['Cycle removes the offset',v=>typeof v==='string'&&v.indexOf('no')===0,'With a single step there is no cycle, so the detector offset and the image stay exactly as the hardware leaves them.'],
+  ['Cycle removes the offset',v=>typeof v==='string'&&v.indexOf('no: without')===0,'The receiver does not follow the pulse, so the signal cancels and the offset stays. Let the receiver phase step with the pulse phase.'],
+  ['Cycle removes the offset',v=>typeof v==='string'&&v.indexOf('no: a single')===0,'With a single step there is no cycle, so the detector offset and the image stay exactly as the hardware leaves them.'],
   ['Image suppression in all (dB)',v=>v<30,'Under thirty decibels of image suppression puts a mirror excitation on the wrong side of the carrier. A cycle fixes in software what trimming never quite fixes in hardware.'],
   ['Signal inside the detection bandwidth',v=>typeof v==='string'&&v.indexOf('no')===0,'The signal lies outside the detection bandwidth and will fold back to a wrong offset, whatever the cycling does.'],
   ['Time cost of the cycle (×)',v=>v>8,'A cycle of eight steps or more multiplies the experiment time by the same factor, which is worth weighing against what it actually removes.']]});

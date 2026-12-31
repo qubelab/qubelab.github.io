@@ -121,6 +121,7 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
   ok('a Blackman window leaks far less',q(id,{w:'Blackman'},'Highest side lobe')<-50);
   ok('a flat top window reads amplitude correctly',Math.abs(q(id,{w:'Flat top'},'Worst amplitude error'))<.1);
   ok('a longer record separates closer tones',q(id,{M:65536},'Resolution bandwidth')<q(id,{M:4096},'Resolution bandwidth'));
+  near('the floor is the signal to noise plus the processing gain',q(id,{b:8,M:4096,w:'None (rectangle)'},'Noise floor from the converter'),-(49.93+10*Math.log10(2048)),.1);
   ok('more bits lower the floor',q(id,{b:12},'Noise floor from the converter')<q(id,{b:8},'Noise floor from the converter'));});
 
  /* ---- pulse generation ------------------------------------------------------------------------ */
@@ -136,7 +137,8 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
  T('pulse-shaping',id=>{
   rel('a rectangle has area A times width',q(id,{k:'Rectangular',w:100,A:1},'Area of the pulse (V ns)'),100,.02);
   rel('a rectangle is the reference energy',q(id,{k:'Rectangular'},'Energy, relative to a rectangle of the same height'),1,.02);
-  near('a rectangle has bandwidth times length near 0.44',q(id,{k:'Rectangular',w:100},'Bandwidth × length'),.44,.08);
+  near('a rectangle has bandwidth times length of 0.886',q(id,{k:'Rectangular',w:100},'Bandwidth × length'),.8859,.002);
+  near('a carrier does not change the bandwidth',q(id,{k:'Rectangular',w:100,f:100},'Bandwidth × length'),.8859,.002);
   ok('a Gaussian has no side lobes worth the name',q(id,{k:'Gaussian'},'Highest side lobe (dB)')<-30);
   ok('a rectangle leaks at 13 dB',Math.abs(q(id,{k:'Rectangular'},'Highest side lobe (dB)')+13.3)<1.5);
   rel('a rectangle nulls at 1 / T',q(id,{k:'Rectangular',w:100},'First null of the spectrum (MHz)'),1e3/100,.05);
@@ -165,6 +167,7 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
   rel('the time constant is one over two pi times the corner',q(id,{f:10},'Time constant of the coupling (µs)'),1e6/(TAU*10),1e-6);
   ok('a lower corner droops less',q(id,{f:.1},'Droop over the pulse (%)')<q(id,{f:100},'Droop over the pulse (%)'));
   rel('average power is peak times duty',q(id,{P:100,w:10,R:1000},'Average power (W)'),100*10e-6*1000,1e-6);
+  near('a slow coupling puts the baseline at minus amplitude times duty',q(id,{w:100,R:2500,f:.001,A:1},'Baseline between pulses (mV)'),-250,.5);
   ok('the baseline sits below zero between pulses',q(id,{w:10,R:1000},'Baseline between pulses (mV)')<=0);});
 
  T('levels-and-termination',id=>{
@@ -203,6 +206,8 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
   ok('more points take longer',q(id,{n:1024},'Time for the whole experiment (s)')>q(id,{n:256},'Time for the whole experiment (s)'));});
 
  T('edge-rate-and-emission',id=>{
+  rel('below the knee a harmonic is 2A over πn',q(id,{A:3.3,R:10,f:100,t:1},'Amplitude of that harmonic on the line (mV)'),2e3*3.3/(PI*10),1e-6);
+  rel('far away the electric field is c times the magnetic field',q(id,{d:100},'Electric field at the victim (µV/m)')*1e-6/(q(id,{d:100},'Magnetic field at the victim (nT)')*1e-9),299792458,.02);
   rel('the knee is one over π times the rise',q(id,{t:1},'Knee frequency, 1 / π t_r (MHz)'),1/(PI*1e-9)/1e6,1e-6);
   ok('a slower edge lowers the knee',q(id,{t:10},'Knee frequency, 1 / π t_r (MHz)')<q(id,{t:1},'Knee frequency, 1 / π t_r (MHz)'));
   rel('the loop area is a quarter of the length squared',q(id,{l:50},'Area of the loop (cm²)'),50*50/400,1e-6);
@@ -279,6 +284,8 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
   rel('the ghost delay is one over the ripple spacing',q(id,{s:20},'Delay of the ghost (ns)'),1/(20e6)*1e9,.05);
   ok('a finer ripple puts the ghost further out',q(id,{s:5},'Delay of the ghost (ns)')>q(id,{s:50},'Delay of the ghost (ns)'));
   ok('a ghost inside the pulse is reported as such',s(id,{s:100,w:50},'Ghost falls inside the pulse').length>1);
+  rel('a ripple of m is a pair of echoes of m / 2',q(id,{r:.5},'Ghost pulse, below the main one (dB)'),20*Math.log10((10**.025-1)/4),1e-6);
+  rel('group delay ripple times its period is a phase in radians',q(id,{g:.5,s:20},'Phase error from the group delay ripple (°)'),.01*180/PI,1e-6);
   ok('ripple costs flip-angle accuracy',q(id,{r:2},'Flip-angle error from the ripple (%)')>q(id,{r:.1},'Flip-angle error from the ripple (%)'));});
 
  T('harmonics-and-filtering',id=>{
@@ -301,6 +308,7 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
  T('amplifier-recovery',id=>{
   rel('the level reaching the stage is the pulse less the blanking',q(id,{P:60,b:40},'Level reaching the stage (dBm)'),20,1e-9);
   rel('overload is that above saturation',q(id,{P:60,s:10,b:40},'Overload above saturation (dB)'),10,1e-9);
+  {const b=q(id,{},'Blanking needed to recover in half the dead time (dB)');rel('that blanking does what it says',q(id,{b},'Time to settle inside your tolerance (µs)'),1,.02);}
   ok('more blanking recovers sooner',q(id,{b:60},'Time to settle inside your tolerance (µs)')<q(id,{b:20},'Time to settle inside your tolerance (µs)'));
   ok('a longer dead time fits the recovery',s(id,{d:100},'Fits in the dead time').indexOf('yes')===0);
   ok('and a short one does not',s(id,{d:.01,b:0},'Fits in the dead time').indexOf('no')===0);
@@ -344,7 +352,8 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
   ok('a smaller temperature coefficient drifts less with the room',q(id,{t:.01},'Frequency error from the temperature change (fractional)')<q(id,{t:5},'Frequency error from the temperature change (fractional)'));});
 
  T('pll-loop',id=>{
-  rel('the division ratio is the output over the reference',q(id,{r:100,o:10000},'Division ratio'),100,1e-9);
+  rel('the noise ratio is the output over the reference',q(id,{r:100,o:10000},'Output / reference frequency'),100,1e-9);
+  rel('the divider is the output over the comparison frequency',q(id,{c:10,o:10000},'Divider in the loop (output / comparison frequency)'),1000,1e-9);
   rel('and the noise rises twenty log of it',q(id,{r:100,o:10000},'Noise multiplication (dB)'),40,1e-9);
   ok('inside the loop you get the multiplied reference',Math.abs(q(id,{f:1,n:-150,o:10000,r:100},'Reference contributes (dBc/Hz)')-(-150+40))<1);
   ok('outside the loop you get the oscillator',q(id,{f:10000},'Oscillator contributes (dBc/Hz)')>q(id,{f:10000},'Reference contributes (dBc/Hz)'));
@@ -420,7 +429,8 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
   rel('the floor follows the resolution bandwidth',q(id,{r:10,n:20,a:10},'Displayed noise floor (dBm)'),-174+20+10+10*Math.log10(1e4),.01);
   rel('a tenth of the bandwidth is ten decibels lower',q(id,{r:10},'Noise floor if the resolution were ten times narrower (dBm)'),q(id,{r:10},'Displayed noise floor (dBm)')-10,.01);
   ok('a hurried sweep reads low',q(id,{u:'Set by hand',t:1,s:100,r:10},'Amplitude error from sweeping too fast (dB)')<-3);
-  near('a coupled sweep reads correctly',q(id,{u:'Coupled automatically'},'Amplitude error from sweeping too fast (dB)'),-3.01,.1);
+  near('a coupled sweep reads correctly',q(id,{u:'Coupled automatically'},'Amplitude error from sweeping too fast (dB)'),-.067,.005);
+  near('a sweep of one resolution bandwidth squared per second reads 0.39 dB low',q(id,{u:'Set by hand',t:100,s:10,r:10,v:10},'Amplitude error from sweeping too fast (dB)'),-.387,.005);
   rel('the cells across the span are the span over the resolution',q(id,{s:10,r:10},'Resolution cells across the span'),1000,1e-6);});
 
  T('dynamic-range',id=>{
@@ -433,9 +443,12 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
   ok('a narrower resolution buys range',q(id,{r:.1},'Best dynamic range (dB)')>q(id,{r:100},'Best dynamic range (dB)'));});
 
  T('resolution-and-shape',id=>{
-  rel('the sixty decibel width is the shape factor times the resolution',q(id,{r:10,k:'Analogue, 4 poles (Gaussian)'},'Width 60 dB down (kHz)'),46,1e-6);
+  rel('four poles have a shape factor of 12.7',q(id,{r:10,k:'Analogue, 4 poles'},'Width 60 dB down (kHz)'),127.2,.002);
+  rel('five poles have a shape factor of 10',q(id,{r:10,k:'Analogue, 5 poles'},'Shape factor, 60 dB over 3 dB'),9.99,.002);
+  rel('a Gaussian has a shape factor of 4.46',q(id,{r:10,k:'Digital (Gaussian)'},'Shape factor, 60 dB over 3 dB'),4.465,.002);
+  near('the skirt meets 60 dB at half that width',q(id,{r:10,k:'Digital (Gaussian)',s:22.32},'Skirt of the filter at the separation (dB)'),-60,.1);
   ok('a digital filter has a shape factor near one',q(id,{k:'Digital (flat-topped)'},'Shape factor, 60 dB over 3 dB')<1.5);
-  ok('and it resolves a weak neighbour that an analogue one hides',q(id,{k:'Digital (flat-topped)',s:15,d:40},'Skirt of the filter at the separation (dB)')<q(id,{k:'Analogue, 4 poles (Gaussian)',s:15,d:40},'Skirt of the filter at the separation (dB)'));
+  ok('and it resolves a weak neighbour that an analogue one hides',q(id,{k:'Digital (flat-topped)',s:15,d:40},'Skirt of the filter at the separation (dB)')<q(id,{k:'Analogue, 4 poles',s:15,d:40},'Skirt of the filter at the separation (dB)'));
   rel('two equal tones separate at the resolution bandwidth',q(id,{r:10},'Two equal tones separate from (kHz)'),10,1e-9);
   ok('a weaker tone needs more separation',q(id,{d:60},'Separation needed for this pair (kHz)')>q(id,{d:3},'Separation needed for this pair (kHz)'));
   ok('a closer pair is harder',s(id,{s:1,d:60},'The weaker tone is visible').indexOf('no')===0);});
@@ -450,6 +463,7 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
   ok('more averages scatter less',q(id,{n:10000},'Scatter of the reading (dB)')<q(id,{n:2},'Scatter of the reading (dB)'));});
 
  T('swept-or-fft',id=>{
+  ok('one spectrum takes at least one record',q(id,{o:90},'Time for the transform measurement (ms)')>=q(id,{o:90},'Time one record covers (ms)'));
   rel('the swept time is the span over the square of the resolution',q(id,{s:10,r:1},'Sweep time of a swept analyser (ms)'),2.5*10e6/1e6*1e3,1e-6);
   ok('the record length is a power of two',Math.abs(Math.log2(q(id,{},'Record length for a transform (points)'))%1)<1e-9);
   ok('a transform wins at narrow resolution',s(id,{r:.01,s:1},'Faster here').indexOf('transform')>=0);
@@ -533,6 +547,8 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
 
  T('magnetic-shielding',id=>{
   rel('one shell gives one plus mu t over D',q(id,{d:100,t:1,m:20000,n:1},'Shielding factor of one shell'),1+20000*1e-3/.1,1e-6);
+  near('at a tenth of a hertz eddy currents add nothing',q(id,{f:.1},'Extra from eddy currents at this frequency (dB)'),0,.01);
+  ok('at a kilohertz they do',q(id,{f:1000},'Extra from eddy currents at this frequency (dB)')>20);
   ok('nesting multiplies',q(id,{n:3},'Shielding factor in all')>q(id,{n:1},'Shielding factor in all'));
   ok('and beats thickening one shell',q(id,{n:2,t:1},'Shielding factor in all')>q(id,{n:1,t:2},'Shielding factor in all'));
   rel('the field inside is the field outside over the factor',q(id,{B:50},'Field inside (nT)'),50e-6/q(id,{B:50},'Shielding factor in all')*1e9,.02);
@@ -544,6 +560,8 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
   ok('the fundamental is the largest when pickup dominates',q(id,{m:100,c:5,h:0},'Strongest harmonic')===1);
   ok('magnetic pickup is named as the route',s(id,{m:100,c:1,h:0},'Where it is coming from').indexOf('magnetic')===0);
   ok('capacitive pickup is named too',s(id,{m:1,c:100,h:0},'Where it is coming from').indexOf('capacitive')===0);
+  near('no harmonics in the supply, none in the hum',q(id,{h:0},'Third harmonic (µV)'),0,1e-12);
+  ok('hum averages away when the sweeps are not locked to the mains',q(id,{r:33.7,a:1000},'After averaging, hum left (µV)')<.02*q(id,{},'Total hum (µV)'));
   ok('averaging does not help a coherent interferer',s(id,{a:100000},'Averaging helps').indexOf('no')===0);
   ok('and the hum left is unchanged by it',Math.abs(q(id,{a:1},'After averaging, hum left (µV)')-q(id,{a:100000},'After averaging, hum left (µV)'))<1e-9);
   ok('a notch at the fundamental lowers the total',q(id,{n:'At the fundamental'},'Total hum (µV)')<q(id,{n:'None'},'Total hum (µV)'));
@@ -579,7 +597,8 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
   rel('the choke impedance is two pi f L',q(id,{c:1,f:100},'Impedance of the choke (Ω)'),TAU*100e3*1e-3,1e-6);
   rel('its parasitic capacitance is a reactance',q(id,{p:10,f:100},'Its parasitic capacitance at this frequency (Ω)'),1/(TAU*100e3*10e-12),1e-6);
   rel('self-resonance is one over root LC',q(id,{c:1,p:10},'Self-resonance of the choke (MHz)'),1/(TAU*Math.sqrt(1e-3*10e-12))/1e6,1e-6);
-  ok('above resonance the filter stops working',q(id,{f:1e6},'Common-mode attenuation (dB)')<q(id,{f:1e3},'Common-mode attenuation (dB)')+60);
+  ok('above resonance the filter stops working',q(id,{f:1e6},'Common-mode attenuation (dB)')<q(id,{f:1e3},'Common-mode attenuation (dB)')-20);
+  near('insertion loss between 25 Ω and 25 Ω',q(id,{},'Common-mode attenuation (dB)'),22,.5);
   rel('leakage current is two pi f C V',q(id,{y:4.7},'Leakage current to earth (mA)'),TAU*50*2*4.7e-9*230*1e3,1e-6);
   ok('too much capacitance to earth fails the limit',s(id,{y:500},'Within the leakage limit').indexOf('no')===0);
   ok('a bigger choke attenuates more',q(id,{c:10,f:10},'Common-mode attenuation (dB)')>q(id,{c:.1,f:10},'Common-mode attenuation (dB)'));});
@@ -642,6 +661,7 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
 
  T('detection-and-cycling',id=>{
   ok('imbalance leaves an image',q(id,{a:5,f:5,n:1},'Image suppression in all (dB)')<40);
+  near('two steps leave the image',q(id,{n:2,r:'Yes'},'Extra from the phase cycle (dB)'),0,1e-9);
   ok('a cycle improves it when the receiver follows',q(id,{n:4,r:'Yes'},'Image suppression in all (dB)')>q(id,{n:1,r:'Yes'},'Image suppression in all (dB)'));
   ok('and does nothing when it does not',Math.abs(q(id,{n:4,r:'No'},'Extra from the phase cycle (dB)'))<1e-9);
   rel('the image level is the suppression below the signal',q(id,{},'Image level relative to the signal (dB)'),-q(id,{},'Image suppression in all (dB)'),1e-6);
@@ -652,6 +672,7 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
  T('digitiser-settings',id=>{
   rel('the step is full scale over two to the bits',q(id,{b:12,r:1},'Least significant bit (µV)'),1/4096*1e6,1e-6);
   rel('quantization noise is the step over root twelve',q(id,{b:12,r:1},'Quantization noise (mV rms)'),1/4096/Math.sqrt(12)*1e3,1e-6);
+  rel('receiver noise in steps',q(id,{n:5,b:12,r:1},'Receiver noise in least significant bits'),5e-3*4096,1e-6);
   ok('a well dithered converter is reported as such',s(id,{n:5,b:12},'Dithered properly').indexOf('yes')===0);
   ok('and an undithered one is not',s(id,{n:1e-3,b:8},'Dithered properly').indexOf('no')===0);
   rel('averaging adds ten log of the shots',q(id,{a:1000,m:'No'},'After averaging (dB)'),q(id,{a:1,m:'No'},'Signal to noise in one shot (dB)')+30,.02);

@@ -13,7 +13,7 @@ A pulse generator is a voltage source behind an output resistor, and its dial is
 - Says nothing about what the generator does when its output is shorted.
 #pulse-shaping
 Length and bandwidth are tied together: their product is of order one for every shape, and shaping only decides how the energy outside the main lobe is arranged. A rectangle has side lobes 13 decibels down that fall as one over frequency; a Gaussian has none at all, at the price of needing more amplitude for the same area. For a spin, the area is what matters and the spectrum is what it excites.
-= Δf\,Δt ≈ 0.44 || Bandwidth times length
+= Δf\,Δt = 0.886 || Full bandwidth at −3 dB times length, rectangle
 = S(f) = A T \,\text{sinc}(f T) || Spectrum of a rectangle
 = θ = γ \int B_1(t)\,\text{d}t || Flip angle from the area
 @ harris1978 smith1997 horowitz2015
@@ -103,7 +103,7 @@ A sequencer has a clock, and every edge lands on one of its ticks: delays come i
 The spectrum of a pulse train falls as one over frequency up to the knee at one over π times the rise time, and faster above it, so a fast edge is loud over a bandwidth it never needed. The current has to return somewhere, and the loop it makes radiates in proportion to its area. Slowing the edge to the slowest the logic tolerates, and routing the return beside the signal, are both free.
 = f_\text{knee} = \frac{1}{π t_r} || Where the spectrum turns over
 = E = 1.3·10^{-14}\,\frac{I A f^2}{r} || Field of a small current loop
-= A_n = 2AD\,|\text{sinc}(n D)| || Harmonics of a pulse train
+= A_n ≤ \frac{2A}{π n}\,\text{min}(1,\frac{f_\text{knee}}{f}) || Harmonics of a pulse train, envelope
 @ ott2009 johnson1993 harris1978
 ? How much a trigger line radiates, and at which frequencies.
 + Identifies the two free cures: a slower edge and a smaller loop.

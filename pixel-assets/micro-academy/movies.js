@@ -82,18 +82,20 @@ E('linking-frame-to-frame','Joining spots into tracks','','Each spot in one fram
   lost+=A.length-got.size;}
  const total=right+wrong+lost;
  const meanSep=side/Math.sqrt(m),ratio=Math.sqrt(2*p.D*p.dt)/meanSep;
- const sweep=lin(.05,3,20),curve=sweep.map(q=>{let rr=0,ww=0;
+ const sweep=lin(.05,3,20),both=sweep.map(q=>{let rr=0,ww=0;
   for(let f=0;f+1<p.fr;f++){const A=det[f],B=det[f+1],links=linkFrames(A.map(z=>[z[0],z[1]]),B.map(z=>[z[0],z[1]]),q/px);
    for(const [i,j] of links){if(A[i][2]===B[j][2])rr++;else ww++;}}
-  return 100*rr/Math.max(1,rr+ww);});
+  return [100*rr/Math.max(1,rr+ww),100*rr/Math.max(1,m*(p.fr-1))];}),curve=both.map(v=>v[0]),
+  /* a small step makes few wrong links but loses many right ones, so the best step finds the most right links */
+  found=both.map(v=>v[1]);
  return {metrics:[['Molecules in the field',m],['Typical step between frames (µm)',Math.sqrt(2*p.D*p.dt)],
   ['Typical distance between molecules (µm)',meanSep],['Step divided by that distance',ratio],
   ['Links made correctly',right],['Links made wrongly',wrong],['Spots left unlinked',lost],
   ['Share of links that are right (%)',100*right/Math.max(1,right+wrong)],
-  ['Largest step allowed (µm)',p.maxD],['Best largest step here (µm)',sweep[curve.reduce((a,v,i)=>curve[i]>curve[a]?i:a,0)]],
+  ['Largest step allowed (µm)',p.maxD],['Best largest step here (µm)',sweep[found.reduce((a,v,i)=>found[i]>found[a]?i:a,0)]],
   ['Localisation error (nm)',loc*p.px]],
  note:'Linking is an assignment problem: the usual solution matches every spot to its nearest free partner within a maximum step, which the linear assignment method solves globally rather than greedily. Both work while the typical step is much smaller than the distance between molecules; when that ratio approaches one, tracks swap partners and no algorithm can tell which is which. The answer is to dilute the sample, to image faster, or to accept shorter tracks, and never to raise the maximum step in the hope of longer ones.',
- plots:[plot('Correct links against the largest step allowed','Largest step allowed (µm)','Share of links that are right (%)',[['Links',sweep,curve],['Typical step',[Math.sqrt(2*p.D*p.dt),Math.sqrt(2*p.D*p.dt)],[0,100],'dash'],['Used here',[p.maxD,p.maxD],[0,100],'dash']],{ymin:0}),
+ plots:[plot('Correct links against the largest step allowed','Largest step allowed (µm)','Share (%)',[['Links made that are right',sweep,curve],['True steps that are found',sweep,found],['Typical step',[Math.sqrt(2*p.D*p.dt),Math.sqrt(2*p.D*p.dt)],[0,100],'dash'],['Used here',[p.maxD,p.maxD],[0,100],'dash']],{ymin:0}),
   plot('The true paths','x (µm)','y (µm)',(()=>idx(Math.min(m,8)).map(i=>['Molecule '+(i+1),truth.map(fr=>fr[i][1]*px),truth.map(fr=>fr[i][0]*px)]))(),{})]};});
 
 E('gap-closing','Blinking, missed frames and gaps','','A molecule that is missed in one frame breaks its track in two. Allowing a gap repairs it, at the risk of joining two different molecules.',
