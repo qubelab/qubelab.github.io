@@ -82,7 +82,7 @@ Children of relatives carry more pairs of identical copies, measured by the inbr
 = F = \sum (\frac{1}{2})^{n} || Coefficient from a pedigree
 = F_{t+2} = \frac{1}{4}(1+2F_{t+1}+F_t) || Repeated pairing of brother and sister
 = P = q^2+Fq(1-q) || Risk for an inbred child
-= \text{load} = 1-e^{-BF} || Effect of the hidden harmful alleles
+= \text{load} = 1-e^{-BF} || Effect of the hidden harmful alleles, with B the number in one set of chromosomes, half of what a person carries
 @ wrightf mortonload bittles charlesworth
 ? The risk for a child of related parents compared with the general population.
 + Shows that rare alleles are affected most.

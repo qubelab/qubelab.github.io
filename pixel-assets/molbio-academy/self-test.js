@@ -167,7 +167,7 @@ require('../spin-academy/academy-test.js')(__dirname,['dna','expression','protei
  T('quantitative-traits',()=>{const [vg,ex,h2,S,R]=M('quantitative-traits',{n:20,a:1,p:.5,e:3,N:20000},'Genetic variance','Expected genetic variance','Heritability','Selection differential','Answer in the next generation');
   near('2 n p q a²',vg,ex,.06);near('R = h² S',R,h2*S,1e-6);near('Expected variance 2 × 20 × 0.25',ex,10,1e-9);});
  T('inbreeding',()=>{const [F,r]=M('inbreeding',{r:'First cousins',q:.01,n:1},'Inbreeding coefficient','Times higher');near('F = 1/16 for first cousins',F,1/16,1e-9);near('(q² + Fq(1−q))/q²',r,(1e-4+1/16*.01*.99)/1e-4,1e-6);
-  near('F = 1/4 for brother and sister',M('inbreeding',{r:'Brother and sister',n:1},'Inbreeding coefficient')[0],.25,1e-9);
+  near('1.5 hidden alleles per person show up in 4.6 % of children of first cousins',M('inbreeding',{r:'First cousins',n:1,L:1.5},'Chance of showing')[0],100*(1-Math.exp(-1.5/32)),1e-6);near('F = 1/4 for brother and sister',M('inbreeding',{r:'Brother and sister',n:1},'Inbreeding coefficient')[0],.25,1e-9);
   near('No relationship, no extra risk',M('inbreeding',{r:'Unrelated',n:1},'Times higher')[0],1,1e-9);});
  T('inbreeding',()=>{near('Brother and sister, second generation: 3/8',M('inbreeding',{r:'Brother and sister',n:2},'Inbreeding coefficient')[0],3/8,1e-9);});
  T('coalescent-diversity',()=>{const [th,pi,t2,S]=M('coalescent-diversity',{N:10000,u:-8,L:1000,n:20,b:0},'θ = 4 N u','Expected differences between','Time back to the common ancestor of two','Variable positions expected');

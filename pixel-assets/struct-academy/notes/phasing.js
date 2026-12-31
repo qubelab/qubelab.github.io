@@ -31,7 +31,7 @@ Soaking a heavy atom into a crystal changes every amplitude a little, and the pa
 ? The expected change in the amplitudes, the noise it must beat, and the phase error that follows.
 + Puts a number on whether a derivative is worth collecting.
 + Treats non-isomorphism as noise, which is how it behaves.
-- Phases are summarised by one figure of merit instead of a full probability.
+- Phases are summarised by one figure of merit; with a single derivative two phases fit equally well, which caps it at 0.64.
 - Only the overall signal is modelled, not reflection-by-reflection phasing.
 #anomalous-scattering
 Close to an absorption edge an atom scatters partly out of step with the others, and the scattering factor gains a real and an imaginary correction. The imaginary part breaks Friedel's law, so a reflection and its opposite differ by a small amount that carries phase information, and the real part changes the amplitudes between wavelengths. Selenium placed in methionine is the usual choice, giving a few percent difference at the peak wavelength, and because the difference is so small the data must be measured many times and from the same crystal. The same method with sulfur alone, at long wavelength, works for well ordered crystals.

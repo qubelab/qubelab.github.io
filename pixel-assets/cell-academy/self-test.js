@@ -288,13 +288,13 @@ require('../spin-academy/academy-test.js')(__dirname,['membranes','channels','ex
   near('The sodium pump takes its stated share',pump,used*0.4,.01);
   ok('The pool lasts only seconds',life>0.1&&life<30);
   ok('Supply covers demand, %',keep>50);});
- T('photosynthesis-light-reactions',()=>{const [E,abs,pairs,o2,nadph,prot,atp,ratio,want,eff]=M('photosynthesis-light-reactions',{I:500,A:50,a:85,q:8,p:1.5,c:4.67,l:680},'Energy of one mole of photons','Photons absorbed','Electron pairs moved','Oxygen released','NADPH made','Protons pumped','ATP made','ATP per NADPH','ATP per NADPH wanted','Energy stored as a share');
+ T('photosynthesis-light-reactions',()=>{const [E,abs,pairs,o2,nadph,prot,atp,ratio,want,eff]=M('photosynthesis-light-reactions',{I:500,A:50,a:85,q:8,p:1.5,c:4.67,l:680},'Energy of one mole of photons','Photons absorbed','Electron pairs moved','Oxygen released','NADPH made','Protons pumped','ATP made','ATP per NADPH','ATP per NADPH wanted','Energy kept in NADPH');
   near('N_A h c/λ at 680 nm, kJ',E,6.02214076e23*6.62607015e-34*2.99792458e8/680e-9*1e-3,.01);
   near('Photons absorbed = light × area × absorption, µmol/s',abs,500*50e-4*0.85,.01);
   near('Eight photons per oxygen, nmol/s',o2,abs*1e3/8,.02);
   near('ATP per NADPH',ratio,atp/nadph,1e-6);
   ok('Linear flow gives about 1.3 ATP per NADPH, short of what is wanted',ratio>1.1&&ratio<1.6&&ratio<want);
-  ok('About a third of the absorbed light is stored, %',eff>15&&eff<50);});
+  ok('About a third of the absorbed light ends up in NADPH, %',eff>15&&eff<50);});
  T('oxygen-supply-limit',()=>{const [surf,centre,Rmax,krogh,used,anox]=M('oxygen-supply-limit',{c:100,M:20,D:2000,R:50,r:4,t:'Sphere'},'Oxygen at the surface','Oxygen where it is lowest','Largest sphere still supplied','Largest tissue cylinder','Radius used for this geometry','Thickness without oxygen');
   near('R_max = √(6Dc/M), µm',Rmax,Math.sqrt(6*2000*100/20),1e-6);
   near('c(0) = c₀ − M R²/6D, µmol/L',centre,100-20*2500/(6*2000),1e-6);

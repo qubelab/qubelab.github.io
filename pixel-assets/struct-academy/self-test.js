@@ -43,7 +43,7 @@ require('../spin-academy/academy-test.js')(__dirname,['crystals','phasing','cryo
   const [,,,,f1]=M('laue-symmetry',{g:'Triclinic (1)'},'Laue class','A space group','Symmetry','With Friedel','Fraction of reciprocal');near('Triclinic needs half of reciprocal space',f1,.5,1e-9);
   const [,,,,,,Rm,Rp]=M('laue-symmetry',{g:'Cubic (m-3m)'},'Laue','A space','Symmetry','With Friedel','Fraction','Measurements for','R-merge expected','R-pim');ok('R-pim is smaller than R-merge',Rp<Rm);});
  T('powder-pattern',()=>{const [,tt,,,d,w,tw,L]=M('powder-pattern',{a:10,l:1.5406,L:50,m:0},'Rings in this range','First ring at 2θ','Its indices','Its multiplicity','Spacing of the first ring','Width from the crystal size','Total width','Crystal size from the width');
-  near('First ring at d = a, Å',d,10,1e-9);near('2 asin(λ/2d), °',tt,2*Math.asin(1.5406/20)*180/PI,1e-6);
+  near('First ring at d = a, Å',d,10,1e-9);near('{100} has six faces',M('powder-pattern',{a:10},'Its multiplicity')[0],6,1e-9);near('{111} has eight',M('powder-pattern',{a:10,c:'Face-centred'},'Its multiplicity')[0],8,1e-9);near('2 asin(λ/2d), °',tt,2*Math.asin(1.5406/20)*180/PI,1e-6);
   near('Scherrer width 0.9λ/(L cosθ), ° 2θ',w,.9*1.5406*180/PI/(500*Math.cos(tt*PI/360)),1e-6);
   near('Scherrer inverted gives the size back, nm',L,50,.02);near('With no extra broadening the widths agree',tw,w,1e-9);});
  T('twinning',()=>{const [r,L]=M('twinning',{f:0.5,e:0.1,n:40000},'⟨I²⟩/⟨I⟩²','⟨|L|⟩');
@@ -58,7 +58,7 @@ require('../spin-academy/academy-test.js')(__dirname,['crystals','phasing','cryo
   near('n(n − 1) vectors',v,6,1e-9);near('With no light atoms every vector is found, %',found,100,1e-9);
   const [,v4]=M('patterson-map',{n:4,l:0},'Heavy atoms','Vectors between them');near('Four atoms give twelve vectors',v4,12,1e-9);});
  T('isomorphous-replacement',()=>{const [,,fh,dF]=M('isomorphous-replacement',{z:80,n:1,M:25,e:1,i:0},'Atoms in the protein','Typical protein','Heavy-atom contribution','Expected change');
-  near('√N_H × Z_H electrons',fh,80,1e-9);
+  near('√N_H × Z_H electrons',fh,80,1e-9);ok('One derivative leaves two phases, so the figure of merit stays below 2/π',M('isomorphous-replacement',{d:1,e:.1,i:0},'Figure of merit')[0]<=2/Math.PI);
   const [,,,dF4]=M('isomorphous-replacement',{z:80,n:4,M:25,e:1,i:0},'Atoms in the protein','Typical','Heavy-atom','Expected change');
   near('Four heavy atoms double the signal',dF4,2*dF,1e-6);
   const [,,,dFbig]=M('isomorphous-replacement',{z:80,n:1,M:400,e:1,i:0},'Atoms in the protein','Typical','Heavy-atom','Expected change');
@@ -254,7 +254,7 @@ require('../spin-academy/academy-test.js')(__dirname,['crystals','phasing','cryo
   near('The rate falls as the inverse sixth power',rate15,rate*Math.pow(20/15,6),1e-6);
   const [,Sgd,,,,,reachGd]=M('paramagnetic-restraints',{c:'Gd³⁺ tag',e:0},'Centre','Electron spin','Enhancement','Distance from','Error','Signals lost inside','Useful out to');
   near('Gadolinium has seven unpaired electrons',Sgd,3.5,1e-9);ok('And reaches much further than a nitroxide',reachGd>reach*1.4);
-  ok('Signals close to the centre are lost',lost>5&&lost<reach);});
+  near('Nitroxide: K = 1.23 × 10⁻³² cm⁶/s²',rate*8e-42*8/(4e-8+3e-8/(1+(2*Math.PI*6)**2)),1.23e-32,.01);ok('Signals close to the centre are lost',lost>5&&lost<reach);});
  T('chemical-shift-perturbation',()=>{const [K,P,fit,,bound]=M('chemical-shift-perturbation',{K:10,P:100,e:0,n:20,x:4},'Dissociation constant','Protein concentration','Fitted from the curve','Error','Bound at the last point');
   near('The constant is recovered from the curve, µM',fit,K,.1);ok('Four equivalents saturate tight binding, %',bound>90);
   const [,,,errTight]=M('chemical-shift-perturbation',{K:.05,P:100,e:.005,n:20},'Dissociation constant','Protein concentration','Fitted from the curve','Error');

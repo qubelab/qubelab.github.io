@@ -68,15 +68,15 @@ Evolution takes one step at a time and each step must be an improvement, so when
 - Population dynamics are reduced to a mutation supply rate.
 #constraint-and-depletion
 Count the variants a large population actually carries and compare with the number expected if they were neutral. Genes that matter are missing variants, and the size of the shortfall measures the strength of selection. The method is simple and its weakness is power: a short gene has too few expected variants for any shortfall to reach significance, so it scores as unconstrained whatever its biology. That is why constraint scores come with confidence intervals, why they describe genes rather than variants, and why using one to classify a single variant is a mistake.
-= E[\text{variants}] = Lθ ln(2n), \quad θ = 4N_eμ || Expected count under neutrality for L sites and n people
-= \frac{O}{E} = (1-f) + \frac{f}{1+4N_es} || Depletion from selection
+= E[\text{variants}] ≈ Lμ(4N_e ln(2n)+2ng) || Expected neutral count for L sites and n people, g generations after the population grew
+= \frac{O}{E} ≈ (1-f) + f\frac{1-e^{-sg}}{sg} || Depletion from selection, when most variants are recent
 = z = \frac{E-O}{\sqrt{E}} || Significance of the shortfall
 @ lek2016 karczewski2020 samocha2014 cassa2017 fuller2019
 ? How many variants a gene is missing compared with neutral expectation, and whether the shortfall is significant.
 + Makes the dependence on gene length and sample size explicit, which is the method's main limitation.
 + Reports a z score rather than only a ratio.
 - The neutral expectation uses one mutation rate for all sites.
-- Demographic history, which matters for rare variants, is not modelled.
+- The history of the population is reduced to one sudden growth, a stated number of generations ago.
 #classifier-performance
 A variant predictor that calls ninety per cent of a test set correctly may be useless in the clinic, because the clinic sees mostly benign variants. At a prevalence of one in fifty, a classifier with ninety-four per cent sensitivity and sixty-eight per cent specificity gives more than sixteen false positives for every true one, however impressive its area under the curve. Test sets make this worse rather than better: many predictors were trained on the same databases they are evaluated against, so the published numbers are optimistic by an unknown amount.
 = \text{PPV} = \frac{\text{sens}\,π}{\text{sens}\,π + (1-\text{spec})(1-π)} || Positive predictive value with a prior

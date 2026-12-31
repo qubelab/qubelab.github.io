@@ -13,7 +13,7 @@ E('substitution-matrices','What a scoring matrix knows','','A substitution matri
  best=[...ORD].filter(c=>c!==A).sort((x,y)=>blosum(A,y)-blosum(A,x))[0],
  worst=[...ORD].sort((x,y)=>blosum(A,x)-blosum(A,y))[0],
  row=[...ORD].map(c=>blosum(A,c)),
- cons=row.filter(x=>x>=p.t).length,
+ cons=[...ORD].filter(c=>c!==A&&blosum(A,c)>=p.t).length,
  dv=Math.abs(AA[A].v-AA[B].v),dh=Math.abs(AA[A].kd-AA[B].kd),
  corr=(()=>{const xs=[...ORD].map(c=>blosum(A,c)),ys=[...ORD].map(c=>-Math.abs(AA[A].kd-AA[c].kd));
   const mx=mean(xs),my=mean(ys);let n=0,d1=0,d2=0;xs.forEach((x,i)=>{n+=(x-mx)*(ys[i]-my);d1+=(x-mx)**2;d2+=(ys[i]-my)**2;});return n/Math.sqrt(d1*d2);})();
@@ -134,19 +134,22 @@ E('fitness-landscape','Walking uphill','','Evolution can only take one step at a
   plot('All genotypes','Genotype','Fitness',[['Genotypes',lin(0,N-1,N),all,'bar']])]};});
 
 E('constraint-and-depletion','What is missing from a population','','Count the variants a large population actually carries and compare it with the number expected by chance. Genes that matter are missing variants, and the shortfall measures how strongly they are held.',
- 'n:People sampled:140000:1000:1000000;l:Coding length (bases)#:1500:300:10000;u:Mutation rate per base per generation:1.2e-8:1e-9:1e-7;s:Selection coefficient against a missense variant:0.002:0:0.1;f:Fraction of sites that are constrained (%):40:0:100',
+ 'n:People sampled:140000:1000:1000000;l:Coding length (bases)#:1500:300:10000;u:Mutation rate per base per generation:1.2e-8:1e-9:1e-7;s:Selection coefficient against a missense variant:0.02:0:0.1;g:Generations since the population grew:100:0:500;f:Fraction of sites that are constrained (%):40:0:100',
  p=>{const sites=p.l,
  expMis=sites*0.72,                                   /* roughly three quarters of changes are missense */
  theta=4*1e4*p.u,                                     /* expected diversity per site for Ne = 10⁴ */
- neutral=expMis*theta*Math.log(2*p.n),
  frac=p.f/100,
- keep=1/(1+4*1e4*p.s),
- obs=neutral*((1-frac)+frac*keep),
+ /* mutations per site on the family tree of the sample: the old tree of a small population, and one long recent branch for each sampled chromosome */
+ old=theta*Math.log(2*p.n),recent=2*p.n*p.g*p.u,sg=s=>s*p.g<1e-9?1:(1-Math.exp(-s*p.g))/(s*p.g),
+ seen=m=>3*(1-Math.exp(-m/3)),                        /* a base can change in three ways, each counted once */
+ neutralSite=seen(old+recent),keptSite=s=>seen(old/(1+4*1e4*s)+recent*sg(s)),ratio=s=>(1-frac)+frac*keptSite(s)/neutralSite,
+ neutral=expMis*neutralSite,
+ obs=neutral*ratio(p.s),
  oe=obs/neutral,
  z=(neutral-obs)/Math.sqrt(Math.max(1e-9,neutral)),
  pLI=1/(1+Math.exp(-(z-3))),
- ss=lin(0,0.05,60),os=ss.map(x=>(1-frac)+frac/(1+4*1e4*x)),
- ns=lin(3,6.2,40),zs=ns.map(L=>{const nn=Math.pow(10,L)*0.72*theta*Math.log(2*p.n);return (nn-nn*oe)/Math.sqrt(nn);});
+ ss=lin(0,0.05,60),os=ss.map(ratio),
+ ns=lin(3,6.2,40),zs=ns.map(L=>{const nn=Math.pow(10,L)*0.72*neutralSite;return (nn-nn*oe)/Math.sqrt(nn);});
  return {metrics:[['People sampled',p.n],['Missense sites',expMis],['Variants expected if neutral',neutral],['Variants observed',obs],['Ratio of observed to expected',oe],['Shortfall in standard deviations',z],['Probability the gene is constrained',pLI],['Selection against one variant',p.s],['Reading',oe<0.4?'strongly constrained, the pattern of a dosage-sensitive gene':oe<0.8?'moderately constrained':'no sign of constraint, which is also the answer for a short gene with too few sites']],
  note:'The observed-to-expected ratio is the whole method, and its weakness is sample size: a short gene simply has too few expected variants for any shortfall to be significant, so it scores as unconstrained whatever its biology. That is why constraint scores come with confidence intervals and why they should never be read as a verdict on one variant.',
  plots:[plot('Depletion against selection','Selection coefficient','Observed over expected',[['This gene',ss,os],['This selection',[p.s],[oe],'dots']],{ymin:0,ymax:1}),

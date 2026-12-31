@@ -89,12 +89,12 @@ A cell contains only a few seconds' worth of ATP. The pool turns over so fast th
 - The shares are typical figures for a mammalian cell, not measured for one cell type.
 - Creatine phosphate, which buffers the pool in muscle and brain, is not included.
 #photosynthesis-light-reactions
-Two photosystems in series lift an electron from water, at plus eight hundred and twenty millivolts, to ferredoxin at minus four hundred and thirty, which is more than one photon can do, hence the Z scheme. Eight photons move four electrons, which releases one molecule of oxygen and stores energy in NADPH and in the proton gradient that makes ATP. A photon at six hundred and eighty nanometres carries a hundred and seventy-six kilojoules a mole, so the stored fraction is around a third, with the rest lost in thermalisation and in the energy needed to keep the reactions irreversible.
+Two photosystems in series lift an electron from water, at plus eight hundred and twenty millivolts, to ferredoxin at minus four hundred and thirty, which is more than one photon can do, hence the Z scheme. Eight photons move four electrons, which releases one molecule of oxygen and stores energy in NADPH and in the proton gradient that makes ATP. A photon at six hundred and eighty nanometres carries a hundred and seventy-six kilojoules a mole, so about a third is kept in NADPH and a few per cent more in ATP, with the rest lost in thermalisation and in the energy needed to keep the reactions irreversible.
 = E_{\text{photon}} = \frac{hc}{λ}N_A || Energy per mole of photons
 = 2\text{H}_2\text{O}+8hν → \text{O}_2+4\text{H}^++4e^- || Quantum requirement
 = η = \frac{\text{energy stored}}{\text{energy absorbed}} || Efficiency of the light reactions
 @ hilbendall1960 blankenship2014 emerson1957 dau2008
-? The rate of oxygen evolution and the share of absorbed light that is stored chemically.
+? The rate of oxygen evolution and the share of absorbed light that is kept in NADPH.
 + The quantum requirement and the photon energy are both explicit.
 + The ratio of ATP to NADPH produced is computed from the stoichiometry.
 - Photoinhibition and non-photochemical quenching are not modelled.

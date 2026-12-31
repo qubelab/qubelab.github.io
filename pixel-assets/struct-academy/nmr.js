@@ -114,9 +114,7 @@ E('paramagnetic-restraints','Long distances from an unpaired electron','','An un
  S=spins[0],ge=2.0023,muB=9.274e-24,
  spec=(SS,rr)=>1/15*Math.pow(mu4pi,2)*Math.pow(gH*ge*muB/hbar,2)*hbar*hbar*SS*(SS+1)
    *(4*p.t*1e-9+3*p.t*1e-9/(1+Math.pow(2*PI*p.B*1e6*p.t*1e-9,2)))*1e60/Math.pow(rr,6),
- /* the scale is set once, for a nitroxide at 15 Å with a 10 ns correlation time, so heavier centres reach further */
- scale=25/(1/15*Math.pow(mu4pi,2)*Math.pow(gH*ge*muB/hbar,2)*hbar*hbar*.75*(4*1e-8+3*1e-8/(1+Math.pow(2*PI*600e6*1e-8,2)))*1e60/Math.pow(15,6)),
- G=rr=>spec(S,rr)*scale*spins[1],
+ G=rr=>spec(S,rr)*spins[1],
  obs=G(p.r)*(1+p.e/100*r.normal()),
  rEst=Math.pow(G(1)/Math.max(1e-12,obs),1/6),
  pcs=p.D&&/Tm/.test(p.c)?p.D*1e-32*(3*1-1)/(12*PI*Math.pow(p.r*1e-10,3))*1e6:0,

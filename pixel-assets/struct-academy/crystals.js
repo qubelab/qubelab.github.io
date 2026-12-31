@@ -136,7 +136,7 @@ E('powder-pattern','Rings instead of spots','','Many small crystals in all orien
   if(p.c==='Body-centred'&&(h+k+l)%2)continue;
   if(p.c==='Face-centred'&&!((h%2===k%2)&&(k%2===l%2)))continue;
   const d=p.a/Math.sqrt(q),sn=p.l/(2*d);if(sn>=1)continue;const tt=2*Math.asin(sn)*180/PI;if(tt>p.t)continue;
-  const e=refl.find(v=>Math.abs(v.q-q)<1e-9);if(e)e.m++;else refl.push({q,d,tt,m:1,hkl:[h,k,l]});}
+  const e=refl.find(v=>Math.abs(v.q-q)<1e-9),n=2**[h,k,l].filter(Boolean).length;/* each index also with a minus sign */if(e)e.m+=n;else refl.push({q,d,tt,m:n,hkl:[h,k,l]});}
  refl.sort((a,b)=>a.tt-b.tt);
  const none=!refl.length,nil='no ring in this range';
  const sch=(tt)=>.9*p.l*180/PI/(p.L*10*Math.cos(tt*PI/360)),

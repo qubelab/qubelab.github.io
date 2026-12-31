@@ -67,8 +67,8 @@ The face of an aromatic ring carries a region of negative electrostatic potentia
 - The multipole treatment is approximate and no polarisability is included.
 - Real geometries are rarely as symmetric as the model assumes.
 #disulfide-bonds
-A disulfide stabilises a protein mainly by punishing the unfolded state. Closing a loop of n residues removes most of the conformations an open chain could take, and Flory's estimate makes the entropy lost proportional to the logarithm of the loop length. The result is two to four kilocalories per mole for a loop of a few dozen residues, growing only slowly with size. Whether the bond forms at all is a redox question: the cytoplasm is held near minus two hundred and eighty millivolts by glutathione and thioredoxin and keeps cysteines reduced, while the endoplasmic reticulum sits a hundred millivolts higher and lets them pair.
-= ΔS = -\frac{3}{2}R ln n || Flory entropy of closing a loop
+A disulfide stabilises a protein mainly by punishing the unfolded state. Closing a loop of n residues removes most of the conformations an open chain could take, and Flory's estimate makes the entropy lost grow with the logarithm of the loop length. The result is two to four kilocalories per mole for a loop of a few dozen residues, growing only slowly with size. Whether the bond forms at all is a redox question: the cytoplasm is held near minus two hundred and eighty millivolts by glutathione and thioredoxin and keeps cysteines reduced, while the endoplasmic reticulum sits a hundred millivolts higher and lets them pair.
+= ΔS = -2.1-\frac{3}{2}R ln n || Entropy of closing a loop in cal/(mol K), with the constant fitted by Pace
 = ΔG_{\text{stab}} = -TΔS || Stability gained from the cross-link
 = E = E^0 - \frac{RT}{2F} ln\frac{[\text{GSH}]^2}{[\text{GSSG}]} || Redox potential of the glutathione pool
 @ flory1956 thornton1981 creighton1988 hwang1992 wedemeyer2000
