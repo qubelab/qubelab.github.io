@@ -210,7 +210,10 @@ require('../spin-academy/academy-test.js')(__dirname,['residues','electrostatics
   near('Debye length at I = 0.05, Å',lam,3.04/Math.sqrt(0.05),1e-9);
   near('Screened Coulomb at contact, kcal/mol',U,332*(-20)/(78.5*12)*e(-12/lam),1e-9);
   near('Boltzmann speed-up',boost,e(-U/RT(25)),1e-9);
-  near('Rate = k₀ × speed-up, per M per s',kOn,1e6*boost,1e-6);near('Uncharged rate as given',k0,1e6,1e-9);
+  {const u=U/RT(25),d0=4*PI*2e-6*12e-8*6.022e23/1e3,kd=d0*u/(e(u)-1);near('Diffusion limit widened by the attraction, per M per s',diff,kd,1e-9);
+   near('Arriving and reacting in series, per M per s',kOn,1/(1/(1e6*boost)+1/kd),1e-9);}
+  for(const z of [-60,-20,0,20])for(const k of [1e3,1e6,1e8]){const [fr]=M('electrostatic-steering',{k,z,d:12,I:0.001,e:78.5,T:25,f:100},'Fraction of the diffusion limit');ok(`Never faster than diffusion allows (charges ${z}, rate ${k})`,fr>0&&fr<=100);}
+  near('Uncharged rate as given',k0,1e6,1e-9);
   near('Fraction of the diffusion limit, %',frac,100*kOn/diff,1e-6);
   near('Half-life at 1 µmol/L, ms',half,ln(2)/(kOn*1e-6)*1e3,1e-6);
   ok('Attraction speeds association up by orders of magnitude',boost>50);
@@ -326,7 +329,11 @@ require('../spin-academy/academy-test.js')(__dirname,['residues','electrostatics
   near('Melting temperature without ligand, °C',m0,50,1e-9);
   near('Free ligand after the protein has taken its share, µmol/L',free,100-5*0.5,1e-9);
   near('Occupancy = L/(L+Kd), %',occ,100*free/(free+1),1e-9);
-  near('Brandts and Lin shift, °C',shift,Math.pow(1/323.15-R*ln(1+free/1)/100,-1)-323.15,1e-6);
+  {const t=323.15+shift;near('At the new melting point unfolding and binding cancel, kcal/mol',100*(1-t/323.15)-1.5*((323.15-t)+t*ln(t/323.15))+R*t*ln(1+free),0,1e-6);}
+  const [,,shift0]=M('thermal-shift',{m:50,h:100,k:1,c:100,n:1,c2:0,p:5},'Melting temperature with no ligand','Melting temperature with ligand','Shift (°C)');
+  near('Brandts and Lin shift with no heat capacity change, °C',shift0,Math.pow(1/323.15-R*ln(1+free/1)/100,-1)-323.15,1e-6);
+  ok('The heat capacity makes the protein a little harder to move',shift<shift0&&shift>shift0-2);
+  for(const h of [20,100,300])for(const k of [0.001,1000])for(const c2 of [0,4]){const [s]=M('thermal-shift',{m:20,h,k,c:1e4,n:4,c2,p:5},'Shift (°C)');ok(`A ligand never lowers the melt (${h}, ${k}, ${c2})`,s>=0&&s<=180.01);}
   near('Melting temperature with ligand, °C',m1,50+shift,1e-9);
   near('ΔG at Tm = −RTm ln(1/Kd), kcal/mol',dG,-R*323.15*ln(1/1e-6),1e-9);
   near('Enthalpy as given',h,100,1e-9);
@@ -484,6 +491,8 @@ require('../spin-academy/academy-test.js')(__dirname,['residues','electrostatics
   near('Capture rate = k[chaperone], per s',onRate,5,1e-9);
   ok('A third of the molecules are rescued and the rest are lost',folded>25&&folded<40);
   ok('At a cost of tens of ATP each',atp>10&&atp<80);
+  {const [fo,lo,,cy]=M('chaperone-cycle',{f:90,a:80,c:10,A:7,n:20,x:10,k:0.5},'Folded in the end','Lost to aggregation','Still cycling','Average number of cycles');
+   near('Chances above one are shared out, %',fo,100*90/170,1e-9);near('Every molecule is folded or lost, %',fo+lo,100,1e-9);near('And needs one cycle',cy,1,1e-9);}
   const [foldedG]=M('chaperone-cycle',{f:10,a:5,c:10,A:7,n:20,x:10,k:0.5},'Folded in the end');
   ok('Slower aggregation means a better yield',foldedG>folded);});
  T('single-molecule-folding',()=>{const [kU,kF,life,fEq,nU,frac,work,xf]=M('single-molecule-folding',{g:8,x:4,k:0.01,f:5,L:12,t:10,T:25,S:23},'Unfolding rate at this force','Refolding rate at this force','Lifetime of the folded state','Force at which the two states are equal','Unfolding events seen','Time spent folded','Work done by the force','Distance from unfolded to the barrier');
@@ -499,7 +508,12 @@ require('../spin-academy/academy-test.js')(__dirname,['residues','electrostatics
   ok('Below it the molecule spends most of its time folded',frac>10);
   ok('And still hops a few times in ten seconds',nU>=1);
   const [kUhigh,,,,,fracHigh]=M('single-molecule-folding',{g:8,x:4,k:0.01,f:12,L:12,t:10,T:25,S:23},'Unfolding rate at this force','Refolding','Lifetime','Force at which','Unfolding events','Time spent folded');
-  ok('More force unfolds it faster',kUhigh>kU);ok('And it spends less time folded',fracHigh<frac);});
+  ok('More force unfolds it faster',kUhigh>kU);ok('And it spends less time folded',fracHigh<frac);
+  /* Far above balance the molecule can hop billions of times a second: this once froze the page. */
+  const t0=Date.now(),[kU2,kF2,,,n2,f2]=M('single-molecule-folding',{g:2,x:15,k:10,f:40,L:60,t:120,T:25,S:23},'Unfolding rate at this force','Refolding','Lifetime','Force at which','Unfolding events','Time spent folded');
+  ok('An extreme force still gives an answer at once',Date.now()-t0<2000);ok('And finite numbers',[kU2,kF2,n2,f2].every(Number.isFinite)&&f2>=0&&f2<=100);
+  const [kU3,kF3,,,n3,f3]=M('single-molecule-folding',{g:8,x:4,k:10,f:5,L:12,t:120,T:25,S:23},'Unfolding rate at this force','Refolding','Lifetime','Force at which','Unfolding events','Time spent folded');
+  ok('Over many hops the time spent folded approaches the equilibrium share, within 2 points',n3>1000&&Math.abs(f3-100*kF3/(kU3+kF3))<2);});
  T('activation-thermodynamics',()=>{const [k,dG,dH,dS,ea,best,q10,pre]=M('activation-thermodynamics',{h:10,c:-0.8,s:-10,T:25,p:1e6},'Rate at this temperature','Free energy of activation','Enthalpy of activation','Entropy of activation','Arrhenius activation energy','Fastest at','Factor for a ten degree rise','Prefactor');
   near('Enthalpy at the reference temperature, kcal/mol',dH,10,1e-9);
   near('Entropy at the reference temperature, cal per mol per K',dS,-10,1e-9);
@@ -874,7 +888,7 @@ require('../spin-academy/academy-test.js')(__dirname,['residues','electrostatics
  T('glycosylation-and-stability',()=>{const [n,stab,tm,u0,u1,mass,agg,life]=M('glycosylation-and-stability',{n:2,s:0.8,m:2,g:6,a:0.05,p:0.5,r:40,T:37},'Glycans','Stability with the sugars','Rise in melting temperature','Unfolded fraction without sugar','Unfolded fraction with sugar','Mass added','Aggregation rate','Half-life against protease');
   near('Two glycans',n,2,1e-9);
   near('Stability with the sugars, kcal/mol',stab,6+2*0.8,1e-9);
-  near('Rise in melting temperature at 0.15 kcal per mol per degree, °C',tm,2*0.8/0.15,1e-6);
+  near('Rise in melting temperature at 0.3 kcal per mol per degree, °C',tm,2*0.8/0.3,1e-6);
   near('Mass added, kDa',mass,4,1e-9);
   near('Shielding is multiplicative, per h',agg,0.05*Math.pow(0.6,2),1e-9);
   near('Half-life against protease, h',life,ln(2)/(0.5*Math.pow(0.6,2)),1e-6);
@@ -927,4 +941,30 @@ require('../spin-academy/academy-test.js')(__dirname,['residues','electrostatics
   near('And its constant is the full stability',Kg,e(-8/RT(25)),1e-9);
   const [,,,,,cutSw]=M('limited-proteolysis',{g:2,k:0.01,n:12,f:2,c:10,t:30,m:'Local unfolding',T:25},'Equilibrium constant','Rate of cutting a structured','Rate of cutting a flexible','Times faster','Flexible sites cut','Structured sites cut');
   ok('A marginal protein is cut everywhere, which is what pulse proteolysis measures',cutSw>cutS);});
+ /* ---- repairs that must stay repaired ---- */
+ T('phi-value-analysis',()=>{const E=QSeq.families.prot_kinetics,x=E&&E.exps.find(q=>q.id==='phi-value-analysis');
+  if(x){const D=Object.fromEntries(x.params.map(q=>[q.key,q.def]));near('At the settings shown first the two barrier changes add up to the destabilisation, kcal/mol',RT(25)*(ln(D.k)+ln(D.u)),D.g,0.01);}
+  const [fit]=M('phi-value-analysis',{g:1.5,k:5,u:2.5,T:25,n:1,s:0.15,S:11},'Slope of the set');ok('One mutation still gives a slope',Number.isFinite(fit));});
+ T('thermostability-design',()=>{const [need,n,tried]=M('thermostability-design',{m:75,h:110,c:1.6,d:55,s:0.6,f:30,m2:'Consensus'},'Stability needed at the target','Successful mutations needed','Mutations that must be tried');
+  ok('A protein that already melts higher needs no mutations',need<0&&n===0&&tried===0);});
+ T('proline-isomerisation',()=>{const [c]=M('proline-isomerisation',{n:4,c:12,k:0.013,f:50,e:0,K:0.02,T:10,t:300},'Rate of the slow phase'),[w]=M('proline-isomerisation',{n:4,c:12,k:0.013,f:50,e:0,K:0.02,T:25,t:300},'Rate of the slow phase');
+  near('Arrhenius with 20 kcal/mol between 10 and 25 °C',w/c,e(20/R*(1/283.15-1/298.15)),1e-9);});
+ T('recurrent-variants',()=>{const [hit,p]=M('recurrent-variants',{n:5000,l:400,m:0.03,h:2,s:300,S:109,c:5},'Times it was hit','Probability of that many hits');
+  ok('The hottest position is hit near its mean of 562',Math.abs(hit-562.5)<120);ok('A chance probability is never negative',p>=0&&p<1e-100);
+  const [h2]=M('recurrent-variants',{n:100,l:50,m:2,h:2,s:3000,S:109,c:5},'Times it was hit');ok('No position is hit in more samples than there are',h2<=100);});
+ T('multisite-phosphorylation',()=>{const [h]=M('multisite-phosphorylation',{n:4,k:0.05,f:0.05,t:6,m:'Independent',T:10,q:-2},'Effective Hill coefficient');ok('More phosphates needed than sites gives no response',/^none/.test(h));});
+ T('salt-and-screening',()=>{const [f]=M('salt-and-screening',{I:0.15,d:8,z:0,e:40,T:25,v:'1 to 1 (NaCl)'},'Fraction left after screening');near('Screening does not depend on the charge, %',f,100*e(-8/(3.04/Math.sqrt(0.15))),1e-9);});
+ T('classifier-performance',()=>{const [p,f]=M('classifier-performance',{d:0,v:0.2,n:50,b:20,t:5,S:107,p:2},'Positive predictive value at','False positives per true positive');ok('A threshold nobody reaches gives words, not a number',p==='no positive calls'&&f==='no positive calls');});
+ /* every slider must change something, and no output may be infinite or undefined */
+ for(const F of Object.values(QSeq.families))for(const x of F.exps||[])if(F.id===undefined?/prot/.test(F.key||''):/^prot/.test(F.id))T(x.id,()=>{
+  const D=Object.fromEntries(x.params.map(q=>[q.key,q.options?q.options[0]:q.def])),B=[D],see=o=>JSON.stringify([o.metrics.map(m=>m[1]),o.plots]);
+  for(const q of x.params)for(const v of q.options?q.options.slice(1):[])B.push({...D,[q.key]:v});
+  B.push({...D,...Object.fromEntries(x.params.filter(q=>!q.options).map(q=>[q.key,Number.isInteger(q.def)?Math.round((q.def+q.max)/2):(q.def+q.max)/2]))});
+  const base=[];let bad='';
+  for(const q of x.params){let used=false;                 /* the settings shown first come first; stop when the control has acted */
+   for(let i=0;i<B.length&&!used;i++){base[i]=base[i]||see(x.run(B[i]));
+    for(const v of q.options||[q.min,q.max]){if(v===B[i][q.key])continue;const o=x.run({...B[i],[q.key]:v});if(see(o)!==base[i])used=true;
+     for(const [k,y] of o.metrics)if(typeof y==='number'&&!Number.isFinite(y))bad=`${k} at ${q.key} = ${v}`;}}
+   ok(`The control ${q.key} does something`,used);}
+  ok('Every number is finite'+(bad&&': '+bad),!bad);});
 });

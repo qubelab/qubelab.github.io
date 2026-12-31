@@ -68,13 +68,13 @@ Many proteins pass through a partly folded state, and whether it is seen depends
 - The signal of the intermediate is a parameter rather than a prediction.
 #thermal-shift
 Anything that binds the folded state and not the unfolded one raises the melting temperature, by an amount that Brandts and Lin worked out from the linkage between binding and unfolding. A millimolar binder shifts a melting temperature by a degree or so and a nanomolar one by ten or more, which is why thermal shift screens find tight binders easily and miss fragments. Turning a shift into an affinity needs the enthalpy of unfolding and the ligand concentration at the melting temperature, so a shift on its own is a rank order rather than a measurement, and a ligand that also binds the unfolded state can shift the midpoint the wrong way.
-= \frac{1}{T_m}-\frac{1}{T_m^0} = -\frac{R}{ΔH_m}ln(1+\frac{[\text{L}]}{K_d}) || Shift from a bound ligand
+= \frac{1}{T_m}-\frac{1}{T_m^0} = -\frac{R}{ΔH_m}ln(1+\frac{[\text{L}]}{K_d}) || Shift from a bound ligand, before the heat capacity is added
 = ΔT_m ∝ ln(1+\frac{[\text{L}]}{K_d}) || Shift grows with the logarithm of concentration
 = θ = \frac{[\text{L}]}{[\text{L}]+K_d} || Occupancy at the melting temperature
 @ brandtslin1990 pantoliano2001 niesen2007 cimmperman2008 vedadi2006
 ? The rise in melting temperature a ligand gives, and what it implies about the affinity.
 + Uses the Brandts and Lin linkage rather than an empirical calibration.
-+ Depletion of free ligand by the protein is included.
++ Depletion of free ligand and the heat capacity of unfolding are included.
 - The dissociation constant is referred to the melting temperature, not to room temperature.
 - Binding to the unfolded state, which reverses the shift, is not modelled.
 #osmolytes-and-crowding

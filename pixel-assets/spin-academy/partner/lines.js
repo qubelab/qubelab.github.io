@@ -15084,4 +15084,822 @@ M('qm-mm',{page:'md_quantum',
   ['Energy shift of the product state (kJ/mol)',(v,p)=>p.r<=0.25&&Math.abs(v)>=1&&p.e[0]==='E','The charge sits almost on top of the reacting part. At such a distance the quantum region leaks into it and the energy goes wrong.'],
   ['Barrier in vacuum (kJ/mol)',v=>v<=5,'There is no barrier to speak of even without the surroundings.']]});
 
+/* Protein Biophysics */
+M('side-chain-inventory',{page:'prot_residues',
+ try:'show only the aromatic residues and compare their mean volume with the whole set.',
+ ok:'This is a mixed bag of side chains. Sort them another way and see whether the order survives.',
+ start:'All twenty parts are on the table, from tiny glycine to tryptophan at nearly four times its size. That spread is why packing a core is a puzzle.',
+ rules:[
+  ['Side chains shown',(v,p)=>p.c==='All'&&p.x==='Volume','All twenty parts are on the table, from tiny glycine to tryptophan at nearly four times its size. That spread is why packing a core is a puzzle.'],
+  ['Carrying a charge at pH 7',(v,p,m)=>v===m['Side chains shown'],'Every side chain here is charged at neutral pH. Expect to find them on the surface, or in an active site.'],
+  ['Water-avoiding on the Kyte and Doolittle scale',(v,p,m)=>v===m['Side chains shown'],'Everything in this class avoids water. These are the residues you look for when you hunt for a core.'],
+  ['Largest by this measure',v=>v==='Arg','Arginine is the biggest of these. It is long enough to reach across a surface and take hold of a partner.'],
+  ['Largest by this measure',(v,p)=>v==='Ile'&&/Hydrophobicity/.test(p.x),'Isoleucine comes out as the oiliest side chain on this scale. Other scales put the aromatic rings first, so never trust a single one.'],
+  ['Mean volume (Å³)',v=>v>190,'These are the bulky rings. Swap one for a small residue and you leave a hole the protein can feel.']]});
+
+M('transfer-free-energy',{page:'prot_residues',
+ try:'pick lysine and slide the burial from zero to full.',
+ ok:'A modest contribution from a partly buried side chain. Add up the whole core before you judge it.',
+ start:'One well-buried oily side chain earns more than four kilocalories per mole. That is nearly the whole stability of many proteins.',
+ rules:[
+  ['Area buried (Å²)',v=>v===0,'Nothing is buried, so nothing is gained. The side chain might as well still be in the unfolded protein.'],
+  ['Side chain',(v,p,m)=>/Lys|Asp|Asn/.test(v)&&m['Area buried (Å²)']>60,'Counting area alone says that burying this side chain helps. It is polar or charged, so in a real protein the lost water would cost you more.'],
+  ['Side chain',(v,p,m)=>v==='Gly'&&m['Area buried (Å²)']>0,'Glycine has almost no side chain, so the area here is mostly backbone. Do not expect it to hold a core together.'],
+  ['Transfer free energy (kcal/mol)',(v,p,m)=>v<-4&&/Leu|Ile|Val|Phe|Trp|Met|Ala/.test(m['Side chain']),'One well-buried oily side chain earns more than four kilocalories per mole. That is nearly the whole stability of many proteins.'],
+  ['Transfer free energy (kcal/mol)',(v,p)=>v*p.n<-300,'A core this rich adds up to hundreds of kilocalories per mole. Remember that the lost chain entropy takes almost all of it back.'],
+  ['Measured water-to-interface value (kcal/mol)',(v,p,m)=>v>0&&m['Transfer free energy (kcal/mol)']<-0.5&&!/Lys|Asp|Asn|Gly/.test(m['Side chain']),'Counting area says this side chain gains, yet the interface experiment finds that it prefers water. The surface of a membrane is not the inside of a protein.']]});
+
+M('rotamers-and-entropy',{page:'prot_residues',
+ try:'raise the number of free rotamers to nine and watch the cost climb.',
+ ok:'The price per side chain looks ordinary. Multiply it by the number you fix before you call it small.',
+ start:'All those pinned side chains add up to a bill of tens of kilocalories per mole. The oily core has to pay for it.',
+ rules:[
+  ['Entropy lost per side chain (cal per mol per K)',v=>v<-0.05,'You left the folded side chain more freedom than the free one. Folding cannot do that, so lower the folded rotamers.'],
+  ['Rotamers when free',(v,p,m)=>v<1.5&&m['Entropy lost per side chain (cal per mol per K)']>=-0.05,'With a single rotamer there is nothing to lose. Alanine and glycine behave like this.'],
+  ['Population of the best rotamer (%)',v=>v>80&&v<99.9,'One rotamer already dominates in the free chain. Folding only has to agree with it, so little entropy is lost.'],
+  ['Cost per side chain (kcal/mol)',(v,p)=>v*p.N>20,'All those pinned side chains add up to a bill of tens of kilocalories per mole. The oily core has to pay for it.'],
+  ['Entropy when folded (cal per mol per K)',(v,p,m)=>v>0.5&&m['Entropy lost per side chain (cal per mol per K)']>0.05,'The folded side chain still hops between rotamers. NMR sees this often at the surface, and it makes folding cheaper.']]});
+
+M('peptide-bond-and-proline',{page:'prot_residues',
+ try:'set the barrier to 14 and see how fast the bond flips.',
+ ok:'The bond behaves as expected: mostly trans, with a barrier that keeps it honest.',
+ start:'With this many prolines, a large share of the chains has at least one in the cis form. Those chains fold late. The flip takes many seconds, while the fold itself may need milliseconds. This is your slow phase in a refolding curve.',
+ rules:[
+  ['Cis fraction at one proline (%)',v=>v>50,'Cis has become the favourite here. That is not what an ordinary proline does, so check the energy difference.'],
+  ['Cis fraction at one proline (%)',v=>v<0.5,'Cis is nearly absent, as for a peptide bond without a proline. Ordinary residues look like this.'],
+  ['Chance of a cis proline somewhere (%)',(v,p)=>v>40&&p.n>1,'With this many prolines, a large share of the chains has at least one in the cis form. Those chains fold late.'],
+  ['Time constant (s)',v=>v>10&&v<3600,'The flip takes many seconds, while the fold itself may need milliseconds. This is your slow phase in a refolding curve.'],
+  ['Time constant (s)',v=>v>=3600,'At this barrier you would wait hours or longer for one flip. A cell would call in an isomerase.'],
+  ['Time constant (s)',v=>v<0.01,'The bond now flips within milliseconds. You would no longer see proline as a separate step.']]});
+
+M('helix-propensities',{page:'prot_residues',
+ try:'replace alanine by glycine and see the helix melt away.',
+ ok:'The peptide sits somewhere between helix and coil. Small changes in length or temperature will tip it.',
+ start:'More than half of the residues are helical, and the ends are still frayed. Circular dichroism would show it clearly.',
+ rules:[
+  ['Residue tested',(v,p,m)=>v==='Pro'&&p.f>=30,'Proline has no NH to give and bumps into the turn before it. Put it at the first turn of a helix or leave it out.'],
+  ['Residue tested',(v,p)=>v==='Gly'&&p.f>=30,'Glycine is so flexible that holding it in a helix costs entropy. It is a good place to end one.'],
+  ['Helix content (%)',v=>v>90,'Almost everything is helical. Long alanine-rich peptides do this in cold water.'],
+  ['Helix content (%)',(v,p)=>v>50&&v<=90,'More than half of the residues are helical, and the ends are still frayed. Circular dichroism would show it clearly.'],
+  ['Helix content (%)',(v,p)=>v<10&&p.h<12,'A peptide this short hardly forms a helix. Starting one costs more than a few residues can pay back.'],
+  ['Free energy of adding one residue (kcal/mol)',(v,p)=>v>0,'Each extra residue now costs free energy. Making the helix longer will not rescue it.'],
+  ['Propagation constant of this residue',(v,p)=>v>2.2,'Every residue pulls strongly towards helix here. That is more than most real sequences manage.']]});
+
+M('aromatic-and-cation-pi',{page:'prot_residues',
+ try:'raise the dielectric constant to 80 and compare a pocket with open water.',
+ ok:'A small but honest contact. Aromatic pairs help mainly because there are many of them.',
+ start:'The positive charge sits over the electron-rich face of the ring. Acetylcholine receptors hold their ligand this way.',
+ rules:[
+  ['Energy of one contact (kcal/mol)',v=>v<-6,'That is far stronger than such contacts are measured to be. Point charges in a nearly empty medium overdo it.'],
+  ['Energy of one contact (kcal/mol)',v=>v>-0.2,'There is almost nothing left of this contact. The partners are too far apart or badly tilted.'],
+  ['Interaction',(v,p,m)=>/Cation/.test(v)&&p.e>=40&&m['Energy of one contact (kcal/mol)']<=-0.2,'Water screens the cation and wants it for itself. The same pair is worth much more inside a pocket.'],
+  ['Interaction',(v,p,m)=>/Cation/.test(v)&&p.e<40&&m['Energy of one contact (kcal/mol)']<-1&&m['Energy of one contact (kcal/mol)']>=-6,'The positive charge sits over the electron-rich face of the ring. Acetylcholine receptors hold their ligand this way.'],
+  ['Interaction',(v,p,m)=>/stacking/.test(v)&&m['Energy of one contact (kcal/mol)']<=-0.2,'Face-to-face stacking works best when the rings are slightly offset. A perfect overlap pushes the two electron clouds together.'],
+  ['Interaction',(v,p,m)=>/edge/.test(v)&&m['Energy of one contact (kcal/mol)']<=-0.2,'Edge-to-face is the arrangement you meet most often in protein cores. The slightly positive hydrogens point at the negative face.']]});
+
+M('disulfide-bonds',{page:'prot_residues',
+ try:'move the protein pair to −300 mV and see the bond form at the same glutathione.',
+ ok:'Part of the protein has the bond and part does not. Check the potential before you rely on it.',
+ start:'The protein and the glutathione pool are nearly balanced. A small change in either one switches the bond.',
+ rules:[
+  ['Oxidised fraction at equilibrium (%)',v=>v>95,'The bond forms almost completely. You would expect this for a protein that is secreted.'],
+  ['Oxidised fraction at equilibrium (%)',v=>v<10,'The cysteines stay reduced here. Making this protein in the cytoplasm would give you no disulfide.'],
+  ['Oxidised fraction at equilibrium (%)',v=>v>30&&v<70,'The protein and the glutathione pool are nearly balanced. A small change in either one switches the bond.'],
+  ['Loop closed (residues)',v=>v<10,'This loop is very short, and a real one may strain the backbone. The entropy formula knows nothing about that.'],
+  ['Stability added by one bond (kcal/mol)',(v,p)=>p.n>=100,'A long loop earns more, but only as a logarithm. Do not expect ten times the residues to give ten times the stability.'],
+  ['Loop closed (residues)',(v,p,m)=>p.N>=5&&v>=10&&m['Oxidised fraction at equilibrium (%)']>50,'With this many cysteines, wrong pairs are the real danger. The cell uses an isomerase to sort them out.']]});
+
+M('metal-sites',{page:'prot_residues',
+ try:'swap zinc for copper and see how much tighter the same site becomes.',
+ ok:'The site follows the free metal around it. Slide the free concentration and find where it is half full.',
+ start:'The site is only partly filled, so the free metal sits close to the dissociation constant. The protein works as a sensor in this range.',
+ rules:[
+  ['Metal',v=>/Cu/.test(v),'Copper wins at almost any site, wanted or not. That is why cells keep hardly any of it free.'],
+  ['Metal',(v,p)=>/Mg|Ca/.test(v),'These ions bind weakly and prefer oxygen ligands. The cell makes up for it with far more free metal than this.'],
+  ['Site occupied (%)',v=>v<1,'The site is empty at this free concentration. Without a carrier that hands the metal over, it will stay empty.'],
+  ['Site occupied (%)',(v,p)=>v>99&&!/Cu/.test(p.m),'The site is full. Adding more metal can now only fill places where you do not want it.'],
+  ['Site occupied (%)',(v,p)=>v>=30&&v<=95&&!/Cu|Mg|Ca/.test(p.m),'The site is only partly filled, so the free metal sits close to the dissociation constant. The protein works as a sensor in this range.'],
+  ['Ligands',(v,p)=>/Cys/.test(p.t)&&p.p<6.5,'At this pH the thiols hold on to their protons. The metal and the protons now compete for the same sulfur.'],
+  ['Ligands',v=>v<=2,'Two ligands barely hold a metal. Water will take the free places and the metal will come and go.']]});
+
+M('residue-burial',{page:'prot_residues',
+ try:'set the strength of the sorting to zero and compare the two buried percentages.',
+ ok:'The oily residues go in more often than the charged ones, but not by much. A real fold sorts better than this.',
+ start:'Oily residues go in and charged ones stay out. A model that fails this test is wrong, however tidy it looks.',
+ rules:[
+  ['Area buried on folding (Å²)',v=>v<0,'The folded protein has more surface than the stretched chain. No protein can do that, so make the radius smaller.'],
+  ['Area of the folded protein (Å²)',(v,p,m)=>p.r>0&&p.r<9,'All these residues cannot fit in a ball this small. Leave the radius at zero to have it worked out from the sequence.'],
+  ['Sequence',v=>/synuclein/.test(v),'α-Synuclein is disordered in solution, so this buried core is imaginary. The sorting only shows what the sequence would like to do.'],
+  ['Water-avoiding residues buried (%)',(v,p,m)=>v>2*m['Charged residues buried (%)']&&m['Area buried on folding (Å²)']>=0,'Oily residues go in and charged ones stay out. A model that fails this test is wrong, however tidy it looks.'],
+  ['Charged residues buried (%)',(v,p,m)=>v>0.8*m['Water-avoiding residues buried (%)'],'Charged and oily residues are buried equally often. That looks like a random coil squeezed into a ball.'],
+  ['Residues buried',(v,p,m)=>v/m['Residues']>0.55,'More than half of the residues are hidden from water. Only a very large protein has so little surface to go round.']]});
+
+M('composition-and-cost',{page:'prot_residues',
+ try:'raise the copies per cell to a million and look at the total bill.',
+ ok:'The cost per residue is what you would expect. The number of copies decides whether the cell notices.',
+ start:'The peptide bonds are the smaller part of the bill. Most of the energy goes into making the amino acids.',
+ rules:[
+  ['Per residue (ATP)',v=>v>28,'This sequence is dear for its length. Look for tryptophan, phenylalanine and tyrosine in the composition.'],
+  ['Per residue (ATP)',v=>v<25.5,'This is a cheap sequence, full of small residues. Abundant proteins tend to go this way.'],
+  ['Concentration in the cell (µmol/L)',v=>v>500,'So many copies in one cell would crowd out everything else. Few proteins ever get this concentrated.'],
+  ['Concentration in the cell (µmol/L)',v=>v<0.01,'Spread over this volume, the protein is very dilute. Whatever it binds has to bind tightly.'],
+  ['Total per molecule (ATP)',(v,p)=>v*p.c>5e8,'The total runs to more than half a billion ATP. At that price a cheaper residue is worth having.'],
+  ['Cost of the peptide bonds (ATP)',(v,p,m)=>v/m['Total per molecule (ATP)']<0.2&&m['Per residue (ATP)']>=25.5&&m['Per residue (ATP)']<=28,'The peptide bonds are the smaller part of the bill. Most of the energy goes into making the amino acids.']]});
+
+M('gibbs-helmholtz',{page:'prot_stability',
+ try:'double the heat capacity change and watch cold denaturation move into view.',
+ ok:'The protein is stable here with little to spare. Look at both ends of the curve before you choose a temperature.',
+ start:'Five to fifteen kilocalories per mole is all that most proteins have. It looks like a lot until you count what a few mutations cost.',
+ rules:[
+  ['Stability at this temperature (kcal/mol)',v=>v<-1,'The protein is unfolded at this temperature. Check whether you left the curve on the hot side or on the cold side.'],
+  ['Stability at this temperature (kcal/mol)',v=>Math.abs(v)<=1,'You are close to a transition, where folded and unfolded molecules sit side by side. Good for a melting curve, bad for storage.'],
+  ['Cold denaturation below (°C)',(v,p)=>typeof v==='number'&&v>-5,'Cold denaturation has come up to a temperature you can reach. Keeping this sample on ice could unfold it.'],
+  ['Stability at this temperature (kcal/mol)',v=>v>5&&v<=15,'Five to fifteen kilocalories per mole is all that most proteins have. It looks like a lot until you count what a few mutations cost.'],
+  ['Stability at this temperature (kcal/mol)',v=>v>15,'This is an unusually stable protein. It would survive several bad mutations without unfolding.'],
+  ['Temperature of greatest stability (°C)',(v,p)=>v>35,'The stability peaks at warm temperatures. In the fridge this protein is weaker than on the bench.']]});
+
+M('heat-capacity-and-burial',{page:'prot_stability',
+ try:'set the polar coefficient to zero and see how much polar surface was subtracting.',
+ ok:'The heat capacity change is a little high for a normal protein. Look at the balance of oily and polar area.',
+ start:'This is close to the usual value per residue. You could now guess the heat capacity of a protein from its length alone.',
+ rules:[
+  ['Heat capacity change (kcal per mol per K)',v=>v<0,'A negative heat capacity means that polar surface has won. No normal globular protein unfolds like that.'],
+  ['Per residue (cal per mol per K)',v=>v>=0&&v<8,'This is low for a globular protein. Either little oily surface is buried or part of the chain never folded.'],
+  ['Per residue (cal per mol per K)',v=>v>=8&&v<18,'This is close to the usual value per residue. You could now guess the heat capacity of a protein from its length alone.'],
+  ['Per residue (cal per mol per K)',v=>v>25,'That is about twice what calorimeters find. Real proteins do not bury this much oily surface per residue.'],
+  ['Ratio of non-polar to polar area',v=>v<1,'More polar than oily surface goes inside here. Those groups had better find hydrogen bonds.']]});
+
+M('dsc-thermogram',{page:'prot_stability',
+ try:'lower the cooperative unit to 0.5 and compare the two enthalpies.',
+ ok:'The two enthalpies nearly agree. Repeat the scan at another concentration before you call it two-state.',
+ start:'Both enthalpies agree, so this looks like a clean two-state protein. Heat it a second time to see whether it is reversible as well.',
+ rules:[
+  ['Ratio of van ’t Hoff to calorimetric',v=>v<0.85,'The peak is too broad for its area. The protein passes through an intermediate or has domains that melt one by one.'],
+  ['Ratio of van ’t Hoff to calorimetric',v=>v>1.15,'The peak is too sharp for one molecule. Several molecules unfold together, or the sample is aggregating.'],
+  ['Ratio of van ’t Hoff to calorimetric',(v,p)=>Math.abs(v-1)<0.03&&p.n<30,'Both enthalpies agree, so this looks like a clean two-state protein. Heat it a second time to see whether it is reversible as well.'],
+  ['Peak height (kcal per mol per K)',(v,p)=>p.n>=30,'The noise is easy to see now. Your baseline will decide the enthalpy more than the protein does.'],
+  ['Width at half height (°C)',v=>v>20,'This transition is spread over more than twenty degrees. The baselines will be hard to draw.']]});
+
+M('m-value-and-burial',{page:'prot_stability',
+ try:'switch from urea to guanidinium and watch the midpoint drop.',
+ ok:'The transition lies in the middle of the usual range. You should get both baselines cleanly.',
+ start:'The protein ignores this much denaturant. Do not wait for the signal to move until you get closer to the midpoint.',
+ rules:[
+  ['Midpoint of the transition (mol/L)',(v,p)=>v>(p.d==='Urea'?9:7),'The midpoint lies beyond what will dissolve or what you can measure well. Use a stronger denaturant or warm the sample.'],
+  ['Midpoint of the transition (mol/L)',v=>v<1.5,'The protein falls apart with very little denaturant. You will hardly get a folded baseline.'],
+  ['Folded fraction here (%)',v=>v>10&&v<90,'You are inside the transition, where the data tell you the most. Give each sample time to reach equilibrium.'],
+  ['Folded fraction here (%)',(v,p)=>v>=99&&p.c>0,'The protein ignores this much denaturant. Do not wait for the signal to move until you get closer to the midpoint.'],
+  ['m value (kcal per mol per mol/L)',(v,p)=>p.a<60,'Only part of the chain unfolds, so the slope is smaller than the length predicts. That is a good sign of an intermediate.'],
+  ['Folded fraction here (%)',v=>v<1,'Everything is unfolded here. These points only fix the upper baseline.']]});
+
+M('hydrophobic-effect',{page:'prot_stability',
+ try:'heat the system to 110 °C and see which term is left.',
+ ok:'Enthalpy and entropy both push the solute out of water here. The split between them depends strongly on temperature.',
+ start:'The enthalpy is almost zero, so the cost is all entropy. This is the hydrophobic effect of the textbooks, and it only looks like this near room temperature.',
+ rules:[
+  ['Enthalpy of transfer (kcal/mol)',(v,p,m)=>Math.abs(v)<0.15*m['Free energy of transfer into water (kcal/mol)'],'The enthalpy is almost zero, so the cost is all entropy. This is the hydrophobic effect of the textbooks, and it only looks like this near room temperature.'],
+  ['Enthalpy of transfer (kcal/mol)',(v,p,m)=>v>0.8*m['Free energy of transfer into water (kcal/mol)'],'Now the enthalpy carries nearly the whole cost. The ordered water around the solute has gone.'],
+  ['Enthalpy of transfer (kcal/mol)',(v,p,m)=>v<-0.15*m['Free energy of transfer into water (kcal/mol)'],'In the cold, water even gains enthalpy around the solute. Entropy still says no, and it wins.'],
+  ['Free energy of transfer into water (kcal/mol)',v=>v>20,'A surface this large is very hard to keep in water. Expect such molecules to clump together at once.'],
+  ['Temperature where transfer is hardest (°C)',(v,p)=>p.T>v,'You have passed the temperature where water dislikes the solute most. Further heating makes it a little easier to dissolve.']]});
+
+M('three-state-unfolding',{page:'prot_stability',
+ try:'raise the stability of the second step to 10 and watch the intermediate take over.',
+ ok:'The intermediate is there but modest. Follow it with two different probes to be sure.',
+ start:'A good part of the molecules stops half-way. A two-state fit to these data would give you a stability that is too low.',
+ rules:[
+  ['Greatest amount of intermediate (%)',v=>v<5,'The intermediate never gets above a few per cent. In an equilibrium experiment this protein would pass for two-state.'],
+  ['Greatest amount of intermediate (%)',v=>v>80,'The intermediate almost has the stage to itself at one point. You could purify it there and study it.'],
+  ['Greatest amount of intermediate (%)',(v,p,m)=>v>=25&&v<=80&&m['Midpoint of the first step (mol/L)']<m['Midpoint of the second step (mol/L)'],'A good part of the molecules stops half-way. A two-state fit to these data would give you a stability that is too low.'],
+  ['Midpoint of the first step (mol/L)',(v,p,m)=>v>m['Midpoint of the second step (mol/L)'],'The second step has the lower midpoint, so the protein jumps over the intermediate. Both parts go together.'],
+  ['Unfolded (%)',v=>v>95,'Everything is unfolded at this denaturant. Go lower to see the intermediate.'],
+  ['Folded at this denaturant (%)',(v,p)=>p.s<0.02||p.s>0.98,'The intermediate looks exactly like one of the end states to this probe. Choose another signal or you will miss it.']]});
+
+M('thermal-shift',{page:'prot_stability',
+ try:'weaken the binder to 1000 µmol/L and see how little is left of the shift.',
+ ok:'The shift is real but small. Repeat it at a higher ligand concentration before you believe it.',
+ start:'Any screen would mark this well as a hit. Test it with a second method before you order more compound.',
+ rules:[
+  ['Shift (°C)',v=>v<1,'You would not pick this out from the noise of a plate reader. Weak binders and too little ligand look the same here.'],
+  ['Shift (°C)',v=>v>=5&&v<=25,'Any screen would mark this well as a hit. Test it with a second method before you order more compound.'],
+  ['Shift (°C)',v=>v>25,'A shift this large needs a very tight binder, several sites or a protein with a small enthalpy. Check that the dye is not fooling you.'],
+  ['Free ligand (µmol/L)',(v,p)=>p.c<p.p*p.n,'There are more binding sites than ligand molecules. Add more ligand or use less protein.'],
+  ['Site occupied at Tm (%)',(v,p,m)=>v<50&&m['Shift (°C)']>=1,'Less than half of the sites are filled at the melting point. You can still gain a lot by adding ligand.'],
+  ['Melting temperature with ligand (°C)',v=>v>100,'The melt has moved above the boiling point of water. An ordinary instrument will never see it.']]});
+
+M('osmolytes-and-crowding',{page:'prot_stability',
+ try:'change the osmolyte to urea and see whether crowding can make up for it.',
+ ok:'The two effects nearly cancel. The protein hardly notices that it has left the test tube.',
+ start:'The osmolyte is pushed away from the backbone, so it favours the compact form. You get stability without any binding. Crowding helps the compact state because it takes up less room. The gain is modest, but it can rescue a marginal mutant.',
+ rules:[
+  ['Effect of crowding (kcal/mol)',(v,p)=>p.u<p.r,'Your unfolded chain is smaller than the folded protein. That turns the crowding argument upside down.'],
+  ['Effect of crowding (kcal/mol)',(v,p)=>v>10&&p.u>=p.r,'Crowding is not worth this much in any cell. The model treats the chain as a hard ball, but a real one wriggles between the crowders.'],
+  ['Osmolyte',(v,p)=>v==='Urea'&&p.c>0,'Urea likes the backbone and pulls the protein open. Sharks balance it with trimethylamine oxide.'],
+  ['Effect of the osmolyte (kcal/mol)',(v,p)=>v>1,'The osmolyte is pushed away from the backbone, so it favours the compact form. You get stability without any binding.'],
+  ['Effect of crowding (kcal/mol)',(v,p)=>v>0.5&&v<=10,'Crowding helps the compact state because it takes up less room. The gain is modest, but it can rescue a marginal mutant.'],
+  ['Folded fraction (%)',v=>v<95,'A noticeable part of the protein is still unfolded. In a cell those molecules would be degraded or would aggregate.']]});
+
+M('hydrogen-exchange',{page:'prot_stability',
+ try:'raise the pH to 10 and see the exchange speed up several hundredfold.',
+ ok:'The proton exchanges on a useful timescale. Take several time points to get the rate.',
+ start:'This amide sits deep in the structure and opens rarely. Its protection factor gives you the free energy of opening directly.',
+ rules:[
+  ['Regime',v=>v==='EX1','Exchange is now faster than closing, so every opening counts. You measure an opening rate and no longer a stability.'],
+  ['Half-life of a protected proton (h)',v=>v>8760,'You would wait more than a year for this proton. Raise the pH or the temperature, and correct the rate afterwards.'],
+  ['Half-life of a protected proton (h)',v=>v<0.01,'This proton is gone within seconds. Work at lower pH and in the cold if you want to catch it.'],
+  ['Protection factor',(v,p,m)=>v>1e4&&m['Regime']==='EX2'&&m['Half-life of a protected proton (h)']<=8760,'This amide sits deep in the structure and opens rarely. Its protection factor gives you the free energy of opening directly.'],
+  ['Protection factor',(v,p,m)=>v<1000&&m['Regime']==='EX2','There is little protection here. Look for this amide in a loop or near the end of a helix.']]});
+
+M('oligomer-stability',{page:'prot_stability',
+ try:'dilute the protein to 0.001 µmol/L and see whether the dimer survives.',
+ ok:'The assembly is partly formed, so your result will depend on the concentration. Always report it.',
+ start:'Nearly every chain sits in the assembly at this concentration. Remember that your assay may use a far more dilute sample.',
+ rules:[
+  ['Subunits',v=>v===1,'A single chain has nothing to fall apart into. Its stability does not care about the concentration.'],
+  ['Fraction in the assembly (%)',(v,p)=>v>95&&p.n>1,'Nearly every chain sits in the assembly at this concentration. Remember that your assay may use a far more dilute sample.'],
+  ['Fraction in the assembly (%)',(v,p)=>v<10&&p.n>1,'Dilution has taken the assembly apart. What you measure now is the monomer.'],
+  ['Fraction in the assembly (%)',(v,p)=>v>=10&&v<=90&&p.n>1,'You are close to the concentration for half assembly. A small dilution will change the answer.'],
+  ['Subunits',v=>v>=4,'With this many partners the assembly comes and goes sharply. A little less protein can lose you all of it.'],
+  ['Stability of one folded monomer (kcal/mol)',(v,p)=>v>0&&p.n>1,'The chains fold before they meet, so the monomer is a real species here. You may see two transitions when you heat it.']]});
+
+M('substitution-matrices',{page:'prot_variants',
+ try:'replace tryptophan by glycine and compare the score with the default pair.',
+ ok:'This exchange is neither welcome nor forbidden. Alignments see it about as often as chance predicts.',
+ start:'Related proteins make this swap more often than chance. It is a safe first mutation to try.',
+ rules:[
+  ['BLOSUM62 score',(v,p)=>v===-2||v===-1,'Evolution makes this swap less often than chance. It can still be fine at an exposed position.'],
+  ['BLOSUM62 score',(v,p)=>v>0&&p.a!==p.b,'Related proteins make this swap more often than chance. It is a safe first mutation to try.'],
+  ['BLOSUM62 score',(v,p)=>v<=-3,'Evolution hardly ever keeps this swap. If you make it at a conserved position, expect trouble.'],
+  ['BLOSUM62 score',(v,p)=>p.a===p.b,'You replaced the residue by itself. The score now says how costly it would be to lose it.'],
+  ['Difference in volume (Å³)',v=>v>80,'The two side chains differ a lot in size. In a core that means either a hole or a clash.'],
+  ['Score of keeping the residue',(v,p)=>v>=9&&p.a!==p.b,'Families hold on to this residue more than to almost any other. Treat it as special when you read an alignment.']]});
+
+M('conservation-score',{page:'prot_variants',
+ try:'cut the alignment to 20 sequences and watch the uncertainty grow.',
+ ok:'The scores are usable, with a clear margin of error. Only trust differences that are larger than it.',
+ start:'A small set of positions stands out from the rest. Map them on the structure and see whether they form a patch.',
+ rules:[
+  ['Effective number of sequences',v=>v<50,'You have too few sequences. A position can look conserved only because the family has not been sampled yet.'],
+  ['Effective number of sequences',v=>v>1000,'With this many sequences the scatter is tiny. The question is now whether they are all the same family.'],
+  ['Share of positions conserved (%)',(v,p)=>v>60,'More than half of the positions pass the threshold. That is no longer a useful selection, so raise it.'],
+  ['Share of positions conserved (%)',(v,p,m)=>v===0,'Nothing passes the threshold. Lower it or look for more distant relatives.'],
+  ['Share of positions conserved (%)',(v,p,m)=>v>5&&v<=35&&m['Effective number of sequences']>=50,'A small set of positions stands out from the rest. Map them on the structure and see whether they form a patch.'],
+  ['Uncertainty on a score (bits)',(v,p)=>p.g>25,'Gaps are eating your alignment. Check whether these columns are aligned correctly at all.']]});
+
+M('deep-mutational-scan',{page:'prot_variants',
+ try:'lower the reads per variant to 10 and see how the noise grows.',
+ ok:'The scan covers the protein fairly well. Look at the pattern along the sequence and not only at single numbers.',
+ start:'A large share of the mutations does no harm. Most of them will sit on the surface.',
+ rules:[
+  ['Variants missing from the library (%)',v=>v>30,'A large part of the library is missing. You cannot tell a missing variant from a lethal one.'],
+  ['Noise from the read depth',v=>v>0.2,'So few reads make every score shaky. Sequence deeper before you interpret single variants.'],
+  ['Strongly deleterious (%)',v=>v>45,'This protein accepts very little. Either it is a tight enzyme or your selection is very harsh.'],
+  ['Strongly deleterious (%)',(v,p)=>v<5,'Almost nothing seems to hurt. Raise the selection, because a mild one hides real damage.'],
+  ['Tolerated (%)',(v,p,m)=>v>35&&m['Strongly deleterious (%)']>=5&&m['Strongly deleterious (%)']<=45,'A large share of the mutations does no harm. Most of them will sit on the surface.'],
+  ['Mean fitness effect',(v,p)=>p.s>6,'The selection is so strong that mild and severe variants look alike. A softer one would separate them.']]});
+
+M('variant-effect-prediction',{page:'prot_variants',
+ try:'raise the prior to 80 % and see the same evidence give another verdict.',
+ ok:'The evidence points one way but not strongly. Keep the variant on the list for an experiment.',
+ start:'The honest answer is “uncertain”. Many variants in the clinic stay there for years.',
+ rules:[
+  ['Call',v=>v==='likely pathogenic','The signals agree that this variant is harmful. It is still a prediction, so a functional test should follow.'],
+  ['Call',v=>v==='likely benign','Nothing here points to damage. Remember that a variant can also act through splicing, which this score cannot see.'],
+  ['Call',v=>v==='uncertain','The honest answer is “uncertain”. Many variants in the clinic stay there for years.'],
+  ['Prior probability (%)',v=>v>=60,'You believed in damage before looking at the evidence. The posterior mostly repeats what you put in.'],
+  ['Likelihood ratio',v=>v>0.7&&v<1.4,'The evidence hardly moves the prior. You are left with what you believed before.'],
+  ['Change in stability (kcal/mol)',(v,p)=>v<0,'The mutation makes the protein more stable. That can also be harmful when the protein needs to move.']]});
+
+M('epistasis-maps',{page:'prot_variants',
+ try:'raise the noise to 0.6 and see what happens to the precision.',
+ ok:'Some contacts come through and some do not. Move the threshold and watch precision trade against recall.',
+ start:'Most of the pairs you call are real contacts. A list this clean can guide a structure prediction.',
+ rules:[
+  ['Pairs called coupled',v=>v===0,'No pair passes the threshold. Lower it, or accept that these positions do not talk to each other.'],
+  ['Precision (%)',(v,p,m)=>v>80&&m['Pairs called coupled']>0,'Most of the pairs you call are real contacts. A list this clean can guide a structure prediction.'],
+  ['Precision (%)',(v,p,m)=>v<50&&m['Pairs called coupled']>0,'More than half of your calls are noise. A structure built from them would go wrong.'],
+  ['Recall (%)',(v,p,m)=>v<30&&m['Pairs called coupled']>0,'You miss most of the true contacts. A few well-spread contacts can still fix a fold.'],
+  ['True contacts',(v,p)=>p.r<40,'Fewer than half of the pairs were measured. A missing pair is not the same as an uncoupled one.'],
+  ['Mean coupling at a contact',(v,p)=>v<=p.v,'The coupling is no larger than the noise. Measure again before you draw a map.']]});
+
+M('fitness-landscape',{page:'prot_variants',
+ try:'set the coupling to zero and count the open paths again.',
+ ok:'Some orders work and some do not. The history of a protein leaves its mark on where it ends up.',
+ start:'Only a few orders lead uphill all the way. Real enzymes that evolved resistance look like this. Several peaks compete, and a population can end up on a poor one. Where it starts matters now.',
+ rules:[
+  ['Accessible uphill paths to the best',v=>v===0,'There is no uphill path to the best genotype. Evolution would need two changes at once or a detour.'],
+  ['Share of orders that work (%)',v=>v>99.9,'Every order works, so the mutations do not get in each other’s way. This is the easy case for protein engineering.'],
+  ['Share of orders that work (%)',(v,p,m)=>v>0&&v<10&&m['Fitness of the best genotype']>0,'Only a few orders lead uphill all the way. Real enzymes that evolved resistance look like this.'],
+  ['Local peaks',(v,p)=>v>=3,'Several peaks compete, and a population can end up on a poor one. Where it starts matters now.'],
+  ['Supply of new mutations per generation',v=>v>100,'So many mutants appear each generation that double steps become possible. Dead ends matter less in a population like this.'],
+  ['Fitness of the best genotype',v=>v===0,'Nothing beats the starting point. This protein already sits on its peak.']]});
+
+M('constraint-and-depletion',{page:'prot_variants',
+ try:'make the gene 10 000 bases long and see how much clearer the shortfall becomes.',
+ ok:'There is a shortfall, but it is not certain yet. The same gene with more sites would settle it.',
+ start:'You expect fewer than ten variants, so a shortfall proves little. Short genes suffer from this whatever their importance.',
+ rules:[
+  ['Variants expected if neutral',(v,p,m)=>v<10&&m['Shortfall in standard deviations']<=3,'You expect fewer than ten variants, so a shortfall proves little. Short genes suffer from this whatever their importance.'],
+  ['Shortfall in standard deviations',v=>v>3,'The missing variants cannot be chance. Changes in this gene are being removed.'],
+  ['Ratio of observed to expected',(v,p,m)=>v>0.9,'Nearly all expected variants are present. Nothing here shows that the gene is under selection.'],
+  ['Ratio of observed to expected',(v,p,m)=>v<0.35&&m['Variants expected if neutral']>=10,'Two thirds or more of the variants are missing. Such genes often cause disease when one copy fails.'],
+  ['Selection against one variant',(v,p)=>v>=0.02,'Selection this strong removes a variant within a few dozen generations. The ones you do see are mostly new.']]});
+
+M('classifier-performance',{page:'prot_variants',
+ try:'raise the threshold to 2 and watch the false alarms fall in the clinic.',
+ ok:'The predictor does a reasonable job at this prevalence. Test it on proteins it has never seen.',
+ start:'In the clinic most positive calls would be false alarms. The prevalence does this, not the curve.',
+ rules:[
+  ['Area under the curve',v=>v<0.6,'This predictor is little better than tossing a coin. No threshold can repair that.'],
+  ['False positives per true positive in the clinic',v=>v>3,'In the clinic most positive calls would be false alarms. The prevalence does this, not the curve.'],
+  ['False positives per true positive in the clinic',(v,p,m)=>v<=1&&m['Area under the curve']>=0.6,'At least half of the positive calls are right at this prevalence. A positive result is worth following up.'],
+  ['Sensitivity (%)',(v,p)=>v<40,'You miss most of the harmful variants at this threshold. That is safe for nobody.'],
+  ['Variants tested',(v,p)=>v<150,'This test set is small. The numbers would change noticeably with another draw.'],
+  ['Specificity (%)',(v,p,m)=>v<30,'Almost every benign variant is called harmful. Raise the threshold.']]});
+
+M('recurrent-variants',{page:'prot_variants',
+ try:'raise the context effect to 20 and look for false hot spots.',
+ ok:'The strongest position is not enough to convince me. Collect more samples before you name a hot spot.',
+ start:'The significant positions are true hot spots. Selection has put them far above the background.',
+ rules:[
+  ['False hot spots from mutational context',v=>v>0,'Some of the significant positions only mutate easily. Use a background model that knows about CpG sites.'],
+  ['Positions significant after correction',v=>v===0,'No position survives the correction. The repeats you see can all be chance.'],
+  ['Real hot spots among the top six',(v,p,m)=>v>=1&&m['Positions significant after correction']>0&&m['False hot spots from mutational context']===0,'The significant positions are true hot spots. Selection has put them far above the background.'],
+  ['Mutations expected at one position',v=>v>20,'Every position is hit many times by chance alone. You need a very strong excess to stand out here.'],
+  ['Positions significant after correction',(v,p,m)=>p.h===0&&v>0,'There is no real hot spot in this gene, and still something looks significant. This is how false cancer genes are born.']]});
+
+M('codon-accessibility',{page:'prot_variants',
+ try:'pick tryptophan and see how many single changes end in a stop codon.',
+ ok:'The code gives this residue a fair choice of neighbours. Evolution sees these first and the others rarely.',
+ start:'A large share of the mutations changes nothing in the protein. The third base of the codon absorbs them.',
+ rules:[
+  ['Codons for it',v=>v===1,'This residue has a single codon, so no change can be silent. Every hit on it changes the protein.'],
+  ['Changes to a stop codon (%)',v=>v>15,'A good part of the single changes ends the protein early. Those variants usually do more harm than any swap.'],
+  ['Silent changes (%)',v=>v>35,'A large share of the mutations changes nothing in the protein. The third base of the codon absorbs them.'],
+  ['Mean BLOSUM62 score of the reachable set',(v,p,m)=>v<m['Mean score over all nineteen'],'The neighbours in the code are worse than average here. The code does not protect this residue.'],
+  ['Residues reachable in one base change',v=>v<=6,'Only a handful of residues is one step away. Directed evolution with point mutations will never show you the rest.']]});
+
+M('cavity-mutations',{page:'prot_mutations',
+ try:'remove tryptophan instead of leucine and see whether the protein survives.',
+ ok:'The mutation costs something, and the protein can afford it. The neighbours close part of the hole.',
+ start:'Two to four kilocalories per mole for one buried side chain is what T4 lysozyme taught us. The lost contacts and the hole share the bill.',
+ rules:[
+  ['Volume lost (Å³)',(v,p,m)=>v<=0,'Nothing is lost here, so there is no cavity. Choose a smaller replacement.'],
+  ['Total destabilisation (kcal/mol)',v=>v>4,'That is a very expensive hole. Large buried side chains are the last thing you should cut away.'],
+  ['Folded fraction of the mutant (%)',v=>v<90,'A noticeable part of the mutant is unfolded. In a cell it would soon be degraded.'],
+  ['Total destabilisation (kcal/mol)',(v,p)=>p.b<20&&v>0,'The residue was hardly buried, so removing it costs little. Surface positions forgive a lot.'],
+  ['Cost of the hole (kcal/mol)',(v,p)=>p.r>=60&&v>0,'The structure collapses into most of the hole. That saves energy, but it can shift the active site.'],
+  ['Total destabilisation (kcal/mol)',(v,p,m)=>v>=2&&v<=4&&p.b>=60&&p.r<60,'Two to four kilocalories per mole for one buried side chain is what T4 lysozyme taught us. The lost contacts and the hole share the bill.']]});
+
+M('double-mutant-cycles',{page:'prot_mutations',
+ try:'set the double mutant to 3.9 and see the coupling vanish.',
+ ok:'There is a hint of coupling, but it is not safe yet. Repeat the measurements to shrink the error.',
+ start:'Together the mutations cost less than the sum. The two residues shared an interaction, and you can only lose it once.',
+ rules:[
+  ['Coupling energy (kcal/mol)',(v,p,m)=>Math.abs(v)<2*m['Uncertainty on the coupling (kcal/mol)']||Math.abs(v)<0.05,'The two effects simply add up within the error. These residues do not sense each other.'],
+  ['Coupling energy (kcal/mol)',(v,p,m)=>v>0.5&&m['Significance (standard deviations)']>3,'Together the mutations cost less than the sum. The two residues shared an interaction, and you can only lose it once.'],
+  ['Coupling energy (kcal/mol)',(v,p,m)=>v<-0.5&&m['Significance (standard deviations)']>3,'Together the mutations cost more than the sum. Each residue was covering for the loss of the other.'],
+  ['Coupling energy (kcal/mol)',v=>Math.abs(v)>4,'That is too large for one direct contact. The double mutant has probably changed its structure.'],
+  ['Uncertainty on the coupling (kcal/mol)',(v,p)=>p.e>0.25,'Four measurements feed into this number, so their errors pile up. With this much noise only strong contacts will show.']]});
+
+M('alanine-scanning',{page:'prot_mutations',
+ try:'set the hot spots to zero and compare how the energy is shared.',
+ ok:'Some residues matter more than others here. Repeat the largest ones before you design anything on them.',
+ start:'A few residues carry most of the binding. Aim your inhibitor at them.',
+ rules:[
+  ['Residues worth more than 1 kcal/mol',v=>v===0,'No single residue matters much. A small molecule would find nothing to hold on to.'],
+  ['Share held by the hot spots (%)',(v,p,m)=>v>50&&m['Residues worth more than 1 kcal/mol']>0,'A few residues carry most of the binding. Aim your inhibitor at them.'],
+  ['Affinity after the worst mutation (nmol/L)',(v,p)=>v>1e5,'One mutation takes the complex into the range where it hardly forms. It makes a good negative control.'],
+  ['Sum of all the effects (kcal/mol)',(v,p,m)=>v>1.5*Math.abs(m['Binding free energy of the complex (kcal/mol)']),'The effects add up to far more than the binding energy. That happens because the residues help each other.'],
+  ['Residues worth more than 1 kcal/mol',(v,p)=>p.c>=0.9,'Even the ordinary residues are costly here. That is unusual for a real interface.']]});
+
+M('additivity-and-epistasis',{page:'prot_mutations',
+ try:'set the mean coupling to −0.3 and see how far the sum misses.',
+ ok:'The combination behaves almost as the single mutants promised. You may plan the next round by simple addition.',
+ start:'The set does better than the sum. Some of these mutations help each other.',
+ rules:[
+  ['Still above the threshold for function',v=>v==='no','The combination has fallen below the threshold. Add a stabilising mutation before you go on.'],
+  ['Difference (kcal/mol)',(v,p)=>v>0.5,'The set does better than the sum. Some of these mutations help each other.'],
+  ['Difference (kcal/mol)',(v,p)=>v<-0.5,'The set does worse than the sum. Take the mutations out one at a time to find the pair that clashes.'],
+  ['Pairs that can interact',(v,p)=>v>40,'So many pairs can interact that small couplings grow into a large error. Test the combination in stages.'],
+  ['Mutations combined',v=>v===1,'With one mutation there is nothing to combine. Add a second one to test additivity.']]});
+
+M('thermostability-design',{page:'prot_mutations',
+ try:'use disulfides instead of consensus mutations and count again.',
+ ok:'The target looks within reach. Check the activity after every round, not only at the end.',
+ start:'You need more than a dozen successful mutations. Combine several strategies, because no single one gives you that many.',
+ rules:[
+  ['Successful mutations needed',v=>v===0,'The protein already melts above your target. You can stop here.'],
+  ['Successful mutations needed',v=>v>30,'No protein will take this many changes and keep its function. Look for a relative from a hot spring.'],
+  ['Successful mutations needed',(v,p)=>v>12&&v<=30,'You need more than a dozen successful mutations. Combine several strategies, because no single one gives you that many.'],
+  ['Mutations that must be tried',(v,p)=>v>100,'You would have to test more than a hundred variants. Make a screen first and the mutants second.'],
+  ['Strategy',(v,p,m)=>v==='Disulfides'&&m['Successful mutations needed']>0,'Each disulfide gives you a lot, but it only works with the right geometry. It is also useless in a reducing buffer.'],
+  ['Successful mutations needed',v=>v>0&&v<=5,'A few good mutations would do it. Start with the ones that several relatives share.']]});
+
+M('ddg-distribution',{page:'prot_mutations',
+ try:'raise the stability of the parent to 10 and see how many mutations become harmless.',
+ ok:'The shape is the usual one: a peak near zero and a long tail. The tail comes from the buried sites.',
+ start:'Hardly any single mutation unfolds it. The danger is in collecting several mild ones. Fewer than one mutation in twenty helps. You need a screen or a good idea to find them.',
+ rules:[
+  ['Mutations that would unfold the protein (%)',v=>v>20,'A large share of single mutations would unfold this protein. It has no safety margin.'],
+  ['Mutations that would unfold the protein (%)',(v,p)=>v<1,'Hardly any single mutation unfolds it. The danger is in collecting several mild ones.'],
+  ['Stabilising by more than 0.25 kcal/mol (%)',v=>v<5,'Fewer than one mutation in twenty helps. You need a screen or a good idea to find them.'],
+  ['Stabilising by more than 0.25 kcal/mol (%)',v=>v>15,'That many helpful mutations is unusual. The parent is badly optimised or the scatter is too large.'],
+  ['Within half a kilocalorie of neutral (%)',v=>v>45,'Nearly half of the changes do almost nothing. This is the raw material for neutral evolution.']]});
+
+M('stability-function-tradeoff',{page:'prot_mutations',
+ try:'remove two active-site residues and compare stability with activity.',
+ ok:'You are part of the way along the trade-off. Every further residue buys stability and costs you turnover.',
+ start:'This is the working enzyme with its strained active site. It pays for its activity with stability.',
+ rules:[
+  ['Residues removed',(v,p,m)=>v===0&&m['Price the active site charges (kcal/mol)']>=0.5,'This is the working enzyme with its strained active site. It pays for its activity with stability.'],
+  ['Activity left (%)',(v,p,m)=>v<1&&m['Residues removed']>0,'The enzyme is nearly dead. Such a mutant is handy for a crystal with the substrate still bound.'],
+  ['Margin above the folding threshold (kcal/mol)',v=>v<0,'The enzyme lies below the folding threshold. Improve its stability before you touch the active site.'],
+  ['Price the active site charges (kcal/mol)',v=>v<0.5,'This active site costs almost nothing in stability. Real catalytic residues are rarely that comfortable.'],
+  ['Activity left (%)',(v,p,m)=>v>=50&&m['Residues removed']>0,'You removed catalytic residues and kept most of the activity. They were probably not catalytic after all.'],
+  ['Margin above the folding threshold (kcal/mol)',v=>v>15,'With this much stability to spare the enzyme can afford new mutations. Start directed evolution from such a parent.']]});
+
+M('mutation-and-aggregation',{page:'prot_mutations',
+ try:'raise the destabilisation to 6 and follow the half-time.',
+ ok:'The risk goes up a little. Watch the sample for longer than this before you call it safe.',
+ start:'The mutant is unfolded far more often, although it still looks folded in most assays. That small population is what aggregates.',
+ rules:[
+  ['Free unfolded protein above the chaperones (µmol/L)',(v,p)=>v===0&&p.h>0,'The chaperones catch every unfolded molecule. Overload them and the trouble starts.'],
+  ['Increase in the unfolded population (times)',(v,p,m)=>v>50&&v<1e5&&m['Unfolded fraction of the mutant (%)']<=10&&m['Free unfolded protein above the chaperones (µmol/L)']>0,'The mutant is unfolded far more often, although it still looks folded in most assays. That small population is what aggregates.'],
+  ['Unfolded fraction of the mutant (%)',v=>v>10,'A large part of the mutant is unfolded. You will struggle to keep this protein in solution.'],
+  ['Increase in the unfolded population (times)',v=>v===1,'The mutation has no effect on stability. If it still causes disease, look for another reason.'],
+  ['Increase in the unfolded population (times)',v=>v>=1e5,'The mutation multiplies the unfolded population enormously. Whether you see it depends on how stable the parent was.']]});
+
+M('stability-and-abundance',{page:'prot_mutations',
+ try:'raise the destabilisation to 4 and see how much protein is left.',
+ ok:'The mutant loses some of its amount in the cell. Its activity per molecule may still be perfect.',
+ start:'More than half of the protein survives. For many enzymes that is still enough to stay healthy.',
+ rules:[
+  ['Fraction of wild-type level (%)',v=>v<20,'Most of the mutant is cleared before it can work. The activity assay on pure protein will not tell you this.'],
+  ['Fraction of wild-type level (%)',(v,p,m)=>v>95&&p.m>0.3&&m['Unfolded fraction, wild type (%)']<5,'The level hardly changes although the mutation costs stability. The parent had enough to spare.'],
+  ['Unfolded fraction, wild type (%)',v=>v>5,'Even the wild type is partly unfolded here. Its level is set by quality control as much as by synthesis.'],
+  ['Fraction of wild-type level (%)',(v,p)=>v>=50&&v<=80,'More than half of the protein survives. For many enzymes that is still enough to stay healthy.'],
+  ['Half-life of the mutant (h)',(v,p,m)=>v<1&&m['Fraction of wild-type level (%)']<=95,'The mutant is gone within an hour or so. Block the proteasome and you should see it come back.'],
+  ['Fraction of wild-type level (%)',(v,p)=>p.m===0,'There is no destabilisation yet, so both proteins are the same. Move the slider to see the level respond.']]});
+
+M('backbone-substitutions',{page:'prot_mutations',
+ try:'choose a proline and place it in a turn.',
+ ok:'The change is close to neutral. Such swaps are only worth making in numbers.',
+ start:'You took freedom away from the unfolded chain, and the fold gains from it. Check that the new residue fits the backbone angles.',
+ rules:[
+  ['Total change in stability (kcal/mol)',(v,p)=>v>0.5&&/Gly.*to ala|to proline/i.test(p.m),'You took freedom away from the unfolded chain, and the fold gains from it. Check that the new residue fits the backbone angles.'],
+  ['Total change in stability (kcal/mol)',(v,p)=>v<-0.5,'This change makes the unfolded state more attractive or strains the fold. Undo it unless you need the flexibility.'],
+  ['Penalty for being in a turn (kcal/mol)',v=>v<0,'Turns often need glycine, because other residues do not fit their angles. Look at the structure before you replace it.'],
+  ['Sites changed',(v,p)=>v>=5,'You are changing many sites at once and counting on simple addition. Make them in groups.'],
+  ['Stability after (kcal/mol)',v=>v<0,'The protein no longer folds. The backbone cannot take this many insults.'],
+  ['Change per site (kcal/mol)',(v,p)=>/to proline/.test(p.m)&&p.a>1.5,'This proline strains its neighbours a good deal. Proline only pays off where the chain already has the right angles.']]});
+
+M('titratable-groups',{page:'prot_electrostatics',
+ try:'pick histidine and move the pH from 5 to 8.',
+ ok:'The group leans clearly to one side but has not finished. The pH of your buffer still matters.',
+ start:'The acid has lost its proton and carries a full negative charge. You can count on it at this pH.',
+ rules:[
+  ['Protonated fraction (%)',v=>v>25&&v<75,'This group is close to half protonated. A small change in pH or surroundings will flip many copies.'],
+  ['Protonated fraction (%)',(v,p,m)=>v<1&&/Asp|Glu|C-term/.test(m['Group']),'The acid has lost its proton and carries a full negative charge. You can count on it at this pH.'],
+  ['Protonated fraction (%)',(v,p,m)=>v>99&&/Lys|Arg|N-term|His/.test(m['Group']),'The base holds its proton and carries a full positive charge. It would take a much higher pH to remove it.'],
+  ['Protonated fraction (%)',(v,p,m)=>v>99&&/Cys|Tyr|Asp|Glu|C-term/.test(m['Group']),'The group keeps its proton and is neutral. A buried one would like it that way.'],
+  ['Protonated fraction (%)',(v,p,m)=>v<1&&/Lys|Arg|N-term|His/.test(m['Group']),'The base has lost its proton and its charge. As a free base it is ready to take a proton from something else.'],
+  ['pKa in this protein',(v,p)=>Math.abs(p.k)>=2,'You shifted the pKa by two units or more. Only burial or a very close charge does that in a protein.']]});
+
+M('pka-shifts',{page:'prot_electrostatics',
+ try:'lower the dielectric constant to 6 and see how far the pKa runs.',
+ ok:'The surroundings move the pKa a little. You could measure that with NMR.',
+ start:'The neighbour has the opposite charge and helps to keep this one charged. Mutate it and the pKa will jump.',
+ rules:[
+  ['Shift in pKa',v=>Math.abs(v)>=4,'A shift this large is at the edge of what has ever been measured. The protein would sooner rearrange or let water in.'],
+  ['Desolvation penalty (kcal/mol)',(v,p,m)=>v>3&&Math.abs(m['Shift in pKa'])<4,'Taking the charge out of water is the main cost here. The group will do what it can to become neutral.'],
+  ['Interaction with the neighbour (kcal/mol)',v=>v<-0.5,'The neighbour has the opposite charge and helps to keep this one charged. Mutate it and the pKa will jump.'],
+  ['Interaction with the neighbour (kcal/mol)',v=>v>0.5,'The neighbour carries the same charge and makes this one unwelcome. That pushes the group towards its neutral form.'],
+  ['Shift in pKa',v=>Math.abs(v)<0.2,'The pKa stays where it is in water. The costs and gains cancel, or the group is simply on the surface.'],
+  ['Protonated at pH 7 (%)',v=>v>20&&v<80,'At pH 7 this group is ready to give or take a proton. This is how a general acid or base is made.']]});
+
+M('protein-titration-curve',{page:'prot_electrostatics',
+ try:'choose lysozyme and look for the pH where its charge disappears.',
+ ok:'The protein carries a moderate charge. That is comfortable for most work in solution.',
+ start:'The protein is close to neutral, so little keeps the molecules apart. Move the pH before you concentrate it.',
+ rules:[
+  ['Net charge at this pH',v=>Math.abs(v)<1,'The protein is close to neutral, so little keeps the molecules apart. Move the pH before you concentrate it.'],
+  ['Net charge at this pH',v=>v>=6,'The protein is strongly positive. It will stick to DNA, to glass and to a cation exchanger.'],
+  ['Net charge at this pH',v=>v<=-6,'The protein is strongly negative. An anion exchanger will hold it well.'],
+  ['Buffering (protons per pH unit per molecule)',v=>v>3,'Many groups titrate here, so the protein itself acts as a buffer. Check the pH again after you dissolve it.'],
+  ['Isoelectric point',(v,p)=>v>9&&p.p<=8.5,'With such a high isoelectric point the protein is positive in any normal buffer. Do not try to elute it at neutral pH without salt.'],
+  ['Buffering of the solution (mmol per L per pH unit)',v=>v>5,'At this concentration the protein buffers like a real buffer. Dialyse it well if the pH has to be exact.']]});
+
+M('ph-rate-profile',{page:'prot_electrostatics',
+ try:'move the acid pKa up to 8.5 and watch the bell shrink.',
+ ok:'The enzyme works, but not at its best pH. Keep the pH constant between samples.',
+ start:'You are at the top of the profile. Small pH errors hardly matter here, so do your routine assays at this pH.',
+ rules:[
+  ['Fraction of the best rate (%)',v=>v>95,'You are at the top of the profile. Small pH errors hardly matter here, so do your routine assays at this pH.'],
+  ['Fraction of the best rate (%)',v=>v<20,'Most of the activity is gone at this pH. Check that the enzyme is still folded before you blame the pKa.'],
+  ['Rate at the best pH (per s)',(v,p)=>v<0.6*p.k,'The two pKa values are so close that the enzyme is never fully in the right form. The true rate constant is higher than any rate you measure.'],
+  ['pH chosen',(v,p)=>!/Bell/.test(p.m),'Only one group matters in this model, so the curve has a single side. Look for a plateau and not for a peak.'],
+  ['Fraction of the best rate (%)',v=>v>40&&v<60,'You sit half-way down the slope, close to one of the pKa values. The curve is easiest to fit from points like this one.']]});
+
+M('proton-linked-binding',{page:'prot_electrostatics',
+ try:'make the two pKa values equal and see the pH dependence vanish.',
+ ok:'Binding and protonation are linked only a little. Do the assay at two pH values to see it.',
+ start:'Binding pulls protons out of the solution. In a calorimeter the heat will depend on your buffer.',
+ rules:[
+  ['Total pKa shift on binding',(v,p)=>Math.abs(v)<0.1,'The pKa does not change on binding, so the pH plays no role. The ligand does not sense the proton.'],
+  ['Protons taken up on binding',v=>v>0.4,'Binding pulls protons out of the solution. In a calorimeter the heat will depend on your buffer.'],
+  ['Protons taken up on binding',v=>v<-0.4,'Binding releases protons into the solution. A weak buffer would drift during the titration.'],
+  ['Protons taken up on binding',(v,p,m)=>Math.abs(v)<0.1&&Math.abs(m['Total pKa shift on binding'])>=0.5,'There is a pKa shift, but this pH lies outside its range. Move the pH between the two pKa values to see it work.'],
+  ['Site occupied at this ligand (%)',v=>v<5,'The site is almost empty here. Add ligand or go to a pH where the binding is tighter.']]});
+
+M('ph-and-stability',{page:'prot_electrostatics',
+ try:'go to pH 2 with twice the charge repulsion and see whether the fold holds.',
+ ok:'The protein is folded with some margin. Stay near this pH when you store it.',
+ start:'You are off the best pH and still have stability to spare. The curve is broad enough to forgive you.',
+ rules:[
+  ['Stability here (kcal/mol)',v=>v<0,'The protein is unfolded at this pH. Like charges and wrong protonation have won.'],
+  ['Stability here (kcal/mol)',v=>v>=0&&v<2,'You are near the edge of the stable range. Half a pH unit could unfold the sample.'],
+  ['pH',(v,p,m)=>Math.abs(v-m['pH of greatest stability'])<0.7&&m['Stability here (kcal/mol)']>3,'You work close to the best pH for this protein. It is a good place for storage and for crystals.'],
+  ['Net charge at this pH',(v,p)=>Math.abs(v)>12,'So much net charge pushes the folded protein apart. Salt can screen it and bring back some stability.'],
+  ['Unfolds below pH',(v,p)=>typeof v==='number'&&v>3,'This protein already unfolds in mild acid. Do not elute it from a column with an acidic buffer.'],
+  ['Stability here (kcal/mol)',(v,p,m)=>v>=5&&Math.abs(p.p-m['pH of greatest stability'])>=0.7,'You are off the best pH and still have stability to spare. The curve is broad enough to forgive you.']]});
+
+M('salt-and-screening',{page:'prot_electrostatics',
+ try:'switch to magnesium chloride at the same concentration and compare the Debye length.',
+ ok:'The charges still notice each other through the salt. A change of buffer would alter this.',
+ start:'The charges are further apart than the Debye length. Little more than a third of their energy survives at best.',
+ rules:[
+  ['Fraction left after screening (%)',(v,p)=>v<10&&p.z!==0,'Salt has hidden these charges from each other. Adding more will not change anything.'],
+  ['Fraction left after screening (%)',(v,p)=>v>70&&p.z!==0,'Screening hardly matters here. The charges are close together or the solution contains very little salt.'],
+  ['Effective ionic strength (mol/L)',(v,p)=>!/^1 to 1/.test(p.v),'Divalent ions count by the square of their charge. A little magnesium screens like a lot of sodium.'],
+  ['Unscreened energy (kcal/mol)',v=>v===0,'One of the charges is zero, so there is nothing to screen. Give both partners a charge.'],
+  ['Debye length (Å)',(v,p)=>v>25,'In water this pure charges reach out very far. Proteins may stick to each other or to the tube.'],
+  ['Debye length (Å)',(v,p,m)=>v<p.d&&m['Fraction left after screening (%)']>=10&&p.z!==0,'The charges are further apart than the Debye length. Little more than a third of their energy survives at best.']]});
+
+M('electrostatic-steering',{page:'prot_electrostatics',
+ try:'raise the ionic strength to 0.5 and see the speed-up melt away.',
+ ok:'The charges help the partners find each other, but modestly. Measure the rate at two salt concentrations to prove it.',
+ start:'Opposite charges guide the partners towards each other. Barnase and barstar find each other in this way.',
+ rules:[
+  ['Speed-up from charge (times)',v=>v<0.9,'The two proteins repel each other and meet less often. Salt would help them for once.'],
+  ['Speed-up from charge (times)',(v,p,m)=>v>=0.9&&v<3,'The charges hardly change the rate. Either the salt hides them or there are too few.'],
+  ['Speed-up from charge (times)',(v,p,m)=>v>50&&m['Fraction of the diffusion limit (%)']<50,'Opposite charges guide the partners towards each other. Barnase and barstar find each other in this way.'],
+  ['Fraction of the diffusion limit (%)',v=>v>=50,'Nearly every approach now ends in a complex. Only diffusion itself holds the rate back.'],
+  ['Association rate (per M per s)',(v,p,m)=>v<1e4&&m['Speed-up from charge (times)']>=0.9,'This is a slow encounter. Something other than diffusion decides here, such as a rare shape or a small reactive patch.']]});
+
+M('salt-bridges',{page:'prot_electrostatics',
+ try:'bury the pair completely and see whether it still pays.',
+ ok:'The pair gives you a little. Its neighbours decide whether it is worth keeping.',
+ start:'All the terms nearly cancel. Most salt bridges on a surface are worth this little.',
+ rules:[
+  ['Net worth of the salt bridge (kcal/mol)',v=>Math.abs(v)<0.5,'All the terms nearly cancel. Most salt bridges on a surface are worth this little.'],
+  ['Net worth of the salt bridge (kcal/mol)',v=>v>=0.5,'This pair costs more than it returns. Both charges gave up their water for too little attraction.'],
+  ['Net worth of the salt bridge (kcal/mol)',v=>v<=-1.5,'This salt bridge really holds something together. Networks of them are common in proteins from hot springs.'],
+  ['Distance (Å)',v=>v>6,'At this distance it is hardly a salt bridge any more. Look for a partner within four ångströms.'],
+  ['Entropy cost at this temperature (kcal/mol)',v=>v>2,'Holding both side chains still is expensive here. Long lysines pay the most for it.']]});
+
+M('charge-and-solubility',{page:'prot_electrostatics',
+ try:'raise the salt to 3 mol/L and watch the protein come out of solution.',
+ ok:'The protein stays in solution under these conditions. Try a small sample before you treat the whole batch.',
+ start:'With almost no net charge the molecules have no reason to avoid each other. Crystallographers like this; everybody else moves the pH.',
+ rules:[
+  ['Solubility (mg/mL)',v=>v>1350,'That is more than the density of dry protein, so the formula has left reality. Read it as “very soluble”.'],
+  ['Solubility (mg/mL)',v=>v<0.1,'Nearly everything has come out of solution. Spin it down and dissolve the pellet in fresh buffer.'],
+  ['Net charge at this pH',(v,p,m)=>Math.abs(v)<1&&m['Solubility (mg/mL)']>=0.1,'With almost no net charge the molecules have no reason to avoid each other. Crystallographers like this; everybody else moves the pH.'],
+  ['Salting-out term',(v,p,m)=>v>1&&m['Solubility (mg/mL)']>=0.1&&m['Solubility (mg/mL)']<=1350,'The salt now competes for water and pushes the protein out. This is how an ammonium sulfate cut works.'],
+  ['Net charge at this pH',(v,p,m)=>Math.abs(v)>8&&m['Solubility (mg/mL)']>=1&&m['Solubility (mg/mL)']<=1350,'A strong net charge keeps the molecules apart. You can concentrate this protein a good deal.']]});
+
+M('two-state-kinetics',{page:'prot_kinetics',
+ try:'lower the folding rate to 10 and check whether a stopped-flow instrument could follow it.',
+ ok:'You see the reaction part of the way. Take points earlier and later to fix the rate.',
+ start:'This is over before a stopped-flow instrument has finished mixing. Use a temperature jump or a laser.',
+ rules:[
+  ['Observed rate (per s)',v=>v>700,'This is over before a stopped-flow instrument has finished mixing. Use a temperature jump or a laser.'],
+  ['Observed rate (per s)',v=>v<0.02,'This takes a minute or more. You can mix by hand and watch it in an ordinary spectrometer.'],
+  ['Unfolded at equilibrium (%)',v=>v>5&&v<95,'Both forms stay present at the end. The rate you measure is the sum of folding and unfolding.'],
+  ['Reaction complete (%)',v=>v<5,'Almost nothing has happened yet. Wait longer before you take the point.'],
+  ['Free energy of folding (kcal/mol)',v=>v>0,'The unfolded state wins under these conditions. A refolding jump will not give you folded protein.'],
+  ['Observed rate (per s)',(v,p,m)=>v>=1&&v<=700&&m['Reaction complete (%)']>=5,'A stopped-flow instrument can follow this comfortably. Average several shots.']]});
+
+M('chevron-plot',{page:'prot_kinetics',
+ try:'switch on the rollover at 1 mol/L and see the folding arm bend.',
+ ok:'You are close to the bottom of the V, where both rates count. Measure on both arms as well.',
+ start:'You are on the folding arm. The rate you see is the folding rate and nothing else.',
+ rules:[
+  ['Folding rate here (per s)',(v,p,m)=>v>10*m['Unfolding rate here (per s)'],'You are on the folding arm. The rate you see is the folding rate and nothing else.'],
+  ['Unfolding rate here (per s)',(v,p,m)=>v>10*m['Folding rate here (per s)'],'You are on the unfolding arm. Extend it back to water to get the unfolding rate there.'],
+  ['Tanford β of the transition state',v=>v>0.85,'The transition state is almost as compact as the folded protein. Most of the surface is buried before the barrier is crossed.'],
+  ['Tanford β of the transition state',v=>v<0.4,'The transition state is still very open. Folding starts from a small nucleus here.'],
+  ['Midpoint of the chevron (mol/L)',(v,p)=>p.r>0&&p.r<v,'The folding arm bends off at low denaturant. That usually points to an intermediate or to a different slowest step.']]});
+
+M('phi-value-analysis',{page:'prot_kinetics',
+ try:'make the folding rate only 1.2 times slower and read the new φ value.',
+ ok:'This part of the structure is half formed at the barrier. Several mutations nearby should tell the same story.',
+ start:'The kinetics and the stability tell the same story, so the cycle closes. A φ value in the middle can mean half a contact or two mixed paths.',
+ rules:[
+  ['Destabilisation by this mutation (kcal/mol)',v=>v<0.6,'The mutation hardly changes the stability. You divide by a small number, so the φ value means little.'],
+  ['φ value',(v,p)=>v>1.1&&p.g>=0.6,'A φ value above one makes no sense for a simple contact. The mutation has probably changed the folding path.'],
+  ['φ value',(v,p)=>v>0.8&&v<=1.1&&p.g>=0.6,'This contact is already made in the transition state. You have found part of the folding nucleus.'],
+  ['φ value',(v,p)=>v<0.2&&p.g>=0.6,'The mutation speeds up unfolding and leaves folding alone. This region only falls into place after the barrier.'],
+  ['Change in the barrier to unfolding (kcal/mol)',(v,p,m)=>p.g>=0.6&&Math.abs(m['Change in the barrier to folding (kcal/mol)']-v-p.g)>0.5,'The two barrier changes do not add up to the destabilisation. One of your three measurements is off, or there is an intermediate.'],
+  ['Change in the barrier to folding (kcal/mol)',(v,p,m)=>p.g>=0.6&&m['φ value']>=0.2&&m['φ value']<=0.8&&Math.abs(v-m['Change in the barrier to unfolding (kcal/mol)']-p.g)<=0.5,'The kinetics and the stability tell the same story, so the cycle closes. A φ value in the middle can mean half a contact or two mixed paths.']]});
+
+M('contact-order',{page:'prot_kinetics',
+ try:'choose an all-β fold and see what the long-range contacts cost.',
+ ok:'The prediction is an estimate, good to about a factor of ten either way. Do not argue about small differences.',
+ start:'The prediction is an estimate, good to about a factor of ten either way. Do not argue about small differences.',
+ rules:[
+  ['Predicted folding rate (per s)',(v,p,m)=>v>m['Speed limit for this size (per s)'],'The correlation predicts a rate beyond the speed limit. The real protein would fold without a barrier instead.'],
+  ['Predicted folding rate (per s)',v=>v<0.01,'This fold would need minutes or more. In a cell a chaperone would look after it.'],
+  ['Relative contact order (%)',v=>v<=10,'The contacts are local, so the chain hardly has to search. Helical bundles fold fast for this reason.'],
+  ['Relative contact order (%)',v=>v>=22,'Distant parts of the chain must find each other here. That slows folding much more than extra length does.'],
+  ['Residues',(v,p)=>v>200,'The correlation was found for small single domains. A chain this long probably folds in pieces.']]});
+
+M('folding-funnel',{page:'prot_kinetics',
+ try:'raise the roughness to 4 and see how slowly the chain moves.',
+ ok:'The chain folds within a realistic time. The slope of the landscape does the work, not luck.',
+ start:'A blind search would take longer than the universe has existed. A small bias per residue removes that problem.',
+ rules:[
+  ['Folding time in the end (s)',v=>v>3600,'The chain needs hours even with guidance. It would get stuck or aggregate first.'],
+  ['Slowing from roughness (times)',v=>v>100,'The landscape is full of traps. The protein spends its time climbing out of them.'],
+  ['Slowing from the nucleation barrier (times)',v=>v<10,'There is almost no barrier left. This protein would fold downhill, without a clear two-state signal.'],
+  ['log₁₀ of the search time (s)',(v,p)=>v>17.6&&p.b>0,'A blind search would take longer than the universe has existed. A small bias per residue removes that problem.'],
+  ['Chance a residue is right',(v,p)=>p.b===0,'Without any bias every shape is as good as the next one. The guided time here only looks short because the residues are searched one by one.']]});
+
+M('activation-thermodynamics',{page:'prot_kinetics',
+ try:'warm the sample to 60 °C and check whether folding still speeds up.',
+ ok:'The rate changes only a little with temperature here. You are close to the top of the curve.',
+ start:'Warming speeds the reaction up at an ordinary pace. An Arrhenius plot looks straight if you only measure this small range.',
+ rules:[
+  ['Factor for a ten degree rise',v=>v<0.95,'Heating slows the reaction down. The barrier buries oily surface, and its heat capacity has bent the curve.'],
+  ['Factor for a ten degree rise',v=>v>3,'The rate more than triples with every ten degrees. Control the temperature carefully or your data will scatter.'],
+  ['Free energy of activation (kcal/mol)',v=>v<0,'A negative barrier makes the reaction faster than the prefactor allows. Something else must be the slow step.'],
+  ['Factor for a ten degree rise',(v,p)=>v>=1.2&&v<=3,'Warming speeds the reaction up at an ordinary pace. An Arrhenius plot looks straight if you only measure this small range.'],
+  ['Rate at this temperature (per s)',v=>v<1e-6,'You would wait more than a week for this reaction. Raise the temperature or lower the enthalpy to see anything.'],
+  ['Arrhenius activation energy (kcal/mol)',(v,p)=>Math.abs(p.c)<0.1,'Without a heat capacity the barrier is the same at every temperature. Then the Arrhenius plot is a straight line.']]});
+
+M('burst-phase',{page:'prot_kinetics',
+ try:'lengthen the dead time to 5 ms and see how much of the signal is lost.',
+ ok:'You lose part of the signal, but enough is left to fit. Always compare with the signal of the unfolded protein.',
+ start:'In this case a real intermediate forms in the dead time. A sigmoid burst amplitude against denaturant would prove it.',
+ rules:[
+  ['Signal lost in the dead time (%)',v=>v>60,'Most of the change is over before your first point. Use a faster mixer to see it.'],
+  ['Signal lost in the dead time (%)',v=>v<10,'You catch almost the whole reaction. There is no burst to argue about.'],
+  ['Test that distinguishes the two',(v,p,m)=>/Continuous/.test(p.m)&&m['Signal lost in the dead time (%)']>=10,'Here the burst is only the chain shrinking in better solvent. Repeat it at several denaturant concentrations and it will drift smoothly.'],
+  ['Test that distinguishes the two',(v,p,m)=>/Real/.test(p.m)&&m['Signal lost in the dead time (%)']>=10&&m['Signal lost in the dead time (%)']<=60,'In this case a real intermediate forms in the dead time. A sigmoid burst amplitude against denaturant would prove it.'],
+  ['Half-life of the slow phase (ms)',(v,p)=>v<2*p.d,'Even the slow phase is almost as fast as the mixing. You cannot separate the two phases with this instrument.'],
+  ['Amplitude of the slow phase (%)',(v,p)=>p.n>5,'The noise is high enough to hide a small burst. Average more shots before you interpret it.']]});
+
+M('proline-isomerisation',{page:'prot_kinetics',
+ try:'add 10 µmol/L of isomerase and compare the half-life.',
+ ok:'The slow phase is there, but most molecules avoid it. It will show as a tail in the curve.',
+ start:'A large part of the molecules waits for a proline to flip. You will see two clear phases.',
+ rules:[
+  ['Molecules that must wait (%)',v=>v>30&&v<=80,'A large part of the molecules waits for a proline to flip. You will see two clear phases.'],
+  ['Molecules that must wait (%)',v=>v>80,'Nearly every molecule has at least one wrong proline. The slow phase now looks like the whole reaction.'],
+  ['Molecules that must wait (%)',v=>v<8,'Hardly any molecule has to wait. The proline phase would drown in the noise.'],
+  ['Speed-up from the isomerase (times)',v=>v>5,'The isomerase removes most of the waiting. If a phase speeds up like this, a proline was behind it.'],
+  ['Half-life of the slow phase (s)',(v,p)=>v>600,'Each flip takes ten minutes or more here. Cold samples make you wait for prolines.']]});
+
+M('chaperone-cycle',{page:'prot_kinetics',
+ try:'halve the chance of aggregating and see how the yield responds.',
+ ok:'About half or more of the protein is saved. The rest is lost to aggregation along the way.',
+ start:'More protein is lost than saved. Each new attempt carries that risk again.',
+ rules:[
+  ['Folded in the end (%)',(v,p,m)=>v<50&&m['Lost to aggregation (%)']>50,'More protein is lost than saved. Each new attempt carries that risk again.'],
+  ['Folded in the end (%)',v=>v>80,'The chaperone rescues nearly everything. The chance per attempt only has to beat the chance of aggregating.'],
+  ['Average number of cycles',(v,p)=>p.f+p.a>=100,'Every molecule is decided in the first round. There is nothing left to repeat.'],
+  ['Lost to aggregation (%)',(v,p,m)=>v<=50&&v+m['Folded in the end (%)']<90,'Many molecules are still undecided when the attempts run out. Allow more cycles.'],
+  ['ATP spent per molecule',v=>v>100,'This rescue costs more than a hundred ATP per molecule. It is still cheap compared with making the protein again.'],
+  ['Time spent (s)',v=>v>300,'Each molecule occupies the chaperone for minutes. A cell would need many chaperones to keep up.']]});
+
+M('single-molecule-folding',{page:'prot_kinetics',
+ try:'raise the force to 12 pN and see whether the molecule ever comes back.',
+ ok:'The molecule moves between both states but prefers one. Watch it longer to get reliable rates.',
+ start:'The molecule hops back and forth near the balancing force. Collect many dwell times, because each one is random.',
+ rules:[
+  ['Time spent folded (%)',(v,p,m)=>v>=20&&v<=80,'The molecule hops back and forth near the balancing force. Collect many dwell times, because each one is random.'],
+  ['Time spent folded (%)',(v,p,m)=>v>99,'The molecule stays folded nearly all the time. Pull harder or watch it longer.'],
+  ['Time spent folded (%)',(v,p)=>v<1,'The molecule spends almost no time folded. The force is far above the balance point.'],
+  ['Unfolding rate at this force (per s)',(v,p,m)=>v>1e4&&m['Time spent folded (%)']<99,'It now unfolds faster than any instrument can follow. The Bell formula gives a number, but no trap could test it.'],
+  ['Distance from unfolded to the barrier (nm)',(v,p)=>p.x>p.L,'The barrier would lie further out than the fully unfolded chain. Make the first distance smaller than the extension.']]});
+
+M('charge-hydropathy',{page:'prot_disorder',
+ try:'choose α-synuclein and see which side of the line it falls on.',
+ ok:'The sequence sits near the line, where the plot cannot decide. Check it with another method.',
+ start:'The sequence lies on the folded side. It has enough oily residues for its charge. There are many charges, but they cancel. The net charge alone hides them.',
+ rules:[
+  ['Distance from the boundary',v=>v>0.02,'The sequence lies on the disordered side. Too much charge and too little oil to build a core.'],
+  ['Distance from the boundary',v=>v<-0.08,'The sequence lies on the folded side. It has enough oily residues for its charge.'],
+  ['Mean net charge per residue',(v,p,m)=>v>0.15&&m['Distance from the boundary']>-0.08,'The net charge is high enough to push the chain apart. At another pH it might fold.'],
+  ['Mean net charge per residue',(v,p,m)=>v<0.01&&m['Fraction of charged residues']>0.2&&m['Distance from the boundary']<0,'There are many charges, but they cancel. The net charge alone hides them.'],
+  ['Boundary at this hydropathy',(v,p)=>Math.abs(p.b-2.785)>0.5||Math.abs(p.c-1.151)>0.3,'You moved the boundary away from the published line. The verdict now depends on your choice.']]});
+
+M('disorder-prediction',{page:'prot_disorder',
+ try:'choose ubiquitin and check whether the predictor leaves it alone.',
+ ok:'The predictor finds some disorder, and the rest looks ordered. Compare it with a second predictor.',
+ start:'Half of the chain or more is called disordered. Do not expect crystals from the full length.',
+ rules:[
+  ['Residues called disordered (%)',v=>v>=50&&v<95,'Half of the chain or more is called disordered. Do not expect crystals from the full length.'],
+  ['Residues called disordered (%)',v=>v>=95,'Everything is called disordered. Check the threshold before you believe it.'],
+  ['Residues called disordered (%)',v=>v<5,'Almost nothing is called disordered. The chain should be compact from end to end.'],
+  ['Window',v=>v<=9,'A window this short follows every bump in the sequence. Expect many false short stretches.'],
+  ['Window',v=>v>=41,'A window this long smooths out everything. Short flexible loops will be missed.'],
+  ['Mean score',(v,p)=>!/Propensity/.test(p.m),'You use a single property as the scale. The combined propensity is usually the better judge.']]});
+
+M('idp-dimensions',{page:'prot_disorder',
+ try:'lower the scaling exponent to 0.33 and compare the radius with a folded protein.',
+ ok:'The chain behaves nearly like an ideal polymer. Its interactions with itself and with water balance.',
+ start:'The chain is swollen and avoids itself. This is typical in denaturant or when the chain carries charge.',
+ rules:[
+  ['Scaling exponent used',v=>v>0.54&&v<=0.62,'The chain is swollen and avoids itself. This is typical in denaturant or when the chain carries charge.'],
+  ['Scaling exponent used',v=>v>0.62,'The chain is stretched beyond a normal swollen coil. Strong denaturant or a high net charge can do this.'],
+  ['Scaling exponent used',v=>v<0.46,'The chain has collapsed on itself. It is compact without being folded.'],
+  ['Expansion over the folded state (times)',v=>v>4,'The coil is more than four times as wide as the folded protein. On a sizing column it would pass for a much larger one.'],
+  ['Protein concentration inside the chain (g/L)',v=>v<30,'Inside this coil there is almost only water. Other molecules can pass straight through it.'],
+  ['Protein concentration inside the chain (g/L)',v=>v>1350,'The chain is denser than solid protein, which is impossible. Raise the exponent or the segment length.']]});
+
+M('coupled-folding-and-binding',{page:'prot_disorder',
+ try:'raise the price of folding to 5 and follow the lifetime of the complex.',
+ ok:'The complex has a useful affinity. The price of folding decides how easily it lets go.',
+ start:'Folding has eaten a good part of the binding energy. The contact stays specific, but the complex can fall apart again.',
+ rules:[
+  ['Price of folding (kcal/mol)',v=>v<=0,'The region folds without its partner, so nothing has to be paid. It is not really disordered.'],
+  ['Affinity measured (nmol/L)',(v,p,m)=>v>20*m['Affinity if already folded (nmol/L)']&&v<1e6&&m['Lifetime of the complex (s)']<=3600,'Folding has eaten a good part of the binding energy. The contact stays specific, but the complex can fall apart again.'],
+  ['Affinity measured (nmol/L)',v=>v>=1e6,'The price of folding has ruined the affinity. The two will hardly meet at cellular concentrations.'],
+  ['Lifetime of the complex (s)',v=>v>3600,'Once formed, this complex lasts for hours. That suits a scaffold and not a signal.'],
+  ['Lifetime of the complex (s)',v=>v<0.1,'The complex lives for less than a tenth of a second. The signal can be switched off at once.'],
+  ['Partner bound at this concentration (%)',v=>v>90,'Nearly every copy is bound at this concentration. Adding partner will not change the answer any more.']]});
+
+M('effective-concentration',{page:'prot_disorder',
+ try:'shorten the linker to 5 residues and see whether it still reaches.',
+ ok:'The tether helps to some degree. A different length could do better.',
+ start:'The linker holds the partner at millimolar concentration. Even a weak site stays occupied that way. Free in solution this pair hardly binds, and on one chain it is nearly always together. That is why multidomain proteins can use weak contacts.',
+ rules:[
+  ['Effective concentration (µmol/L)',(v,p)=>v>=1000,'The linker holds the partner at millimolar concentration. Even a weak site stays occupied that way.'],
+  ['Effective concentration (µmol/L)',(v,p)=>v<1000&&p.r>3.5*p.n,'The linker cannot reach across this distance even when fully stretched. Add residues.'],
+  ['Linker length (residues)',(v,p,m)=>v>3*m['Best linker length (residues)'],'The linker is much longer than it has to be. A shorter one would raise the effective concentration.'],
+  ['Bound when tethered (%)',(v,p,m)=>v>90&&m['Bound when free (%)']<20,'Free in solution this pair hardly binds, and on one chain it is nearly always together. That is why multidomain proteins can use weak contacts.'],
+  ['Bound when free (%)',v=>v>90,'The pair already binds well without a tether. The linker is a luxury here.'],
+  ['Times the free concentration',(v,p)=>v<1&&p.r<=3.5*p.n,'The free partner is more concentrated than the tethered one. The linker brings you nothing.']]});
+
+M('multisite-phosphorylation',{page:'prot_disorder',
+ try:'raise the kinase activity to 0.15 and see how sharply the tail fires.',
+ ok:'The tail is making up its mind. A small change in the kinase will push it over.',
+ start:'Kinase and phosphatase are nearly balanced. Every phosphate is added and removed again and again, which costs ATP.',
+ rules:[
+  ['Sites',(v,p)=>p.t>v,'You ask for more phosphates than there are sites. This tail can never fire.'],
+  ['Chance of reaching the threshold (%)',(v,p)=>v<5&&p.t<=p.n,'The tail almost never collects enough phosphates. The switch is off, although some sites are used.'],
+  ['Chance of reaching the threshold (%)',(v,p)=>v>95,'The tail has passed its threshold. More kinase activity changes nothing now.'],
+  ['Effective Hill coefficient',(v,p)=>v>4,'The response is very sharp. A small change in kinase activity is read as a clear yes or no.'],
+  ['Mechanism',(v,p)=>v==='Processive','A processive kinase adds all phosphates in one visit. It is fast, but the counting that sharpens the response is weaker in reality.'],
+  ['Chance one site is phosphorylated',(v,p)=>p.t<=p.n&&v>0.35&&v<0.65,'Kinase and phosphatase are nearly balanced. Every phosphate is added and removed again and again, which costs ATP.']]});
+
+M('glycosylation-and-stability',{page:'prot_disorder',
+ try:'set the glycans to six and see what happens to the protease half-life.',
+ ok:'The sugars give some protection. Where they are attached matters as much as how many there are.',
+ start:'The melting temperature rises by several degrees. The glycans restrict the unfolded chain more than the folded one.',
+ rules:[
+  ['Glycans',v=>v===0,'This is the bare protein, as you would get it from bacteria. Use it as the control.'],
+  ['Half-life against protease (h)',(v,p)=>p.n>0&&v>24,'The protein would survive for more than a day among proteases. A therapeutic protein needs this.'],
+  ['Mass added (kDa)',v=>v>15,'The sugars add a lot of mass. On a gel the protein will run as a broad and misleading band.'],
+  ['Rise in melting temperature (°C)',v=>v>=4,'The melting temperature rises by several degrees. The glycans restrict the unfolded chain more than the folded one.'],
+  ['Rise in melting temperature (°C)',(v,p)=>p.n>0&&v<1,'These glycans hardly change the stability. They protect the protein mainly by getting in the way.']]});
+
+M('core-repacking',{page:'prot_disorder',
+ try:'set the cavity volume to 1300 and see how few cores still fit.',
+ ok:'A fair share of random cores would fit. Volume alone does not make a good core, so check the packing too.',
+ start:'You cannot list this many cores one by one. Dead-end elimination throws out most of them before the search begins.',
+ rules:[
+  ['Fraction that fit and do not clash (%)',v=>v===0,'No random core fits this cavity. Change the volume or the number of positions.'],
+  ['Fraction that fit and do not clash (%)',v=>v>0&&v<2,'Only a few in a hundred fit. A random search would waste most of its time.'],
+  ['log₁₀ of that number',v=>v>14,'You cannot list this many cores one by one. Dead-end elimination throws out most of them before the search begins.'],
+  ['log₁₀ of that number',v=>v<=10,'This problem is small enough to try every combination. Do that and you are sure of the best answer.'],
+  ['Mean volume of a random core (Å³)',(v,p,m)=>v>1.25*m['Target volume (Å³)'],'A typical core is too large for this cavity. Allow smaller residues or it will clash everywhere.'],
+  ['Mean volume of a random core (Å³)',(v,p,m)=>v<0.8*m['Target volume (Å³)'],'A typical core leaves holes in this cavity. Such a protein would be soft and unstable.']]});
+
+M('helical-bundle-design',{page:'prot_disorder',
+ try:'ask for four helices and adjust the radius until it matches.',
+ ok:'The radius is a little off for this number of helices. Adjust it before you order the peptide.',
+ start:'This is a classic two-stranded coiled coil with a gentle twist. Leucine zippers look like this.',
+ rules:[
+  ['Superhelical angle (°)',v=>v>25,'The helices are wound around each other very tightly. Natural coiled coils cross at about twenty degrees or less.'],
+  ['Hydrophobic burial energy (kcal/mol)',(v,p)=>p.c==='Ala','Alanine packs the helices close together but gives little energy. You need a long bundle to make up for it.'],
+  ['Length of the bundle (Å)',(v,p)=>p.l<=3,'With so few heptads the bundle will hardly hold together. Five or more are safer.'],
+  ['Hydrophobic burial energy (kcal/mol)',v=>v<-150,'A very large oily surface is buried here. Expect a stable bundle that may also stick to its neighbours.'],
+  ['Buried positions per helix',(v,p)=>p.h!=='a and d','A wider oily stripe favours bundles with more helices. Check that you still get the number you asked for.'],
+  ['Superhelical turns over the bundle',(v,p,m)=>/^the radius matches/.test(m['Reading'])&&p.c!=='Ala'&&p.l>3&&p.h==='a and d'&&p.n===2,'This is a classic two-stranded coiled coil with a gentle twist. Leucine zippers look like this.'],
+  ['Helices',(v,p,m)=>v>2&&/^the radius matches/.test(m['Reading']),'The radius suits this number of helices, so they can pack around a common core. Check that a neighbouring number would fit worse.']]});
+
+M('limited-proteolysis',{page:'prot_disorder',
+ try:'lower the stability to 2 and see the whole protein being cut.',
+ ok:'Some sites are cut and others hold. Run several time points on the gel.',
+ start:'The loops are gone and the folded parts are still there. The bands you see now are the domains.',
+ rules:[
+  ['Structured sites cut (%)',v=>v>50,'The protease also cuts the folded parts now. Use less of it or stop earlier.'],
+  ['Times faster at a flexible site',v=>v>1e4,'Flexible sites are cut thousands of times faster than folded ones. Any band you see comes from a loop or a tail.'],
+  ['Times faster at a flexible site',v=>v<5,'The protease sees little difference between loops and structure. This protein is barely folded.'],
+  ['Half-life of a flexible site (min)',(v,p)=>v>2*p.t,'Even the loops are mostly uncut at this time. Add protease or wait.'],
+  ['Structured sites cut (%)',(v,p,m)=>p.f>0&&v<20&&m['Half-life of a flexible site (min)']<p.t/3,'The loops are gone and the folded parts are still there. The bands you see now are the domains.']]});
+
 })();

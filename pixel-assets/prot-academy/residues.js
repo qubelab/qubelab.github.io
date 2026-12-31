@@ -4,7 +4,7 @@ const E=family('prot-residues',{title:'Amino Acids & Side Chains',tag:'RESIDUES'
 const L=Math.log,E10=Math.log(10),RT=T=>kcal*T;
 
 E('side-chain-inventory','The twenty side chains at a glance','','Everything a protein does is built from twenty parts. Sorting them by volume, by charge and by how much they dislike water already explains most of what goes on inside a fold.',
- 'x:Sort by=Volume|Hydrophobicity (Kyte and Doolittle)|Transfer energy (Wimley and White)|Mass|Maximum accessible area;c:Only this class=All|hydrophobic|polar|acidic|basic|aromatic|special;T:Temperature (°C):25:0:100',
+ 'x:Sort by=Volume|Hydrophobicity (Kyte and Doolittle)|Transfer energy (Wimley and White)|Mass|Maximum accessible area;c:Only this class=All|hydrophobic|polar|acidic|basic|aromatic|special',
  p=>{const key={Volume:'v','Hydrophobicity (Kyte and Doolittle)':'kd','Transfer energy (Wimley and White)':'ww',Mass:'m','Maximum accessible area':'sa'}[p.x],
  all=[...ORD].filter(c=>p.c==='All'||AA[c].cl===p.c),
  srt=all.slice().sort((a,b)=>AA[b][key]-AA[a][key]),
@@ -35,7 +35,7 @@ E('transfer-free-energy','The cost of leaving water','','A hydrophobic side chai
  bs=lin(0,100,60),gs=bs.map(b=>-a.sa*b/100*p.g/1000),
  codes=[...ORD],xs=codes.map(c=>AA[c].sa*p.b/100),ys=codes.map(c=>-AA[c].sa*p.b/100*p.g/1000);
  return {metrics:[['Side chain',a.n],['Area buried (Å²)',area],['Transfer free energy (kcal/mol)',dG],['Measured water-to-interface value (kcal/mol)',ww],['Equilibrium constant for burial',keq],['Same in units of kT',-dG/RT(T)],['A core of '+p.n+' such residues (kcal/mol)',total],['Per residue (kcal/mol)',perRes],['Reading',Math.abs(total)>50?'far more than enough to fold a protein, so most of it must be paid back in lost entropy':'a modest driving force']],
- note:'Twenty-five calories per mole per square ångström is the usual conversion from buried area to free energy. A whole small protein buries some four thousand square ångströms and so earns about a hundred kilocalories per mole, yet folds with only five to fifteen to spare: almost all of it is spent on the chain entropy that folding destroys.',
+ note:'Twenty-five calories per mole per square ångström is the usual conversion from buried area to free energy. A whole small protein buries some four thousand square ångströms of oily surface and so earns about a hundred kilocalories per mole, yet folds with only five to fifteen to spare: almost all of it is spent on the chain entropy that folding destroys.',
  plots:[plot('Energy against burial','Fraction buried (%)','Transfer free energy (kcal/mol)',[['This residue',bs,gs],['Chosen burial',[p.b],[dG],'dots']]),
   plot('All twenty at this burial','Area buried (Å²)','Transfer free energy (kcal/mol)',[['Side chains',xs,ys,'dots']])]};},
  [['Leucine in a core',{r:'Leu',b:85}],['Lysine on the surface',{r:'Lys',b:15}]]);
@@ -128,7 +128,7 @@ E('disulfide-bonds','Cross-links and the entropy of a loop','','A disulfide does
  ns=lin(3,400,80),gs=ns.map(n=>T*(p.s*1e-3)*(1.5*Math.log(n))),
  rs=lin(-400,-100,60),fs=rs.map(r=>{const K=Math.exp(2*96485*((Eg-r)*1e-3)/(8.314*T));return K/(1+K);});
  return {metrics:[['Loop closed (residues)',p.n],['Entropy lost by the open chain (cal per mol per K)',-dS*1e3],['Stability added by one bond (kcal/mol)',dG],['Stability added by '+p.N+' bonds (kcal/mol)',total],['Redox potential of the glutathione pool (mV)',Eg],['Protein redox potential (mV)',p.r],['Oxidised fraction at equilibrium (%)',100*frac],['Equilibrium constant for oxidation',Kox],['Glutathione reduced (mmol/L)',gsh*1e3],['Reading',frac>0.9?'the bond forms, as it would in the endoplasmic reticulum':frac>0.3?'the two states are close in energy, so the bond comes and goes':'the bond stays reduced, as it would in the cytoplasm']],
- note:'Flory\u2019s estimate makes the stabilisation grow as the logarithm of the loop, so a forty-residue loop is worth about two to three kilocalories per mole and doubling it adds only half a kilocalorie. The cytoplasm is held near minus two hundred and eighty millivolts and keeps cysteines reduced; the endoplasmic reticulum sits near minus one hundred and eighty and lets them pair.',
+ note:'Flory\u2019s estimate makes the stabilisation grow as the logarithm of the loop, so a forty-residue loop is worth about three and a half kilocalories per mole and doubling it adds only two thirds of a kilocalorie. The cytoplasm is held near minus two hundred and eighty millivolts and keeps cysteines reduced; the endoplasmic reticulum sits near minus one hundred and eighty and lets them pair.',
  plots:[plot('Stability against loop size','Residues in the loop','Stability added (kcal/mol)',[['One disulfide',ns,gs],['This loop',[p.n],[dG],'dots']]),
   plot('Oxidation against redox potential','Protein redox potential (mV)','Oxidised fraction',[['Protein',rs,fs],['This protein',[p.r],[frac],'dots']],{ymin:0,ymax:1})]};});
 
@@ -149,7 +149,7 @@ E('metal-sites','Holding a metal','','Metal sites are made of a handful of side 
  ks=metals.map(m=>order[m]+site+nl+thiol),
  cs=lin(-18,-3,60),os=cs.map(c=>1/(1+Kd/Math.pow(10,c)));
  return {metrics:[['Metal',p.m],['log₁₀ of the binding constant',logK],['Dissociation constant (mol/L)',Kd],['Binding free energy (kcal/mol)',dG],['Free metal in the cell (mol/L)',Math.pow(10,p.c)],['Site occupied (%)',100*occ],['Ligands',p.l],['Tightest binder at this site',metals[ks.indexOf(Math.max(...ks))]],['Reading',occ>0.9?'the site is filled at the free concentration given':occ>0.3?'the site is only partly filled, so the metal has to be delivered':'the free metal is far too scarce to fill this site by itself']],
- note:'The Irving and Williams series says copper beats zinc beats nickel beats cobalt beats iron beats manganese at almost any site, so a cell cannot sort metals by affinity alone. It sorts them by keeping free copper below one atom per cell and handing metals over by dedicated carriers.',
+ note:'The Irving and Williams series puts copper first, then nickel, cobalt, iron and manganese, at almost any site, and zinc usually comes close behind copper, so a cell cannot sort metals by affinity alone. It sorts them by keeping free copper below one atom per cell and handing metals over by dedicated carriers.',
  plots:[plot('Affinity of each metal at this site','Metal','log₁₀ binding constant',[['Metal',lin(0,metals.length-1,metals.length),ks,'bar']],{labels:metals}),
   plot('Occupancy against free metal','log₁₀ free metal (mol/L)','Site occupied',[['This site',cs,os],['The cell',[p.c],[occ],'dots']],{ymin:0,ymax:1})]};});
 
@@ -173,12 +173,12 @@ E('residue-burial','Inside or outside','','Fold a protein and the oily residues 
  burAll=area-folded,
  xs=[...ORD],ins=xs.map(c=>{const idx=[...s].map((x,i)=>[x,i]).filter(([x])=>x===c);return idx.length?100*idx.filter(([,i])=>buried[i]).length/idx.length:0;});
  return {metrics:[['Sequence',p.q],['Residues',n],['Residues buried',nb],['Water-avoiding residues buried (%)',hydAll?100*hydIn/hydAll:0],['Charged residues buried (%)',chAll?100*chIn/chAll:0],['Area of the extended chain (Å²)',area],['Area of the folded protein (Å²)',folded],['Area buried on folding (Å²)',burAll],['Radius of gyration expected (Å)',Rg],['Reading',(hydAll?hydIn/hydAll:0)>2*(chAll?chIn/chAll:1)?'the sorting is as clean as in a real structure':'the sorting is weak, as in a molten globule']],
- note:'A hundred-residue protein buries some four thousand square ångströms when it folds, and nine tenths of its leucines and isoleucines end up inside while nine tenths of its lysines stay out. Any structure, measured or predicted, that fails this test is wrong, however good its geometry looks.',
+ note:'A hundred-residue protein buries some eight thousand square ångströms when it folds, and nine tenths of its leucines and isoleucines end up inside while nine tenths of its lysines stay out. Any structure, measured or predicted, that fails this test is wrong, however good its geometry looks.',
  plots:[plot('How often each residue is buried','Residue','Buried (%)',[['Residue',lin(0,19,20),ins,'bar']],{labels:xs,ymin:0,ymax:100}),
   plot('Burial along the chain','Residue number','Kyte and Doolittle hydrophobicity',[['Hydrophobicity',lin(1,n,n),[...s].map(c=>AA[c]?AA[c].kd:0)],['Buried',lin(1,n,n),buried.map(b=>b?4.5:-4.5),'dots']])]};});
 
 E('composition-and-cost','What a protein costs to build','','Amino acids are not equally cheap. A cell that makes a protein by the million pays attention, and the bias shows up in the sequences of the most abundant proteins.',
- 'q:Sequence=Ubiquitin|Lysozyme|Barnase|α-synuclein;c:Copies made per cell:10000:100:1000000;a:ATP per peptide bond:4.3:3:6;g:Growth rate (doublings per hour):2:0.1:4;v:Cell volume (µm³):1:0.1:1000',
+ 'q:Sequence=Ubiquitin|Lysozyme|Barnase|α-synuclein;c:Copies made per cell:10000:100:1000000;a:ATP per peptide bond:4.3:3:6;v:Cell volume (µm³):1:0.1:1000',
  p=>{const s=SEQ[p.q],n=s.length,comp=compose(s),
  /* biosynthetic cost in high-energy phosphate bonds per residue, after Akashi and Gojobori */
  cost={A:11.7,R:27.3,N:14.7,D:12.7,C:24.7,Q:16.3,E:15.3,G:11.7,H:38.3,I:32.3,L:27.3,K:30.3,M:34.3,F:52.0,P:20.3,S:11.7,T:18.7,W:74.3,Y:50.0,V:23.3},

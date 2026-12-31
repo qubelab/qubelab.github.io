@@ -81,10 +81,11 @@ Ions in solution gather around a charge and hide it beyond the Debye length, whi
 Two proteins whose interfaces carry opposite charges find each other faster than diffusion alone would allow, because the long-range attraction funnels approaches that would otherwise miss. Barnase and barstar associate at close to ten to the ninth per molar per second at low salt, some three orders of magnitude above an uncharged pair of the same size, and the rate falls by two orders when the salt is raised to half a molar. The charges change the rate of approach and, through it, the affinity, and there is a clean experimental signature: the on rate depends strongly on salt and the off rate hardly at all.
 = k_{on} = k_0 exp(-\frac{U}{RT}) || Rate enhanced by the interaction energy
 = k_{\text{diff}} = 4πDR N_A || Smoluchowski limit for two spheres
+= \frac{1}{k_{on}} = \frac{1}{k_0 exp(-U/RT)}+\frac{1}{k_{\text{diff}}} || Reaching the partner and reacting, one after the other
 = U(R) = \frac{332 z_1 z_2}{εR}exp(-\frac{R}{λ_D}) || Energy at closest approach
 @ schreiberfersht1996 schreiber2009 janin1997 zhou2001 vijayakumar1998
 ? How much an attraction between two charged proteins speeds up their association, and how salt removes it.
-+ Compares the computed rate with the diffusion limit for the same pair.
++ The rate can never pass the diffusion limit, which is itself raised by the attraction.
 + The salt dependence is the measurable that distinguishes steering from everything else.
 - A single effective charge product stands in for the real charge distributions.
 - Rotational steering, which sets the uncharged baseline rate, is a parameter rather than a calculation.

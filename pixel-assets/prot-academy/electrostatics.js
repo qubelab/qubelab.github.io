@@ -4,7 +4,7 @@ const E=family('prot-electrostatics',{title:'Charge, pKa & Electrostatics',tag:'
 const T0=c=>c+273.15,RT=T=>kcal*T,LN10=Math.log(10);
 
 E('titratable-groups','Groups that take up protons','','Only seven kinds of group in a protein change their charge over the range of pH that life uses, and each has its own window. Everything electrostatic a protein does begins here.',
- 'g:Group=Asp|Glu|His|Cys|Tyr|Lys|Arg|N-terminus|C-terminus;p:pH:7.0:0:14;k:pKa shift from the environment:0:-4:4;n:Copies of the group#:4:1:40;T:Temperature (°C):25:0:60',
+ 'g:Group=Asp|Glu|His|Cys|Tyr|Lys|Arg|N-terminus|C-terminus;p:pH:7.0:0:14;k:pKa shift from the environment:0:-4:4;n:Copies of the group#:4:1:40',
  p=>{const base={Asp:3.9,Glu:4.2,His:6.0,Cys:8.3,Tyr:10.1,Lys:10.5,Arg:12.5,'N-terminus':9.0,'C-terminus':3.65}[p.g],
  acid=['Asp','Glu','Cys','Tyr','C-terminus'].includes(p.g),
  pKa=base+p.k,
@@ -13,8 +13,7 @@ E('titratable-groups','Groups that take up protons','','Only seven kinds of grou
  buf=LN10*prot*(1-prot)*p.n,                           /* protons per pH unit */
  half=pKa,
  ps=lin(0,14,141),qs=ps.map(x=>{const f=protonated(pKa,x);return (acid?-(1-f):f)*p.n;}),
- bs=ps.map(x=>{const f=protonated(pKa,x);return LN10*f*(1-f)*p.n;}),
- dG=-RT(T0(p.T))*LN10*(p.p-pKa)*(acid?1:-1);
+ bs=ps.map(x=>{const f=protonated(pKa,x);return LN10*f*(1-f)*p.n;});
  return {metrics:[['Group',p.g],['Model pKa',base],['pKa in this protein',pKa],['Protonated fraction (%)',100*prot],['Charge of one group',q],['Charge of all '+p.n,q*p.n],['Buffering (protons per pH unit)',buf],['pH of half ionisation',half],['Reading',Math.abs(p.p-pKa)<1?'this group is poised, so small changes in pH move it':'this group is locked in one state at this pH']],
  note:'Histidine is the only side chain whose model pKa falls inside the physiological range, which is why it does most of the proton chemistry in enzymes and most of the pH sensing in proteins. Everything else has to be shifted by its surroundings before it can take part.',
  plots:[plot('Charge against pH','pH','Charge of these groups',[['Group',ps,qs],['This pH',[p.p],[q*p.n],'dots']]),
@@ -42,7 +41,7 @@ E('pka-shifts','Why a buried group changes its mind','','Take a charged group ou
  [['A buried aspartate',{g:'Asp',b:95,e:12,z:0}],['A lysine pushed into the core',{g:'Lys',b:95,e:12,z:0}]]);
 
 E('protein-titration-curve','Titrating a whole protein','','Add acid or base to a protein solution and you measure the sum of every group at once. The curve gives the net charge, the isoelectric point and the buffering, which is all that most experiments need.',
- 'q:Sequence=Ubiquitin|Lysozyme|Barnase|α-synuclein;p:pH:7.0:0:14;s:Shift applied to every acid:0:-1.5:1.5;b:Shift applied to every base:0:-1.5:1.5;c:Protein concentration (mg/mL):10:0.1:100;I:Ionic strength (mol/L):0.15:0.001:1',
+ 'q:Sequence=Ubiquitin|Lysozyme|Barnase|α-synuclein;p:pH:7.0:0:14;s:Shift applied to every acid:0:-1.5:1.5;b:Shift applied to every base:0:-1.5:1.5;c:Protein concentration (mg/mL):10:0.1:100',
  p=>{const seq=SEQ[p.q],n=seq.length,
  pkAdj=c=>{const a=AA[c];if(!a||!a.pk)return 0;return a.q>0?a.pk+p.b:a.pk+p.s;},
  q=pH=>{let t=1/(1+Math.pow(10,pH-(9.0+p.b)))-1/(1+Math.pow(10,(3.65+p.s)-pH));
@@ -65,7 +64,7 @@ E('protein-titration-curve','Titrating a whole protein','','Add acid or base to 
   plot('Buffering against pH','pH','Protons per pH unit',[['This protein',ps,ps.map(x=>(q(x-0.05)-q(x+0.05))/0.1)]],{ymin:0})]};});
 
 E('ph-rate-profile','Enzymes have a favourite pH','','An enzyme that needs one group protonated and another deprotonated works best between the two pKa values, and its rate falls away on both sides in a bell that gives the two numbers directly.',
- 'a:pKa of the group that must lose its proton:6.0:2:10;b:pKa of the group that must keep it:9.0:4:12;k:Rate when both are right (per s):200:1:5000;p:pH:7.5:2:12;m:Model=Bell (two groups)|Only the acid matters|Only the base matters;T:Temperature (°C):25:0:60;s:Substrate pKa effect:0:-2:2',
+ 'a:pKa of the group that must lose its proton:6.0:2:10;b:pKa of the group that must keep it:9.0:4:12;k:Rate when both are right (per s):200:1:5000;p:pH:7.5:2:12;m:Model=Bell (two groups)|Only the acid matters|Only the base matters;s:Substrate pKa effect:0:-2:2',
  p=>{const f=pH=>{const fa=1/(1+Math.pow(10,p.a+p.s-pH)),fb=1/(1+Math.pow(10,pH-p.b));
   return p.m==='Bell (two groups)'?fa*fb:p.m==='Only the acid matters'?fa:fb;},
  rate=p.k*f(p.p),
@@ -120,7 +119,7 @@ E('salt-and-screening','What salt does to charges','','Ions in solution crowd ar
  lam=debye(I),
  U=332*p.z/(p.e*p.d)*Math.exp(-p.d/lam),
  U0=332*p.z/(p.e*p.d),
- screen=U/U0,
+ screen=Math.exp(-p.d/lam),
  Is=lin(0.001,2,80),us=Is.map(x=>332*p.z/(p.e*p.d)*Math.exp(-p.d/debye(x*mult))),
  ls=Is.map(x=>debye(x*mult)),
  kt=U/RT(T0(p.T)),
@@ -136,10 +135,12 @@ E('electrostatic-steering','Charges that guide a partner in','','Two proteins th
  p=>{const lam=debye(p.I),
  U=332*p.z/(p.e*p.d)*Math.exp(-p.d/lam),              /* kcal/mol */
  boost=Math.exp(-U/RT(T0(p.T))),
- kOn=p.k*boost*(p.f/100)/0.05,
+ u=U/RT(T0(p.T)),pull=Math.abs(u)<1e-6?1:-u/(1-Math.exp(u)),   /* Debye: how far attraction widens the diffusive catch */
+ diff=4*Math.PI*(2*1e-6)*(p.d*1e-8)*6.022e23/1e3*pull,     /* M^-1 s^-1, Smoluchowski for two 10 µm²/s partners */
+ lim=(chem,x)=>{const v=x/RT(T0(p.T)),d0=diff/pull*(Math.abs(v)<1e-6?1:-v/(1-Math.exp(v)));return chem*d0/(chem+d0);},
+ kOn=lim(p.k*boost*(p.f/100)/0.05,U),                       /* arriving and reacting take place one after the other */
  Is=lin(0.001,1,80),bs=Is.map(x=>Math.exp(-(332*p.z/(p.e*p.d)*Math.exp(-p.d/debye(x)))/RT(T0(p.T)))),
- ks=Is.map((x,i)=>Math.log10(p.k*bs[i]*(p.f/100)/0.05)),
- diff=4*Math.PI*(2*1e-6)*(p.d*1e-8)*6.022e23/1e3,     /* M^-1 s^-1, Smoluchowski for two 10 µm²/s partners */
+ ks=Is.map((x,i)=>Math.log10(lim(p.k*bs[i]*(p.f/100)/0.05,332*p.z/(p.e*p.d)*Math.exp(-p.d/debye(x))))),
  frac=kOn/diff;
  return {metrics:[['Interaction energy at contact (kcal/mol)',U],['Speed-up from charge (times)',boost],['Association rate (per M per s)',kOn],['Rate with no charges (per M per s)',p.k],['Debye length (Å)',lam],['Diffusion limit (per M per s)',diff],['Fraction of the diffusion limit (%)',100*frac],['Half-life of finding a partner at 1 µmol/L (ms)',Math.log(2)/(kOn*1e-6)*1e3],['Reading',boost>100?'steering of the kind barnase and barstar show':'charge makes little difference here']],
  note:'Barnase and barstar associate at about ten to the ninth per molar per second at low salt, some three orders of magnitude faster than an uncharged pair of the same size, and the rate falls by two orders when the salt is raised to half a molar. The rate of leaving hardly changes, so the faster approach appears in full as a tighter complex.',
@@ -164,7 +165,7 @@ E('salt-bridges','Are salt bridges worth anything','','A pair of opposite charge
   plot('Worth against burial','Fraction buried (%)','Net energy (kcal/mol)',[['This pair',bs,bn],['Zero',bs,bs.map(()=>0),'dash'],['This burial',[p.b],[net],'dots']])]};});
 
 E('charge-and-solubility','Why proteins fall out at their isoelectric point','','A protein with no net charge has nothing to keep its neighbours away. Add charge or add the right salt and it dissolves again; add too much salt and it comes out once more.',
- 'q:Sequence=Ubiquitin|Lysozyme|Barnase|α-synuclein;p:pH:7.0:2:12;I:Ionic strength (mol/L):0.15:0.001:4;s:Salting-out constant (per mol/L):0.6:0.1:2;c:Intrinsic solubility (mg/mL):5:0.01:100;T:Temperature (°C):25:0:60;m:Salt=Ammonium sulfate|Sodium chloride|Sodium citrate',
+ 'q:Sequence=Ubiquitin|Lysozyme|Barnase|α-synuclein;p:pH:7.0:2:12;I:Ionic strength (mol/L):0.15:0.001:4;s:Salting-out constant (per mol/L):0.6:0.1:2;c:Intrinsic solubility (mg/mL):5:0.01:100;m:Salt=Ammonium sulfate|Sodium chloride|Sodium citrate',
  p=>{const seq=SEQ[p.q],net=charge(seq,p.p),iso=pI(seq),
  ks={'Ammonium sulfate':1.0,'Sodium chloride':0.55,'Sodium citrate':1.2}[p.m]*p.s,
  inSalt=0.5*Math.abs(net)*Math.sqrt(p.I)/(1+Math.sqrt(p.I)),    /* salting in, Debye and Hückel like */

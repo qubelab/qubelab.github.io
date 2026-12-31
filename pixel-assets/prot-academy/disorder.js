@@ -4,7 +4,7 @@ const E=family('prot-disorder',{title:'Disorder, Modification & Design',tag:'DIS
 const R=kcal,T0=c=>c+273.15;
 
 E('charge-hydropathy','The line between folded and not','','Plot the net charge of a protein against how oily it is and the folded proteins fall on one side of a straight line and the disordered ones on the other. Two numbers from the sequence decide it.',
- 'q:Sequence=Ubiquitin|Lysozyme|Barnase|α-synuclein;p:pH:7.4:2:12;b:Boundary slope:2.785:1:4;c:Boundary intercept:1.151:0.5:2;f:Fraction of charged residues added (%):0:0:30;S:Seed#:127:1:999',
+ 'q:Sequence=Ubiquitin|Lysozyme|Barnase|α-synuclein;p:pH:7.4:2:12;b:Boundary slope:2.785:1:4;c:Boundary intercept:1.151:0.5:2;f:Fraction of charged residues added (%):0:0:30',
  p=>{const s=SEQ[p.q],n=s.length,
  kd=[...s].map(c=>AA[c]?AA[c].kd:0),
  H=(mean(kd)+4.5)/9,                                  /* Kyte and Doolittle scaled to 0 to 1 */
@@ -41,7 +41,7 @@ E('disorder-prediction','Finding the floppy parts','','Disorder is predicted fro
   plot('Raw propensity','Residue','Propensity',[['Residue',lin(1,n,n),raw,'bar']])]};});
 
 E('idp-dimensions','How big is an unfolded chain','','An unfolded protein is a polymer, and polymers obey scaling laws. How far the ends are apart tells you whether the chain likes the solvent or itself, and almost nothing else matters.',
- 'n:Residues#:140:20:600;v:Scaling exponent:0.55:0.33:0.65;b:Segment length (Å):5.5:3:8;q:Net charge per residue:0.1:0:0.4;s:Ionic strength (mol/L):0.15:0.001:1;g:Denaturant (mol/L):0:0:8;T:Temperature (°C):25:0:60',
+ 'n:Residues#:140:20:600;v:Scaling exponent:0.55:0.33:0.65;b:Segment length (Å):5.5:3:8;q:Net charge per residue:0.1:0:0.4;s:Ionic strength (mol/L):0.15:0.001:1;g:Denaturant (mol/L):0:0:8',
  p=>{const nu=Math.min(0.65,p.v+0.012*p.g+0.25*p.q*Math.exp(-Math.sqrt(p.s)/0.3)),
  Rg=p.b/Math.sqrt(6)*Math.pow(p.n,nu)*1.2,
  Ree=Rg*Math.sqrt(6),
@@ -75,7 +75,7 @@ E('coupled-folding-and-binding','Folding only when it has to','','Many disordere
   plot('Occupancy against partner concentration','log₁₀ partner (nmol/L)','Fraction bound',[['This motif',cs,os],['This concentration',[Math.log10(p.o)],[occ],'dots']],{ymin:0,ymax:1})]};});
 
 E('effective-concentration','Tethers and the concentration they create','','Tie two binding partners to the same chain and they find each other as though they were present at a concentration no beaker could hold. The length of the tether sets that concentration.',
- 'n:Linker length (residues)#:40:2:300;b:Segment length (Å):3.8:2:6;r:Distance to be bridged (Å):25:5:150;k:Intrinsic affinity (µmol/L):50:0.01:10000;c:Free concentration (µmol/L):1:0.001:1000;v:Excluded volume=Ideal chain|Self-avoiding;T:Temperature (°C):37:0:50',
+ 'n:Linker length (residues)#:40:2:300;b:Segment length (Å):3.8:2:6;r:Distance to be bridged (Å):25:5:150;k:Intrinsic affinity (µmol/L):50:0.01:10000;c:Free concentration (µmol/L):1:0.001:1000;v:Excluded volume=Ideal chain|Self-avoiding',
  p=>{const nu=p.v==='Ideal chain'?0.5:0.6,
  b=p.b,
  r2=Math.pow(b*Math.pow(p.n,nu),2),
@@ -110,7 +110,7 @@ E('multisite-phosphorylation','Many phosphates, one decision','','A disordered t
  done=1-Math.exp(-p.T*60/tau),
  charge=p.q*mean_,
  xs=lin(-2,2,81),ys=xs.map(x=>{const rr=Math.pow(10,x)/(Math.pow(10,x)+1);let s=0;for(let k=p.t;k<=p.n;k++)s+=C(p.n,k)*Math.pow(rr,k)*Math.pow(1-rr,p.n-k);return s;});
- return {metrics:[['Sites',p.n],['Chance one site is phosphorylated',r],['Average sites phosphorylated',mean_],['Chance of reaching the threshold (%)',100*fire],['Effective Hill coefficient',hill],['Mechanism',p.m],['Time constant to phosphorylate the set (s)',tau],['Reaction complete after '+p.T+' min (%)',100*done],['Charge added to the tail',charge]],
+ return {metrics:[['Sites',p.n],['Chance one site is phosphorylated',r],['Average sites phosphorylated',mean_],['Chance of reaching the threshold (%)',100*fire],['Effective Hill coefficient',p.t>p.n?'none, more phosphates needed than sites':hill],['Mechanism',p.m],['Time constant to phosphorylate the set (s)',tau],['Reaction complete after '+p.T+' min (%)',100*done],['Charge added to the tail',charge]],
  note:'Sic1 in yeast must take six phosphates before it is destroyed, and the result is a switch far sharper than any single site could give: the response goes as roughly the sixth power of kinase activity. Distributive kinases, which let go between phosphates, are what make the counting possible.',
  plots:[plot('Response against kinase to phosphatase ratio','log₁₀ ratio of kinase to phosphatase','Chance of firing',[['This tail',xs,ys],['This ratio',[Math.log10(p.k/p.f)],[fire],'dots']],{ymin:0,ymax:1}),
   plot('How many sites are modified','Sites phosphorylated','Probability',[['Distribution',lin(0,p.n,p.n+1),probs,'bar'],['Threshold',[p.t,p.t],[0,Math.max(...probs)],'dash']],{ymin:0})]};});
@@ -128,7 +128,7 @@ E('glycosylation-and-stability','Sugars on the outside','','A sugar attached to 
  ns=lin(0,8,9).map(Math.round),
  gs=ns.map(x=>p.g+x*p.s),
  ls=ns.map(x=>Math.log10(Math.log(2)/Math.max(1e-9,p.p*Math.pow(1-p.r/100,x)))),
- tm=p.n*p.s/0.15;
+ tm=p.n*p.s/0.3;                                     /* about 0.3 kcal/mol per degree near the melting temperature */
  return {metrics:[['Glycans',p.n],['Stability with the sugars (kcal/mol)',stab],['Rise in melting temperature (°C)',tm],['Unfolded fraction without sugar (%)',100*fU0],['Unfolded fraction with sugar (%)',100*fU],['Mass added (kDa)',mass],['Aggregation rate (per h)',agg],['Half-life against protease (h)',life],['Reading',p.n===0?'the bare protein':shield<0.2?'well protected, which is why secreted and serum proteins are so heavily glycosylated':'partly protected']],
  note:'N-linked glycans add a few tenths to a kilocalorie per mole each, mostly by restricting the unfolded chain rather than by binding the folded state, and the gain is largest when the sugar sits in a turn. Their bigger effect is kinetic: they keep proteases and other proteins away, and they are why so many therapeutic proteins are made in cells that can glycosylate.',
  plots:[plot('Stability against the number of glycans','Glycans','Stability (kcal/mol)',[['This protein',ns,gs],['This case',[p.n],[stab],'dots']]),
@@ -156,7 +156,7 @@ E('core-repacking','Designing a core','','Designing the inside of a protein is a
   plot('How well the volume matches','Volume of the core (Å³)','Target',[['Random cores',[meanV*0.8,meanV,meanV*1.2],[target,target,target],'dots'],['Target volume',[meanV*0.8,meanV*1.2],[target,target],'dash']])]};});
 
 E('helical-bundle-design','Designing a coiled coil','','A coiled coil is the one piece of protein structure that can be written down as geometry. Two parameters and a repeat of seven residues decide how many helices there are and how they sit.',
- 'n:Helices#:2:2:7;h:Heptad positions buried=a and d|a, d and e|a, d, e and g;l:Length (heptads)#:5:2:12;r:Superhelical radius (Å):5.0:4:14;p:Superhelical pitch (Å):140:80:300;c:Core residue=Leu|Ile|Ala|Val|Phe;T:Temperature (°C):25:0:90',
+ 'n:Helices#:2:2:7;h:Heptad positions buried=a and d|a, d and e|a, d, e and g;l:Length (heptads)#:5:2:12;r:Superhelical radius (Å):5.0:4:14;p:Superhelical pitch (Å):140:80:300;c:Core residue=Leu|Ile|Ala|Val|Phe',
  p=>{const res=p.l*7,
  rise=1.495,                                          /* Å per residue along the helix */
  len=res*rise,
