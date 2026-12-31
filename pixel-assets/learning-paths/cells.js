@@ -129,15 +129,15 @@ X {a} pN, about 39 pN above the value at 100 pN/s: two decades of loading rate, 
 K Forces on single molecules come with a loading rate attached, or they mean nothing.
 @ cell_transport#finding-a-small-target | Finding one site in a genome
 W A protein looking for one site on the genome faces a needle in a haystack, and plain diffusion is too slow to explain the measured rates. Sliding along the DNA closes the gap.
-D Raise the share of time spent sliding and watch the search time fall, then make the slides too long.
+D Raise the share of time spent sliding to a half and watch the search time fall, then go on to 90 per cent.
 Q Why does sliding along DNA speed up the search?
 + A short slide covers many sites per encounter, so fewer encounters are needed.
 - Because the protein moves faster along DNA.
 - Because DNA attracts the protein.
 - Because the target is larger than it looks.
 X Too much sliding is bad as well: the protein then re-reads sites it has already seen.
-N Raise the share of time sliding to 90 per cent. By what factor does the search speed up? || s:Fraction of time sliding (%) := 90 || Speedup from sliding (times) || 4.825 || 4
-X A factor of {a}, against 3.1 at half the time. There is an optimum, and real proteins sit near it.
+N Raise the share of time sliding to 90 per cent. What is the speedup from sliding now? || s:Fraction of time sliding (%) := 90 || Speedup from sliding (times) || 0.865 || 4
+X A factor of {a}, slower than with no sliding at all, against 2.6 at half the time. The best share is near a half.
 K Reducing the dimension of a search is the trick. One dimension plus three beats three alone.
 @ cell_transport#gradient-sensing-limit | The smallest difference a cell can feel
 W A cell measures a concentration by counting arrivals, and counting is noisy. That sets a floor under the gradient it can detect, however clever the machinery inside.

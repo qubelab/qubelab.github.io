@@ -214,18 +214,19 @@ require('../spin-academy/academy-test.js')(__dirname,['membranes','channels','ex
   ok('Measured failures are of the same order',Math.abs(f-fp)<8);
   ok('The train depresses',dep<1);});
  T('calcium-signalling',()=>{const [enter,tot,kappa,free,peak,tau,,micro]=M('calcium-signalling',{i:2,t:2,V:1,b:200,K:1,e:2000,r:100,d:50},'Calcium entering','Rise in total calcium','Buffering capacity','Rise in free calcium','Peak free calcium','Decay time constant','Effective diffusion','Concentration 50 nm');
-  near('Free rise = total rise/(1+κ), nmol/L',free,tot*1e3/(1+kappa),.02);
+  {const held=c=>c+200*c/(1+c);near('Free and bound calcium add up to what came in, µmol/L',held(peak*1e-3)-held(.1),tot,1e-6);}
+  ok('The free rise is close to, and above, total rise/(1+κ)',free>tot*1e3/(1+kappa)&&free<1.5*tot*1e3/(1+kappa));
   near('Peak = rest + rise, nmol/L',peak,free+100,.02);
   near('τ = (1+κ)/k, ms',tau,(1+kappa)/2000*1e3,.02);
   ok('The microdomain near the channel is far higher than the bulk',micro>10*peak*1e-3);
   const [,,k2,free2]=M('calcium-signalling',{i:2,t:2,V:1,b:400,K:1,e:2000,r:100,d:50},'Calcium entering','Rise in total','Buffering capacity','Rise in free calcium');
   ok('More buffer, smaller free rise',k2>kappa&&free2<free);});
- T('pacemaker-rhythm',()=>{const [,interval,rate,drive,,,,r0]=M('pacemaker-rhythm',{f:12,K:36,a:12,r:1000,t:4000,v:0},'Spikes in','Interval between beats','Rate','Drive after vagal','Change in rate','Slow potassium','Vagal slowing','Rate without slowing');
+ T('pacemaker-rhythm',()=>{const [,interval,rate,drive,,,,r0]=M('pacemaker-rhythm',{f:25,K:36,a:60,r:1000,t:4000,v:0},'Spikes in','Interval between beats','Rate','Drive after vagal','Change in rate','Slow potassium','Vagal slowing','Rate without slowing');
   ok('The cell beats on its own at a plausible rate',rate>40&&rate<220);
   near('Rate = 60000/interval, per minute',rate,6e4/interval,.02);
   near('With no vagal tone the two rates agree',r0,rate,1e-9);
-  const [,,rv,dv]=M('pacemaker-rhythm',{f:12,K:36,a:12,r:1000,t:4000,v:40},'Spikes','Interval','Rate','Drive after vagal');
-  ok('Vagal slowing reduces the drive and the rate',dv<drive&&rv<rate);});
+  const [,,rv,dv]=M('pacemaker-rhythm',{f:25,K:36,a:60,r:1000,t:4000,v:40},'Spikes','Interval','Rate','Drive after vagal');
+  ok('Vagal slowing reduces the drive and the rate, and the cell still beats',dv<drive&&rv<rate&&rv>20);});
  /* ---- bioenergetics ---- */
  T('redox-potentials',()=>{const [Ed,Er,Ea,dE,dG,per,best,pumped,eff]=M('redox-potentials',{a:'NADH/NAD⁺',b:'Oxygen/water',n:2,r:1,T:37,p:10,m:200},'Standard potential of the donor','Potential at this ratio','Standard potential of the acceptor','Potential difference','Free energy released','Energy of one proton','Protons this could pump','Protons actually pumped','Efficiency of the pumping');
   near('NADH is at −320 mV',Ed,-320,.02);near('Oxygen is at +820 mV',Ea,820,.02);
@@ -281,7 +282,7 @@ require('../spin-academy/academy-test.js')(__dirname,['membranes','channels','ex
   ok('And a high energy charge',charge>0.85&&charge<=1);
   const [,G2]=M('free-energy-of-atp',{a:0.3,d:30,i:2,m:1,T:37,G:-30.5},'Mass-action ratio','Free energy of hydrolysis');
   ok('Less ATP, less free energy available',G2>G);});
- T('atp-budget',()=>{const [N,used,life,made,keep,pump,prot,rest]=M('atp-budget',{v:2000,a:3,t:60,p:40,s:30,g:200,o:30},'ATP molecules in the cell','ATP used per second','Lifetime of one ATP','ATP made from glucose','Does glycolysis and respiration keep up','Used by the sodium pump','Used by protein synthesis','Everything else');
+ T('atp-budget',()=>{const [N,used,life,made,keep,pump,prot,rest]=M('atp-budget',{v:2000,a:3,t:60,p:40,s:30,g:200,o:30},'ATP molecules in the cell','ATP used per second','Lifetime of one ATP','ATP made from glucose','Share of the use that glucose covers','Used by the sodium pump','Used by protein synthesis','Everything else');
   near('Lifetime = pool/demand, s',life,N/used,1e-6);
   near('The shares add up to the demand',pump+prot+rest,used,.01);
   near('The sodium pump takes its stated share',pump,used*0.4,.01);
@@ -294,13 +295,13 @@ require('../spin-academy/academy-test.js')(__dirname,['membranes','channels','ex
   near('ATP per NADPH',ratio,atp/nadph,1e-6);
   ok('Linear flow gives about 1.3 ATP per NADPH, short of what is wanted',ratio>1.1&&ratio<1.6&&ratio<want);
   ok('About a third of the absorbed light is stored, %',eff>15&&eff<50);});
- T('oxygen-supply-limit',()=>{const [surf,centre,Rmax,krogh,used,anox]=M('oxygen-supply-limit',{c:100,M:20,D:2000,R:50,r:4,t:'Sphere'},'Oxygen at the surface','Oxygen at the centre','Largest radius still supplied','Krogh radius','Radius used for this geometry','Anoxic core');
+ T('oxygen-supply-limit',()=>{const [surf,centre,Rmax,krogh,used,anox]=M('oxygen-supply-limit',{c:100,M:20,D:2000,R:50,r:4,t:'Sphere'},'Oxygen at the surface','Oxygen where it is lowest','Largest sphere still supplied','Largest tissue cylinder','Radius used for this geometry','Thickness without oxygen');
   near('R_max = √(6Dc/M), µm',Rmax,Math.sqrt(6*2000*100/20),1e-6);
   near('c(0) = c₀ − M R²/6D, µmol/L',centre,100-20*2500/(6*2000),1e-6);
   ok('A fifty micrometre sphere is fed comfortably',centre>0&&anox===0);
-  const [,c2,,,,anox2]=M('oxygen-supply-limit',{c:100,M:20,D:2000,R:400,r:4,t:'Sphere'},'Oxygen at the surface','Oxygen at the centre','Largest radius','Krogh radius','Radius used','Anoxic core');
+  const [,c2,,,,anox2]=M('oxygen-supply-limit',{c:100,M:20,D:2000,R:400,r:4,t:'Sphere'},'Oxygen at the surface','Oxygen where it is lowest','Largest sphere','Largest tissue cylinder','Radius used','Thickness without oxygen');
   ok('A four hundred micrometre one has a dead centre',anox2>0);
-  ok('The limit is near the measured capillary spacing',Math.abs(Rmax-krogh)/krogh<0.6);});
+  ok('The cylinder a capillary can feed is near the measured spacing of capillaries, µm',krogh>50&&krogh<Rmax);});
  /* ---- filaments and motors ---- */
  T('filament-polymerisation',()=>{const [cf,cs,rf]=M('filament-polymerisation',{c:1,a:11.6,b:1.4,A:1.3,B:0.8,d:2.7,t:60,n:100},'Critical concentration, fast','Critical concentration, slow','Net rate at the fast');
   near('c_crit = k_off/k_on, µmol/L',cf,1.4/11.6,1e-9);near('And at the slow end',cs,0.8/1.3,1e-9);
@@ -474,4 +475,52 @@ require('../spin-academy/academy-test.js')(__dirname,['membranes','channels','ex
   near('and the ratio is one there',M('size-and-shape-limits',{R:Math.sqrt(15000),M:20,c:100,D:1000,s:'Sphere',f:1},'Supply over demand')[0],1,1e-6);
   const [,,,,,r2]=M('size-and-shape-limits',{R:20,M:20,c:100,D:1000,s:'Sphere',f:1},'Volume','Surface','Surface over','Demand','Supply','Supply over demand');
   near('Twice the radius, a quarter of the margin',r2,ratio/4,.01);});
+ /* ---- results that were wrong once ---- */
+ const D=(id,o={})=>{const x=Object.values(QSeq.families).flatMap(F=>F.exps||[]).find(q=>q.id===id),P=Object.fromEntries(x.params.map(q=>[q.key,q.options?q.options[0]:q.def]));return (...k)=>k.map(n=>metric(x.run({...P,...o}),n));};
+ T('membrane-time-constant',()=>{near('A leak ten times larger, a time constant ten times shorter, ms',D('membrane-time-constant',{l:10})('Time constant')[0],1,1e-9);});
+ T('cotransport',()=>{const [a]=D('cotransport',{k:'Chloride (negative)',V:-90})('Concentration ratio'),[b]=D('cotransport',{k:'Chloride (negative)',V:0})('Concentration ratio');
+  near('One sodium with one chloride is neutral: the ratio is that of sodium',a,145/12,1e-6);near('and does not depend on the voltage',a,b,1e-6);});
+ T('sodium-pump',()=>{const [G,dV]=D('sodium-pump',{R:2000,A:100000,n:5000})('Energy needed for one cycle','Contribution to the potential'),v=VT(310.15);
+  near('3(E_Na − V) + 2(V − E_K), kJ/mol',G,(3*(v*ln(145/12)+70)+2*(-70-v*ln(5/140)))*96.48533212e-3,1e-6);
+  near('The pump cannot push beyond its own reversal potential, mV',dV,-(-70-(3*v*ln(145/12)-2*v*ln(5/140)-50e3/96.48533212)),1e-6);});
+ T('membrane-diffusion',()=>{const kT=1.380649e-23*310.15,[a]=D('membrane-diffusion',{r:.5})('Diffusion in the membrane');
+  near('Small proteins follow Saffman and Delbrück, µm²/s',a,kT/(4*PI*.5*4e-9)*(ln(.5*4/(.7e-3*.5))-.577216)*1e12,.01);
+  near('A large disc feels only the water, D = kT/16ηa, µm²/s',D('membrane-diffusion',{r:20,e:.01,h:3,w:5})('Diffusion in the membrane')[0],kT/(16*5e-3*20e-9)*1e12,.15);});
+ T('selectivity',()=>{const [e,s]=D('selectivity',{c:'Chloride channel'})('Reversal potential','Selectivity');near('Chloride, mV',e,VT(310.15)*ln(10/110),1e-6);ok('A chloride channel is called one',/chloride/.test(s));});
+ T('rectification',()=>{const [h]=D('rectification')('Voltage of half block'),x=e(-2*.8*h/VT(310.15));near('Half block where K(V) equals the blocker, µmol/L',x,100,1e-6);
+  for(const E of [-89,-50,0])ok('Constant field: outward current above the reversal potential '+E,D('rectification',{E})('Outward current with constant field')[0]>0);});
+ T('calcium-signalling',()=>{ok('Free calcium never exceeds the 2 mmol/L outside',D('calcium-signalling',{V:.001,i:50,t:50})('Peak free calcium')[0]<=2e6+1);});
+ T('ionic-currents-in-the-spike',()=>{ok('Sodium runs inward below its potential and outward above it',D('ionic-currents-in-the-spike',{V:100})('Peak sodium')[0]<0&&D('ionic-currents-in-the-spike',{V:120})('Peak sodium')[0]>0);});
+ T('action-potential',()=>{ok('Without sodium there is no spike',/^no/.test(D('action-potential',{N:0,I:60,d:20})('Did it fire')[0]));});
+ T('repetitive-firing',()=>{const [n,a]=D('repetitive-firing',{t:40})('Spikes in','Adaptation');ok('Two spikes show no adaptation',n!==2||Math.abs(a)<1e-9);});
+ T('dynamic-instability',()=>{near('A bounded tube grows for v_s/(v_g + v_s) of the time, %',D('dynamic-instability')('Time growing')[0],100*25/27,1e-9);});
+ T('many-motors',()=>{near('Klumpp and Lipowsky, µm',D('many-motors')('Run length')[0],800/(3*5)*(6**3-1)/1e3,1e-9);
+  near('One motor, v/k_off, µm',D('many-motors',{n:1})('Run length')[0],.8,1e-9);});
+ T('muscle-contraction',()=>{for(const [L,x] of [[1.27,0],[1.67,.84],[2,1],[2.25,1],[3.65,0]])near('Overlap at '+L+' µm',D('muscle-contraction',{L})('Overlap')[0],x,.01);
+  const [b]=D('muscle-contraction')('Load giving');near('Best load √(a² + a) − a',b,.309,.005);});
+ T('cortical-tension',()=>{const [a]=D('cortical-tension',{a:0})('Contact angle'),[b,c]=D('cortical-tension',{a:500})('Contact angle','Radius of the contact');
+  near('No adhesion, 180°',a,180,1e-6);near('Adhesion equal to tension, 90°',b,90,1e-6);near('A hemisphere of the same volume, µm',c,8*Math.cbrt(2),1e-6);});
+ T('bond-rupture',()=>{const f=D('bond-rupture')('Most likely','Rupture force for 1 bonds');near('One bond in parallel is one bond, pN',f[1],f[0],1e-6);
+  ok('Ten bonds hold more than one',D('bond-rupture',{n:10})('Rupture force for 10')[0]>f[0]);});
+ T('turgor-and-wall',()=>{ok('More solute outside: no turgor',D('turgor-and-wall',{c:100,o:500})('Turgor')[0]===0);});
+ T('redox-potentials',()=>{near('Four electrons pump twice as much for twice the energy, %',D('redox-potentials',{n:4})('Efficiency')[0],D('redox-potentials')('Efficiency')[0],1e-9);});
+ T('free-energy-of-atp',()=>{const [g]=D('free-energy-of-atp',{m:.01})('Standard value at this');ok('Without magnesium the standard value is near −35 kJ/mol',g<-34&&g>-37);});
+ T('oxygen-supply-limit',()=>{const [r]=D('oxygen-supply-limit',{t:'Krogh cylinder'})('Largest tissue cylinder');
+  near('Krogh and Erlang drop at the edge equals the supply, µmol/L',20/(4*2000)*(2*r*r*ln(r/4)-r*r+16),100,1e-6);
+  const [k]=D('oxygen-supply-limit',{R:400})('Thickness without oxygen');near('Core of a large sphere, µmol/L',20/(6*2000)*(400*400+2*k**3/400-3*k*k),100,1e-6);});
+ T('phase-separation',()=>{const [f]=D('phase-separation',{c:500,s:.01,d:1})('Fraction of the cell');ok('Droplets never fill more than the cell',f<=100);});
+ T('finding-a-small-target',()=>{const g=s=>D('finding-a-small-target',{s})('Speedup')[0];near('No sliding, no gain',g(0),1,1e-9);ok('There is a best share of sliding',g(50)>g(10)&&g(50)>g(95));});
+ /* every slider must change something, and no output may be infinite or undefined */
+ for(const F of Object.values(QSeq.families))for(const x of F.exps||[])if(/^cell/.test(F.id||F.key||''))T(x.id,()=>{
+  const go=(x,P)=>{try{return x.run(P);}catch(e){if(!/^[A-Z][^{}]+\.$/.test(e.message)||/undefined|not a function/.test(e.message))throw e;return {metrics:[['refused',e.message]],plots:[]};}},D=Object.fromEntries(x.params.map(q=>[q.key,q.options?q.options[0]:q.def])),B=[D],see=o=>JSON.stringify([o.metrics.map(m=>m[1]),o.plots,(o.maps||[]).map(m=>[m.x?.length,...Array.from(m.z||m.v||[]).slice(0,5000)])]);
+  for(const q of x.params)for(const v of q.options?q.options.slice(1):[])B.push({...D,[q.key]:v});
+  B.push({...D,...Object.fromEntries(x.params.filter(q=>!q.options).map(q=>[q.key,Number.isInteger(q.def)?Math.round((q.def+q.max)/2):(q.def+q.max)/2]))});
+  const more={'dwell-times':{d:.5},'propagation-speed':{m:'Myelinated',d:10}}[x.id];if(more)B.push({...D,...more});   /* controls that wait for another one */
+  const base=[];let bad='';
+  for(const q of x.params){let used=false;                 /* the settings shown first come first; stop when the control has acted */
+   for(let i=0;i<B.length&&!used;i++){base[i]=base[i]||see(go(x,B[i]));
+    for(const v of q.options||[q.min,q.max]){if(v===B[i][q.key])continue;const o=go(x,{...B[i],[q.key]:v});if(see(o)!==base[i])used=true;
+     for(const [k,y] of o.metrics)if(typeof y==='number'&&!Number.isFinite(y))bad=`${k} at ${q.key} = ${v}`;}}
+   ok(`The control ${q.key} does something`,used);}
+  ok('Every number is finite'+(bad&&': '+bad),!bad);});
 });

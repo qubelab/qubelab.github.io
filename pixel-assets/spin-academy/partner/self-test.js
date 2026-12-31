@@ -11,7 +11,14 @@ const pages={};function family(page){if(pages[page])return pages[page];const h=f
 const sentence=s=>typeof s==='string'&&s.length>25&&!/ {2}/.test(s);
 /* Settings that turn on a rule which the sweeps below never meet, because it needs one exact point (a pole,
    a resonance, a quiet window in the chaos). The experiment is run there for real. */
-const REACH={'molbio_expression#toggle-switch':[{p:100},{p:10},{p:100,s:100}],'molbio_dna#replication-origins':[{i:.0005,a:.0005,v:.5}],
+const REACH={'cell_cytoskeleton#treadmilling':[{a:1,b:5,A:10,B:.5,c:1}],'cell_transport#nuclear-transport':[{g:1},{M:10,s:'No'}],'cell_excitability#synaptic-transmission':[{p:1},{q:1,c:20}],
+ 'cell_membranes#bilayer-capacitance':[{V:0}],'cell_membranes#osmosis-and-volume':[{o:300}],'cell_membranes#membrane-diffusion':[{r:20,e:.01}],
+ 'cell_channels#channel-noise-analysis':[{N:10,b:5,n:5}],'cell_channels#selectivity':[{c:'Sodium channel',r:.5}],
+ 'cell_excitability#action-potential':[{I:60,d:2,N:20}],'cell_excitability#ionic-currents-in-the-spike':[{n:100,k:100}],
+ 'cell_excitability#propagation-speed':[{d:10,m:'Myelinated'},{d:20,m:'Myelinated',T:37}],'cell_excitability#pacemaker-rhythm':[{v:80},{f:5},{v:40},{a:0},{f:14},{r:200}],
+ 'cell_cytoskeleton#cilia-and-swimming':[{r:1000,v:1000}],'cell_cytoskeleton#spindle-forces':[{L:20,v:20,e:5000,n:1,F:.5}],
+ 'cell_mechanics#micropipette-aspiration':[{b:1.7}],'cell_mechanics#cell-migration':[{S:.05,d:3,t:10}],'cell_energetics#proton-motive-force':[{v:0,d:-1}],
+ 'molbio_expression#toggle-switch':[{p:100},{p:10},{p:100,s:100}],'molbio_dna#replication-origins':[{i:.0005,a:.0005,v:.5}],
  'molbio_dna#telomere-shortening':[{t:.3},{t:.4}],
  'molbio_expression#repressilator':[{n:3,b:.03,t:3000},{n:3,b:.03}],
  'molbio_proteins#charge-and-pi':[{g:7,G:5}],

@@ -85,13 +85,13 @@ The sodium and potassium pump carries three sodium ions out and two potassium in
 @ skou1957 post1972 glynn1985 morth2007
 ? The current and the energy consumption of the pumps on a cell.
 + The electrogenic current follows from the stoichiometry.
-+ Puts the cost in both molecules of ATP and watts.
++ Puts the cost in both molecules of ATP and watts, and compares it with the work done against the gradients.
 - The pump rate is taken as fixed rather than as a function of sodium and voltage.
 - Pump isoforms with different affinities are not distinguished.
 #cotransport
 A gradient of sodium is a store of free energy, and a protein that carries sodium and a sugar together can spend it to drive the sugar uphill. The limit of the accumulation follows from the energetics alone: with one sodium per sugar it is the exponential of the sodium electrochemical driving force over the thermal voltage, and with two sodium ions it is that squared, which is how the kidney recovers glucose almost completely. Running the carrier backwards, as the sodium and calcium exchanger does when a cell depolarises, is the same arithmetic in reverse.
 = Δμ_{Na} = \frac{RT}{F}ln\frac{[Na]_o}{[Na]_i}-V_m || Inward driving force on sodium, in volts
-= \frac{[S]_i}{[S]_o} = exp(\frac{nFΔμ_{Na}}{RT}) || Limit of accumulation
+= \frac{[S]_i}{[S]_o} = exp(\frac{F(nΔμ_{Na}-zV_m)}{RT}) || Limit of accumulation for a solute of charge z
 = ΔG = -nFΔμ_{Na}+RTln\frac{[S]_i}{[S]_o} || Free energy of the cycle
 @ crane1960 wright2007 kanner1983 hilgemann1991
 ? How far a cotransporter can concentrate its substrate on the energy in the sodium gradient.
@@ -101,12 +101,12 @@ A gradient of sodium is a store of free energy, and a protein that carries sodiu
 - The kinetics of the cycle are not modelled, only its thermodynamic limit.
 #membrane-diffusion
 A protein in a membrane is a cylinder in a two-dimensional fluid, and that geometry makes its diffusion coefficient depend only logarithmically on its radius, which is why a dimer moves almost as fast as a monomer. The absolute value is low, around a square micrometre a second, because the membrane is a hundred times more viscous than water. Bleaching a spot and watching it refill measures that coefficient and, just as usefully, the fraction that does not recover, which is the part of the population held by the cytoskeleton or in a raft.
-= D = \frac{k_BT}{4πη_mh}(ln\frac{η_mh}{η_wa}-γ) || Saffman and Delbrück result
+= D = \frac{k_BT}{4πη_mh}(ln\frac{η_mh}{η_wa}-γ) || Saffman and Delbrück result, for a protein much smaller than the length η_mh/2η_w
 = F(t) = F_∞(1-exp(-\frac{t D}{w^2/4})) || Recovery after bleaching
 = f_{\text{mobile}} = \frac{F_∞-F_0}{F_i-F_0} || Mobile fraction
 @ saffmandelbruck1975 axelrod1976 petrov2008 ramadurai2009
 ? The diffusion coefficient of a membrane protein and the fraction of it that is free to move.
-+ Uses the two-dimensional hydrodynamic result, not the Stokes and Einstein relation.
++ Uses the two-dimensional hydrodynamic result, carried on to large radii with the formula of Petrov and Schwille.
 + Recovery curve and immobile fraction are both produced.
 - The membrane is taken as a uniform viscous sheet with no domains.
 - Obstruction by other proteins at high density is not modelled.
