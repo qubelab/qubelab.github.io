@@ -95,7 +95,7 @@ Electrophiles replace a hydrogen on benzene by way of a cation in which the ring
 - The factors hold for nitration under one set of conditions.
 - Very reactive rings react on every encounter, which hides their selectivity.
 #directing-effects
-When a ring carries two groups their effects on the barrier add, so the factors for each position multiply. If both favour the same carbon the result is clean. If they disagree the more strongly activating group usually wins. Positions between two groups are often blocked. The estimate is good enough to plan a synthesis and to decide in which order groups should be put on the ring.
+When a ring carries two groups their effects on the barrier add, so the factors for each position multiply. If both favour the same carbon the result is clean. If they disagree the more strongly activating group usually wins, but when the products come out close the estimate can pick the wrong carbon: for 4-chlorotoluene it favours the place next to chlorine, while nitration gives about two thirds of the isomer next to methyl. Positions between two groups are often blocked. A clear result is good enough to plan a synthesis and to decide in which order groups should be put on the ring.
 = f_i = f_i^{(1)}f_i^{(2)} || Additive effects on the free energy
 = x_i = \frac{f_i}{\sum_jf_j} || Share of attack at carbon i
 @ stock1963 brown1958 galabov2016

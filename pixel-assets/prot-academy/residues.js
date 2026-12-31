@@ -115,9 +115,9 @@ E('aromatic-and-cation-pi','Rings that stick to things','','Aromatic rings stack
   plot('Energy against angle','Angle between the rings (°)','Energy (kcal/mol)',[['Contact',as,ags],['This angle',[p.a],[dG],'dots']])]};});
 
 E('disulfide-bonds','Cross-links and the entropy of a loop','','A disulfide does not hold the folded state together so much as it punishes the unfolded one, by cutting down the number of shapes an open chain can take.',
- 'n:Residues in the loop#:40:3:400;N:Disulfides#:2:1:8;r:Redox potential of the protein pair (mV):-220:-400:-100;g:Ratio of reduced to oxidised glutathione:30:0.1:300;G:Total glutathione (mmol/L):5:0.1:20;T:Temperature (°C):37:0:80;s:Entropy prefactor (cal per mol per K):2.1:1:4',
+ 'n:Residues in the loop#:40:3:400;N:Disulfides#:2:1:8;r:Redox potential of the protein pair (mV):-220:-400:-100;g:Ratio of reduced to oxidised glutathione:30:0.1:300;G:Total glutathione (mmol/L):5:0.1:20;T:Temperature (°C):37:0:80;s:Constant part of the entropy (cal per mol per K):2.1:0:6',
  p=>{const T=p.T+273.15,R=kcal,
- dS=-(p.s*1e-3)*(1.5*Math.log(p.n)),                  /* Flory loop entropy, kcal/(mol·K) */
+ dS=-(p.s*1e-3+1.5*R*Math.log(p.n)),                  /* loop entropy after Pace, −2.1 − 3/2 R ln n, kcal/(mol·K) */
  dG=-T*dS,                                            /* stabilisation, kcal/mol, positive */
  total=dG*p.N,
  EgshStd=-240,
@@ -125,10 +125,10 @@ E('disulfide-bonds','Cross-links and the entropy of a loop','','A disulfide does
  Eg=EgshStd-(8.314*T/(2*96485))*Math.log(gsh*gsh/gssg)*1e3,  /* mV, Nernst for 2GSH to GSSG */
  Kox=Math.exp(2*96485*((Eg-p.r)*1e-3)/(8.314*T)),
  frac=Kox/(1+Kox),
- ns=lin(3,400,80),gs=ns.map(n=>T*(p.s*1e-3)*(1.5*Math.log(n))),
+ ns=lin(3,400,80),gs=ns.map(n=>T*(p.s*1e-3+1.5*R*Math.log(n))),
  rs=lin(-400,-100,60),fs=rs.map(r=>{const K=Math.exp(2*96485*((Eg-r)*1e-3)/(8.314*T));return K/(1+K);});
  return {metrics:[['Loop closed (residues)',p.n],['Entropy lost by the open chain (cal per mol per K)',-dS*1e3],['Stability added by one bond (kcal/mol)',dG],['Stability added by '+p.N+' bonds (kcal/mol)',total],['Redox potential of the glutathione pool (mV)',Eg],['Protein redox potential (mV)',p.r],['Oxidised fraction at equilibrium (%)',100*frac],['Equilibrium constant for oxidation',Kox],['Glutathione reduced (mmol/L)',gsh*1e3],['Reading',frac>0.9?'the bond forms, as it would in the endoplasmic reticulum':frac>0.3?'the two states are close in energy, so the bond comes and goes':'the bond stays reduced, as it would in the cytoplasm']],
- note:'Flory\u2019s estimate makes the stabilisation grow as the logarithm of the loop, so a forty-residue loop is worth about three and a half kilocalories per mole and doubling it adds only two thirds of a kilocalorie. The cytoplasm is held near minus two hundred and eighty millivolts and keeps cysteines reduced; the endoplasmic reticulum sits near minus one hundred and eighty and lets them pair.',
+ note:'Flory\u2019s estimate makes the stabilisation grow as the logarithm of the loop, so a forty-residue loop is worth about four kilocalories per mole and doubling it adds only two thirds of a kilocalorie. The cytoplasm is held near minus two hundred and eighty millivolts and keeps cysteines reduced; the endoplasmic reticulum sits near minus one hundred and eighty and lets them pair.',
  plots:[plot('Stability against loop size','Residues in the loop','Stability added (kcal/mol)',[['One disulfide',ns,gs],['This loop',[p.n],[dG],'dots']]),
   plot('Oxidation against redox potential','Protein redox potential (mV)','Oxidised fraction',[['Protein',rs,fs],['This protein',[p.r],[frac],'dots']],{ymin:0,ymax:1})]};});
 

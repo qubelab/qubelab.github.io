@@ -186,12 +186,12 @@ E('calcium-signalling','A calcium spike in a small space','','Calcium is a signa
  tau=1e3/(p.e/(1+kappa)),                            /* ms, slowed by the buffer */
  D=220,                                              /* µm²/s for free calcium */
  Dstar=D/(1+kappa),
- micro=p.i*1e-12/(2*F*4*PI*D*1e-12*p.d*1e-9)*1e3,      /* µmol/L near an open channel */
+ micro=p.i*1e-12/(2*F*2*PI*D*1e-12*p.d*1e-9)*1e3,      /* µmol/L near an open channel; the membrane lets calcium spread into a half space only */
  ts=lin(0,Math.max(20,5*tau),200),
  Ct=ts.map(x=>p.r+freeRise*(x<p.t?x/p.t:Math.exp(-(x-p.t)/tau))),
  bs=lin(1,2000,80),ps=bs.map(peakOf);
- return {metrics:[['Calcium entering (amol)',mol*1e18],['Rise in total calcium (µmol/L)',totalRise],['Buffering capacity',kappa],['Rise in free calcium (nmol/L)',freeRise],['Peak free calcium (nmol/L)',peak],['Decay time constant (ms)',tau],['Effective diffusion coefficient (µm²/s)',Dstar],['Concentration '+p.d+' nm from the channel (µmol/L)',micro],['Ions entering',mol*6.02214076e23],['Is the buffer full?',peak>1e4*p.K?'yes, calcium runs away':peak>1e3*p.K?'more than half':'no'],['Reading',micro>10?'a microdomain next to the channel reaches tens of micromolar':'the local rise stays modest']],
- note:'For every hundred calcium ions that enter, about one stays free, so the buffering capacity sets both the size of the signal and how long it lasts. Within a few tens of nanometres of an open channel the standing gradient reaches tens of micromolar, which is why release machinery sits right beside the channel.',
+ return {metrics:[['Calcium entering (amol)',mol*1e18],['Rise in total calcium (µmol/L)',totalRise],['Buffering capacity at low calcium',kappa],['Rise in free calcium (nmol/L)',freeRise],['Peak free calcium (nmol/L)',peak],['Decay time constant (ms)',tau],['Effective diffusion coefficient (µm²/s)',Dstar],['Concentration '+p.d+' nm from the channel (µmol/L)',micro],['Ions entering',mol*6.02214076e23],['Is the buffer full?',peak>1e4*p.K?'yes, calcium runs away':peak>1e3*p.K?'more than half':'no'],['Reading',micro>10?'a microdomain next to the channel reaches tens of micromolar or more':'the local rise stays modest']],
+ note:'For every hundred calcium ions that enter, about one stays free, so the buffering capacity sets both the size of the signal and how long it lasts. Within a few tens of nanometres of an open channel the standing gradient reaches tens of micromolar or more, which is why release machinery sits right beside the channel.',
  plots:[plot('Free calcium against time','Time (ms)','Free calcium (nmol/L)',[['Calcium',ts,Ct]]),
   plot('Peak against buffer','Buffer (µmol/L)','Peak free calcium (nmol/L)',[['Peak',bs,ps],['This buffer',[p.b],[peak],'dots']])]};});
 

@@ -73,7 +73,7 @@ E('inbreeding','Relatives as parents','','Children of relatives carry more ident
  F=p.r==='Brother and sister'?(()=>{let a=0,b=0;for(let i=0;i<p.n;i++){const c=.25*(1+2*b+a);a=b;b=c;}return b;})():1-(1-F0)**p.n,/* brother and sister exactly, the others approximately */q=p.q,
  risk=q*q+F*q*(1-q),base=q*q,
  rel=risk/Math.max(base,1e-12),
- load=1-Math.exp(-p.L*F),
+ load=1-Math.exp(-p.L*F/2)/* of the alleles a person carries, half sit on the copy that is doubled up */,
  Fs=lin(0,.3,120),
  qs=lg(1e-4,.2,120);
  return {metrics:[['Inbreeding coefficient F',F],['Risk for the child (per million)',1e6*risk],['Risk in the general population (per million)',1e6*base],['Times higher',rel],['Share of the risk that comes from the relationship (%)',100*(risk-base)/Math.max(risk,1e-12)],['Chance of showing any hidden harmful allele (%)',100*load],['Share of the genome identical in both copies (%)',100*F],['Homozygous stretches expected',F>0?'yes, long pieces of the chromosomes':'none']],note:'The rarer the allele, the larger the effect of relatedness: the extra risk grows with F·q while the usual risk grows with q². For first cousins and an allele with a frequency of one in a thousand, the risk rises more than sixty times.',plots:[plot('Risk against how rare the allele is','Frequency of the allele, log₁₀','Times higher than usual, log₁₀',[['First cousins',qs.map(L10),qs.map(v=>L10((v*v+1/16*v*(1-v))/(v*v)))],['Your case',qs.map(L10),qs.map(v=>L10((v*v+F*v*(1-v))/(v*v))),'dash'],['No increase',[-4,L10(.2)],[0,0],'dash']]),plot('Risk against relatedness','Inbreeding coefficient F','Risk (per million)',[['Risk',Fs,Fs.map(f=>1e6*(q*q+f*q*(1-q)))],['Your value',[F,F],[0,1e6*(q*q+.3*q)],'dash']],{ymin:0})]};});

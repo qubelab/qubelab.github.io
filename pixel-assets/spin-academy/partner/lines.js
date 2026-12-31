@@ -13857,10 +13857,10 @@ M('aromatic-substitution',{page:'chem_additions',
 M('directing-effects',{page:'chem_additions',
  try:'put a nitro group opposite a methyl group and see how well the two agree.',
  ok:'The groups agree on a favoured position, and what goes elsewhere is a side product. Plan one separation.',
- start:'The groups disagree and the stronger one gets its way. The group that feeds electrons in usually wins.',
+ start:'The groups point to different carbons, so take this split as a rough guide. In a close case the flask can prefer the other place.',
  rules:[
   ['Share there (%)',v=>v>90,'Nearly everything ends up in one kind of position. That is what you plan a synthesis around.'],
-  ['Do the groups agree?',(v,p,m)=>/^no/.test(v)&&m['Share there (%)']>55,'The groups disagree and the stronger one gets its way. The group that feeds electrons in usually wins.'],
+  ['Do the groups agree?',(v,p,m)=>/^no/.test(v)&&m['Share there (%)']>55,'The groups point to different carbons, so take this split as a rough guide. In a close case the flask can prefer the other place.'],
   ['Share there (%)',v=>v<=55,'You would get a mixture that is hard to separate. Try to bring the groups in a different order.'],
   ['Rate against benzene',v=>v<0.001,'The ring is very slow now. Expect to need heat and strong acid, and ask whether the group could come later.'],
   ['Rate against benzene',v=>v>50,'The ring is far more reactive than benzene. Keep it cold and add one equivalent only.']]});
@@ -15396,15 +15396,15 @@ M('fitness-landscape',{page:'prot_variants',
   ['Fitness of the best genotype',v=>v===0,'Nothing beats the starting point. This protein already sits on its peak.']]});
 
 M('constraint-and-depletion',{page:'prot_variants',
- try:'make the gene 10 000 bases long and see how much clearer the shortfall becomes.',
+ try:'shorten the gene to 300 bases and see how the certainty goes.',
  ok:'There is a shortfall, but it is not certain yet. The same gene with more sites would settle it.',
- start:'You expect fewer than ten variants, so a shortfall proves little. Short genes suffer from this whatever their importance.',
+ start:'The missing variants cannot be chance. Changes in this gene are being removed.',
  rules:[
   ['Variants expected if neutral',(v,p,m)=>v<10&&m['Shortfall in standard deviations']<=3,'You expect fewer than ten variants, so a shortfall proves little. Short genes suffer from this whatever their importance.'],
   ['Shortfall in standard deviations',v=>v>3,'The missing variants cannot be chance. Changes in this gene are being removed.'],
   ['Ratio of observed to expected',(v,p,m)=>v>0.9,'Nearly all expected variants are present. Nothing here shows that the gene is under selection.'],
   ['Ratio of observed to expected',(v,p,m)=>v<0.35&&m['Variants expected if neutral']>=10,'Two thirds or more of the variants are missing. Such genes often cause disease when one copy fails.'],
-  ['Selection against one variant',(v,p)=>v>=0.02,'Selection this strong removes a variant within a few dozen generations. The ones you do see are mostly new.']]});
+  ['Selection against one variant',(v,p)=>v>0.02,'Selection this strong removes a variant within a few dozen generations. The ones you do see are mostly new.']]});
 
 M('classifier-performance',{page:'prot_variants',
  try:'raise the threshold to 2 and watch the false alarms fall in the clinic.',
@@ -18364,7 +18364,7 @@ M('photosynthesis-light-reactions',{page:'cell_energetics',
  start:'Part of the light is now stored in ATP and NADPH. The ATP falls a little short, so some electrons go round again.',
  rules:[
   ['Reading',v=>/^enough/.test(v),'There is enough ATP to go with the NADPH. No extra round through photosystem I is needed.'],
-  ['Energy stored as a share of the light absorbed (%)',(v,p)=>p.l<=500,'A blue photon carries more energy, but the leaf uses it like a red one. The rest is heat.'],
+  ['Energy kept in NADPH as a share of the light absorbed (%)',(v,p)=>p.l<=500,'A blue photon carries more energy, but the leaf uses it like a red one. The rest is heat.'],
   ['Photons absorbed (µmol/s)',(v,p)=>p.I>=1500,'Full sun. A real leaf cannot keep up any more and throws much of this away.'],
   ['Photons absorbed (µmol/s)',(v,p)=>p.I<=30,'Deep shade. Every photon counts, and respiration may eat up what is gained.'],
   ['Photons absorbed (µmol/s)',(v,p)=>p.a<=40,'Most of the light goes straight through this leaf. It must be thin or very pale.']]});

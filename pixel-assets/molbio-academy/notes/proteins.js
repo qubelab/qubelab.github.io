@@ -111,7 +111,7 @@ Proteins are made and removed all the time. In a growing cell most stable protei
 Misfolded proteins can grow into long fibres. Growth happens at the ends, and because fibres break into pieces every break makes two new ends. The number of fibres therefore grows by itself, which gives the long quiet lag followed by a sudden change, and explains why a small seed removes the lag.
 = \frac{\text{d}M}{\text{d}t} = 2k_+m(t)P(t) || Growth at the ends
 = \frac{\text{d}P}{\text{d}t} = k_n m^{n_c}+k_-M || New fibres from nucleation and breaking
-= κ = \sqrt{2k_+k_-m_0} || Rate at which the number of ends doubles
+= κ = \sqrt{2k_+k_-m_0} || Rate constant for the growth in the number of ends
 @ oosawaasakura knowlesscience ferronegrowth cohenmechanism
 ? The time course of fibre formation and how the lag depends on the concentration.
 + Shows why breaking of fibres, not new clumps, usually sets the speed.

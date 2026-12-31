@@ -54,7 +54,7 @@ E('stereoisomer-counting','Counting stereoisomers','','Every centre doubles the 
  note:'The count is for open chains whose centres mirror each other from the two ends. For an odd number the middle carbon is a stereocentre only in some of the forms. Rings and double bonds need their own counting.',
  plots:[plot('Growth of the number of forms','Stereocentres','log₁₀ number of stereoisomers',[['Different ends',ns,ns.map(q=>lg(2**q))],['The same ends',ns.slice(1),ns.slice(1).map(q=>lg(f(q,true)[0]))],['This molecule',[n],[lg(tot)],'dots']])]};});
 
-const ROT={'(R)-carvone':61,'(R)-limonene':123,'(R)-camphor':44,'L-lactic acid (10 % in water)':2.6,'D-glucose (at equilibrium)':52.7};
+const ROT={'(S)-carvone':61,'(R)-limonene':123,'(R)-camphor':44,'L-lactic acid (10 % in water)':2.6,'D-glucose (at equilibrium)':52.7};
 E('enantiomeric-excess','Optical rotation and optical purity','','Pass polarized light through the solution. The angle it turns tells how much one hand outweighs the other.',
  'm:Compound='+Object.keys(ROT).join('|')+';r:Major hand in the mixture (%):90:50:100;c:Concentration (g/mL):0.1:0.001:1;l:Length of the tube (dm):1:0.1:2;s:Uncertainty of the angle (°):0.01:0.001:0.5',
  p=>{const A=ROT[p.m],ee=(2*p.r-100)/100,a=A*p.c*p.l*ee,err=p.s/(A*p.c*p.l)*100,rs=lin(50,100,51);return {metrics:[['Excess of one hand, ee (%)',100*ee],['Ratio of the two hands',p.r<100?p.r/(100-p.r):'only one hand'],['Rotation of the pure compound [α]',A],['Angle observed (°)',a],['Uncertainty of the ee (percentage points)',err],['Smallest ee that shows (three times the uncertainty, %)',Math.min(100,3*err)],['Better method for this case',err>1?'chromatography on a chiral column':'the polarimeter is good enough']],

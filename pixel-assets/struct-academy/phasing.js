@@ -39,8 +39,9 @@ E('isomorphous-replacement','Phases from a heavy atom','','Soaking a heavy atom 
  dF=Fh/Fp/Math.sqrt(2),
  noise=Math.sqrt(2)*p.e/100+p.i/100,
  ratio=dF/noise,
- phErr=Math.min(90,Math.atan(noise/Math.max(dF,1e-9))*180/PI/Math.sqrt(p.d)),
- fom=Math.max(.05,Math.cos(phErr*PI/180)),
+ errOne=Math.min(90,Math.atan(noise/Math.max(dF,1e-9))*180/PI/Math.sqrt(p.d)),
+ /* a single derivative leaves two equally good phases, which averages to 2/π at best */
+ fom=Math.max(.05,(p.d<2?2/PI:1)*Math.cos(errOne*PI/180)),phErr=Math.acos(fom)*180/PI,
  zs=lin(10,92,120),ds=zs.map(Z=>100*Math.sqrt(p.n/2)*Z/Fp),
  Ms=lg(5,500,120),dm=Ms.map(m=>100*Math.sqrt(p.n/2)*p.z/(Math.sqrt(m*1e3/110*7.8)*6.7)),
  ok=dF>noise;
