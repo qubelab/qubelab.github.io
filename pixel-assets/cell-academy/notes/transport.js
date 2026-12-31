@@ -1,7 +1,7 @@
 /* Theory, equations and reference keys: transport and organisation. */
 QSeq.notes(String.raw`
 #diffusion-in-the-cytoplasm
-Diffusion is quick over a micrometre and hopeless over a centimetre, because the time goes as the square of the distance. The coefficient itself is insensitive to size, since the radius of a protein rises as the cube root of its mass, so doubling the mass slows it by only about a fifth; crowding in cytoplasm costs more, a factor of three or four below water. Green fluorescent protein crosses a bacterium in about five milliseconds and would take more than a century to cross a metre, which is the single fact that sets the scale of cells.
+Diffusion is quick over a micrometre and hopeless over a centimetre, because the time goes as the square of the distance. The coefficient itself is insensitive to size, since the radius of a protein rises as the cube root of its mass, so doubling the mass slows it by only about a fifth; crowding in cytoplasm costs more, a factor of three or four below water. Green fluorescent protein covers a micrometre in about five milliseconds and would take more than a century to cross a metre, which is the single fact that sets the scale of cells.
 = D = \frac{k_BT}{6πηa} || Stokes and Einstein relation
 = ⟨ r^2 ⟩ = 6Dt || Mean square displacement in three dimensions
 = a ∝ M^{1/3} || Why mass matters little
@@ -86,7 +86,7 @@ A cell measures concentration by counting the molecules that arrive, and countin
 ? The smallest concentration gradient a cell of a given size could detect in a given time.
 + Counting noise and receptor noise are computed separately and combined.
 + The answer is a physical limit, independent of the signalling network.
-- Receptors are independent and do not rebind the same molecule.
+- Receptors are independent, do not rebind the same molecule and are read once, not averaged over time.
 - Motion of the cell, which a bacterium uses to average, is not included.
 #phase-separation
 Above a saturation concentration a protein separates into droplets, and the concentration outside then stops rising however much more is added, so a condensate buffers the cytoplasm at a fixed concentration. Surface tensions are minute, a microewton per metre or less, so coarsening by evaporation and recondensation would take months; droplets in cells instead grow by meeting and fusing, which takes fractions of a second once they touch.

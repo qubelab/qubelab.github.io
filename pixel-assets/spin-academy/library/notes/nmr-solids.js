@@ -172,7 +172,7 @@ Satellite transitions replace the triple-quantum coherence. The signal is strong
 @ gan2000
 ? An isotropic spectrum of quadrupolar nuclei from satellite transitions.
 + Several times more sensitive than MQMAS.
-- Demands a magic angle set within about 0.01° and a very stable rotor.
+- Demands a magic angle set within a few thousandths of a degree and a very stable rotor.
 #qcpmg
 Repeated refocusing collects many echoes. Fourier transformation breaks the broad pattern into spikelets, which concentrates the signal.
 = Δν_{spikelet} = \frac{1}{τ_{echo}} || Spacing for echo separation τ_{echo}

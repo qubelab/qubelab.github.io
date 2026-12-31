@@ -173,7 +173,7 @@ E('residue-burial','Inside or outside','','Fold a protein and the oily residues 
  burAll=area-folded,
  xs=[...ORD],ins=xs.map(c=>{const idx=[...s].map((x,i)=>[x,i]).filter(([x])=>x===c);return idx.length?100*idx.filter(([,i])=>buried[i]).length/idx.length:0;});
  return {metrics:[['Sequence',p.q],['Residues',n],['Residues buried',nb],['Water-avoiding residues buried (%)',hydAll?100*hydIn/hydAll:0],['Charged residues buried (%)',chAll?100*chIn/chAll:0],['Area of the extended chain (Å²)',area],['Area of the folded protein (Å²)',folded],['Area buried on folding (Å²)',burAll],['Radius of gyration expected (Å)',Rg],['Reading',(hydAll?hydIn/hydAll:0)>2*(chAll?chIn/chAll:1)?'the sorting is as clean as in a real structure':'the sorting is weak, as in a molten globule']],
- note:'A hundred-residue protein buries some eight thousand square ångströms when it folds, and nine tenths of its leucines and isoleucines end up inside while nine tenths of its lysines stay out. Any structure, measured or predicted, that fails this test is wrong, however good its geometry looks.',
+ note:'A hundred-residue protein buries some eight thousand square ångströms when it folds, and its leucines and isoleucines hide almost nine tenths of their surface while its lysines keep about half of theirs in the water. Any structure, measured or predicted, that fails this test is wrong, however good its geometry looks.',
  plots:[plot('How often each residue is buried','Residue','Buried (%)',[['Residue',lin(0,19,20),ins,'bar']],{labels:xs,ymin:0,ymax:100}),
   plot('Burial along the chain','Residue number','Kyte and Doolittle hydrophobicity',[['Hydrophobicity',lin(1,n,n),[...s].map(c=>AA[c]?AA[c].kd:0)],['Buried',lin(1,n,n),buried.map(b=>b?4.5:-4.5),'dots']])]};});
 

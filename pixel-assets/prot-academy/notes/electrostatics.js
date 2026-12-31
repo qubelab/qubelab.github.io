@@ -67,7 +67,7 @@ A protein is most stable at the pH where its charges are best arranged and unfol
 - The quadratic form of the stability curve is empirical.
 - Specific ion binding, which matters at low pH, is not included.
 #salt-and-screening
-Ions in solution gather around a charge and hide it beyond the Debye length, which is about eight ångströms at the ionic strength of a cell and three at the ionic strength of sea water. That is only two or three residues, so charges on a protein surface barely feel each other under physiological conditions, and only buried or paired charges keep their full strength because water and salt cannot reach them. The same screening is why salt weakens electrostatic steering, why acid denaturation is salt-reversible, and why an experiment done in ten millimolar buffer can disagree with one done in a hundred and fifty.
+Ions in solution gather around a charge and hide it beyond the Debye length, which is about eight ångströms at the ionic strength of a cell and under four at the ionic strength of sea water. That is only two or three residues, so charges on a protein surface barely feel each other under physiological conditions, and only buried or paired charges keep their full strength because water and salt cannot reach them. The same screening is why salt weakens electrostatic steering, why acid denaturation is salt-reversible, and why an experiment done in ten millimolar buffer can disagree with one done in a hundred and fifty.
 = λ_D = \frac{3.04}{\sqrt{I}} \text{ Å} || Debye length in water at 25 °C
 = U(r) = \frac{332 z_1 z_2}{εr}exp(-\frac{r}{λ_D}) || Screened Coulomb energy
 = I = \frac{1}{2}\sum_i c_i z_i^2 || Ionic strength of the solution

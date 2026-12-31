@@ -12,7 +12,7 @@ The usual spot finder smooths at the scale of the point spread function, with a 
 - Spots of equal brightness; real ones vary over orders of magnitude.
 - A single scale, so objects of other sizes are missed.
 #localisation-precision
-The centre of a spot made of N photons can be found to about the width of the spot over the square root of N, with two corrections: the pixel adds its own size squared over twelve to the effective width, and background photons add a term that grows as the square of the photon count in the denominator. This is the Thompson formula, and it is the basis of single molecule localisation microscopy: a hundred photons give about ten nanometres from a spot two hundred and fifty wide, and a few thousand give about two.
+The centre of a spot made of N photons can be found to about the width of the spot over the square root of N, with two corrections: the pixel adds its own size squared over twelve to the effective width, and background light adds a variance that falls as the square of the photon count. This is the Thompson formula, and it is the basis of single molecule localisation microscopy: a hundred photons give about ten nanometres from a spot two hundred and fifty wide, and a few thousand give about two.
 = σ_a^2 = σ^2 + \frac{a^2}{12} || The pixel widens the spot
 = σ_{\text{loc}}^2 = \frac{σ_a^2}{N} + \frac{8πσ_a^4 b^2}{a^2N^2} || Thompson, Larson and Webb
 = σ_{\text{loc}} ∝ \frac{1}{\sqrt{N}} || The photon limit

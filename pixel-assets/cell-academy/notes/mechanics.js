@@ -23,7 +23,7 @@ Apply a suction to a cell with a glass pipette and the law of Laplace, applied t
 - The cell is treated as a liquid drop with a tense surface.
 - Viscous flow into the pipette, which sets the time course, is not simulated.
 #cortical-tension
-A thin layer of actin and myosin under the membrane pulls the surface tight, so a cell in suspension behaves as a drop with a pressure inside it. Half a millinewton per metre across a cell of eight micrometres is just over a hundred pascals, a centimetre of water, and that is what rounds a cell up as it enters mitosis. Whether it spreads on a surface instead is the same competition a drop faces, between the energy gained by adhering and the tension that resists the deformation.
+A thin layer of actin and myosin under the membrane pulls the surface tight, so a cell in suspension behaves as a drop with a pressure inside it. Half a millinewton per metre across a cell of eight micrometres radius is just over a hundred pascals, a centimetre of water, and that is what rounds a cell up as it enters mitosis. Whether it spreads on a surface instead is the same competition a drop faces, between the energy gained by adhering and the tension that resists the deformation.
 = ΔP = \frac{2σ}{R} || Laplace pressure of a cell
 = σ_{\text{cortex}} = \frac{τ}{h} || Stress in the cortical layer
 = cos θ = \frac{W_{\text{adh}}}{σ}-1 || Young and Dupré contact angle, 180° for a cell that only touches the surface

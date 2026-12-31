@@ -56,7 +56,7 @@ Put each residue in turn into the middle of a helical host peptide and measure h
 - Side-chain interactions along the helix and capping are only roughly represented.
 - A two-state description of each residue ignores partly helical conformations.
 #aromatic-and-cation-pi
-The face of an aromatic ring carries a region of negative electrostatic potential, so it attracts cations and stacks with other rings. A cation over a tryptophan face is worth two to five kilocalories per mole in a protein interior, which is comparable with a buried salt bridge, and unlike a salt bridge it costs the cation little desolvation because the ring is a poor solvent replacement in only one direction. Stacking between rings is weaker, one to three kilocalories per mole, and prefers an offset or edge-to-face geometry rather than a direct overlap, because the quadrupoles repel face to face.
+The face of an aromatic ring carries a region of negative electrostatic potential, so it attracts cations and stacks with other rings. A cation over a tryptophan face is worth two to five kilocalories per mole in a protein interior, which is comparable with a buried salt bridge, and unlike a salt bridge it costs the cation little desolvation, because the ring covers only one of its sides. Stacking between rings is weaker, one to three kilocalories per mole, and prefers an offset or edge-to-face geometry rather than a direct overlap, because the quadrupoles repel face to face.
 = U(r) = U_0\frac{r_0^n}{r^n} || Distance dependence of the contact
 = U_{\text{cat-π}} ∝ \frac{q}{εr^3} || Charge and quadrupole interaction
 = K = exp(-\frac{ΔG}{RT}) || Equilibrium constant from the energy
@@ -89,7 +89,7 @@ A third of proteins bind a metal, and the chemistry of which metal is largely ou
 - Affinities are taken from an empirical series rather than computed.
 - Geometry is represented only by the number and kind of ligands.
 #residue-burial
-Fold a protein and the oily residues go in while the charged ones stay out, and the completeness of that sorting is one of the oldest tests of a structure. Nine tenths of the leucines and isoleucines of a small globular protein are buried and nine tenths of its lysines are exposed, with the polar residues spread between. The total area buried grows nearly linearly with chain length, at about ninety square ångströms per residue, because a protein is a compact object whose surface grows as the two-thirds power while its interior grows as the whole.
+Fold a protein and the oily residues go in while the charged ones stay out, and the completeness of that sorting is one of the oldest tests of a structure. On average a leucine or an isoleucine hides almost nine tenths of its surface when a globular protein folds and a lysine only about half, with the polar residues spread between. The total area buried grows nearly linearly with chain length, at about ninety square ångströms per residue, because a protein is a compact object whose surface grows as the two-thirds power while its interior grows as the whole.
 = A_{\text{buried}} = A_{\text{unfolded}} - 4πR^2 || Area hidden on folding
 = R_g = R_0 n^{0.38} || Size of a folded protein
 = p_{\text{buried}}(h) = \frac{1}{1+exp(-βh)} || Burial as a function of hydrophobicity

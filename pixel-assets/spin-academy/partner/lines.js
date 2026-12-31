@@ -17760,7 +17760,7 @@ M('nuclear-transport',{page:'cell_transport',
   ['Reading',v=>/equilibrates/.test(v),'It is small enough to wander through by itself. It ends up equal on both sides, never concentrated.'],
   ['Reading',v=>/leak undoes/.test(v),'What the receptors bring in slips out again. Import without a good Ran gradient is work for nothing.'],
   ['Accumulation inside over outside',v=>v>200,'A very steep accumulation. The leak is almost closed, so the Ran gradient can show what it is worth.'],
-  ['Time to fill the nucleus (s)',v=>v>60,'With so few or such slow pores the nucleus needs minutes to fill. Growing cells add pores for this reason.']]});
+  ['Time to reach the level outside (s)',v=>v>60,'With so few or such slow pores the nucleus needs minutes to fill. Growing cells add pores for this reason.']]});
 
 M('vesicle-traffic',{page:'cell_transport',
  try:'lower the sorting fidelity to 80 % and count what arrives in the right place.',
@@ -17785,15 +17785,15 @@ M('finding-a-small-target',{page:'cell_transport',
   ['Time for one slide (ms)',v=>v>1000,'One slide takes longer than a second. The wander along DNA is diffusion too, so double the way means four times the time.']]});
 
 M('gradient-sensing-limit',{page:'cell_transport',
- try:'lower the gradient to 0.1 % and then try to save the cell with a longer averaging time.',
+ try:'lower the gradient to 1 %, and then rescue the cell with 200 000 receptors.',
  ok:'The cell can feel this gradient well. Its receptors make more noise than the molecules do.',
- start:'The cell can feel this gradient well. Its receptors make more noise than the molecules do.',
+ start:'Just about readable, with no room to spare. More receptors would make it safer.',
  rules:[
   ['Reading',v=>/below/.test(v),'Too faint for any cell. No clever wiring inside can recover what the counting has lost.'],
   ['Noise from counting (%)',(v,p,m)=>v>m['Noise from the receptors (%)'],'Now the arriving molecules are the bottleneck. More receptors would not help, only more time or a larger cell.'],
   ['Noise from the receptors (%)',(v,p)=>v>4&&(p.c>20*p.K||p.c<p.K/20),'Nearly all receptors are full, or nearly all are empty. A receptor tells you most when it is half occupied.'],
   ['Noise from the receptors (%)',(v,p)=>p.n<=2000,'Few receptors, few votes. Their noise falls with the square root of their number.'],
-  ['Signal over noise',v=>v>1&&v<3,'Just about readable, with no room to spare. Averaging for a little longer would make it safe.'],
+  ['Signal over noise',v=>v>1&&v<3,'Just about readable, with no room to spare. More receptors would make it safer.'],
   ['Signal over noise',v=>v>100,'This gradient is impossible to miss. An amoeba would run straight up it.']]});
 
 M('phase-separation',{page:'cell_transport',

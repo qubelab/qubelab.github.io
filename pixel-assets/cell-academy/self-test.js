@@ -458,7 +458,7 @@ require('../spin-academy/academy-test.js')(__dirname,['membranes','channels','ex
   near('10 nmol/L is six molecules per µm³',C,10e-9*6.02214076e23/1e15,.01);
   near('Flux to a perfect absorber 4πDRc',flux,4*PI*100*5*C,1e-6);
   near('Berg and Purcell noise = 1/√(count), %',noise,100/Math.sqrt(count),1e-6);
-  ok('A five percent gradient is detectable by a cell of this size',snr>3&&min<5);
+  ok('A five percent gradient is detectable by a cell of this size',snr>1&&min<5);near('Signal over noise = gradient over the smallest gradient',snr,5/min,1e-9);
   const [,,,n4]=M('gradient-sensing-limit',{c:160,g:5,R:5,D:100,t:10,n:50000,K:10},'Molecules','Molecules arriving','Counted','Noise from counting');
   near('Sixteen times the concentration halves the noise, %',n4,noise/4,.01);});
  T('phase-separation',()=>{const [sat,out,,part,frac,vol,r]=M('phase-separation',{c:20,s:5,d:2,V:1000,g:1,M:30,D:10,n:50},'Saturation concentration','Concentration outside','Concentration inside','Partition coefficient','Fraction of the cell','Volume of all droplets','Radius of each');

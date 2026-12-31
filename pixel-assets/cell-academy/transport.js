@@ -15,7 +15,7 @@ E('diffusion-in-the-cytoplasm','How fast things get about','','Diffusion is quic
  Ls=lin(.1,1000,100),ts=Ls.map(L=>L*L/(6*D)),
  mm=1000*1000/(6*D)/3600;
  return {metrics:[['Radius of the molecule (nm)',r],['Diffusion coefficient in water (µm²/s)',Dw],['In cytoplasm (µm²/s)',D],['Time to cross '+p.L+' µm (ms)',tms],['Distance covered in one second (µm)',cross],['Time to cross a millimetre (hours)',mm],['A molecule eight times heavier diffuses (µm²/s)',D/2],['Time to cross a bacterium, 1 µm (ms)',1e3/(6*D)],['Reading',t<1?'diffusion is fast enough on this scale':'too slow: this distance needs transport']],
- note:'Doubling the mass of a protein slows it by only about a fifth, because the radius goes as the cube root, but doubling the distance quadruples the time. Green fluorescent protein crosses a bacterium in about five milliseconds and would take more than a century to cross a metre.',
+ note:'Doubling the mass of a protein slows it by only about a fifth, because the radius goes as the cube root, but doubling the distance quadruples the time. Green fluorescent protein covers a micrometre in about five milliseconds and would take more than a century to cross a metre.',
  plots:[plot('Diffusion against mass','log₁₀ mass (kDa)','Diffusion coefficient (µm²/s)',[['In cytoplasm',Ms.map(Math.log10),Ds],['This molecule',[Math.log10(p.M)],[D],'dots']]),
   plot('Time against distance','log₁₀ distance (µm)','log₁₀ time (s)',[['Diffusion time',Ls.map(Math.log10),ts.map(Math.log10)],['This distance',[Math.log10(p.L)],[Math.log10(t)],'dots']])]};});
 
@@ -100,11 +100,11 @@ E('nuclear-transport','Through the pore and uphill','','The nuclear pore lets sm
  fill=rate>0?molecules/rate:Infinity,
  accum=carried?p.g/(1+p.g*p.l/100):passive?1:0,
  ms=lin(1,200,80),rs=ms.map(M=>carried?p.n*p.r:M<40?p.n*p.r*Math.exp(-M/15):0),
- ts=lin(0,600,120),ns=ts.map(t=>accum*(1-Math.exp(-t/Math.max(fill,1e-6)))),
+ ts=lin(0,600,120),ns=ts.map(t=>accum*(1-Math.exp(-t/Math.max(accum?fill*accum:1,1e-6)))),
  energy=carried?rate:0;
- return {metrics:[['Mass of the cargo (kDa)',p.M],['Crosses without help?',passive?'yes, it is small enough':'no, it is too large'],['Carries a signal?',p.s],['Molecules through the whole envelope per second',rate],['Molecules needed to fill the nucleus',molecules],['Time to fill the nucleus (s)',rate>0?fill:'it never gets in'],['Accumulation inside over outside',accum],['Ran hydrolysed per second',energy],['Pores on the nucleus',p.n],['Reading',carried&&accum<=1.2?'the leak undoes the import: hardly any more inside than outside':carried?'the cargo is concentrated inside, paid for by Ran':passive?'it equilibrates, it does not accumulate':'it stays out']],
+ return {metrics:[['Mass of the cargo (kDa)',p.M],['Crosses without help?',passive?'yes, it is small enough':'no, it is too large'],['Carries a signal?',p.s],['Molecules through the whole envelope per second',rate],['Molecules needed to fill the nucleus',molecules],['Time to reach the level outside (s)',rate>0?fill:'it never gets in'],['Accumulation inside over outside',accum],['Ran hydrolysed per second',energy],['Pores on the nucleus',p.n],['Reading',carried&&accum<=1.2?'the leak undoes the import: hardly any more inside than outside':carried?'the cargo is concentrated inside, paid for by Ran':passive?'it equilibrates, it does not accumulate':'it stays out']],
  note:'Molecules under about forty kilodaltons slip through the mesh of the pore, and the exponential fall with size above that is what makes the pore a sieve. Import receptors cross either way freely; it is the RanGTP gradient, kept up by hydrolysis, that releases the cargo inside and so makes the transport directional.',
- plots:[plot('Transport against size','Mass of the cargo (kDa)','Molecules per second',[['Through the pores',ms,rs],['This cargo',[p.M],[rate],'dots']]),
+ plots:[plot('Transport against size','Mass of the cargo (kDa)','Molecules per second',[['Through the pores',ms,rs],...(carried?[['The same without a signal',ms,ms.map(M=>M<40?p.n*p.r*Math.exp(-M/15):0),'dash']]:[]),['This cargo',[p.M],[rate],'dots']]),
   plot('Filling the nucleus','Time (s)','Inside over outside',[['Accumulation',ts,ns]])]};});
 
 E('vesicle-traffic','Budding, moving and fusing','','A compartment keeps its size because vesicles leave it as fast as they arrive. Sorting is never perfect, and the arithmetic of how good it has to be is unforgiving.',
@@ -146,17 +146,17 @@ E('gradient-sensing-limit','The smallest gradient a cell can feel','','A cell me
  Dm=p.D,
  noise=1/Math.sqrt(4*PI*Dm*p.R*C*p.t),                  /* relative error, perfect absorber */
  signal=p.g/100,
- snr=signal/noise/2,
- occ=p.c/(p.c+p.K),
+  occ=p.c/(p.c+p.K),
  recNoise=1/Math.sqrt(p.n*occ*(1-occ)),
  total=Math.hypot(noise,recNoise),
+ snr=signal/total/2,                                 /* the difference between two halves, against all the noise */
  minGrad=100*2*total,
  flux=4*PI*Dm*p.R*C,
  gs=lin(.1,100,80),ss=gs.map(g=>(g/100)/total/2),
  able=snr>1;
- return {metrics:[['Molecules per µm³',C],['Molecules arriving per second',flux],['Counted in '+p.t+' s',flux*p.t],['Noise from counting (%)',100*noise],['Noise from the receptors (%)',100*recNoise],['Total noise (%)',100*total],['Gradient across the cell (%)',p.g],['Signal over noise',snr],['Smallest gradient it could feel (%)',minGrad],['Reading',able?'the gradient is detectable':'below the physical limit: no machinery could read it']],
+ return {metrics:[['Molecules per µm³',C],['Molecules arriving per second',flux],['Counted in '+p.t+' s',flux*p.t],['Noise from counting (%)',100*noise],['Noise from the receptors (%)',100*recNoise],['Total noise (%)',100*total],['Gradient across the cell (%)',p.g],['Signal over noise',snr],['Smallest gradient it could feel (%)',minGrad],['Reading',able?'the gradient is detectable':'below the limit of this cell: the noise hides it']],
  note:'Berg and Purcell showed that the precision of a concentration measurement depends only on how many molecules arrive, so averaging longer or growing larger both help as a square root. A bacterium detects gradients of a fraction of a percent along its length by swimming and comparing over seconds, because standing still it could not.',
- plots:[plot('Signal over noise against the gradient','Gradient across the cell (%)','Signal over noise',[['Berg and Purcell limit',gs,ss],['Detectable',gs,gs.map(()=>1),'dash'],['This gradient',[p.g],[snr],'dots']])]};});
+ plots:[plot('Signal over noise against the gradient','Gradient across the cell (%)','Signal over noise',[['With all the noise',gs,ss],['Detectable',gs,gs.map(()=>1),'dash'],['This gradient',[p.g],[snr],'dots']])]};});
 
 E('phase-separation','Droplets that come out of solution','','Above a saturation concentration a protein separates into droplets, and the concentration outside then stops rising however much more is added. That buffering is half the point of a condensate.',
  'c:Total concentration (µmol/L):20:0.1:500;s:Saturation concentration (µmol/L):5:0.01:100;d:Concentration in the droplet (mmol/L):2:1:100;V:Volume of the cell (µm³):1000:10:20000;g:Surface tension (µN/m):1:0.01:100;M:Mass of the protein (kDa):30:5:500;D:Diffusion outside the droplets (µm²/s):10:0.1:100;n#:Droplets:50:1:1000',
