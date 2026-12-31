@@ -479,7 +479,7 @@ E('batches-and-blinding','Batches, blinding and the picture that was chosen','',
  'eff:True difference between the two groups (%):10:0:60;batch:Difference between days (%):25:0:100;design:Design=All of one group, then the other|Mixed within each day;pick:Fields chosen=At random|By eye, for the clearest;cells#:Cells per dish:60:10:400;dish#:Dishes per group per day:2:1:8;days#:Days:3:1:10;sc:Spread between cells (%):35:5:120;S#:Random seed:1:1:999',p=>{
  const r=rng(p.S);
  const run=()=>{const rows=[];
-  for(let d=0;d<p.days;d++){const dayF=1+p.batch/100*r.normal();
+  for(let d=0;d<p.days;d++){const dayF=Math.max(.1,1+p.batch/100*r.normal());
    for(let g=0;g<2;g++){
     /* in the confounded design each group is imaged on its own days, so the day factor
        and the group are inseparable; in the mixed design both groups share every day */
