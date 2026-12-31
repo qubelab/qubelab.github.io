@@ -26,7 +26,7 @@ The axial width goes as the index times the wavelength over the square of the nu
 A widefield objective collects light from the whole thickness of the sample, so each slice carries a haze from every other plane; in a thick sample the haze can outweigh the object. A confocal pinhole rejects it, and the thickness of the section it keeps grows with the pinhole, roughly in proportion above one Airy unit. Closing the pinhole below one Airy unit removes little extra haze and throws away photons, which is why one Airy unit is the usual compromise.
 = I_{\text{wide}}(x) = \int h(x, z)f(x, z)\,dz || Every plane contributes
 = d_z^{\text{conf}} = \sqrt{(\frac{0.88λ}{n - \sqrt{n^2 - \text{NA}^2}})^2 + (\frac{\sqrt{2}nD}{\text{NA}})^2} || Section thickness with a pinhole of diameter D
-= T_{\text{pinhole}} ≈ 1 - e^{-2(\frac{D}{d_{\text{Airy}}})^2} || Light passed by the pinhole
+= T_{\text{pinhole}} = 1 - J_0^2(v) - J_1^2(v), \quad v = 3.83\frac{D}{d_{\text{Airy}}} || Light passed by the pinhole
 @ wilson2011 conchello2005 pawley2006 zucker2001
 ? The share of the brightness at an object that comes from the object itself.
 + Puts the pinhole's two effects, haze and photons, on one plot.

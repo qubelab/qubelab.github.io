@@ -34,7 +34,7 @@ Pulse power sets the turning angle; average power sets the temperature. The fiel
 - The conversion efficiency is an input, not a prediction.
 - Heating is estimated for a small aqueous sample only.
 #detection-and-cycling
-Two detectors ninety degrees apart turn one real signal into a complex one, which is what distinguishes a positive offset from a negative one. Imbalance leaves a mirror image, and offsets leave a spike at the centre. A phase cycle fixes in software what hardware cannot: alternate the pulse phase, let the receiver follow it, and subtract — the signal changes sign and the artefacts do not.
+Two detectors ninety degrees apart turn one real signal into a complex one, which is what distinguishes a positive offset from a negative one. Imbalance leaves a mirror image, and offsets leave a spike at the centre. A phase cycle fixes in software what hardware cannot: alternate the pulse phase, let the receiver follow it, and subtract. The signal changes sign and the offsets do not. The image changes sign too, so it takes four steps of 90 degrees, which swap the two channels, to cancel it.
 = \text{IRR} = \frac{1+g^2+2g\,\text{cos}\,φ}{1+g^2-2g\,\text{cos}\,φ} || Image from imbalance
 = S = \frac{1}{n}\sum_k (-1)^k s_k || A two-step cycle
 = \text{artefact} → 0\ \text{as}\ n\ \text{grows} || What cycling buys

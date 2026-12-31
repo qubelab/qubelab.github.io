@@ -34,14 +34,14 @@ Below the audio band there is no wave to reflect and little current to induce, s
 - A cylinder transverse to the field is the easy geometry; ends are worse.
 - Catalogue permeability assumes annealing that handling undoes.
 #mains-hum
-Mains interference is a comb, not a line: the fundamental comes from magnetic and capacitive pickup, the harmonics from the distorted current the building actually draws. Which harmonic is largest says which route it took. Averaging never removes it, because it is locked to the mains and adds coherently shot after shot unless the repetition rate is chosen to break that lock, or to exploit it.
+Mains interference is a comb, not a line: the fundamental comes from magnetic and capacitive pickup, the harmonics from the distorted current the building actually draws. Which harmonic is largest says which route it took. Averaging does not remove it when the mains frequency is a whole multiple of the repetition rate, because then it adds up shot after shot like the signal. A repetition rate that breaks this lock lets it average away.
 = V_k ∝ k\,ω_0\,B\,A || Magnetic, harmonic by harmonic
 = I_k = k ω_0 C V || Capacitive
-= N_\text{eff} = 1 || Averaging a coherent interferer
+= \frac{V_N}{V} = |\frac{\text{sin}(π N f/r)}{N\,\text{sin}(π f/r)}| || Left after N sweeps at repetition rate r
 @ ott2009 morrison2016 horowitz2015
 ? How much hum reaches the signal, from which route, and what removes it.
 + Uses the harmonic pattern as a diagnostic rather than a nuisance.
-+ Makes clear that averaging is no cure at all.
++ Shows when averaging helps against hum and when it does not.
 - The split between routes is a model, not a measurement.
 - Notch filters are treated as ideal apart from their width.
 #common-mode-rejection
@@ -79,14 +79,14 @@ Two cables sharing a path share a capacitance and a mutual inductance. The capac
 - Linear coupling only; it cannot exceed the aggressor in reality.
 #power-line-filtering
 Most interference walks in on a wire rather than arriving through the air. A power-line filter is a deliberate mismatch: a choke whose impedance is large compared with capacitors to earth that are small. Every filter has a frequency above which its choke is a capacitor and it stops working, and the capacitors to earth are limited by leakage current, which is a safety rule rather than an electrical one.
-= A = 20\,\text{log}_{10}(1+Z_L/Z_C) || Attenuation
+= A = 20\,\text{log}_{10}|\frac{1+(R+iX)(1/R+iωC)}{2}| || Loss between two resistances R = 25 Ω, choke X, capacitors C
 = f_\text{res} = \frac{1}{2π\sqrt{L C_p}} || Where the choke ends
 = I_\text{leak} = 2π f C_y V || Leakage to earth
 @ ott2009 morrison2016 horowitz2015
 ? How much conducted interference a mains filter removes, and up to what frequency.
 + Shows the self-resonance that makes a filter stop working.
 + Includes the safety limit that bounds the design.
-- Source and load impedances are assumed, as they always must be.
+- Source and load are taken as 25 Ω, the usual test; a real supply and a real mains differ.
 - A single-stage model stands in for a real multi-stage filter.
 #finding-the-source
 Interference is found rather than calculated. A small loop responds to the rate of change of flux, so its output rises with frequency and area, and the way the reading falls with distance is the real tool: a near-field source falls as the cube of the distance, so halving the distance raises it eighteen decibels and you can walk to it. A distant transmitter falls as the first power, which proves it is not in the room.

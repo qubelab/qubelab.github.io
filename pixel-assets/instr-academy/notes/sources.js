@@ -100,7 +100,7 @@ Instruments that share a reference are coherent only to the extent that the cabl
 - Assumes one temperature for the whole cable run.
 - Connector and amplifier drift are lumped into the cable coefficient.
 #synthesizer-settling
-A synthesizer that has to move must settle before the next pulse, and a loop settles exponentially with the time constant of its bandwidth. Phase takes longer than frequency, and after a hop the phase is whatever the loop settles to unless something resets it. A direct digital synthesizer changes in a clock cycle and keeps its phase, which is why it has taken over inside pulse sequences.
+A synthesizer that has to move must settle before the next pulse, and a loop settles exponentially with the time constant of its bandwidth. Phase has to settle as well as frequency, and after a hop the phase is whatever the loop settles to unless something resets it. A direct digital synthesizer changes in a clock cycle and keeps its phase, which is why it has taken over inside pulse sequences.
 = τ = \frac{1}{ζ ω_n}, \quad ω_n = 2π B || Time constant
 = t = τ\,\text{ln}\frac{Δf}{δf} || Settling to a tolerance
 = \text{overshoot} = e^{-πζ/\sqrt{1-ζ^2}} || Of the loop
@@ -111,7 +111,7 @@ A synthesizer that has to move must settle before the next pulse, and a loop set
 - A second-order loop is an idealization of a real charge-pump design.
 - Hop size and direction matter in practice; here only the size does.
 #phase-noise-and-echoes
-A spin echo is a filter on the phase of the source. Slow drift is refocused by the π pulse and fast noise averages out, leaving a band near the inverse of the interval between pulses where the oscillator matters enormously. The combination the echo measures is the phase at the start, minus twice the phase at the pulse, plus the phase at the end, and its variance is the phase noise weighted by that comb.
+A spin echo is a filter on the phase of the source. Slow drift is refocused by the π pulse and fast noise averages out, leaving a band in between where the oscillator matters enormously. The combination the echo measures is the phase at the start, minus twice the phase at the pulse, plus the phase at the end, and its variance is the phase noise weighted by that comb.
 = Δφ = φ(0)-2φ(τ/2)+φ(τ) || What a Hahn echo measures
 = |W(f)|^2 = 16\,\text{sin}^4(π f τ/2) || Its filter
 = \frac{S}{S_0} = e^{-Δφ^2/2} || Echo left

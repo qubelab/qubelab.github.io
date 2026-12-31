@@ -98,7 +98,7 @@ E('camera-gain','Gain and the photon transfer curve','','Point the camera at an 
  return {metrics:[['Gain found (electrons per count)',gFound],['True gain',p.g],['Read noise found (electrons)',readFound],['True read noise',p.read],
   ['Intercept of the line (counts²)',inter],['Photons for which shot noise equals read noise',p.read**2],
   ['Counts at which the two noises are equal',p.read**2/p.g]],
- note:'For a camera the variance of a pixel is the mean signal in counts times the gain, plus a constant from the read noise. A straight line through variance against mean therefore measures both at once, with no knowledge of the light source. Below the crossing point the picture is read-noise limited and longer exposure helps a lot; above it the picture is photon limited and only more photons help.',
+ note:'For a camera the variance of a pixel is the mean signal in counts divided by the gain (in electrons per count), plus a constant from the read noise. A straight line through variance against mean therefore measures both at once, with no knowledge of the light source. Below the crossing point the picture is read-noise limited and longer exposure helps a lot; above it the picture is photon limited and only more photons help.',
  plots:[plot('Photon transfer curve','Mean above the offset (counts)','Variance (counts²)',[['Levels',M,V,'dots'],['Straight line',M,M.map(v=>inter+slope*v),'dash']],{}),
   plot('Noise against signal','Mean above the offset (counts)','Noise (counts, RMS)',[['Measured',M,V.map(v=>Math.sqrt(v)),'dots'],['Read noise alone',[M[0],M.at(-1)],[Math.sqrt(Math.max(0,inter)),Math.sqrt(Math.max(0,inter))],'dash'],['Shot noise alone',M,M.map(v=>Math.sqrt(Math.max(v,0)/Math.max(1e-6,gFound)))]],{})]};});
 

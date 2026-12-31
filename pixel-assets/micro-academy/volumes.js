@@ -123,8 +123,8 @@ E('out-of-focus-light','Out-of-focus light and the pinhole','','In a widefield p
  const wf=(()=>{const o=img(n);for(let z=0;z<nz;z++){const w=1/(1+((z-mid)*dz/(fwZ))**2);
   for(let i=0;i<n*n;i++)o[i]+=slabs[z][i]*w;}return o;})();
  const got=conf?slabs[mid]:wf;
- /* photons: the pinhole throws away light, as the square of its size up to one Airy unit */
- const eff=conf?Math.min(1,p.pin*p.pin*.45):1,mx=peak(got)||1,
+ /* photons: the pinhole keeps the encircled energy of the Airy pattern, 84 % at one Airy unit */
+ const eff=conf?QSeq.mi.pinholeLight(p.pin):1,mx=peak(got)||1,
   im=camera(apply(got,v=>v/mx*p.ph*eff+15),r,{g:1,read:2,off:100});
  /* how much of the brightness at the object comes from the object itself */
  const objMask=(()=>{const o=new Uint8Array(n*n);for(let i=0;i<n;i++)for(let j=0;j<n;j++)
@@ -151,7 +151,7 @@ E('out-of-focus-light','Out-of-focus light and the pinhole','','In a widefield p
      b=blur3(t,n,nz,sxy,sz2),a2=blur3(ballsIn(n,nz,[balls[0]],true),n,nz,sxy,sz2),
      s1=slice(b,n,mid),s2=slice(a2,n,mid);
     return 100*mean(Array.from(s2).filter((v,i)=>objMask[i]))/(mean(Array.from(s1).filter((v,i)=>objMask[i]))||1);})],
-    ['Photons kept (%)',ps,ps.map(q=>100*Math.min(1,q*q*.45))],['This pinhole',[p.pin,p.pin],[0,100],'dash']];})(),{ymin:0}),
+    ['Photons kept (%)',ps,ps.map(q=>100*QSeq.mi.pinholeLight(q))],['This pinhole',[p.pin,p.pin],[0,100],'dash']];})(),{ymin:0}),
   plot('Brightness along a line through the object','x (µm)','Counts',[['This picture',idx(n).map(j=>j*px),idx(n).map(j=>im[Math.round(n/2)*n+j])],['Offset',[0,(n-1)*px],[100,100],'dash']],{})],
  maps:[show('What is recorded',im,n,px,{}),show('The object alone',alone,n,px,{})]};});
 

@@ -4,7 +4,7 @@ QSeq.notes(String.raw`
 A swept analyser moves one filter across the band, so resolution, sweep time and noise floor are a single setting seen three ways. Halve the resolution and the floor falls three decibels while the sweep takes four times as long; hurry the sweep and the filter never settles, so lines read low and look wide. The displayed floor is thermal noise raised by the noise figure and the bandwidth.
 = t_\text{sweep} ≈ \frac{k\,\text{span}}{\text{RBW}^2} || Sweep time
 = \text{DANL} = -174 + F + 10\,\text{log}_{10}\text{RBW} || Displayed noise floor
-= \text{error} = -10\,\text{log}_{10}(1+r^{-2}) || Sweeping too fast
+= \text{error} = -5\,\text{log}_{10}(1+0.195\,S^2)\ \text{dB}, \quad S = \frac{\text{span}}{t\,\text{RBW}^2} || Sweeping too fast
 @ witte2006 keysight2021 harris1978
 ? The amplitude and position of every signal in a band, and the floor beneath them.
 + Ties the three settings that beginners change independently.
@@ -23,7 +23,7 @@ Distortion at the first mixer rises three decibels for every decibel of input wh
 - Assumes one dominant third-order mechanism.
 - Phase noise of the analyser, which often limits close-in range, is separate.
 #resolution-and-shape
-Two equal tones separate when they are about a resolution bandwidth apart. A weak tone beside a strong one has to clear its neighbour's skirt, and how steep that skirt is — the ratio of the sixty-decibel width to the three-decibel width — is the shape factor. Analogue filters with few poles have shape factors near five; digital ones are close to one, which is most of why they replaced them.
+Two equal tones separate when they are about a resolution bandwidth apart. A weak tone beside a strong one has to clear its neighbour's skirt, and how steep that skirt is — the ratio of the sixty-decibel width to the three-decibel width — is the shape factor. Analogue filters with four or five poles have shape factors of 13 and 10; a digital Gaussian filter has about 4.5, and a flat-topped digital one is close to one.
 = \text{SF} = \frac{\text{BW}_{60}}{\text{BW}_{3}} || Shape factor
 = \text{BW}_{60} = \text{SF}·\text{RBW} || Width far down
 = Δf_\text{min} ≈ \text{RBW} || Equal tones
@@ -31,7 +31,7 @@ Two equal tones separate when they are about a resolution bandwidth apart. A wea
 ? Whether two signals of given spacing and size can be told apart.
 + Explains why a small tone hides beside a big one at any resolution.
 + Makes the shape factor, usually buried in a data sheet, operational.
-- The skirt is modelled by a power law rather than a real filter response.
+- Real filters differ a little from the ideal chain of poles and the ideal Gaussian used here.
 - Dynamic range and phase noise may hide the tone before the skirt does.
 #measuring-phase-noise
 A spectrum analyser can read phase noise directly, with three corrections: divide by the real noise bandwidth of the resolution filter, which is a few per cent wider than its nominal value; add about two and a half decibels if the detector averages the logarithm of the signal, as the default usually does; and subtract the analyser's own phase noise. If the source is not well clear of the instrument, the reading is the instrument.
@@ -53,7 +53,7 @@ A swept analyser pays the square of the resolution in time because one filter vi
 ? Which architecture measures a given span and resolution faster.
 + One comparison decides a setting that is usually left on automatic.
 + Shows where the transform's dynamic range comes from.
-- Ignores the overhead of stepping a transform across a wide span.
+- Counts one record for each step across a wide span, without the time to retune.
 - Real instruments blend the two in ways no formula captures.
 #s-parameters
 At high frequency a voltage depends on where you measure it, so the useful description is waves: how much comes back and how much gets through. S₁₁ and S₂₁ are amplitude ratios, which is why they are quoted in decibels and why their squares sum to one for a lossless part. Every lumped element becomes a reflection, and the reflection carries the impedance in disguise.

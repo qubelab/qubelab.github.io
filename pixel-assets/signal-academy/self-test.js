@@ -7,6 +7,7 @@ require('../spin-academy/academy-test.js')(__dirname,['noise','filters','detecti
  T('shot-noise',()=>near('5 µA, pA/√Hz',M('shot-noise',{},'Shot noise')[0],1e12*Math.sqrt(2*q*5e-6),1e-6));
  T('flicker-noise',()=>near('1/f part over two decades, nV',M('flicker-noise',{},'Part of the 1/f')[0],5*Math.sqrt(100*Math.log(100)),1e-9));
  T('noise-cascade',()=>{const u=d=>10**(d/10),F=u(1)*(u(1)+(u(6)-1)/u(25)+(u(12)-1)/u(45));near('Friis chain, dB',M('noise-cascade',{},'Noise figure')[0],10*Math.log10(F),1e-9);});
+ T('signal-averaging',()=>near('gain without a signal',M('signal-averaging',{n:64,d:0,s:0},'Gain')[0],8,1e-9));
  T('signal-averaging',()=>near('√N without drift',M('signal-averaging',{n:64,d:0},'Gain')[0],8,1e-9));
  T('detection-limit',()=>near('Threshold, one-sided 5 %',M('detection-limit',{n:1},'Decision threshold')[0],1.6449*Math.SQRT2,1e-3));
  T('stochastic-resonance',()=>{const f=s=>M('stochastic-resonance',{s},'Signal in')[0];ok('No output without noise',f(0)<1e-9&&f(.4)>0);});

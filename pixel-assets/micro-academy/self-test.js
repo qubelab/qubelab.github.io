@@ -128,7 +128,7 @@ require('../spin-academy/academy-test.js')(__dirname,['pixels','filters','restor
   ok('too wide an assumption leaves rings around the objects',q(id,{ratio:1.4},'Error in the ring just outside the objects, assumed blur (RMS counts)')>qi(id,{ratio:1.4},'with the true blur',1));});
  T('widefield-versus-confocal',id=>{ok('the pinhole removes the haze',q(id,{},'confocal')<q(id,{},'Haze under the objects, widefield (counts)'));
   ok('and raises the contrast of the plane in focus',qi(id,{},'confocal',1)>q(id,{},'Contrast of the focal plane, widefield'));
-  ok('but throws photons away',q(id,{pin:.5},'Light kept by the pinhole (%)')<100);
+  rel('one Airy unit passes 84 % of the light',q(id,{pin:1},'Light kept by the pinhole (%)'),83.8,.01);
   ok('deconvolution raises the widefield contrast as well',q(id,{},'widefield after deconvolution')>q(id,{},'Contrast of the focal plane, widefield'));});
  T('deconvolution-and-quantity',id=>{rel('the restored total follows the true amount',q(id,{},'Slope of measured against true brightness'),1,.08);
   ok('every object agrees within a few per cent',q(id,{},'Worst departure from the straight line (%)')<15);
@@ -253,7 +253,9 @@ require('../spin-academy/academy-test.js')(__dirname,['pixels','filters','restor
   ok('four times the photons halves the error',q(id,{ph:2000},'Precision measured (nm)')<.75*q(id,{ph:500},'Precision measured (nm)'));
   ok('the centre is found far better than the spot is wide',q(id,{},'Improvement over the spot width')>4);
   ok('a fit does at least as well as the centre of mass',q(id,{meth:'Gaussian fit'},'Precision measured (nm)')<1.5*q(id,{meth:'Centre of mass'},'Precision measured (nm)'));});
- T('linking-frame-to-frame',id=>{ok('with small steps the links are right',q(id,{D:.01},'Share of links that are right (%)')>95);
+ T('linking-frame-to-frame',id=>{const best=q(id,{},'Best largest step here (µm)'),step=q(id,{},'Typical step between frames (µm)');
+  ok('the best largest step is a few typical steps',best>1.5*step&&best<8*step);
+  ok('with small steps the links are right',q(id,{D:.01},'Share of links that are right (%)')>95);
   ok('with steps as large as the spacing they are not',q(id,{D:3},'Share of links that are right (%)')<q(id,{D:.01},'Share of links that are right (%)'));
   rel('the step is √(2DΔt)',q(id,{},'Typical step between frames (µm)'),Math.sqrt(2*.2*.05),.02);
   ok('the ratio of step to spacing decides it',q(id,{D:3},'Step divided by that distance')>q(id,{D:.01},'Step divided by that distance'));});
@@ -302,6 +304,7 @@ require('../spin-academy/academy-test.js')(__dirname,['pixels','filters','restor
   ok('a wide separation is resolved in both directions',q(id,{sep:3000,dir:'Side by side'},'Separated at a dip of 0.26?')>0&&q(id,{sep:3000,dir:'Along the axis'},'Separated at a dip of 0.26?')>0);});
  T('out-of-focus-light',id=>{ok('the pinhole keeps the light of the plane in focus',q(id,{mode:'Confocal'},'Share of the brightness that is the object itself (%)')>q(id,{mode:'Widefield'},'Share of the brightness that is the object itself (%)'));
   ok('a wider pinhole keeps a thicker section',q(id,{pin:4,mode:'Confocal'},'Optical section thickness (µm)')>q(id,{pin:1,mode:'Confocal'},'Optical section thickness (µm)'));
+  rel('one Airy unit passes 84 % of the light',q(id,{pin:1,mode:'Confocal'},'Photons kept by the pinhole (%)'),83.8,.01);
   ok('and a narrow one throws photons away',q(id,{pin:.5,mode:'Confocal'},'Photons kept by the pinhole (%)')<q(id,{pin:1.5,mode:'Confocal'},'Photons kept by the pinhole (%)'));
   ok('a thicker sample leaves more haze in a widefield picture',q(id,{thick:16,mode:'Widefield'},'Share of the brightness that is the object itself (%)')<q(id,{thick:2,mode:'Widefield'},'Share of the brightness that is the object itself (%)'));});
  T('three-dimensional-deconvolution',id=>{ok('the restoration improves the stack',q(id,{},'Error after restoring')<q(id,{},'Error of the recorded stack'));

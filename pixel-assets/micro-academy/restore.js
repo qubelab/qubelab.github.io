@@ -192,7 +192,7 @@ E('widefield-versus-confocal','Haze from other planes','','In a widefield pictur
   /* the pinhole keeps only light that comes back to a small disc: out of focus light is spread over a much larger area */
   const spread=1+(Math.abs(dz)*p.na/0.5)**2,keep=Math.min(1,(p.pin*p.pin)/(p.pin*p.pin+spread-1));
   for(let i=0;i<n*n;i++){wide[i]+=a[i];conf[i]+=a[i]*keep;}}
- const scale=p.ph/(peak(wide)||1);wide=apply(wide,v=>v*scale);conf=apply(conf,v=>v*scale*(p.pin<1?p.pin*p.pin:1));
+ const scale=p.ph/(peak(wide)||1);wide=apply(wide,v=>v*scale);conf=apply(conf,v=>v*scale*QSeq.mi.pinholeLight(p.pin));
  const imW=camera(apply(wide,v=>v+15),r,{g:1,read:2,off:100}),imC=camera(apply(conf,v=>v+15),rng(p.S+3),{g:1,read:2,off:100});
  const deW=richLucy(apply(imW,v=>Math.max(.1,v-100)),psf0,25);
  const mask=thresh(inFocus,peak(inFocus)*.4),bgm=QSeq.mi.erode(apply(thresh(inFocus,peak(inFocus)*.05),v=>1-v),n,3);
@@ -202,11 +202,11 @@ E('widefield-versus-confocal','Haze from other planes','','In a widefield pictur
   ['Haze under the objects, widefield (counts)',mean(Array.from(imW).filter((v,i)=>bgm[i]))-100],['confocal',mean(Array.from(imC).filter((v,i)=>bgm[i]))-100],
   ['Contrast of the focal plane, widefield',contrast(imW)],['confocal',contrast(imC)],['widefield after deconvolution',contrast(apply(deW,v=>v+100))],
   ['Signal to noise, widefield',snr(imW)],['confocal',snr(imC)],
-  ['Light kept by the pinhole (%)',100*Math.min(1,p.pin*p.pin)]],
+  ['Light kept by the pinhole (%)',100*QSeq.mi.pinholeLight(p.pin)]],
  note:'Out of focus planes contribute a smooth haze that lowers contrast without adding information, and a widefield picture of a thick sample is mostly haze. A pinhole of about one Airy unit blocks nearly all of it at the cost of some of the in-focus light, which is the best compromise in most experiments; a smaller pinhole gains little resolution and loses a great deal of signal. Deconvolution of a widefield stack also reassigns the haze, but only if the planes above and below have been recorded as well.',
  plots:[plot('A line through the field','Pixel','Counts',[['Widefield',idx(n),idx(n).map(j=>imW[Math.floor(n/2)*n+j])],['Confocal',idx(n),idx(n).map(j=>imC[Math.floor(n/2)*n+j])]],{}),
   plot('Contrast and signal against the pinhole','Pinhole (Airy units)','Value',(()=>{const ps=[.2,.4,.6,.8,1,1.5,2,3,4];
-   return [['Light kept (%)',ps,ps.map(q=>100*Math.min(1,q*q))],['Haze kept (%)',ps,ps.map(q=>{let h=0,t=0;for(const {dz} of planes){const spread=1+(Math.abs(dz)*p.na/.5)**2,keep=Math.min(1,(q*q)/(q*q+spread-1));if(dz)h+=keep;t+=1;}return 100*h/(t-1);})]];})(),{})],
+   return [['Light kept (%)',ps,ps.map(q=>100*QSeq.mi.pinholeLight(q))],['Haze kept (%)',ps,ps.map(q=>{let h=0,t=0;for(const {dz} of planes){const spread=1+(Math.abs(dz)*p.na/.5)**2,keep=Math.min(1,(q*q)/(q*q+spread-1));if(dz)h+=keep*QSeq.mi.pinholeLight(q);t+=1;}return 100*h/(t-1);})]];})(),{})],
  maps:[show('Widefield',imW,n,px,{}),show('Confocal',imC,n,px,{}),show('Widefield after deconvolution',deW,n,px,{})]};});
 
 E('deconvolution-and-quantity','Does deconvolution keep the brightness?','','Restoration moves light around. Whether the total of each object survives decides if a deconvolved picture may be used for measurement.',
