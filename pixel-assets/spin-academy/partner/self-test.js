@@ -11,7 +11,15 @@ const pages={};function family(page){if(pages[page])return pages[page];const h=f
 const sentence=s=>typeof s==='string'&&s.length>25&&!/ {2}/.test(s);
 /* Settings that turn on a rule which the sweeps below never meet, because it needs one exact point (a pole,
    a resonance, a quiet window in the chaos). The experiment is run there for real. */
-const REACH={'math_calculus#taylor-series':[{f:'ln(1 + x)',x:1},{f:'ln(1 + x)',x:-2}],'math_calculus#complex-functions':[{f:'1/z',x:0,y:0}],
+const REACH={'ml_basics#data-leakage':[{k:'Features chosen before the split'}],'ml_basics#learning-curve':[{d:6,m:'Nearest neighbour'}],'ml_classify#logistic-regression':[{n:8,m:10,w:0.01}],
+ 'ml_classify#linear-discriminant':[{c:0}],'ml_probab#network-ensemble':[{M:2,a:'relu',g:0}],'ml_probab#optimal-design':[{w:'Random',n:3}],'ml_probab#multi-armed-bandit':[{b:50,c:50},{T:20,b:52},{e:0}],
+ 'ml_unsup#principal-components':[{a:0,b:0}],'ml_unsup#gaussian-mixture':[{d:'Two moons',k:4},{s:0.5},{n:50,k:6},{k:5}],'ml_unsup#density-clustering':[{o:0,s:0.06}],
+ 'ml_unsup#independent-components':[{a:'Bell-shaped noise',b:'Bell-shaped noise'}],'ml_nets#hidden-layers':[{d:'Two moons',s:0.6,L:3}],'ml_nets#learning-rate':[{l:1,h:30,o:'Momentum'},{l:1}],
+ 'ml_nets#skip-connections':[{t:0},{L:4,g:1.5},{L:40,g:0.6}],'ml_nets#autoencoder':[{d:'S-curve',h:2,s:0.4}],'ml_physics#equation-discovery':[{l:0.002,s:0.1,S:3}],
+ 'ml_physics#physics-informed-network':[{w:100},{w:0.01},{eq:'Decay'}],'ml_physics#diffusion-model':[{t:50},{T:5}],'ml_physics#boltzmann-machine':[{t:10,l:0.05},{n:50}],
+ 'ml_physics#spectrum-to-parameters':[{n:50,s:30},{g:2,w:6}],'ml_molecules#message-passing':[{R:0},{e:'Yes'}],'ml_molecules#learned-functional':[{N:2,n:150},{N:4}],
+ 'ml_molecules#where-the-model-fails':[{m:'Nearest neighbours',r:0.2,s:0.5},{n:20,k:10,r:3}],
+ 'math_calculus#taylor-series':[{f:'ln(1 + x)',x:1},{f:'ln(1 + x)',x:-2}],'math_calculus#complex-functions':[{f:'1/z',x:0,y:0}],
  'math_calculus#residue-theorem':[{x:-1}],'math_calculus#vector-fields':[{x:1,y:0}],'math_computing#optimizers':[{r:-1}],
  'math_differential#bifurcations':[{k:'Pitchfork (\u03bcx \u2212 x\u00b3)',m:-0.08}],'math_differential#logistic-map':[{r:3.83}],
  'math_differential#greens-function':[{g:0,v:3},{g:3}],'math_operators#random-field-relaxation':[{b:16.5}],'math_symmetry#wigner-matrices':[{m:3}],

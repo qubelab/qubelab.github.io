@@ -12590,4 +12590,855 @@ A('channel-gating',{page:'stat_random',
   ['Relaxation time after a voltage step (ms)',v=>v<0.05,'The channel flips faster than twenty times per millisecond. A real amplifier would smear such short pulses, and many would be missed.'],
   ['Number of channels from the noise',(v,p)=>typeof v==='number'&&Math.abs(v/p.n-1)<0.1&&p.V!==p.E,'The noise of the whole patch gives the number of channels to within ten per cent. Nobody had to see a single one of them.']]});
 
+/* Machine Learning for Science */
+/* Small and large values of these experiments arrive written out, such as "5.9 × 10⁻⁵". M() turns them back into numbers and leaves words alone. */
+const M=(id,e)=>{const n=v=>Number.isNaN(num(v))?v:num(v);A(id,{...e,rules:e.rules.map(([k,f,line])=>[k,(v,p,m)=>f(n(v),p,Object.fromEntries(Object.entries(m).map(([a,b])=>[a,n(b)]))),line])});};
+M('polynomial-overfitting',{page:'ml_basics',
+ try:'raise the degree step by step and watch the two errors part.',
+ ok:'The curve is flexible enough for the data and not much more.',
+ start:'On new points this curve is more than twice as bad as the best one. The fitted points do not show it, so always keep some data aside.',
+ rules:[
+  ['Numbers fitted',(v,p)=>v>=p.n,'The curve has as many numbers as there are points, so it runs through every one of them, noise included. A training error of zero is no reason to be proud here.'],
+  ['Error on new points (RMS)',(v,p,m)=>v>2*m['Error on new points at the best degree'],'On new points this curve is more than twice as bad as the best one. The fitted points do not show it, so always keep some data aside.'],
+  ['Degree used',(v,p,m)=>v<m['Best degree for new points'],'The curve is too stiff to follow the shape. More data would not cure this, a higher degree would.'],
+  ['Degree used',(v,p,m)=>v===m['Best degree for new points'],'This is the best degree for new points. In a real experiment you would have to find it with data left out of the fit.']]});
+
+M('bias-variance',{page:'ml_basics',
+ try:'raise the degree to 10 and see which of the two errors takes over.',
+ ok:'Both kinds of error are of similar size, which is where the best models sit.',
+ start:'The variance rules: each repeat gives another curve. More points or a simpler model would calm it. You have chosen the degree with the smallest expected error.',
+ rules:[
+  ['Bias squared: error of the mean curve',(v,p,m)=>v>3*m['Variance: scatter between experiments'],'The bias rules: every repeat is wrong in the same way. A more flexible model helps here, repeating the experiment does not.'],
+  ['Variance: scatter between experiments',(v,p,m)=>v>3*m['Bias squared: error of the mean curve'],'The variance rules: each repeat gives another curve. More points or a simpler model would calm it.'],
+  ['Degree with the smallest sum',(v,p)=>v===p.d,'You have chosen the degree with the smallest expected error.'],
+  ['Noise squared',(v,p,m)=>v>0.8*m['Sum: expected squared error on new values'],'Most of the error on new readings is plain noise. A better model cannot remove that part, only a better measurement can.']]});
+
+M('cross-validation',{page:'ml_basics',
+ try:'use as many parts as there are points and compare the result with the short cut from one fit.',
+ ok:'The test without spare data gives a fair idea of the true error.',
+ start:'The test has picked the same degree that you would pick if you knew the truth. It never saw a spare data set for this.',
+ rules:[
+  ['Degree chosen by the test',(v,p,m)=>v===m['Best degree if the truth were known'],'The test has picked the same degree that you would pick if you knew the truth. It never saw a spare data set for this.'],
+  ['Degree chosen by the test',(v,p,m)=>v!==m['Best degree if the truth were known'],'The test has picked another degree than the truth would. Neighbouring degrees are often almost equally good, so look at the loss and not only at the number.'],
+  ['Training error of the chosen degree',(v,p,m)=>v<0.8*m['True error of the chosen degree'],'The training error is far too friendly, because the curve has seen these points. Quote the error of the test in its place.'],
+  ['Extra true error by the choice, median of all data sets (%)',v=>v>10,'In a typical data set the choice costs more than ten per cent of extra error. There are too few points to choose reliably.']]});
+
+M('ridge-and-lasso',{page:'ml_basics',
+ try:'switch from lasso to ridge and count the weights that are exactly zero.',
+ ok:'The penalty calms the fit without spoiling it.',
+ start:'Some useless features have gone and some remain. The strength that predicts best usually keeps a few too many.',
+ rules:[
+  ['Weights that are not zero',v=>v===0,'The penalty is so strong that every weight is zero, and the model only answers with the mean.'],
+  ['True features found (of 3)',(v,p,m)=>v<3&&m['Weights that are not zero']>0,'A feature that matters has been thrown out. The penalty is too strong for it, or a correlated neighbour has taken its place.'],
+  ['Weights that are not zero',(v,p)=>/^Ridge/.test(p.k)&&v===12,'Ridge shrinks all twelve weights and removes none, so it does not tell you which features matter.'],
+  ['Best strength for new data (log₁₀)',(v,p)=>p.l<v-1&&p.s>0,'The penalty is far weaker than the best one, so useless features still take part and carry noise into the prediction.'],
+  ['Weights that are not zero',(v,p,m)=>!/^Ridge/.test(p.k)&&v>3&&v<12&&m['True features found (of 3)']===3,'Some useless features have gone and some remain. The strength that predicts best usually keeps a few too many.'],
+  ['Weights that are not zero',(v,p,m)=>v===3&&m['True features found (of 3)']===3,'Exactly the three features that matter are left. Their weights are still a little too small, so fit them once more without a penalty.']]});
+
+M('loss-functions',{page:'ml_basics',
+ try:'keep the wild points and change from the squared to the absolute loss.',
+ ok:'The line follows what the loss asks for.',
+ start:'A few wild points have tilted the whole line. The squared loss charges a hundred times more for a point that lies ten times further away.',
+ rules:[
+  ['Slope (good points: 1)',(v,p)=>/^Squared/.test(p.k)&&p.o>0&&Math.abs(v-1)>0.2,'A few wild points have tilted the whole line. The squared loss charges a hundred times more for a point that lies ten times further away.'],
+  ['Slope (good points: 1)',(v,p)=>/^(Absolute|Huber)/.test(p.k)&&p.o>=5&&Math.abs(v-1)<=0.2,'The line stays with the good points although others lie far off. This loss counts a far point only in proportion to its distance.'],
+  ['Points below the line (%)',(v,p)=>/^Quantile/.test(p.k),'This line is no average. It is placed so that the chosen share of the points lies below it, and two such lines make a range for new values.'],
+  ['Wild points',v=>v===0,'Without wild points the squared loss is hard to beat. The robust ones then give nearly the same line.']]});
+
+M('nearest-neighbours',{page:'ml_basics',
+ try:'use a single neighbour, then a very large number, and watch the border.',
+ ok:'The number of neighbours smooths the noise and keeps the shape.',
+ start:'The vote is clearly better than trusting the single nearest point. It averages the noise away.',
+ rules:[
+  ['Neighbours used',v=>v===1,'With one neighbour every known point is its own best match, so the error on known points is zero. The border runs around every noisy point.'],
+  ['Error on new points (%)',(v,p,m)=>v>35,'This is not much better than guessing. The noise is too large, or so many neighbours vote that the shape is lost.'],
+  ['Neighbours used',(v,p,m)=>v>3*m['Best number of neighbours in the list'],'You ask many more neighbours than is best. Points from the other class now take part in the vote.'],
+  ['Error on new points (%)',(v,p,m)=>v<0.8*m['Error with one neighbour (%)'],'The vote is clearly better than trusting the single nearest point. It averages the noise away.']]});
+
+M('curse-of-dimensionality',{page:'ml_basics',
+ try:'go from 2 to 200 features and compare the nearest with the farthest point.',
+ ok:'The nearest points are still clearly nearer than the rest.',
+ start:'A neighbourhood with this share of the data covers most of every axis. Nothing about it is local any more. Nearly all of the volume lies close to the wall. A new sample will usually sit at the edge of what you have seen in at least one feature.',
+ rules:[
+  ['Nearest / farthest distance',v=>v>0.7,'The nearest point is almost as far away as the farthest. Asking for similar samples has little meaning here, unless many features are dropped or combined.'],
+  ['Edge of a box that holds this share of the data',v=>v>0.7,'A neighbourhood with this share of the data covers most of every axis. Nothing about it is local any more.'],
+  ['Share of the volume within 5 % of the wall (%)',v=>v>80,'Nearly all of the volume lies close to the wall. A new sample will usually sit at the edge of what you have seen in at least one feature.'],
+  ['Points needed for ten values per feature (log₁₀)',v=>v<=3,'With so few features a grid can still cover the whole space.']]});
+
+M('learning-curve',{page:'ml_basics',
+ try:'choose the straight plane and see the curve go flat.',
+ ok:'More data still help, though each step costs more than the last.',
+ start:'The curve is steep: four times the data cut the error to about half. Measuring more is worth it. The error against the true values is less than half the noise of a single reading. A good model averages over many of them.',
+ rules:[
+  ['Error changes as data to the power',v=>v>-0.1,'The curve is flat, so more data will not help. The model needs more flexibility or other features.'],
+  ['Error changes as data to the power',v=>v<-0.4,'The curve is steep: four times the data cut the error to about half. Measuring more is worth it.'],
+  ['Error changes as data to the power',(v,p)=>v>=-0.4&&v<=-0.1&&p.d>=4,'With this many features the error falls slowly. The same number of points has to cover much more space.'],
+  ['Error with all data (true values)',(v,p)=>v<0.5*p.s,'The error against the true values is less than half the noise of a single reading. A good model averages over many of them.']]});
+
+M('data-leakage',{page:'ml_basics',
+ try:'reduce the scatter between repeats and watch the false quality rise.',
+ ok:'There is nothing to learn in these data, and here the mistake shows only a little.',
+ start:'It looks like a fine model, but the data are pure chance. Repeats of one sample sit on both sides, so the model only looks up the answer. With whole samples left out the quality is below zero, worse than answering with the mean. This is the honest result.',
+ rules:[
+  ['Quality R² with a random split',(v,p)=>/^Repeats/.test(p.k)&&v>0.5,'It looks like a fine model, but the data are pure chance. Repeats of one sample sit on both sides, so the model only looks up the answer.'],
+  ['Independent samples',(v,p,m)=>/^Features/.test(p.k)&&m['Correct when features are chosen first (%)']>65,'It looks like a useful model, but the features are pure chance. They were chosen with the test samples in view, so the test is spoiled.'],
+  ['Quality R² with whole samples left out',(v,p)=>/^Repeats/.test(p.k)&&v<0,'With whole samples left out the quality is below zero, worse than answering with the mean. This is the honest result.'],
+  ['Independent samples',(v,p,m)=>/^Repeats/.test(p.k)&&m['Data points']>=10*v,'There are at least ten times more data points than independent samples. Count samples, patients or days when you judge how much you know.']]});
+
+M('test-set-size',{page:'ml_basics',
+ try:'let a thousand equally good models compete on the same small test.',
+ ok:'The test is large enough for a rough number, and few models compete for it.',
+ start:'All models here are equally good, and the winner still looks more than five points better than it is. It was lucky with this test, so check it on new samples. Two models tested on separate sets would have to differ by more than ten points before it means anything. Test both on the same samples, that is much sharper.',
+ rules:[
+  ['Too optimistic by (%)',v=>v>5,'All models here are equally good, and the winner still looks more than five points better than it is. It was lucky with this test, so check it on new samples.'],
+  ['Standard error of the accuracy (%)',v=>v>5,'The accuracy is uncertain by more than five points either way. Report the range and not only the number.'],
+  ['Smallest difference of two models that is significant, separate tests (%)',v=>v>10,'Two models tested on separate sets would have to differ by more than ten points before it means anything. Test both on the same samples, that is much sharper.'],
+  ['Standard error of the accuracy (%)',v=>v<1,'The standard error is below one point. Very few published tests are this large.']]});
+
+M('double-descent',{page:'ml_basics',
+ try:'go from 40 features to 400, then come back and add a small penalty.',
+ ok:'The model is not at the worst place, and its error is moderate.',
+ start:'The error is many times worse than no model at all. The number of features is close to the number of data, where the only exact fit needs huge weights.',
+ rules:[
+  ['Squared error on new data, this model',(v,p,m)=>v>5*m['Squared error when always answering zero'],'The error is many times worse than no model at all. The number of features is close to the number of data, where the only exact fit needs huge weights.'],
+  ['Squared error on the training data',(v,p,m)=>v<1e-6&&m['Squared error on new data, this model']<1.5*m['Squared error when always answering zero'],'The model fits all training data exactly and is still not wild. With many more features than data it can choose the smallest weights that do the job.'],
+  ['Squared error on new data, this model',(v,p)=>p.l>-4&&Math.abs(p.p-p.n)<=5&&v<3,'A penalty has taken the peak away. Right where the model would explode, a little restraint is enough.'],
+  ['Best error with more features than data',(v,p,m)=>v>m['Best error with fewer features than data'],'The second valley is not deeper than the first one here. Bigger is not always better, it depends on how the importance is spread over the features.']]});
+
+M('feature-scaling',{page:'ml_basics',
+ try:'set the unit factor to 1, then to 1000, and compare the raw result.',
+ ok:'The units hardly disturb the method here.',
+ start:'The useless feature has the larger numbers and decides which points count as near. After scaling, the same data give a good result. The error surface is a long narrow valley, so gradient descent needs thousands of tiny steps. Scaling makes it round.',
+ rules:[
+  ['Correct with raw units (%)',(v,p,m)=>v<m['Correct after scaling (%)']-10,'The useless feature has the larger numbers and decides which points count as near. After scaling, the same data give a good result.'],
+  ['Stretch of the error valley, raw (condition number)',v=>v>1000,'The error surface is a long narrow valley, so gradient descent needs thousands of tiny steps. Scaling makes it round.'],
+  ['Best possible (%)',v=>v<60,'The classes overlap so strongly that even the best rule is close to guessing. Scaling cannot help with that.']]});
+
+M('logistic-regression',{page:'ml_classify',
+ try:'reduce the number of trials to 10 and see how uncertain the dose becomes.',
+ ok:'The curve gives the dose for one half with a sensible error.',
+ start:'The curve gives the dose for one half with a sensible error.',
+ rules:[
+  ['Dose for one half, fitted',v=>typeof v==='string','All trials gave the same answer, so no curve can be drawn. Try doses that give both answers.'],
+  ['Width of the transition, fitted',(v,p,m)=>typeof v==='string'&&typeof m['Dose for one half, fitted']==='number','One dose separates all yes from all no, so the slope has no limit. Add trials near the middle or use a small penalty.'],
+  ['Its standard error',v=>typeof v==='number'&&v>0.5,'The middle dose is uncertain by more than half a unit. Trials far from it say little, so put new ones near the middle.'],
+  ['Width of the transition, fitted',(v,p)=>typeof v==='number'&&p.l>-1&&v>1.5*p.w,'The penalty has flattened the curve, so the transition looks wider than it is.'],
+  ['Its standard error',v=>typeof v==='number'&&v<0.15,'The middle dose is known well. Even yes-or-no answers give a precise number when there are enough of them.']]});
+
+M('perceptron',{page:'ml_classify',
+ try:'choose the exclusive or and see that the machine never comes to rest.',
+ ok:'The machine is still turning its line, so give it more rounds.',
+ start:'All points are on the right side, so the machine stops. It takes the first line that works, which is not the safest one. It needed far fewer corrections than the theorem allows. The theorem only promises that there is an end.',
+ rules:[
+  ['Result',v=>/^all/.test(v),'All points are on the right side, so the machine stops. It takes the first line that works, which is not the safest one.'],
+  ['Wrong points at the end (%)',(v,p)=>/^Exclusive/.test(p.k),'No straight line can solve this task, however long you train. One hidden layer would do it.'],
+  ['Wrong points at the end (%)',(v,p,m)=>/^Overlapping/.test(p.k)&&/^still/.test(m['Result']),'The classes overlap, so the line keeps moving after every mistake. Keep the best line seen on the way and not the last one.'],
+  ['Corrections made',(v,p,m)=>/^all/.test(m['Result'])&&/^Two/.test(p.k)&&v<0.1*m['Largest number of corrections by theory'],'It needed far fewer corrections than the theorem allows. The theorem only promises that there is an end.']]});
+
+M('linear-discriminant',{page:'ml_classify',
+ try:'set the correlation to zero and see the second feature become useless.',
+ ok:'The best direction is a little better than the obvious one.',
+ start:'The best direction makes far fewer mistakes than the line between the means. It looks along the narrow side of the clouds. The second feature is worthless alone and still a great help. It carries the noise that both share, so the machine can subtract it.',
+ rules:[
+  ['Wrong with the best direction (%)',(v,p,m)=>v<0.6*m['Wrong with the line between the means (%)'],'The best direction makes far fewer mistakes than the line between the means. It looks along the narrow side of the clouds.'],
+  ['Wrong with the second feature alone (%)',(v,p,m)=>v>45&&m['Wrong with the best direction (%)']<0.8*m['Wrong with the first feature alone (%)'],'The second feature is worthless alone and still a great help. It carries the noise that both share, so the machine can subtract it.'],
+  ['Wrong with the best direction (%)',(v,p,m)=>v>1.3*m['Smallest possible error (%)']&&p.n<50,'With so few samples the direction itself is uncertain, and that costs extra mistakes.'],
+  ['Smallest possible error (%)',v=>v>40,'The groups lie nearly on top of each other, so no direction helps. You need another feature.'],
+  ['Wrong with the line between the means (%)',(v,p,m)=>p.c===0,'Without correlation the clouds are round, and the line between the means is already the best direction.']]});
+
+M('support-vector-machine',{page:'ml_classify',
+ try:'choose the straight kernel for the moons, then go back to the Gaussian one.',
+ ok:'Only a part of the points decides the border, those at the kerb.',
+ start:'Fewer than a quarter of the points carry the border. The others could be removed without any change.',
+ rules:[
+  ['Support vectors',(v,p)=>v>0.7*p.n,'Most points are support vectors, so the machine has found no simple border. The kernel is too narrow, the price is too low or the classes overlap.'],
+  ['Error on the known points (%)',(v,p,m)=>v<1&&m['Error on new points (%)']>10,'The known points are nearly all right and the new ones are not. The border follows single points; lower the price or widen the kernel.'],
+  ['Error on new points (%)',(v,p)=>/^Straight/.test(p.k)&&!/clouds/.test(p.d)&&v>10,'A straight street cannot follow this shape. A curved kernel compares the same points and bends the border.'],
+  ['Support vectors',(v,p)=>v<0.25*p.n,'Fewer than a quarter of the points carry the border. The others could be removed without any change.']]});
+
+M('decision-tree',{page:'ml_classify',
+ try:'allow 15 questions in a row with one point per leaf and compare both errors.',
+ ok:'The tree is small enough to read and good enough to use.',
+ start:'The tree is small enough to read and good enough to use.',
+ rules:[
+  ['Leaves',v=>v===1,'The tree asks nothing and gives everyone the same answer.'],
+  ['Error on the known points (%)',(v,p,m)=>v<0.4*m['Error on new points (%)']&&m['Leaves']>10,'The tree has learned the known points by heart. Ask fewer questions or demand more points in each leaf.'],
+  ['Disorder removed by it',(v,p,m)=>/^Check/.test(p.d)&&v<0.03&&m['Leaves']>1,'The first question sorts almost nothing by itself. In a checkerboard only two questions together help, and a tree cannot see that in advance.'],
+  ['Leaves',(v,p,m)=>v>1&&v<=8,'With so few leaves you can print the tree and discuss every question. This is worth a small loss in accuracy.']]});
+
+M('random-forest',{page:'ml_classify',
+ try:'grow one tree, then a hundred, and compare the errors.',
+ ok:'The vote is somewhat better than its single trees.',
+ start:'The vote is far better than its members. Each tree is wrong in its own places, so the mistakes cancel.',
+ rules:[
+  ['Error of the forest on new points (%)',(v,p,m)=>p.T<=3,'Three trees or fewer make no forest. Their mistakes have no chance to cancel yet.'],
+  ['Error of the forest on new points (%)',(v,p,m)=>p.T>3&&v<0.7*m['Mean error of its single trees (%)'],'The vote is far better than its members. Each tree is wrong in its own places, so the mistakes cancel.'],
+  ['Error from left-out points, without a test set (%)',(v,p,m)=>p.T>=20&&Math.abs(v-m['Error of the forest on new points (%)'])<3,'The points left out by each tree give almost the same error as new data. You get this test for free.'],
+  ['Error of the forest on new points (%)',(v,p,m)=>p.T>3&&v>0.95*m['Error of one full tree with all data (%)'],'The forest is no better than one full tree here. Its trees may see too few useful features at each question.']]});
+
+M('gradient-boosting',{page:'ml_classify',
+ try:'use learning rate 1 and watch the error on new points turn upwards early.',
+ ok:'The number of steps is in a sensible range.',
+ start:'The number of steps is in a sensible range.',
+ rules:[
+  ['Best number of steps',(v,p)=>p.B>3*v,'You have gone far beyond the best number of steps. Boosting now learns the noise, so stop earlier with the help of left-out data.'],
+  ['Best number of steps',(v,p)=>v>=p.B,'The error is still falling at the last step. Add more steps before you judge the method.'],
+  ['Error on the training points (RMS)',(v,p)=>p.s>0&&v<0.5*p.s,'The training error is less than half the noise, so part of the noise has been learned. Do not read it as quality.'],
+  ['Best error with learning rate 1',(v,p,m)=>p.l<=0.2&&v>1.1*m['Error there'],'Full steps are clearly worse than your small ones. Patience pays here, at the price of more trees.']]});
+
+M('naive-bayes',{page:'ml_classify',
+ try:'raise the correlation to 0.9 and watch the uncertainty of the naive answer.',
+ ok:'The same evidence is counted somewhat too often, so the probabilities are a little too extreme.',
+ start:'The same evidence is counted more than three times. The decision may still be right, but the stated probability is not worth much. Judged by its probabilities the naive model does worse than tossing a coin, although many decisions are right. It is wrong with great confidence.',
+ rules:[
+  ['Evidence is counted too often by the factor',v=>v>3,'The same evidence is counted more than three times. The decision may still be right, but the stated probability is not worth much.'],
+  ['Uncertainty left, naive (bits)',(v,p,m)=>v>1&&p.q===50&&m['Correct, naive Bayes (%)']>60,'Judged by its probabilities the naive model does worse than tossing a coin, although many decisions are right. It is wrong with great confidence.'],
+  ['Independent features that carry the same information',(v,p)=>p.m>=4&&v<0.5*p.m,'All these features together say no more than half as many independent ones. Adding another copy of the same signal brings almost nothing.'],
+  ['Evidence is counted too often by the factor',v=>v<1.05,'There is no shared evidence to count twice, so the naive rule is as good as the exact one.']]});
+
+M('roc-and-precision',{page:'ml_classify',
+ try:'lower the share of real events to 0.1 % and look at the precision.',
+ ok:'The limit decides how many false alarms you pay for each hit.',
+ start:'Doing nothing would give at least as many correct answers. For rare events this number says nothing about the model.',
+ rules:[
+  ['Alarms that are real (precision, %)',v=>v<20,'Fewer than one alarm in five is real. The events are so rare that even a few per cent of false alarms outnumber them.'],
+  ['Correct answers (%)',(v,p,m)=>p.q<50&&v<=m['Correct answers when never raising an alarm (%)'],'Doing nothing would give at least as many correct answers. For rare events this number says nothing about the model.'],
+  ['Real events found (%)',v=>v<20,'Most real events are missed, since the limit is too high. Move it down if a miss is worse than a false alarm.'],
+  ['Area under the ROC curve, exact',v=>v<0.6,'The scores hardly separate the two groups. No choice of the limit can repair that.'],
+  ['Its standard error, about',(v,p)=>p.q<50&&v>0.05,'The area is uncertain by more than 0.05, because there are few real events in the sample. Models that differ by less cannot be ranked.']]});
+
+M('costly-mistakes',{page:'ml_classify',
+ try:'act at the best probability and compare the cost with your first limit.',
+ ok:'Your limit is not far from the best one.',
+ start:'With this limit the model costs more than using no model at all. The limit is wrong, or the scores are too poor for these costs. A missed event is so expensive that you should act at a small suspicion. The usual limit of 50 per cent would be careless here.',
+ rules:[
+  ['Cost per case with this limit',(v,p,m)=>v>Math.min(m['Cost of never acting'],m['Cost of always acting'])*1.0001,'With this limit the model costs more than using no model at all. The limit is wrong, or the scores are too poor for these costs.'],
+  ['Best probability to act (%)',v=>v<10,'A missed event is so expensive that you should act at a small suspicion. The usual limit of 50 per cent would be careless here.'],
+  ['Best probability to act (%)',v=>v>90,'A false alarm is so expensive that you should act only when almost sure.'],
+  ['Cost per case with this limit',(v,p,m)=>v<1.02*m['Smallest cost per case'],'Your limit is practically the best. It follows from the two costs alone, provided that the probabilities are honest.'],
+  ['Value of the model per case',(v,p,m)=>v<0.02*Math.min(m['Cost of never acting'],m['Cost of always acting']),'Even at its best limit the model saves almost nothing. Treating everyone alike is just as good.']]});
+
+M('calibration',{page:'ml_classify',
+ try:'set a shift and see that one number is no longer enough.',
+ ok:'The stated probabilities are somewhat off, and a small repair is enough.',
+ start:'The model is too sure of itself. Dividing its log-odds by one number repairs that and changes none of its decisions.',
+ rules:[
+  ['That number (temperature)',(v,p,m)=>v>1.3&&Math.abs(p.b)<0.3&&m['Mean gap between stated and true probability (%)']>=3,'The model is too sure of itself. Dividing its log-odds by one number repairs that and changes none of its decisions.'],
+  ['That number (temperature)',(v,p,m)=>v>0&&v<0.8&&Math.abs(p.b)<0.3&&m['Mean gap between stated and true probability (%)']>=3,'The model is too modest: its probabilities stay too close to one half. The same single number can sharpen them.'],
+  ['After repair of slope and shift (%)',(v,p)=>Math.abs(p.b)>=0.3,'The log-odds are shifted, so one number cannot repair them. The second one moves the point of indecision and does change some decisions.'],
+  ['Mean gap between stated and true probability (%)',v=>v<3,'A stated 90 per cent really means about 90 per cent here. Such a model can be used to weigh costs.'],
+  ['Log loss after repair of slope and shift',(v,p,m)=>p.n<60&&v>m['Log loss of the true probabilities']*1.02,'The repair itself was fitted on few samples and is therefore rough. Use some hundred if you can.']]});
+
+M('feature-importance',{page:'ml_classify',
+ try:'raise the correlation to 0.99 and see the twins hide each other.',
+ ok:'Shuffling tells what the forest uses, which is not always what matters in nature.',
+ start:'Leaving feature 1 out costs little, since its twin steps in. It is important all the same, so never remove several features on such evidence at once. Feature 2 has no effect of its own and still gets credit, because the trees use it as a stand-in for feature 1. Importance is not a cause.',
+ rules:[
+  ['Feature 1: worse when left out and trained again (%)',(v,p,m)=>p.c>0.5&&v<0.3*m['Feature 1: worse when shuffled (% of the variance)'],'Leaving feature 1 out costs little, since its twin steps in. It is important all the same, so never remove several features on such evidence at once.'],
+  ['Feature 2, no effect of its own: worse when shuffled (%)',(v,p)=>p.c>0.3&&v>5,'Feature 2 has no effect of its own and still gets credit, because the trees use it as a stand-in for feature 1. Importance is not a cause.'],
+  ['Correlation of feature 4 with the result',(v,p,m)=>Math.abs(v)<0.15&&m['Feature 4: worse when shuffled (%)']>5,'Feature 4 shows almost no correlation and still matters, because it acts through its square. A plain correlation table would have missed it.'],
+  ['Quality R² of the forest',v=>v<0.4,'The forest predicts poorly, so its ranking of the features deserves little trust.']]});
+
+M('bayesian-line',{page:'ml_probab',
+ try:'widen the measured range and watch the bundle close at the right end.',
+ ok:'The data have narrowed the belief where they were taken.',
+ start:'Outside the measured range the bundle opens wide. That is honest, because the data say nothing about this part.',
+ rules:[
+  ['Expected spread of the next reading in the middle',(v,p)=>p.n===0,'Nothing has been measured, so you see only the prior belief: every curve that you consider possible.'],
+  ['Uncertainty at the right end',(v,p,m)=>p.n>0&&v>3*m['Uncertainty of the curve in the middle'],'Outside the measured range the bundle opens wide. That is honest, because the data say nothing about this part.'],
+  ['True curve inside two standard deviations (% of the axis)',v=>v<70,'The band misses the true curve over much of the axis. The chosen curves or the belief about them do not fit the truth, and the model does not know it.'],
+  ['Best degree by the evidence',(v,p)=>typeof v==='number'&&v<p.d-1,'The evidence prefers a simpler curve. A flexible model spreads its bets over many data sets and is punished for that without any test data.'],
+  ['Uncertainty of the curve in the middle',(v,p)=>p.n>0&&v<0.4*p.s,'The curve is known much better than a single reading. Many readings share the work.']]});
+
+M('gaussian-process',{page:'ml_probab',
+ try:'change the length until it matches the one with the highest likelihood.',
+ ok:'The error bar grows between the points and shrinks near them.',
+ start:'Somewhere on the axis no measurement is in reach, and there the model knows hardly more than before. The next measurement belongs there.',
+ rules:[
+  ['Length with the highest likelihood',v=>v==='no data','There are no measurements yet, so all curves are equally free and the error bar is the same everywhere.'],
+  ['Length with the highest likelihood',(v,p)=>typeof v==='number'&&p.l<0.4*v,'Your length is much shorter than the data suggest. The curve falls back to zero between the points and learns little from its neighbours.'],
+  ['Length with the highest likelihood',(v,p)=>typeof v==='number'&&p.l>2.5*v,'Your length is much longer than the data suggest. The curve is too stiff, and its error bar is too small to be trusted.'],
+  ['True curve inside two standard deviations (% of the axis)',v=>v<85,'The true curve leaves the band more often than it should. The error bar is only as good as the kernel behind it.'],
+  ['Largest uncertainty on the axis',(v,p)=>p.n>0&&v>0.9*p.a,'Somewhere on the axis no measurement is in reach, and there the model knows hardly more than before. The next measurement belongs there.']]});
+
+M('kernel-choice',{page:'ml_probab',
+ try:'choose the smooth kernel and see the forecast return to the mean.',
+ ok:'The kernel decides how the curve goes on after the last measurement.',
+ start:'The forecast is at least about as good as a single measurement, three years ahead. The kernel contains what is known about the process.',
+ rules:[
+  ['Error of the forecast for three years (RMS)',(v,p)=>/^Smooth/.test(p.k),'The smooth kernel follows the past well and forgets it in the future. It knows neither a rise nor a year.'],
+  ['Error of the forecast for three years (RMS)',(v,p)=>/^Period/.test(p.k)&&Math.abs(p.g)>=0.3,'A period alone cannot rise or fall, so the forecast repeats an average year at the wrong height.'],
+  ['Error of the forecast for three years (RMS)',(v,p)=>/^Trend only/.test(p.k),'The line catches the rise and takes the yearly wave for noise.'],
+  ['Period with the highest likelihood',(v,p)=>/^(Trend ×|Period)/.test(p.k)&&Math.abs(p.T/v-Math.max(1,Math.round(p.T/v)))>0.05,'The period in the kernel does not fit the data. The likelihood finds the right one, so you do not have to know it.'],
+  ['Error of the forecast for three years (RMS)',(v,p,m)=>/^Trend ×/.test(p.k)&&Math.abs(p.T-m['Period with the highest likelihood'])<0.05&&v<=1.2*p.s,'The forecast is at least about as good as a single measurement, three years ahead. The kernel contains what is known about the process.']]});
+
+M('changing-noise',{page:'ml_probab',
+ try:'make the noise equal at both ends and see the gain disappear.',
+ ok:'The learned noise curve gives sensible error bars in both regions.',
+ start:'One error bar for everything is too wide on the left and too narrow on the right. The average looks fine and both ends are wrong. The mean curve has improved as well, because precise readings now count more than poor ones.',
+ rules:[
+  ['Gain in log-likelihood per reading',(v,p)=>p.d===0,'With degree zero the noise curve is a constant as well, so both models are the same. Let it bend.'],
+  ['Same, constant noise (%)',(v,p,m)=>v>98&&m['Right quarter: constant noise (%)']<90,'One error bar for everything is too wide on the left and too narrow on the right. The average looks fine and both ends are wrong.'],
+  ['Gain in log-likelihood per reading',(v,p)=>p.d>0&&v<0.02,'The noise is nearly the same everywhere, so a constant error bar does just as well. Keep the simpler model.'],
+  ['Error of the mean curve, learned noise (RMS)',(v,p,m)=>v<0.85*m['Error of the mean curve, constant noise'],'The mean curve has improved as well, because precise readings now count more than poor ones.'],
+  ['Gain in log-likelihood per reading',(v,p)=>p.d>0&&p.n<50,'With so few readings the size of the noise is itself uncertain. A learned noise curve can then be too bold.']]});
+
+M('network-ensemble',{page:'ml_probab',
+ try:'widen the gap in the data and see where the networks disagree.',
+ ok:'The networks agree where they have data and drift apart elsewhere.',
+ start:'In the gap the networks disagree several times more than where data exist. That is a cheap warning that nobody knows the answer there. Outside the range the error is clearly larger than the disagreement. All networks share the same habits and are wrong together.',
+ rules:[
+  ['Disagreement in the gap',(v,p,m)=>p.g>0&&v>3*m['Disagreement where data exist'],'In the gap the networks disagree several times more than where data exist. That is a cheap warning that nobody knows the answer there.'],
+  ['Error of the mean outside the range',(v,p,m)=>v>1.3*m['Disagreement outside the range'],'Outside the range the error is clearly larger than the disagreement. All networks share the same habits and are wrong together.'],
+  ['Correlation of disagreement and error',v=>v<0.4,'The disagreement is a poor guide to the error here. Do not use it as an error bar without a test.'],
+  ['Error of the mean, whole axis',(v,p,m)=>v<0.8*m['Error of a single network, whole axis (RMS)'],'The mean is clearly better than a typical single network. Averaging removes the part of the error that differs from start to start.']]});
+
+M('guaranteed-ranges',{page:'ml_probab',
+ try:'use only 10 extra samples and see how much the share varies.',
+ ok:'The range holds its promise on average, whatever the model.',
+ start:'The model is poor and the promise holds all the same. The price is a wide range.',
+ rules:[
+  ['Spread of the share between repetitions (%)',v=>v>5,'The promise holds on average, but a single set of extra samples can miss it by many points. Use some hundred to be safe.'],
+  ['Mean share over 200 repetitions (%)',(v,p,m)=>/poor/.test(p.m)&&Math.abs(v-p.c)<1.5,'The model is poor and the promise holds all the same. The price is a wide range.'],
+  ['Mean width of the range',(v,p)=>/^Scaled/.test(p.k)&&/^Grows/.test(p.q),'The width follows the local error, so quiet regions get a narrow range. A constant width would be too generous there and too tight elsewhere.']]});
+
+M('optimal-design',{page:'ml_probab',
+ try:'compare even spacing with only the ends and the middle for a parabola.',
+ ok:'The design is good, though not the best possible.',
+ start:'The best places would give the same information with at least a quarter fewer measurements. For a polynomial they always include both ends.',
+ rules:[
+  ['Measurements you could save',v=>typeof v==='string','There are fewer different places than coefficients, so the curve is not determined. More readings at the same places would not help.'],
+  ['Efficiency of your design (D-criterion, %)',v=>v>99,'This is the best design for this curve. It has a weakness: with so few places nothing would tell you that the curve is the wrong one.'],
+  ['Largest error of the curve, your design',(v,p,m)=>typeof v==='number'&&v>2*m['Largest error, best design'],'Somewhere the curve is more than twice as uncertain as it could be, usually at an end. Measure there.'],
+  ['Efficiency of your design (D-criterion, %)',v=>v>0&&v<75,'The best places would give the same information with at least a quarter fewer measurements. For a polynomial they always include both ends.']]});
+
+M('active-learning',{page:'ml_probab',
+ try:'compare all three ways of choosing and look at the mean of 12 runs.',
+ ok:'The curve is taking shape, and each new point is chosen by a rule.',
+ start:'On average the rule that uses the values is the best one here. It spends its measurements where the curve bends. Random places are clearly worse on average, since they leave gaps by chance. Even plain spreading beats them.',
+ rules:[
+  ['Measurements near the peak (6.2 to 8.2)',v=>v===0,'No measurement lies near the peak, so the model does not know that it exists. A rule that only sharpens known features may never look there.'],
+  ['Mean error of 12 runs, expected change',(v,p,m)=>v<0.95*Math.min(m['Mean error of 12 runs, largest uncertainty'],m['Mean error of 12 runs, random']),'On average the rule that uses the values is the best one here. It spends its measurements where the curve bends.'],
+  ['Mean error of 12 runs, random',(v,p,m)=>v>1.2*m['Mean error of 12 runs, largest uncertainty'],'Random places are clearly worse on average, since they leave gaps by chance. Even plain spreading beats them.'],
+  ['Error of the learned curve (RMS)',(v,p)=>v<1.5*p.s,'The curve is about as good as a single reading. More points now bring little.'],
+  ['Largest uncertainty left',(v,p,m)=>v<0.5*m['Error of the learned curve (RMS)'],'The model believes that it is better than it is. Its kernel is too smooth for this curve.']]});
+
+M('bayesian-optimization',{page:'ml_probab',
+ try:'set the curiosity to zero and see how often the search gets stuck.',
+ ok:'The search has found a good setting and may still improve.',
+ start:'Always trying the best guess finds the highest hill less often. It is content with the first success.',
+ rules:[
+  ['Best true yield found (% of the maximum)',v=>v>98,'You are within two per cent of the best recipe. Every further trial can only bring a little.'],
+  ['Best true yield found (% of the maximum)',v=>v<80,'The search is still far from the best recipe. It may sit on a smaller hill, so allow more curiosity or more trials.'],
+  ['Best hill found in 12 runs, best guess only (%)',(v,p,m)=>v<m['Best hill found in 12 runs, expected improvement (%)'],'Always trying the best guess finds the highest hill less often. It is content with the first success.'],
+  ['Best hill found in 12 runs, random (%)',(v,p,m)=>v>=m['Best hill found in 12 runs, expected improvement (%)'],'Random trials do as well as the clever rule here. The task is too easy, or the trials are too few for the model to help.']]});
+
+M('multi-armed-bandit',{page:'ml_probab',
+ try:'make two treatments nearly equal and see how long the doubt lasts.',
+ ok:'The rules learn while they treat, and the losses stay limited.',
+ start:'Thompson sampling loses less than half of what random choice loses. It tries each treatment about as often as it still believes in it. The upper confidence limit is cautious and explores a lot. In this trial that costs more than it brings.',
+ rules:[
+  ['Lost successes, random',v=>v===0,'All treatments are equally good, so nothing can be lost.'],
+  ['Lost successes, thompson sampling',(v,p,m)=>m['Lost successes, random']>0&&v<0.4*m['Lost successes, random'],'Thompson sampling loses less than half of what random choice loses. It tries each treatment about as often as it still believes in it.'],
+  ['Patients with the best treatment, Thompson (%)',v=>v<50,'Fewer than half of the patients got the best treatment. The differences are small or the patients few, so the doubt remains.'],
+  ['Lost successes, mostly the best so far',(v,p,m)=>p.e===0&&v>m['Lost successes, thompson sampling'],'Without any random choices the simple rule can settle on a worse treatment for ever, after a little bad luck at the start.'],
+  ['Lost successes, upper confidence limit',(v,p,m)=>v>m['Lost successes, mostly the best so far'],'The upper confidence limit is cautious and explores a lot. In this trial that costs more than it brings.']]});
+
+M('cheap-and-expensive',{page:'ml_probab',
+ try:'increase the part that the cheap method misses and see the advantage shrink.',
+ ok:'Both kinds of data together do somewhat better than the expensive ones alone.',
+ start:'The cheap data cut the error to less than half. They supply the shape, and the few exact values correct it. Taken as it is, the cheap curve would be more than ten times worse. It is wrong in value and right in shape.',
+ rules:[
+  ['Error with both kinds of data (RMS)',(v,p,m)=>v<0.5*m['Error with the expensive data only'],'The cheap data cut the error to less than half. They supply the shape, and the few exact values correct it.'],
+  ['Error with both kinds of data (RMS)',(v,p,m)=>v>0.95*m['Error with the expensive data only'],'The cheap data hardly help here. They have too little to do with the truth, or the exact values are already enough.'],
+  ['Scale factor found',(v,p)=>Math.abs(v-p.r)>0.5,'The scale factor is far from the true one. The smooth rest can stand in for it, so the prediction may be good even if this number is not.'],
+  ['Truth inside two standard deviations (%)',v=>v<80,'The error bar is too small in many places. With so few exact values the model has not noticed what it does not know.'],
+  ['Error of the cheap curve taken as it is',(v,p,m)=>v>10*m['Error with both kinds of data (RMS)'],'Taken as it is, the cheap curve would be more than ten times worse. It is wrong in value and right in shape.']]});
+
+M('approximate-beliefs',{page:'ml_probab',
+ try:'move the peaks far apart and start the bell curve at each of them.',
+ ok:'The bell curve describes this belief fairly well.',
+ start:'The bell curve covers both peaks, and its middle lies where the truth is less likely. A single best value would be misleading here.',
+ rules:[
+  ['True belief inside its 95 % range (%)',v=>v<80,'The bell curve sits on one peak and ignores the other. It claims 95 per cent and holds much less, which is the usual fault of this method.'],
+  ['Mismatch KL(fit ‖ truth)',v=>v<0.01,'The true belief is almost a bell curve, so nothing is lost.'],
+  ['Its width',(v,p,m)=>v>m['Spread of the true belief']*0.85&&m['Mismatch KL(fit ‖ truth)']>0.05,'The bell curve covers both peaks, and its middle lies where the truth is less likely. A single best value would be misleading here.'],
+  ['Its width',(v,p,m)=>p.t>=200&&v<0.85*m['Spread of the true belief']&&m['True belief inside its 95 % range (%)']>=80,'The bell curve is narrower than the true belief. This measure of best prefers to be too sure over covering unlikely places.'],
+  ['Centre of the fitted bell curve',(v,p)=>p.t<50,'The search has hardly begun, so the bell curve is still near its start. Give it more steps.']]});
+
+M('principal-components',{page:'ml_unsup',
+ try:'weaken the second cause until it sinks into the noise.',
+ ok:'The spectrum of eigenvalues shows which components can be trusted.',
+ start:'Two eigenvalues stand out from the noise, so two causes are real. The limit follows from the number of channels and samples alone.',
+ rules:[
+  ['Components above the noise limit',v=>v===0,'No eigenvalue stands out from pure noise. The components still look like patterns, and they mean nothing.'],
+  ['Components above the noise limit',(v,p)=>v===1&&p.a>0&&p.b>0,'Only one cause stands out. The other is weaker than the noise allows, so more samples are needed to see it.'],
+  ['Overlap squared, component 2',(v,p,m)=>m['Components above the noise limit']>=2&&v<0.6,'The second component is above the limit and still points partly in a wrong direction. Do not read too much into its details.'],
+  ['Components above the noise limit',(v,p,m)=>v===2&&p.a>0&&p.b>0&&m['Overlap squared, component 1 with the cause']>0.6,'Two eigenvalues stand out from the noise, so two causes are real. The limit follows from the number of channels and samples alone.'],
+  ['Largest eigenvalue',(v,p,m)=>p.a===0&&p.b===0,'There is no cause at all in these data. Even so the largest eigenvalue is well above one, because noise alone spreads them.']]});
+
+M('k-means',{page:'ml_unsup',
+ try:'choose the two moons and see where round groups fail.',
+ ok:'The groups are found in part.',
+ start:'The groups are found almost perfectly. Round clouds of equal size are what this method was made for.',
+ rules:[
+  ['Agreement with the true groups (1 = perfect)',(v,p)=>/^(Two|Rings|Stretched)/.test(p.d)&&v<0.7,'The method only knows round groups of similar size. This shape is cut in pieces, and no better start would change that.'],
+  ['Sum of squared distances to the centres',(v,p,m)=>/^Round/.test(p.d)&&v>1.05*m['Best value found in 40 more starts'],'This start has ended in a poor solution. Repeat with several starts and keep the smallest sum.'],
+  ['Number of groups with the best silhouette',(v,p)=>/^Round/.test(p.d)&&v!==p.k,'The silhouette prefers another number of groups. The sum of squares cannot tell you this, because it always falls when you add a centre.'],
+  ['Agreement with the true groups (1 = perfect)',v=>v>0.95,'The groups are found almost perfectly. Round clouds of equal size are what this method was made for.'],
+  ['Starts that end within 1 % of the best (%)',v=>v<50,'Fewer than half of the starts reach the best solution. A single run would be a gamble.']]});
+
+M('gaussian-mixture',{page:'ml_unsup',
+ try:'choose round clouds for the stretched data and compare the agreement.',
+ ok:'The clouds describe the data fairly well.',
+ start:'Clouds with their own tilt find the groups far better than k-means, which measures the same distance in all directions.',
+ rules:[
+  ['Agreement with the true groups (1 = perfect)',(v,p)=>/moons/.test(p.d)&&p.k>2,'A moon is not a cloud, so several clouds share one moon. The density is described well, but a cloud is not a group here.'],
+  ['Agreement with the true groups (1 = perfect)',(v,p,m)=>/^Stretched/.test(p.c)&&v>m['Same for k-means']+0.2,'Clouds with their own tilt find the groups far better than k-means, which measures the same distance in all directions.'],
+  ['Points with a doubtful group (largest share below 90 %, %)',v=>v>15,'Many points lie between two clouds and belong partly to both. Keep these shares; forcing a decision throws information away.'],
+  ['Numbers fitted',(v,p)=>v>0.1*p.n,'Many numbers are fitted for few points. The likelihood will keep rising with more clouds, so watch the BIC.'],
+  ['Best number of clouds (BIC)',(v,p)=>parseInt(v)!==p.k,'The BIC would choose another number of clouds. It charges a price for every number in the model.']]});
+
+M('hierarchical-clustering',{page:'ml_unsup',
+ try:'cut the two moons with nearest points, then with the rule of Ward.',
+ ok:'The tree exists, and where to cut it is your decision.',
+ start:'The cut finds the true groups. Try the other rules as well: if all agree, the groups are probably real.',
+ rules:[
+  ['Size of the largest group',(v,p,m)=>/^Nearest/.test(p.l)&&p.k>1&&v>0.9*p.n,'Nearly everything is in one group and a few single points are left over. Nearest points form chains, and a few points in between are enough to glue groups together.'],
+  ['Agreement with nearest points',(v,p,m)=>/moons|Rings/.test(p.d)&&v>m['Agreement with the rule of Ward']+0.3,'For this shape nearest points are far better than the rule of Ward. They follow the chain, while Ward looks for compact groups.'],
+  ['Best cut by the largest step',(v,p)=>parseInt(v)!==p.k,'The longest step in the tree suggests another number of groups. A long step means that two rather different groups had to be joined.'],
+  ['Agreement with the true groups (1 = perfect)',v=>v>0.95,'The cut finds the true groups. Try the other rules as well: if all agree, the groups are probably real.']]});
+
+M('density-clustering',{page:'ml_unsup',
+ try:'make the radius a little smaller and then larger, and count the groups.',
+ ok:'The dense regions are found, with a few points left in doubt.',
+ start:'Some lonely points happen to lie close to a crowd and were taken in. By their place alone they cannot be told apart.',
+ rules:[
+  ['Groups found',v=>v===0,'No region is dense enough, so every point is lonely. The radius is too small or too many neighbours are demanded.'],
+  ['Groups found',(v,p,m)=>v===1&&m['Points without a group (%)']<40,'All groups have merged into one, because the radius reaches across the gaps.'],
+  ['Points without a group (%)',(v,p,m)=>v>40&&m['Groups found']>0,'More than four points in ten belong to no group. That is too many to be real loners, so enlarge the radius.'],
+  ['Agreement with the truth (1 = perfect)',v=>v>0.95,'The groups are found with their true shape, and nobody had to say how many there are.'],
+  ['Lonely points wrongly put into groups',(v,p)=>p.o>0&&v>0.25*p.o&&v>0,'Some lonely points happen to lie close to a crowd and were taken in. By their place alone they cannot be told apart.']]});
+
+M('spectral-clustering',{page:'ml_unsup',
+ try:'widen the reach until the islands grow together.',
+ ok:'The network shows islands, though some bridges connect them.',
+ start:'The islands of the network are the true groups, while plain k-means fails on this shape. What counts is who is connected to whom.',
+ rules:[
+  ['Agreement with the true groups (1 = perfect)',(v,p,m)=>v>0.95&&m['Same for k-means on the points']<0.7,'The islands of the network are the true groups, while plain k-means fails on this shape. What counts is who is connected to whom.'],
+  ['Mean number of strong connections',(v,p)=>v>0.4*p.n,'Every point is strongly connected to a large part of all others. The shape is lost in such a network, so shorten the reach.'],
+  ['Mean number of strong connections',v=>v<2,'The connections are so short that few points have any strong neighbour. The network is close to falling apart into many pieces.'],
+  ['Second eigenvalue',v=>v>0.1,'The second eigenvalue is large, so the network holds together well. There is no natural place to cut it.'],
+  ['Agreement with the true groups (1 = perfect)',v=>v<0.5,'The groups found are not the true ones. Change the reach before you change the method.']]});
+
+M('kernel-pca',{page:'ml_unsup',
+ try:'use the straight kernel and see that no component separates the ring.',
+ ok:'Some curved coordinate separates the groups in part.',
+ start:'The component that separates the groups is not the first one. The method sorts by variance and knows nothing about your groups.',
+ rules:[
+  ['Best cut along it, correct (%)',(v,p)=>/^Straight/.test(p.k)&&!/clouds/.test(p.d)&&v<95,'Straight components only turn the picture. A curved structure stays curved, so no cut along them can separate it well.'],
+  ['Component that separates best (of the first 8)',(v,p)=>/^(Gaussian|Square)/.test(p.k)&&v>1,'The component that separates the groups is not the first one. The method sorts by variance and knows nothing about your groups.'],
+  ['Best cut along it, correct (%)',(v,p,m)=>v>95&&m['Best cut along x or y, correct (%)']<90,'One curved coordinate separates what no single axis could. The kernel did this without ever computing the extra dimensions.'],
+  ['Components with more than 1 % of the variance',v=>v>25,'The variance is spread over very many components. The kernel is so narrow that every point is its own direction.']]});
+
+M('t-sne',{page:'ml_unsup',
+ try:'choose one cloud without groups and a perplexity of 3.',
+ ok:'The map keeps part of the neighbours, so read it with care.',
+ start:'The map keeps clearly more neighbours than two principal components. Trust who is next to whom, and not the size of the gaps.',
+ rules:[
+  ['Neighbours that count',(v,p)=>/^One/.test(p.d)&&v<10,'There are no groups in these data, so any islands on the map are an invention of the method. Always try a larger number of neighbours.'],
+  ['Of 10 true neighbours kept on the map (%)',(v,p,m)=>p.t<150,'The map is not finished yet. Give it more steps before you look for a structure.'],
+  ['Of 10 true neighbours kept on the map (%)',(v,p,m)=>p.t>=150&&v>m['Same with two principal components (%)']+10,'The map keeps clearly more neighbours than two principal components. Trust who is next to whom, and not the size of the gaps.'],
+  ['Correlation of map and true distances',v=>v<0.5,'Distances on the map have little to do with the true ones. Two far islands need not be more different than two near ones.']]});
+
+M('unmixing-spectra',{page:'ml_unsup',
+ try:'lower the purest mixture to 50 % and see the spectra mix.',
+ ok:'The spectra are found roughly, with some mixing left.',
+ start:'All pure spectra were found without any reference. Nearly pure mixtures, or bands that only one substance has, make this possible.',
+ rules:[
+  ['Remaining error (% of the largest signal)',(v,p)=>p.k<p.g&&v>1.5*p.s,'The remaining error is larger than the noise, so a component is missing.'],
+  ['Mean similarity',(v,p)=>p.k>p.g,'There are more components than substances. The extra ones split a real spectrum or describe noise, and the smaller error proves nothing.'],
+  ['Similarity of the worst found spectrum (1 = equal)',(v,p)=>p.k===p.g&&v>0.99,'All pure spectra were found without any reference. Nearly pure mixtures, or bands that only one substance has, make this possible.'],
+  ['Similarity of the worst found spectrum (1 = equal)',(v,p)=>p.k===p.g&&v<0.95,'At least one spectrum contains parts of another, although the fit may look perfect. Without nearly pure mixtures the answer is not unique.'],
+  ['Purest mixture in the data (%)',(v,p,m)=>p.k===p.g&&v<65&&m['Similarity of the worst found spectrum (1 = equal)']<=0.99,'No mixture is close to a pure substance. Measure one that is, that helps more than many further mixtures.']]});
+
+M('independent-components',{page:'ml_unsup',
+ try:'give both sources bell-shaped noise and see the method fail.',
+ ok:'The sources come apart only in part.',
+ start:'Both sources are recovered almost perfectly, though nobody told the method how they were mixed. The independent components are clearly better than the principal ones, which only remove the correlation and leave the rotation open.',
+ rules:[
+  ['Can it work?',v=>/^no/.test(v),'Both sources are bell-shaped, so every rotation of the mixture looks the same. No amount of data can help.'],
+  ['Correlation of source 1 with its estimate',(v,p,m)=>v>0.98&&m['Correlation of source 2 with its estimate']>0.98,'Both sources are recovered almost perfectly, though nobody told the method how they were mixed.'],
+  ['Correlation of source 1 with its estimate',(v,p,m)=>/^yes/.test(m['Can it work?'])&&v>m['Principal components, source 1']+0.1,'The independent components are clearly better than the principal ones, which only remove the correlation and leave the rotation open.'],
+  ['Correlation of source 1 with its estimate',(v,p,m)=>p.s>=0.3&&/^yes/.test(m['Can it work?']),'The microphones are noisy, and unmixing cannot remove noise that belongs to neither source.']]});
+
+M('outlier-detection',{page:'ml_unsup',
+ try:'add many strange points and switch to the robust centre and scatter.',
+ ok:'Most strange points are found, and few normal ones are blamed.',
+ start:'Each feature alone looks normal, and only the combination is strange. That is why distances must be measured in units of the joint scatter. The strange points have changed the estimated correlation a great deal. Look at the points before you quote this number.',
+ rules:[
+  ['Strange points found (%)',(v,p,m)=>p.o>0&&v<60&&(p.x*p.x-2*p.c*p.x*p.y+p.y*p.y)/(1-p.c*p.c)<=1.5*m['Limit for the squared distance'],'These points lie inside the normal scatter or close to its edge. Seen from the data alone they are not strange, so no method can pick them out safely.'],
+  ['Strange points found (%)',(v,p,m)=>/^All/.test(p.m)&&p.o>0&&v<60&&(p.x*p.x-2*p.c*p.x*p.y+p.y*p.y)/(1-p.c*p.c)>1.5*m['Limit for the squared distance'],'The strange points hide themselves: they have pulled the centre and widened the scatter with which they are judged. Use the robust estimate.'],
+  ['Strange points found (%)',(v,p,m)=>p.o>0&&v>m['Strange points found by looking at each feature alone (%)']+30,'Each feature alone looks normal, and only the combination is strange. That is why distances must be measured in units of the joint scatter.'],
+  ['Normal points flagged (%)',(v,p)=>v>2*p.a&&v>3,'More normal points are flagged than you asked for. The estimated scatter is too small.'],
+  ['Correlation estimated',(v,p)=>Math.abs(v-p.c)>0.2,'The strange points have changed the estimated correlation a great deal. Look at the points before you quote this number.'],
+  ['Strange points found (%)',(v,p)=>p.o===0,'There are no strange points here, so every alarm is a false one. With many samples some alarms are normal.']]});
+
+M('self-organizing-map',{page:'ml_unsup',
+ try:'start with a very short reach and look for folds in the net.',
+ ok:'The net covers the data, with small faults left.',
+ start:'Neighbours in the data are neighbours in the net, so the map can be read like a real one.',
+ rules:[
+  ['Points whose two best nodes are no neighbours (%)',v=>v>15,'The net is folded: points that belong together sit in distant parts of it. Start with a wider reach, because folds do not go away later.'],
+  ['Mean distance of a point to its node',(v,p,m)=>v>0.7*m['At the start'],'The net has hardly moved yet. Show it more points.'],
+  ['Nodes without a point',(v,p)=>/^(Ring|Two)/.test(p.d)&&v>0.15*p.g*p.g,'Some nodes hang in the empty space between the data. A flat net cannot tear, so it has to bridge the gap.'],
+  ['Points whose two best nodes are no neighbours (%)',v=>v<3,'Neighbours in the data are neighbours in the net, so the map can be read like a real one.']]});
+
+M('curve-from-neurons',{page:'ml_nets',
+ try:'use two neurons, then twenty, and compare the largest error.',
+ ok:'The network follows the main shape and misses details.',
+ start:'The network follows the main shape and misses details.',
+ rules:[
+  ['Error after training (RMS)',(v,p,m)=>v>0.3*m['Spread of the curve'],'The network misses most of the curve. It has too few bends or too few training steps.'],
+  ['Error after training (RMS)',(v,p,m)=>v<0.03*m['Spread of the curve'],'The curve is matched very closely inside the range. Outside it, the network was never told what to do.'],
+  ['Largest error',(v,p,m)=>/^Step/.test(p.f)&&v>0.3*m['Spread of the curve'],'The largest error sits at the jump. Smooth bends can only approach a step, so that spot stays hard.'],
+  ['Numbers in the network',(v,p)=>p.h>25,'So many neurons are more than this curve needs. Extra ones make the training easier rather than the result better.']]});
+
+M('backpropagation',{page:'ml_nets',
+ try:'raise the learning rate and see one step overshoot the target.',
+ ok:'One step has moved the output towards the target.',
+ start:'One step has removed most of the error for this one sample. With many samples such large steps would pull in all directions.',
+ rules:[
+  ['Error after one step',(v,p,m)=>v>m['Error: half of the squared difference'],'The step was too long: the error is larger than before. The slope is only right close to where it was measured.'],
+  ['Slope for the first weight',(v,p)=>v===0&&p.a==='relu','This weight has slope zero, because its neuron is switched off. With relu such a neuron learns nothing from this sample.'],
+  ['Error after one step',(v,p,m)=>v<0.2*m['Error: half of the squared difference'],'One step has removed most of the error for this one sample. With many samples such large steps would pull in all directions.'],
+  ['Error: half of the squared difference',v=>v<0.001,'The output is already on target, so there is no blame to pass back and all slopes are small.']]});
+
+M('small-batches',{page:'ml_nets',
+ try:'double the batch and the learning rate together and compare the floor.',
+ ok:'The start is over, and the noise of the small batches now sets the error.',
+ start:'The error hovers at the floor given by rate and batch. More steps of the same kind will not lower it.',
+ rules:[
+  ['Floor by theory, constant rate',(v,p)=>p.s===0,'All data are equal here, so a batch of one says as much as the whole set. Without noise there is no floor.'],
+  ['Steps to fall to one tenth at the start',(v,p)=>v>p.t/2,'The learning rate is so small that the start still shows. Use a larger one first and lower it later.'],
+  ['Mean extra error at the end',(v,p,m)=>/^Falls/.test(p.d)&&p.s>0&&v<0.5*m['Floor by theory, constant rate'],'Lowering the rate step by step has taken the error far below the floor of a constant one. The noise averages out.'],
+  ['Floor by theory, constant rate',(v,p)=>/^Constant/.test(p.d)&&p.s>0&&p.l>0.5,'With such a large rate the error hovers high above the minimum. Quick at the start, restless at the end.'],
+  ['Mean extra error at the end',(v,p,m)=>/^Constant/.test(p.d)&&p.s>0&&v<2*m['Floor by theory, constant rate']&&v>0.5*m['Floor by theory, constant rate'],'The error hovers at the floor given by rate and batch. More steps of the same kind will not lower it.']]});
+
+M('learning-rate',{page:'ml_nets',
+ try:'choose momentum and raise the learning rate to its limit.',
+ ok:'The training works, though another rate in the list would do better.',
+ start:'Your rate is more than thirty times below the best one in the list. The method works, it just crawls.',
+ rules:[
+  ['Error after training',(v,p,m)=>v>m['Error at the start'],'The error is larger than before the training. The steps jump across the valley and climb the other side, so go down by a factor of ten.'],
+  ['Error after training',(v,p,m)=>v>0.8*m['Error at the start']&&v<=m['Error at the start'],'Hardly anything has been learned. The steps are too small for this number of them, or so large that they jump about.'],
+  ['Largest stable plain step there, 2 / curvature',(v,p,m)=>/^Plain/.test(p.o)&&10**p.l>v&&m['Error after training']<=m['Error at the start'],'The step is above the limit of the starting point, and the training survived. It has moved to a flatter place, where larger steps are allowed.'],
+  ['Best learning rate in the list (log₁₀)',(v,p)=>p.l<v-1.5,'Your rate is more than thirty times below the best one in the list. The method works, it just crawls.'],
+  ['Best learning rate in the list (log₁₀)',(v,p)=>Math.abs(p.l-v)<=0.3,'You are close to the best rate, which usually lies not far below the one that explodes.']]});
+
+M('starting-weights',{page:'ml_nets',
+ try:'change the size of the weights by 20 % and look at the end of a deep network.',
+ ok:'The signal arrives with a reasonable size.',
+ start:'Each layer passes the signal on with almost the same size. This is what the recommended start is made for.',
+ rules:[
+  ['Signal at the end / at the start (log₁₀)',v=>v>3,'The signal has grown more than a thousandfold on its way. The weights are a little too large, and every layer multiplies again.'],
+  ['Signal at the end / at the start (log₁₀)',v=>v<-3,'The signal has shrunk to less than a thousandth. The last layers see almost nothing of the input.'],
+  ['Slope at the first layer / at the last (log₁₀)',v=>v<-3,'The slope dies on its way back, so the first layers hardly learn.'],
+  ['Expected for very wide layers (log₁₀)',(v,p,m)=>p.h<=16&&Math.abs(m['Signal at the end / at the start (log₁₀)']-v)>1,'With so few neurons per layer chance plays a large part. The rule for the size of the weights holds for wide layers.'],
+  ['Factor per layer, signal',v=>Math.abs(v-1)<0.06,'Each layer passes the signal on with almost the same size. This is what the recommended start is made for.']]});
+
+M('hidden-layers',{page:'ml_nets',
+ try:'remove all hidden layers and see what one straight border can do.',
+ ok:'The network has folded the plane well enough to separate most points.',
+ start:'The network has unrolled the data, so a straight border in the last layer is enough. Look at the first plot to see it.',
+ rules:[
+  ['Error on new points (%)',(v,p)=>p.L===0&&!/clouds/.test(p.d),'Without a hidden layer there is only one straight border. It cannot follow this shape, however long you train.'],
+  ['Error on new points (%)',(v,p)=>p.L>0&&v>20,'The folds are not finished. Try more training steps, more neurons or one more layer.'],
+  ['Error on the training points (%)',(v,p,m)=>v<2&&m['Error on new points (%)']>v+8,'The training points are nearly perfect and the new ones are not. The network has bent its border around the noise.'],
+  ['Error on new points (%)',(v,p)=>p.L>0&&v<3,'The network has unrolled the data, so a straight border in the last layer is enough. Look at the first plot to see it.']]});
+
+M('when-to-stop',{page:'ml_nets',
+ try:'give it 100 training points and see whether stopping early still matters.',
+ ok:'Stopping early would bring a small gain.',
+ start:'The network went on too long and learned the noise. Keep the weights from the best moment. The training error is well below the noise. That is only possible by learning the noise of these points.',
+ rules:[
+  ['Error on new data at the end',(v,p,m)=>v>1.2*m['Error on new data when stopped there (RMS)'],'The network went on too long and learned the noise. Keep the weights from the best moment.'],
+  ['Error on new data at the end',(v,p,m)=>v<1.05*m['Error on new data when stopped there (RMS)'],'Going on did no harm here. With enough data or some weight decay there is little left to be spoiled.'],
+  ['Training error at the end',(v,p)=>p.s>0&&v<0.7*p.s,'The training error is well below the noise. That is only possible by learning the noise of these points.'],
+  ['Best moment to stop (step)',(v,p)=>v>0.9*p.t,'The error on new data was still falling at the end, so the network is not trained enough yet.']]});
+
+M('skip-connections',{page:'ml_nets',
+ try:'go to 40 layers and compare the training with and without short cuts.',
+ ok:'Short cuts help a little at this depth.',
+ start:'With short cuts the same network learns far better. Each layer only has to add a small correction.',
+ rules:[
+  ['Error after training, without',(v,p,m)=>p.t>0&&v>3*m['Error after training, with short cuts (RMS)'],'With short cuts the same network learns far better. Each layer only has to add a small correction.'],
+  ['Same, without (log₁₀)',v=>v<-3,'Without short cuts the slope is more than a thousand times smaller at the first layer. The early layers stand still while the last ones learn.'],
+  ['Error after training, with short cuts (RMS)',(v,p)=>p.t===0,'Nothing has been trained yet. Look at the slopes: they already show which network will be easy to train.'],
+  ['Error after training, without',(v,p,m)=>p.t>0&&v<=1.2*m['Error after training, with short cuts (RMS)'],'Here the short cuts are not needed. They pay off when the network is deep or the weights are badly chosen.']]});
+
+M('image-filters',{page:'ml_nets',
+ try:'use only 10 pixels as examples, first without noise and then with it.',
+ ok:'The nine weights are found roughly.',
+ start:'The filter has been found from examples alone. The same nine numbers serve the whole picture, so few pixels are enough.',
+ rules:[
+  ['Weights in the filter',(v,p)=>p.n<v,'There are fewer examples than weights, so many filters would fit them equally well.'],
+  ['Error of the learned weights (RMS)',(v,p)=>p.n>=9&&v<0.1,'The filter has been found from examples alone. The same nine numbers serve the whole picture, so few pixels are enough.'],
+  ['Error of the learned weights (RMS)',(v,p)=>p.n>=9&&v>0.5,'The weights are still far off. The examples are noisy or show little variety, so use more of them.'],
+  ['Sum of the true weights',(v,p)=>Math.abs(v)<1e-9&&p.x!==0,'The weights add up to zero, so even areas give nothing and only edges answer. Shifting the picture simply shifts the answer.']]});
+
+M('autoencoder',{page:'ml_nets',
+ try:'choose the closed ring and look for the place where it is cut open.',
+ ok:'The network has found part of the curve behind the data.',
+ start:'The network bends its line along the data, while a principal component stays straight. One number per sample is enough here.',
+ rules:[
+  ['Error of the rebuilt points (RMS)',(v,p)=>/^Closed/.test(p.d),'A ring has no beginning and no end, so one number cannot describe it without a jump. Somewhere neighbours are torn apart.'],
+  ['Error of the rebuilt points (RMS)',(v,p,m)=>/^(Arc|S)/.test(p.d)&&v<0.5*m['Same for one principal component'],'The network bends its line along the data, while a principal component stays straight. One number per sample is enough here.'],
+  ['Error of the rebuilt points (RMS)',(v,p,m)=>/^Straight/.test(p.d)&&v>0.9*m['Same for one principal component'],'The data lie on a straight line, so a principal component does the same job at once. A network brings nothing extra.'],
+  ['Order along the curve kept (rank correlation)',(v,p)=>!/^Closed/.test(p.d)&&Math.abs(v)<0.9,'The number in the middle does not run steadily along the curve. The network has found a fold and not the right coordinate.']]});
+
+M('recurrent-memory',{page:'ml_nets',
+ try:'raise the strength of the loops towards 1 and watch the memory grow.',
+ ok:'The network remembers the recent past and forgets the rest.',
+ start:'The network uses most of the memory that its neurons allow. A linear network can come close to that limit, but never beyond it.',
+ rules:[
+  ['State of the network',v=>v==='explodes','The loops amplify every signal, so the state grows without limit and the memory is lost.'],
+  ['State of the network',v=>/^may/.test(v),'The loops are strong enough for activity of their own. Such a network can drown the input in its own rhythm.'],
+  ['Memory capacity (sum over all delays)',(v,p,m)=>v>0.7*m['Upper limit: number of neurons'],'The network uses most of the memory that its neurons allow. A linear network can come close to that limit, but never beyond it.'],
+  ['Memory capacity (sum over all delays)',(v,p,m)=>m['State of the network']==='stable'&&v<0.3*m['Upper limit: number of neurons'],'Only a small part of the possible memory is used. Weak loops, strong bending or noise make the past fade.'],
+  ['Slope left after 20 steps back, linear estimate (log₁₀)',v=>v<-3,'After twenty steps back less than a thousandth of the slope is left. Training could not teach this network anything about so distant a past.']]});
+
+M('attention',{page:'ml_nets',
+ try:'raise the sharpness and see the attention settle on one place.',
+ ok:'The attention points to the right places and still spreads over others.',
+ start:'The right partner always wins, but the others still mix into the answer. A sharper comparison would separate them.',
+ rules:[
+  ['Correct partner gets the most (%)',v=>v<80,'The attention often goes to the wrong place. The labels are too noisy, or the vectors too short to be told apart.'],
+  ['Attention on the right partner, mean (%)',v=>v>95,'Nearly all attention is on the right partner, so its content is copied almost unchanged. The distance in the sequence does not matter.'],
+  ['Mean number of places looked at',(v,p)=>v>0.6*p.L,'The attention is spread over most of the sequence. The result is an average of everything and says little about the partner.'],
+  ['Correct partner gets the most (%)',(v,p,m)=>v>=99&&m['Attention on the right partner, mean (%)']<80,'The right partner always wins, but the others still mix into the answer. A sharper comparison would separate them.']]});
+
+M('equation-discovery',{page:'ml_physics',
+ try:'raise the noise and see when a wrong term enters the equation.',
+ ok:'The equations come close to the truth, with errors that show in the path.',
+ start:'The equation was found from data alone, and its path follows the measurement closely. You could now ask it about starts that were never measured.',
+ rules:[
+  ['Error of the path simulated with it (RMS)',v=>!(v<0.5),'The found equation leads to another motion. A wrong or missing term may look harmless in the slopes and still ruin the path.'],
+  ['Error of the slopes (RMS)',(v,p)=>/^Smoothed/.test(p.d)&&v>0.2,'The slopes are poor, since taking differences magnifies the noise. This is the weak point of the method, so smooth or measure more finely.'],
+  ['Error of the path simulated with it (RMS)',v=>v<0.05,'The equation was found from data alone, and its path follows the measurement closely. You could now ask it about starts that were never measured.'],
+  ['Terms kept for the second',(v,p)=>/^Pend/.test(p.sys)&&p.l<0.005&&v>1,'The price for a new term is very low, so terms have come in that are not in the true equation. Ask for a larger gain.']]});
+
+M('physics-informed-network',{page:'ml_physics',
+ try:'give the equation a very large weight and look at the boundary.',
+ ok:'The network obeys the equation roughly and follows the solution.',
+ start:'The network obeys the equation roughly and follows the solution.',
+ rules:[
+  ['Error at the boundary',(v,p)=>p.w>=20&&v>0.05,'The equation is obeyed and the start is wrong, so this is the solution of another problem. Give the boundary more weight.'],
+  ['Error against the exact solution (RMS)',v=>v>0.3,'This is not the solution yet. Look at the loss: training such a network is slow, and it can rest at a curve that is simply flat.'],
+  ['Error against the exact solution (RMS)',v=>v<0.02,'The network has solved the equation without a single measurement. An ordinary solver would be much faster here; the strength lies in awkward shapes and unknown parameters.'],
+  ['How badly the equation is broken (RMS)',(v,p)=>p.w<=0.1&&v>0.1,'The boundary fits, but the equation has too little weight and is broken in between.']]});
+
+M('reservoir-computing',{page:'ml_physics',
+ try:'use only 50 neurons and see how soon the forecast leaves the truth.',
+ ok:'The forecast holds for a while and then parts from the truth.',
+ start:'One step ahead looks almost perfect, and the free run still goes astray. In chaos every small error grows, so always judge a model by its free run.',
+ rules:[
+  ['Same in Lyapunov times',v=>v>6,'The forecast holds for more than six Lyapunov times. By then a starting error has grown several hundredfold, so few methods do better.'],
+  ['Same in Lyapunov times',v=>v<1,'The forecast fails within one Lyapunov time. The reservoir is too small or badly tuned for this signal.'],
+  ['Error one step ahead (RMS, scaled)',(v,p,m)=>num(v)<1e-3&&m['Same in Lyapunov times']<8,'One step ahead looks almost perfect, and the free run still goes astray. In chaos every small error grows, so always judge a model by its free run.'],
+  ['Trained numbers',(v,p)=>p.t<v/2,'There are few training steps for so many trained numbers. The penalty has to keep the readout calm.']]});
+
+M('modes-from-snapshots',{page:'ml_physics',
+ try:'bring the two frequencies close together and see if both are still found.',
+ ok:'The patterns are found, with some error in their numbers.',
+ start:'The growth rate is less certain than the frequency. Noise makes patterns look as if they faded faster than they do. The rebuilt film is closer to the measured one than the noise itself. A part of the noise has been taken along.',
+ rules:[
+  ['Frequency found near the second',(v,p)=>Math.abs(v-p.f2)>0.1||Math.abs(v-p.f2)>0.1*p.f2,'The second frequency is off. It lies close to the first one, turns too slowly for this film, fades too soon or drowns in the noise.'],
+  ['Growth rate of the second pattern found',(v,p)=>p.g-v>0.05,'The growth rate is less certain than the frequency. Noise makes patterns look as if they faded faster than they do.'],
+  ['True growth rate',v=>v>0,'The second pattern grows, so it will rule the picture sooner or later. In a real flow this is the early sign of an instability.'],
+  ['Error of the reconstruction (RMS)',(v,p)=>p.s>0&&v<p.s,'The rebuilt film is closer to the measured one than the noise itself. A part of the noise has been taken along.'],
+  ['Frequency found near the first',(v,p,m)=>Math.abs(v-p.f1)<0.01&&Math.abs(m['Frequency found near the second']-p.f2)<0.01,'Both frequencies are right to within 0.01. The film alone was enough, without any equation of motion.']]});
+
+M('hopfield-memory',{page:'ml_physics',
+ try:'store more and more patterns until the memory breaks down.',
+ ok:'The network recalls part of what it has stored.',
+ start:'Every damaged picture was repaired. The network finds a memory by its content, from a part of it. The energy has fallen from the damaged picture to a valley. No step can raise it, so the network always comes to rest.',
+ rules:[
+  ['Patterns found again (%)',(v,p)=>p.f>=45&&v<90,'So many pixels are flipped that the question hardly resembles the pattern. At one half nothing is left to recognise.'],
+  ['Patterns found again (%)',(v,p,m)=>v<50&&p.f<45&&m['Patterns per neuron']>0.138,'The memory is overloaded and falls into mixtures that nobody stored. It does not lose one picture after the other, it breaks down as a whole.'],
+  ['Patterns found again (%)',(v,p)=>v===100&&p.f>=10,'Every damaged picture was repaired. The network finds a memory by its content, from a part of it.'],
+  ['Energy at the end',(v,p,m)=>v<m['Energy at the start']-0.5&&p.f<45,'The energy has fallen from the damaged picture to a valley. No step can raise it, so the network always comes to rest.']]});
+
+M('boltzmann-machine',{page:'ml_physics',
+ try:'show it only 50 samples and compare the coupling with the true one.',
+ ok:'The machine is close to the statistics of its samples.',
+ start:'The machine has found the coupling from samples alone. It only had to match two averages.',
+ rules:[
+  ['Coupling found',(v,p,m)=>Math.abs(v-m['Best possible from these samples: coupling'])>0.05,'The machine has not finished learning, since it is still away from the best values for these samples. Give it more steps.'],
+  ['Coupling found',(v,p,m)=>Math.abs(v-m['Best possible from these samples: coupling'])<=0.05&&Math.abs(v-p.J)>0.1,'The machine has learned its samples perfectly, and they are not quite the truth. Only more samples can improve this.'],
+  ['Coupling found',(v,p,m)=>Math.abs(v-m['Best possible from these samples: coupling'])<=0.05&&Math.abs(v-p.J)<=0.05,'The machine has found the coupling from samples alone. It only had to match two averages.'],
+  ['Mismatch of the distributions (KL, bits)',v=>v>0.1,'The machine still produces clearly different samples from those of the real system.']]});
+
+M('diffusion-model',{page:'ml_physics',
+ try:'use only 5 noise steps and see what the samples lose.',
+ ok:'The samples resemble the data and are still blurred.',
+ start:'The samples are about as close to the data as one half of the data to the other. By this measure they cannot be told apart.',
+ rules:[
+  ['Distance of the two sets of points (energy distance)',(v,p,m)=>v>2.2*m['Same between two halves of the data'],'The samples are clearly different from the data. More noise steps or a longer training would help.'],
+  ['Distance of the two sets of points (energy distance)',(v,p,m)=>v<1.5*m['Same between two halves of the data'],'The samples are about as close to the data as one half of the data to the other. By this measure they cannot be told apart.'],
+  ['Mean distance of a sample to the nearest data point',v=>v>0.1,'Many samples lie in places where no data are. The network has learned the rough form and not the edge.'],
+  ['Noise steps',v=>v<10,'With so few steps each one has to remove a lot of noise at once. Small steps are easier to learn.']]});
+
+M('neural-quantum-state',{page:'ml_physics',
+ try:'use a single hidden neuron and compare the energy with the exact one.',
+ ok:'The network is close to the ground state and still a little above it.',
+ start:'The network holds almost exactly the ground state, and only the energy has guided it.',
+ rules:[
+  ['Overlap with the exact state',v=>v<0.9,'This is not the ground state yet. The network has too few neurons, too few steps or a poor learning rate.'],
+  ['Overlap with the exact state',v=>v>0.999,'The network holds almost exactly the ground state, and only the energy has guided it.'],
+  ['Overlap with the exact state',(v,p,m)=>v<0.99&&num(m['Difference per spin'])<0.01,'The energy is already very good while the state is less so. An error in the state enters the energy only as its square.'],
+  ['Numbers in the network',(v,p,m)=>v>=m['Numbers in the exact state'],'The network has as many numbers as the exact state, so nothing is saved. The advantage begins with more spins.']]});
+
+M('learned-control',{page:'ml_physics',
+ try:'give the learner 200 rounds and see how far the pulse improves.',
+ ok:'The learned pulse is better than the simple one and not yet perfect.',
+ start:'There is room for improvement. The error usually keeps falling with more rounds, quickly at first and then slowly.',
+ rules:[
+  ['Best transfer reached (%)',(v,p)=>v>99&&Math.abs(p.d)>=0.3,'The spin is turned almost completely. The learner was never told about the detuning; it only saw the results of its trials.'],
+  ['Best transfer reached (%)',(v,p,m)=>v<m['Transfer of a simple square pulse (%)'],'The learned pulse is still worse than the simple one. Give it more rounds or larger changes.'],
+  ['Transfer of a simple square pulse (%)',v=>v>99,'Without detuning the simple pulse is already perfect. There is nothing to learn here.'],
+  ['Noise of each readout',(v,p,m)=>v>0.1&&m['Best transfer reached (%)']<95,'The readout is so noisy that good and bad trials are hard to tell apart. More trials per round average it out.'],
+  ['Error left (%)',(v,p)=>v>5&&v<=60&&p.t<=80,'There is room for improvement. The error usually keeps falling with more rounds, quickly at first and then slowly.']]});
+
+M('learning-phase-transition',{page:'ml_physics',
+ try:'use a very small lattice and see how the answers blur.',
+ ok:'The network hesitates close to the true critical temperature.',
+ start:'The crossing lies within five per cent of the exact value, although the network was trained without a single configuration from that region. Far from the transition the answers are nearly always right, and close to it they are not. That is where cold and hot really look alike.',
+ rules:[
+  ['Difference (%)',v=>typeof v==='number'&&v>5,'The crossing is more than five per cent off. On a small lattice the patches are as large as the system even above the transition, so it looks ordered for too long.'],
+  ['Difference (%)',v=>typeof v==='number'&&v<=5,'The crossing lies within five per cent of the exact value, although the network was trained without a single configuration from that region.'],
+  ['Correct answers away from the transition (%)',(v,p,m)=>v>98&&m['Correct answers, all temperatures (%)']<95,'Far from the transition the answers are nearly always right, and close to it they are not. That is where cold and hot really look alike.']]});
+
+M('spectrum-to-parameters',{page:'ml_physics',
+ try:'make the line width larger than the coupling and compare with the fit.',
+ ok:'The network reads the spectrum roughly, in a moment.',
+ start:'The network reads the coupling to within half a megahertz. It gives no warning for a line shape that it has never seen, so check some spectra by a fit.',
+ rules:[
+  ['Coupling read off (MHz)',(v,p)=>Math.abs(v-p.g)>2,'The coupling is off by more than 2 MHz. The splitting is hidden under the line width or the noise, or the network saw few such spectra.'],
+  ['True coupling (MHz)',(v,p)=>v<p.w,'The splitting is smaller than the line width, so the two lines form one. Coupling and width can then hardly be told apart, by any method.'],
+  ['Mean error of the coupling on 300 spectra (MHz)',v=>v>1.5,'On average the network misses the coupling by more than 1.5 MHz. More training spectra and more steps help most.'],
+  ['Coupling read off (MHz)',(v,p)=>Math.abs(v-p.g)<=0.5&&p.g>=p.w,'The network reads the coupling to within half a megahertz. It gives no warning for a line shape that it has never seen, so check some spectra by a fit.']]});
+
+M('structure-and-boiling-point',{page:'ml_molecules',
+ try:'use the number of carbons only and look at the isomers of heptane.',
+ ok:'The shape of the skeleton explains most of the boiling points.',
+ start:'New molecules come out clearly worse than the known ones. With 29 molecules every further number is a risk, so quote the cross-validated error. The R² is close to one and the isomers are still several degrees off. The range from methane upwards is so wide that it flatters every model.',
+ rules:[
+  ['Error within the heptanes (RMS, °C)',(v,p)=>p.f==='Carbons only','All heptanes have seven carbons, so this model gives them the same boiling point. The differences between isomers need numbers for the shape.'],
+  ['Error in cross-validation (RMS, °C)',(v,p,m)=>v>1.4*m['Error on the known molecules (RMS, °C)'],'New molecules come out clearly worse than the known ones. With 29 molecules every further number is a risk, so quote the cross-validated error.'],
+  ['Quality R² in cross-validation',(v,p,m)=>v>0.98&&m['Error within the heptanes (RMS, °C)']>4,'The R² is close to one and the isomers are still several degrees off. The range from methane upwards is so wide that it flatters every model.'],
+  ['Error in cross-validation (RMS, °C)',v=>v>15,'The error is large: the penalty has flattened the model or a needed number is missing.']]});
+
+M('molecular-fingerprints',{page:'ml_molecules',
+ try:'shorten the fingerprint to 16 bits and see how many pairs are suddenly alike.',
+ ok:'The fingerprint sorts most pairs sensibly, though it does not count how often a piece occurs.',
+ start:'The fingerprint sorts most pairs sensibly, though it does not count how often a piece occurs.',
+ rules:[
+  ['Pieces lost because two share a bit (%)',v=>v>12,'The fingerprint is so short that different pieces share a bit. Molecules then look more alike than they are.'],
+  ['Pairs called alike (%)',v=>v>80,'Most pairs are called alike, so the word has lost its meaning. Raise the limit, use a longer fingerprint or larger pieces.'],
+  ['Pieces lost because two share a bit (%)',v=>v<3,'Hardly any two pieces share a bit, so the similarity is close to the true one.'],
+  ['Pairs called alike (%)',(v,p)=>p.R>=3&&v<15,'Large pieces are rarely shared, so only close relatives count as alike. This suits a search for near copies and hides more distant relatives.']]});
+
+M('coulomb-matrix',{page:'ml_molecules',
+ try:'compare the matrix as written down with its eigenvalues.',
+ ok:'The numbers hardly depend on how the molecule was written down.',
+ start:'The same molecule gives other numbers as soon as its atoms are renumbered. The model would have to learn every order by itself. Renumbering the atoms ruins the prediction, although the molecules are the same. A good test uses atoms in random order.',
+ rules:[
+  ['Change when the atoms are renumbered (%)',v=>v>5,'The same molecule gives other numbers as soon as its atoms are renumbered. The model would have to learn every order by itself.'],
+  ['Quality R² when their atoms are renumbered',(v,p,m)=>v<m['Quality R² on new molecules']-0.2,'Renumbering the atoms ruins the prediction, although the molecules are the same. A good test uses atoms in random order.'],
+  ['Change when the atoms are renumbered (%)',(v,p)=>/^Eigen/.test(p.f)&&v<1e-6,'The eigenvalues do not care about the order at all. The price is that fewer numbers remain, and different molecules can share them.'],
+  ['Quality R² on new molecules',v=>v<0.4,'The energies of new molecules are predicted poorly. The model needs more molecules or a better description.']]});
+
+M('local-environments',{page:'ml_molecules',
+ try:'shorten the cut-off to 2 and see how much of the energy is lost.',
+ ok:'The atoms see enough of their surroundings for a fair energy.',
+ start:'The model works for a structure of twice the size as well, because it adds up atoms. It never learned a fixed number of them.',
+ rules:[
+  ['Quality R²',v=>v<0.7,'The description misses an important part of the energy. The atoms see too short a distance, or the functions are too few or too narrow.'],
+  ['Error for a structure of twice the size, per atom',(v,p,m)=>v<2*m['Error per atom'],'The model works for a structure of twice the size as well, because it adds up atoms. It never learned a fixed number of them.'],
+  ['Quality R²',(v,p,m)=>v>0.999&&m['Error per structure (RMS)']<0.3,'The energy is described almost perfectly by sums over the neighbours. In this example the forces are short and act between pairs; real materials are harder.'],
+  ['Numbers per atom',(v,p)=>v<=3,'A few functions see only a crude picture of the neighbours. Distances that differ look the same to the model.']]});
+
+M('learned-forces',{page:'ml_molecules',
+ try:'train on energies and forces with only 10 structures.',
+ ok:'Energies and forces are learned to a useful accuracy.',
+ start:'The forces are good to a tenth of their spread, though nobody wrote down a force law. They come from differentiating a smooth model.',
+ rules:[
+  ['Error of the forces (RMS)',(v,p,m)=>v>0.5*m['Spread of the forces'],'The forces are hardly better than a guess. A model can have fair energies and useless slopes, and a simulation runs on the slopes.'],
+  ['Values used for training',(v,p)=>/forces/.test(p.u),'Every structure gives one energy and several forces, so the same number of calculations teaches much more.'],
+  ['Error of the forces (RMS)',(v,p,m)=>v/m['Spread of the forces']>1.5*m['Error of the energy (RMS)']/m['Spread of the energies']&&/^Energies only/.test(p.u),'Relative to their spread the forces are worse than the energies. A slope magnifies every small ripple of the model.'],
+  ['Error of the forces (RMS)',(v,p,m)=>v<0.1*m['Spread of the forces'],'The forces are good to a tenth of their spread, though nobody wrote down a force law. They come from differentiating a smooth model.']]});
+
+M('delta-learning',{page:'ml_molecules',
+ try:'raise the random part of the cheap error and see the advantage vanish.',
+ ok:'The correction is better than either method alone.',
+ start:'Learning only the difference is far better than learning the value. The cheap method already knows most of the chemistry. Learned directly, the value is worse than the cheap method itself. With so few molecules it is better to start from physics.',
+ rules:[
+  ['Error of the correction (RMS)',(v,p,m)=>v>=m['Error when the value itself is learned'],'Learning the value itself does just as well here. With enough examples the cheap method is no longer needed.'],
+  ['Error of the correction (RMS)',(v,p,m)=>v<0.4*m['Error when the value itself is learned'],'Learning only the difference is far better than learning the value. The cheap method already knows most of the chemistry.'],
+  ['Error of the correction (RMS)',(v,p,m)=>v>0.9*m['Error of the cheap method (RMS)'],'The correction does not improve the cheap method. What is left is random, or there are too few examples.'],
+  ['Random part',(v,p,m)=>v>0.5&&m['Error of the correction (RMS)']<2*v,'The random part of the cheap error sets a floor. No model can learn it, however many molecules you add.'],
+  ['Error when the value itself is learned',(v,p,m)=>v>m['Error of the cheap method (RMS)'],'Learned directly, the value is worse than the cheap method itself. With so few molecules it is better to start from physics.']]});
+
+M('message-passing',{page:'ml_molecules',
+ try:'add the extra number per atom and see the two rings told apart.',
+ ok:'The messages have told the two molecules apart.',
+ start:'The two molecules are different and look the same to the network, however many layers it has. Every atom sees the same surroundings in both. None of the random pairs is confused. Molecules that defeat the messages are rare among random ones, but chemistry likes rings and symmetric shapes.',
+ rules:[
+  ['Do the two look the same after the messages?',(v,p,m)=>/^yes/.test(v)&&p.R===0,'No messages have been sent, so each atom knows only itself. Give them at least one round.'],
+  ['Do the two look the same after the messages?',(v,p)=>/^yes/.test(v)&&p.R>0,'The two molecules are different and look the same to the network, however many layers it has. Every atom sees the same surroundings in both.'],
+  ['Do the two look the same after the messages?',(v,p)=>/^no/.test(v)&&p.e==='Yes'&&/ring/.test(p.g),'The extra number breaks the tie. A little information about distance gives the network what messages alone cannot.'],
+  ['Random pairs that look alike but are not (%)',(v,p)=>v===0&&p.R>0,'None of the random pairs is confused. Molecules that defeat the messages are rare among random ones, but chemistry likes rings and symmetric shapes.']]});
+
+M('rotations-and-symmetry',{page:'ml_molecules',
+ try:'choose raw coordinates and see what a simple turn does to the energy.',
+ ok:'The model answers roughly, whichever way the molecule is turned.',
+ start:'The energy does not change when the molecule is turned, and it cannot, because the model only sees distances. No example was spent on learning this.',
+ rules:[
+  ['Change of the energy under a full turn',(v,p)=>/built/.test(p.m)&&v<1e-6,'The energy does not change when the molecule is turned, and it cannot, because the model only sees distances. No example was spent on learning this.'],
+  ['Change of the energy under a full turn',(v,p,m)=>/^Raw/.test(p.m)&&v>0.25*m['Spread of the energies'],'The predicted energy changes while the molecule turns, although the true one cannot. The model has learned where the atoms were in space and not what the molecule is.'],
+  ['Training points used, copies included',(v,p)=>/turned/.test(p.m),'Turned copies teach the symmetry at the price of many more training points. It is learned only roughly, while a built-in one is exact.'],
+  ['Error of the energy (RMS)',(v,p,m)=>v>0.5*m['Spread of the energies'],'The energy is predicted poorly. More structures are needed for this kind of description.']]});
+
+M('virtual-screening',{page:'ml_molecules',
+ try:'lower the quality to 0.7 and see how much the enrichment suffers.',
+ ok:'The model brings more hits than testing at random.',
+ start:'Your tests bring more than five times as many hits as random ones. That saves far more money than a small gain in the area under the curve.',
+ rules:[
+  ['Hits among the tested candidates',v=>v===0,'No hit among the tested candidates. With hits this rare it can happen with a good model, so look at the expected number too.'],
+  ['Enrichment: how many times better than chance',v=>v>5,'Your tests bring more than five times as many hits as random ones. That saves far more money than a small gain in the area under the curve.'],
+  ['Enrichment: how many times better than chance',(v,p,m)=>v<1.5&&m['Hits among the tested candidates']>0,'You find hardly more than by chance. The model is weak, or you test so much of the library that ranking no longer matters.'],
+  ['Hits in the library',v=>v<10,'The whole library holds fewer than ten hits, so the measured numbers depend on luck. Another seed gives another picture.'],
+  ['Share of all hits found (%)',v=>v>80,'You have found most of the hits. The rest are ranked low and would cost many more tests each.']]});
+
+M('learned-functional',{page:'ml_molecules',
+ try:'take two electrons and compare the learned functional with both formulas.',
+ ok:'The learned functional is useful for densities like those it has seen.',
+ start:'For one electron the formula of von Weizsäcker is exact, so its error is zero. It is a good test for the model, which has to discover this by itself. One density is far worse than the rest. It lies outside what the model has seen, and the model gives no warning.',
+ rules:[
+  ['Error of the von Weizsäcker formula',(v,p)=>p.N===1,'For one electron the formula of von Weizsäcker is exact, so its error is zero. It is a good test for the model, which has to discover this by itself.'],
+  ['Error of the learned functional (RMS)',(v,p,m)=>p.N>1&&v<Math.min(m['Error of the Thomas–Fermi formula'],m['Error of the von Weizsäcker formula']),'The learned functional beats both classical formulas. It never saw a formula, only solved examples.'],
+  ['Error of the learned functional (RMS)',(v,p,m)=>p.N>1&&v>m['Error of the Thomas–Fermi formula'],'The old formula of Thomas and Fermi is better here. It gets good for many electrons, while the model still needs more examples.'],
+  ['Largest error of the model',(v,p,m)=>v>4*m['Error of the learned functional (RMS)'],'One density is far worse than the rest. It lies outside what the model has seen, and the model gives no warning.']]});
+
+M('where-the-model-fails',{page:'ml_molecules',
+ try:'narrow the training region and watch the error outside it.',
+ ok:'The distance to the known molecules gives a fair hint of the error.',
+ start:'Outside the known region the error is more than twice as large. The model answers there with the same confidence, so you have to draw the border yourself. Even inside the region one molecule is far off. The rule is about most molecules and gives no promise for a single one.',
+ rules:[
+  ['Error outside it',(v,p,m)=>v>2*m['Error inside the known region (RMS)']&&v>0,'Outside the known region the error is more than twice as large. The model answers there with the same confidence, so you have to draw the border yourself.'],
+  ['Correlation of distance and error',v=>v<0.3,'Here the distance says little about the error. The model is wrong for another reason, such as noise or a poor form.'],
+  ['Largest error inside',(v,p,m)=>v>4*m['Error inside the known region (RMS)'],'Even inside the region one molecule is far off. The rule is about most molecules and gives no promise for a single one.'],
+  ['Molecules called outside (%)',v=>v>15,'Many of the test molecules are outside. A quality score from the training set would say little about them.']]});
+
 })();
