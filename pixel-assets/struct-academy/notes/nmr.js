@@ -107,7 +107,7 @@ Transverse relaxation grows almost in proportion to the mass, so lines broaden a
 = \text{TROSY: the dipolar and anisotropy terms cancel in one component} || How the limit is pushed
 @ pervushin1997 tugarinovkay2003 wider2003 fiaux2002
 ? The linewidth and the signal left after a transfer, for a given size, field and labelling.
-+ Rates come from the same spectral density used for dynamics.
++ The nitrogen rate comes from the same spectral density used for dynamics; the proton adds 4 per second per nanosecond of tumbling.
 + Shows that the benefit of TROSY depends on the field.
 - The gain from TROSY is a calibrated factor rather than a two-spin calculation.
 - Methyl labelling is included only as an overall scaling.

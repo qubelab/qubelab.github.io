@@ -68,7 +68,7 @@ Neutrons are scattered very differently by hydrogen and by deuterium, so changin
 - Incoherent background from hydrogen, a real limit in neutron work, is not included.
 - Each component is treated as uniform, ignoring internal contrast variation.
 #flexible-molecules
-A flexible molecule gives the average of every shape it visits, weighted by the square of the mass and size of each, so the apparent radius of gyration of a mixture is always larger than the simple average. Worse, a single rigid shape fitted to such a curve can fit it excellently and still be wrong, because an average of many curves is smooth. That is why flexible systems are described by ensembles chosen to reproduce the data, and why the dimensionless Kratky plot and the Porod slope are reported alongside any fit.
+A flexible molecule gives the average of every shape it visits, weighted by the square of its mass, and it averages the square of the radius of gyration, so the apparent size of an ensemble is larger than the simple average of the sizes. Worse, a single rigid shape fitted to such a curve can fit it excellently and still be wrong, because an average of many curves is smooth. That is why flexible systems are described by ensembles chosen to reproduce the data, and why the dimensionless Kratky plot and the Porod slope are reported alongside any fit.
 = I(q) = \sum_i w_i I_i(q) || The curve is a weighted average
 = R_{g,\text{app}}^2 = \frac{\sum_i w_i M_i^2 R_{g,i}^2}{\sum_i w_i M_i^2} || Mass-squared weighting
 = I(q) ∝ q^{-2} \text{ for a flexible chain} || Porod slope of a coil
@@ -81,7 +81,7 @@ A flexible molecule gives the average of every shape it visits, weighted by the 
 #concentration-effects
 At high concentration particles see each other, and the measured curve is the form factor of one particle multiplied by a structure factor that describes their arrangement. Repulsion between charged particles suppresses the smallest angles and makes the molecule look smaller; attraction does the opposite and can look like aggregation. Both grow with the volume fraction, so the standard practice is to measure three or more concentrations and extrapolate the curve to zero concentration before anything is interpreted.
 = I(q) = n P(q) S(q) || Form factor times structure factor
-= S(0) = \frac{1}{1+8φ} \text{ for hard spheres} || Suppression of the forward scattering
+= S(0) ≈ \frac{1}{1+8φ} \text{ for dilute hard spheres} || Suppression of the forward scattering
 = R_{g,\text{app}}(c) = R_g (1-k c) || Linear extrapolation to zero concentration
 @ zimm1948 kotlarchyk1983 jacques2010 receveur2012
 ? The apparent size and forward scattering against concentration, and the structure factor that causes the change.

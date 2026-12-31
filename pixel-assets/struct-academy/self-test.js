@@ -8,13 +8,17 @@ require('../spin-academy/academy-test.js')(__dirname,['crystals','phasing','cryo
  T('unit-cells',()=>{const [V,A,m,vm,s,refl]=M('unit-cells',{a:78,b:78,c:37,A:90,B:90,G:90,n:8,M:14.3,z:1},'Volume of the cell','Volume of one asymmetric unit','Molecules in the cell','Matthews coefficient','Solvent content','Reflections to 2 Å');
   near('a b c for a cell with right angles, Å³',V,78*78*37,1e-9);near('V / n',A,V/8,1e-9);near('Copies in the cell',m,8,1e-9);
   near('Vm = V / (n z M)',vm,V/(8*14.3e3),1e-9);near('1 − 1.23/Vm, %',s,100*(1-1.23/vm),1e-9);
-  near('(4π/3) d⁻³ V / 2n reflections',refl,4*PI/3/8*V/8/2,1e-9);});
+  near('(4π/3) d⁻³ V / 2n reflections',refl,4*PI/3/8*V/8/2,1e-9);
+  ok('Angles that cannot meet give words, not a volume',/no cell/.test(M('unit-cells',{A:40,B:40,G:120},'Volume of the cell')[0]));
+  ok('More protein than room gives words',/does not fit/.test(M('unit-cells',{z:3},'Solvent content')[0]));});
  T('bragg-and-resolution',()=>{const [d,tt,r]=M('bragg-and-resolution',{l:1,a:50,c:50,h:1,k:0,L:0,D:200},'Spacing of these planes','Scattering angle','Spot lands at');
   near('d(100) = a, Å',d,50,1e-9);near('2 asin(λ/2d), °',tt,2*Math.asin(1/100)*180/PI,1e-9);near('D tan 2θ, mm',r,200*Math.tan(tt*PI/180),1e-9);
-  const [d2]=M('bragg-and-resolution',{l:1,a:50,c:50,h:1,k:1,L:1},'Spacing of these planes');near('Cubic d(111) = a/√3, Å',d2,50/Math.sqrt(3),1e-6);});
+  const [d2]=M('bragg-and-resolution',{l:1,a:50,c:50,h:1,k:1,L:1},'Spacing of these planes');near('Cubic d(111) = a/√3, Å',d2,50/Math.sqrt(3),1e-6);
+  ok('Below half a wavelength nothing reflects',/never reach/.test(M('bragg-and-resolution',{l:3,d:1.4},'Is that resolution')[0]));});
  T('systematic-absences',()=>{const [,,i4]=M('systematic-absences',{g:'I 4'},'Rule','Reflections in the l','Of them absent by centring');near('Body centring removes half, %',i4,50,.05);
   const [,,f2]=M('systematic-absences',{g:'F 2 2 2'},'Rule','Reflections in the l','Of them absent by centring');near('Face centring removes three quarters, %',f2,75,.05);
-  const [,,p1]=M('systematic-absences',{g:'P 1'},'Rule','Reflections in the l','Of them absent by centring');near('A primitive lattice removes none, %',p1,0,1e-9);});
+  const [,,p1]=M('systematic-absences',{g:'P 1'},'Rule','Reflections in the l','Of them absent by centring');near('A primitive lattice removes none, %',p1,0,1e-9);
+  for(const g of ['P 1','C 2','I 4','F 2 2 2'])ok(g+' has no screw axis to see',/none/.test(M('systematic-absences',{g},'Can the screw axis')[0]));});
  T('structure-factors',()=>{const [,,ratio,,,,B,Bin]=M('structure-factors',{B:20,n:600,m:8},'Reflections computed','Mean amplitude','⟨I²⟩/⟨I⟩²','Strongest reflection','Its amplitude','Phase of that','Temperature factor from the Wilson','Temperature factor entered');
   near('Wilson statistics give ⟨I²⟩/⟨I⟩² = 2',ratio,2,.25);near('Wilson plot recovers the temperature factor, Å²',B,Bin,.15);
   const [,,,,,,B2]=M('structure-factors',{B:60,n:600,m:8},'Reflections computed','Mean amplitude','⟨I²⟩','Strongest','Its amplitude','Phase of','Temperature factor from the Wilson');near('And again at B = 60 Å²',B2,60,.15);});
@@ -22,7 +26,8 @@ require('../spin-academy/academy-test.js')(__dirname,['crystals','phasing','cryo
   near('√(B/8π²), Å',u,Math.sqrt(25/(8*PI*PI)),1e-9);near('exp(−B/2d²), %',i,100*e(-25/8),1e-6);
   const [,i2]=M('temperature-factors',{B:0,d:2},'Typical movement','Intensity left at');near('No movement loses nothing, %',i2,100,1e-9);});
  T('data-completeness',()=>{const [u]=M('data-completeness',{d:2,a:80,n:4},'Unique reflections');near('(4π/3) d⁻³ V / 2n',u,4*PI/3/8*80**3/4/2,1e-6);
-  const [,,,c]=M('data-completeness',{w:10,n:1},'Unique','Images','Multiplicity','Completeness');ok('Ten degrees on a triclinic crystal is far from complete',c<40);});
+  const [,,,c]=M('data-completeness',{w:10,n:1},'Unique','Images','Multiplicity','Completeness');ok('Ten degrees on a triclinic crystal is far from complete',c<40);
+  const [io]=M('data-completeness',{f:11},'I/σ in the outer shell'),[ii]=M('data-completeness',{f:11,d:3},'I/σ in the outer shell');ok('The outer shell is the weak one',io<ii);});
  T('crystal-radiation-damage',()=>{const [dose,tot,half,imgs,left]=M('crystal-radiation-damage',{T:'100 K (frozen)',n:900},'Dose per image','Total dose','Half-dose limit','Images before half','Signal left at the end');
   near('Henderson limit at 100 K, MGy',half,20,1e-9);near('Dose per image × images, MGy',tot,dose*900/1e6,1e-9);
   near('Images to the half-dose limit',imgs,half*1e6/dose,1e-9);near('exp(−ln2 D/D½), %',left,100*e(-ln(2)*tot/half),1e-6);
@@ -151,6 +156,7 @@ require('../spin-academy/academy-test.js')(__dirname,['crystals','phasing','cryo
   near('First minimum at qR = 4.493',size,30,.03);near('Porod slope of a smooth surface',slope,4,.15);
   const [,,,,,,sRod]=M('form-factors',{S:'Long rod',R:30,e:0},'Shape','Size','Radius','Forward','First minimum','Size from','Slope in the outer part');
   near('A rod falls as 1/q',sRod,1,.15);
+  for(const n of [50,600])near('The slope does not depend on the number of points, '+n,M('form-factors',{S:'Sphere',R:30,e:0,n},'Slope in the outer part of the curve')[0],slope,1e-9);
   const [,,,,,,sDisc]=M('form-factors',{S:'Flat disc',R:30,e:0},'Shape','Size','Radius','Forward','First minimum','Size from','Slope in the outer part');
   near('A flat object falls as 1/q²',sDisc,2,.2);});
  T('guinier-analysis',()=>{const [Rin,Rfit,err]=M('guinier-analysis',{R:25,S:'Sphere',e:0,a:0,f:1.3},'Radius of gyration given','From the Guinier fit','Error');
@@ -200,7 +206,8 @@ require('../spin-academy/academy-test.js')(__dirname,['crystals','phasing','cryo
  T('scattering-with-separation',()=>{const [,,top,Rtrue,,varFlat]=M('scattering-with-separation',{n:1,R:25,e:0},'Species in the sample','Overlap','Size at the top of the peak','True size of the main species','Purity at the top','Variation of the size');
   near('One species: the peak gives its size, Å',top,Rtrue,.02);ok('And the size is flat across the peak',varFlat<.03);
   const [,,,,,varTwo]=M('scattering-with-separation',{n:2,x:80,e:0},'Species','Overlap','Size at the top','True size','Purity at the top','Variation of the size');
-  ok('Overlapping species make the size change across the peak',varTwo>varFlat);});
+  ok('Overlapping species make the size change across the peak',varTwo>varFlat);
+  for(const s of [1,5,23])ok('Noise alone is not read as a second species, seed '+s,/one species/.test(M('scattering-with-separation',{n:1,e:10,s},'Reading')[0]));});
  /* ---- structures from NMR ---- */
  T('noe-buildup',()=>{const [tc,sig,rin,rest]=M('noe-buildup',{r:3,R:2.5,M:15,B:600,e:0,n:0,t:10},'Rotational correlation time','Cross-relaxation rate','Distance given','Distance from the peak volume');
   const [,,,rlong]=M('noe-buildup',{r:3,R:2.5,e:0,n:0,t:300},'Rotational','Cross-relaxation','Distance given','Distance from the peak volume');
@@ -329,7 +336,8 @@ require('../spin-academy/academy-test.js')(__dirname,['crystals','phasing','cryo
   near('A helix rises 5.4 Å per turn',pitch,5.4,.02);ok('The pattern is recognised',/helix/.test(call));
   const [,riseS,d13S,,callS]=M('secondary-structure',{n:60,f:'Beta strand',e:0},'Residues','Distance between neighbours','To the next but one','To the third along','Pattern found');
   near('Cα to Cα is 3.8 Å in a strand too',riseS,3.8,.02);near('An extended chain reaches 6.6 Å to the second residue',d13S,6.6,.03);
-  ok('And is recognised as a strand',/strand/.test(callS));ok('Its second-neighbour distance is larger than in a helix',d13S>d13);});
+  ok('And is recognised as a strand',/strand/.test(callS));ok('Its second-neighbour distance is larger than in a helix',d13S>d13);
+  for(const s of [1,3,5,9])ok('A random coil is not taken for a strand, seed '+s,/coil/.test(M('secondary-structure',{n:100,f:'Random coil',e:.1,s},'Pattern found')[0]));});
  T('hydrogen-bonds-geometry',()=>{const [,,E]=M('hydrogen-bonds-geometry',{d:2.85,a:180,e:0},'Distance','Angle at the hydrogen','Energy of this bond');
   ok('A straight bond at the optimum distance is strong, kcal/mol',E<-5);
   const [,,Ebent]=M('hydrogen-bonds-geometry',{d:2.85,a:130,e:0},'Distance','Angle','Energy of this bond');
@@ -361,11 +369,11 @@ require('../spin-academy/academy-test.js')(__dirname,['crystals','phasing','cryo
   const [,ld15]=M('surface-electrostatics',{I:15},'Net charge','Debye screening length');near('The length grows as 1/√(ionic strength)',ld15,ld*Math.sqrt(10),1e-6);
   const [,,,,,born,pKa]=M('surface-electrostatics',{e:4,R:18,d:5},'Net charge','Debye','Potential','Thermal energy','Potential reaches','Cost of burying a charge','Shift in a pKa');
   ok('Burying a charge costs several kilocalories',born>1);near('Which is the pKa shift times 1.364',pKa,born/1.364,1e-6);});
- T('docking-scoring',()=>{const [,best,near2,hit,,,cc]=M('docking-scoring',{n:500,f:2,e:.2,r:.5},'Poses generated','Best pose produced','Poses within 2 Å','Is a good pose in the top ten','Score of the best pose','Score of the best near-native','Correlation between score');
+ T('docking-scoring',()=>{const [,best,near2,hit,,,cc]=M('docking-scoring',{n:500,f:2,e:.2,r:.5},'Poses generated','Deviation of the best-scoring pose','Poses within 2 Å','Is a good pose in the top ten','Score of the best pose','Score of the best near-native','Correlation between score');
   ok('A clean funnel ranks a good pose at the top',/yes/.test(hit));ok('And the score tracks the deviation',cc>.8);
-  const [,,,hitNoisy,,,ccNoisy]=M('docking-scoring',{n:500,f:.2,e:4,r:.5},'Poses','Best pose produced','Poses within 2 Å','Is a good pose in the top ten','Score of the best','Score of the best near','Correlation between score');
+  const [,,,hitNoisy,,,ccNoisy]=M('docking-scoring',{n:500,f:.2,e:4,r:.5},'Poses','Deviation of the best-scoring pose','Poses within 2 Å','Is a good pose in the top ten','Score of the best','Score of the best near','Correlation between score');
   ok('A noisy score loses the good pose',ccNoisy<cc);
-  const [,bestFar,nearFar]=M('docking-scoring',{r:5},'Poses','Best pose produced','Poses within 2 Å');ok('If the search never gets close, nothing can help',bestFar>4&&nearFar===0);});
+  const [,bestFar,nearFar]=M('docking-scoring',{r:5},'Poses','Deviation of the best-scoring pose','Poses within 2 Å');ok('If the search never gets close, nothing can help',bestFar>4&&nearFar===0);});
  T('conformational-change',()=>{const [n,h,a,all,d1,d2,within,cross,hinge]=M('conformational-change',{n:120,h:60,a:25,e:0,b:0},'Residues','Hinge put in','Rotation of the second','Deviation over the whole','Over the first domain','Over the second domain','Mean distance change within','Between the two domains','Is there a hinge');
   ok('Each domain alone superposes almost exactly, Å',d1<.05&&d2<.05);ok('While the whole molecule does not',all>1);
   ok('Distances inside a domain do not change, Å',within<.05);ok('But distances between them do',cross>1);
@@ -378,9 +386,23 @@ require('../spin-academy/academy-test.js')(__dirname,['crystals','phasing','cryo
   const [,,,,tmPoor]=M('structural-alignment',{c:40,e:5},'Residues matched','Share','Deviation','d₀','TM score');ok('A short poor match is not convincing',tmPoor<.3);});
  T('point-group-assemblies',()=>{const [,n,kinds,mass,inter,buried,dG1,dGtot,Kd,frac]=M('point-group-assemblies',{g:'D3',m:30,i:900,c:2,x:10},'Symmetry','Subunits','Kinds of interface','Mass of the assembly','Interfaces in the assembly','Total area buried','Energy of one interface','Of the whole assembly','Concentration for half','Assembled at');
   near('D3 has six subunits',n,6,1e-9);near('And two kinds of interface',kinds,2,1e-9);near('Mass is six subunits, kDa',mass,180,1e-9);
-  near('Interfaces are n × kinds / 2',inter,6,1e-9);near('Area buried over all interfaces, Å²',buried,6*900*2,1e-9);
-  near('The whole assembly adds up',dGtot,6*dG1,1e-9);ok('Each interface is worth several kilocalories',dG1<-5);
+  near('Six contacts around the threefold axes and three across the twofold ones',inter,9,1e-9);near('Area buried over all interfaces, Å²',buried,9*900*2,1e-9);
+  near('The whole assembly adds up',dGtot,9*dG1,1e-9);
+  for(const [g,c] of [['C2',1],['C3',3],['C6',6],['Tetrahedral (T)',18],['Octahedral (O)',60],['Icosahedral (I)',150]])near(g+' has this many contacts',M('point-group-assemblies',{g},'Interfaces in the assembly')[0],c,1e-9);
+ok('Each interface is worth several kilocalories',dG1<-5);
   const [,n60]=M('point-group-assemblies',{g:'Icosahedral (I)'},'Symmetry','Subunits');near('Icosahedral assemblies have sixty subunits',n60,60,1e-9);
   const [,,,,,,,,,fracLow]=M('point-group-assemblies',{x:.01},'Symmetry','Subunits','Kinds','Mass','Interfaces','Total area','Energy of one','Of the whole','Concentration for half','Assembled at');
   ok('Dilution takes the assembly apart',fracLow<frac);});
+ /* every slider must change something, and no output may be infinite or undefined */
+ for(const F of Object.values(QSeq.families))for(const x of F.exps||[])if(/^struct/.test(F.id||F.key||''))T(x.id,()=>{
+  const D=Object.fromEntries(x.params.map(q=>[q.key,q.options?q.options[0]:q.def])),B=[D],see=o=>JSON.stringify([o.metrics.map(m=>m[1]),o.plots,(o.maps||[]).map(m=>[m.x?.length,...Array.from(m.z||m.v||[]).slice(0,5000)])]);
+  for(const q of x.params)for(const v of q.options?q.options.slice(1):[])B.push({...D,[q.key]:v});
+  B.push({...D,...Object.fromEntries(x.params.filter(q=>!q.options).map(q=>[q.key,Number.isInteger(q.def)?Math.round((q.def+q.max)/2):(q.def+q.max)/2]))});
+  const base=[];let bad='';
+  for(const q of x.params){let used=false;                 /* the settings shown first come first; stop when the control has acted */
+   for(let i=0;i<B.length&&!used;i++){base[i]=base[i]||see(x.run(B[i]));
+    for(const v of q.options||[q.min,q.max]){if(v===B[i][q.key])continue;const o=x.run({...B[i],[q.key]:v});if(see(o)!==base[i])used=true;
+     for(const [k,y] of o.metrics)if(typeof y==='number'&&!Number.isFinite(y))bad=`${k} at ${q.key} = ${v}`;}}
+   ok(`The control ${q.key} does something`,used);}
+  ok('Every number is finite'+(bad&&': '+bad),!bad);});
 });

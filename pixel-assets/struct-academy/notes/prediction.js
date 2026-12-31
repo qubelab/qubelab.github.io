@@ -54,7 +54,7 @@ Ramachandran worked out from hard-sphere models which combinations of the two ba
 + The check needs no data, so it catches errors that fitting cannot.
 + Treats glycine separately, as any real validation does.
 - Residues are drawn from the expected distribution rather than from a real model.
-- Proline and the residue before it are counted but not placed in their own regions.
+- Proline and the residue before it, which have their own regions, are not treated separately.
 #clash-score
 Adding hydrogen atoms and looking for overlaps is a check that no experimental data can fool. The clash score counts serious overlaps per thousand atoms, and a well refined structure keeps it below about ten, or below five at high resolution. Most real clashes involve hydrogens, so a model checked without them looks far better than it is, which is why validation adds them first. The score worsens at low resolution because the data cannot push atoms apart, which is exactly where restraints and checks matter most.
 = \text{clash} \text{ when the overlap exceeds } 0.4\text{ Å} || Definition used by validation tools
