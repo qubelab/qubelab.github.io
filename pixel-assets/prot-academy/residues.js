@@ -70,7 +70,7 @@ E('peptide-bond-and-proline','The peptide bond, and the one residue that breaks 
  ts=lin(0,80,60),cs=ts.map(t=>1/(1+Math.exp(dG/(R*(t+273.15))))),
  bs=lin(10,30,60),ls=bs.map(b=>Math.log10(1/(p.k*Math.exp(-b/(R*T)))));
  return {metrics:[['Free energy difference (kcal/mol)',dG],['Cis fraction at one proline (%)',100*cis],['Chance of a cis proline somewhere (%)',100*anyCis],['Rate of isomerisation (per s)',rate],['Time constant (s)',tau],['Energy of a '+p.w+'° twist (kcal/mol)',strain],['Barrier (kcal/mol)',p.b],['Same barrier in units of kT',p.b/(R*T)],['Reading',tau>1?'slow enough to show up as a separate phase in folding':'fast on the folding timescale']],
- note:'About five per cent of prolines sit cis in folded proteins, against a few parts in a thousand for every other residue. The barrier of twenty kilocalories per mole makes the swap take tens of seconds at room temperature, which is why refolding curves have a slow tail and why cells keep a family of prolyl isomerases.',
+ note:'About five per cent of prolines sit cis in folded proteins, against a few in ten thousand of the bonds before every other residue. The barrier of twenty kilocalories per mole makes the swap take tens of seconds at room temperature, which is why refolding curves have a slow tail and why cells keep a family of prolyl isomerases.',
  plots:[plot('Cis fraction against temperature','Temperature (°C)','Cis fraction',[['Proline',ts,cs],['This temperature',[p.T],[cis],'dots']],{ymin:0}),
   plot('How long isomerisation takes','Barrier (kcal/mol)','log₁₀ time constant (s)',[['Time constant',bs,ls],['This barrier',[p.b],[Math.log10(tau)],'dots']])]};});
 
@@ -173,7 +173,7 @@ E('residue-burial','Inside or outside','','Fold a protein and the oily residues 
  burAll=area-folded,
  xs=[...ORD],ins=xs.map(c=>{const idx=[...s].map((x,i)=>[x,i]).filter(([x])=>x===c);return idx.length?100*idx.filter(([,i])=>buried[i]).length/idx.length:0;});
  return {metrics:[['Sequence',p.q],['Residues',n],['Residues buried',nb],['Water-avoiding residues buried (%)',hydAll?100*hydIn/hydAll:0],['Charged residues buried (%)',chAll?100*chIn/chAll:0],['Area of the extended chain (Å²)',area],['Area of the folded protein (Å²)',folded],['Area buried on folding (Å²)',burAll],['Radius of gyration expected (Å)',Rg],['Reading',(hydAll?hydIn/hydAll:0)>2*(chAll?chIn/chAll:1)?'the sorting is as clean as in a real structure':'the sorting is weak, as in a molten globule']],
- note:'A hundred-residue protein buries some eight thousand square ångströms when it folds, and nine tenths of its leucines and isoleucines end up inside while nine tenths of its lysines stay out. Any structure, measured or predicted, that fails this test is wrong, however good its geometry looks.',
+ note:'A hundred-residue protein buries some eight thousand square ångströms when it folds, and its leucines and isoleucines hide almost nine tenths of their surface while its lysines keep about half of theirs in the water. Any structure, measured or predicted, that fails this test is wrong, however good its geometry looks.',
  plots:[plot('How often each residue is buried','Residue','Buried (%)',[['Residue',lin(0,19,20),ins,'bar']],{labels:xs,ymin:0,ymax:100}),
   plot('Burial along the chain','Residue number','Kyte and Doolittle hydrophobicity',[['Hydrophobicity',lin(1,n,n),[...s].map(c=>AA[c]?AA[c].kd:0)],['Buried',lin(1,n,n),buried.map(b=>b?4.5:-4.5),'dots']])]};});
 

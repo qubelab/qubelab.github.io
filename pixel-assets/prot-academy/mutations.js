@@ -121,7 +121,7 @@ E('stability-function-tradeoff','Function costs stability','','Active sites are 
  as=ms.map(x=>Math.log10(Math.max(1e-12,p.k*Math.pow(p.r/100,x)))),
  margin=stab-p.t;
  return {metrics:[['Active-site residues',p.n],['Residues removed',removed],['Stability now (kcal/mol)',stab],['Stability if the site were taken out entirely (kcal/mol)',ideal],['Price the active site charges (kcal/mol)',p.n*p.c],['Turnover number now (per s)',act],['Activity left (%)',100*act/p.k],['Margin above the folding threshold (kcal/mol)',margin],['Reading',removed===0?'the working enzyme, paying for its active site in stability':act/p.k<0.01?'stable and nearly dead, the usual outcome of this experiment':'part way along the trade-off']],
- note:'Barnase, T4 lysozyme and triosephosphate isomerase all gain one to four kilocalories per mole when their catalytic residues are replaced, and all lose most of their activity. The trade-off is why enzymes are marginally stable: evolution has spent the margin on the active site rather than on the fold.',
+ note:'Barnase, T4 lysozyme and the β-lactamase AmpC all gain one to four kilocalories per mole when their catalytic residues are replaced, and all lose most of their activity. The trade-off is why enzymes are marginally stable: evolution has spent the margin on the active site rather than on the fold.',
  plots:[plot('Stability against residues removed','Residues removed','Stability (kcal/mol)',[['Stability',ms,gs],['Threshold',ms,ms.map(()=>p.t),'dash'],['This case',[removed],[stab],'dots']]),
   plot('Activity against residues removed','Residues removed','log₁₀ turnover (per s)',[['Activity',ms,as],['This case',[removed],[Math.log10(Math.max(1e-12,act))],'dots']])]};});
 

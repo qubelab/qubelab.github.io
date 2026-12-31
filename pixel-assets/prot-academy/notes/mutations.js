@@ -67,7 +67,7 @@ Mutate every residue of a protein to every alternative and the distribution of e
 - The distributions are statistical rather than structure-based.
 - Mutations to proline and glycine are not treated separately.
 #stability-function-tradeoff
-Active sites are made of strained geometry, buried charges and residues held in awkward rotamers, which is exactly what a stable fold avoids. Taking an active site apart therefore almost always makes a protein more stable and useless: barnase, T4 lysozyme and triosephosphate isomerase all gain one to four kilocalories per mole when their catalytic residues are replaced. The trade-off explains why enzymes are marginally stable: evolution has spent the available margin on catalysis rather than on the fold, and a thermostabilising mutation near the active site usually costs activity for the same reason in reverse.
+Active sites are made of strained geometry, buried charges and residues held in awkward rotamers, which is exactly what a stable fold avoids. Taking an active site apart therefore almost always makes a protein more stable and useless: barnase, T4 lysozyme and the β-lactamase AmpC all gain one to four kilocalories per mole when their catalytic residues are replaced. The trade-off explains why enzymes are marginally stable: evolution has spent the available margin on catalysis rather than on the fold, and a thermostabilising mutation near the active site usually costs activity for the same reason in reverse.
 = ΔG_{\text{enzyme}} = ΔG_{\text{fold}} - \sum_i c_i || Stability after paying for the site
 = k_{cat}(n) = k_{cat}^0 r^{\,n} || Activity after removing n residues
 = \text{margin} = ΔG - ΔG_{\text{thresh}} || What is left over

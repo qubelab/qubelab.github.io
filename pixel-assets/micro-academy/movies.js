@@ -20,7 +20,8 @@ E('spot-detection','Finding the spots','','A spot finder smooths at the size of 
   seen=pos.filter(o=>found.some(q=>Math.hypot(o[0]-q[0],o[1]-q[1])<tol));
  const ths=lin(2,80,25),sweep=ths.map(q=>{const f=localMax(resp,n,Math.max(2,Math.round(2*p.sig)),peak(resp)*q/100);
   const h=f.filter(z=>pos.some(o=>Math.hypot(o[0]-z[0],o[1]-z[1])<tol)).length;
-  return [h/Math.max(1,f.length),h/pos.length];});
+  const got=pos.filter(o=>f.some(z=>Math.hypot(o[0]-z[0],o[1]-z[1])<tol)).length;
+  return [h/Math.max(1,f.length),got/pos.length];});
  const best=ths[sweep.reduce((a,v,i)=>{const f=q=>2*q[0]*q[1]/Math.max(1e-9,q[0]+q[1]);return f(sweep[i])>f(sweep[a])?i:a;},0)];
  return {metrics:[['Spots drawn',pos.length],['Spots found',found.length],['Correct',hits.length],['False',found.length-hits.length],
   ['Found share of the real spots (%)',100*seen.length/pos.length],['Correct share of what was found (%)',100*hits.length/Math.max(1,found.length)],
@@ -59,7 +60,7 @@ E('localisation-precision','How precisely can one molecule be placed?','','The c
   ['Precision expected including background (nm)',thom],
   ['Improvement over the spot width',fw/errNm],['Pixel in the sample (nm)',p.px],
   ['Repeats',p.rep]],
- note:'The centre of a spot made of N photons can be found to about the width of the spot divided by the square root of N, with two corrections: the pixel adds its own size squared over twelve to the effective width, and background photons add a term that grows as the square of the photon count in the denominator, so it dominates at low signal. This is the Thompson formula, and it is the whole basis of single molecule localisation microscopy: a hundred photons give a precision of about ten nanometres and a few thousand about two, from a spot two hundred and fifty nanometres wide.',
+ note:'The centre of a spot made of N photons can be found to about the width of the spot divided by the square root of N, with two corrections: the pixel adds its own size squared over twelve to the effective width, and background light adds a variance that falls as the square of the photon count, so it dominates at low signal. This is the Thompson formula, and it is the whole basis of single molecule localisation microscopy: a hundred photons give a precision of about ten nanometres and a few thousand about two, from a spot two hundred and fifty nanometres wide.',
  plots:[plot('Precision against photons','Photons collected','Precision (nm)',(()=>{const ns=[50,100,200,500,1000,2000,5000,10000];
    return [['Expected including background',ns,ns.map(q=>{const t2=Math.sqrt(sa2/q+8*PI*sa2*sa2*(p.bg+4)/(a*a*q*q));return t2;})],
     ['Photon noise alone',ns,ns.map(q=>Math.sqrt(sa2/q))],['Measured here',[p.ph],[errNm],'dots'],['Width of the spot',[ns[0],ns.at(-1)],[fw,fw],'dash']];})(),{}),

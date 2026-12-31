@@ -23,7 +23,7 @@ Mitchell's proposal was that the energy of respiration is stored not as a chemic
 - The two components are taken as simply additive, as the chemiosmotic theory assumes.
 - Local proton domains at the membrane surface are not considered.
 #atp-synthase
-The synthase is a rotary motor: protons flowing through the membrane sector turn a ring of c subunits, and because the catalytic head has three sites, one full turn makes three molecules of ATP. The number of protons per ATP is therefore the number of c subunits divided by three, which differs between organisms, from eight in animals to as many as fifteen in some chloroplasts. The motor is reversible, and runs backwards as an ATP-driven pump whenever the proton-motive force falls below what the free energy of ATP demands.
+The synthase is a rotary motor: protons flowing through the membrane sector turn a ring of c subunits, and because the catalytic head has three sites, one full turn makes three molecules of ATP. The number of protons per ATP is therefore the number of c subunits divided by three, which differs between organisms, from eight in animals to fourteen in chloroplasts and fifteen in some cyanobacteria. The motor is reversible, and runs backwards as an ATP-driven pump whenever the proton-motive force falls below what the free energy of ATP demands.
 = \frac{H^+}{\text{ATP}} = \frac{c}{3} || Stoichiometry from the ring
 = ΔG_{\text{synth}} = ΔG_{\text{ATP}}-\frac{c}{3}FΔp || Net free energy
 = T = \frac{3ΔG_{\text{ATP}}}{2π} || Torque needed for one turn
