@@ -240,7 +240,7 @@ A('rp_semiclassical',{page:'rp_semiclassical',
  start:'Enough samples for the shape of the curve to be physics rather than noise.',
  rules:[
   ['Monte Carlo standard error',(v,p,m)=>v>0.02*m['Yield at the selected field'],'The sampling error is a sizeable fraction of the yield. Raise the number of draws before reading anything off the curve.'],
-  ['Monte Carlo standard error',v=>v<0.002,'The sampling error is now well under a thousandth of the yield, so the fine structure in the sweep is real.'],
+  ['Monte Carlo standard error',v=>v<0.002,'The sampling error is now well under a hundredth of the yield, so the fine structure in the sweep is real.'],
   ['Field effect over the sweep (%)',v=>v<2,'Almost no field effect. With this bath the Overhauser fields are the wrong size to compete with the field you are applying.'],
   ['Nuclei in the bath',v=>v>=8,'A bath this large is where the semiclassical approximation is at its best: many small couplings really do act like one random classical field.']]});
 
@@ -653,7 +653,7 @@ A('fine-structure',{page:'quantum_atoms',
  rules:[
   ['Speed of a 1s electron / c',v=>v>0.3,'The innermost electron is moving at a third of the speed of light, so a relativistic treatment is no longer optional.'],
   ['Error of first-order theory for j = 1/2 (%)',v=>v>1,'First-order perturbation theory is now wrong by more than a per cent, which is what happens when the correction stops being small.'],
-  ['Splitting (GHz)',v=>v>1e6,'A splitting of terahertz: at this nuclear charge the fine structure is a feature of the spectrum rather than a correction to it.'],
+  ['Splitting (GHz)',v=>v>1e6,'A splitting of a thousand terahertz or more: at this nuclear charge the fine structure is a feature of the spectrum rather than a correction to it.'],
   ['Splitting of the level (\u00b5eV)',(v,p)=>p.n>=5,'A high principal quantum number, so the splitting has shrunk as n cubed and the sublevels are hard to resolve.']]});
 
 A('stern-gerlach',{page:'quantum_atoms',
@@ -702,7 +702,7 @@ A('landau-levels',{page:'quantum_atoms',
  start:'A filling factor near two, which is where the first quantum Hall plateau sits in a clean sample.',
  rules:[
   ['Filling factor',(v,p)=>Math.abs(v-Math.round(v))<0.05&&v>=1,'The filling factor is at a whole number, so the Fermi level sits in a gap. This is where the Hall resistance locks onto its plateau.'],
-  ['Cyclotron energy (meV)',(v,p,m)=>v<3*p.w,'The levels are no broader than they are far apart, so disorder is smearing them into each other and the quantization is lost.'],
+  ['Cyclotron energy (meV)',(v,p,m)=>v<3*p.w,'The levels are about as broad as they are far apart, so disorder is smearing them into each other and the quantization is lost.'],
   ['Filling factor',v=>v>20,'Many levels are filled, so the steps are small next to the classical Hall line and the quantum effects are hard to pick out.'],
   ['Spin splitting (meV)',(v,p,m)=>v>0.3*m['Cyclotron energy (meV)'],'The spin splitting is a sizeable fraction of the cyclotron energy, so the levels of neighbouring orbits interleave.']]});
 
@@ -743,7 +743,7 @@ A('heisenberg-chain',{page:'quantum_many',
  rules:[
   ['Ground state energy per spin (|J|)',(v,p)=>p.J<0,'A ferromagnetic chain: every spin aligns, the ground state is simple, and the interesting physics moves into the excitations.'],
   ['Gap to the next level (meV)',(v,p)=>v<0.05*Math.abs(p.J),'The gap has nearly closed. A gapless chain is what the Bethe ansatz predicts in the thermodynamic limit, and small rings approach it from above.'],
-  ['Number of states',v=>v>=512,'A thousand states and more: this is where exact diagonalization starts to hurt, and why the field invented better methods.'],
+  ['Number of states',v=>v>=512,'Five hundred states and more: this is where exact diagonalization starts to hurt, and why the field invented better methods.'],
   ['Ground state energy per spin (|J|)',(v,p)=>Math.abs(p.D)>1.5,'Strong anisotropy, so the chain is closer to an Ising magnet than to a Heisenberg one and the ground state orders.']]});
 
 A('hubbard-dimer',{page:'quantum_many',
@@ -1022,9 +1022,9 @@ A('zero-field-odmr',{page:'epr_cw',
 A('cw-endor',{page:'epr_cw',
  try:'raise one coupling past twice the Larmor frequency and watch its pair swap sides.',
  ok:'Two pairs about the nuclear Larmor frequency, which is how ENDOR separates couplings an EPR line cannot resolve.',
- start:'This coupling is larger than twice the Larmor frequency, so its pair is centred on half the coupling instead, with the Larmor frequency as the splitting.',
+ start:'This coupling is larger than twice the Larmor frequency, so its pair is centred on half the coupling instead, split by twice the Larmor frequency.',
  rules:[
-  ['Pair 2 (MHz)',(v,p)=>p.A2>2*p.vn,'This coupling is larger than twice the Larmor frequency, so its pair is centred on half the coupling instead, with the Larmor frequency as the splitting.'],
+  ['Pair 2 (MHz)',(v,p)=>p.A2>2*p.vn,'This coupling is larger than twice the Larmor frequency, so its pair is centred on half the coupling instead, split by twice the Larmor frequency.'],
   ['Pair 1 (MHz)',(v,p)=>p.A1<2*p.lw,'The smaller coupling is narrower than the line, so its pair is unresolved and sits on top of the Larmor frequency.'],
   ['Pair 1 (MHz)',(v,p)=>p.vn>100,'A high Larmor frequency, which is what a high-field spectrometer buys: the pairs move apart and weak couplings become readable.'],
   ['Pair 2 (MHz)',(v,p)=>p.A2>100,'A coupling of a hundred megahertz or more would be strongly anisotropic in a real sample, so a powder spreads this pair into a wide pattern rather than two lines.']]});
@@ -1035,7 +1035,7 @@ A('cw-triple',{page:'epr_cw',
  start:'The two couplings have opposite signs, which TRIPLE reads from which partner line changes. ENDOR alone gives only magnitudes.',
  rules:[
   ['Relative sign',v=>typeof v==='string'&&v.indexOf('opposite')>=0,'The two couplings have opposite signs, which TRIPLE reads from which partner line changes. ENDOR alone gives only magnitudes.'],
-  ['Relative sign',v=>typeof v==='string'&&v.indexOf('same')>=0,'The couplings share a sign, so pumping one line raises the partner on the matching side.'],
+  ['Relative sign',v=>typeof v==='string'&&v.indexOf('same')>=0,'The couplings share a sign, so pumping one line weakens the other pair on the matching side and raises it on the opposite side.'],
   ['Pumped frequency (MHz)',(v,p)=>p.eff<5,'With so little intensity change there is nothing to read. TRIPLE needs the pump to saturate its line properly.'],
   ['Pumped frequency (MHz)',(v,p)=>Math.abs(p.A1)<2*p.lw,'The coupling being pumped is narrower than the line, so the pump hits both partners at once and the sign information is lost.']]});
 
@@ -1108,7 +1108,7 @@ A('ridme',{page:'epr_dipolar',
  rules:[
   ['Modulation depth',(v,p,m)=>v>0.8*m['Maximum depth 2S/(2S+1)'],'Close to the ceiling that the partner spin allows. A higher spin would give more depth, which is why metal centres are attractive here.'],
   ['Modulation depth',(v,p)=>p.Tmix<0.5*p.T1,'The mixing time is short next to the partner T\u2081, so most partners never flip and the depth suffers.'],
-  ['Modulation depth',(v,p)=>p.p2>0.3,'A large overtone fraction, which puts a peak at half the true distance in the distribution. It is an artefact of the method, not a second conformation.'],
+  ['Modulation depth',(v,p)=>p.p2>0.3,'A large overtone fraction, which puts a peak at about four fifths of the true distance in the distribution. It is an artefact of the method, not a second conformation.'],
   ['Maximum depth 2S/(2S+1)',(v,p)=>p.bg>1,'A fast background here will swamp the modulation. RIDME backgrounds are steeper than DEER ones and need care.']]});
 
 A('dqc',{page:'epr_dipolar',
@@ -1156,7 +1156,7 @@ A('deer-background',{page:'epr_dipolar',
  ok:'A gentle background: dilute enough that the intramolecular signal is what you are fitting.',
  start:'A gentle background: dilute enough that the intramolecular signal is what you are fitting.',
  rules:[
-  ['Decay constant (\u00b5s\u207b\u00b9)',(v,p)=>v*p.tm>2,'The background falls by an order of magnitude across the trace, which makes the separation of signal and background the dominant source of error.'],
+  ['Decay constant (\u00b5s\u207b\u00b9)',(v,p)=>v*p.tm>2,'The background falls more than sevenfold across the trace, which makes the separation of signal and background the dominant source of error.'],
   ['Decay constant (\u00b5s\u207b\u00b9)',(v,p)=>p.c>5,'A concentration of several millimolar. Dilute the sample: the background is where DEER distances go wrong.'],
   ['Decay constant (\u00b5s\u207b\u00b9)',(v,p)=>p.rex>2,'A large excluded volume changes the shape of the background as well as its rate, so the usual exponential in time will not fit it.'],
   ['Decay constant (\u00b5s\u207b\u00b9)',v=>v<0.01,'Essentially no background. Either the sample is very dilute or the inversion is weak.']]});
@@ -1452,7 +1452,7 @@ A('binomial',{page:'nmr_fundamentals',
  rules:[
   ['First excitation maximum (Hz)',(v,p)=>v>3000,'The maximum is far from the solvent, which is good for suppression but means nearby resonances are badly distorted in phase.'],
   ['First excitation maximum (Hz)',(v,p)=>v<200,'The excitation maximum is very close to the null, so the profile is steep and little of the spectrum is uniformly excited.'],
-  ['Next null (Hz)',(v,p)=>typeof p.type==='string'&&p.type.indexOf('3')>=0,'The longer train gives a flatter excitation between the nulls, at the cost of a wider null and more time for relaxation.'],
+  ['Next null (Hz)',(v,p)=>typeof p.type==='string'&&p.type.indexOf('3')>=0,'The longer train gives a wider and flatter null on the solvent, at the cost of a narrower excitation maximum and more time for relaxation.'],
   ['Next null (Hz)',(v,p)=>Math.abs(p.tot-180)>60,'The total nutation is well away from 180 degrees, so the pulses no longer cancel on the solvent and the null fills in.']]});
 
 A('dante',{page:'nmr_fundamentals',
@@ -1572,7 +1572,7 @@ A('inadequate-1d',{page:'nmr_transfer',
  ok:'Efficient double-quantum excitation, which is all that stands between you and a signal one per cent as strong.',
  start:'Nearly perfect excitation. INADEQUATE needs it: only one molecule in ten thousand has two adjacent carbon-13 nuclei.',
  rules:[
-  ['Double-quantum fraction',v=>v<0.5,'Half the double-quantum signal is being lost to a mistuned delay, and this experiment starts at one part in ten thousand of the carbon signal.'],
+  ['Double-quantum fraction',v=>v<0.5,'Half the double-quantum signal is being lost to a mistuned delay, and this experiment starts at about one part in a hundred of the carbon signal.'],
   ['Double-quantum fraction',v=>v>0.95,'Nearly perfect excitation. INADEQUATE needs it: only one molecule in ten thousand has two adjacent carbon-13 nuclei.'],
   ['Optimum 2\u0394 = 1/2J (ms)',(v,p)=>Math.abs(p.del-v)>0.3*v,'The delay is well away from its optimum for this coupling. Carbon-carbon couplings vary enough that a compromise is normal, but not this far.'],
   ['Double-quantum fraction',(v,p)=>p.dv<50,'The two carbons are nearly coincident in shift, so the pair is hard to pick out even when the double-quantum filter works.']]});
@@ -1765,7 +1765,7 @@ A('diffusion-mri',{page:'nmr_imaging',
  start:'Strongly anisotropic diffusion, which is what lets fibre directions be mapped at all.',
  rules:[
   ['Fractional anisotropy',v=>v<0.2,'Nearly isotropic diffusion, so no direction is defined and the tensor says only how fast water moves.'],
-  ['Fractional anisotropy',v=>v>0.8,'Very high anisotropy, higher than real white matter reaches: in tissue, crossing fibres within a voxel pull this number down.'],
+  ['Fractional anisotropy',v=>v>0.8,'Very high anisotropy, higher than most white matter reaches: in tissue, crossing fibres within a voxel pull this number down.'],
   ['Mean diffusivity (10\u207b\u2079 m\u00b2/s)',(v,p)=>p.b*v*1e-3>3,'The weighting is strong enough that little signal is left. Diffusion imaging is always a trade between contrast and noise.'],
   ['Mean diffusivity (10\u207b\u2079 m\u00b2/s)',(v,p)=>p.b<200,'A weak b value. Below a few hundred the signal change is dominated by perfusion rather than by diffusion.']]});
 
@@ -1827,7 +1827,7 @@ A('phip',{page:'nmr_imaging',
   ['Singlet order (4x\u22121)/3',v=>v<0.5,'The parahydrogen is far from pure, and the signal follows this number directly. Colder catalyst conversion is the only way up.'],
   ['Theoretical p-H\u2082 fraction at 77 K',(v,p)=>p.x>0.9,'Above what liquid nitrogen alone provides, so this implies a colder converter: at twenty kelvin the equilibrium fraction is essentially one.'],
   ['Enhancement over thermal (peak)',v=>v>5000,'Thousands of times the thermal signal, from a reaction rather than from a magnet.'],
-  ['Singlet order (4x\u22121)/3',(v,p)=>typeof p.mode==='string'&&p.mode.indexOf('ALTADENA')>=0,'In the adiabatic variant the sample is moved into the field slowly, so the singlet maps onto a single populated state: the two lines come out with the same sign rather than opposite ones.']]});
+  ['Singlet order (4x\u22121)/3',(v,p)=>typeof p.mode==='string'&&p.mode.indexOf('ALTADENA')>=0,'In the adiabatic variant the sample is moved into the field slowly, so the singlet maps onto a single populated state: each proton then shows net polarization, one in absorption and the other in emission, instead of an antiphase doublet.']]});
 
 A('sabre',{page:'nmr_imaging',
  try:'raise the dissociation rate and watch the polarization per event fall as the complex breaks up too soon.',
@@ -1899,7 +1899,7 @@ A('mas',{page:'nmr_solids',
   ['Centre-band intensity',v=>v>0.9,'Nearly all the intensity is in the centre band, so the spinning has averaged the anisotropy away. Fast and clean, but the tensor information has gone with it.'],
   ['Centre-band intensity',v=>v<0.3,'Most of the intensity is in the sidebands. Their pattern measures the tensor, which is why slow spinning is sometimes deliberate.'],
   ['Centre-band intensity',(v,p)=>p.vr<Math.abs(p.d)/4,'Spinning well below the anisotropy: expect a long family of sidebands, and a crowded spectrum if there is more than one site.'],
-  ['Total intensity',(v,p)=>p.vr>100,'A hundred kilohertz and more. That needs a rotor a millimetre or two across, and the sample volume falls with the cube of it.']]});
+  ['Total intensity',(v,p)=>p.vr>100,'A hundred kilohertz and more. That needs a rotor less than a millimetre across, and the sample volume falls with the cube of it.']]});
 
 A('cp',{page:'nmr_solids',
  try:'match the two fields and watch the transfer climb.',
@@ -2099,7 +2099,7 @@ A('odmr-t1',{page:'odmr',
  start:'A relaxation measurement with the common-mode scheme, which cancels the laser drift that plagues a plain decay.',
  rules:[
   ['Decay time of |+1\u27e9\u2212|\u22121\u27e9 (\u00b5s)',(v,p,m)=>v<0.5*p.T1,'The double-quantum decay is much faster than T\u2081 itself, which is what makes the difference measurement sensitive to the rate rather than to the laser.'],
-  ['Double-quantum rate \u03b3 (ms\u207b\u00b9)',(v,p,m)=>v>3*m['Single-quantum rate \u03a9 (ms\u207b\u00b9)'],'Double-quantum relaxation dominates here, which usually means a fluctuating transverse field or a nearby paramagnetic species.'],
+  ['Double-quantum rate \u03b3 (ms\u207b\u00b9)',(v,p,m)=>v>3*m['Single-quantum rate \u03a9 (ms\u207b\u00b9)'],'Double-quantum relaxation dominates here, which usually means electric-field noise, most often from charges at a nearby surface.'],
   ['Qutrit coherence limit 2/(3\u03a9+\u03b3) (\u00b5s)',(v,p)=>p.tm>5*v,'Your window runs far past the decay, so most of the delays carry no information.'],
   ['Decay time of |+1\u27e9\u2212|\u22121\u27e9 (\u00b5s)',(v,p)=>p.f<0.8,'The pi pulse is poor, and the common-mode scheme relies on it to swap the two states cleanly.']]});
 
@@ -2182,7 +2182,7 @@ A('inadequate-2d',{page:'nmr_2d',
  rules:[
   ['A+B double-quantum (Hz)',(v,p,m)=>Math.abs(v-m['B+C double-quantum (Hz)'])<3*p.lw,'The two double-quantum frequencies nearly coincide, so the two pairs overlap in the indirect dimension and the skeleton cannot be traced.'],
   ['A+B double-quantum (Hz)',(v,p)=>Math.abs(p.Jab-p.J0)>10,'The delay is set for a coupling this pair does not have, so their cross peaks are weak. Carbon-carbon couplings vary with hybridization, which is why some pairs always come out faint.'],
-  ['B+C double-quantum (Hz)',(v,p)=>p.lw>50,'A broad line in an experiment whose signal is one part in ten thousand. Resolution here is not a luxury.'],
+  ['B+C double-quantum (Hz)',(v,p)=>p.lw>50,'A broad line in an experiment whose signal is about one part in a hundred of the carbon signal. Resolution here is not a luxury.'],
   ['A+B double-quantum (Hz)',(v,p)=>Math.abs(p.a-p.b)<2*p.lw,'Two of the carbons are nearly coincident, so their cross peak falls on the double-quantum diagonal where it is hardest to pick out.']]});
 
 A('noesy',{page:'nmr_2d',
@@ -2584,11 +2584,11 @@ A('cidep-triplet-mechanism',{page:'spin_chemistry',
 A('cidep-rtpm',{page:'spin_chemistry',
  try:'start from a doublet rather than a quartet and watch the sign reverse.',
  ok:'Net emission from the radical-triplet pair, which is the usual sign when a triplet is quenched by a stable radical.',
- start:'Strong polarization. The radical-triplet mechanism is efficient because the quartet and doublet states are mixed by the exchange interaction at every encounter.',
+ start:'Strong polarization. The radical-triplet mechanism is efficient because the quartet and doublet states are mixed by the zero-field splitting each time the exchange interaction falls off on separation.',
  rules:[
   ['Net sign',v=>typeof v==='string'&&v.indexOf('absorption')>=0,'Absorption, which points to the doublet precursor: quenching of an excited singlet gives the opposite sign to quenching of a triplet.'],
-  ['Relative to thermal at 298 K',v=>Math.abs(v)>50,'Strong polarization. The radical-triplet mechanism is efficient because the quartet and doublet states are mixed by the exchange interaction at every encounter.'],
-  ['Polarization, n(lower) \u2212 n(upper)',(v,p)=>Math.abs(p.J0)>3000,'An exchange at contact of several terahertz is far beyond any real encounter pair; the mixing saturates long before this.'],
+  ['Relative to thermal at 298 K',v=>Math.abs(v)>50,'Strong polarization. The radical-triplet mechanism is efficient because the quartet and doublet states are mixed by the zero-field splitting each time the exchange interaction falls off on separation.'],
+  ['Polarization, n(lower) \u2212 n(upper)',(v,p)=>Math.abs(p.J0)>3000,'An exchange at contact of several terahertz is at the top of what is estimated for real encounter pairs; the mixing saturates long before this.'],
   ['Relative to thermal at 298 K',(v,p)=>p.tj>1,'A long exchange decay time means the pair stays strongly coupled, which saturates the mixing rather than enhancing it.']]});
 
 A('cidep-kinetics',{page:'spin_chemistry',
@@ -2676,10 +2676,10 @@ A('alc-musr',{page:'spin_chemistry',
 A('triplet-triplet-annihilation',{page:'spin_chemistry',
  try:'raise the field and watch the effect change sign as the singlet character is redistributed.',
  ok:'The classic two-signed field effect: an increase at low field and a decrease at high field.',
- start:'The effect changes sign across the sweep. At low field the number of pair states with singlet character rises, and at high field it falls: that shape is the Merrifield signature. Close to one in twelve, which is what you expect when only the singlet channel reacts and the nine pair states are equally weighted.',
+ start:'The effect changes sign across the sweep. At low field the number of pair states with singlet character rises, and at high field it falls: that shape is the Merrifield signature. Close to one in twelve, which follows when three of the nine pair states each hold a third of the singlet character and annihilation is as fast as separation.',
  rules:[
   ['Effect at largest field (%)',(v,p,m)=>v*m['Largest increase (%)']<0,'The effect changes sign across the sweep. At low field the number of pair states with singlet character rises, and at high field it falls: that shape is the Merrifield signature.'],
-  ['Annihilation probability at zero field',(v,p,m)=>Math.abs(v-1/12)<0.01,'Close to one in twelve, which is what you expect when only the singlet channel reacts and the nine pair states are equally weighted.'],
+  ['Annihilation probability at zero field',(v,p,m)=>Math.abs(v-1/12)<0.01,'Close to one in twelve, which follows when three of the nine pair states each hold a third of the singlet character and annihilation is as fast as separation.'],
   ['Effect at largest field (%)',(v,p)=>p.r>100,'Annihilation is much faster than separation, so every encounter with singlet character reacts and the field effect saturates.'],
   ['Largest increase (%)',(v,p)=>typeof p.avg==='string'&&p.avg.indexOf('Single')>=0,'A single orientation shows much sharper features than a powder, including resonances where two pair levels cross. Most real films average them away.']]});
 
@@ -2768,11 +2768,11 @@ A('quantum_gates',{page:'quantum_gates',
 A('thermal_polarization',{page:'thermal_polarization',
  try:'cool the sample towards a kelvin and watch the polarization climb by orders of magnitude.',
  ok:'Polarization in the tens of parts per million, which is the ordinary state of affairs in NMR.',
- start:'A negative polarization, so this species has a negative gyromagnetic ratio and its magnetization points against the field. Hundreds of times the proton frequency, which marks the electron: the same field, a very different experiment.',
+ start:'A negative polarization, so this species has a negative gyromagnetic ratio and its spins point against the field while its magnetization still points along it. Hundreds of times the proton frequency, which marks the electron: the same field, a very different experiment.',
  rules:[
   ['Magnitude (ppm)',v=>v>1e5,'Above ten per cent polarization, which needs either electrons or a very cold, very high-field experiment. This is the regime dynamic nuclear polarization aims at.'],
   ['Magnitude (ppm)',v=>v<10,'Under ten parts per million. A signal this weak is the reason hyperpolarization methods exist at all.'],
-  ['Signed polarization',v=>v<0,'A negative polarization, so this species has a negative gyromagnetic ratio and its magnetization points against the field.'],
+  ['Signed polarization',v=>v<0,'A negative polarization, so this species has a negative gyromagnetic ratio and its spins point against the field while its magnetization still points along it.'],
   ['Frequency relative to \u00b9H',v=>v>100,'Hundreds of times the proton frequency, which marks the electron: the same field, a very different experiment.']]});
 
 A('three_channel',{page:'three_channel',
@@ -2815,7 +2815,7 @@ A('vector-magnetometry',{page:'qis_sensing',
   ['|B| (mT)',(v,p)=>v>20,'A large field. Beyond about ten millitesla the transverse components mix the spin states and the simple projection analysis starts to fail.'],
   ['|B| (mT)',(v,p)=>v*28<2*p.lw,'The splitting is smaller than the linewidth, so the four families are not resolved and the direction cannot be recovered.'],
   ['|B| (mT)',(v,p)=>p.c<0.5,'Half a per cent of contrast per line. Vector reconstruction needs eight line positions, so this is eight weak measurements rather than one.'],
-  ['|B| (mT)',(v,p)=>Math.abs(p.Bz)>5*Math.sqrt(p.Bx*p.Bx+p.By*p.By),'The field is almost entirely along one axis, so the four orientations see very different projections and one of them is nearly blind to it.']]});
+  ['|B| (mT)',(v,p)=>Math.abs(p.Bz)>5*Math.sqrt(p.Bx*p.Bx+p.By*p.By),'The field is almost entirely along one axis, so the four orientations see nearly the same projection, their lines overlap and the small transverse components are hard to read.']]});
 
 A('dc-magnetometry',{page:'qis_sensing',
  try:'lengthen the coherence time and watch the best interrogation time follow it.',
@@ -3820,14 +3820,14 @@ A('pulse-dispersion',{page:'optics_beams',
   ['Group-velocity dispersion (fs\u00b2/mm)',v=>v<0,'Anomalous dispersion: the red travels slower than the blue here, which is the regime where a pulse and self-phase modulation can balance into a soliton.']]});
 
 A('autocorrelation',{page:'optics_beams',
- try:'chirp the pulse and watch the autocorrelation stay narrow while the pulse is not.',
+ try:'chirp the pulse and watch the autocorrelation stay the same while the bandwidth-limited width shrinks.',
  ok:'An autocorrelation about 1.41 times the pulse width, as a Gaussian should give.',
  start:'The classic eight-to-one ratio of an interferometric autocorrelation: anything else means the interferometer is not balanced.',
  rules:[
   ['Pulse width recovered (fs)',(v,p,m)=>Math.abs(v-m['Bandwidth-limited width for this spectrum (fs)'])>0.1*v,'The recovered width is well above what the spectrum allows, so the pulse is chirped: an autocorrelation alone cannot tell you that, which is why FROG and similar methods exist.'],
   ['Expected ratio to the pulse width',(v,p)=>typeof p.ty==='string'&&p.ty.indexOf('Sech')>=0,'A sech² pulse has a deconvolution factor of 1.54, not 1.41. Assuming the wrong shape is a standard way to misreport a pulse width by ten per cent.'],
   ['Peak to background, interferometric',v=>Math.abs(v-8)<0.01,'The classic eight-to-one ratio of an interferometric autocorrelation: anything else means the interferometer is not balanced.'],
-  ['Autocorrelation width (fs)',(v,p)=>Math.abs(p.ch)>5,'A strongly chirped pulse. Its autocorrelation narrows as the chirp grows in one sense and broadens in the other, which is deceptive on its own.']]});
+  ['Autocorrelation width (fs)',(v,p)=>Math.abs(p.ch)>5,'A strongly chirped pulse. Its intensity autocorrelation depends on the pulse length alone, so it shows neither the size nor the sign of the chirp.']]});
 
 A('second-harmonic',{page:'optics_beams',
  try:'detune the phase matching and watch the conversion collapse into its oscillation.',
@@ -3926,7 +3926,7 @@ A('polarizer',{page:'optics_components',
  ok:'The middle polarizer lets an eighth of the unpolarized light through a crossed pair.',
  start:'The middle polarizer lets an eighth of the unpolarized light through a crossed pair.',
  rules:[
-  ['Transmission of unpolarized light (%)',(v,p,m)=>typeof p.mid==='string'&&p.mid.indexOf('Removed')>=0,'With the middle polarizer gone, the crossed pair blocks almost everything. Adding a polarizer between them lets light through, which no classical picture of filters would allow.'],
+  ['Transmission of unpolarized light (%)',(v,p,m)=>typeof p.mid==='string'&&p.mid.indexOf('Removed')>=0,'With the middle polarizer gone, the crossed pair blocks almost everything. Adding a polarizer between them lets light through, which no picture of filters that only remove light would allow.'],
   ['Ideal value (%)',(v,p,m)=>Math.abs(v-m['Transmission of unpolarized light (%)'])>0.5,'The measured transmission is noticeably below the ideal value, which is the finite extinction of real polarizers showing up.'],
   ['Leakage of crossed pair (%)',v=>v>0.1,'A tenth of a per cent leaks through the crossed pair. For imaging that is enough to wash out the contrast, which is why extinction ratios are quoted in powers of ten.'],
   ['Transmission of unpolarized light (%)',(v,p)=>Math.abs(Math.abs(p.a2-p.a1)-45)>20&&p.mid.indexOf('Present')>=0,'The middle polarizer is away from forty-five degrees, which is where the three-polarizer trick works best: each step turns the polarization halfway.']]});
@@ -4008,7 +4008,7 @@ A('slm',{page:'optics_components',
  rules:[
   ['First-order efficiency (%)',(v,p,m)=>v>0.95*m['Quantized-step limit sinc\u00b2(1/M) (%)'],'Almost everything the quantization allows is going into the wanted order; the number of phase levels is now what limits it.'],
   ['Undiffracted light (%)',v=>v>5,'A noticeable zero order. An incomplete phase stroke leaves light undeflected, and it lands in the middle of the pattern where it is least welcome.'],
-  ['First-order efficiency (%)',(v,p)=>p.q<=2,'Two phase levels is a binary grating: it cannot tell the first order from the minus-first, so at best a fifth of the light goes where you want.'],
+  ['First-order efficiency (%)',(v,p)=>p.q<=2,'Two phase levels is a binary grating: it cannot tell the first order from the minus-first, so at best two fifths of the light goes where you want.'],
   ['Steering angle (\u00b0)',(v,p)=>p.P<4,'Only a few pixels per period, which is the steepest grating this pitch allows and the least efficient one.']]});
 
 A('microlens-array',{page:'optics_components',
@@ -4384,7 +4384,7 @@ A('coherent-imaging',{page:'optics_fourier',
  rules:[
   ['Incoherent cut-off (cycles/field)',(v,p,m)=>Math.abs(v-2*m['Coherent cut-off (cycles/field)'])<1e-6,'The incoherent cut-off is exactly twice the coherent one, because intensity is the square of the field and the autocorrelation of the pupil is twice as wide as the pupil.'],
   ['Dip between points, coherent (%)',(v,p,m)=>v<1&&m['Dip between points, incoherent (%)']>10,'Incoherently resolved and coherently not. Two points in phase add their amplitudes and fill the gap between them, which is why coherent illumination is not simply better.'],
-  ['Dip between points, coherent (%)',(v,p)=>v>50&&Math.abs(p.ph-180)<30,'Out of phase, the two points cancel between themselves and the dip goes to zero. Coherent resolution depends on the object, which makes a single resolution figure meaningless.'],
+  ['Dip between points, coherent (%)',(v,p)=>v>50&&Math.abs(p.ph-180)<30,'Out of phase, the two points cancel between themselves and the intensity between the points goes to zero. Coherent resolution depends on the object, which makes a single resolution figure meaningless.'],
   ['Dip between points, incoherent (%)',v=>v<2,'No dip at all: the points are closer than the system can separate however the light arrives.']]});
 
 A('transfer-function',{page:'optics_fourier',
@@ -4507,7 +4507,7 @@ A('telescope',{page:'optics_instruments',
   ['Exit pupil diameter (mm)',v=>v>7,'The exit pupil is wider than a dark-adapted eye, so some of the aperture is wasted: the eye becomes the stop rather than the objective.'],
   ['Exit pupil diameter (mm)',v=>v<0.7,'A very small exit pupil. The eye\u2019s own floaters and diffraction become visible, which is the practical limit on magnification whatever the aperture.'],
   ['Image',(v,p)=>typeof p.ty==='string'&&p.ty.indexOf('Galilean')>=0,'A Galilean telescope gives an upright image and a short tube, and its exit pupil lies inside the instrument where the eye cannot reach it: that is why the field is so narrow.'],
-  ['Diffraction limit (arcsec)',(v,p)=>Math.abs(p.f1/p.f2)>0.5*p.D,'The magnification is past about half the aperture in millimetres, which is the usual ceiling: beyond it the view is bigger and no sharper.']]});
+  ['Diffraction limit (arcsec)',(v,p)=>Math.abs(p.f1/p.f2)>0.5*p.D,'The magnification is past about half the aperture in millimetres, which is the usual ceiling: beyond it the view grows bigger with little new detail.']]});
 
 A('camera',{page:'optics_instruments',
  try:'stop down until diffraction catches up with the depth of field you gained.',
@@ -4958,11 +4958,11 @@ A('size-distributions',{page:'micro_measure',
   ['Smallest diameter that can be measured (\u00b5m)',(v,p)=>v>p.mu*0.5,'The measurement floor is close to the middle of the distribution, so a good part of what is reported is the floor rather than the sample.']]});
 
 A('shape-descriptors',{page:'micro_measure',
- try:'count the perimeter along pixel edges and watch circularity go past one.',
+ try:'make the object smaller and compare the circularity from counting boundary pixels with the true one.',
  ok:'Area and elongation come back well; the perimeter needs its correction before circularity means anything.',
- start:'Circularity from a naive perimeter is badly wrong, and it can exceed one, which is impossible. A staircase boundary is longer than the curve it approximates, by about four over pi for a circle. The corrected perimeter is close to the truth. Perimeter is the least robust of the common descriptors: it depends on the resolution at which you look.',
+ start:'Circularity from a naive perimeter is badly wrong, and it can exceed one, which is impossible. Counting boundary pixels makes the outline too short, since a diagonal step counts as one; walking along the pixel edges makes it too long, by about four over pi for a circle. The corrected perimeter is close to the truth. Perimeter is the least robust of the common descriptors: it depends on the resolution at which you look.',
  rules:[
-  ['Circularity from counting boundary pixels',(v,p,m)=>Math.abs(v-m['Circularity of the true shape'])>0.1,'Circularity from a naive perimeter is badly wrong, and it can exceed one, which is impossible. A staircase boundary is longer than the curve it approximates, by about four over pi for a circle.'],
+  ['Circularity from counting boundary pixels',(v,p,m)=>Math.abs(v-m['Circularity of the true shape'])>0.1,'Circularity from a naive perimeter is badly wrong, and it can exceed one, which is impossible. Counting boundary pixels makes the outline too short, since a diagonal step counts as one; walking along the pixel edges makes it too long, by about four over pi for a circle.'],
   ['Perimeter after the correction',(v,p,m)=>Math.abs(v-m['True perimeter'])<0.05*m['True perimeter'],'The corrected perimeter is close to the truth. Perimeter is the least robust of the common descriptors: it depends on the resolution at which you look.'],
   ['Error of the area (%)',v=>Math.abs(v)>5,'The area is out by more than a twentieth, which propagates straight into every shape measure built on it.'],
   ['Elongation measured',(v,p,m)=>Math.abs(v-m['True elongation'])>0.2&&p.rad<5,'The elongation is poorly recovered because the object is only a few pixels across. Second moments need pixels, and a short axis of three pixels has very little to say.']]});
@@ -5066,7 +5066,7 @@ A('the-point-spread-function',{page:'micro_restore',
  rules:[
   ['Share of the light inside the first dark ring (%)',v=>Math.abs(v-84)<3,'About 85 per cent of the light inside the first dark ring, which is the Airy pattern\u2019s own figure. The rest is in the rings, and it is what makes faint objects hard to see beside bright ones.'],
   ['Peak brightness left at this defocus (%)',v=>v<50,'More than half the peak is gone with defocus, and the light has not disappeared: it has moved into a wide halo that lands on everything nearby.'],
-  ['Depth of field, about 2n\u03bb/NA\u00b2 (nm)',v=>v<500,'A depth of field under half a micron, because it falls as the square of the aperture. High aperture buys lateral resolution and costs axial tolerance.'],
+  ['Centre to first dark point along the axis, 2n\u03bb/NA\u00b2 (nm)',v=>v<600,'The first dark point sits well under a micron from the focus, because this distance falls as the square of the aperture. High aperture buys lateral resolution and costs axial tolerance.'],
   ['Width of the spot at half height (nm)',(v,p,m)=>v<m['Resolution limit of Abbe, \u03bb/2NA (nm)'],'The spot is narrower than the Abbe limit, which is not a contradiction: the limit is about separating two points, and the width of one is a different question.']]});
 
 A('psf-from-beads',{page:'micro_restore',
@@ -5600,11 +5600,11 @@ A('relative-yield',{page:'photo_emission',
 A('tcspc',{page:'photo_emission',
  try:'fit one lifetime to a two-component decay and watch chi-squared report the failure.',
  ok:'Two components recovered, with a reduced chi-squared near one.',
- start:'One lifetime does not fit and two do, which is exactly what chi-squared is for. The single-exponential value lies between the two and means nothing physical. The two averages differ appreciably, and they answer different questions: the amplitude average is the one for quenching and energy transfer, the intensity average is what a steady-state measurement sees.',
+ start:'One lifetime does not fit and two do, which is exactly what chi-squared is for. The single-exponential value lies between the two and means nothing physical. The two averages differ appreciably, and they answer different questions: the amplitude average is the one for quenching and energy transfer, the intensity average is the mean arrival time of the photons.',
  rules:[
   ['Reduced \u03c7\u00b2, one lifetime',(v,p,m)=>v>1.3&&m['Reduced \u03c7\u00b2, two lifetimes']<1.3,'One lifetime does not fit and two do, which is exactly what chi-squared is for. The single-exponential value lies between the two and means nothing physical.'],
   ['Two-lifetime fit, short (ns)',(v,p,m)=>Math.abs(p.t2/p.t1)<1.5,'The two lifetimes are within half of each other, which is about the limit of what counting statistics can separate: below a factor of about two the fit becomes degenerate.'],
-  ['Amplitude-averaged lifetime (ns)',(v,p,m)=>Math.abs(v-m['Intensity-averaged lifetime (ns)'])>0.2*v,'The two averages differ appreciably, and they answer different questions: the amplitude average is the one for quenching and energy transfer, the intensity average is what a steady-state measurement sees.'],
+  ['Amplitude-averaged lifetime (ns)',(v,p,m)=>Math.abs(v-m['Intensity-averaged lifetime (ns)'])>0.2*v,'The two averages differ appreciably, and they answer different questions: the amplitude average is the one for quenching and energy transfer, the intensity average is the mean arrival time of the photons.'],
   ['Reduced \u03c7\u00b2, two lifetimes',(v,p)=>p.t1<2*p.s,'A lifetime comparable with the instrument response. Deconvolution can go a little below it, and not far: this is where upconversion or streak methods take over.']]});
 
 A('phase-modulation',{page:'photo_emission',
@@ -5726,7 +5726,7 @@ A('fret-distance',{page:'photo_transfer',
  rules:[
   ['Efficiency',v=>v>0.95,'The efficiency has saturated. Above about 0.9 the distance dependence is almost flat, so FRET can say the dyes are close and not how close.'],
   ['Efficiency',v=>v<0.05,'Almost no transfer. Beyond about one and a half Forster radii the sixth-power law has run out, and the measurement reports only that the pair is far apart.'],
-  ['Efficiency',(v,p,m)=>Math.abs(v-m['Efficiency at the mean distance'])>0.03,'The mean efficiency is not the efficiency at the mean distance, because the sixth power weights the short distances heavily. A distance read from a mean efficiency is biased short.'],
+  ['Efficiency',(v,p,m)=>Math.abs(v-m['Efficiency at the mean distance'])>0.03,'The mean efficiency is not the efficiency at the mean distance, because the efficiency is a curved function of the distance. A distance read from a mean efficiency is pulled towards the Förster radius.'],
   ['Donor lifetime, amplitude average (ns)',(v,p,m)=>Math.abs(v-m['Donor lifetime, intensity average (ns)'])>0.1*v,'The two lifetime averages differ, which is the signature of a distribution of distances. Which one to use depends on the question: the amplitude average is the one that relates to the efficiency.']]});
 
 A('forster-radius',{page:'photo_transfer',
@@ -5847,7 +5847,7 @@ A('marcus-theory',{page:'photo_electron',
  start:'In the normal region: more driving force would still make this faster.',
  rules:[
   ['Region',v=>typeof v==='string'&&v.indexOf('inverted')>=0,'The inverted region: the reaction is so exothermic that it has slowed down again. It took thirty years to see experimentally, and it is why charge recombination can be slower than charge separation.'],
-  ['Activation energy (eV)',v=>v<0.005,'Essentially barrierless, which happens when the driving force matches the reorganization energy. That is the top of the Marcus parabola, and every natural photosynthetic step sits near it.'],
+  ['Activation energy (eV)',v=>v<0.005,'Essentially barrierless, which happens when the driving force matches the reorganization energy. That is the top of the Marcus parabola, and the fast forward steps of photosynthesis sit near it.'],
   ['Rate (s\u207b\u00b9)',(v,p,m)=>v<0.01*m['Highest rate, at \u2212\u0394G = \u03bb (s\u207b\u00b9)'],'A hundredfold below what this coupling could manage, because the driving force is far from the reorganization energy on one side or the other.'],
   ['Time constant (ps)',(v,p)=>v<0.1&&p.V>200,'Sub-picosecond transfer, with a coupling so strong that the reaction is no longer in the non-adiabatic regime the formula assumes: the rate then saturates at the rate of nuclear motion.']]});
 
@@ -5971,7 +5971,7 @@ A('photolysis-kinetics',{page:'photo_reactions',
   ['Regime',v=>typeof v==='string'&&v.indexOf('zero')>=0,'Zero order: all the light is absorbed, so the rate depends on the lamp rather than on the concentration. Doubling the sample doubles the time, which is the opposite of chemical kinetics.'],
   ['Regime',v=>typeof v==='string'&&v.indexOf('first')>=0,'First order in the optically thin limit, where each molecule sees the full light. That is the only regime in which a photochemical rate constant means what it usually means.'],
   ['Photons per molecule at half conversion',v=>v>5,'Several photons per molecule converted, so most of the light is being absorbed by something that does not react, usually the product. This is the inner filter of photochemistry.'],
-  ['Absorbance at the start',(v,p)=>v>2,'An absorbance above two: the light is absorbed in the first fraction of a millimetre and the rest of the vessel is dark. Stirring is then part of the kinetics.']]});
+  ['Absorbance at the start',(v,p)=>v>2,'An absorbance above two: nine tenths of the light is gone in the first half of the path and the far side of the vessel is nearly dark. Stirring is then part of the kinetics.']]});
 
 A('photostationary-state',{page:'photo_reactions',
  try:'move to the best wavelength for B and watch the composition improve.',
@@ -6009,7 +6009,7 @@ A('surface-crossing',{page:'photo_reactions',
  start:'Landau-Zener agrees with the wavepacket calculation, which it does for a single well-separated crossing. It fails at a conical intersection, where the geometry is the point.',
  rules:[
   ['Motion',v=>typeof v==='string'&&v.indexOf('jumps')<0,'The molecule follows the adiabatic surface through the crossing, which is the strong-coupling limit: an avoided crossing wide enough that the nuclei cannot outrun the electrons.'],
-  ['Chance to change the electronic character',v=>v>0.5,'More than an even chance of hopping surfaces, which is the non-adiabatic regime. Fast nuclei and weak coupling both favour it, and that is where conical intersections do their work.'],
+  ['Chance to change the electronic character',v=>v>0.5,'More than an even chance of changing character, which means staying on the same adiabatic surface. Slow nuclei and strong coupling favour it; fast nuclei and weak coupling make the molecule jump between the adiabatic surfaces instead.'],
   ['Landau\u2013Zener chance to keep the electronic character',(v,p,m)=>Math.abs(v-m['Wavepacket result'])<0.02,'Landau-Zener agrees with the wavepacket calculation, which it does for a single well-separated crossing. It fails at a conical intersection, where the geometry is the point.'],
   ['Speed at the crossing (\u00c5/fs)',v=>v>0.1,'A fast passage through the crossing: the nuclei cross in a few femtoseconds, which is less time than the electrons need to rearrange.']]});
 
@@ -6131,7 +6131,7 @@ A('quantum-dot',{page:'photo_materials',
  start:'Confinement dominates the Coulomb attraction several times over, which is what strong confinement means: the electron and hole are squeezed together by the box, not by each other.',
  rules:[
   ['Regime',v=>typeof v==='string'&&v.indexOf('weak')>=0,'Weak confinement: the dot is larger than the exciton Bohr radius, so the colour has nearly reached the bulk gap. Size no longer tunes it.'],
-  ['Emission line width (nm)',(v,p)=>p.s>15,'A broad line, almost all of it from the spread of sizes rather than from any single dot. A single dot at low temperature emits a line a few nanometres wide.'],
+  ['Emission line width (nm)',(v,p)=>p.s>15,'A broad line, almost all of it from the spread of sizes rather than from any single dot. A single dot at low temperature emits a line well under a nanometre wide.'],
   ['Confinement energy (eV)',(v,p,m)=>v>3*Math.abs(m['Coulomb attraction (eV)']),'Confinement dominates the Coulomb attraction several times over, which is what strong confinement means: the electron and hole are squeezed together by the box, not by each other.'],
   ['Wavelength (nm)',v=>v>1000,'Emission in the infrared, which needs a narrow-gap material such as lead sulfide. These are the dots for telecoms and night vision rather than displays.']]});
 
@@ -6281,7 +6281,7 @@ A('photodynamic-therapy',{page:'photo_materials',
  start:'Oxygen has become the limit: it is consumed faster than the tissue can resupply it. Weaker or fractionated light treats a larger volume than brighter light does, which is counterintuitive and well established. The surface is nearly anoxic. Beyond this point the photochemistry stops regardless of dye or light, and the cells there may survive what the deeper ones do not.',
  rules:[
   ['Limit',v=>typeof v==='string'&&v.indexOf('oxygen')>=0,'Oxygen has become the limit: it is consumed faster than the tissue can resupply it. Weaker or fractionated light treats a larger volume than brighter light does, which is counterintuitive and well established.'],
-  ['Effective light depth, 1/e (mm)',v=>v<1,'Light reaches less than a millimetre. Tissue is a strong scatterer below about 650 nm, which is why therapeutic wavelengths sit in the red and near infrared.'],
+  ['Effective light depth, 1/e (mm)',v=>v<1,'Light reaches less than a millimetre. Below about 650 nm haemoglobin absorbs strongly, on top of the scattering, which is why therapeutic wavelengths sit in the red and near infrared.'],
   ['Depth of cell death (mm)',v=>v<1,'Only the top millimetre is treated. The therapeutic window is set by penetration more than by chemistry.'],
   ['Oxygen left at the surface (\u00b5M)',v=>v<10,'The surface is nearly anoxic. Beyond this point the photochemistry stops regardless of dye or light, and the cells there may survive what the deeper ones do not.']]});
 
@@ -6462,9 +6462,9 @@ A('fluorescence-correlation',{page:'photo_techniques',
 A('compass-dynamics',{page:'mag_radical',
  try:'turn the second direction towards the first and watch the difference vanish.',
  ok:'A difference of nearly a fifth between the two directions, from fifty microtesla.',
- start:'A contrast of a sixth or more between the two directions. The energy involved is a millionth of kT, and the pair notices it because the singlet and triplet states are nearly degenerate and the nuclei break that degeneracy anisotropically. The hyperfine oscillation is far faster than the Larmor turn, which is the ordinary situation: the nuclei dominate the local field and the Earth’s field is a small anisotropic perturbation on it.',
+ start:'A contrast of a sixth or more between the two directions. The energy involved is less than a millionth of kT, and the pair notices it because the singlet and triplet states are nearly degenerate and the nuclei break that degeneracy anisotropically. The hyperfine oscillation is far faster than the Larmor turn, which is the ordinary situation: the nuclei dominate the local field and the Earth’s field is a small anisotropic perturbation on it.',
  rules:[
-  ['Difference / mean (%)',v=>v>15,'A contrast of a sixth or more between the two directions. The energy involved is a millionth of kT, and the pair notices it because the singlet and triplet states are nearly degenerate and the nuclei break that degeneracy anisotropically.'],
+  ['Difference / mean (%)',v=>v>15,'A contrast of a sixth or more between the two directions. The energy involved is less than a millionth of kT, and the pair notices it because the singlet and triplet states are nearly degenerate and the nuclei break that degeneracy anisotropically.'],
   ['Difference / mean (%)',v=>v<1,'Almost no difference between the directions, so there is no compass here. Either the field is too weak against the hyperfine couplings, the lifetime too short for the spins to turn, or the two directions are too similar.'],
   ['Turn time of a free electron spin (ns)',(v,p)=>p.t*1000<v,'The pair does not live long enough for the electron spin to make a single turn in this field. Without that turn there is nothing for the field direction to act on.'],
   ['Fast hyperfine oscillation of N5 (ns)',(v,p,m)=>v<0.05*m['Turn time of a free electron spin (ns)'],'The hyperfine oscillation is far faster than the Larmor turn, which is the ordinary situation: the nuclei dominate the local field and the Earth\u2019s field is a small anisotropic perturbation on it.']]});
@@ -6624,11 +6624,11 @@ A('half-field',{page:'mag_effects',
 A('micelle-cage',{page:'mag_effects',
  try:'shorten the correlation time and watch relaxation stop limiting the escape.',
  ok:'A fourfold change in escape between zero field and two hundred millitesla.',
- start:'The field more than doubles the escape yield. Micelles give the largest field effects in solution chemistry precisely because the cage holds the pair together long enough for the spins to evolve. A large effect, well beyond anything a thermodynamic argument allows. The field is not changing an energy; it is closing two of the four spin channels back to the singlet.',
+ start:'The field more than doubles the escape yield. Micelles give the largest field effects in solution chemistry precisely because the cage holds the pair together long enough for the spins to evolve. A large effect, well beyond anything a thermodynamic argument allows. The field is not changing an energy; it is closing two of the three triplet channels back to the singlet.',
  rules:[
   ['Ratio',v=>v>2,'The field more than doubles the escape yield. Micelles give the largest field effects in solution chemistry precisely because the cage holds the pair together long enough for the spins to evolve.'],
   ['Relaxation of T\u208a and T\u208b in the field (1/\u00b5s)',(v,p,m)=>v>1,'Relaxation of the outer triplet levels is fast, which refills the channel the field was meant to close. This is why the field effect in micelles passes through a maximum and then falls at high field.'],
-  ['Escaped radicals in the field (%)',(v,p,m)=>v>4*m['Escaped radicals without a field (%)'],'A large effect, well beyond anything a thermodynamic argument allows. The field is not changing an energy; it is closing two of the four spin channels back to the singlet.'],
+  ['Escaped radicals in the field (%)',(v,p,m)=>v>4*m['Escaped radicals without a field (%)'],'A large effect, well beyond anything a thermodynamic argument allows. The field is not changing an energy; it is closing two of the three triplet channels back to the singlet.'],
   ['Ratio',v=>v<1.2,'Almost no effect. Either escape is too fast for the spins to evolve, or relaxation is fast enough to keep all four states in communication.']]});
 
 A('reaction-centre',{page:'mag_effects',
@@ -6689,7 +6689,7 @@ A('oxygen-gradient',{page:'mag_effects',
   ['Enrichment at the strong end in equilibrium (%)',v=>Math.abs(v)<0.1,'The enrichment is a thousandth of a per cent. Oxygen is the most paramagnetic common molecule and a 1.5 tesla field still cannot concentrate it against diffusion: this is the arithmetic that disposes of many claims about magnets and oxygen in tissue.'],
   ['Drift speed of one molecule at the strong end (nm/s)',(v,p,m)=>v*1e-3<0.01*m['Diffusion distance in one second (\u00b5m)'],'The magnetic drift moves a molecule a tiny fraction of how far diffusion carries it in the same second. Any ordering the field imposes is erased immediately.'],
   ['Magnetic energy of one molecule / heat energy',v=>v>0.01,'The magnetic energy is approaching a per cent of kT, which needs a field of tens of tesla. Even then the enrichment is small, and such fields exist in a handful of laboratories.'],
-  ['Molar susceptibility of O\u2082 (10\u207b\u2076 cm\u00b3/mol, cgs)',v=>v>1000,'Oxygen\u2019s susceptibility is a thousand times a typical diamagnetic molecule\u2019s, which is why magnetic levitation of liquid oxygen is easy and why pulling dissolved oxygen about still is not.']]});
+  ['Molar susceptibility of O\u2082 (10\u207b\u2076 cm\u00b3/mol, cgs)',v=>v>1000,'Oxygen\u2019s susceptibility is hundreds of times a typical diamagnetic molecule\u2019s, which is why magnetic levitation of liquid oxygen is easy and why pulling dissolved oxygen about still is not.']]});
 
 A('equilibrium-shift',{page:'mag_effects',
  try:'raise the field to a hundred tesla and watch the equilibrium barely move.',
@@ -7134,7 +7134,7 @@ A('compass-needle',{page:'mag_earth',
  ok:'A three-second swing, and thermal trembling a hundred-thousandth of a degree.',
  start:'A three-second swing, and thermal trembling a hundred-thousandth of a degree.',
  rules:[
-  ['Turning energy / heat energy, mB/kT',v=>v<100,'The needle is small enough that thermal energy is within a hundredfold of the magnetic energy, so it trembles visibly. This is the bridge between a laboratory compass and a magnetosome chain: the same physics, a factor of a trillion apart in size.'],
+  ['Turning energy / heat energy, mB/kT',v=>v<100,'The needle is small enough that thermal energy is within a hundredfold of the magnetic energy, so it trembles visibly. This is the bridge between a laboratory compass and a magnetosome chain: the same physics, a factor of a trillion apart in magnetic moment.'],
   ['Trembling from heat (\u00b0 rms)',v=>v>1,'More than a degree of thermal trembling, so the needle cannot resolve a direction better than that. No amount of better bearings helps.'],
   ['Period from this start angle, no friction (s)',(v,p,m)=>v>1.2*m['Period of small swings (s)'],'The large starting angle lengthens the period well beyond the small-swing value, which is the pendulum\u2019s anharmonicity. Compass needles are read at rest for this reason.'],
   ['Period of small swings (s)',(v,p)=>p.Q<2,'Very little damping, so the needle will swing for a long time before settling. Real compasses are damped close to critical, which is a compromise between settling time and overshoot.']]});
@@ -7338,9 +7338,9 @@ A('integral-screening',{page:'qchem_scf',
 A('h2-plus',{page:'qchem_bonds',
  try:'let the orbital contract and watch the bond energy improve.',
  ok:'A bond energy of 1.76 eV against the true 2.79: the simplest bond, roughly.',
- start:'The model recovers only part of the true bond energy. Two unmodified atomic orbitals are not enough: the electron needs to contract towards the midpoint, which is why letting the exponent vary helps so much. The antibonding level is raised more than the bonding one is lowered, which is the overlap asymmetry. It is why He2 does not exist and why filling an antibonding orbital costs more than the bonding one gained.',
+ start:'The model recovers only part of the true bond energy. Two unmodified atomic orbitals are not enough: the orbitals need to contract around the nuclei, which is why letting the exponent vary helps so much. The antibonding level is raised more than the bonding one is lowered, which is the overlap asymmetry. It is why He2 does not exist and why filling an antibonding orbital costs more than the bonding one gained.',
  rules:[
-  ['Bond energy of this model (eV)',(v,p,m)=>v<0.75*m['Exact bond energy (eV)'],'The model recovers only part of the true bond energy. Two unmodified atomic orbitals are not enough: the electron needs to contract towards the midpoint, which is why letting the exponent vary helps so much.'],
+  ['Bond energy of this model (eV)',(v,p,m)=>v<0.75*m['Exact bond energy (eV)'],'The model recovers only part of the true bond energy. Two unmodified atomic orbitals are not enough: the orbitals need to contract around the nuclei, which is why letting the exponent vary helps so much.'],
   ['Effective charge \u03b6',v=>v>1.1,'The orbital has contracted beyond the free atom, which lowers the energy substantially. That contraction is a real physical effect and the first correction any minimal model needs.'],
   ['Overlap S',v=>v>0.6,'A large overlap, so the two atomic orbitals are far from independent. Much of the apparent simplicity of this model comes from quietly ignoring that non-orthogonality.'],
   ['Energy of the antibonding state (eV)',(v,p,m)=>v>Math.abs(m['Energy of the bonding state (eV)']),'The antibonding level is raised more than the bonding one is lowered, which is the overlap asymmetry. It is why He2 does not exist and why filling an antibonding orbital costs more than the bonding one gained.']]});
@@ -7360,7 +7360,7 @@ A('diatomic-orbitals',{page:'qchem_bonds',
  ok:'Nitrogen: a triple bond, diamagnetic, with a deep HOMO.',
  start:'A bond order near three, which is the strongest ordinary covalent bonding. Nitrogen’s triple bond is why the molecule is so inert and why fixing it costs so much energy.',
  rules:[
-  ['Magnetism',v=>typeof v==='string'&&v.indexOf('para')>=0,'Paramagnetic, with two unpaired electrons in degenerate antibonding orbitals. Liquid oxygen sticking to a magnet is the standard demonstration, and it is the fact that Lewis structures cannot explain.'],
+  ['Magnetism',v=>typeof v==='string'&&v.indexOf('para')>=0,'Paramagnetic, with two unpaired electrons in a pair of degenerate orbitals, antibonding ones in oxygen and bonding ones in the boron molecule. Liquid oxygen sticking to a magnet is the standard demonstration, and it is the fact that Lewis structures cannot explain.'],
   ['Bond order (Mayer)',v=>v>2.5,'A bond order near three, which is the strongest ordinary covalent bonding. Nitrogen\u2019s triple bond is why the molecule is so inert and why fixing it costs so much energy.'],
   ['Bond order (Mayer)',v=>v<0.6,'A bond order well under one. The antibonding orbitals are cancelling most of the bonding, which is the molecular-orbital explanation of why some diatomics barely hold together.'],
   ['Dipole moment (D)',v=>Math.abs(v)>1,'A real dipole, so this is a heteronuclear molecule and the orbitals are no longer equal mixtures. Carbon monoxide is the awkward case: a small dipole with the negative end on carbon, against every simple argument.']]});
@@ -7430,12 +7430,12 @@ A('molecular-symmetry',{page:'qchem_bonds',
 A('dissociation-correlation',{page:'qchem_correlation',
  try:'stretch the bond and watch the main configuration lose its weight.',
  ok:'Already stretched: the second natural orbital carries a fifth of an electron.',
- start:'MP2 is now below the unrestricted result, which is a warning rather than an improvement: perturbation theory diverges when the reference is poor, and the apparent accuracy is accidental. More than a hundred kilojoules of correlation energy, which is a chemical bond’s worth. The mean-field answer is not approximately right here; it is qualitatively wrong.',
+ start:'MP2 lies below the unrestricted result here, because it adds correlation that a mean field lacks. Stretch the bond further and that reverses: perturbation theory fails when the reference is poor. More than a hundred kilojoules of correlation energy, which is a good part of a chemical bond. The mean-field answer is not approximately right here; it is qualitatively wrong.',
  rules:[
   ['Weight of the main configuration (%)',v=>v<80,'The single-determinant picture has broken down: one configuration no longer dominates. This is static correlation, and no amount of perturbation theory on top of the wrong reference will fix it.'],
   ['Occupation of the two main natural orbitals',(v,p)=>p.R>2,'The two natural orbitals are approaching equal occupation, which is the signature of a broken bond. A method that assumes one leading determinant has nothing left to perturb around.'],
-  ['MP2 (eV)',(v,p,m)=>v<m['UHF (eV)'],'MP2 is now below the unrestricted result, which is a warning rather than an improvement: perturbation theory diverges when the reference is poor, and the apparent accuracy is accidental.'],
-  ['Correlation energy here (kJ/mol)',v=>Math.abs(v)>120,'More than a hundred kilojoules of correlation energy, which is a chemical bond\u2019s worth. The mean-field answer is not approximately right here; it is qualitatively wrong.']]});
+  ['MP2 (eV)',(v,p,m)=>v<m['UHF (eV)'],'MP2 lies below the unrestricted result here, because it adds correlation that a mean field lacks. Stretch the bond further and that reverses: perturbation theory fails when the reference is poor.'],
+  ['Correlation energy here (kJ/mol)',v=>Math.abs(v)>120,'More than a hundred kilojoules of correlation energy, which is a good part of a chemical bond. The mean-field answer is not approximately right here; it is qualitatively wrong.']]});
 
 A('angular-correlation',{page:'qchem_correlation',
  try:'use s functions only and watch two fifths of the correlation appear.',
@@ -7678,7 +7678,7 @@ A('nanotube-gap',{page:'qchem_excited',
  rules:[
   ['Metallic tube',v=>typeof v==='string'&&v.indexOf('no')<0,'A metallic tube, which happens whenever n minus m is divisible by three: the allowed lines through the Brillouin zone then pass through the Dirac point. A third of all tubes are metallic for this purely geometric reason.'],
   ['Rule 2 t \u00b7 1.42 \u00c5 / diameter (eV)',(v,p,m)=>Math.abs(v-m['Band gap (eV)'])<0.1*v,'The simple inverse-diameter rule matches the calculated gap. It follows from quantizing graphene\u2019s linear dispersion around the circumference, which is why the gap scales as one over the diameter and nothing else.'],
-  ['Band gap (eV)',v=>v>1.2,'A gap above the visible threshold, which needs a tube under about half a nanometre. Those are strained and rare, and most semiconducting tubes absorb in the near infrared.'],
+  ['Band gap (eV)',v=>v>1.2,'A large gap for a nanotube, which needs a diameter under about 0.7 nm. Those are strained and uncommon, and most semiconducting tubes absorb in the near infrared.'],
   ['Shape',(v,p)=>typeof v==='string'&&v.indexOf('chiral')>=0,'A chiral tube, wrapped at an angle between the zigzag and armchair extremes. The chiral angle fixes both the electronic character and the appearance in a microscope, and armchair tubes are the ones that are metallic whatever their diameter.']]});
 
 A('ionic-covalent',{page:'qchem_excited',
@@ -7686,8 +7686,8 @@ A('ionic-covalent',{page:'qchem_excited',
  ok:'A crossing at nine angstroms: the pair splits almost evenly between channels.',
  start:'A crossing far out, where it is set by the balance of the ionization energy, the electron affinity and the Coulomb attraction. That simple arithmetic predicts the crossing distance of every alkali halide. Essentially fully ionic at the minimum, which is what makes the dipole so large. The molecule is ionic where it is bound and covalent where it dissociates, and the crossing is where it changes its mind.',
  rules:[
-  ['Probability to end as neutral atoms (%)',v=>v>80,'The system mostly jumps to the covalent curve, which is the diabatic limit: fast passage through a narrow avoided crossing follows the diabatic state. Landau and Zener wrote this down in 1932 and it governs every non-adiabatic process.'],
-  ['Probability to follow the ionic curve through (%)',v=>v>80,'The system follows the adiabatic curve, which is slow passage through a strong coupling. The same crossing gives opposite outcomes depending only on the speed.'],
+  ['Probability to end as neutral atoms (%)',v=>v>80,'The pair mostly ends as neutral atoms, which is the adiabatic limit: slow passage through a strong coupling stays on the lower curve and changes its character on the way.'],
+  ['Probability to follow the ionic curve through (%)',v=>v>80,'The system stays ionic straight through the crossing, which is the diabatic limit: fast passage or a weak coupling. Landau and Zener wrote this down in 1932, and the same crossing gives opposite outcomes depending only on the speed.'],
   ['Crossing distance (\u00c5)',v=>v>7,'A crossing far out, where it is set by the balance of the ionization energy, the electron affinity and the Coulomb attraction. That simple arithmetic predicts the crossing distance of every alkali halide.'],
   ['Ionic share at the bottom (%)',v=>v>99,'Essentially fully ionic at the minimum, which is what makes the dipole so large. The molecule is ionic where it is bound and covalent where it dissociates, and the crossing is where it changes its mind.']]});
 
@@ -7923,7 +7923,7 @@ A('drude-metal',{page:'solid_bands',
  start:'The drift speed is slower than the Fermi speed by ten orders of magnitude. Current is a tiny bias on an enormous random motion, which is why a switch works instantly while the electrons crawl.',
  rules:[
   ['Drift speed at 1 A/mm\u00b2 (mm/s)',(v,p,m)=>v/1e6<1e-6*m['Speed of the electrons at the Fermi energy (km/s)'],'The drift speed is slower than the Fermi speed by ten orders of magnitude. Current is a tiny bias on an enormous random motion, which is why a switch works instantly while the electrons crawl.'],
-  ['Transparent above, about (eV)',v=>v<3,'The plasma energy has fallen below the visible range, so the material is transparent to light and still conducts. That is exactly how indium tin oxide works, and why every touchscreen has it.'],
+  ['Transparent above, about (eV)',v=>v<3,'The plasma energy has fallen to the visible range or below, so light above it passes while the material still conducts. That is exactly how indium tin oxide works, and why every touchscreen has it.'],
   ['Free path between collisions (nm)',v=>v>100,'A mean free path of over a hundred nanometres, which is longer than many device features. Transport stops being diffusive at that point and the Drude picture with it.'],
   ['Reflection of green light, 2.33 eV (%)',v=>v<60,'Poor reflectivity in the green, which is what makes copper and gold coloured: their interband absorption starts in the visible while silver\u2019s does not.']]});
 
@@ -8159,7 +8159,7 @@ A('critical-field',{page:'solid_super',
   ['State',v=>typeof v==='string'&&v.indexOf('superconducting')<0,'The field has exceeded the critical value and the metal is normal. Note that the transition is driven by the field energy rather than by any heating: a superconductor expels flux, and above a certain field that costs more than condensation gains.'],
   ['The same per atom (\u00b5eV)',v=>v<10,'The condensation energy is a fraction of a microelectronvolt per atom, around a millionth of a chemical bond. Superconductivity is an extraordinarily delicate rearrangement of the electrons near the Fermi surface and nothing more.'],
   ['Highest current in the wire (A)',v=>v>50,'Tens of amps in a thin wire, limited by the field that current generates at the surface. Silsbee\u2019s rule: a wire goes normal when its own field reaches the critical value.'],
-  ['Critical field at this temperature (mT)',(v,p)=>p.T>0.9*p.c,'Close to the transition temperature, where the critical field goes to zero quadratically. The latent heat vanishes there and the transition becomes second order, which is how the phase boundary ends.']]});
+  ['Critical field at this temperature (mT)',(v,p)=>p.T>0.9*p.c,'Close to the transition temperature, where the critical field goes to zero linearly. The latent heat vanishes there and the transition becomes second order, which is how the phase boundary ends.']]});
 
 A('field-penetration',{page:'solid_super',
  try:'thin the slab below the penetration depth and watch the field get through.',
@@ -8167,7 +8167,7 @@ A('field-penetration',{page:'solid_super',
  start:'A 200 nm slab: three fifths of the field expelled.',
  rules:[
   ['Part of the field pushed out (%)',v=>v<50,'Less than half the field is expelled, because the slab is not much thicker than the penetration depth. The Meissner effect is not perfect diamagnetism in a thin film, which is why thin-film critical fields are so much higher.'],
-  ['Field that breaks a thin slab / bulk value',v=>v>2,'The thin slab survives several times the bulk critical field, since there is less field energy to exclude. That is the whole reason superconducting magnets and detectors are made from films and filaments.'],
+  ['Field that breaks a thin slab / bulk value',v=>v>2,'The thin slab survives several times the bulk critical field, since there is less field energy to exclude. Magnet wire is divided into fine filaments for a related reason: thin superconductor stays stable and loses less in a changing field.'],
   ['Penetration depth at this temperature (nm)',(v,p)=>p.T>0.8*p.c,'Near the transition the penetration depth diverges, as the density of superconducting electrons goes to zero. Measuring that divergence is how the order parameter is tracked.'],
   ['Inductance of a square of this film (pH)',v=>v>1,'A sizeable kinetic inductance per square, which comes from the inertia of the pairs rather than from any geometry. Kinetic inductance detectors in astronomy are built entirely on this quantity.']]});
 
@@ -8253,9 +8253,9 @@ A('josephson-junction',{page:'solid_super',
 A('shapiro-steps',{page:'solid_super',
  try:'raise the microwave power and watch the steps grow and shrink in turn.',
  ok:'A step of 25 microvolts, and half a volt from an array of twenty thousand.',
- start:'Just over two microvolts per gigahertz, which is h over 2e and nothing else. The volt has been defined by this number since 1990: a frequency and two fundamental constants. A useful voltage from an array, which is how a Josephson voltage standard works: thousands of junctions in series on the same step, giving a volt known to parts in 10^10.',
+ start:'Just over two microvolts per gigahertz, which is h over 2e and nothing else. Laboratories have maintained the volt with this number since 1990: a frequency and two fundamental constants. A useful voltage from an array, which is how a Josephson voltage standard works: thousands of junctions in series on the same step, giving a volt known to parts in 10^10.',
  rules:[
-  ['Voltage of one step at 1 GHz (\u00b5V)',v=>Math.abs(v-2.0678)<0.01,'Just over two microvolts per gigahertz, which is h over 2e and nothing else. The volt has been defined by this number since 1990: a frequency and two fundamental constants.'],
+  ['Voltage of one step at 1 GHz (\u00b5V)',v=>Math.abs(v-2.0678)<0.01,'Just over two microvolts per gigahertz, which is h over 2e and nothing else. Laboratories have maintained the volt with this number since 1990: a frequency and two fundamental constants.'],
   ['Voltage of a series array on step 1 (V)',v=>v>0.1,'A useful voltage from an array, which is how a Josephson voltage standard works: thousands of junctions in series on the same step, giving a volt known to parts in 10^10.'],
   ['Width of step 2',(v,p,m)=>v>m['Width of step 1'],'The second step is wider than the first, which happens at particular microwave powers: the step widths follow Bessel functions of the drive amplitude, and each in turn passes through zero.'],
   ['Current range without voltage (critical current = 1)',v=>v<0.1,'The zeroth step has nearly vanished, so the microwaves have almost suppressed the critical current. That suppression and the Bessel pattern are the signature that the steps are Josephson rather than a resonance.']]});
@@ -8268,7 +8268,7 @@ A('junction-diffraction',{page:'solid_super',
   ['Is the junction small enough for this theory?',v=>typeof v==='string'&&v.indexOf('yes')<0,'The junction screens its own field, so the simple diffraction formula no longer applies. The crossover length is set by the critical current density, and a long junction has solitons rather than a Fraunhofer pattern.'],
   ['Highest of the first side peaks / largest value',(v,p)=>typeof p.k==='string'&&p.k.indexOf('edge')>=0&&v>0.5,'Edge-only current gives an interference pattern rather than a diffraction one, with side peaks that do not decay. That difference is how edge currents in topological materials were identified.'],
   ['Critical current at this field (\u00b5A)',(v,p,m)=>v<0.05*m['Critical current without a field (\u00b5A)'],'Near a null of the pattern, where an integer number of flux quanta threads the junction. The nulls are what make this a measurement of the current distribution.'],
-  ['Highest of the first side peaks / largest value',(v,p)=>typeof p.k==='string'&&p.k.indexOf('opposite')>=0,'With half the current reversed the maximum moves away from zero field. A SQUID-like pattern with a minimum at zero field is the signature of a pi junction, which is what a ferromagnetic barrier or a d-wave order parameter produces.']]});
+  ['Highest of the first side peaks / largest value',(v,p)=>typeof p.k==='string'&&p.k.indexOf('opposite')>=0,'With half the current reversed the maximum moves away from zero field. A SQUID-like pattern with a minimum at zero field is the signature of a junction that is half ordinary and half shifted by pi, which is what a ferromagnetic barrier or a d-wave order parameter produces.']]});
 
 /* Solid State Academy: magnetism of solids */
 
@@ -8289,15 +8289,15 @@ A('band-ferromagnet',{page:'solid_magnets',
  rules:[
   ['Susceptibility of the unmagnetized metal, enhanced by',v=>typeof v==='string','The Stoner criterion is satisfied: the product of the interaction and the density of states exceeds one, so the paramagnetic state is unstable. Three metals in the periodic table manage it, and palladium comes close enough to be enormously enhanced.'],
   ['Ordering temperature of this simple model (K)',v=>v>5000,'The Stoner model predicts a Curie temperature far above the real one, which is its main failure: iron orders at 1043 kelvin, not fifty thousand. The real transition is driven by spin waves and local moment disorder, not by filling the bands.'],
-  ['Polarisation at zero temperature (%)',v=>Math.abs(v-100)<0.01,'Fully polarised, which the model gives too readily. Real iron is about thirty per cent polarised at the Fermi energy, and half-metals that reach a hundred are rare and much sought after.'],
+  ['Polarisation at zero temperature (%)',v=>Math.abs(v-100)<0.01,'Fully polarised, which the model gives too readily. Real iron is about forty per cent polarised at the Fermi energy, and half-metals that reach a hundred are rare and much sought after.'],
   ['Complete polarisation needs a product of',(v,p)=>p.s<1,'Below the criterion, so this metal is an enhanced paramagnet rather than a magnet. Palladium sits just under the line, which is why a few per cent of iron in palladium makes it magnetic.']]});
 
 A('rkky-coupling',{page:'solid_magnets',
  try:'change the spacer by one atomic layer and watch the coupling change sign.',
  ok:'Antiparallel coupling at nine ångströms, as giant magnetoresistance needs.',
- start:'Antiparallel coupling, which is what a giant magnetoresistance stack needs at zero field. Grunberg found this oscillating coupling in 1986, and it is what made the effect possible a year later. The period seen in a real multilayer is much longer than the underlying oscillation, because the thickness can only change by whole atomic layers. That aliasing is why measured periods are several layers rather than fractions of one.',
+ start:'Antiparallel coupling, which is what a giant magnetoresistance stack needs at zero field. Grünberg found antiparallel coupling in 1986, two years before giant magnetoresistance was reported, and Parkin showed in 1990 that it oscillates with thickness. The period seen in a real multilayer is much longer than the underlying oscillation, because the thickness can only change by whole atomic layers. That aliasing is why measured periods are several layers rather than fractions of one.',
  rules:[
-  ['Favourite arrangement',v=>typeof v==='string'&&v.indexOf('anti')>=0,'Antiparallel coupling, which is what a giant magnetoresistance stack needs at zero field. Grunberg found this oscillating coupling in 1986, and it is what made the effect possible a year later.'],
+  ['Favourite arrangement',v=>typeof v==='string'&&v.indexOf('anti')>=0,'Antiparallel coupling, which is what a giant magnetoresistance stack needs at zero field. Grünberg found antiparallel coupling in 1986, two years before giant magnetoresistance was reported, and Parkin showed in 1990 that it oscillates with thickness.'],
   ['Period seen with whole atomic layers (\u00c5)',(v,p,m)=>v>2*m['Period for a continuous thickness (\u00c5)'],'The period seen in a real multilayer is much longer than the underlying oscillation, because the thickness can only change by whole atomic layers. That aliasing is why measured periods are several layers rather than fractions of one.'],
   ['Coupling at this thickness (mJ/m\u00b2)',v=>Math.abs(v)<0.02,'The coupling has nearly vanished at this spacing, either at a node of the oscillation or washed out by the mean free path. Interface roughness averages over several thicknesses and kills it the same way.'],
   ['Field needed to align both magnets (T)',v=>v>0.5,'A saturation field of over half a tesla, which is far too large for a sensor. The coupling strength and the sensitivity trade directly against each other.']]});
@@ -8370,7 +8370,7 @@ A('exchange-bias',{page:'solid_magnets',
   ['Does the antiferromagnet hold?',v=>typeof v==='string'&&v.indexOf('yes')<0,'The antiferromagnet is dragged round by the ferromagnet instead of pinning it. Its anisotropy times its thickness has to exceed the interface coupling, which sets a minimum thickness for every pinned layer in every spin valve.'],
   ['Shift of the loop (mT)',(v,p,m)=>Math.abs(v-m['Formula: coupling / magnetic moment (mT)'])<0.1*Math.abs(v),'The shift is the interface coupling divided by the moment per area, so it goes as one over the ferromagnet thickness. That inverse dependence is the standard test that a shift really is exchange bias.'],
   ['Thinnest antiferromagnet that holds (nm)',(v,p)=>p.a<2*v,'Close to the minimum thickness, where the pinning is marginal and training effects appear: the loop shifts less on each successive cycle. Real devices use a comfortable margin.'],
-  ['Half width of the loop (mT)',(v,p,m)=>v>Math.abs(m['Shift of the loop (mT)']),'The loop is wider than it is shifted, so the two coercive fields have the same sign and the layer is not truly pinned. Exchange bias is useful only when the shift exceeds the width.']]});
+  ['Half width of the loop (mT)',(v,p,m)=>v>Math.abs(m['Shift of the loop (mT)']),'The loop is wider than it is shifted, so the two coercive fields lie on opposite sides of zero and the layer is not truly pinned. Exchange bias is useful only when the shift exceeds the width.']]});
 
 A('skyrmions',{page:'solid_magnets',
  try:'raise the twist energy past the stripe limit and watch the whirl give way.',
@@ -8399,7 +8399,7 @@ A('doping',{page:'solid_semis',
  ok:'An n-type crystal: nearly every donor ionized at room temperature.',
  start:'An n-type crystal: nearly every donor ionized at room temperature.',
  rules:[
-  ['Donors that gave up their electron (%)',v=>v<50,'Most donors are still holding their electron: this is freeze-out, which happens when kT falls below the binding energy. It is why some semiconductors stop working when cooled, and why silicon devices are specified down to about 50 kelvin.'],
+  ['Donors that gave up their electron (%)',v=>v<50,'Most donors are still holding their electron: this is freeze-out, which happens when kT falls below the binding energy. It is why some semiconductors stop working when cooled, and why many silicon devices fail somewhere below about 50 kelvin.'],
   ['Doping is lost to heat above, about (K)',(v,p)=>p.T>v,'Above the intrinsic crossover, where thermally generated pairs outnumber the dopants and the crystal forgets it was doped. A wide gap raises that temperature, which is the entire case for silicon carbide power devices.'],
   ['Type',v=>typeof v==='string'&&v.indexOf('p:')>=0,'The acceptors now outnumber the donors, so holes carry the current. What matters is the net doping: donors and acceptors cancel each other, and compensated material has low carrier density and poor mobility together.'],
   ['Holes (per cm\u00b3)',(v,p,m)=>typeof v==='number'&&v<1e5,'The minority carrier density has collapsed, since the product of the two is fixed by the gap. Mass action holds here as in chemistry, and every bipolar device lives on that asymmetry.']]});
@@ -8417,11 +8417,11 @@ A('carrier-mobility',{page:'solid_semis',
 A('two-carrier-hall',{page:'solid_semis',
  try:'raise the field past the sign change and watch the Hall coefficient flip.',
  ok:'A negative Hall coefficient at low field, despite more holes than electrons.',
- start:'The naive formula returns a density that matches neither carrier. In a two-carrier material the Hall coefficient is a weighted combination, and quoting it as a density is simply wrong. A large magnetoresistance, which a single carrier type cannot produce at all: it needs two kinds of carrier deflected in opposite directions. Its presence is the clearest sign that both are there.',
+ start:'The naive formula returns a density that matches neither carrier. In a two-carrier material the Hall coefficient is a weighted combination, and quoting it as a density is simply wrong. A large magnetoresistance, which a single carrier type cannot produce at all: it needs two kinds of carrier that respond differently to the field. Its presence is the clearest sign that both are there.',
  rules:[
   ['Sign changes at (T)',(v,p)=>typeof v==='number'&&p.B>v,'Past the field where the Hall coefficient changes sign. At low field the more mobile carrier dominates and at high field the more numerous one does: a single-carrier reading of the Hall effect can get both the sign and the density wrong.'],
   ['Carriers a single-carrier formula would give (per cm\u00b3)',(v,p)=>typeof v==='string'||Math.abs(v)>2e16,'The naive formula returns a density that matches neither carrier. In a two-carrier material the Hall coefficient is a weighted combination, and quoting it as a density is simply wrong.'],
-  ['Growth of the resistance in this field (%)',v=>v>20,'A large magnetoresistance, which a single carrier type cannot produce at all: it needs two kinds of carrier deflected in opposite directions. Its presence is the clearest sign that both are there.'],
+  ['Growth of the resistance in this field (%)',v=>v>20,'A large magnetoresistance, which a single carrier type cannot produce at all: it needs two kinds of carrier that respond differently to the field. Its presence is the clearest sign that both are there.'],
   ['Hall voltage at this current (mV)',v=>Math.abs(v)<0.1,'A Hall voltage under a hundred microvolts, which is the practical difficulty: the offset from imperfect contact alignment is usually larger, and is removed by reversing the field.']]});
 
 A('pn-junction',{page:'solid_semis',
@@ -8477,9 +8477,9 @@ A('electron-layer',{page:'solid_semis',
 A('quantum-hall-effect',{page:'solid_semis',
  try:'look at how far the plateau is from the exact value.',
  ok:'Two filled Landau levels: the plateau is exact to a part per billion.',
- start:'The Hall resistance matches h over 2e squared to better than a part per billion. That exactness in a disordered sample is the astonishing part, and it is why the ohm and now the kilogram rest on it.',
+ start:'The Hall resistance matches h divided by a whole number of e squared to better than a part per billion. That exactness in a disordered sample is the astonishing part, and it is why the ohm and now the kilogram rest on it.',
  rules:[
-  ['Deviation from the plateau (parts per million)',v=>typeof v==='string','The Hall resistance matches h over 2e squared to better than a part per billion. That exactness in a disordered sample is the astonishing part, and it is why the ohm and now the kilogram rest on it.'],
+  ['Deviation from the plateau (parts per million)',v=>typeof v==='string','The Hall resistance matches h divided by a whole number of e squared to better than a part per billion. That exactness in a disordered sample is the astonishing part, and it is why the ohm and now the kilogram rest on it.'],
   ['Resistance along the current, per square (\u03a9)',v=>v>10,'The longitudinal resistance has not vanished, so the Fermi level is not between Landau levels and there is no plateau here. The plateau exists only where all the states at the Fermi level are localized.'],
   ['Mobility needed to separate the orbits (cm\u00b2 per V and s)',v=>v>5000,'A high mobility is needed before the levels are resolved at this field, since the cyclotron energy must exceed the collision broadening. The effect was found in silicon in 1980 and has been a gallium arsenide subject ever since.'],
   ['Splitting of the spins (meV)',(v,p,m)=>v>0.3*m['Distance of the Landau levels (meV)'],'The spin splitting is a sizeable fraction of the cyclotron splitting, which is exchange enhancement: the interactions amplify the bare Zeeman energy several times over. Odd filling factors appear only because of it.']]});
@@ -8574,7 +8574,7 @@ A('thermal-displacement',{page:'solid_crystals',
   ['Share at the melting point (%)',v=>v>8&&v<15,'Around a tenth of the interatomic distance at melting, which is Lindemann\u2019s criterion of 1910. It holds remarkably well across metals with no theory behind it, and nobody has fully explained why.'],
   ['Bragg intensity left at this angle (%)',v=>v<50,'More than half the Bragg intensity has been lost to thermal motion. The Debye-Waller factor does that, and it is why high-angle reflections need cold crystals: the intensity falls as the square of the scattering vector in the exponent.'],
   ['Shift at zero temperature (\u00c5)',(v,p,m)=>typeof m['Mean shift of an atom, root mean square (\u00c5)']==='number'&&v>0.5*m['Mean shift of an atom, root mean square (\u00c5)'],'Zero-point motion accounts for much of the displacement even at this temperature. It never freezes out, which is why the Debye-Waller factor does not go to one at absolute zero.'],
-  ['B factor for diffraction (\u00c5\u00b2)',v=>v>1,'A B factor above one square ångström, which a crystallographer would read as a loose or disordered atom. In protein structures that is exactly how mobility is reported.']]});
+  ['B factor for diffraction (\u00c5\u00b2)',v=>v>1,'A B factor above one square ångström, which is ordinary for molecular crystals at room temperature. Proteins reach tens, and there it is how mobility is reported.']]});
 
 A('thermal-expansion',{page:'solid_crystals',
  try:'cool the material and watch the expansion coefficient fall with the heat capacity.',
@@ -8591,9 +8591,9 @@ A('heat-conduction',{page:'solid_crystals',
  ok:'148 W/mK at room temperature, limited by phonon-phonon scattering.',
  start:'A phonon mean free path of microns or more, far longer than any electron’s. That is why thin films and superlattices conduct heat so much worse than bulk, and why thermoelectrics are built from them.',
  rules:[
-  ['Resistance from isotopes and impurities (%)',v=>v>40,'Isotope and impurity scattering now dominates. Isotopically pure silicon-28 conducts heat appreciably better than the natural mixture, and in diamond the effect is dramatic: a few tenths of a per cent of carbon-13 costs tens of per cent of the conductivity.'],
+  ['Resistance from isotopes and impurities (%)',v=>v>40,'Isotope and impurity scattering now dominates. Isotopically pure silicon-28 conducts heat appreciably better than the natural mixture, and in diamond the effect is dramatic: one per cent of carbon-13 costs tens of per cent of the conductivity.'],
   ['Resistance from surfaces (%)',v=>v>40,'Boundary scattering dominates, which is the low-temperature regime where the conductivity depends on the size of the crystal rather than on the material. Casimir worked that out, and it is why nanostructuring lowers thermal conductivity so effectively.'],
-  ['Thermal conductivity (W per m and K)',(v,p,m)=>typeof m['Highest value over all temperatures']==='number'&&v>0.5*m['Highest value over all temperatures'],'Near the conductivity maximum, where boundary scattering is fading and umklapp scattering has not yet taken over. Every crystal has such a peak, usually around a tenth of the Debye temperature.'],
+  ['Thermal conductivity (W per m and K)',(v,p,m)=>typeof m['Highest value over all temperatures']==='number'&&v>0.5*m['Highest value over all temperatures'],'Near the conductivity maximum, where boundary scattering is fading and umklapp scattering has not yet taken over. Every crystal has such a peak, usually somewhere near a twentieth of the Debye temperature.'],
   ['Mean free path of the heat carriers',v=>typeof v==='string'&&(v.indexOf('\u00b5m')>=0||v.indexOf('mm')>=0),'A phonon mean free path of microns or more, far longer than any electron\u2019s. That is why thin films and superlattices conduct heat so much worse than bulk, and why thermoelectrics are built from them.']]});
 
 A('crystal-slip',{page:'solid_crystals',
@@ -8646,16 +8646,16 @@ A('image-charge',{page:'em_charges',
   ['Image charge (elementary charges)',(v,p)=>Math.abs(v)<0.5*Math.abs(p.q),'A partial image charge, since the surface is a dielectric rather than a conductor: only the polarization of the medium responds. The factor is (eps-1)/(eps+1), which goes to one for a metal and to zero for vacuum.'],
   ['Energy / thermal energy at 300 K',v=>Math.abs(v)>10,'The image attraction is many times the thermal energy, so an ion near a metal surface is firmly bound. This is the main term in electrochemical double-layer theory and in why ions avoid oil-water interfaces.'],
   ['Energy of two real charges in place of charge and image (meV)',(v,p,m)=>Math.abs(v)>1.9*Math.abs(m['Energy at this distance (meV)']),'The image energy is half that of two real charges at the same separation. The factor of a half comes from the work done as the induced charge builds up with the approach, and forgetting it is the classic error here.'],
-  ['Share of the induced charge inside the disc (%)',v=>v<60,'The induced surface charge spreads out well beyond the disc: half of it lies further away than the distance to the surface. That slow spread is why image forces reach so far.']]});
+  ['Share of the induced charge inside the disc (%)',v=>v<60,'The induced surface charge spreads out well beyond the disc: about seventy per cent of it lies further out than the distance to the surface. That slow spread is why image forces reach so far.']]});
 
 A('sphere-in-field',{page:'em_charges',
  try:'make the ball less polarizable than its surroundings and watch the force reverse.',
  ok:'A metal ball: no field inside and three times the field at its poles.',
- start:'Three times the applied field at the poles of a conducting ball, which is the largest enhancement a sphere can give. Sharper shapes do far better, which is why breakdown always starts at a point. No field inside, which is what makes a conductor a shield. The surface charge rearranges in about 10^-18 seconds in a metal, so the screening is effectively instantaneous.',
+ start:'Three times the applied field at the poles of a conducting ball, which is the largest enhancement a sphere can give. Sharper shapes do far better, which is why breakdown always starts at a point. No field inside, which is what makes a conductor a shield. The surface charge rearranges within a femtosecond or so in a metal, so the screening is effectively instantaneous.',
  rules:[
   ['Strength factor (Clausius\u2013Mossotti, \u2212\u00bd to 1)',v=>v<0,'A negative factor, so the ball is pulled towards the weak field rather than the strong one. Negative dielectrophoresis is exactly this, and it is how cells are held in field cages without touching an electrode.'],
   ['Largest field just outside / applied field',v=>v>2.5,'Three times the applied field at the poles of a conducting ball, which is the largest enhancement a sphere can give. Sharper shapes do far better, which is why breakdown always starts at a point.'],
-  ['Field inside / applied field',v=>v<0.01,'No field inside, which is what makes a conductor a shield. The surface charge rearranges in about 10^-18 seconds in a metal, so the screening is effectively instantaneous.'],
+  ['Field inside / applied field',v=>v<0.01,'No field inside, which is what makes a conductor a shield. The surface charge rearranges within a femtosecond or so in a metal, so the screening is effectively instantaneous.'],
   ['Force / weight of the same volume of water',v=>v>1,'The dielectrophoretic force exceeds the particle\u2019s own weight, so it can be levitated and sorted. The force goes as the cube of the radius and the gradient of the field squared, which is why these devices use very fine electrodes.']]});
 
 A('finite-capacitor',{page:'em_charges',
@@ -8671,12 +8671,12 @@ A('finite-capacitor',{page:'em_charges',
 A('dielectric-force',{page:'em_charges',
  try:'compare the energy the source supplied with the energy now stored.',
  ok:'The liquid rises 15 mm, held up by the field at its surface.',
- start:'The battery supplied less energy than is now stored, with the rest coming from the work the field did lifting the liquid. Keeping track of which energy is held fixed is the whole difficulty of forces in dielectrics. The electrical force exactly balances the weight of the raised liquid, which is how the height is set. Measuring that height is a classical way of getting the permittivity of a liquid.',
+ start:'The battery supplied this while the liquid rose: half went into the field and the other half did work on the liquid. The rest of what is stored was there before the rise, from charging the plates. Keeping track of which energy is held fixed is the whole difficulty of forces in dielectrics. The electrical force exactly balances the weight of the raised liquid, which is how the height is set. Measuring that height is a classical way of getting the permittivity of a liquid.',
  rules:[
-  ['Energy delivered by the source while the liquid rose (mJ)',(v,p,m)=>typeof m['Stored energy (mJ)']==='number'&&v<m['Stored energy (mJ)'],'The battery supplied less energy than is now stored, with the rest coming from the work the field did lifting the liquid. Keeping track of which energy is held fixed is the whole difficulty of forces in dielectrics.'],
+  ['Energy delivered by the source while the liquid rose (mJ)',(v,p,m)=>typeof m['Stored energy (mJ)']==='number'&&v<m['Stored energy (mJ)'],'The battery supplied this while the liquid rose: half went into the field and the other half did work on the liquid. The rest of what is stored was there before the rise, from charging the plates. Keeping track of which energy is held fixed is the whole difficulty of forces in dielectrics.'],
   ['Weight of the lifted liquid (mN)',(v,p,m)=>Math.abs(v-m['Upward force (mN)'])<0.01*v,'The electrical force exactly balances the weight of the raised liquid, which is how the height is set. Measuring that height is a classical way of getting the permittivity of a liquid.'],
   ['Field in the gap (kV/mm)',v=>v>10,'Above ten kilovolts per millimetre, which is near the breakdown strength of most insulating liquids. Transformer oil manages about 15, and water far less because of dissolved ions.'],
-  ['Rise of the liquid (mm)',(v,p)=>v>10*p.H,'The liquid would climb past the top of the plates, so the geometry no longer applies. The rise goes as the square of the voltage over the gap, and it saturates when the plates are full.']]});
+  ['Rise of the liquid (mm)',(v,p)=>v>=9.999*p.H,'The liquid would climb past the top of the plates, so the geometry no longer applies. The rise goes as the square of the field in the gap, and it saturates when the plates are full.']]});
 
 A('polar-liquids',{page:'em_charges',
  try:'see what the Mossotti-Debye formula predicts for water.',
@@ -8694,7 +8694,7 @@ A('field-at-a-tip',{page:'em_charges',
  start:'A lightning rod: 150 times the field, not yet enough to break down air.',
  rules:[
   ['Width of the barrier for electrons (nm)',v=>typeof v==='number'&&v<3,'The barrier is thin enough for electrons to tunnel out: this is field emission, which needs a few volts per nanometre. Fowler and Nordheim worked out the current in 1928, and it is how a field emission gun and a field ion microscope both work.'],
-  ['Air breaks down at the tip (needs about 3 kV/mm)',v=>typeof v==='string'&&v.indexOf('yes')>=0,'The air at the tip has broken down, which is the corona a lightning rod relies on: it bleeds charge away continuously rather than waiting for a strike. Franklin had the mechanism roughly right.'],
+  ['Air breaks down at the tip (needs about 3 kV/mm)',v=>typeof v==='string'&&v.indexOf('yes')>=0,'The air at the tip has broken down, which is a corona, seen on lightning rods and masts in a storm. Franklin hoped it would drain the cloud quietly. It cannot; the rod works by giving the strike a safe path to the ground.'],
   ['Field at the tip / field far away',v=>v>1000,'An enhancement of over a thousand, which only a very slender object gives. Carbon nanotubes reach tens of thousands, which is the whole basis of their use as electron sources.'],
   ['Height / tip radius',v=>v<20,'A blunt object, which barely enhances the field at all. The enhancement scales roughly with the aspect ratio, so it is the slenderness that matters and not the absolute size.']]});
 
@@ -8768,15 +8768,15 @@ A('two-magnets',{page:'em_magnets',
   ['Force of two point dipoles (N)',(v,p,m)=>typeof m['Force without a gap (N)']==='number'&&v>1.5*m['Force without a gap (N)'],'The point-dipole formula badly overestimates the force at contact, since the magnets are nothing like points at this separation. It only becomes right at distances several times their size, which is a common trap in magnet calculations.'],
   ['Force without a gap / weight of one magnet',v=>v>500,'A neodymium magnet holds many hundreds of times its own weight, which is why these are dangerous: a pair snapping together breaks fingers, and large ones have killed people.'],
   ['Limit for long magnets, B\u00b2A/2\u00b5\u2080 (N)',(v,p,m)=>typeof m['Force without a gap (N)']==='number'&&v>1.3*m['Force without a gap (N)'],'The Maxwell stress limit is well above the actual force, because these magnets are too short: the flux leaks out of the sides rather than crossing the gap. Making a magnet longer than its diameter is what approaches that limit.'],
-  ['Carries at this gap (kg)',(v,p,m)=>typeof m['Force without a gap (N)']==='number'&&m['Holding force (N)']<0.3*m['Force without a gap (N)'],'Most of the holding force has been lost to a small gap: a sheet of paper costs a magnet a third of its grip. That steep fall is why magnetic latches are machined flat.']]});
+  ['Carries at this gap (kg)',(v,p,m)=>typeof m['Force without a gap (N)']==='number'&&m['Holding force (N)']<0.3*m['Force without a gap (N)'],'Most of the holding force has been lost to a small gap: a coat of paint or a sheet of paper already costs a small magnet part of its grip. That steep fall is why magnetic latches are machined flat.']]});
 
 A('two-dipoles',{page:'em_magnets',
  try:'turn one dipole sideways and watch the energy change sign.',
  ok:'Two electron spins 2 nm apart: 3.3 MHz of dipolar coupling.',
- start:'Megahertz of dipolar coupling, which is exactly the regime of DEER and of spin labelling: the coupling goes as one over the cube of the distance, and measuring it gives the distance to within an angstrom or two. That is the lab’s own stock in trade. A few hundred microtesla, comparable with the Earth’s field: this is the scale of the local fields that broaden an EPR line and that drive spin relaxation in a solid.',
+ start:'Megahertz of dipolar coupling, which is exactly the regime of DEER and of spin labelling: the coupling goes as one over the cube of the distance, and measuring it gives the distance to within an angstrom or two. That is the lab’s own stock in trade. A few hundred microtesla, up to several times that of the Earth’s field: this is the scale of the local fields that broaden an EPR line and that drive spin relaxation in a solid.',
  rules:[
   ['Energy (positive is unfavourable)',v=>typeof v==='string'&&v.indexOf('MHz')>=0,'Megahertz of dipolar coupling, which is exactly the regime of DEER and of spin labelling: the coupling goes as one over the cube of the distance, and measuring it gives the distance to within an angstrom or two. That is the lab\u2019s own stock in trade.'],
-  ['Field of the first at the second',(v,p)=>typeof v==='string'&&v.indexOf('\u00b5T')>=0,'A few hundred microtesla, comparable with the Earth\u2019s field: this is the scale of the local fields that broaden an EPR line and that drive spin relaxation in a solid.'],
+  ['Field of the first at the second',(v,p)=>typeof v==='string'&&v.indexOf('\u00b5T')>=0,'A few hundred microtesla, up to several times that of the Earth\u2019s field: this is the scale of the local fields that broaden an EPR line and that drive spin relaxation in a solid.'],
   ['Torque on the second dipole',(v,p)=>Math.abs(v)>0,'A torque, so the second dipole is not at rest: left free it would swing to the orientation of minimum energy. In a solid the lattice prevents that, which is why dipolar coupling survives as a static splitting.'],
   ['Second dipole rests at (\u00b0)',(v,p)=>Math.abs(((v-p.b)%360+360)%360)>5,'The second dipole is not at its resting orientation, so it feels a torque and would swing. The angular pattern of the dipolar interaction has its magic angle at 54.7 degrees, where the coupling vanishes entirely, and magic angle spinning lives on that.']]});
 
@@ -8838,7 +8838,7 @@ A('cyclotron',{page:'em_magnets',
   ['The particle',v=>typeof v==='string'&&v.indexOf('reaches')<0,'The particle never gets out: it has slipped out of phase with the accelerating voltage. As it gains energy it gets heavier and turns more slowly, and that is the relativistic limit Lawrence\u2019s cyclotron ran into at about 20 MeV.'],
   ['Same without relativity (MeV)',(v,p,m)=>typeof m['Final energy (MeV)']==='number'&&Math.abs(v-m['Final energy (MeV)'])>0.02*v,'Relativity already shifts the final energy measurably. The synchrocyclotron sweeps the frequency to follow it and the isochronous cyclotron shapes the field instead; both were answers to this one problem.'],
   ['Field needed at the edge / field in the middle',v=>v>1.02,'The field has to rise towards the edge to keep the turning frequency constant, which is what an isochronous cyclotron does. A rising field defocuses vertically, so the pole faces are shaped in sectors to win the focusing back.'],
-  ['Final speed / speed of light',v=>v>0.3,'Above a third of light speed, where the relativistic mass increase is tens of per cent. An electron cyclotron is hopeless for this reason: electrons are relativistic at a few hundred keV, which is why betatrons and linacs are used for them.']]});
+  ['Final speed / speed of light',v=>v>0.3,'Above three tenths of light speed, where the relativistic mass increase is five per cent or more. An electron cyclotron is hopeless for this reason: electrons are relativistic at a few hundred keV, which is why betatrons and linacs are used for them.']]});
 
 /* EM Academy: induction */
 
@@ -8918,7 +8918,7 @@ A('energy-in-coils',{page:'em_induction',
  start:'The simple formula overestimates the inductance, because it assumes the field is uniform right to the ends. Nagaoka’s correction accounts for the ends, and it matters as soon as the coil is not very much longer than it is wide.',
  rules:[
   ['Simple formula',(v,p)=>typeof v==='string','The simple formula overestimates the inductance, because it assumes the field is uniform right to the ends. Nagaoka\u2019s correction accounts for the ends, and it matters as soon as the coil is not very much longer than it is wide.'],
-  ['Outward pressure on the winding (kPa)',v=>v>100,'More than an atmosphere of magnetic pressure pushing the winding outwards. High-field magnets are limited by exactly this: at 20 tesla the pressure is 160 MPa, which is the strength of good steel.'],
+  ['Outward pressure on the winding (kPa)',v=>v>100,'More than an atmosphere of magnetic pressure pushing the winding outwards. High-field magnets are limited by exactly this: at 20 tesla the pressure is 160 MPa, which is close to what copper and mild steel can bear.'],
   ['Energy density there (kJ/m\u00b3)',v=>v>50,'A high energy density, though still modest compared with a capacitor or a battery. Superconducting magnetic energy storage exists but stores far less per litre than chemistry does.'],
   ['Time constant',(v,p)=>typeof v==='string'&&v.indexOf('s')>=0&&p.r<0.01,'A very long time constant, because the resistance is nearly zero: the current cannot be changed quickly. That is why quenching a superconducting magnet is dangerous and why a dump resistor is always fitted.']]});
 
@@ -8959,7 +8959,7 @@ A('jumping-ring',{page:'em_induction',
  rules:[
   ['The ring',v=>typeof v==='string'&&v.indexOf('jump')<0,'The ring does not lift: the force is below its weight. A stainless steel ring usually fails for this reason, since the force depends on the current it can carry and so on its conductivity.'],
   ['Delay of the current beyond a quarter period (\u00b0)',v=>v>45,'The current lags well past a quarter period, which is what produces a mean upward force at all: with a purely resistive ring the force would average to zero. Elihu Thomson\u2019s demonstration works entirely on that phase shift.'],
-  ['Force / weight',v=>v>20,'Twenty times its weight, so the ring flies off the core. Cooling in liquid nitrogen roughly triples aluminium\u2019s conductivity and is the standard way to make the demonstration dramatic.'],
+  ['Force / weight',v=>v>20,'Twenty times its weight, so the ring flies off the core. Cooling in liquid nitrogen raises aluminium\u2019s conductivity and is the standard way to make the demonstration dramatic.'],
   ['Heating (K/s)',v=>v>20,'The ring heats by tens of degrees a second, which raises its resistance and weakens the force. That is why a ring left on the core stops jumping after a while.']]});
 
 /* EM Academy: waves in matter */
@@ -9017,12 +9017,12 @@ A('kramers-kronig',{page:'em_waves',
 A('pulse-in-medium',{page:'em_waves',
  try:'switch the line to amplifying and watch the peak arrive early.',
  ok:'The peak leaves before it would in vacuum, with nothing travelling faster than light.',
- start:'The peak emerges earlier than it would in vacuum, which looks like superluminal propagation and is not: the medium reshapes the pulse, amplifying its leading edge. Wang, Kuzmich and Dogariu measured exactly this in 2000, and causality is never threatened because the pulse front still moves at c. Most of the pulse has been absorbed, which is the usual price of slow light in an absorbing line. Electromagnetically induced transparency exists to avoid it: a window inside the line gives the steep dispersion without the loss.',
+ start:'The peak emerges earlier than it would in vacuum, which looks like superluminal propagation and is not: an absorbing medium keeps the front of the pulse and removes the rear, and an amplifying one builds the peak from the early tail. Wang, Kuzmich and Dogariu measured the second case in 2000, and causality is never threatened because the pulse front still moves at c. Most of the pulse has been absorbed, which is the usual price of steep dispersion inside an absorbing line. Electromagnetically induced transparency exists to avoid it: a window inside the line gives the steep dispersion without the loss.',
  rules:[
-  ['Peak arrives',v=>typeof v==='string'&&v.indexOf('earlier')>=0,'The peak emerges earlier than it would in vacuum, which looks like superluminal propagation and is not: the medium reshapes the pulse, amplifying its leading edge. Wang, Kuzmich and Dogariu measured exactly this in 2000, and causality is never threatened because the pulse front still moves at c.'],
+  ['Peak arrives',v=>typeof v==='string'&&v.indexOf('earlier')>=0,'The peak emerges earlier than it would in vacuum, which looks like superluminal propagation and is not: an absorbing medium keeps the front of the pulse and removes the rear, and an amplifying one builds the peak from the early tail. Wang, Kuzmich and Dogariu measured the second case in 2000, and causality is never threatened because the pulse front still moves at c.'],
   ['Height of the peak / before',v=>v>1,'The pulse has been amplified, which is how a gain medium produces a negative group delay. The information is in the front of the pulse, which arrives no sooner whatever the gain.'],
   ['Delay of the peak (1 / line width)',(v,p,m)=>typeof m['Delay from the group velocity']==='number'&&Math.abs(v-m['Delay from the group velocity'])>0.3*Math.abs(v)+0.1,'The actual delay departs from the group-velocity prediction, because the pulse spectrum is too broad for a linear expansion of the dispersion. Group velocity is the first term of a series and it fails exactly when the reshaping is interesting.'],
-  ['Energy of the pulse behind the medium / before',v=>v<0.1,'Most of the pulse has been absorbed, which is the usual price of slow light in an absorbing line. Electromagnetically induced transparency exists to avoid it: a window inside the line gives the steep dispersion without the loss.']]});
+  ['Energy of the pulse behind the medium / before',v=>v<0.1,'Most of the pulse has been absorbed, which is the usual price of steep dispersion inside an absorbing line. Electromagnetically induced transparency exists to avoid it: a window inside the line gives the steep dispersion without the loss.']]});
 
 A('ionosphere',{page:'em_waves',
  try:'raise the frequency past the critical value and watch the wave escape.',
@@ -9037,10 +9037,10 @@ A('ionosphere',{page:'em_waves',
 A('magnetized-plasma',{page:'em_waves',
  try:'switch to the magnetosphere and watch the whistler dispersion appear.',
  ok:'Interstellar gas: three radians of Faraday rotation over 30 000 light years.',
- start:'A large rotation measure, which is how the magnetic field of the Galaxy is mapped: the rotation goes as the square of the wavelength, so observing a pulsar at two frequencies gives the field along the line of sight. Combined with the dispersion measure it gives the mean field directly. A measurable dispersion delay, which is what identified the first pulsar as extragalactic in origin and what now measures electron columns across the Galaxy. Fast radio bursts are localized the same way.',
+ start:'A large rotation measure, which is how the magnetic field of the Galaxy is mapped: the rotation goes as the square of the wavelength, so observing a pulsar at two frequencies gives the field along the line of sight. Combined with the dispersion measure it gives the mean field directly. A measurable dispersion delay, which is what placed the first pulsar far outside the Solar System but inside our Galaxy and what now measures electron columns across the Galaxy. Fast radio bursts are localized the same way.',
  rules:[
   ['Rotation measure (rad/m\u00b2)',v=>Math.abs(v)>10,'A large rotation measure, which is how the magnetic field of the Galaxy is mapped: the rotation goes as the square of the wavelength, so observing a pulsar at two frequencies gives the field along the line of sight. Combined with the dispersion measure it gives the mean field directly.'],
-  ['Delay against empty space, high frequency (s)',v=>v>0.01,'A measurable dispersion delay, which is what identified the first pulsar as extragalactic in origin and what now measures electron columns across the Galaxy. Fast radio bursts are localized the same way.'],
+  ['Delay against empty space, high frequency (s)',v=>v>0.01,'A measurable dispersion delay, which is what placed the first pulsar far outside the Solar System but inside our Galaxy and what now measures electron columns across the Galaxy. Fast radio bursts are localized the same way.'],
   ['Index squared, right-handed wave',(v,p,m)=>typeof v==='string'&&typeof m['Index squared, left-handed wave']==='string'&&v!==m['Index squared, left-handed wave'],'The two circular polarisations see different indices, which is what Faraday rotation is: a linear wave is their sum, and the phase difference rotates the plane. Faraday found the effect in glass in 1845, looking for exactly this link between light and magnetism.'],
   ['Turning frequency of the electrons',(v,p)=>typeof v==='string'&&p.f*1e6<1e4,'Below the electron cyclotron frequency, where only the whistler mode propagates: its group velocity rises with frequency, so a lightning impulse arrives as a descending tone. Barkhausen heard them on field telephones in 1919 and Storey explained them in 1953.']]});
 
@@ -9057,12 +9057,12 @@ A('maxwell-grid',{page:'em_waves',
 A('radiation-pressure',{page:'em_waves',
  try:'lighten the sail until light beats the Sun\u2019s gravity.',
  ok:'A solar sail at 1.7 mm/s^2, a third of the way to beating gravity.',
- start:'Over a hundred metres a second a day, which compounds: a sail accelerates continuously with no propellant, so it eventually beats any rocket on total velocity change.',
+ start:'Over a hundred metres a second a day, which compounds: a sail accelerates continuously with no propellant, so given enough time near the Sun it can outdo a chemical rocket on total velocity change.',
  rules:[
   ['Push of the light away from the Sun / gravity of the Sun',v=>v>1,'Light now pushes harder than the Sun pulls, so the sail is unbound: both fall off as the inverse square, so the ratio does not depend on distance at all. That single number decides whether a sail can leave the solar system.'],
   ['Orbit',v=>typeof v==='string'&&v.indexOf('bound')<0,'The craft escapes. IKAROS flew the first true solar sail in 2010 and LightSail 2 raised its orbit in 2019, so this is demonstrated rather than theoretical.'],
-  ['Pressure of the light on this surface (\u00b5Pa)',v=>v<1,'Under a micropascal, which is a ten-billionth of an atmosphere. Radiation pressure only ever wins where mass per area is tiny, which is why sails are measured in grams per square metre.'],
-  ['Gain of speed in one day (m/s)',v=>v>100,'Over a hundred metres a second a day, which compounds: a sail accelerates continuously with no propellant, so it eventually beats any rocket on total velocity change.']]});
+  ['Pressure of the light on this surface (\u00b5Pa)',v=>v<1,'Under a micropascal, which is a hundred-billionth of an atmosphere. Radiation pressure only ever wins where mass per area is tiny, which is why sails are measured in grams per square metre.'],
+  ['Gain of speed in one day (m/s)',v=>v>100,'Over a hundred metres a second a day, which compounds: a sail accelerates continuously with no propellant, so given enough time near the Sun it can outdo a chemical rocket on total velocity change.']]});
 
 A('surface-plasmon',{page:'em_waves',
  try:'add a molecular layer and watch the resonance angle shift.',
@@ -9214,7 +9214,7 @@ A('impedance-matching',{page:'em_guides',
  start:'The section impedance is the geometric mean of the two it joins, which is the one thing to remember about quarter-wave transformers. At a quarter wavelength the line inverts, and that inversion is what does the matching.',
  rules:[
   ['Width of the band with less than 1 % reflection (%)',v=>v<5,'A narrow matching band, which is what a large impedance ratio costs: the bandwidth falls as the transformation becomes more extreme. Multiple sections in a Chebyshev taper are the way out, and Bode and Fano proved there is a hard limit.'],
-  ['Width of the band with less than 1 % reflection (%)',v=>v>25,'A broad match, because the impedances are not far apart. There is a theorem behind that: the integral of the achievable return loss over frequency is bounded by the load, so a mild transformation is always wideband.'],
+  ['Width of the band with less than 1 % reflection (%)',v=>v>25,'A broad match, because the impedances are not far apart. A mild transformation is wideband by itself. The theorem of Bode and Fano sets a hard limit only when the load stores energy as well as absorbing it.'],
   ['Impedance of the section (\u03a9)',(v,p,m)=>typeof p.k==='string'&&p.k.indexOf('Quarter')>=0,'The section impedance is the geometric mean of the two it joins, which is the one thing to remember about quarter-wave transformers. At a quarter wavelength the line inverts, and that inversion is what does the matching.'],
   ['Reflected power without matching (%)',v=>v>50,'More than half would be reflected unmatched, so matching is not optional here. With a reactive load the stub method is usually easiest, since a stub cancels reactance and transforms resistance at once.']]});
 
@@ -9246,7 +9246,7 @@ A('microstrip-line',{page:'em_guides',
   ['Impedance, formula of Hammerstad (\u03a9)',(v,p,m)=>typeof m['Impedance from the solved field (\u03a9)']==='number'&&Math.abs(v-m['Impedance from the solved field (\u03a9)'])<0.02*v,'The closed formula matches the solved field to a per cent or two, which is why it is still used for every circuit board: Hammerstad fitted it in 1975 and nothing has displaced it for quick work.'],
   ['Effective permittivity, solved',(v,p)=>v<0.7*p.e,'The effective permittivity is well below the board\u2019s, because much of the field travels in the air above the strip. That mixed path is what makes microstrip dispersive and what makes its wavelength awkward to predict.'],
   ['Width for 50 \u03a9 on this board (mm)',(v,p)=>Math.abs(p.w-v)>0.2*v,'The strip is not at the width for fifty ohms on this board, so it will reflect. Line width scales with board thickness, which is why impedance control is really a stackup decision.'],
-  ['Delay (ps)',v=>v>1000,'Over a nanosecond of delay, which matters for any fast digital bus: at 2 ps per millimetre, trace length matching is a layout constraint long before the frequency is called microwave.']]});
+  ['Delay (ps)',v=>v>1000,'Over a nanosecond of delay, which matters for any fast digital bus: at about 6 ps per millimetre, trace length matching is a layout constraint long before the frequency is called microwave.']]});
 
 A('rectangular-waveguide',{page:'em_guides',
  try:'drop the frequency below cutoff and watch the mode stop travelling.',
@@ -9315,7 +9315,7 @@ A('periodic-line',{page:'em_guides',
  rules:[
   ['This frequency',v=>typeof v==='string'&&v.indexOf('passes')<0,'The frequency lies in a stop band, so the wave decays through the structure without being absorbed. This is a one-dimensional band structure, identical in mathematics to electrons in a crystal: a periodic line is a Kronig-Penney model you can measure with a network analyser.'],
   ['Power passed by this line (%)',(v,p)=>p.s>20&&v<60,'Scatter in the components has spoiled the pass band, which is Anderson localization in miniature: disorder in a periodic structure localizes the waves and kills transmission. The band edges blur first.'],
-  ['Speed of long waves / speed on the empty line',v=>v<0.6,'Long waves travel far slower than on the bare line, because the loading capacitors add to the line capacitance. That is a slow-wave structure, and travelling-wave tubes use the same trick to keep light in step with an electron beam.'],
+  ['Speed of long waves / speed on the empty line',v=>v<0.6,'Long waves travel far slower than on the bare line, because the loading capacitors add to the line capacitance. That is a slow-wave structure, and travelling-wave tubes use the same trick to keep the wave in step with an electron beam.'],
   ['Phase per cell (\u00b0)',v=>v>150,'Approaching 180 degrees per cell, which is the Bragg condition and the edge of the first band. The analogy with the Brillouin zone boundary is exact, which is why this is the clearest demonstration of a band gap there is.']]});
 
 /* EM Academy: relativity */
@@ -9345,7 +9345,7 @@ A('time-and-simultaneity',{page:'em_relativity',
  ok:'Ten per cent of the muons reach the ground, against a billionth classically.',
  start:'The two events are spacelike separated, so their time order depends on the observer: there is no fact of the matter about which came first. Nothing can connect them causally, which is why no paradox follows.',
  rules:[
-  ['Expected without relativity (%)',(v,p,m)=>typeof v==='number'&&typeof m['Share of the particles that arrive (%)']==='number'&&m['Share of the particles that arrive (%)']>1000*v,'Classically almost no muons would reach the ground; relativistically a tenth do. Rossi and Hall measured exactly this in 1941 on Mount Washington, and it is still the cleanest everyday evidence for time dilation.'],
+  ['Expected without relativity (%)',(v,p,m)=>typeof v==='number'&&typeof m['Share of the particles that arrive (%)']==='number'&&m['Share of the particles that arrive (%)']>1000*v,'Classically almost no muons would reach the ground; relativistically a tenth do. Rossi and Hall measured this in 1941 in the mountains of Colorado, and it is still the cleanest everyday evidence for time dilation.'],
   ['Relation to the origin',v=>typeof v==='string'&&v.indexOf('depends')>=0,'The two events are spacelike separated, so their time order depends on the observer: there is no fact of the matter about which came first. Nothing can connect them causally, which is why no paradox follows.'],
   ['Factor \u03b3',v=>v>100,'A gamma above a hundred, where a second of proper time is minutes outside. The energy needed grows with gamma, which is why the last few per cent of light speed cost so much.'],
   ['time\u00b2 \u2212 place\u00b2 for both observers',v=>v>0,'A timelike interval, so every observer agrees which event came first and a signal could connect them. The sign of this one number divides causally connected events from the rest.']]});
@@ -9368,7 +9368,7 @@ A('fast-electrons',{page:'em_relativity',
   ['Classical speed / speed of light',v=>v>1,'The classical formula gives more than the speed of light, which is where it plainly fails. Bertozzi\u2019s 1964 experiment measured electron speeds against energy and showed the saturation directly; it remains the clearest demonstration.'],
   ['Factor \u03b3',v=>v>10,'A gamma above ten, so the electron is more than ten times as hard to accelerate as at rest. Momentum rather than speed is what keeps growing, and a magnetic spectrometer measures that.'],
   ['Wavelength of the particle (pm)',v=>v<5,'A de Broglie wavelength of picometres, which is what makes electron microscopy possible: the resolution limit of a 300 kV instrument is set by lens aberrations rather than by wavelength.'],
-  ['Missing to the speed of light (m/s)',v=>v<1e6,'Within a million metres a second of light speed, which is a thousandth of c. At a synchrotron the electrons are closer still, and the remaining difference is measured in parts per billion.']]});
+  ['Missing to the speed of light (m/s)',v=>v<1e6,'Within a million metres a second of light speed, which is a third of a per cent of c. At a synchrotron the electrons are closer still, and the remaining difference is measured in parts per billion.']]});
 
 A('doppler-and-aberration',{page:'em_relativity',
  try:'look at the light emitted sideways in the source frame.',
@@ -9378,7 +9378,7 @@ A('doppler-and-aberration',{page:'em_relativity',
   ['Frequency straight from the side',v=>Math.abs(v-1)>0.05,'Light emitted exactly sideways in the source frame is still shifted, which is the transverse Doppler effect: pure time dilation with no line-of-sight motion at all. Ives and Stilwell measured it in 1938 and it has no classical counterpart.'],
   ['Half of all light lies within (\u00b0)',v=>v<30,'Half the light is beamed into a cone of under thirty degrees, which is relativistic headlight beaming. That is what makes a relativistic jet pointed at us appear so extraordinarily bright.'],
   ['Received / sent brightness',v=>v>3,'The apparent brightness is boosted several times over, by the combination of beaming, Doppler shift and time compression. Relativistic beaming is why blazars outshine their host galaxies.'],
-  ['Shift of a traffic radar (Hz)',v=>v>1000,'Kilohertz of Doppler shift from a car, which is entirely classical: at 120 km/h the relativistic correction is a part in 10^16. The same instrument measures a relativistic jet and a speeding motorist with the same formula.']]});
+  ['Shift of a traffic radar (Hz)',v=>v>1000,'Kilohertz of Doppler shift from a car, which is entirely classical: at 120 km/h the relativistic correction is below a part in 10^13. The same instrument measures a relativistic jet and a speeding motorist with the same formula.']]});
 
 A('light-in-moving-water',{page:'em_relativity',
  try:'compare Fresnel\u2019s drag coefficient with relativistic velocity addition.',
@@ -9387,7 +9387,7 @@ A('light-in-moving-water',{page:'em_relativity',
  rules:[
   ['Value of Fresnel, 1 \u2212 1/n\u00b2',(v,p,m)=>typeof m['Share of the water speed that is added']==='number'&&Math.abs(v-m['Share of the water speed that is added'])<1e-6,'The dragged fraction is exactly Fresnel\u2019s coefficient, which he guessed in 1818 from an aether argument and which falls out of relativistic velocity addition without any aether at all. Fizeau measured it in 1851 before anyone could explain it.'],
   ['With the effect of colour (Lorentz)',(v,p,m)=>typeof m['Value of Fresnel, 1 \u2212 1/n\u00b2']==='number'&&Math.abs(v-m['Value of Fresnel, 1 \u2212 1/n\u00b2'])>0.005,'Dispersion adds a correction to the drag, which Lorentz derived in 1895: the moving medium shifts the frequency the electrons see. Zeeman confirmed that extra term in 1914, which was a real test of the electron theory.'],
-  ['Shift of the fringes, both effects (fringes)',(v,p,m)=>typeof m['Shift if light were fully carried along (fringes)']==='number'&&v<0.6*m['Shift if light were fully carried along (fringes)'],'The water drags the light only partly, not fully: a complete drag would give twice this shift. That partial drag was the central puzzle of nineteenth-century optics and the first real evidence against a dragged aether.'],
+  ['Shift of the fringes, both effects (fringes)',(v,p,m)=>typeof m['Shift if light were fully carried along (fringes)']==='number'&&v<0.6*m['Shift if light were fully carried along (fringes)'],'The water drags the light only partly, not fully: a complete drag would give more than twice this shift. That partial drag was the central puzzle of nineteenth-century optics and the first real evidence against a dragged aether.'],
   ['Shift measured by Fizeau in his setup',(v,p,m)=>typeof m['Shift of the fringes, both effects (fringes)']==='number'&&Math.abs(m['Shift of the fringes, both effects (fringes)']-0.23)<0.04,'Fizeau measured about 0.23 fringes in 1851, which is what this setting predicts: close to the partial-drag value and against both a stationary and a fully dragged aether. Michelson and Morley repeated it in 1886 with better optics and got the same answer.']]});
 
 A('where-energy-flows',{page:'em_relativity',
@@ -9406,7 +9406,7 @@ A('field-stress',{page:'em_relativity',
  start:'The Maxwell stress on a surface gives exactly the force on what is inside it, which is Faraday’s picture made quantitative: field lines pull along their length and push sideways. No action at a distance is needed, only a stress in the field. One tesla pulls on iron with about four atmospheres, which is the magnetic pressure B squared over two mu-zero. It is the number behind every magnetic clamp and every force calculation in a motor.',
  rules:[
   ['Ratio',v=>Math.abs(v-1)<0.001,'The Maxwell stress on a surface gives exactly the force on what is inside it, which is Faraday\u2019s picture made quantitative: field lines pull along their length and push sideways. No action at a distance is needed, only a stress in the field.'],
-  ['Ratio',v=>Math.abs(v-1)>0.02,'The stress integral disagrees with the direct force, because the surface has been cut off too close: the field falls as one over distance squared and the area grows as the square, so the tail converges slowly. Extending the plane fixes it.'],
+  ['Ratio',v=>Math.abs(v-1)>0.02,'The stress integral disagrees with the direct force, because the surface has been cut off too close: the stress falls as the fourth power of the distance while the area grows as the square, so the missing tail still counts. Extending the plane fixes it.'],
   ['Pull of 1 T on a surface (bar)',v=>v>3,'One tesla pulls on iron with about four atmospheres, which is the magnetic pressure B squared over two mu-zero. It is the number behind every magnetic clamp and every force calculation in a motor.'],
   ['Force is',(v,p)=>typeof v==='string'&&v.indexOf('attraction')<0,'Repulsion, and the stress picture handles it as readily: the field lines between the objects now push rather than pull. The sign is in the geometry of the lines, not in any extra rule.']]});
 
@@ -9427,7 +9427,7 @@ A('spin-in-a-storage-ring',{page:'em_relativity',
  rules:[
   ['Momentum at which an electric field does no harm (GeV/c)',(v,p)=>Math.abs(p.P-v)<0.02*v,'This is the magic momentum, 3.094 GeV/c for a muon, where the electric focusing field does not disturb the spin precession. Both the CERN and the Brookhaven and Fermilab g-2 experiments run there, and the whole measurement depends on it.'],
   ['Spin gains on the momentum with (kHz)',v=>v>100,'The spin outruns the momentum at a few hundred kilohertz, and that difference frequency is proportional to g minus 2 alone. Measuring a small difference of two large numbers directly is what makes the muon anomaly known to parts per billion.'],
-  ['Anomaly (g \u2212 2)/2',v=>Math.abs(v-0.00116592)<1e-7,'The muon anomaly, about 0.00116592: the electron\u2019s differs in the eighth decimal place, and the muon is more sensitive to heavy new particles by the square of the mass ratio. Whether the measured value departs from the Standard Model has been the central question in the field for twenty years.'],
+  ['Anomaly (g \u2212 2)/2',v=>Math.abs(v-0.00116592)<1e-7,'The muon anomaly, about 0.00116592: the electron\u2019s differs in the sixth decimal place, and the muon is more sensitive to heavy new particles by the square of the mass ratio. Whether the measured value departs from the Standard Model has been the central question in the field for twenty years.'],
   ['Error of the frequency from counting alone (ppm)',v=>v<1,'Sub-part-per-million statistics, which needs enormous numbers of decays: the Fermilab experiment ran for years to reach 0.1 ppm. Systematic effects, above all the field calibration by proton NMR, then become the limit.']]});
 A('bandwidth-risetime',{page:'instr_scope',
  try:'push the bandwidth up and down and watch the edge on the screen change shape.',
@@ -9485,7 +9485,7 @@ A('vertical-resolution',{page:'instr_scope',
  start:'The signal fills the screen, so the converter is giving you everything it has.',
  rules:[
   ['Clipped',v=>typeof v==='string'&&v.indexOf('yes')===0,'The signal runs off the screen. A clipped trace is not merely inaccurate at the top: every measurement taken from it, amplitude, frequency content and area alike, is wrong.'],
-  ['Share of the screen used (%)',v=>v<20,'The signal uses under a fifth of the screen, so more than two bits are being thrown away. Resolution belongs to the whole screen, not to the trace: turning up the volts per division is free resolution.'],
+  ['Share of the screen used (%)',v=>v<20,'The signal uses under a fifth of the screen, so more than two bits are being thrown away. Resolution belongs to the whole screen, not to the trace: choosing fewer volts per division is free resolution.'],
   ['Averaging helps',v=>typeof v==='string'&&v.indexOf('yes')===0,'There is more than a step of noise here, so averaging really does buy resolution \u2014 one bit for every factor of four. Noise as dither is the one case where a noisier signal measures better.'],
   ['Steps used by the signal',v=>v<20,'Only a handful of converter steps across the whole signal. The staircase on the screen is the instrument, and no amount of averaging will smooth it without noise to dither against.']]});
 
@@ -9542,12 +9542,12 @@ A('differential-measurement',{page:'instr_scope',
 A('scope-fft',{page:'instr_scope',
  try:'lengthen the record and watch the two tones separate.',
  ok:'Both tones are resolved and clear of the floor: the transform is telling you the truth.',
- start:'This window leaks badly: side lobes only 13 decibels down will bury anything weaker sitting beside a strong tone. Hann or Blackman costs a little resolution and buys thirty to sixty decibels of it.',
+ start:'This window leaks badly: side lobes only 13 decibels down will bury anything weaker sitting beside a strong tone. Hann or Blackman costs a little resolution and takes them down to between thirty and sixty decibels.',
  rules:[
   ['Separated',v=>typeof v==='string'&&v.indexOf('no')===0,'The two tones fall inside one resolution bandwidth and merge. Resolution is one over the length of the record and nothing else: a longer record is the only fix, and a narrower window shape helps a little.'],
   ['Resolution bandwidth (kHz)',v=>v>100,'The bins are more than a hundred kilohertz wide, so everything close to a tone is smeared together. Sampling faster makes this worse, not better, unless the record grows with it.'],
   ['Weak tone above the floor (dB)',v=>v<6,'The weaker tone is at or below the floor of the converter. More bits, a longer record or an analogue filter ahead of the input will find it; a scope will still lose to a swept spectrum analyser by tens of decibels.'],
-  ['Highest side lobe of this window (dB)',v=>v>-20,'This window leaks badly: side lobes only 13 decibels down will bury anything weaker sitting beside a strong tone. Hann or Blackman costs a little resolution and buys thirty to sixty decibels of it.']]});
+  ['Highest side lobe of this window (dB)',v=>v>-20,'This window leaks badly: side lobes only 13 decibels down will bury anything weaker sitting beside a strong tone. Hann or Blackman costs a little resolution and takes them down to between thirty and sixty decibels.']]});
 
 
 A('generator-rise-time',{page:'instr_pulses',
@@ -9575,7 +9575,7 @@ A('timing-jitter-sources',{page:'instr_pulses',
  ok:'The jitter is small against the pulses it is timing, from both causes.',
  start:'The jitter is small against the pulses it is timing, from both causes.',
  rules:[
-  ['Total jitter at this error rate (ps)',v=>v>200,'Two hundred picoseconds and more of total jitter will be visible in any phase-sensitive experiment: at ten gigahertz that is several degrees of carrier phase, shot to shot.'],
+  ['Total jitter at this error rate (ps)',v=>v>200,'Two hundred picoseconds and more of total jitter will be visible in any phase-sensitive experiment: at ten gigahertz that is two whole turns of the carrier.'],
   ['Of that, accumulated along the delay (ps)',v=>v>10,'Most of the random jitter is being picked up along the chain rather than coming from the source, so a better oscillator would change nothing. Shorten the chain or re-clock at the end of it.'],
   ['Jitter as a share of a 1 ns pulse (%)',v=>v>20,'The jitter is a fifth of a nanosecond pulse or more, which is no longer a timing error but a shape error.'],
   ['Deterministic jitter, peak to peak (ps)',v=>v>100,'Deterministic jitter this large has a cause you can find: supply ripple, crosstalk from a neighbouring channel, or a divider alternating between two delays. Look for two humps in the histogram.']]});
@@ -9585,7 +9585,7 @@ A('delay-and-skew',{page:'instr_pulses',
  ok:'The two channels arrive together to within the tolerance you set.',
  start:'The two channels arrive together to within the tolerance you set.',
  rules:[
-  ['Skew between them (ps)',v=>Math.abs(v)>2000,'Two nanoseconds of skew is ten centimetres of cable or more, and it will shift every delay you measure. Skew is calibrated, not estimated.'],
+  ['Skew between them (ps)',v=>Math.abs(v)>2000,'Two nanoseconds of skew is about forty centimetres of cable, and it will shift every delay you measure. Skew is calibrated, not estimated.'],
   ['Cable to add to the early channel (mm)',v=>v>1000,'More than a metre of cable would be needed to match these channels, which usually means the mismatch is in the electronics rather than the cabling.'],
   ['Delay per metre of cable (ns)',v=>v>6,'A slow cable is a long delay: six nanoseconds a metre or more, so every change of routing moves the timing.'],
   ['Delay of channel A (ns)',v=>v>500,'Hundreds of nanoseconds of delay in one channel is a long cable or a slow chain, and either way the trigger has to be issued that much earlier.']]});
@@ -9786,7 +9786,7 @@ A('phase-noise-to-jitter',{page:'instr_sources',
  ok:'The integrated jitter is small compared with the periods it has to time.',
  start:'Half the jitter comes from below a kilohertz, which means the close-in noise dominates: a better resonator or a narrower loop, not a quieter buffer.',
  rules:[
-  ['Jitter (ps, rms)',v=>v>10,'Ten picoseconds and more of jitter is enough to matter at microwave frequencies, where a picosecond is already a degree or so of carrier phase.'],
+  ['Jitter (ps, rms)',v=>v>10,'Ten picoseconds and more of jitter is enough to matter at microwave frequencies, where a picosecond is already several degrees of carrier phase.'],
   ['Half the jitter comes from below (kHz)',v=>v<1,'Half the jitter comes from below a kilohertz, which means the close-in noise dominates: a better resonator or a narrower loop, not a quieter buffer.'],
   ['In degrees (rms)',v=>v>1,'More than a degree of integrated phase error will show as scatter between shots in any phase-cycled sequence.'],
   ['Decades integrated',v=>v>7,'Seven decades of integration is a very wide definition of jitter. Quote the limits with the number, or it means nothing at all.']]});
@@ -9936,7 +9936,7 @@ A('s-parameters',{page:'instr_analysers',
  ok:'The component behaves as its nominal value says it should at this frequency.',
  start:'More than three decibels through the part: half the power never arrives, and in a receiver front end that is half the sensitivity. A fifth of the power is absorbed rather than reflected, so this is a resistive part and it will get warm at any real power level.',
  rules:[
-  ['Return loss (dB)',v=>v<6,'Under six decibels of return loss means most of the wave comes back. Whether that matters depends on what is behind it, which is why isolators exist.'],
+  ['Return loss (dB)',v=>v<6,'Under six decibels of return loss means more than half of the wave amplitude comes back. Whether that matters depends on what is behind it, which is why isolators exist.'],
   ['Insertion loss (dB)',v=>v>3,'More than three decibels through the part: half the power never arrives, and in a receiver front end that is half the sensitivity.'],
   ['Power lost in the element (%)',v=>v>20,'A fifth of the power is absorbed rather than reflected, so this is a resistive part and it will get warm at any real power level.'],
   ['Standing wave ratio',v=>v>3,'A standing wave ratio above three is a serious mismatch: amplifiers behind it see a load they were not designed for.']]});
@@ -10100,7 +10100,7 @@ A('instrument-noise-budget',{page:'instr_shielding',
   ['What limits the measurement',v=>typeof v==='string'&&v.indexOf('the hum')===0,'The hum is the limit, and averaging will never remove it. The next hour belongs to a shielded cable, a single earth point or a repetition rate unrelated to the mains.'],
   ['Signal to noise (dB)',v=>v<20,'Under twenty decibels of signal to noise even after averaging, which is not enough to fit anything with confidence.'],
   ['Coherent hum, unchanged by averaging (nV)',v=>v>100,'More than a hundred nanovolts of coherent interference. It adds in phase shot after shot, so it is the one term that time cannot help with.'],
-  ['Random noise in one shot (nV)',v=>v>1000,'A microvolt of random noise in one shot means a great many shots before anything appears. Halving the bandwidth buys as much as four times the averaging.']]});
+  ['Random noise in one shot (nV)',v=>v>1000,'A microvolt of random noise in one shot means a great many shots before anything appears. Halving the bandwidth buys as much as twice the averaging.']]});
 
 A('receiver-budget',{page:'instr_spectrometer',
  try:'remove the loss in front of the first amplifier and watch the whole receiver improve.',
@@ -10400,7 +10400,7 @@ A('quadrature-errors',{page:'signal_detection',
  rules:[
   ['Ghost at the mirror frequency (% of the signal)',v=>v>2,'A ghost at a few per cent of the signal will be mistaken for a line. A four-step cycle removes in software what trimming never quite removes in hardware.'],
   ['Peak at zero frequency (% of the signal)',v=>v>5,'The offset of the two channels puts a peak at the centre of every spectrum, whether or not anything is there.'],
-  ['Image rejection from the formula (dB)',v=>v<25,'Under twenty-five decibels of image rejection, which is what a per cent of gain error and a degree of phase error buy you.'],
+  ['Image rejection from the formula (dB)',v=>v<25,'Under twenty-five decibels of image rejection, which is what a gain error near ten per cent or a phase error near six degrees costs you. One per cent and one degree would give forty.'],
   ['Correction',v=>typeof v==='string'&&v.indexOf('None')===0,'No correction is being applied, so what you see is what the hardware gives. Cycling costs time; correcting from a measurement costs nothing but care.']]});
 
 A('matched-filter',{page:'signal_detection',
@@ -10467,9 +10467,9 @@ A('fourier-series',{page:'signal_fourier',
 A('window-functions',{page:'signal_fourier',
  try:'switch from a rectangle to a Hann window and watch the weak line climb out of the leakage.',
  ok:'The window keeps the leakage low enough to see the weak line beside the strong one.',
- start:'The weak line is buried in the leakage of the strong one. A window costs a little resolution and buys thirty to sixty decibels of it. Side lobes only thirteen decibels down: that is a rectangular window, which is to say no window at all.',
+ start:'The weak line is buried in the leakage of the strong one. A window costs a little resolution and takes the side lobes down to between thirty and ninety decibels. Side lobes only thirteen decibels down: that is a rectangular window, which is to say no window at all.',
  rules:[
-  ['Weak line',v=>typeof v==='string'&&v.indexOf('hidden')===0,'The weak line is buried in the leakage of the strong one. A window costs a little resolution and buys thirty to sixty decibels of it.'],
+  ['Weak line',v=>typeof v==='string'&&v.indexOf('hidden')===0,'The weak line is buried in the leakage of the strong one. A window costs a little resolution and takes the side lobes down to between thirty and ninety decibels.'],
   ['Highest side lobe (dB)',v=>v>-20,'Side lobes only thirteen decibels down: that is a rectangular window, which is to say no window at all.'],
   ['Width of a line, −3 dB (bins)',v=>v>2,'The window is wide enough to blur lines two bins apart into one. Every decibel of side-lobe suppression is paid for in width.'],
   ['Amplitude read at the nearest bin (strong line)',v=>v<0.8,'A line between bins reads low by more than a fifth with this window: the scalloping loss, which is why amplitudes are read from an interpolated peak.']]});
@@ -10560,7 +10560,7 @@ A('sigma-delta',{page:'signal_fourier',
  start:'Under eight effective bits in the band of interest. More oversampling, or a higher-order loop, buys bits at a known rate. Under forty decibels in the band, which is modest for a converter whose whole purpose is to trade speed for resolution.',
  rules:[
   ['Effective number of bits',v=>v<8,'Under eight effective bits in the band of interest. More oversampling, or a higher-order loop, buys bits at a known rate.'],
-  ['Gain per doubling of the rate (dB)',v=>v<5,'Only a first-order loop: three decibels a doubling, which is a slow way to buy resolution. Each extra order adds six.'],
+  ['Gain per doubling of the rate (dB)',v=>v<5,'No loop at all: three decibels a doubling from oversampling alone, which is a slow way to buy resolution. Each order of the loop adds six.'],
   ['Signal to noise in the band (dB)',v=>v<40,'Under forty decibels in the band, which is modest for a converter whose whole purpose is to trade speed for resolution.'],
   ['Band of interest (fraction of the sampling rate)',v=>v>0.02,'The band of interest is a large fraction of the sampling rate, so there is little room to push the quantization noise out of the way.']]});
 
@@ -10752,7 +10752,7 @@ A('magnetic-shielding',{page:'signal_coils',
  ok:'The shells are not saturated and they multiply as they should.',
  start:'Two shells beat one of the same total thickness by a wide margin, because their factors multiply rather than add. This is why shields are nested.',
  rules:[
-  ['State of the outer shell',v=>typeof v==='string'&&v.indexOf('saturated:')===0,'The outer shell is saturated, so the shield has stopped working altogether. Mu-metal gives up near one tesla; an outer shell of plain steel takes the strain off it.'],
+  ['State of the outer shell',v=>typeof v==='string'&&v.indexOf('saturated:')===0,'The outer shell is saturated, so the shield has stopped working altogether. Mu-metal gives up near three quarters of a tesla; an outer shell of plain steel takes the strain off it.'],
   ['One shell with the same amount of thickness',(v,p,m)=>typeof m['Shielding factor']==='number'&&m['Shielding factor']>10*v,'Two shells beat one of the same total thickness by a wide margin, because their factors multiply rather than add. This is why shields are nested.'],
   ['Shielding factor',v=>v<100,'Under a hundredfold. Either the material has too little permeability at this field or the shell is too thin for its radius.'],
   ['Field inside (nT)',v=>v>1,'More than a nanotesla left inside, which is a great deal if what you are measuring is biomagnetic.']]});
@@ -10965,7 +10965,7 @@ A('hypothesis-test',{page:'signal_data',
  rules:[
   ['Power: chance to find this difference (%)',v=>v<80,'Under eighty per cent power, so a null result here means very little: the experiment was not large enough to find the difference it was looking for.'],
   ['Wrong among all significant results (%)',v=>v>20,'More than a fifth of the significant results in a run like this are false. A p-value under five per cent is not a one-in-twenty chance of being wrong.'],
-  ['Chance of at least one false alarm in all tests (%)',v=>v>20,'With this many tests, a false alarm somewhere is more likely than not. Correct for the number of tests, or say plainly that the analysis is exploratory.'],
+  ['Chance of at least one false alarm in all tests (%)',v=>v>20,'With this many tests, the chance of a false alarm somewhere is already more than one in five. Correct for the number of tests, or say plainly that the analysis is exploratory.'],
   ['p-value',v=>v>0.04&&v<0.06,'The p-value is sitting right on the line, where the verdict depends on a point or two of noise. Quote the number and the interval, not the verdict.']]});
 
 A('counting-fit',{page:'signal_data',
