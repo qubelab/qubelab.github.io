@@ -80,6 +80,7 @@ Many genes with small effects give a smooth distribution. The share of its sprea
 #inbreeding
 Children of relatives carry more pairs of identical copies, measured by the inbreeding coefficient. That raises the risk of rare recessive illnesses, and the rarer the allele the larger the effect, because the extra risk grows with F times q while the usual risk grows with q squared. Every person carries a few harmful recessive alleles, which is the hidden load behind the effect.
 = F = \sum (\frac{1}{2})^{n} || Coefficient from a pedigree
+= F_{t+2} = \frac{1}{4}(1+2F_{t+1}+F_t) || Repeated pairing of brother and sister
 = P = q^2+Fq(1-q) || Risk for an inbred child
 = \text{load} = 1-e^{-BF} || Effect of the hidden harmful alleles
 @ wrightf mortonload bittles charlesworth
@@ -89,16 +90,16 @@ Children of relatives carry more pairs of identical copies, measured by the inbr
 - One gene at a time for the risk calculation.
 - The load estimate uses one average number of harmful alleles.
 #coalescent-diversity
-Looking backwards, two copies of a gene meet in a common ancestor after about two N generations, so a sample carries variation much older than the population itself. The expected number of differences is four N times the mutation rate, and a bottleneck lowers the effective size strongly, because the harmonic mean is ruled by its smallest value.
+Looking backwards, two copies of a gene meet in a common ancestor after about two N generations, so a sample carries variation much older than the population itself. The expected number of differences is four N times the mutation rate, and a bottleneck removes variation because the lines of a small population meet quickly. A bottleneck much shorter than twice its own size in generations does little.
 = θ = 4Nu || Expected differences between two copies
 = S = θ\sum_{i=1}^{n-1}\frac{1}{i} || Variable positions in a sample
-= \frac{1}{N_e} = \frac{1}{t}\sum_i \frac{1}{N_i} || Effective size over changing sizes
+= \frac{π}{π_0} = e^{-t/2N_b}+\frac{N_b}{N}(1-e^{-t/2N_b}) || Variation left after t generations at the size N_b
 @ kingman watterson tajima hudson
 ? How much variation a population holds and how far back its sample coalesces.
 + Gives the frequency spectrum, not only a single number.
 + Shows how strongly a bottleneck lowers the effective size.
 - Neutral evolution with no selection or recombination.
-- A constant size apart from the bottleneck entered.
+- The spectrum and the variable positions are given for a constant size.
 #association-study
 Comparing many people at many positions finds alleles that occur more often in the ill than in the healthy. Because about a million independent positions are tested, the threshold is five in a hundred million. Common alleles with small effects need tens of thousands of people, and neighbouring positions inherited together turn one cause into a whole peak of signals.
 = \text{OR} = \frac{f_{\text{case}}(1-f_{\text{ctrl}})}{f_{\text{ctrl}}(1-f_{\text{case}})} || Odds ratio

@@ -52,7 +52,7 @@ Q What does glucose do to the lac operon?
 - It destroys the inducer.
 - It makes the operon leaky.
 X Catabolite repression is a second, independent input to the same promoter.
-N Add 1000 µM of inducer with no glucose. What percentage of the maximum is expressed? || i:Inducer (µM) := 1000 || Expression (% of the maximum) || 28.822 || 4
+N Add 1000 µM of inducer with no glucose. What percentage of the maximum is expressed? || i:Inducer (µM) := 1000 || Expression (% of the maximum) || 28.765 || 4
 X {a} per cent, against 0.3 per cent uninduced: a swing of about a hundredfold from one small molecule.
 K A promoter is a small logic gate. Its inputs are concentrations and its output is a rate.
 @ molbio_expression#transcription-bursts | Why identical cells differ
@@ -124,8 +124,8 @@ Q Why does a bacterium need adaptation as well as a receptor?
 - To detect the direction of the gradient directly.
 - To avoid toxins.
 X Adaptation resets the baseline, so the cell always measures a change rather than a level.
-N Raise the gradient to 200 per cent per mm. What is the mean position after 400 s, in mm? || g:Gradient (% change per mm) := 200 || Mean position after 400 s (mm) || 1.07 || 5
-X {a} mm, against 0.35 mm in the shallower gradient. The cell moves at a fraction of its swimming speed, because much of its motion is wasted.
+N Raise the gradient to 200 per cent per mm. What is the mean position after 400 s, in mm? || g:Gradient (% change per mm) := 200 || Mean position after 400 s (mm) || 0.84491 || 5
+X {a} mm, against 0.24 mm in the shallower gradient. The cell moves at a fraction of its swimming speed, because much of its motion is wasted.
 K A biased random walk with memory. That is the whole mechanism.
 @ molbio_genetics#genetic-drift | Chance in a small population
 W In a small population allele frequencies wander by themselves. Sooner or later one allele is lost, and no selection was involved at any point.

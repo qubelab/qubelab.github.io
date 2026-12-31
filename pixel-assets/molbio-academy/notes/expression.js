@@ -57,7 +57,7 @@ The code is nearly the same in all life, and the way the amino acids are placed 
 #codon-usage
 The same amino acid can be written with several codons, and cells do not use them equally. Rare codons need rare tRNAs, so the ribosome waits longer there. Highly expressed genes avoid them, and a gene moved into another species often needs its codons adapted before it is made well.
 = t = \sum_i \frac{1}{k_i} || Time to make one protein
-= \text{ribosomes per mRNA} = \text{initiation rate}×t || Steady traffic
+= \text{ribosomes per mRNA} = J×t || Steady traffic at a flow J, which is never above the number of starts
 = \text{yield} = \text{min}(\text{initiation},\text{slowest step})×e^{-k_{\text{drop}}t} || What limits the output
 @ ikemura sharpli tuller kudla
 ? The speed of translation and the yield of protein for a given codon composition.
@@ -69,7 +69,8 @@ The same amino acid can be written with several codons, and cells do not use the
 Ribosomes move along a message in one direction and cannot overtake. The flow is limited either by how often a ribosome starts, by the slowest codon, or by the road itself when it is crowded. A slow codon builds a queue in front of it and leaves the stretch behind it empty, a pattern seen directly in ribosome profiling.
 = J_{\text{max}} = \frac{k}{(1+\sqrt{ℓ})^2} || Largest flow for particles covering ℓ codons
 = ρ = \frac{J}{v} || Density from flow and speed
-= \text{regime} = \text{min}(α,\text{ slow site},J_{\text{max}}) || What limits the flow
+= J_{\text{slow}} = \frac{1}{1/f+ℓ/k} || Largest flow through a codon read at the rate f
+= J ≈ \text{min}(\text{starts},J_{\text{slow}},\text{release},J_{\text{max}}) || What limits the flow
 @ macdonald shawzia chou ingolia
 ? Where ribosomes sit on a message and how many proteins are finished per second.
 + Reproduces the queue in front of a slow codon.
@@ -87,10 +88,10 @@ A single RNA strand pairs with itself wherever it can. Counting the pairing with
 - A fixed energy per pair over-pairs compared with real RNA.
 - Pseudoknots and the path of folding are not treated.
 #riboswitch
-Some messages carry a sensor in front of the gene. When a small molecule binds, the RNA folds one way and the gene is read; without it the RNA forms a terminator and transcription stops. The decision is made while the RNA is still being made, so it depends on how fast the polymerase moves and where it pauses.
-= θ = \frac{[L]}{[L]+K_D} || Ligand bound to the sensor
+Some messages carry a sensor in front of the gene. When a small molecule binds, the sensor folds and, in the usual off switch, a terminator forms and transcription stops; without it the gene is read. A few switches work the other way round. The sensor can also fold without its ligand, which makes the switch leaky. The decision is made while the RNA is still being made, so it depends on how fast the polymerase moves and where it pauses.
+= θ = \frac{K_0(1+[L]/K_D)}{1+K_0(1+[L]/K_D)},\ K_0 = e^{-ΔG/RT} || Share of folded sensors, with and without ligand
 = P_{\text{term}} = \frac{k_{\text{fold}}}{k_{\text{fold}}+k_{\text{escape}}} || Kinetic competition
-= \text{read through} = θ+(1-θ)(1-P_{\text{term}}) || Output of the switch
+= \text{read through} = 1-θP_{\text{term}} \text{ (off switch)},\ 1-(1-θ)P_{\text{term}} \text{ (on switch)} || Output of the switch
 @ mironov winkler wickiser serganov
 ? The share of messages read to the end against the amount of the small molecule.
 + Shows a switch that is decided by speed, not by equilibrium.

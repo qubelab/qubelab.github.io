@@ -16699,4 +16699,898 @@ M('point-group-assemblies',{page:'struct_analysis',
   ['Total area buried (Å²)',(v,p)=>p.x<.1&&p.i>600,'You are working at a very low concentration. If it still holds together here, it will hold in the cell.'],
   ['Symmetry',v=>/^C[346]/.test(v),'A closed ring, with every subunit holding on to the next. Rings like this often have a hole with a purpose.']]});
 
+/* Molecular Biology */
+M('double-helix',{page:'molbio_dna',
+ try:'give the human genome, 3200 million base pairs, a nucleus of 6 µm and compare the length with the volume.',
+ ok:'A very long and very thin molecule. Length is the headline, but volume decides whether it fits.',
+ start:'The stretched DNA is more than a thousand times longer than the cell. Folding is not optional here.',
+ rules:[
+  ['Cell volume filled by the DNA (%)',v=>/cannot fit/.test(v),'There is more DNA here than the cell has room for. Use a bigger cell or a smaller genome.'],
+  ['Cell volume filled by the DNA (%)',v=>v>10,'DNA takes up a good part of this cell. Real cells keep it to a few percent, because proteins need room as well.'],
+  ['Handedness',v=>v==='left','This one winds the other way. Z-DNA wants alternating G and C, plus salt or strong twisting to hold it.'],
+  ['Base pairs per turn',v=>v===11,'You have the short, wide form. RNA helices look like this even when they are wet.'],
+  ['Genome length / cell diameter',v=>v>1000&&v<1e7,'The stretched DNA is more than a thousand times longer than the cell. Folding is not optional here.'],
+  ['Genome length / cell diameter',v=>v<20,'So little DNA hardly needs folding. A small virus or a plasmid would feel at home.']]});
+
+M('genome-melting',{page:'molbio_dna',
+ try:'raise the difference between the regions to 40 % and watch the curve break up into steps.',
+ ok:'The regions rich in A and T open first, and the others follow. Look for the steps in the slope rather than in the curve.',
+ start:'The regions rich in A and T open first, and the others follow. Look for the steps in the slope rather than in the curve.',
+ rules:[
+  ['Steps in the melting curve',v=>v>=4,'Four steps or more, so this DNA melts piece by piece. Each step is one region letting go.'],
+  ['Steps in the melting curve',v=>v===1,'Everything opens together in one step. Regions that differ more in G and C would pull it apart.'],
+  ['Melting temperature (°C)',v=>v>100,'This DNA would melt above the boiling point of water. Take less salt, or a sequence with fewer G and C.'],
+  ['Melting temperature (°C)',v=>v<70,'It opens at a rather low temperature. With little salt the two strands push each other apart.'],
+  ['Width of the transition, 20–80 % (°C)',v=>v<3,'A very sharp transition. The helix hates to start new bubbles, so it goes all at once.']]});
+
+M('supercoiling',{page:'molbio_dna',
+ try:'bring the change of the linking number to -10 and see how much energy is left in the ring.',
+ ok:'The ring is wound up like a spring. The cell can spend that energy on opening its strands.',
+ start:'About six percent too few turns is what bacteria keep in their own DNA. You picked a very natural value.',
+ rules:[
+  ['Does the square law still hold?',v=>/^no/.test(v),'No real ring would survive this much twist. Take the numbers as a warning and unwind a little.'],
+  ['Superhelical density σ',v=>v<-.045&&v>-.075,'About six percent too few turns is what bacteria keep in their own DNA. You picked a very natural value.'],
+  ['Superhelical density σ',v=>v>.01&&v<.1,'Too many turns make the strands harder to open. Microbes in hot springs use exactly this trick.'],
+  ['Superhelical density σ',v=>Math.abs(v)<=.01,'The ring is almost relaxed. Heat alone could produce a turn or two like this.'],
+  ['AT-rich region open (%)',v=>v>50,'The region rich in A and T has opened to take the strain. A good place to start copying.']]});
+
+M('nucleosome-positions',{page:'molbio_dna',
+ try:'raise the fuzziness of the edges to 30 base pairs and count the peaks that remain.',
+ ok:'The first spool sits firmly against the barrier, and the others queue behind it. The order fades with distance.',
+ start:'The first spool sits firmly against the barrier, and the others queue behind it. The order fades with distance.',
+ rules:[
+  ['DNA covered (%)',v=>/do not fit/.test(v),'The spools need more DNA than you give them. Raise the distance between them.'],
+  ['Peaks that stand out',(v,p,m)=>v>=8&&typeof m['DNA covered (%)']==='number','Beautiful order far away from the barrier. Tight packing leaves the spools little choice.'],
+  ['Peaks that stand out',v=>v<=2,'Hardly any order is left. With this much freedom each spool forgets where the barrier is.'],
+  ['Single nucleosomes after digestion (% of the DNA)',v=>v>60,'The nuclease has cut nearly every linker. You will see mostly single nucleosomes and no ladder.'],
+  ['Single nucleosomes after digestion (% of the DNA)',v=>v<5,'The digestion has barely begun. Give the nuclease more time before you run a gel.']]});
+
+M('renaturation-kinetics',{page:'molbio_dna',
+ try:'choose the mouse-like genome and look for the parts that find each other early.',
+ ok:'One smooth curve over about two powers of ten. That is the sign of DNA without repeats.',
+ start:'One smooth curve over about two powers of ten. That is the sign of DNA without repeats.',
+ rules:[
+  ['Time for half of the DNA to pair again (h)',v=>v>1000,'This takes longer than any student will wait. Use much more DNA in the same volume.'],
+  ['Time for half of the DNA to pair again (h)',v=>v<.02,'Over in about a minute or less. Measure quickly, or dilute the sample.'],
+  ['Total genome (million base pairs)',(v,p,m)=>m['Half value of the unique part (M s)']>5*m['Half value C₀t½ of the whole curve (M s)'],'The repeats pair long before the unique part does. The early steps in the curve are their signature.'],
+  ['Half value of the unique part (M s)',v=>v>1000,'With so many different sequences, each strand searches a long time for its partner. Large genomes were recognised this way before anyone could sequence them.']]});
+
+M('semiconservative-replication',{page:'molbio_dna',
+ try:'take two generations and switch between the three models to see which one survives.',
+ ok:'Compare the bands with each of the three models. Only one of them fits after both the first and the second generation.',
+ start:'One single band in the middle, so the old helix did not stay whole. Another generation will separate the two models that are left.',
+ rules:[
+  ['Heavy DNA (%)',(v,p)=>p.g===0,'Nothing has been copied yet, so all the DNA is heavy. Let the cells grow for one generation.'],
+  ['Heavy DNA (%)',(v,p)=>p.g>0&&p.m==='Conservative','A heavy band would remain for ever if the old helix stayed whole. Nobody has ever seen that band.'],
+  ['Half-heavy DNA (%)',(v,p)=>p.g===1&&p.m!=='Conservative','One single band in the middle, so the old helix did not stay whole. Another generation will separate the two models that are left.'],
+  ['Light DNA (%)',(v,p)=>p.g>1&&p.m==='Semiconservative','Light DNA appears and the half-heavy band stays. This is the picture that convinced everybody.'],
+  ['Are the bands separated?',v=>/just/.test(v),'The bands nearly touch each other. Longer pieces of DNA make them sharper.']]});
+
+M('overlapping-replication',{page:'molbio_dna',
+ try:'slow the cells to a doubling time of 90 minutes and see whether the rounds still overlap.',
+ ok:'Copying keeps pace with growth. Check how many copies a gene near the origin has compared with one near the end.',
+ start:'The next round begins before the last one is finished. That is how a cell can divide faster than it copies.',
+ rules:[
+  ['Origins per cell, mean',v=>v>16,'So many origins at once would choke a real cell. Copy faster or let the cell grow more slowly.'],
+  ['Rounds overlap?',v=>v==='yes','The next round begins before the last one is finished. That is how a cell can divide faster than it copies.'],
+  ['Rounds overlap?',v=>v==='no','One round at a time, with a rest in between. Slow growth makes life simple.'],
+  ['Speed of one fork (base pairs/s)',v=>v>2000,'No known fork runs this fast. About a thousand base pairs per second is already impressive.'],
+  ['Ratio origin / terminus',v=>v>4,'Genes near the origin have several times more copies than those near the end. Bacteria place their busiest genes there.']]});
+
+M('replication-origins',{page:'molbio_dna',
+ try:'set the growth of the starting rate to zero and see how long the last gaps take.',
+ ok:'Many starts share the work. The last few gaps still take their time, so look at the end of the curve.',
+ start:'Fifty to a hundred thousand base pairs between origins is about what human cells use. A realistic choice.',
+ rules:[
+  ['Origins used',v=>v<=3,'Only a handful of starts for all this DNA. One unlucky gap now decides when the cell is finished.'],
+  ['Time for the last 5 % (% of the total)',v=>v>28,'A large part of the time goes into the last five percent. Starting faster late in the process would rescue you.'],
+  ['Everything copied after (min)',v=>v>480,'More than eight hours, which is longer than the whole copying phase of a human cell. Add origins or speed up the forks.'],
+  ['Everything copied after (min)',v=>v<20,'Finished in minutes, as in a fly embryo. Such embryos start nearly everywhere at once.'],
+  ['Mean distance of origins (kb)',(v,p,m)=>v>30&&v<100&&m['Origins used']>3&&m['Everything copied after (min)']>=20&&m['Everything copied after (min)']<=480,'Fifty to a hundred thousand base pairs between origins is about what human cells use. A realistic choice.']]});
+
+M('telomere-shortening',{page:'molbio_dna',
+ try:'let the cells divide 140 times and see how many of them are still going.',
+ ok:'The ends get shorter with every division, and the shortest one gives the order to stop. Watch the spread, not only the mean.',
+ start:'Every line has stopped dividing. Leonard Hayflick saw this in his flasks and many doubted him at first.',
+ rules:[
+  ['Cells still dividing after 140 divisions (%)',v=>v===0,'Every line has stopped dividing. Leonard Hayflick saw this in his flasks and many doubted him at first.'],
+  ['Cells still dividing after 140 divisions (%)',v=>v>0&&v<=60,'Some lines still divide while others have given up. The shortest end decides, and that is partly luck.'],
+  ['Cells still dividing after 140 divisions (%)',v=>v===100,'Everybody is still dividing. Either the ends are long or something keeps repairing them.'],
+  ['Doublings of the population in total',v=>v<10,'The cells stop almost at once. The ends were too short to begin with.'],
+  ['Mean length after 140 divisions (kb)',v=>v>12,'The ends are still long after all that. A cell with this much in reserve could become dangerous.']]});
+
+M('copying-errors',{page:'molbio_dna',
+ try:'take away the repair of mismatches and see how many mutations each copy receives.',
+ ok:'Three modest filters in a row make a very good one. Remove any of them and you will notice.',
+ start:'More than ninety-nine copies in a hundred are perfect. Try copying a book that well by hand.',
+ rules:[
+  ['Gain by proofreading (times)',v=>v<2,'Proofreading hardly helps here. It has to cut wrong ends faster than it extends them.'],
+  ['Extra bases used because of proofreading (%)',v=>v>20,'The enzyme is now cutting out many good bases. Being too careful is expensive.'],
+  ['Mutations per copied genome',v=>v>1,'Every copy carries at least one new mutation on average. Large genomes need better copying than small ones.'],
+  ['Copies without any mutation (%)',v=>v>99,'More than ninety-nine copies in a hundred are perfect. Try copying a book that well by hand.'],
+  ['Errors after mismatch repair (per base pair)',(v,p)=>p.m===0,'Without mismatch repair the late errors stay in. In people, losing it is a cause of inherited colon cancer.']]});
+
+M('fluctuation-test',{page:'molbio_dna',
+ try:'let the mutations arise only on the plate and compare the variance with the mean.',
+ ok:'Look at the largest culture. One early mutation is enough to fill a whole plate.',
+ start:'The cultures differ far too much for pure plate luck. The mutations were there before the test.',
+ rules:[
+  ['Verdict',v=>/before/.test(v),'The cultures differ far too much for pure plate luck. The mutations were there before the test.'],
+  ['Verdict',v=>/Poisson/.test(v),'Variance and mean are about the same. That is what you would see if every cell had the same small chance on the plate.'],
+  ['Cultures without mutants (%)',v=>v>70,'Most cultures are empty, so there is little to count. Grow more cells in each one.'],
+  ['Mutations per culture, from the empty cultures',v=>/not possible/.test(v),'No culture is empty, so that way of counting fails. Use the estimate from all cultures.'],
+  ['Cultures without mutants (%)',(v,p)=>p.c<15,'So few cultures make the variance a lottery. Take thirty or more.']]});
+
+M('radiation-damage',{page:'molbio_dna',
+ try:'split the same dose into 30 fractions and see how many more cells survive.',
+ ok:'Some breaks are repaired and some are joined wrongly. The curve bends because two breaks can meet.',
+ start:'Hundreds of breaks are open at once. The danger is that the wrong ends get joined.',
+ rules:[
+  ['Cells that survive (%)',v=>v===100,'No dose and no damage. Turn on the beam if you want to see something.'],
+  ['Cells that survive (%)',v=>v<.001,'Practically nothing survives this. At such doses the curve is also less trustworthy.'],
+  ['Cells that survive (%)',(v,p)=>p.n>=10&&v>.001,'Many small fractions give the cells time for repair in between. Healthy tissue profits most from that.'],
+  ['Ratio α/β (Gy)',(v,p)=>v<4&&p.d>0,'These cells mind large single doses very much. Late-reacting healthy tissue behaves like this.'],
+  ['Reduction of the quadratic term by slow irradiation',v=>v<.8,'The dose comes so slowly that repair keeps up with it. Fewer breaks are open at the same time.'],
+  ['Most breaks open at the same time',(v,p,m)=>v>100&&v<1500&&m['Reduction of the quadratic term by slow irradiation']>=.8,'Hundreds of breaks are open at once. The danger is that the wrong ends get joined.']]});
+
+M('promoter-occupancy',{page:'molbio_expression',
+ try:'raise the number of copies to 200 and see when the right site is finally busy.',
+ ok:'The protein finds its site, but the rest of the genome keeps competing for it. Count the wrong places as well.',
+ start:'Nearly every copy sits somewhere else on the DNA. Millions of poor sites beat one good one by sheer number.',
+ rules:[
+  ['Right site occupied (%)',v=>v<5,'The right site is empty nearly all the time. You need more copies or a stronger preference.'],
+  ['Right site occupied (%)',v=>v>90,'The site is almost always taken. This regulator can hold a gene firmly.'],
+  ['Proteins sitting on wrong sites',(v,p)=>v>.9*p.c,'Nearly every copy sits somewhere else on the DNA. Millions of poor sites beat one good one by sheer number.'],
+  ['Proteins free in solution',(v,p)=>v>.5*p.c,'Most copies are floating around freely. The DNA as a whole hardly holds them.']]});
+
+M('lac-operon',{page:'molbio_expression',
+ try:'add 1000 µM of inducer, and then 10 mM of glucose on top.',
+ ok:'Two signals meet here. Change only one of them at a time and see which one is in charge.',
+ start:'The gene is quiet, with only a small leak. The cell needs that leak, or no lactose could ever get in.',
+ rules:[
+  ['Repressor free of inducer (molecules)',(v,p)=>p.r===0,'Without a repressor nothing holds the gene back. Mutants like this told us that the repressor exists.'],
+  ['Expression (% of the maximum)',v=>v<1,'The gene is quiet, with only a small leak. The cell needs that leak, or no lactose could ever get in.'],
+  ['Expression (% of the maximum)',v=>v>50,'The gene is running at more than half speed. There is lactose, no glucose, and no reason to wait.'],
+  ['cAMP activation (% of the maximum)',v=>v<20,'Glucose keeps the activator away. The cell eats its favourite sugar first.'],
+  ['Fold induction over the uninduced state',v=>v<5,'The switch has little range left. Look for a high leak or too few repressors.']]});
+
+M('transcription-bursts',{page:'molbio_expression',
+ try:'raise the switching on to 2 per minute and watch the cells become alike.',
+ ok:'These cells have the same genes and the same food, and still they differ. The bursts are the reason.',
+ start:'The variance is more than ten times the mean. Large, rare bursts make very different cells. More than half of the cells have no message at all. An average over all of them would hide that.',
+ rules:[
+  ['Variance / mean (Fano factor), theory',v=>v<1.5,'The numbers scatter hardly more than pure chance demands. The gene is on nearly all the time, or its bursts are tiny.'],
+  ['Variance / mean (Fano factor), theory',v=>v>10,'The variance is more than ten times the mean. Large, rare bursts make very different cells.'],
+  ['Cells without any mRNA (%)',v=>v>50,'More than half of the cells have no message at all. An average over all of them would hide that.'],
+  ['Time the gene is on (%)',v=>v>90,'The gene almost never rests. You could forget the switching and treat it as a steady source.'],
+  ['Mean in the simulation',(v,p)=>p.n<60,'Your sample is small, so the simulated numbers will jump about. Ask for a few hundred cells.']]});
+
+M('mrna-protein-dynamics',{page:'molbio_expression',
+ try:'shorten the protein half-life to 10 minutes and see how much faster the cell answers.',
+ ok:'The protein lags behind its message. Its own half-life sets the pace, not the strength of the gene.',
+ start:'The protein lags behind its message. Its own half-life sets the pace, not the strength of the gene.',
+ rules:[
+  ['Time to reach half of the steady state (min)',v=>/too early/.test(v),'You switched the gene off before the protein got half way. Wait longer before you judge the level.'],
+  ['Protein left one hour after switching off (%)',v=>v>80,'An hour later most of the protein is still there. A stable protein has a long memory.'],
+  ['Protein left one hour after switching off (%)',v=>v<5,'The protein is gone within the hour. The cell pays for this speed by making it again and again.'],
+  ['Effective protein half-life with dilution (min)',(v,p)=>p.g>0&&p.g<p.h,'Growth thins the protein out faster than it is broken down. In quick bacteria that is the normal case.'],
+  ['Steady-state mRNA per cell',v=>v<1,'On average there is less than one message per cell. Expect big differences from cell to cell.']]});
+
+M('genetic-code',{page:'molbio_expression',
+ try:'give the third position a weight of 20 and compare the natural code with its rivals again.',
+ ok:'The natural code does better than nearly all random ones. Mistakes tend to land on a similar amino acid.',
+ start:'Fewer than one random code in a hundred does better. That is hard to call an accident.',
+ rules:[
+  ['Random codes that are better (%)',v=>v===0,'Not one random code beats nature in this sample. Try more codes before you call it perfect.'],
+  ['Random codes that are better (%)',v=>v>10,'By this measure the natural code is good but nothing special. The property you choose matters a lot.'],
+  ['Random codes that are better (%)',v=>v>0&&v<1,'Fewer than one random code in a hundred does better. That is hard to call an accident.'],
+  ['Natural code below the mean (standard deviations)',(v,p)=>p.w>=10,'You now count mostly changes in the third position. Many of those are silent, which is the kindest kind of mistake.'],
+  ['Mean cost of a random code',(v,p)=>p.n<60,'That is a small crowd of rivals. A few hundred codes give you a fairer contest.']]});
+
+M('codon-usage',{page:'molbio_expression',
+ try:'raise the share of rare codons to 40 % and find out what limits the output.',
+ ok:'Most of the trip goes quickly, and the rare codons cost the time. Changing a few of them can pay off.',
+ start:'The slowest codon sets the pace for everybody behind it. Swap it for a common one.',
+ rules:[
+  ['Ribosomes that fall off before the end (%)',(v,p,m)=>v>30&&m['Rare codons in the gene']>0&&m['Loss of speed from the rare codons (%)']>0,'Many ribosomes give up on the way. Long waits at rare codons are where you lose them.'],
+  ['What limits the output',(v,p,m)=>/starts/.test(v)&&m['Ribosomes that fall off before the end (%)']<=30,'The ribosomes read faster than new ones begin. Better codons would not give you more protein here.'],
+  ['What limits the output',v=>/codon/.test(v),'The slowest codon sets the pace for everybody behind it. Swap it for a common one.'],
+  ['Loss of speed from the rare codons (%)',(v,p,m)=>v>60&&/codon/.test(m['What limits the output']),'The rare codons eat more than half of the speed. This gene wants to be rewritten for its new host.'],
+  ['Loss of speed from the rare codons (%)',v=>v<0,'Your rare codons are read faster than the common ones. Then they do not deserve the name.'],
+  ['Rare codons in the gene',v=>v===0,'There is no rare codon left to wait for. This is what an optimised gene looks like.']]});
+
+M('ribosome-traffic',{page:'molbio_expression',
+ try:'speed the slow codon up to 15 per second and see where the queue goes.',
+ ok:'The ribosomes flow along without much trouble. Look at the coverage to spot the next bottleneck.',
+ start:'The start is the bottleneck, so the road stays fairly open. Most natural messages work like this.',
+ rules:[
+  ['What limits the flow',v=>/slow codon/.test(v),'One slow codon holds up the whole lane. Look at the queue in front of it and the empty road behind.'],
+  ['What limits the flow',v=>/release/.test(v),'The ribosomes cannot leave at the end. The jam grows backwards from there.'],
+  ['What limits the flow',v=>/road/.test(v),'The road itself is full. More starts will not bring you more protein.'],
+  ['What limits the flow',v=>/initiation/.test(v),'The start is the bottleneck, so the road stays fairly open. Most natural messages work like this.'],
+  ['Ribosomes on the mRNA, mean',v=>v<1,'Usually there is no more than one ribosome on this message. Nobody ever waits for anybody.']]});
+
+M('rna-folding',{page:'molbio_expression',
+ try:'choose a random sequence and see how well chance alone can pair up.',
+ ok:'The strand has found partners for many of its bases. This is the best score, though not always the shape a cell sees.',
+ start:'Nearly every base has a partner. Somebody designed this sequence.',
+ rules:[
+  ['Paired bases (%)',v=>v>85,'Nearly every base has a partner. Somebody designed this sequence.'],
+  ['Paired bases (%)',v=>v<50,'More than half of the bases stay single. This strand would be floppy.'],
+  ['Hairpin loops',v=>v>=4,'Several hairpins side by side. Each could fold by itself while the RNA is still being made.'],
+  ['Hairpin loops',(v,p,m)=>v===3&&m['Paired bases (%)']<=85,'Three hairpin loops, a bit like the arms of a transfer RNA. Check whether they meet in the middle.'],
+  ['Energy of the best structure (kJ/mol)',(v,p)=>p.u<p.a,'You made the wobble pairs stronger than the A–U pairs. Real RNA would disagree with you.'],
+  ['G–C pairs among all pairs (%)',v=>v>75,'Mostly G–C pairs hold this together. It would take real heat to open it.']]});
+
+M('riboswitch',{page:'molbio_expression',
+ try:'switch to the on type and add the same amount of ligand.',
+ ok:'The message senses the small molecule and decides before the polymerase has gone. Follow the curve to find the range where it listens.',
+ start:'You need much more ligand than the binding constant suggests. Some of the binding energy is spent on folding the sensor.',
+ rules:[
+  ['Terminator closes in time (%)',v=>v<80,'The polymerase often escapes before the terminator closes. Give it a longer pause.'],
+  ['Fold change between no ligand and much ligand',v=>v<3,'This switch hardly switches. See whether the sensor folds without its ligand, or whether the polymerase is too fast.'],
+  ['Gene read through (%)',(v,p,m)=>v<10&&/^Off/.test(p.y)&&m['Sensor folded without ligand (%)']<=40,'The ligand has shut the gene down. The cell has enough of the product and stops making more.'],
+  ['Gene read through (%)',(v,p)=>v>90,'Nearly every message is read to the end. The gene is fully open.'],
+  ['Sensor folded without ligand (%)',v=>v>40,'The sensor folds even when nothing binds. It cannot tell you much then.'],
+  ['Ligand for half of the switch (µM)',(v,p)=>v>4*p.K,'You need much more ligand than the binding constant suggests. Some of the binding energy is spent on folding the sensor.']]});
+
+M('toggle-switch',{page:'molbio_expression',
+ try:'give a pulse of 100 % for 20 minutes and see whether the cell remembers it.',
+ ok:'Each gene holds the other one down. Without a good push nothing will change.',
+ start:'Two states are possible, and the start decided which one you got. Now try to flip it with a pulse.',
+ rules:[
+  ['Did the pulse flip the switch?',v=>/^yes/.test(v),'The pulse is long gone and the cell still remembers it. You have built a memory from two genes.'],
+  ['Did the pulse flip the switch?',v=>/still wins/.test(v),'The pulse was too weak or too short, and the old state came back. Push harder or longer.'],
+  ['Stable states found',v=>v===1,'There is only one state, so nothing can be remembered. Raise the production or the cooperativity.'],
+  ['Did the pulse flip the switch?',(v,p,m)=>/no pulse/.test(v)&&m['Stable states found']===2,'Two states are possible, and the start decided which one you got. Now try to flip it with a pulse.'],
+  ['Did the pulse flip the switch?',v=>/anyway/.test(v),'Gene one was winning before you touched it. Start it lower for a fair test.']]});
+
+M('repressilator',{page:'molbio_expression',
+ try:'lower the cooperativity to 1 and see what happens to the clock.',
+ ok:'The three genes chase each other round the ring. Watch the order in which they peak.',
+ start:'It ticks. Each gene knocks out the next one, and with three of them nobody can win.',
+ rules:[
+  ['Is the steady state stable?',v=>/settles/.test(v),'The clock has stopped and every gene sits at a middle level. Try sharper repression or less leak.'],
+  ['Is the steady state stable?',v=>/oscillates/.test(v),'It ticks. Each gene knocks out the next one, and with three of them nobody can win.'],
+  ['Period (min)',(v,p,m)=>v>200&&/^no/.test(m['Is the steady state stable?']),'A slow clock, with hours between the peaks. Proteins that break down faster would speed it up.'],
+  ['Period (min)',(v,p,m)=>v<45&&/^no/.test(m['Is the steady state stable?']),'A quick clock for a cell. Unstable proteins make it possible.'],
+  ['Period (min)',v=>/too slow/.test(v),'It should oscillate, but the time shown is not enough to see it. Look for longer.']]});
+
+M('feedforward-loop',{page:'molbio_expression',
+ try:'make the first pulse 10 minutes long and see whether it still gets ignored.',
+ ok:'Compare the two pulses. The wiring decides which of them the last gene believes.',
+ start:'The short pulse has left no trace. This wiring waits until it is sure.',
+ rules:[
+  ['Short pulse passed (% of the long one)',(v,p)=>v===0&&/\(AND\)/.test(p.t)&&/^Coherent/.test(p.t),'The short pulse has left no trace. This wiring waits until it is sure.'],
+  ['Short pulse passed (% of the long one)',v=>/neither/.test(v),'Neither pulse gets through. Lower a threshold, or produce more.'],
+  ['Response to the long pulse (units)',(v,p)=>/^Incoherent/.test(p.t),'Here the second path works against the first, so the answer rises and falls again. The cell reports a change rather than a level.'],
+  ['Response to the long pulse (units)',(v,p)=>/OR/.test(p.t),'Either signal is enough now, so the answer starts at once. The delay comes when the signal ends.'],
+  ['Short pulse passed (% of the long one)',(v,p)=>v>30&&v<=100&&/^Coherent \(AND/.test(p.t),'The short pulse is long enough to count. The filter lets it through.']]});
+
+M('sequence-properties',{page:'molbio_proteins',
+ try:'choose lysozyme and compare how strongly it absorbs with ubiquitin.',
+ ok:'The letters alone already tell you mass, charge and colour in the ultraviolet. Write these down before you go to the bench.',
+ start:'This protein has almost nothing that absorbs at 280 nm. Measure it another way, or your concentration will be a guess.',
+ rules:[
+  ['Absorbance of your solution',v=>v>2,'Your spectrometer will not see any light through this. Dilute it or take a shorter path.'],
+  ['Absorbance of your solution',v=>v<.05,'There is hardly any signal to measure. Use more protein or a longer path.'],
+  ['Absorption coefficient at 280 nm (1/(M cm))',(v,p,m)=>v<2000&&m['Absorbance of your solution']<=2,'This protein has almost nothing that absorbs at 280 nm. Measure it another way, or your concentration will be a guess.'],
+  ['Mean hydropathy (GRAVY)',v=>v>.3,'A very greasy protein. It will want a membrane or a detergent.'],
+  ['Isoelectric point (pH)',v=>v>8.4,'A clearly basic protein. It carries positive charge in an ordinary buffer.']]});
+
+M('charge-and-pi',{page:'molbio_proteins',
+ try:'add four phosphate groups and watch the spot move along the strip.',
+ ok:'The protein carries some charge in this buffer. Move the pH towards its own point and it will stop.',
+ start:'The protein carries some charge in this buffer. Move the pH towards its own point and it will stop.',
+ rules:[
+  ['Charge at the buffer pH',v=>Math.abs(v)<.5,'The protein is almost neutral in this buffer. It may stop moving, and it may also fall out of solution.'],
+  ['Position on the pH strip (cm from the acidic end)',v=>/outside/.test(v),'Your spot is not on this strip at all. Choose a gradient that includes its isoelectric point.'],
+  ['Position on the pH strip (cm from the acidic end)',v=>/no width/.test(v),'The strip starts and ends at the same pH, or runs backwards. Give it a real gradient.'],
+  ['Shift of the pI',v=>v<-1,'Your changes moved the isoelectric point by more than one unit. That is easy to see on a strip.'],
+  ['Direction in the field',(v,p,m)=>/negative/.test(v)&&m['Charge at the buffer pH']>=.5,'It carries positive charge and walks towards the negative pole. Swap the electrodes, or you will lose it.']]});
+
+M('membrane-helices',{page:'molbio_proteins',
+ try:'lower the threshold to 1.4 and see whether all seven helices turn up.',
+ ok:'Greasy stretches of the right length stand out clearly. Compare the count with a known structure if you have one.',
+ start:'This protein has seven helices, and you do not see all of them. The missing ones hide just below your threshold.',
+ rules:[
+  ['Stretches found',v=>v===0,'Nothing here is greasy enough for long enough. This protein probably lives in water.'],
+  ['Stretches found',(v,p)=>v>0&&v<7&&p.t>1.2&&/^Bact/.test(p.p),'This protein has seven helices, and you do not see all of them. The missing ones hide just below your threshold.'],
+  ['Stretches found',(v,p)=>v===7&&/^Bact/.test(p.p),'Seven helices, and the crystal structure agrees. Well tuned.'],
+  ['Stretches found',(v,p)=>v>0&&!/^Bact/.test(p.p),'You found a stretch in a protein that is happy in water. The buried core of a protein can fool this method.'],
+  ['Positive-inside rule met?',(v,p,m)=>v==='no'&&m['Stretches found']!==7,'More positive charges end up outside than inside. A stretch may be missing or counted twice.'],
+  ['Mean length of a stretch (residues)',v=>v>32,'These stretches are too long for one crossing. Two helices have probably been joined.']]});
+
+M('helical-wheel',{page:'molbio_proteins',
+ try:'start at residue 60 and see whether the greasy side is still there.',
+ ok:'Look down the axis of the helix. One side for the membrane and one for the water is the thing to find.',
+ start:'One face is greasy and the other likes water. Such a helix lies down on a membrane.',
+ rules:[
+  ['Two-faced (amphipathic)?',v=>/clearly/.test(v),'One face is greasy and the other likes water. Such a helix lies down on a membrane.'],
+  ['Two-faced (amphipathic)?',v=>v==='no','The greasy residues are spread all around. This helix has no preferred side.'],
+  ['Two-faced (amphipathic)?',v=>/somewhat/.test(v),'There is a weak preference for one side. I would test a mutant before building a story on it.'],
+  ['Residues per turn',v=>v<3.3||v>3.8,'An ordinary α-helix needs 3.6 residues for a turn. With this twist you are looking at something else.'],
+  ['Mean hydrophobicity',v=>v>.45,'The whole piece is greasy, not just one side. It may go through the membrane rather than lie on it.']]});
+
+M('thermal-denaturation',{page:'molbio_proteins',
+ try:'double the heat of unfolding to 700 kJ/mol and compare the steepness.',
+ ok:'The folded state wins at your temperature. Watch how quickly that changes near the melting point.',
+ start:'The folded state wins at your temperature. Watch how quickly that changes near the melting point.',
+ rules:[
+  ['Unfolded at your temperature (%)',v=>v>50,'At your temperature most of the protein has come undone. Work colder.'],
+  ['Unfolded at your temperature (%)',v=>v>2&&v<=50,'Part of the protein is already unfolded. That small share is what aggregates first.'],
+  ['Width of the transition, 10–90 % (K)',v=>v<6,'Everything happens within a few degrees. A sharp melt means that much of the protein lets go together.'],
+  ['Width of the transition, 10–90 % (K)',v=>v>25,'A lazy, broad transition. Either the protein is small or it does not melt in one step.'],
+  ['Cold denaturation below (°C)',v=>v>0,'This protein would also unfold in the cold. You could even see it before the water freezes.'],
+  ['Free energy of unfolding there (kJ/mol)',(v,p)=>p.n>8,'With this much noise the curve is hard to fit. Average several runs.']]});
+
+M('chemical-denaturation',{page:'molbio_proteins',
+ try:'let the protein aggregate above 4 M and compare the stability from your points with the true one.',
+ ok:'A clean straight line through the middle gives you the stability in water. Measure enough points where both states are present.',
+ start:'A clean straight line through the middle gives you the stability in water. Measure enough points where both states are present.',
+ rules:[
+  ['Stability from a line through your points (kJ/mol)',v=>/too few/.test(v),'Too few of your points lie in the transition. Without them there is no line to draw.'],
+  ['Stability from a line through your points (kJ/mol)',(v,p)=>/^Yes/.test(p.p)&&(v>1.25*p.g||v<.75*p.g),'The value from your points is far from the true one. Noise has bent your line, so repeat the points in the middle.'],
+  ['Stability in water (kJ/mol)',(v,p)=>/^No/.test(p.p),'Aggregates look like unfolded protein in this curve, so the line bends to the wrong place. Check that you can go back to low urea.'],
+  ['Midpoint of the transition (M urea)',v=>v>10,'Urea will not dissolve enough to unfold this one. Try guanidinium instead.'],
+  ['Unfolded at your urea (%)',v=>v>90,'In your sample nearly all of the protein is unfolded. Good for a baseline, bad for an assay.'],
+  ['Residues, estimated from the m-value',v=>v>300,'Such a steep slope points to a large protein. Large proteins rarely unfold in one step.'],
+  ['m-value (kJ/(mol M))',v=>v<2,'The slope is very flat. A small protein, or one that was never properly folded.']]});
+
+M('protein-binding',{page:'molbio_proteins',
+ try:'raise the protein in the cell to 10000 nM and see what the curve can still tell you.',
+ ok:'The curve bends gently enough to be fitted. You will get the number of sites and the strength from the same run.',
+ start:'You hit the useful range. The bend carries the binding constant and the corner carries the number of sites.',
+ rules:[
+  ['Shape of the curve',v=>/counts/.test(v),'Every added molecule sticks at once, so you see a corner and nothing else. Dilute the protein to measure the strength.'],
+  ['Shape of the curve',v=>/flat/.test(v),'The curve is too flat to fit well. More protein in the cell will bend it.'],
+  ['Shape of the curve',v=>/good/.test(v),'You hit the useful range. The bend carries the binding constant and the corner carries the number of sites.'],
+  ['Added amount for half of the sites (× sites)',v=>/more than/.test(v),'You stop before half of the sites are filled. Add more partner.'],
+  ['Sites filled at equal amounts (%)',(v,p)=>p.e>=8,'The noise is large compared with the signal. Repeat the titration before you trust the last digit.']]});
+
+M('dimerization',{page:'molbio_proteins',
+ try:'dilute the sample a thousand times and ask yourself what your assay really measured.',
+ ok:'Pairs and single molecules live side by side here. Always write down the concentration with the result.',
+ start:'You made pairs, but your measurement sees mostly single molecules. The dilution has pulled them apart.',
+ rules:[
+  ['Protein in pairs now (%)',(v,p,m)=>v>70&&m['After the dilution (%)']<20,'You made pairs, but your measurement sees mostly single molecules. The dilution has pulled them apart.'],
+  ['After the dilution (%)',v=>v>80,'The pairs survive even after the dilution. That is a strong partnership.'],
+  ['Protein in pairs now (%)',v=>v<10,'Nearly everybody is alone. Concentrate the sample if you want to see pairs.'],
+  ['Mean length of a chain',(v,p)=>/chains/.test(p.h)&&v>=5,'The chains grow long at this concentration. The solution may become thick or turn into a gel.'],
+  ['Protein in pairs now (%)',(v,p)=>p.c<=p.K*1.5&&p.c>=p.K*.66,'You are working right at the dissociation constant. Small changes in concentration will change the answer.']]});
+
+M('phosphorylation-switch',{page:'molbio_proteins',
+ try:'raise both Michaelis constants to 100 % and see what is left of the step.',
+ ok:'Kinase and phosphatase pull against each other. Whoever is slightly stronger takes most of the protein.',
+ start:'Both enzymes are working flat out, so a tiny change tips the balance. No single molecule is this decisive.',
+ rules:[
+  ['Type of switch',v=>/almost a step/.test(v),'Both enzymes are working flat out, so a tiny change tips the balance. No single molecule is this decisive.'],
+  ['Type of switch',v=>/gradual/.test(v),'A soft answer, like ordinary binding. The enzymes are not saturated.'],
+  ['Protein with phosphate now (%)',v=>v>95,'Practically all of the protein carries a phosphate. The kinase has won.'],
+  ['Protein with phosphate now (%)',v=>v<5,'The phosphatase cleans up almost everything. More signal would turn that round.'],
+  ['Type of switch',v=>/sharpened/.test(v),'Sharper than simple binding, but no step yet. Lower the Michaelis constants to go further.']]});
+
+M('protein-turnover',{page:'molbio_proteins',
+ try:'stop the growth of the cell and see which half-life remains.',
+ ok:'Making and breaking are in balance. The label shows you the flow behind a level that never changes.',
+ start:'Making and breaking are in balance. The label shows you the flow behind a level that never changes.',
+ rules:[
+  ['Share that is really degraded (%)',v=>v<30,'Most of the protein simply gets thinned out by growth. Blocking degradation would hardly change its level.'],
+  ['Share that is really degraded (%)',v=>v>90,'Growth plays almost no part. This level is set by degradation alone.'],
+  ['Label left after the chase (%)',v=>v<1,'The label has gone. Take your last sample earlier.'],
+  ['Label left after the chase (%)',v=>v>85,'Hardly anything has disappeared yet. You need a longer chase to read a half-life.'],
+  ['Effective half-life in the cell (h)',(v,p)=>v<1,'This protein lives for less than an hour. Regulators are often this short-lived, so that they can change quickly.'],
+  ['Molecules made per hour to keep the level',(v,p)=>p.n>50,'More than half of the new chains are thrown away at once. An expensive way to make a protein.']]});
+
+M('aggregation',{page:'molbio_proteins',
+ try:'add 5 % of seed and watch the quiet phase disappear.',
+ ok:'First nothing happens, and then it all goes quickly. Take many points around the steep part.',
+ start:'Broken fibres make most of the new ends. Shaking the tube would speed everything up.',
+ rules:[
+  ['Effect of a seed',v=>/shortened/.test(v),'The seed brings ready-made ends, so nobody has to wait. This is also a good test for hidden aggregates.'],
+  ['Half of the protein in fibres after (h)',v=>/later/.test(v),'Not much happens in the time you show. Wait longer or use more protein.'],
+  ['What makes new ends',v=>/breaking/.test(v),'Broken fibres make most of the new ends. Shaking the tube would speed everything up.'],
+  ['What makes new ends',v=>/new clumps/.test(v),'New fibres start only from free protein. The curve then depends strongly on the concentration.'],
+  ['Protein in fibres at the end (%)',(v,p,m)=>v<60&&v>5&&!/breaking/.test(m['What makes new ends']),'You stopped in the middle of the rise. Follow it to the plateau.']]});
+
+M('pcr-amplification',{page:'molbio_methods',
+ try:'start with 10 copies and see how many cycles later the curve rises.',
+ ok:'The curve doubles, slows and levels off. Read the early part, because the end tells you little about the start.',
+ start:'The curve doubles, slows and levels off. Read the early part, because the end tells you little about the start.',
+ rules:[
+  ['Cycles until the threshold (Ct)',v=>/not reached/.test(v),'The curve never crosses your threshold. Add cycles or begin with more copies.'],
+  ['Cycles wasted in the plateau',v=>v>=8,'Many cycles run after the reaction is spent. They only add errors and wrong products, so stop earlier.'],
+  ['Mean efficiency over all cycles (%)',v=>v<65,'On average each cycle misses much of the doubling. Look at the primers, or at the number of cycles.'],
+  ['Cycles until the threshold (Ct)',v=>v>35,'So late a rise could also be contamination. Run a control without template.'],
+  ['Cycles until the threshold (Ct)',v=>v<15,'The curve rises very early. You started with plenty, so a dilution would do no harm.']]});
+
+M('qpcr-standard-curve',{page:'molbio_methods',
+ try:'raise the noise to 0.5 cycles and check whether you would still trust the slope.',
+ ok:'A straight line and a believable slope. Now you may compare your samples.',
+ start:'The gene is down more than fivefold. Check the reference gene before you celebrate.',
+ rules:[
+  ['Efficiency from the slope (%)',v=>v>110,'More than doubling per cycle is impossible. Noise or an inhibitor has bent your line.'],
+  ['Efficiency from the slope (%)',(v,p)=>v<85,'The reaction falls well short of doubling. Better primers would help more than more repeats.'],
+  ['Lowest step of the series (copies)',v=>v<1,'Your last tubes hold less than one copy on average. Some of them are empty, whatever the machine says.'],
+  ['Fold change of the gene of interest',v=>v>.67&&v<1.5,'The two samples hardly differ. A change this small needs many repeats.'],
+  ['Fold change of the gene of interest',v=>v<.2,'The gene is down more than fivefold. Check the reference gene before you celebrate.'],
+  ['Fold change of the gene of interest',v=>v>100,'A change of more than a hundredfold is rare. Make sure the reference gene is not the one that moved.']]});
+
+M('primer-design',{page:'molbio_methods',
+ try:'shorten the primer to 15 bases and count the places in the genome where it fits.',
+ ok:'It binds at your temperature and does not wander too much. Order it, and order its partner with the same melting point.',
+ start:'A few other places look similar enough to bother you. Check the sequence against the genome first.',
+ rules:[
+  ['Risk of primers pairing with each other',v=>/high/.test(v),'The ends of the primers stick to each other. You will amplify primers instead of your gene.'],
+  ['Primer bound at the annealing temperature (%)',v=>v<20,'At this temperature the primer hardly holds on. Go a few degrees lower.'],
+  ['Melting temperature with 2 mismatches (°C)',(v,p)=>v>p.a,'It would even stick to places with a few wrong bases. Raise the annealing temperature.'],
+  ['Length (bases)',(v,p,m)=>Object.entries(m).some(([k,x])=>/^Expected places/.test(k)&&x>50),'This sequence fits in very many places. A few more bases make it unique.'],
+  ['Length (bases)',(v,p,m)=>Object.entries(m).some(([k,x])=>/^Expected places/.test(k)&&x>1&&x<=50),'A few other places look similar enough to bother you. Check the sequence against the genome first.'],
+  ['Length (bases)',v=>v>30,'A long primer is not always a better one. It costs more and folds on itself more easily.']]});
+
+M('restriction-digest',{page:'molbio_methods',
+ try:'take an enzyme with a site of 4 bases and see how many pieces you get.',
+ ok:'A good number of pieces of different sizes. The pattern works like a fingerprint of this DNA.',
+ start:'Some pieces have nearly the same size and share a band. Count them with care.',
+ rules:[
+  ['Sites found in this DNA',v=>v===0,'The enzyme finds nothing to cut. Take one with a shorter site.'],
+  ['Fragments',v=>v>60,'So many pieces give you a smear and not a pattern. An enzyme with a longer site cuts less often.'],
+  ['Fragments',(v,p,m)=>m['Sites found in this DNA']>0&&v<=3,'Just a few clean cuts. Perfect for opening a plasmid or moving a gene.'],
+  ['Bands that can be told apart',(v,p,m)=>v<.8*m['Fragments']&&m['Fragments']<=60,'Some pieces have nearly the same size and share a band. Count them with care.'],
+  ['Largest fragment (kb)',v=>v>40,'The largest piece will not leave the top of a normal gel. You need pulsed fields for that.']]});
+
+M('gel-electrophoresis',{page:'molbio_methods',
+ try:'use 2 % agarose and see which bands move further apart.',
+ ok:'All the bands are on the gel and you can count them. Take the picture before you change anything.',
+ start:'All the bands are on the gel and you can count them. Take the picture before you change anything.',
+ rules:[
+  ['Bands still on the gel',v=>v===0,'Everything has run off into the buffer. We have all done it once.'],
+  ['Run too long?',(v,p,m)=>/^yes/.test(v)&&m['Bands still on the gel']>0,'The small bands have left the gel. Stop earlier next time.'],
+  ['Can all bands be told apart?',(v,p,m)=>/overlap/.test(v)&&m['Bands still on the gel']>1,'Some bands lie on top of each other. Run a longer gel, or change the agarose.'],
+  ['Largest band runs (cm)',(v,p)=>v<.5,'The large pieces have barely left the wells. Give them more time or less agarose.'],
+  ['Best resolved range (kb)',(v,p)=>p.v>12,'At this field the gel gets hot and the bands smile. Turn the voltage down.']]});
+
+M('sanger-sequencing',{page:'molbio_methods',
+ try:'raise the share of terminators to 2 % and see where the signal goes.',
+ ok:'You can read this far with confidence. Trust the middle of the read more than its ends.',
+ start:'The peaks run into each other before the signal is gone. A longer capillary would separate more.',
+ rules:[
+  ['Read length (bases)',v=>v<150,'You can hardly read anything. Look at the terminators and at the width of the peaks.'],
+  ['What limits the read',v=>/overlap/.test(v),'The peaks run into each other before the signal is gone. A longer capillary would separate more.'],
+  ['What limits the read',v=>/weak/.test(v),'The signal fades before the peaks merge. Fewer terminators leave more long chains.'],
+  ['What limits the read',v=>/template/.test(v),'You read all the way to the end of the template. There is nothing more to get.'],
+  ['Quality at 500 bases (Phred)',v=>v<8,'At 500 bases the calls are little more than guesses. Cut the read before that.']]});
+
+M('sequencing-coverage',{page:'molbio_methods',
+ try:'cut the reads to 200 million and see how many positions fall below ten.',
+ ok:'Even the unlucky positions are read often enough. Do not pay for more unless you look for rare variants.',
+ start:'Even the unlucky positions are read often enough. Do not pay for more unless you look for rare variants.',
+ rules:[
+  ['Mean coverage (×)',v=>v<1,'On average each base is read less than once. You have a sample of the genome and not the genome.'],
+  ['Mean coverage (×)',(v,p,m)=>Object.entries(m).some(([k,x])=>/^Positions with fewer/.test(k)&&x>5&&m['Mean coverage (×)']>=1),'Too many positions have fewer reads than you ask for. The mean looks better than the worst case.'],
+  ['Mean coverage (×)',v=>v>200,'This is far more than most questions need. Put the money into more samples.'],
+  ['Chance to see the variant at a covered position (%)',v=>v<80,'You will miss this variant quite often. A rare variant needs deeper reading.'],
+  ['Reads used after removing duplicates (millions)',(v,p)=>p.d>35,'A large part of your reads are copies of each other. Start from more DNA next time.']]});
+
+M('crispr-editing',{page:'molbio_methods',
+ try:'leave out the template and see how many cells lose both copies.',
+ ok:'You get a mixture of edits. Pick single cells and sequence them before you draw conclusions.',
+ start:'You get a mixture of edits. Pick single cells and sequence them before you draw conclusions.',
+ rules:[
+  ['Wrong edits per correct edit',v=>v>.5,'Your guide cuts too often in the wrong places. Design another one.'],
+  ['Cells with any change (%)',v=>v<30,'Few cells have been changed at all. Get more of the enzyme into them.'],
+  ['Cells with both copies broken (%)',v=>v>35,'More than a third of the cells have lost both copies. For a knockout that is a good day.'],
+  ['Repairs from the template (%)',(v,p)=>v>25,'The cells use your template surprisingly often. Most human cells are far less obliging.'],
+  ['Repairs that shift the frame (%)',v=>v<55,'Many of these repairs keep the reading frame. The protein may survive with a small scar.'],
+  ['Expected cuts at the wrong places per cell',(v,p)=>v===0,'No cuts outside the target, at least on paper. Check a few likely places anyway.']]});
+
+M('elisa',{page:'molbio_methods',
+ try:'lower the sample to 1 pM and see whether you can still tell it from the background.',
+ ok:'Your sample sits inside the useful range. Read it from the curve and quote the uncertainty.',
+ start:'A very precise reading, on paper. In real life the pipette is the larger error.',
+ rules:[
+  ['Signal lost by washing (%)',v=>v>50,'You wash away more than half of the signal. Be gentler, or use a better antibody.'],
+  ['Lowest amount that can be seen (pM)',(v,p)=>v>p.a,'Your sample is below what this assay can see. Any number you read off would be noise.'],
+  ['Lowest amount that can be seen (pM)',v=>/nothing/.test(v),'The noise covers the whole curve. No sample could stand out from it.'],
+  ['Upper end of the useful range (pM)',(v,p)=>v<p.a,'Your sample has filled the antibody. Dilute it and measure again.'],
+  ['Uncertainty of the result (%)',v=>v<2&&v>0,'A very precise reading, on paper. In real life the pipette is the larger error.'],
+  ['Uncertainty of the result (%)',(v,p,m)=>v>20&&v<=100&&!(m['Upper end of the useful range (pM)']<p.a)&&!(m['Lowest amount that can be seen (pM)']>p.a),'You can see the sample, but only just. I would measure it three times before writing down a number.'],
+  ['Lowest amount that can be seen (pM)',v=>/no noise/.test(v),'Without noise you could measure anything. Put some back in to be honest.']]});
+
+M('purification',{page:'molbio_methods',
+ try:'stop after the first step and compare purity and yield.',
+ ok:'You gain purity and lose protein with each step. Stop when it is clean enough for your question.',
+ start:'You gain purity and lose protein with each step. Stop when it is clean enough for your question.',
+ rules:[
+  ['Purity at the end (%)',v=>v>95,'Clean enough for a crystal. Do not add another step just because you can.'],
+  ['Purity at the end (%)',v=>v<50,'More than half of the tube is still something else. You need another step or a better first one.'],
+  ['Overall yield (%)',v=>v<30,'You lose more than two thirds on the way. Fewer steps, or kinder ones, would help.'],
+  ['Purity after the first step (%)',v=>v>80,'The affinity step does almost all the work. That is why everybody likes a tag.'],
+  ['Wanted protein at the end (mg)',v=>v<.05,'There is hardly anything left to work with. Start with more cells.']]});
+
+M('flow-cytometry',{page:'molbio_methods',
+ try:'move the gate down to 200 and count the dark cells that slip in.',
+ ok:'The gate does its job. Always run a sample without the dye to see where the dark cells lie.',
+ start:'Almost pure, and almost nothing lost. This is a gate to be proud of.',
+ rules:[
+  ['Cells in the gate (%)',v=>v===0,'Not a single cell lies above the gate. Lower it.'],
+  ['Can the two peaks be told apart?',v=>v==='no','The two populations are one broad hill. No gate can separate them cleanly.'],
+  ['Of the gated cells, really bright (%)',(v,p,m)=>v<80&&m['Can the two peaks be told apart?']!=='no','Many of the cells in your gate are dark ones. Raise the gate.'],
+  ['Bright cells missed (%)',(v,p,m)=>v>30&&m['Of the gated cells, really bright (%)']>=80&&m['Can the two peaks be told apart?']!=='no','You throw away a good part of the bright cells. Lower the gate a little.'],
+  ['Counting error on the gated share (%)',v=>v>10,'You counted too few cells in the gate for a firm number. Let the machine run longer.'],
+  ['Of the gated cells, really bright (%)',(v,p,m)=>v>=99&&m['Bright cells missed (%)']<2,'Almost pure, and almost nothing lost. This is a gate to be proud of.']]});
+
+M('hybridization-stringency',{page:'molbio_methods',
+ try:'go up to 60 °C and see how much of the related sequence stays bound.',
+ ok:'The probe prefers its true partner. Wash at the highest temperature that the right match can bear.',
+ start:'The probe prefers its true partner. Wash at the highest temperature that the right match can bear.',
+ rules:[
+  ['Perfect match bound at your temperature (%)',v=>v<20,'Even the perfect match falls off here. It is too hot, or there is too little salt.'],
+  ['Signal over cross-reaction',(v,p,m)=>v<1.5&&m['Window that separates them (K)']>0,'The probe cannot tell its target from the relative. Go warmer, or take less salt.'],
+  ['Signal over cross-reaction',(v,p,m)=>v>20&&m['Perfect match bound at your temperature (%)']>=20,'Only the right sequence holds on. That is the point of a strict wash.'],
+  ['Reaction finished (%)',v=>v<50,'You stop before half of the target has met the probe. Wait longer or concentrate.'],
+  ['Window that separates them (K)',(v,p)=>v===0,'No temperature separates these two cleanly. They are too much alike.']]});
+
+M('pairwise-alignment',{page:'molbio_sequences',
+ try:'compare unrelated sequences and see how good the alignment still looks.',
+ ok:'The program always returns an alignment. Only the comparison with shuffled sequences tells you if it means something.',
+ start:'No shuffled sequence comes near this score. These two are related.',
+ rules:[
+  ['Is the match meaningful?',v=>/chance/.test(v),'Shuffled letters would score about as well as this. Do not build a story on it.'],
+  ['Is the match meaningful?',v=>/clearly/.test(v),'No shuffled sequence comes near this score. These two are related.'],
+  ['Is the match meaningful?',v=>/probably/.test(v),'Better than chance, but not by a lot. A longer piece would settle it.'],
+  ['Gaps',(v,p)=>v>p.n*.25,'The program opens gaps everywhere. Make them more expensive.'],
+  ['Identical positions (%)',(v,p,m)=>/Local/.test(p.t)&&v>90,'You see only the best piece, so the identity looks flattering. Check how long that piece is.']]});
+
+M('dotplot',{page:'molbio_sequences',
+ try:'ask for only 5 matches in the window and watch the noise come in.',
+ ok:'The lines stand out from the noise. A shifted line is a duplication, and a line that runs the other way is an inversion.',
+ start:'The lines stand out from the noise. A shifted line is a duplication, and a line that runs the other way is an inversion.',
+ rules:[
+  ['Signal over background',v=>/more matches/.test(v),'You ask for more matches than the window has letters. Nothing can ever be drawn.'],
+  ['Points drawn',(v,p)=>v===0&&p.t<=p.k,'The plot is empty. Ask for fewer matches.'],
+  ['Signal over background',v=>v<2,'Chance alone fills the picture. Demand more matches in the window.'],
+  ['Signal over background',v=>v>30,'Very clean, hardly a stray point. You could loosen the rule a little to find older repeats.'],
+  ['Duplicated piece (bases)',(v,p)=>v===0&&p.i===0,'There is no copy and no inversion, so you see just one diagonal. The simplest dot plot there is.']]});
+
+M('reading-frames',{page:'molbio_sequences',
+ try:'raise the share of G and C to 70 % and see how long the accidental frames become.',
+ ok:'The long frame stands out from the short ones. Length is a surprisingly good clue to a gene.',
+ start:'Your gene is in the list, together with several false ones. A longer threshold would clear them out.',
+ rules:[
+  ['Was it found?',v=>/shorter/.test(v),'Your gene is there, but you told the program to ignore anything so short. Lower the threshold.'],
+  ['Was it found?',v=>/none was/.test(v),'There is no gene in this sequence. Whatever is reported is chance.'],
+  ['Mean length of an open frame (codons)',v=>v>45,'With so many G and C, stop codons are rare. Long frames turn up by accident now.'],
+  ['Expected by chance',v=>v<.05,'At this length chance gives you almost nothing. Whatever you find deserves a second look.'],
+  ['Longest open frame (codons)',(v,p,m)=>Object.entries(m).some(([k,x])=>/^Open frames of at least/.test(k)&&x>3&&/^yes/.test(m['Was it found?'])),'Your gene is in the list, together with several false ones. A longer threshold would clear them out.']]});
+
+M('motif-search',{page:'molbio_sequences',
+ try:'raise the threshold to 90 % and see what you gain and what you lose.',
+ ok:'The threshold balances missed sites against false ones. There is no setting that avoids both.',
+ start:'Nearly all of your hits are chance. A real search needs more evidence than the pattern.',
+ rules:[
+  ['Of all hits, real (%)',v=>v<5,'Nearly all of your hits are chance. A real search needs more evidence than the pattern.'],
+  ['Of all hits, real (%)',v=>v>70,'Most of the hits are real. A pattern this specific is a gift.'],
+  ['Real sites found (%)',v=>v<20,'You miss most of the real sites. The threshold is too strict.'],
+  ['Information in the pattern (bits)',(v,p,m)=>v>m['Information needed for one chance hit (bits)'],'The pattern carries enough information to be unique in this genome. That is rare for a single protein.'],
+  ['Expected copies by chance',v=>v>1e5,'In a genome this large such a short pattern is everywhere. The cell must use other signals too.']]});
+
+M('blast-statistics',{page:'molbio_sequences',
+ try:'enlarge the database to 200000 million letters and watch the same hit lose its value.',
+ ok:'The expected number decides. Report it together with the size of the database.',
+ start:'Not bad, but not good enough for your threshold. A profile search might rescue it.',
+ rules:[
+  ['Expectation value E',v=>v>1,'Chance alone would give you hits like this. There is nothing here to explain.'],
+  ['Expectation value E',v=>v<1e-20,'Chance can be ruled out completely. These two share an ancestor.'],
+  ['Is it reported?',(v,p,m)=>v==='no'&&m['Expectation value E']<=1,'Not bad, but not good enough for your threshold. A profile search might rescue it.'],
+  ['Zone of the hit',(v,p,m)=>/twilight/.test(v)&&m['Expectation value E']>=1e-20,'At this length the identity alone proves nothing. Look at the structure or at a family of sequences.'],
+  ['Zone of the hit',(v,p,m)=>/right at/.test(v)&&m['Expectation value E']>=1e-20,'The identity sits right at the limit for this length. I would not bet on it without more evidence.'],
+  ['Bits per aligned position',v=>v>2.5,'So many bits per position is more than an alignment of proteins can give. Check the score and the length.']]});
+
+M('substitution-saturation',{page:'molbio_sequences',
+ try:'raise the observed differences to 60 % and see how large the correction becomes.',
+ ok:'A moderate correction for changes you cannot see. The estimate is still trustworthy.',
+ start:'A moderate correction for changes you cannot see. The estimate is still trustworthy.',
+ rules:[
+  ['Corrected distance (changes per position)',v=>typeof v==='string','These sequences are as different as they can be. No formula can bring the lost history back.'],
+  ['Changes hidden by double hits (%)',v=>v>40,'Much of the history is hidden under later changes. Use slower sites or protein sequences.'],
+  ['Changes hidden by double hits (%)',v=>v<5,'Hardly any position has changed twice. You could simply count.'],
+  ['Uncertainty of the distance',(v,p,m)=>v>.15*m['Corrected distance (changes per position)'],'The distance is quite uncertain. A longer sequence would help.'],
+  ['Time since the split (million years)',v=>v>1000,'More than a billion years. I would not trust one steady rate over such a time.']]});
+
+M('phylogenetic-tree',{page:'molbio_sequences',
+ try:'raise the difference in rate to 150 % and see whether the method still finds every branch.',
+ ok:'Read the support before you read the tree. A weak branch is only a suggestion.',
+ start:'Every branch is right. You can only know that because we made the true tree ourselves.',
+ rules:[
+  ['Correct (%)',v=>/only one/.test(v),'Three species can be joined in just one way. Add a fourth to make it interesting.'],
+  ['Correct (%)',v=>v===100,'Every branch is right. You can only know that because we made the true tree ourselves.'],
+  ['Correct (%)',v=>v<60,'The tree has several wrong branches. Noise or uneven rates have misled the method.'],
+  ['Mean support of a branching (%)',v=>v<75,'The support is weak. Longer sequences would make the tree firmer.'],
+  ['Mean support of a branching (%)',(v,p,m)=>v>90&&m['Correct (%)']<100,'High support, and still something is wrong. Support tells you how repeatable an answer is, not whether it is true.'],
+  ['Largest distance in the matrix',v=>v>2.5,'Some species are very far apart. Their distances are hard to measure in real data.']]});
+
+M('molecular-clock',{page:'molbio_sequences',
+ try:'raise the protein-changing rate to 0.9 per position and see what selection seems to do.',
+ ok:'Compare the changes that matter with the ones that do not. The ratio tells you how picky selection was.',
+ start:'Most changes in this protein have been weeded out. It must be doing something important.',
+ rules:[
+  ['What it means',v=>/against/.test(v),'Most changes in this protein have been weeded out. It must be doing something important.'],
+  ['What it means',v=>/selection for/.test(v),'The protein changes faster than the silent sites. You see this in arms races, for instance with a virus.'],
+  ['What it means',v=>/no clear/.test(v),'You cannot tell this from free change. A longer gene would give you more to count.'],
+  ['Silent changes counted',v=>v<10,'You have only a few silent changes to count. The ratio could jump with the next one.'],
+  ['Measured silent rate / expected',v=>v>10,'The silent sites change much faster than your mutation rate allows. One of the two rates is wrong.'],
+  ['Time since the split (million years)',(v,p)=>p.s>1.5,'With so many silent changes the clock is overwound. Dates from here on are rough.']]});
+
+M('rna-seq-counts',{page:'molbio_sequences',
+ try:'use 6 repeats instead of 3 and see how much the power grows.',
+ ok:'The two groups differ and you can see it. More repeats help you more than deeper sequencing.',
+ start:'With this threshold more than a hundred genes would light up for no reason. Correct for the number of tests.',
+ rules:[
+  ['Power at this number of repeats (%)',(v,p,m)=>v<50&&m['Counting noise alone (% of the counts)']<=p.d,'You would miss this change more often than you find it. Add repeats before you add reads.'],
+  ['Power at this number of repeats (%)',v=>v>95,'You will almost certainly see this change. Perhaps you could save some samples.'],
+  ['Counting noise alone (% of the counts)',(v,p,m)=>v>p.d&&m['Power at this number of repeats (%)']<=95,'Here the counting itself is the problem. Deeper sequencing really does help in this case.'],
+  ['False hits expected among all genes',v=>v>100,'With this threshold more than a hundred genes would light up for no reason. Correct for the number of tests.'],
+  ['Real change (log₂)',v=>v===0,'There is no real change in this experiment. Whatever you see is luck.']]});
+
+M('multiple-testing',{page:'molbio_sequences',
+ try:'tighten the raw threshold to 0.001 and see which hits you lose.',
+ ok:'Decide how many false hits you can live with. Then let the correction choose the threshold.',
+ start:'A large part of your raw list is false. Do not send it to a colleague like this. Allowing a few false hits brings back many real ones. That is a fair trade.',
+ rules:[
+  ['Share of false hits (%)',v=>v>40,'A large part of your raw list is false. Do not send it to a colleague like this.'],
+  ['Share of false hits (%)',v=>v<8,'Few of the raw hits are false. You have been strict, or there is a lot to find.'],
+  ['Hits with that strict threshold',v=>v===0,'The strict correction leaves nothing at all. It protects you from errors and from discoveries.'],
+  ['Hits controlling the false discovery rate',(v,p,m)=>v>3*m['Hits with that strict threshold']&&m['Hits with that strict threshold']>0,'Allowing a few false hits brings back many real ones. That is a fair trade.'],
+  ['Real genes missed at the raw threshold',(v,p,m)=>v>.5*m['Genes that really change'],'More than half of the real genes slip through. The experiment lacks power, and no correction can fix that.']]});
+
+M('bacterial-growth',{page:'molbio_cells',
+ try:'add 200 mg/L of a second sugar and look for the pause.',
+ ok:'Lag, growth, and then the food runs out. Take your samples in the steep part.',
+ start:'Lag, growth, and then the food runs out. Take your samples in the steep part.',
+ rules:[
+  ['Time to reach the stationary phase (h)',v=>/not reached/.test(v),'The cells have not run out of food in the time shown. They would keep going.'],
+  ['Pause between the two sugars (min)',v=>v>0,'The cells finish one sugar, stop, and then learn to eat the other. Jacques Monod began his career with that pause.'],
+  ['Generations until then',v=>v<3,'You started with so many cells that they hardly get to divide. Dilute them more.'],
+  ['Shortest doubling time (min)',(v,p)=>v>1.3*p.m,'There is too little sugar for full speed. The cells grow hungry from the start.'],
+  ['Highest cell number (per mL)',v=>v>2e10,'That is as thick as paste. Oxygen would run out long before the sugar does.'],
+  ['Time to reach the stationary phase (h)',(v,p)=>p.l>=120,'A long lag before anything happens. The cells were old or did not like the change of food.']]});
+
+M('growth-laws',{page:'molbio_cells',
+ try:'double the growth rate to 2 per hour and see how much more must be ribosome.',
+ ok:'Ribosomes make everything, including ribosomes. Faster growth has to be paid for in ribosomes.',
+ start:'Ribosomes make everything, including ribosomes. Faster growth has to be paid for in ribosomes.',
+ rules:[
+  ['Protein that is ribosomal (%)',v=>/more than/.test(v),'The cell would have to be more than all ribosome. This growth rate is not possible.'],
+  ['Protein that is ribosomal (%)',v=>v>30,'More than thirty percent of the protein is ribosome. Little room is left for anything else.'],
+  ['Protein that is ribosomal (%)',v=>v<3,'Slow growth needs few ribosomes. A real cell keeps some spare ones for better days.'],
+  ['Ribosomes per cell',v=>v>50000,'Tens of thousands of ribosomes are at work in this cell. It would look grainy under the electron microscope.'],
+  ['Amino acids joined per second and cell',(v,p)=>p.r>35,'Many of your ribosomes are idle. The cell has to build extra ones to make up for them.']]});
+
+M('cell-cycle-control',{page:'molbio_cells',
+ try:'let the cells divide after a fixed time and watch the first cell keep its wrong size.',
+ ok:'The sizes come back to normal by themselves. Nobody in the cell has to know the right size.',
+ start:'Half of the error is gone after each division. That is the mark of adding a constant amount.',
+ rules:[
+  ['Does the rule keep the size?',v=>/^no/.test(v),'A clock alone cannot correct a size. Large cells stay large, and the spread keeps growing.'],
+  ['Correction of a wrong size per generation',v=>v>.4&&v<.6,'Half of the error is gone after each division. That is the mark of adding a constant amount.'],
+  ['Correction of a wrong size per generation',v=>Math.abs(v)<.1,'One division and the error is forgotten. The cell needs a good ruler for this.'],
+  ['Spread of the size (%)',v=>v>20,'The cells differ a lot in size. Less noise in the rule would even them out.'],
+  ['Size of the first cell (µm³)',(v,p)=>p.a<.6,'You started with a very small cell. See how many divisions it needs to catch up.']]});
+
+M('receptor-occupancy',{page:'molbio_cells',
+ try:'remove 80 % of the receptors and see whether the cell even notices.',
+ ok:'Occupied receptors and the answer of the cell are two different things. Compare the two curves.',
+ start:'A few busy receptors already give nearly the full answer. The rest are spare. Each cell has far more receptors than ligand molecules around it. In a small drop the cells would soak it all up.',
+ rules:[
+  ['Ligand for half the answer (nM)',v=>/never/.test(v),'Too few receptors are left to reach even half of the answer. The reserve is used up.'],
+  ['Answer of the cell (%)',(v,p,m)=>v>90&&m['Receptors occupied (%)']<40,'A few busy receptors already give nearly the full answer. The rest are spare.'],
+  ['Answer of the cell (%)',v=>v<10,'The cell hardly reacts. Give it more ligand.'],
+  ['Spare receptors (%)',v=>v<20,'There is almost no reserve. Every receptor you lose costs part of the answer.'],
+  ['Ligand molecules per receptor',(v,p,m)=>v<.001&&m['Answer of the cell (%)']>=10,'Each cell has far more receptors than ligand molecules around it. In a small drop the cells would soak it all up.']]});
+
+M('signal-cascade',{page:'molbio_cells',
+ try:'use a single step and compare how sharp the answer is.',
+ ok:'Each step passes the signal on and shapes it a little. Look at the curve rather than at one point.',
+ start:'Together the steps are clearly sharper than any one of them. That is the reward for a long chain.',
+ rules:[
+  ['Hill coefficient of the whole cascade',v=>v>8,'The answer is close to a switch. A small step in the signal decides everything.'],
+  ['Sharpening by the cascade (times)',v=>v>1.8,'Together the steps are clearly sharper than any one of them. That is the reward for a long chain.'],
+  ['Steps',v=>v===1,'With a single step there is nothing to sharpen. Add a second one.'],
+  ['Feedback',v=>/^on/.test(v),'The end of the chain now holds back the start. The answer becomes gentler and steadier.'],
+  ['Answer of the last step (%)',v=>v<10,'The signal does not get through. Raise it, or give each step more gain.']]});
+
+M('chemotaxis',{page:'molbio_cells',
+ try:'set the gradient to zero and check that the cells only spread.',
+ ok:'The cells wander, but a little more in the right direction. That is all it takes.',
+ start:'The cloud of cells moves up the gradient. No cell knows where it is going, but together they get there.',
+ rules:[
+  ['Does the gradient help?',(v,p)=>/no more/.test(v)&&p.g>0,'You cannot tell this drift from luck. Try a steeper gradient, more cells or more time.'],
+  ['Does the gradient help?',(v,p)=>p.g===0,'Without a gradient there is no reason to go anywhere. The cells just spread out.'],
+  ['Share of the speed used for the drift (%)',v=>v>5,'The drift uses more than a twentieth of the swimming speed. For a bacterium that is efficient.'],
+  ['Does the gradient help?',(v,p)=>/^yes/.test(v)&&p.g>0,'The cloud of cells moves up the gradient. No cell knows where it is going, but together they get there.'],
+  ['Receptors occupied at the start (%)',v=>v>90,'Nearly all receptors are busy, so a change is hard to notice. It is like listening for a whisper at a concert.'],
+  ['Receptors occupied at the start (%)',v=>v<10,'There is hardly anything to smell here. The receptors are mostly empty.']]});
+
+M('morphogen-gradient',{page:'molbio_cells',
+ try:'raise the decay rate to 0.01 per second and see how far the borders move.',
+ ok:'Position turns into concentration, and concentration into a decision. The slope at the border decides how clean it is.',
+ start:'The border wobbles over a few cells. Real tissues sharpen it later by talking to their neighbours.',
+ rules:[
+  ['First border at (µm)',(v,p)=>p.b>=p.a,'Your second threshold is not lower than the first. The two stripes have changed places.'],
+  ['Second border at (µm)',v=>/outside/.test(v),'The second border lies beyond the end of the tissue. Those cells would never form.'],
+  ['Is the border sharp?',v=>/within one/.test(v),'The border is as sharp as one cell. An embryo could not ask for more.'],
+  ['Is the border sharp?',v=>/blurred/.test(v),'The border is lost in the noise. Neighbours would have to compare notes to fix it.'],
+  ['Time to build the gradient (min)',v=>v>600,'It takes many hours to build this gradient. The embryo may not have that long.'],
+  ['Is the border sharp?',(v,p)=>/few/.test(v)&&p.b<p.a,'The border wobbles over a few cells. Real tissues sharpen it later by talking to their neighbours.']]});
+
+M('diffusion-in-cell',{page:'molbio_cells',
+ try:'make the cell 100 µm wide and see how long the trip takes now.',
+ ok:'For a small cell, bumping about is fast enough. Distance is what kills it, because the time grows with the square.',
+ start:'For a small cell, bumping about is fast enough. Distance is what kills it, because the time grows with the square.',
+ rules:[
+  ['Time to cross the cell (s)',v=>v>600,'Diffusion takes far too long here. A cell like this needs motors and tracks.'],
+  ['Time to cross the cell (s)',v=>v<.1,'Across the cell in a blink. Bacteria need no transport system for this reason.'],
+  ['Slowed by crowding and viscosity (times)',v=>v>30,'The molecule wades through syrup. Crowding and viscosity cost it most of its speed.'],
+  ['Time to find one target (s)',v=>v>60,'With so few copies the search takes more than a minute. More copies would shorten it in proportion.'],
+  ['Concentration in the cell (nM)',v=>v<.05,'That is a very low concentration, because the cell is so large. A few copies mean little in here.']]});
+
+M('apoptosis-switch',{page:'molbio_cells',
+ try:'raise the signal to 0.3 and wait for the decision.',
+ ok:'The cell adds up its signals and then decides. Small changes near the threshold matter most.',
+ start:'The cell lives, but a second, deadly state is waiting. A stronger signal would push it over.',
+ rules:[
+  ['Decision',(v,p,m)=>/survives/.test(v)&&m['Steady states of the system']===3&&typeof m['Signal needed to die (units)']==='number','The cell lives, but a second, deadly state is waiting. A stronger signal would push it over.'],
+  ['Decision',v=>/dies/.test(v),'The loop has caught fire and the cell will die. There is no half way back.'],
+  ['Signal needed to die (units)',(v,p)=>v<.1&&v>p.s,'A whisper of a signal would be enough to kill this cell. More inhibitor would make it safer.'],
+  ['Signal needed to die (units)',v=>/not reached/.test(v),'No signal in this range can kill the cell. Many tumours protect themselves like this.'],
+  ['Is the decision reversible?',(v,p,m)=>/^yes/.test(v)&&/survives/.test(m['Decision'])&&m['Steady states of the system']<3,'The answer simply follows the signal, up and down. Without a strong loop there is no decision.']]});
+
+M('virus-infection',{page:'molbio_cells',
+ try:'use 5 viruses per cell and see how many cells escape.',
+ ok:'One round of infection, seen from outside. The height of the step gives you the burst size.',
+ start:'Most cells stay healthy in this round. Hardly any gets two viruses, so counting is easy.',
+ rules:[
+  ['New viruses finished per cell and minute',v=>/none/.test(v),'The cell bursts before the first virus is finished. Let it live longer.'],
+  ['Cells that catch a virus (%)',v=>v>95,'Practically every cell is hit. All of them now go through the same steps at the same time.'],
+  ['Cells that catch a virus (%)',v=>v<15,'Most cells stay healthy in this round. Hardly any gets two viruses, so counting is easy.'],
+  ['Rise over the starting amount (times)',v=>v<1,'You get back less virus than you put in. This infection would die out.'],
+  ['Half time for a virus to find a cell (min)',(v,p)=>v>10*p.T,'With so few cells a virus drifts about for a very long time. Mix them at a higher density.'],
+  ['Cells with more than one (%)',v=>v>50&&v<=95,'Many cells catch several viruses at once. For a clean experiment use fewer.']]});
+
+M('antibiotic-killing',{page:'molbio_cells',
+ try:'raise the dose to 40 times the inhibitory concentration and see whether it kills any faster.',
+ ok:'The number falls steeply and then flattens. The flat part belongs to the sleepers.',
+ start:'The survivors are nearly all asleep. They are not resistant, just waiting for better times.',
+ rules:[
+  ['Net growth rate under treatment (1/h)',v=>v>0,'The cells grow faster than the drug kills. This dose does nothing but teach them.'],
+  ['Of the survivors, sleeping (%)',(v,p)=>v>90,'The survivors are nearly all asleep. They are not resistant, just waiting for better times.'],
+  ['Does raising the dose help?',v=>/hardly/.test(v),'The killing is already at its limit. More time helps now, and more drug does not.'],
+  ['Reduction (powers of ten)',(v,p,m)=>v<3&&m['Net growth rate under treatment (1/h)']<0,'Less than a thousandfold reduction. By the usual definition that does not count as killing.'],
+  ['Does raising the dose help?',(v,p,m)=>Object.entries(m).some(([k,x])=>/^Cells left after/.test(k)&&x<1),'Less than one cell per millilitre is left. Remember that a patient has more than one millilitre.']]});
+
+M('mendel-crosses',{page:'molbio_genetics',
+ try:'count only 20 offspring and see how often luck spoils the ratio.',
+ ok:'The model gives the ratio and chance adds the rest. Ask whether the difference is larger than luck.',
+ start:'The model gives the ratio and chance adds the rest. Ask whether the difference is larger than luck.',
+ rules:[
+  ['Does the count fit the model?',v=>/^no/.test(v),'The count is far enough off to make you suspicious. Even so, one honest cross in twenty looks like this by luck.'],
+  ['Smallest class expected',v=>v<5,'You expect fewer than five in the smallest class. The test is not reliable there, so count more.'],
+  ['Expected ratio',v=>v==='2 : 1','Two to one is a strange ratio. It means that one class never gets born.'],
+  ['Expected ratio',(v,p)=>/linked/.test(p.c)&&p.r<45,'The parental types are far too common for free mixing. These genes travel together.'],
+  ['Offspring counted',v=>v>=2000,'With thousands of offspring even a small deviation would show. Mendel had this kind of patience.']]});
+
+M('linkage-mapping',{page:'molbio_genetics',
+ try:'set the interference to zero and count the double recombinants again.',
+ ok:'The two short distances are the ones to trust. The outer pair hides its double crossovers.',
+ start:'The outer genes look closer than the sum of the two steps. Double crossovers put the ends back together and hide themselves.',
+ rules:[
+  ['Recombinants 1–3 (%)',(v,p,m)=>v<m['Sum of the two distances (%)']-2,'The outer genes look closer than the sum of the two steps. Double crossovers put the ends back together and hide themselves.'],
+  ['Double recombinants counted',v=>v===0,'Not one double recombinant. That one type also tells you which gene sits in the middle.'],
+  ['Uncertainty of the first distance (map units)',v=>v>2.5,'The distance is quite uncertain. More offspring would pin it down.'],
+  ['Recombinants 1–2 (%)',v=>v>40,'These two genes are so far apart that they look unlinked. Put another marker between them.'],
+  ['Interference measured',v=>v<-.1,'More double crossovers than expected, which is odd. With few offspring it is usually just luck.']]});
+
+M('hardy-weinberg',{page:'molbio_genetics',
+ try:'set the inbreeding coefficient to 0.25 and see whether the test notices.',
+ ok:'This looks like a population that mates at random. Nothing forces you to explain anything.',
+ start:'This looks like a population that mates at random. Nothing forces you to explain anything.',
+ rules:[
+  ['Does the population follow the rule?',(v,p)=>/^no/.test(v)&&p.f>0,'There are too few heterozygotes. Relatives have been mating, or you have mixed two populations.'],
+  ['Does the population follow the rule?',(v,p)=>/^no/.test(v)&&p.f===0,'The test complains although nothing is wrong. One sample in twenty does that.'],
+  ['Inbreeding coefficient measured',v=>/only one/.test(v),'Everyone carries the same allele. There is nothing left to test.'],
+  ['Does the population follow the rule?',(v,p)=>/^yes/.test(v)&&p.f>=.03&&p.p>0&&p.p<1,'There is some inbreeding, but your sample is too small to show it. Count more people.'],
+  ['Carriers per affected person, for the rarer allele',v=>v>20,'For each person who is affected there are many silent carriers. That is why rare illnesses never quite vanish.']]});
+
+M('genetic-drift',{page:'molbio_genetics',
+ try:'raise the population to 1000 and see how much calmer the lines become.',
+ ok:'The lines wander for no reason at all. Do not look for a cause in every change of frequency.',
+ start:'Some populations are fixed and others still mixed. They all began the same and obey the same rules.',
+ rules:[
+  ['Still mixed',v=>v===0,'Chance has finished its work, and every population has lost one allele. It took no selection at all.'],
+  ['Still mixed',(v,p)=>v===p.r&&p.N>=200,'All populations still carry both alleles. Large populations hold on to their variation.'],
+  ['Variation lost per generation (%)',v=>v>5,'Such a small population loses variation at a frightening speed. Breeders of rare animals know this worry.'],
+  ['Still mixed',(v,p)=>p.m>0,'New mutations keep bringing alleles back. Loss is no longer final.'],
+  ['Populations where A took over',(v,p,m)=>v+m['Populations where A was lost']>0&&m['Still mixed']>0&&p.m===0,'Some populations are fixed and others still mixed. They all began the same and obey the same rules.']]});
+
+M('selection-dynamics',{page:'molbio_genetics',
+ try:'set the dominance to zero and see how long a recessive advantage takes to start.',
+ ok:'Selection is slow at both ends and fast in the middle. Look at where on the curve you are.',
+ start:'The advantage has spread to almost everybody. A few percent are plenty when you have hundreds of generations.',
+ rules:[
+  ['Generations to reach 50 %',(v,p)=>/not reached/.test(v)&&p.s>0&&p.h<=1,'The better allele has not made it to half yet. Rare alleles need patience, above all recessive ones.'],
+  ['Frequency at the end',(v,p)=>p.s<0,'The allele is harmful and gets weeded out. If it is recessive, a few copies hide for a very long time.'],
+  ['Balance point if overdominant',v=>typeof v==='number','Carriers do best, so neither allele can win. Sickle cell and malaria are the famous example.'],
+  ['Chance that it takes over, if a single copy (%)',(v,p)=>v<20&&p.s>0,'Even a useful new allele is usually lost while it is rare. Most good ideas of evolution die young.'],
+  ['Frequency at the end',(v,p)=>v>.99&&p.s>0,'The advantage has spread to almost everybody. A few percent are plenty when you have hundreds of generations.']]});
+
+M('mutation-selection',{page:'molbio_genetics',
+ try:'give the carriers a damage of 2 % and see how far the frequency falls.',
+ ok:'New mutations come in as fast as selection removes them. The balance point is low, but never zero.',
+ start:'There are more than a hundred carriers for each affected person. Selection cannot see them.',
+ rules:[
+  ['Is drift important?',v=>/^yes/.test(v),'The population is so small that chance beats selection. The balance on the plot is only an average.'],
+  ['Carriers per affected person',(v,p)=>v>100&&p.h===0,'There are more than a hundred carriers for each affected person. Selection cannot see them.'],
+  ['Equilibrium frequency of the harmful allele',(v,p)=>p.h>0,'Even slight damage in carriers keeps the allele much rarer. Most copies sit in carriers, so that is where selection works.'],
+  ['Equilibrium frequency of the harmful allele',v=>v>.05,'The allele is common although it does harm. The damage is small or the mutation rate is high.']]});
+
+M('quantitative-traits',{page:'molbio_genetics',
+ try:'double the environmental spread to 6 and see how much slower selection becomes.',
+ ok:'Many small effects and one smooth curve. Only the inherited part answers to selection.',
+ start:'About half of the spread is inherited, much like many traits in animals. Next generation should move by about half of what you selected.',
+ rules:[
+  ['Heritability',v=>v>.75,'Most of the differences are inherited here. Selection will bite quickly.'],
+  ['Heritability',v=>v<.25,'Most of what you see comes from the environment. Picking the best will not change the next generation much.'],
+  ['Answer in the next generation R',(v,p)=>p.t>=100,'You keep everybody, so nothing is selected. Choose a smaller share.'],
+  ['Selection differential S',(v,p)=>p.t<=3,'You keep only the very best. It works fast, but such a small group soon becomes inbred.'],
+  ['Genetic variance',(v,p)=>p.n<=2,'With so few genes the curve breaks up into steps. Mendel and Galton would both be happy.'],
+  ['Heritability',(v,p)=>v>=.4&&v<=.6&&p.t<100,'About half of the spread is inherited, much like many traits in animals. Next generation should move by about half of what you selected.']]});
+
+M('inbreeding',{page:'molbio_genetics',
+ try:'make the harmful allele ten times rarer and look at the relative risk.',
+ ok:'The relationship adds a little to a small risk. Always give people both numbers.',
+ start:'Most of this risk comes from the shared ancestors. The rarer the allele, the more that is true.',
+ rules:[
+  ['Times higher',v=>v>20,'The risk is many times higher, but look at the absolute number as well. Many times almost nothing can still be small.'],
+  ['Times higher',v=>v===1,'No relationship and no extra risk. This is your point of comparison.'],
+  ['Inbreeding coefficient F',v=>v>.5,'After so many generations most of the genome is identical in both copies. Laboratory mice are made this way.'],
+  ['Share of the risk that comes from the relationship (%)',v=>v>80&&v<99,'Most of this risk comes from the shared ancestors. The rarer the allele, the more that is true.'],
+  ['Chance of showing any hidden harmful allele (%)',v=>v>25,'The hidden load comes to the surface. Breeders call it inbreeding depression.']]});
+
+M('coalescent-diversity',{page:'molbio_genetics',
+ try:'add a bottleneck of 500 for 1000 generations and see how much variation is left.',
+ ok:'Your sample looks back much further than its own memory. Two copies meet after about twice the population size in generations.',
+ start:'Two copies often show no difference at all. Read a longer piece.',
+ rules:[
+  ['Expected differences between two copies',v=>typeof v==='string','The sequences have changed so often that counting fails. Take a lower mutation rate.'],
+  ['Variation left after the bottleneck (%)',v=>v<60,'The bottleneck has wiped out a large part of the variation. It takes a very long time to come back.'],
+  ['Variation left after the bottleneck (%)',(v,p)=>p.b>0&&v>=90&&v<=100,'This bottleneck was too short or too wide to matter much. Variation is lost slowly.'],
+  ['Variation left after the bottleneck (%)',v=>v>105,'Your bottleneck is larger than the population itself. That is a boom rather than a bottleneck.'],
+  ['Expected differences between two copies',v=>v<1,'Two copies often show no difference at all. Read a longer piece.'],
+  ['Variable positions expected in the sample',v=>v>50,'Plenty of variable positions to work with. You could read the history of this population.']]});
+
+M('association-study',{page:'molbio_genetics',
+ try:'take 20000 cases and 20000 controls and see how the power changes.',
+ ok:'The signal is strong enough to be believed. Now find out which of the linked positions does the work.',
+ start:'You have a fair chance, no more. Join forces with another group and share the data. Many neighbours will light up together with the real position. The strongest one is not always the cause.',
+ rules:[
+  ['Power to find it (%)',v=>v<20,'You would nearly always miss this allele. Studies like this need more people.'],
+  ['Power to find it (%)',v=>v>=20&&v<80,'You have a fair chance, no more. Join forces with another group and share the data.'],
+  ['Power to find it (%)',v=>v>99,'You cannot miss this one. Such a strong effect was probably known already.'],
+  ['Signals expected from this one place',v=>v>=30,'Many neighbours will light up together with the real position. The strongest one is not always the cause.'],
+  ['Signals expected from this one place',v=>v===1,'No neighbours travel with it. If you did not type this exact position, you would never find it.'],
+  ['Risk allele in controls (%)',v=>v<=2,'The risk allele is rare. Rare alleles need a much larger study or a larger effect.']]});
+
+M('resistance-evolution',{page:'molbio_genetics',
+ try:'use two drugs at once and see what that does to the chance of resistance.',
+ ok:'Large numbers make rare things likely. Count the cells before you count on luck.',
+ start:'The sensitive cells are gone and the resistant ones have taken over. The treatment chose them. A resistant cell was probably there before the first pill. The drug did not make it.',
+ rules:[
+  ['Outcome',v=>/grown out/.test(v),'The sensitive cells are gone and the resistant ones have taken over. The treatment chose them.'],
+  ['Outcome',v=>/cleared/.test(v),'No cell is left. Hit hard while the numbers are still small.'],
+  ['Outcome',v=>/too weak/.test(v),'The drug cannot keep up with the growth. Missed doses often look like this.'],
+  ['Outcome',v=>/not finished/.test(v),'The number falls, but the job is not done. Finish the course.'],
+  ['Chance that resistance exists already (%)',v=>v<1,'A resistant cell before treatment is very unlikely. That is the whole idea of combining drugs.'],
+  ['Chance that resistance exists already (%)',(v,p,m)=>v>50&&!/too weak/.test(m['Outcome']),'A resistant cell was probably there before the first pill. The drug did not make it.']]});
+
 })();
