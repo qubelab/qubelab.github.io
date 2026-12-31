@@ -18,7 +18,7 @@ E('single-channel-currents','One channel, one current step','','A patch clamp se
  noise=sd(cur.filter((v,k)=>!st[k])),
  res=Math.abs(i)/(p.n||1e-9),
  vs=lin(-150,80,80),iv=vs.map(V=>p.g*(V-p.E)*1e-3);
- return {metrics:[['Single-channel current (pA)',i],['Driving force (mV)',p.V-p.E],['Open probability asked for',p.P],['Open probability measured',openFrac],['Mean current (pA)',Imean],['Expected mean current (pA)',i*p.P],['Noise in the shut state (pA RMS)',noise],['Step over noise',res],['Samples',N],['Can the step be seen?',res>3?'yes, the openings are clear':'no, the step is lost in the noise']],
+ return {metrics:[['Single-channel current (pA)',i],['Driving force (mV)',p.V-p.E],['Open probability asked for',p.P],['Open probability measured',openFrac],['Mean current (pA)',Imean],['Expected mean current (pA)',i*p.P],['Noise in the shut state (pA RMS)',noise],['Step over noise',p.n?res:'no noise at all'],['Samples',N],['Can the step be seen?',res>3?'yes, the openings are clear':'no, the step is lost in the noise']],
  note:'The single-channel current is the conductance times the driving force, so it vanishes at the reversal potential and changes sign across it. The mean current of a patch is that step times the open probability, which is the bridge from one molecule to the whole cell.',
  plots:[plot('A piece of the record','Time (ms)','Current (pA)',[['Current',ts.slice(0,Math.min(ts.length,4000)),cur.slice(0,4000)],['Channel open',ts.slice(0,Math.min(ts.length,4000)),st.slice(0,4000).map(v=>v*i),'dash']]),
   plot('Amplitude histogram','Current (pA)','Counts',[['Samples',h.x,h.n,'bar']]),
@@ -39,12 +39,12 @@ E('channel-noise-analysis','Counting channels from the noise','','A current carr
  det=S11*S22-S12*S12,a1=(T1*S22-T2*S12)/det,a2=(S11*T2-S12*T1)/det,
  iFit=a1,NFit=a2?-1/a2:NaN,
  gFit=iFit/p.d*1e3;
- return {metrics:[['Single-channel current (pA)',i],['Channels put in',p.N],['Largest mean current (pA)',Imax],['Variance at half activation (pA²)',i*Imax*.5-Math.pow(Imax*.5,2)/p.N],['Single-channel current from the fit (pA)',iFit],['Conductance from the fit (pS)',gFit],['Channels from the fit',NFit],['Error in the channel count (%)',100*(NFit/p.N-1)],['Background noise (pA RMS)',p.b],['Verdict',Math.abs(NFit/p.N-1)<.3?'the fit recovers both numbers':'too noisy: average more sweeps']],
+ return {metrics:[['Single-channel current (pA)',i],['Channels put in',p.N],['Largest mean current (pA)',Imax],['Variance at half activation (pA²)',i*Imax*.5-Math.pow(Imax*.5,2)/p.N],['Single-channel current from the fit (pA)',iFit],['Conductance from the fit (pS)',gFit],['Channels from the fit',NFit>0?NFit:'the parabola does not close'],['Error in the channel count (%)',NFit>0?100*(NFit/p.N-1):'no count to compare'],['Background noise (pA RMS)',p.b],['Verdict',Math.abs(NFit/p.N-1)<.3?'the fit recovers both numbers':'too noisy: average more sweeps']],
  note:'Variance against mean is a parabola whose initial slope is the single-channel current and whose curvature gives the number of channels. It works because the channels are independent, so the variance of a binomial sum is N i² P(1 − P).',
  plots:[plot('Variance against mean current','Mean current (pA)','Variance (pA²)',[['Measured',X1,pts.map(v=>v[1]),'dots'],['Fitted parabola',X1,X1.map(I=>iFit*I-I*I/NFit+p.b*p.b)]])]};});
 
 E('dwell-times','How long a channel stays open','','Open and shut times are exponential because a channel has no memory. Their means are the inverse of the rate constants, and a second exponential means a second closed state.',
- 'o:Mean open time (ms):2:0.1:50;c:Mean shut time (ms):8:0.1:200;n#:Openings recorded:800:50:20000;d:Second shut state (fraction):0:0:0.9;D:Its mean time (ms):80:5:500;m:Missed events shorter than (ms):0.05:0:1;s#:Random seed:11:1:999',
+ 'o:Mean open time (ms):2:0.2:50;c:Mean shut time (ms):8:0.2:200;n#:Openings recorded:800:200:20000;d:Second shut state (fraction):0:0:0.9;D:Its mean time (ms):80:5:500;m:Missed events shorter than (ms):0.05:0:0.5;s#:Random seed:11:1:999',
  p=>{const r=rng(p.s),ops=[],shs=[];
  for(let k=0;k<p.n;k++){let t=-p.o*Math.log(1-r());if(t>p.m)ops.push(t);
   const slow=r()<p.d,u=-(slow?p.D:p.c)*Math.log(1-r());if(u>p.m)shs.push(u);}
@@ -88,12 +88,12 @@ E('selectivity','Telling one ion from another','','A channel is called a potassi
  EK=nernst(1,p.K,p.k,T),ENa=nernst(1,p.N,p.n,T),
  /* what a measured reversal potential implies */
  implied=(p.K-Math.exp(Erev/vt)*p.k)/(Math.exp(Erev/vt)*p.n-p.N),
- rs=lin(-4,0,80).map(x=>Math.pow(10,x)),
+ rs=lin(-4,4,120).map(x=>Math.pow(10,x)),
  es=rs.map(a=>vt*Math.log((p.K+a*p.N)/(p.k+a*p.n))),
  shift=vt*Math.log((p.K+.1*p.N)/(p.k+.1*p.n))-EK;
- return {metrics:[['Channel',p.c],['Permeability ratio used',a],['Reversal potential (mV)',Erev],['Potassium equilibrium potential (mV)',EK],['Sodium equilibrium potential (mV)',ENa],['Distance from the potassium potential (mV)',Erev-EK],['Permeability ratio recovered from the reversal potential',implied],['Shift if the ratio were 0.1 (mV)',shift],['Selectivity',Math.abs(Erev-EK)<10?'strongly selective for potassium':Math.abs(Erev-ENa)<10?'strongly selective for sodium':'poorly selective']],
+ return {metrics:[['Channel',p.c],['Permeability ratio used',p.c==='Chloride channel'?'neither cation passes':a],['Reversal potential (mV)',Erev],['Potassium equilibrium potential (mV)',EK],['Sodium equilibrium potential (mV)',ENa],['Distance from the potassium potential (mV)',Erev-EK],['Permeability ratio recovered from the reversal potential',p.c==='Chloride channel'?'no cation goes through':implied],['Shift if the ratio were 0.1 (mV)',shift],['Selectivity',p.c==='Chloride channel'?'passes chloride and no cations':Math.abs(Erev-EK)<10?'strongly selective for potassium':Math.abs(Erev-ENa)<10?'strongly selective for sodium':'poorly selective']],
  note:'With two permeant ions the reversal potential sits between their equilibrium potentials, weighted by permeability, so measuring it in a bi-ionic solution gives the ratio directly. A selectivity of a hundred to one leaves the reversal potential within a few millivolts of the ideal electrode.',
- plots:[plot('Reversal potential against selectivity','log₁₀ permeability of sodium relative to potassium','Reversal potential (mV)',[['Goldman',rs.map(Math.log10),es],['Potassium potential',rs.map(Math.log10),rs.map(()=>EK),'dash'],['This channel',[Math.log10(Math.max(a,1e-4))],[Erev],'dots']])]};});
+ plots:[plot('Reversal potential against selectivity','log₁₀ permeability of sodium relative to potassium','Reversal potential (mV)',[['Goldman',rs.map(Math.log10),es],['Potassium potential',rs.map(Math.log10),rs.map(()=>EK),'dash'],...(a?[['This channel',[Math.log10(a)],[Erev],'dots']]:[])])]};});
 
 E('rectification','Channels that prefer one direction','','An inward rectifier passes current in but not out, because a magnesium ion or a polyamine plugs it from the inside when the cell depolarises. The block is relieved by voltage, not by chemistry.',
  'g:Conductance without block (nS):20:1:200;E:Reversal potential (mV):-89:-100:0;M:Blocker inside (µmol/L):100:0.1:5000;K:Half-blocking concentration at 0 mV (µmol/L):1:0.01:1000;d:Fraction of the field the blocker feels:0.8:0.05:1;z#:Charge on the blocker:2:1:4;T:Temperature (°C):37:0:45;m:Also show=Constant field|Ohmic',
@@ -103,12 +103,13 @@ E('rectification','Channels that prefer one direction','','An inward rectifier p
  vs=lin(-150,60,120),
  I=vs.map(V=>p.g*frac(V)*(V-p.E)),
  Iun=vs.map(V=>p.g*(V-p.E)),
- ghk=V=>{const u=V/vt;return Math.abs(u)<1e-6?140-5:V/vt*(140-5*Math.exp(-u))/(1-Math.exp(-u));},
+ cOut=140*Math.exp(p.E/vt),                      /* outside concentration that gives this reversal potential */
+ ghk=V=>{const u=V/vt;return Math.abs(u)<1e-6?140-cOut:u*(140-cOut*Math.exp(-u))/(1-Math.exp(-u));},
  sc=p.g*(-50)/ghk(p.E-50),
  Ighk=vs.map(V=>sc*ghk(V)),
  iIn=p.g*frac(p.E-50)*(-50),iOut=p.g*frac(p.E+50)*(50),
- half=vs.find(V=>frac(V)<.5)||60;
- return {metrics:[['Conductance without block (nS)',p.g],['Blocked fraction at −120 mV (%)',100*(1-frac(-120))],['Blocked fraction at 0 mV (%)',100*(1-frac(0))],['Blocked fraction at +40 mV (%)',100*(1-frac(40))],['Voltage of half block (mV)',half],['Inward current 50 mV below the reversal (pA)',iIn],['Outward current 50 mV above it (pA)',iOut],['Rectification ratio',Math.abs(iIn/(iOut||1e-9))],['Effective valence of the block',p.z*p.d],['Reading',Math.abs(iIn/(iOut||1e-9))>5?'a strong inward rectifier':'the channel passes current both ways']],
+ half=vt/(p.z*p.d)*Math.log(p.K/p.M);
+ return {metrics:[['Conductance without block (nS)',p.g],['Blocked fraction at −120 mV (%)',100*(1-frac(-120))],['Blocked fraction at 0 mV (%)',100*(1-frac(0))],['Blocked fraction at +40 mV (%)',100*(1-frac(40))],['Voltage of half block (mV)',Math.abs(half)<300?half:'outside the range a membrane can hold'],['Inward current 50 mV below the reversal (pA)',iIn],['Outward current 50 mV above it (pA)',iOut],['Outward current with constant field and no block (pA)',Ighk[vs.findIndex(V=>V>=p.E+50)]],['Rectification ratio',Math.abs(iIn/(iOut||1e-9))],['Effective valence of the block',p.z*p.d],['Reading',Math.abs(iIn/(iOut||1e-9))>5?'a strong inward rectifier':'the channel passes current both ways']],
  note:'The Woodhull model makes the blocker\u2019s dissociation constant depend on voltage through the fraction of the field it crosses, so the effective valence is the charge times that fraction. Inward rectifiers built this way hold the resting potential near the potassium potential and then step aside during an action potential.',
  plots:[plot('Current against voltage','Membrane potential (mV)','Current (pA)',[['With block',vs,I],[p.m==='Ohmic'?'Without block':'Constant field',vs,p.m==='Ohmic'?Iun:Ighk,'dash'],['Zero',vs,vs.map(()=>0),'dash']]),
   plot('Fraction unblocked','Membrane potential (mV)','Fraction open',[['Unblocked',vs,vs.map(frac)]])]};});
@@ -124,7 +125,7 @@ E('ligand-gating','Opening a channel with a transmitter','','A transmitter binds
  tau=p.d?1e3/(p.d+p.r):Infinity,
  charge=It.reduce((a,v)=>a+v,0)*(p.t/200)/1e3,  /* pA·ms gives fC, so this is pC */
  slope=p.h*occ(p.K)*(1-occ(p.K))/p.K;
- return {metrics:[['Transmitter (µmol/L)',p.c],['Occupancy',occ(p.c)],['Peak current (pA)',peak],['Steady current / peak',ss],['Time constant of desensitisation (ms)',tau],['Current at the end of the pulse (pA)',It[It.length-1]],['Charge carried (pC)',charge],['Half-effective concentration (µmol/L)',p.K],['Hill coefficient',p.h],['Reading',p.d>5?'the response fades while the transmitter is still there':'the response is maintained']],
+ return {metrics:[['Transmitter (µmol/L)',p.c],['Occupancy',occ(p.c)],['Peak current (pA)',peak],['Steady current / peak',ss],['Time constant of desensitisation (ms)',p.d?tau:'it does not desensitise'],['Current at the end of the pulse (pA)',It[It.length-1]],['Charge carried (pC)',charge],['Half-effective concentration (µmol/L)',p.K],['Hill coefficient',p.h],['Reading',p.d>5?'the response fades while the transmitter is still there':'the response is maintained']],
  note:'Two binding sites give a Hill coefficient near two, which makes the dose-response curve steeper than a simple binding curve and lets a synapse switch sharply. Desensitisation sets the ratio of steady to peak current and limits how fast a synapse can be used twice.',
  plots:[plot('Dose-response','log₁₀ transmitter (µmol/L)','Current (pA)',[['Response',cs.map(Math.log10),cs.map(c=>occ(c)*p.g)],['This concentration',[Math.log10(p.c)],[peak],'dots']]),
   plot('During a long pulse','Time (ms)','Current (pA)',[['Current',ts,It]])]};});
@@ -142,7 +143,7 @@ E('channel-block','Blocking a channel','','A blocker can sit outside, inside the
  for(let k=0;k<n;k++){if(p.m==='Use-dependent block'){u-=(u-block)*.4;u+=(1-u)*(1-rec);}else u=block;
   us.push(k+1);acc.push(u*100);}
  const fin=acc[acc.length-1];
- return {metrics:[['Blocker (µmol/L)',p.c],['Half-blocking concentration at this voltage (µmol/L)',Kd],['Current left (%)',100*block],['Current left at −120 mV (%)',100*bs[0]],['Current left at +60 mV (%)',100*bs[bs.length-1]],['Voltage for an e-fold change in block (mV)',p.z*p.d?vt/(p.z*p.d):Infinity],['Current left after 20 pulses (%)',fin],['Kind of block',p.m],['Reading',p.m==='Use-dependent block'?'the block builds up with use, as local anaesthetics do':p.z*p.d>.1?'the block depends on voltage, so the blocker enters the pore':'the block is the same at every voltage']],
+ return {metrics:[['Blocker (µmol/L)',p.c],['Half-blocking concentration at this voltage (µmol/L)',Kd],['Current left (%)',100*block],['Current left at −120 mV (%)',100*bs[0]],['Current left at +60 mV (%)',100*bs[bs.length-1]],['Voltage for an e-fold change in block (mV)',p.m!=='Simple block'&&p.z*p.d?vt/(p.z*p.d):'voltage makes no difference'],['Current left after 20 pulses (%)',fin],['Kind of block',p.m],['Reading',p.m==='Use-dependent block'?'the block builds up with use, as local anaesthetics do':p.m!=='Simple block'&&p.z*p.d>.1?'the block depends on voltage, so the blocker enters the pore':'the block is the same at every voltage']],
  note:'A blocker that enters the pore feels part of the membrane field, so its affinity changes e-fold every few tens of millivolts; one that binds outside does not. Use-dependence, where the block deepens with every opening, means the blocker can only reach its site when the channel is open.',
  plots:[plot('Current left against voltage','Membrane potential (mV)','Current left (%)',[['Blocked channel',vs,bs.map(v=>v*100)],['This voltage',[p.V],[100*block],'dots']]),
   plot('Block during a train','Pulse number','Current left (%)',[['Current',us,acc]])]};});
@@ -176,6 +177,6 @@ E('whole-cell-currents','From one channel to the whole cell','','A macroscopic c
  vs=lin(-120,60,120),iv=vs.map(V=>Gmax*Po(V)*(V-p.E)/1e3),
  spike=dens>10?'enough for an action potential':'too few channels to regenerate a spike';
  return {metrics:[['Channels on the cell',N],['Maximum conductance (nS)',Gmax],['Conductance at this voltage (nS)',G],['Current (pA)',I],['Current density (pA/µm²)',I/p.A],['Conductance density (mS/cm²)',dens],['Cell capacitance (pF)',Cm],['Shortest time constant with all channels open (ms)',tau],['Open probability here',Po(p.V)],['Reading',spike]],
- note:'A squid axon carries about 120 millisiemens per square centimetre of sodium conductance, which at fifteen picosiemens a channel is a few hundred channels per square micrometre. The same arithmetic in reverse turns a whole-cell current into a channel count, and the capacitance gives the area it is spread over.',
+ note:'A squid axon carries about 120 millisiemens per square centimetre of sodium conductance, which at fifteen picosiemens a channel is about eighty channels per square micrometre. The same arithmetic in reverse turns a whole-cell current into a channel count, and the capacitance gives the area it is spread over.',
  plots:[plot('Whole-cell current against voltage','Membrane potential (mV)','Current (nA)',[['Current',vs,iv],['Zero',vs,vs.map(()=>0),'dash'],['This voltage',[p.V],[I/1e3],'dots']])]};});
 })();

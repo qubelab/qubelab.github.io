@@ -17593,4 +17593,790 @@ M('resistance-evolution',{page:'molbio_genetics',
   ['Chance that resistance exists already (%)',v=>v<1,'A resistant cell before treatment is very unlikely. That is the whole idea of combining drugs.'],
   ['Chance that resistance exists already (%)',(v,p,m)=>v>50&&!/too weak/.test(m['Outcome']),'A resistant cell was probably there before the first pill. The drug did not make it.']]});
 
+/* Cell Biology */
+M('bilayer-capacitance',{page:'cell_membranes',
+ try:'set the membrane potential to -150 mV and see how few charges it takes per lipid.',
+ ok:'Close to one microfarad per square centimetre, like nearly every cell. Two nanometres of oil make a very good capacitor.',
+ start:'Close to one microfarad per square centimetre, like nearly every cell. Two nanometres of oil make a very good capacitor.',
+ rules:[
+  ['Charge stored (fC)',v=>v===0,'No voltage, no stored charge. Move the potential away from zero and the capacitor fills.'],
+  ['Field across the membrane (MV/m)',v=>v>60,'That field would make a spark in air many times over. The membrane lives with it because it is so thin.'],
+  ['Specific capacitance (µF/cm²)',v=>v>1.1,'Your bilayer holds more charge than a real one. The core is either very thin or not very oily.'],
+  ['Specific capacitance (µF/cm²)',v=>v<.55,'A thick core pushes the two layers of charge apart. Myelin uses the same trick, with many layers.'],
+  ['Change in internal concentration (µmol/L)',v=>v>10,'In a cell this tiny the moved charge starts to count. It is still small next to a hundred millimolar of salt.'],
+  ['Capacitance of the whole cell (pF)',v=>v>100,'A big cell needs a lot of charge before its voltage moves. Your amplifier will notice.']]});
+
+M('membrane-permeability',{page:'cell_membranes',
+ try:'choose the sodium ion and compare the time to fill the cell with that of water.',
+ ok:'It crosses on its own in seconds or minutes. Small molecules without charge slip through the oil.',
+ start:'It crosses on its own in seconds or minutes. Small molecules without charge slip through the oil.',
+ rules:[
+  ['Time to fill the cell (s)',v=>v>3e7,'You would wait more than a year for this cell to fill. That is why ions have channels.'],
+  ['Does it need a protein?',v=>/^yes/.test(v),'This solute hardly dissolves in oil, so it needs a protein to cross in useful time.'],
+  ['Time to fill the cell (s)',(v,p)=>v<3e7&&v>600&&p.s!=='Glucose'&&p.s!=='Sodium ion','It gets in without help, but it is in no hurry. Cells that need it faster make a channel for it.'],
+  ['Ratio of model to measurement',v=>v>5,'The model now runs well ahead of the measured value. You have made the solute greasier than it is.'],
+  ['Time to fill the cell (s)',v=>v<.5,'In and out in less than half a second. For this molecule the membrane is hardly a wall.']]});
+
+M('osmosis-and-volume',{page:'cell_membranes',
+ try:'raise the outside osmolarity to 1200 and find out why the cell never shrinks to nothing.',
+ ok:'Water moves until both sides match, and the volume follows. You only chose the solute, the water did the rest.',
+ start:'Water moves until both sides match, and the volume follows. You only chose the solute, the water did the rest.',
+ rules:[
+  ['Reading',v=>/tear/.test(v),'No membrane can stretch this far. Red cells burst at about this point, and that is how one empties them.'],
+  ['Reading',v=>/keeps/.test(v),'The two sides are balanced, so the cell stays as it is. This is what the salt in a drip is for.'],
+  ['Change in volume (%)',v=>v<-40,'The cell is a raisin now. What remains is mostly the part that holds no water.'],
+  ['Time constant of the change (s)',v=>v>20,'The water takes its time. A membrane without water channels, or a large cell, gives this slow swelling.'],
+  ['Time constant of the change (s)',(v,p,m)=>v>0&&v<.05&&Math.abs(m['Change in volume (%)'])>2,'Finished in a blink. Aquaporins make a membrane this leaky to water.']]});
+
+M('nernst-potential',{page:'cell_membranes',
+ try:'raise the potassium outside to 140 mmol/L and watch its potential vanish.',
+ ok:'Potassium pulls down, sodium and calcium pull up. The cell can choose its voltage by choosing which channel to open.',
+ start:'Potassium pulls down, sodium and calcium pull up. The cell can choose its voltage by choosing which channel to open.',
+ rules:[
+  ['Potassium equilibrium potential (mV)',v=>v>-20,'Potassium has lost most of its gradient. A cell bathed like this could not rest.'],
+  ['Potassium equilibrium potential (mV)',v=>v>-75&&v<=-20,'More potassium outside, less pull. A few millimolar extra in the blood is already an emergency.'],
+  ['Sodium equilibrium potential (mV)',v=>v<30,'With so little sodium gradient a spike would have no overshoot. Hodgkin and Katz did this with diluted sea water.'],
+  ['Calcium equilibrium potential (mV)',v=>v>145,'Calcium now has an enormous pull to come in. Even a short opening will send a signal.'],
+  ['Calcium equilibrium potential (mV)',v=>v<100,'Calcium has leaked in and part of its gradient is gone. Cells that stay like this usually die.']]});
+
+M('donnan-equilibrium',{page:'cell_membranes',
+ try:'let the pump remove 100 % of the extra solute and compare the two osmolarities.',
+ ok:'A small voltage, but an excess of solute inside that would burst a bare membrane. The trapped protein does it all by itself.',
+ start:'A small voltage, but an excess of solute inside that would burst a bare membrane. The trapped protein does it all by itself.',
+ rules:[
+  ['Fate without a pump',v=>/small enough/.test(v),'So little trapped charge hardly matters. A membrane can carry this much pressure.'],
+  ['With the pump running (mOsm/L)',(v,p,m)=>p.p>=95&&/bursts/.test(m['Fate without a pump']),'The pump has cancelled the excess, so the water stays out. This is how animal cells live without a wall.'],
+  ['Donnan potential (mV)',v=>v<-25,'That is a real voltage, made without any pump. Low salt and a lot of trapped charge do this in a gel as well.'],
+  ['Osmotic pressure that would burst the cell (atm)',v=>v>5,'Several atmospheres push outwards now. Only a plant or a bacterium has a wall for that.'],
+  ['Ratio of cations inside to outside',v=>v<1.03&&v>1.001,'The salt outside swamps the trapped charge. The ions hardly notice the protein.']]});
+
+M('resting-potential',{page:'cell_membranes',
+ try:'raise the permeability of sodium to 1 and see where the potential goes.',
+ ok:'Close to potassium, but not quite there. The small sodium leak and the chloride hold it back.',
+ start:'Close to potassium, but not quite there. The small sodium leak and the chloride hold it back.',
+ rules:[
+  ['Resting potential (mV)',v=>v>-15,'This membrane has lost its rest. For a moment every spike looks like this, when the sodium channels open.'],
+  ['Potassium equilibrium potential (mV)',v=>v>-50,'There is a lot of potassium outside, and the whole cell drifts up with it. A heart would stop.'],
+  ['Reading',v=>/electrode/.test(v),'The membrane follows potassium almost perfectly. Glial cells behave like this.'],
+  ['Extra from the electrogenic pump (mV)',v=>v<-15,'The pump adds a lot here because the membrane is so tight. In most cells it gives only a few millivolts.'],
+  ['Slope against outside potassium (mV per decade)',(v,p,m)=>v<20&&!/electrode/.test(m.Reading),'Potassium has little say in this membrane. The other permeabilities hold the voltage.']]});
+
+M('carrier-transport',{page:'cell_membranes',
+ try:'raise the concentration outside to 100 mmol/L, then switch to the channel and compare.',
+ ok:'Some carriers are busy and some wait, so the flow still answers to more solute. Halfway up the curve is the best place to feel a change.',
+ start:'Some carriers are busy and some wait, so the flow still answers to more solute. Halfway up the curve is the best place to feel a change.',
+ rules:[
+  ['What the curve shows',v=>/straight/.test(v),'A straight line, so twice the solute gives twice the flow. A channel only has to stay open.'],
+  ['Saturation of the carrier (%)',v=>v>90,'Nearly every carrier is loaded. More solute outside changes nothing, only more carriers would.'],
+  ['Saturation of the carrier (%)',v=>v>0&&v<10,'Most carriers wait with empty hands. At this end of the curve they behave much like a channel.'],
+  ['Half-saturating concentration used (mmol/L)',(v,p)=>p.i>=1&&p.m==='Carrier','The inhibitor sits in the binding site, so it takes more solute to win. The top speed has not changed.'],
+  ['Time for one cycle (ms)',v=>v>20,'A slow machine that needs a good part of a second for a few molecules. Cells make up for it with numbers.']]});
+
+M('sodium-pump',{page:'cell_membranes',
+ try:'lower the free energy from ATP to -40 kJ/mol and see if the pump can still turn.',
+ ok:'Pump and leak are in balance, and most of the energy in each ATP is really used. A remarkably good machine.',
+ start:'Pump and leak are in balance, and most of the energy in each ATP is really used. A remarkably good machine.',
+ rules:[
+  ['Can ATP turn the pump?',v=>/^no/.test(v),'One cycle now costs more than one ATP pays. The pump stalls, and could even run backwards and make ATP.'],
+  ['Is the cell in balance?',v=>/faster/.test(v),'Sodium comes in faster than it goes out. The cell will slowly lose its gradients and swell.'],
+  ['Is the cell in balance?',(v,p,m)=>/ahead/.test(v)&&m['Can ATP turn the pump?']==='yes','The pump has little to do. Real pumps slow down when the sodium inside gets scarce.'],
+  ['Contribution to the potential (mV)',v=>v<-10,'The pump pulls the voltage down noticeably. This happens in small, tight cells with many pumps.'],
+  ['Share of the ATP energy used (%)',v=>v<75,'There is plenty of energy to spare in each cycle. A less negative membrane makes the pump’s work easier.']]});
+
+M('cotransport',{page:'cell_membranes',
+ try:'take two sodium ions per solute and compare the ratio with one.',
+ ok:'Sodium runs downhill and pulls the solute uphill. Part of the pull is chemical, and part comes from the voltage.',
+ start:'Sodium runs downhill and pulls the solute uphill. Part of the pull is chemical, and part comes from the voltage.',
+ rules:[
+  ['Solute inside at equilibrium (mmol/L)',v=>typeof v==='string','On paper the solute could pile up beyond any reason. In a real cell it leaks out or gets used long before that.'],
+  ['Concentration ratio that can be reached',(v,p)=>/Chloride/.test(p.k)&&p.s===1,'The inside is negative and pushes chloride back out. One sodium and one chloride together carry no charge, so voltage has no say.'],
+  ['Fraction of the gradient from the voltage (%)',v=>v<5,'The membrane has no voltage to add. Only the difference in sodium does the work.'],
+  ['Driving force on one sodium (mV)',v=>v<70,'The sodium battery is running low. Every transporter that lives on it gets weaker at once.'],
+  ['Concentration ratio that can be reached',(v,p)=>v>1e4&&p.s>1,'An extra sodium ion does not add, it multiplies. The kidney uses this to save the last bit of glucose.']]});
+
+M('membrane-diffusion',{page:'cell_membranes',
+ try:'raise the radius to 20 nm and see how little it slows down.',
+ ok:'Around a square micrometre a second, far slower than in water. Double the size and it hardly cares.',
+ start:'Around a square micrometre a second, far slower than in water. Double the size and it hardly cares.',
+ rules:[
+  ['Saffman and Delbrück length (µm)',(v,p)=>v*1e3<2*p.r,'The object is as large as the length over which the membrane drags on the water. Now size matters, and the famous logarithm is gone.'],
+  ['Twice the radius gives (µm²/s)',(v,p,m)=>p.r>=10&&m['Saffman and Delbrück length (µm)']*1e3>=2*p.r,'Such a big protein, and it is barely slower than a small one. In water the size would have cost it far more.'],
+  ['Mobile fraction (%)',v=>v<=40,'Most of these proteins never move. The cytoskeleton or a raft may be holding them.'],
+  ['Mobile fraction (%)',v=>v===100,'Everything recovers after bleaching. Such a clean sample is more common in a vesicle than in a cell.'],
+  ['Diffusion in the membrane (µm²/s)',v=>v<.3,'A stiff, slow membrane. Cold or a lot of cholesterol could do this.'],
+  ['Diffusion in the membrane (µm²/s)',v=>v>5,'Very fluid, more like an artificial bilayer than a cell. Real membranes are full of obstacles.']]});
+
+M('diffusion-in-the-cytoplasm',{page:'cell_transport',
+ try:'stretch the distance to 1000 µm and then ask yourself how a nerve feeds its far end.',
+ ok:'Quick enough for a cell. Over a short way, diffusion is all you need.',
+ start:'Quick enough for a cell. Over a short way, diffusion is all you need.',
+ rules:[
+  ['Reading',(v,p)=>/too slow/.test(v)&&p.L>=100,'Ten times further takes a hundred times longer. At this distance a cell needs motors or a stream.'],
+  ['Reading',(v,p)=>/too slow/.test(v)&&p.L<100,'The way is short, but this molecule is slow. Its size or the thick surroundings hold it back.'],
+  ['Time to cross a bacterium, 1 µm (ms)',v=>v<2,'Everything meets everything within milliseconds in a bacterium. No wonder it needs no motors.'],
+  ['Radius of the molecule (nm)',v=>v>8,'A real giant, the size of a ribosome or more. The mesh of the cytoplasm would slow it further than this model says.'],
+  ['Radius of the molecule (nm)',v=>v<.8,'Small like a sugar or ATP. These get about so fast that a cell never has to deliver them.']]});
+
+M('diffusion-versus-transport',{page:'cell_transport',
+ try:'shorten the distance to 5 µm and see who wins then.',
+ ok:'The motor wins here. The further you go the larger its lead, because diffusion slows down with the square of the distance.',
+ start:'The motor wins here. The further you go the larger its lead, because diffusion slows down with the square of the distance.',
+ rules:[
+  ['Which is faster?',v=>v==='diffusion','Diffusion gets there first, and it costs nothing. Save your ATP for longer trips.'],
+  ['Time by motor (s)',(v,p,m)=>v>86400&&m['Which is faster?']==='the motor','More than a day on the road, and the motor is still the quicker one. Long nerves live with this.'],
+  ['Time by diffusion (s)',(v,p,m)=>v>3e8,'By diffusion this would take ten years or more. Nobody waits that long for a vesicle.'],
+  ['Distance where they draw level (µm)',v=>v<1,'A slow cargo and a quick motor. Even across a small cell the motor pays off.'],
+  ['ATP used',v=>v>1e6,'Millions of ATP for one delivery. It sounds a lot, but a cell spends that in a fraction of a second.']]});
+
+M('crowding-and-binding',{page:'cell_transport',
+ try:'build an assembly of 12 subunits and see how a small push adds up.',
+ ok:'The crowd makes binding a few times stronger, without touching either partner. It only takes away room.',
+ start:'The crowd makes binding a few times stronger, without touching either partner. It only takes away room.',
+ rules:[
+  ['Volume taken by crowders (%)',v=>v===0,'Plain buffer, no crowd. This is what most test tubes look like, and few cells do.'],
+  ['Binding strengthened by (times)',(v,p)=>p.n>=6&&v>1.5,'Each new subunit profits from the crowd again. A long assembly turns a small push into a huge one.'],
+  ['Binding strengthened by (times)',v=>v>8,'Small crowders around large partners push hardest. Real crowders are softer than these spheres, so expect less.'],
+  ['Binding strengthened by (times)',v=>v<1.4&&v>1,'Hardly any help from this crowd. It is either thin or made of very large particles.'],
+  ['Activity coefficient of one reactant',v=>v>30,'Each partner behaves as if it were many times more concentrated. There is very little room left for it.']]});
+
+M('anomalous-diffusion',{page:'cell_transport',
+ try:'raise the localisation error to 200 nm and watch the exponent come out too low.',
+ ok:'The exponent is below one, so each step partly undoes the last. The particle sits in a crowd and gets pushed back.',
+ start:'The exponent is below one, so each step partly undoes the last. The particle sits in a crowd and gets pushed back.',
+ rules:[
+  ['Error in the exponent',v=>v<-.1,'The exponent comes out far too low, and the blur of your microscope is to blame. Better images would cure it.'],
+  ['Exponent put in',v=>v===1,'This is plain Brownian motion. Every step has forgotten the one before.'],
+  ['Reading',(v,p,m)=>/strongly/.test(v)&&p.a<.5,'The particle keeps coming back to where it was. Something elastic seems to be holding it.'],
+  ['Error in the exponent',(v,p)=>Math.abs(v)>.03&&p.e<=30&&p.m*p.n<8000,'There is a visible error just from the few data. Track more particles, or follow them for longer.'],
+  ['Points per track',v=>v>=1200,'Beautifully long tracks. In a real cell the dye would have bleached long ago.']]});
+
+M('nuclear-transport',{page:'cell_transport',
+ try:'take the import signal away from the 60 kDa cargo and see what happens to it.',
+ ok:'The signal gets this cargo in, and Ran keeps it there. Inside there is more of it than outside.',
+ start:'The signal gets this cargo in, and Ran keeps it there. Inside there is more of it than outside.',
+ rules:[
+  ['Reading',v=>/stays out/.test(v),'Too big for the mesh and no ticket to show. This cargo waits outside until the nucleus dissolves in mitosis.'],
+  ['Reading',v=>/equilibrates/.test(v),'It is small enough to wander through by itself. It ends up equal on both sides, never concentrated.'],
+  ['Reading',v=>/leak undoes/.test(v),'What the receptors bring in slips out again. Import without a good Ran gradient is work for nothing.'],
+  ['Accumulation inside over outside',v=>v>200,'A very steep accumulation. The leak is almost closed, so the Ran gradient can show what it is worth.'],
+  ['Time to fill the nucleus (s)',v=>v>60,'With so few or such slow pores the nucleus needs minutes to fill. Growing cells add pores for this reason.']]});
+
+M('vesicle-traffic',{page:'cell_transport',
+ try:'lower the sorting fidelity to 80 % and count what arrives in the right place.',
+ ok:'The steps are good, and still a share of the cargo ends up wrong. Small mistakes multiply along the way.',
+ start:'The steps are good, and still a share of the cargo ends up wrong. Small mistakes multiply along the way.',
+ rules:[
+  ['Wrongly delivered (%)',v=>v>45,'About half or more goes astray. A pathway like this only works if something fetches the lost cargo back.'],
+  ['Reading',v=>/accurate/.test(v),'Clean enough to do without retrieval. Few real pathways are this careful.'],
+  ['Time to renew the compartment (s)',v=>v<60,'The whole compartment is replaced within a minute. It had better get as much membrane back.'],
+  ['Time to renew the compartment (s)',v=>v>36000,'Hardly any traffic for this much membrane. This compartment stays the same all day.'],
+  ['Cargo molecules per vesicle',v=>v<1,'On average there is less than one cargo in each vesicle. Many of them travel empty.']]});
+
+M('finding-a-small-target',{page:'cell_transport',
+ try:'set the share of time sliding to 95 % and see if more is really better.',
+ ok:'Found quickly. A mix of hopping and sliding beats hopping alone.',
+ start:'Found quickly. A mix of hopping and sliding beats hopping alone.',
+ rules:[
+  ['Reading',v=>/too much/.test(v),'The protein slides so much that it reads the same words again and again. It needs to let go and land elsewhere.'],
+  ['Speedup from sliding (times)',v=>v===1,'No sliding at all, so it has to hit the site directly. This is the plain diffusion limit.'],
+  ['Reading',v=>/^slow/.test(v),'A long search in a large space. Eukaryotes face this, and make thousands of copies.'],
+  ['Speedup from sliding (times)',v=>v>8,'Long slides next to a tiny target give a big gain. In a cell, other proteins on the DNA would get in the way.'],
+  ['Time for one slide (ms)',v=>v>1000,'One slide takes longer than a second. The wander along DNA is diffusion too, so double the way means four times the time.']]});
+
+M('gradient-sensing-limit',{page:'cell_transport',
+ try:'lower the gradient to 0.1 % and then try to save the cell with a longer averaging time.',
+ ok:'The cell can feel this gradient well. Its receptors make more noise than the molecules do.',
+ start:'The cell can feel this gradient well. Its receptors make more noise than the molecules do.',
+ rules:[
+  ['Reading',v=>/below/.test(v),'Too faint for any cell. No clever wiring inside can recover what the counting has lost.'],
+  ['Noise from counting (%)',(v,p,m)=>v>m['Noise from the receptors (%)'],'Now the arriving molecules are the bottleneck. More receptors would not help, only more time or a larger cell.'],
+  ['Noise from the receptors (%)',(v,p)=>v>4&&(p.c>20*p.K||p.c<p.K/20),'Nearly all receptors are full, or nearly all are empty. A receptor tells you most when it is half occupied.'],
+  ['Noise from the receptors (%)',(v,p)=>p.n<=2000,'Few receptors, few votes. Their noise falls with the square root of their number.'],
+  ['Signal over noise',v=>v>1&&v<3,'Just about readable, with no room to spare. Averaging for a little longer would make it safe.'],
+  ['Signal over noise',v=>v>100,'This gradient is impossible to miss. An amoeba would run straight up it.']]});
+
+M('phase-separation',{page:'cell_transport',
+ try:'lower the total concentration below 5 µmol/L and look for the droplets.',
+ ok:'The extra protein sits in droplets, and the concentration outside stays put. A simple way to keep a level constant.',
+ start:'The extra protein sits in droplets, and the concentration outside stays put. A simple way to keep a level constant.',
+ rules:[
+  ['Reading',v=>/below/.test(v),'Everything is dissolved, nothing to see. Add protein until you pass the saturation concentration.'],
+  ['Fraction of the cell that is droplet (%)',v=>v>8,'A good part of the cell is droplet now. It would look more like an emulsion than a cell.'],
+  ['Time for two droplets to fuse (s)',v=>v>5,'They merge very slowly, because so little tension pulls them together. You could film it at leisure.'],
+  ['Time to double the radius by ripening (s)',v=>v<86400,'Ripening is fast here, within a day. Strong tension and a soluble protein make small droplets feed large ones.'],
+  ['Radius of each droplet (µm)',v=>v>0&&v<.12,'These droplets are too small for a normal light microscope. You would see a faint shimmer at best.']]});
+
+M('size-and-shape-limits',{page:'cell_transport',
+ try:'grow the sphere to 200 µm, then switch to the flat sheet and see if it survives.',
+ ok:'There is far more supply than the cell needs. A cell of ordinary size has no trouble at all.',
+ start:'There is far more supply than the cell needs. A cell of ordinary size has no trouble at all.',
+ rules:[
+  ['Reading',v=>/too large/.test(v),'It starves, because its volume has outgrown its surface. Fold it, flatten it or stir it.'],
+  ['Shape',v=>v==='Flat sheet','Flat cells keep every corner close to the outside. Leaves and lungs are built on that idea.'],
+  ['Surface area (µm²)',(v,p)=>p.s==='With microvilli'&&p.f>3,'All those little fingers add surface and hardly any volume. Your gut does this right now.'],
+  ['Surface over volume (per µm)',v=>v>2,'Tiny cells are nearly all surface. This is why bacteria can live so fast.'],
+  ['Supply over demand',v=>v>1&&v<10,'It still works, but the reserve is thin. A little more appetite and this cell is in trouble.']]});
+
+M('single-channel-currents',{page:'cell_channels',
+ try:'bring the membrane potential to -89 mV and look for the steps.',
+ ok:'Clear steps between shut and open. You are watching one single molecule at work.',
+ start:'Clear steps between shut and open. You are watching one single molecule at work.',
+ rules:[
+  ['Single-channel current (pA)',v=>Math.abs(v)<.15,'The channel opens, but almost nothing flows. You sit at its reversal potential, where the pulls cancel.'],
+  ['Can the step be seen?',(v,p,m)=>/^no/.test(v)&&Math.abs(m['Single-channel current (pA)'])>=.15,'The noise hides the step. A better seal or a stronger driving force would bring it back.'],
+  ['Single-channel current (pA)',v=>v<=-.15,'The steps point down, so positive charge flows into the cell. You are below the reversal potential.'],
+  ['Open probability asked for',v=>v===1,'This channel never shuts, so there is no step to measure. Give it a little rest.'],
+  ['Open probability measured',(v,p)=>p.P<1&&Math.abs(v-p.P)>.1,'The measured open probability is off, because the record is too short. Collect more openings.']]});
+
+M('channel-noise-analysis',{page:'cell_channels',
+ try:'leave only 10 channels, raise the noise to 5 pA, average just 5 sweeps and see if the fit still finds them.',
+ ok:'The parabola gives back both numbers, and nobody ever saw a single channel. Noise can be very informative.',
+ start:'The parabola gives back both numbers, and nobody ever saw a single channel. Noise can be very informative.',
+ rules:[
+  ['Verdict',v=>/too noisy/.test(v),'The count is off by more than a third. Average more sweeps before you believe it.'],
+  ['Error in the channel count (%)',(v,p,m)=>Math.abs(v)>5&&/recovers/.test(m.Verdict),'The fit is several percent off, which is normal for an experiment. More sweeps will tighten it.'],
+  ['Error in the channel count (%)',v=>Math.abs(v)<.5,'Almost exactly right. In real patches the channels are never this well behaved.'],
+  ['Largest mean current (pA)',v=>v>5000,'A huge current for one pipette. In a real recording the series resistance would spoil the voltage here.'],
+  ['Channels put in',v=>v<=50,'So few channels give a rough, jumpy current. You might even see them one by one.']]});
+
+M('dwell-times',{page:'cell_channels',
+ try:'give half of the shut times a second state and look for a second hump.',
+ ok:'One hump in each histogram, so one open and one shut state. The channel has no memory of how long it has waited.',
+ start:'One hump in each histogram, so one open and one shut state. The channel has no memory of how long it has waited.',
+ rules:[
+  ['Shape of the shut-time histogram',(v,p)=>/two/.test(v)&&p.D>5*p.c,'Two humps in the shut times, so there are two ways to be shut. You have found a hidden state.'],
+  ['Shape of the shut-time histogram',(v,p)=>/two/.test(v)&&p.D<=5*p.c,'There is a second shut state, but its times lie too close to the first. The two humps blur into one.'],
+  ['Bias from missed events (%)',v=>v>15,'You miss the short openings, so the average looks too long. A faster filter would catch them.'],
+  ['Openings kept',v=>v>=8000,'Thousands of openings make a very smooth histogram. Someone was patient, or had a good seal.'],
+  ['Open probability',v=>v>.8,'The channel is open most of the time. Now the rare closings carry the information.']]});
+
+M('voltage-gating',{page:'cell_channels',
+ try:'raise the gating charges to 12 and see how sudden the switch becomes.',
+ ok:'A few millivolts change the opening e-fold. That is what a handful of moving charges buys.',
+ start:'A few millivolts change the opening e-fold. That is what a handful of moving charges buys.',
+ rules:[
+  ['Voltage for an e-fold change (mV)',v=>v<2.5,'Almost a light switch. A whole potassium channel really moves twelve or thirteen charges.'],
+  ['Reading',v=>/shallow/.test(v),'A lazy sensor that opens over a wide range. Such a channel could never make a sharp threshold.'],
+  ['Open probability at this voltage',v=>v<.01,'The channels are nearly all shut. Move the membrane closer to the half-activation voltage.'],
+  ['Open probability at this voltage',v=>v>.98,'Everything is open already. More voltage only changes the driving force now.'],
+  ['Current now (pA)',(v,p)=>Math.abs(p.V-p.E)<5,'The channels may be open, but the current is close to nothing. You sit next to the reversal potential.']]});
+
+M('selectivity',{page:'cell_channels',
+ try:'raise the sodium permeability to 0.1 and see how far the reversal potential moves.',
+ ok:'The channel prefers potassium by far, and still its reversal potential slips a little. Even a tiny sodium leak counts.',
+ start:'The channel prefers potassium by far, and still its reversal potential slips a little. Even a tiny sodium leak counts.',
+ rules:[
+  ['Channel',v=>v==='Chloride channel','Now a negative ion carries the current. Its reversal potential sits close to rest, so this channel calms a cell.'],
+  ['Channel',v=>v==='Non-selective cation','This channel takes any cation that comes along. It settles in the middle, as the receptor at a muscle does.'],
+  ['Selectivity',(v,p)=>/sodium/.test(v)&&p.c==='Sodium channel','The channel sits near the sodium potential. Open it and the cell shoots up.'],
+  ['Selectivity',(v,p)=>!/sodium/.test(v)&&p.c==='Sodium channel','A sodium channel that lets potassium slip through. Its reversal potential falls well short of the sodium one.'],
+  ['Selectivity',(v,p)=>!/potassium/.test(v)&&p.c==='Potassium channel','It still likes potassium more, but not enough. The reversal potential has moved a long way.'],
+  ['Distance from the potassium potential (mV)',(v,p)=>p.c==='Potassium channel'&&v<1,'As good as a perfect potassium electrode. Few real channels are this strict.']]});
+
+M('rectification',{page:'cell_channels',
+ try:'take the blocker almost away and see if the channel still prefers one direction.',
+ ok:'Current goes in easily and hardly comes out. The plug sits on the inside and the voltage pushes it into place.',
+ start:'Current goes in easily and hardly comes out. The plug sits on the inside and the voltage pushes it into place.',
+ rules:[
+  ['Voltage of half block (mV)',v=>typeof v==='string','No voltage a cell can reach would half block this channel. The blocker hardly feels the field, or its amount is far off.'],
+  ['Rectification ratio',v=>v>100,'An almost perfect one-way valve. Polyamines, with their many charges, do this in the heart.'],
+  ['Reading',(v,p,m)=>/both ways/.test(v)&&m['Blocked fraction at −120 mV (%)']<=60,'Current flows both ways, so there is little rectification. The blocker is too weak, too rare or too shallow.'],
+  ['Blocked fraction at −120 mV (%)',v=>v>60,'Even a strongly negative membrane cannot throw the blocker out. This channel stays shut most of the time.'],
+  ['Effective valence of the block',v=>v<.4,'The block barely depends on voltage. The blocker does not go deep into the field.']]});
+
+M('ligand-gating',{page:'cell_channels',
+ try:'raise the desensitisation rate to 200 per second and watch the current collapse.',
+ ok:'The current jumps up and then fades, although the transmitter is still there. The channels have gone to sleep.',
+ start:'The current jumps up and then fades, although the transmitter is still there. The channels have gone to sleep.',
+ rules:[
+  ['Reading',v=>/maintained/.test(v),'The response holds as long as the pulse does. This channel does not tire.'],
+  ['Occupancy',v=>v<.05,'Too little transmitter to wake many channels. The steep curve makes small doses almost silent.'],
+  ['Occupancy',v=>v>.95,'The receptors are full. In a synapse the first short pulse does just this.'],
+  ['Steady current / peak',(v,p,m)=>v<.03&&/fades/.test(m.Reading),'Almost nothing is left at the end. The channel would need a long rest before the next pulse.'],
+  ['Hill coefficient',v=>v>=4,'Very steep, as if four sites worked hand in hand. Between silence and full current there is hardly any middle.']]});
+
+M('channel-block',{page:'cell_channels',
+ try:'choose the use-dependent block and raise the stimulus rate to 100 Hz.',
+ ok:'The block changes with voltage, so the blocker must sit inside the field. That tells you where to look for its site.',
+ start:'The block changes with voltage, so the blocker must sit inside the field. That tells you where to look for its site.',
+ rules:[
+  ['Kind of block',(v,p,m)=>/Use/.test(v)&&m['Current left after 20 pulses (%)']<80,'The more the channel works, the more it gets blocked. A local anaesthetic silences busy nerves first.'],
+  ['Kind of block',(v,p,m)=>/Use/.test(v)&&m['Current left after 20 pulses (%)']>=80,'With so much rest between the pulses the blocker falls off again. Drive the channel faster to see it build up.'],
+  ['Reading',v=>/same at every/.test(v),'Voltage makes no difference to this block. The blocker sits outside the field, or carries no charge.'],
+  ['Current left (%)',v=>v<5,'Hardly any current is left. This dose has silenced the channel.'],
+  ['Current left (%)',(v,p)=>v>95&&!/Use/.test(p.m),'The channel does not even notice this dose. Add more, or change the voltage.']]});
+
+M('patch-clamp-recording',{page:'cell_channels',
+ try:'spoil the seal down to 0.1 GΩ and see how much noise comes in.',
+ ok:'The channel stands well clear of the noise. A tight seal and a sensible filter are all it takes.',
+ start:'The channel stands well clear of the noise. A tight seal and a sensible filter are all it takes.',
+ rules:[
+  ['Seal resistance (GΩ)',v=>v<.5,'This is no gigaseal. Noise leaks in around the glass, so push gently and suck a little more.'],
+  ['Verdict',(v,p,m)=>/not good/.test(v)&&p.B>10,'You keep too much bandwidth, and the noise comes along with it. Filter harder and the channel will show.'],
+  ['Verdict',(v,p,m)=>/not good/.test(v)&&p.B<=10&&p.R>=.5,'The channel is too small for this set-up. A shorter, better coated pipette would cut the noise.'],
+  ['Rise time of the filter (µs)',v=>v>600,'Very quiet, but also very slow. Openings shorter than the filter will simply be missing.'],
+  ['Charging time of the cell (µs)',v=>v>800,'The cell needs about a millisecond to follow your command. Fast sodium currents would be over before that.']]});
+
+M('whole-cell-currents',{page:'cell_channels',
+ try:'cut the channel density to 5 per µm² and see if a spike could still start.',
+ ok:'There are enough channels here for a spike. They still cover only a tiny part of the surface.',
+ start:'There are enough channels here for a spike. They still cover only a tiny part of the surface.',
+ rules:[
+  ['Reading',v=>/too few/.test(v),'Not enough channels for a spike. This membrane would only pass on what it is given.'],
+  ['Open probability here',(v,p,m)=>v<.02&&/^enough/.test(m.Reading),'The channels are there, but shut. At this voltage the cell is quiet.'],
+  ['Current (pA)',v=>Math.abs(v)>2e5,'Hundreds of nanoamperes, too much for a normal amplifier. Pick a smaller cell or block some channels.'],
+  ['Current (pA)',v=>v>0,'The current runs outward now. You are above the reversal potential.'],
+  ['Conductance density (mS/cm²)',v=>v>=110,'As dense as in the squid axon or denser. This membrane is made for fast spikes.']]});
+
+M('membrane-time-constant',{page:'cell_excitability',
+ try:'open twenty times more leak channels and watch both the speed and the size of the response.',
+ ok:'The voltage creeps up along an exponential. The membrane needs a moment, because its capacitor has to fill first.',
+ start:'The voltage creeps up along an exponential. The membrane needs a moment, because its capacitor has to fill first.',
+ rules:[
+  ['Is the membrane still passive?',v=>/^no/.test(v),'In a real cell the channels would have opened long before this. Inject less current if you want a passive answer.'],
+  ['Time constant (ms)',(v,p,m)=>p.l>=5&&m['Is the membrane still passive?']==='yes'&&v<10,'All those leaks make the cell quick but deaf. Inhibition can work like this without moving the voltage.'],
+  ['Time constant (ms)',v=>v>40,'A very tight membrane that remembers inputs for a long time. Two signals tens of milliseconds apart will still add up.'],
+  ['Time constant (ms)',v=>v<1,'Quick as a flash. Cells that time sounds have membranes like this one.'],
+  ['Input resistance (MΩ)',v=>v>1000,'More than a gigaohm, so a few picoamperes move this cell. Small neurons are easy to excite.']]});
+
+M('cable-and-length-constant',{page:'cell_excitability',
+ try:'thin the cable down to 0.1 µm and see what still arrives.',
+ ok:'The signal fades with distance, by the same factor for each length constant. A synapse far out has to shout.',
+ start:'The signal fades with distance, by the same factor for each length constant. A synapse far out has to shout.',
+ rules:[
+  ['Attenuation (times)',v=>typeof v==='string','You are asking about a point beyond the end of the cable. Move closer or make the cable longer.'],
+  ['Potential at the input (mV)',v=>v>100,'So much voltage at the input would open every channel there. Take less current to stay with the passive cable.'],
+  ['Attenuation (times)',v=>v>20,'Next to nothing arrives here. Without active channels this distance is hopeless.'],
+  ['Length of the cable in length constants',v=>v<.5,'The whole cable moves up and down as one. For the cell it is almost a single point.'],
+  ['Length constant (µm)',v=>v>2000,'Millimetres without help, thanks to a thick or tight cable. The squid chose the thick way.']]});
+
+M('action-potential',{page:'cell_excitability',
+ try:'lower the sodium conductance to 30 and see what is left of the spike.',
+ ok:'A clean spike of about a hundred millivolts. Sodium opens first, potassium follows and brings it back down.',
+ start:'A clean spike of about a hundred millivolts. Sodium opens first, potassium follows and brings it back down.',
+ rules:[
+  ['Did it fire?',v=>/only charged/.test(v),'It goes up, but this is no spike. You are only filling the capacitor with a lot of current.'],
+  ['Did it fire?',(v,p)=>v==='no'&&p.N<80,'Too little sodium conductance to catch fire. This is a nerve under a local anaesthetic.'],
+  ['Did it fire?',(v,p)=>v==='no'&&p.N>=80,'The push was too weak or too short. Below threshold the membrane just sinks back.'],
+  ['Width at half height (ms)',(v,p,m)=>/^yes/.test(m['Did it fire?'])&&(typeof v==='string'||v>4),'The spike drags on, because potassium is too weak to end it. Some drugs do this to the heart.'],
+  ['Largest sodium conductance (mS/cm²)',(v,p,m)=>v>55&&/^yes/.test(m['Did it fire?']),'A great burst of sodium conductance. The rise is as steep as it gets.'],
+  ['Peak above rest (mV)',(v,p,m)=>v<90&&/^yes/.test(m['Did it fire?']),'It fires, but the peak is low. Either sodium is weak or potassium comes in too strong.']]});
+
+M('threshold-and-refractory',{page:'cell_excitability',
+ try:'widen the gap to 25 ms and see if the second stimulus gets through.',
+ ok:'Two stimuli and two spikes. The sodium channels had time to recover in between.',
+ start:'The second push came too early. The sodium channels are still locked and need a few more milliseconds.',
+ rules:[
+  ['Reading',v=>/^only one spike/.test(v),'The second push came too early. The sodium channels are still locked and need a few more milliseconds.'],
+  ['Reading',v=>/^nothing/.test(v),'Neither push reached the threshold. All or nothing, and this time it is nothing.'],
+  ['Reading',v=>/^only the second/.test(v),'Only the second push did it. The first one was too weak to count.'],
+  ['Reading',v=>/^several/.test(v),'A long stimulus makes the axon fire again and again. That is no longer a test of the refractory period.'],
+  ['Reading',v=>/too weak|after the time/.test(v),'The second stimulus tells you nothing this time. Make it stronger, or bring it into the time you watch.'],
+  ['Threshold for this stimulus (µA/cm²)',v=>v>40,'A very short pulse needs a very strong current. What counts is the charge it delivers.']]});
+
+M('ionic-currents-in-the-spike',{page:'cell_excitability',
+ try:'step to 120 mV and look at the direction of the sodium current.',
+ ok:'First a quick dip from sodium, then a slow rise from potassium. Two currents in one trace, and only the clamp can part them.',
+ start:'First a quick dip from sodium, then a slow rise from potassium. Two currents in one trace, and only the clamp can part them.',
+ rules:[
+  ['Reading',v=>/^both/.test(v),'Both channels are blocked, so nothing is left but a flat line. A good control to do.'],
+  ['Reading',v=>/only the potassium/.test(v),'Sodium is gone, as with the poison of a pufferfish. What you see now is pure potassium current.'],
+  ['Reading',v=>/only the sodium/.test(v),'Potassium is out of the way, so you can watch sodium switch itself off. The voltage has not moved at all.'],
+  ['Reading',v=>/beyond/.test(v),'Now even sodium flows outward, because you are above its equilibrium potential. The point where it flips tells you that potential.'],
+  ['Reading',v=>/too small/.test(v),'This step hardly wakes the channels. Go to 30 mV or more above rest.'],
+  ['Peak sodium current (µA/cm²)',(v,p)=>p.h>=10&&Math.abs(v)<600&&p.V>=30&&p.V<=100&&p.n<30,'You held the membrane too high before the step, and most sodium channels were already inactivated. Hold lower and they come back.']]});
+
+M('propagation-speed',{page:'cell_excitability',
+ try:'shrink the fibre to 10 µm and wrap it in myelin, then unwrap it again.',
+ ok:'A fast fibre, bought with sheer thickness or with myelin. The current ahead of the spike sets the pace.',
+ start:'A fast fibre, bought with sheer thickness or with myelin. The current ahead of the spike sets the pace.',
+ rules:[
+  ['Reading',v=>/too thick/.test(v),'Nature does not wrap fibres this thick. Go below 25 µm to see what myelin can do.'],
+  ['Conduction velocity (m/s)',(v,p)=>p.m==='Myelinated'&&p.d>=5&&p.d<=25,'Myelin lets the spike jump from node to node. A thin fibre now keeps up with a giant one.'],
+  ['Conduction velocity (m/s)',(v,p)=>v<10&&p.m==='Unmyelinated','A slow walker without its myelin. Dull pain travels along thin bare fibres, which is why it comes late.'],
+  ['Temperature factor',v=>v<.7,'Cold slows the gates, and the spike with them. Numb fingers know this.'],
+  ['Conduction velocity (m/s)',v=>v>150,'Faster than any nerve we know. Real fibres have ion channels that cannot keep up with this.']]});
+
+M('repetitive-firing',{page:'cell_excitability',
+ try:'raise the slow potassium conductance to 2 and the current to 25, then compare the first and the last interval.',
+ ok:'A steady train of spikes. The current sets the rate, and the refractory period sets the limit.',
+ start:'A steady train of spikes. The current sets the rate, and the refractory period sets the limit.',
+ rules:[
+  ['Reading',v=>/^no repetitive/.test(v),'No train at all. This axon needs a certain current before it will repeat itself.'],
+  ['Reading',v=>/^one spike/.test(v),'One spike and then silence. Either the current is too small or the slow potassium holds the cell down.'],
+  ['Reading',v=>/slows down/.test(v),'The train slows as it goes, because each spike leaves a little potassium current behind. Your own nerves do this to a steady touch.'],
+  ['Mean firing rate (Hz)',v=>v>100,'Close to the top speed for this axon. The sodium channels barely recover between two spikes.'],
+  ['Adaptation (%)',(v,p,m)=>p.a===0&&m['Mean firing rate (Hz)']>0,'Without the slow current every interval is the same. This neuron reports a steady input as steady.']]});
+
+M('synaptic-transmission',{page:'cell_excitability',
+ try:'lower the release probability to 0.1 and count the failures.',
+ ok:'The responses come in steps of one vesicle. From their scatter alone you can tell the size of a step.',
+ start:'The responses come in steps of one vesicle. From their scatter alone you can tell the size of a step.',
+ rules:[
+  ['Quantum from the variance (pA)',v=>/no scatter/.test(v),'Every site releases every time, so there is no scatter to learn from. Lower the release probability a little.'],
+  ['Quantum from the variance (pA)',v=>/lost/.test(v),'The noise has swallowed the quanta. Record more quietly or run more trials.'],
+  ['Failures expected (%)',v=>v>40,'Many stimuli bring no answer at all. This is just how the quantum was discovered.'],
+  ['Last response in the train / first',v=>v<.4,'The synapse runs dry during the train. It has more stimuli than ready vesicles.'],
+  ['Release sites from the statistics',(v,p)=>typeof v==='number'&&Math.abs(v/p.n-1)>.5,'The estimate of the sites is far off. Statistics like these need many more trials.'],
+  ['Failures expected (%)',v=>v<.01,'So many sites that it never fails. The connection from nerve to muscle is built like this.']]});
+
+M('calcium-signalling',{page:'cell_excitability',
+ try:'shrink the compartment to 0.02 µm³, about the size of a small spine, and see what the same current does.',
+ ok:'Only a tiny part of the calcium stays free, and that is enough for a signal. The buffer takes the rest.',
+ start:'Only a tiny part of the calcium stays free, and that is enough for a signal. The buffer takes the rest.',
+ rules:[
+  ['Is the buffer full?',v=>/runs away/.test(v),'The buffer is full, and calcium shoots up. A small space or a long opening does this quickly.'],
+  ['Is the buffer full?',(v,p,m)=>/half/.test(v)&&m['Rise in free calcium (nmol/L)']>=10,'More than half of the buffer is taken. From here on each extra ion counts more than the last.'],
+  ['Rise in free calcium (nmol/L)',v=>v<10,'Hardly a ripple above rest. This cell is too large or too well buffered for one channel.'],
+  ['Decay time constant (ms)',(v,p,m)=>v>500&&m['Is the buffer full?']==='no','All this buffer holds calcium for a long time, so the signal fades slowly. A strong buffer gives small but long signals.'],
+  ['Reading',v=>/modest/.test(v),'This far from the channel you miss the hot spot. The release machinery sits much closer.']]});
+
+M('pacemaker-rhythm',{page:'cell_excitability',
+ try:'raise the vagal slowing to 40 %, and then to 60 %.',
+ ok:'It beats all by itself. After each spike the slow potassium fades, and the inward current takes over again.',
+ start:'It beats all by itself. After each spike the slow potassium fades, and the inward current takes over again.',
+ rules:[
+  ['Reading',(v,p)=>/quiet/.test(v)&&p.v>0,'The vagus has silenced the cell completely. In a body another pacemaker would soon step in.'],
+  ['Reading',(v,p)=>/quiet/.test(v)&&p.v===0,'There is too little push to reach threshold. This cell needs more inward current or less potassium.'],
+  ['Reading',v=>/without a pause/.test(v),'It fires on and on with no break. A heart like this would only tremble.'],
+  ['Rate (beats per minute)',(v,p)=>v>0&&p.v>=15,'The vagus has slowed the beat, and the spikes look the same as before. Only the wait between them has grown.'],
+  ['Rate (beats per minute)',v=>v>120,'A racing heart. Adrenaline gives you this by raising the inward current.'],
+  ['Reading',v=>/too slow/.test(v),'It is so slow that you see too few beats to count. Watch for a longer time.']]});
+
+M('filament-polymerisation',{page:'cell_cytoskeleton',
+ try:'lower the free subunits to 0.3 µmol/L and compare the two ends.',
+ ok:'Both ends grow, but one is much quicker. That is why a cell plants the fast end against its membrane.',
+ start:'Both ends grow, but one is much quicker. That is why a cell plants the fast end against its membrane.',
+ rules:[
+  ['Reading',v=>/dissolve/.test(v),'Below the critical concentration the filaments fall apart. The cell keeps many subunits hidden for this reason.'],
+  ['Net rate at the slow end (subunits/s)',(v,p,m)=>v<0&&m['Net rate at the fast end (subunits/s)']>0,'One end grows while the other shrinks. You are between the two critical concentrations.'],
+  ['Growth at the fast end (µm/min)',v=>v>15,'This end shoots forward at more than fifteen micrometres a minute. A keratocyte crawls about that fast.'],
+  ['Length of each filament at steady state (µm)',v=>v>1,'A few long filaments share all the subunits. More seeds would give shorter ones.'],
+  ['Net rate at the slow end (subunits/s)',(v,p,m)=>v>m['Net rate at the fast end (subunits/s)']&&v>0,'You have turned the filament round, the slow end is now the quick one. Check which constants you changed.']]});
+
+M('dynamic-instability',{page:'cell_cytoskeleton',
+ try:'raise the rescue rate to 5 and the growth rate to 10, and see if the lengths still settle.',
+ ok:'They grow, collapse and start again, and the average length stays put. Searching the cell at random works surprisingly well.',
+ start:'They grow, collapse and start again, and the average length stays put. Searching the cell at random works surprisingly well.',
+ rules:[
+  ['Behaviour',v=>/unbounded/.test(v),'Growth wins now, so these microtubules get longer for ever. In a cell they would hit the edge and bend.'],
+  ['Predicted mean length (µm)',(v,p,m)=>typeof v==='number'&&m['Mean length (µm)']<.6*v,'They have not had time to reach their final length. Watch for longer and the mean will catch up.'],
+  ['Mean time before a catastrophe (min)',v=>v<.5,'Collapse after collapse. In mitosis the cell does this on purpose to search faster.'],
+  ['Mean time before a catastrophe (min)',(v,p,m)=>v>10&&/^bounded/.test(m.Behaviour),'Very calm microtubules that rarely collapse. Taxol does something like this, and dividing cells do not survive it.'],
+  ['Microtubules that vanished at least once (%)',v=>v<60,'Many of these have never been back to zero. You are still looking at the first round of growth.']]});
+
+M('treadmilling',{page:'cell_cytoskeleton',
+ try:'raise the free subunits to 1 µmol/L and watch the treadmill stop.',
+ ok:'Subunits step on at one end and off at the other. The filament walks on the spot.',
+ start:'Subunits step on at one end and off at the other. The filament walks on the spot.',
+ rules:[
+  ['Reading',v=>/both ends grow/.test(v),'Too many free subunits, so both ends grow. The treadmill needs a concentration between the two critical ones.'],
+  ['Reading',v=>/both ends shrink/.test(v),'Not enough subunits, so the filament melts from both ends. Add a little more.'],
+  ['Reading',v=>/other way/.test(v),'The treadmill runs backwards with these constants. The end you call slow has become the growing one.'],
+  ['Net change in length (subunits/s)',(v,p,m)=>/treadmills/.test(m.Reading)&&Math.abs(v)<.1,'Gain and loss are equal, so the length really stays the same. A cell settles here by itself.'],
+  ['Speed a subunit travels (µm/min)',v=>v>.4,'Quite a pace for bare actin. In a cell it takes helpers such as cofilin to go this fast.']]});
+
+M('polymerisation-force',{page:'cell_cytoskeleton',
+ try:'raise the load to 6 pN and see if a single filament can hold it.',
+ ok:'It keeps growing against the load, using nothing but heat and free subunits. One filament pushes about as hard as a motor pulls.',
+ start:'It keeps growing against the load, using nothing but heat and free subunits. One filament pushes about as hard as a motor pulls.',
+ rules:[
+  ['Reading',v=>/too few subunits/.test(v),'With so few subunits the filament shrinks. It has nothing to push with.'],
+  ['Reading',v=>/stalled/.test(v),'Stalled. One filament cannot lift this load, but a team of them can.'],
+  ['Fraction of the available free energy used (%)',v=>v>70,'It works close to its limit, efficient but very slow. A little more load and it stops.'],
+  ['Fraction of the available free energy used (%)',v=>v===0,'There is nothing to push against, so it does no work. Give it a load.'],
+  ['Stall force of one filament (pN)',(v,p)=>v>20&&p.d<2,'Such small steps need a huge force to stop them. Each subunit gives the same energy over a shorter way.']]});
+
+M('motor-force-velocity',{page:'cell_cytoskeleton',
+ try:'lower the ATP to 20 µmol/L and see if it slows the motor or weakens it.',
+ ok:'It walks steadily against the load, one step for one ATP. More load slows it in a straight line.',
+ start:'It walks steadily against the load, one step for one ATP. More load slows it in a straight line.',
+ rules:[
+  ['Reading',v=>/stalled/.test(v),'The motor has met its match and stands still. A cell would send a second one to help.'],
+  ['Reading',v=>/no real motor/.test(v),'One step here costs more than an ATP can pay. Take a shorter step or a lighter load.'],
+  ['Saturation by ATP',v=>v<.5,'The motor waits for ATP more than it walks. Biophysicists use this trick to see single steps.'],
+  ['Speed under this load (nm/s)',(v,p)=>p.F===0,'No load, top speed, no work done. It is a runner without a rucksack.'],
+  ['Share of the ATP energy used (%)',v=>v>50,'More than half of the ATP goes into useful work. Hardly any engine that people build does as well.'],
+  ['Motor',v=>v==='Myosin V','A walker with very long steps and a weaker pull. It strides along actin from one turn of the helix to the next.'],
+  ['Motor',v=>v==='Dynein','Dynein goes the other way on the microtubule, back towards the middle of the cell. Alone it is not very strong.']]});
+
+M('motor-stepping',{page:'cell_cytoskeleton',
+ try:'raise the noise to 10 nm and try to find the steps by eye.',
+ ok:'A staircase of equal steps at random times. The scatter of the waiting times betrays the hidden stages.',
+ start:'A staircase of equal steps at random times. The scatter of the waiting times betrays the hidden stages.',
+ rules:[
+  ['Step size over noise',v=>v<1.5,'The steps drown in the noise. Average the position for longer or hold the bead more firmly.'],
+  ['Hidden steps put in',v=>v===1,'One slow event per step, so the waiting times are as random as they can be. The randomness sits near one.'],
+  ['Hidden steps put in',v=>v>=5,'Many hidden stages make the motor tick almost like a clock. Randomness goes down as order goes up.'],
+  ['Randomness parameter',(v,p)=>p.n<40,'With so few steps the randomness is only a rough guess. Record a longer run.'],
+  ['Distance travelled (nm)',(v,p)=>p.b>=15,'It stumbles back quite often. A motor close to its stall force looks like this.']]});
+
+M('many-motors',{page:'cell_cytoskeleton',
+ try:'put three motors on the other side and see who wins.',
+ ok:'Together they carry the cargo much further than one could. When one lets go, the others hold on.',
+ start:'Together they carry the cargo much further than one could. When one lets go, the others hold on.',
+ rules:[
+  ['Reading',v=>/cancel/.test(v),'A tug of war with no winner. One motor more on either side would decide it.'],
+  ['Reading',v=>/backward team/.test(v),'The other team wins, and the cargo goes backwards. Cells steer their cargo by changing the teams.'],
+  ['Reading',v=>/forward team/.test(v),'The forward team wins, but it has to drag the others along. That costs speed and motors.'],
+  ['Reading',v=>/stalled/.test(v),'The load is too heavy for this team. Add motors until each carries less than its stall force.'],
+  ['Run length (µm)',(v,p)=>p.m===0&&(typeof v==='string'||v>1000),'This team would never let go before the end of the track. Real teams are smaller, or bind less often.'],
+  ['Motors pulling forwards',(v,p)=>v===1&&p.m===0,'A lonely motor. When it lets go, the cargo is lost, usually after about a micrometre.']]});
+
+M('muscle-contraction',{page:'cell_cytoskeleton',
+ try:'raise the load to 0.8 of the maximum and see what it does to the power.',
+ ok:'The filaments overlap well, so the muscle pulls hard. A lighter load moves faster, a heavier one slower.',
+ start:'The filaments overlap well, so the muscle pulls hard. A lighter load moves faster, a heavier one slower.',
+ rules:[
+  ['Reading',v=>/no overlap/.test(v),'The filaments do not overlap, so there is nothing to grab. No force, however hard you try.'],
+  ['Overlap of the filaments',(v,p)=>v>0&&v<=.8&&p.L>2.2,'Stretched too far, so only some of the heads can reach. This is why you warm up in the middle of the range.'],
+  ['Overlap of the filaments',(v,p)=>v>0&&v<=.95&&p.L<2.1,'Too short, and the thin filaments get in each other’s way. The force falls off quickly from here.'],
+  ['Shortening speed (lengths/s)',(v,p)=>p.F===1,'The load is as strong as the muscle. It pulls with all its force and does not move.'],
+  ['Power (W)',(v,p,m)=>p.F<.05&&m['Overlap of the filaments']>0,'Very fast but with almost no load, so there is hardly any power. Like pedalling without a chain.'],
+  ['Power (W)',(v,p,m)=>typeof m['Load giving the most power']==='number'&&v<.6*m['Highest power (W)']&&p.F>.65&&p.F<1,'Strong but slow. A cyclist would shift down at this point.']]});
+
+M('cilia-and-swimming',{page:'cell_cytoskeleton',
+ try:'raise the viscosity to 1000 mPa·s, as in thick syrup, and compare the power.',
+ ok:'It stops the moment it stops pushing. In this world only the shape of the stroke counts, not its speed.',
+ start:'It stops the moment it stops pushing. In this world only the shape of the stroke counts, not its speed.',
+ rules:[
+  ['Reading',v=>/begins to matter/.test(v),'Big and fast enough to glide a little. The tricks of a bacterium and the tricks of a fish both work here.'],
+  ['Distance coasted (nm)',v=>v>100,'It coasts a little after the last stroke. Compared with its own size that is still nothing.'],
+  ['Drag along the flagellum (pN)',(v,p,m)=>v>m['Drag force (pN)'],'The tail costs more than the body. Long flagella need a good reason.'],
+  ['Power to swim (aW)',(v,p)=>p.e>=300,'Like swimming in honey. The power grows as the liquid gets thicker, or the swimmer slows down.'],
+  ['Speed in body lengths per second',v=>v>50,'More than fifty body lengths each second. No fish comes close to that.']]});
+
+M('spindle-forces',{page:'cell_cytoskeleton',
+ try:'raise the viscosity to 5000 mPa·s and see if the drag ever becomes a problem.',
+ ok:'The chromosome is light work for the spindle. Something else must decide how fast it moves.',
+ start:'The chromosome is light work for the spindle. Something else must decide how fast it moves.',
+ rules:[
+  ['Force available over drag (times)',v=>v<1,'The microtubules cannot pull this chromosome through. Such thick cytoplasm would stop mitosis.'],
+  ['Force available over drag (times)',v=>v>=1&&v<=100,'Now the drag begins to count. A real chromosome never has to work this hard.'],
+  ['Stretch of the spindle (µm)',v=>v>5,'So much force on such a soft spindle would tear it out of shape. A real one is stiffer or pulls more gently.'],
+  ['Force available at the kinetochore (pN)',(v,p,m)=>p.n<=2&&m['Force available over drag (times)']>100,'Yeast manages with one microtubule per chromosome, and it still has force to spare.']]});
+
+M('membrane-tension',{page:'cell_mechanics',
+ try:'raise the tension to 1000 µN/m and see how thin the tube becomes.',
+ ok:'A few piconewtons are enough to pull a tube out of this membrane. A handful of motors can do that.',
+ start:'A few piconewtons are enough to pull a tube out of this membrane. A handful of motors can do that.',
+ rules:[
+  ['Reading',v=>/burst/.test(v),'This tension tears the bilayer. It can stretch by a few percent and no more.'],
+  ['Force at the chosen radius (pN)',(v,p,m)=>p.r>0&&v>1.3*m['Force to hold a tube (pN)'],'You ask for a radius the tube does not like, so it costs extra force. Left alone it would slide back to its natural size.'],
+  ['Natural radius of that tube (nm)',(v,p)=>v>120&&p.r===0,'Hardly any tension, so the tube is wide and soft. It would wobble under the microscope.'],
+  ['Natural radius of that tube (nm)',(v,p,m)=>v<8&&/can hold/.test(m.Reading),'Thinner than twenty nanometres across. That is nearly as narrow as a membrane can be bent.'],
+  ['Bending modulus (kT)',v=>v>=60,'A stiff membrane, perhaps full of cholesterol. Thermal ripples are nearly ironed out.']]});
+
+M('micropipette-aspiration',{page:'cell_mechanics',
+ try:'widen the pipette to 4 µm and raise the suction until the cell gives up.',
+ ok:'A small tongue of membrane goes in and stops. Its length tells you how stiff the surface is.',
+ start:'A small tongue of membrane goes in and stops. Its length tells you how stiff the surface is.',
+ rules:[
+  ['Reading',v=>/bursts/.test(v),'Too much suction, the cell has popped. That number is useful too, it is the strength of the membrane.'],
+  ['Reading',v=>/not overcome/.test(v),'Nothing moves yet. The cell already pulls harder on its surface than you do.'],
+  ['Reading',v=>/past a hemisphere/.test(v),'The tongue is longer than the pipette is wide. From here on many real cells just flow in.'],
+  ['Tension in the membrane (mN/m)',(v,p,m)=>v>.7*p.b&&!/bursts/.test(m.Reading),'You are close to the burst tension. Hold it here for a minute and the cell may still break.'],
+  ['Pressure that would burst it (Pa)',(v,p)=>p.Rp<1,'A narrow pipette needs a lot of suction for the same tension. Laplace is not on your side here.']]});
+
+M('cortical-tension',{page:'cell_mechanics',
+ try:'raise the adhesion energy to 800 µJ/m² and watch the cell flatten.',
+ ok:'A thin skin of actin keeps this cell round. The pressure it makes inside is tiny next to that in a plant cell.',
+ start:'A thin skin of actin keeps this cell round. The pressure it makes inside is tiny next to that in a plant cell.',
+ rules:[
+  ['Radius of the contact (µm)',v=>typeof v==='string','The cell runs out into a pancake. The dish pulls harder than the cortex can.'],
+  ['Reading',(v,p,m)=>/adhesion wins/.test(v)&&typeof m['Radius of the contact (µm)']==='number','The dish is winning, so the cell spreads out. Cells do the same when they settle on glass.'],
+  ['Cortical tension (mN/m)',(v,p)=>p.m<=.3,'Myosin is almost off, as with blebbistatin. The skin goes slack and the pressure drops.'],
+  ['Cortical tension (mN/m)',(v,p,m)=>p.m>=2&&m['Contact angle (°)']>90,'Myosin is working hard. Cells do this to round up before they divide.'],
+  ['Contact angle (°)',v=>v===180,'No glue at all, so it touches the dish like a ball. A gentle tap would send it floating.'],
+  ['Pressure inside the cell (Pa)',v=>v>1000,'A high pressure for an animal cell. The first weak spot in the cortex would blow out as a bleb.']]});
+
+M('bond-rupture',{page:'cell_mechanics',
+ try:'pull a thousand times faster and compare the rupture force.',
+ ok:'Pull faster and it breaks at a higher force. A bond has no strength of its own, only a lifetime.',
+ start:'Pull faster and it breaks at a higher force. A bond has no strength of its own, only a lifetime.',
+ rules:[
+  ['Most likely rupture force (pN)',v=>typeof v==='string','You pull so slowly that the bond opens by itself first. Load it faster to measure a force.'],
+  ['Kind of bond',(v,p,m)=>/Catch/.test(v)&&m['Shortening (times)']<1,'Odd but true, pulling makes this bond last longer. White blood cells hold on in strong flow this way.'],
+  ['Kind of bond',(v,p,m)=>/Catch/.test(v)&&m['Shortening (times)']>=1,'Even a catch bond gives in when the pull is too strong. You are past its best force.'],
+  ['Most likely rupture force (pN)',(v,p)=>typeof v==='number'&&p.r>=10000,'A very fast pull, so the bond holds to a higher force. Simulations pull faster still and see even larger ones.'],
+  ['Shortening (times)',(v,p)=>v>1000&&/Slip/.test(p.c),'This force makes the bond open a thousand times sooner. The lifetime falls exponentially, so a little more is a lot.'],
+  ['Force per decade of loading rate (pN)',(v,p,m)=>v>60&&typeof m['Most likely rupture force (pN)']==='number','A narrow barrier hardly feels the pull. You need a lot more force before anything gives.'],
+  ['Lifetime with no force (s)',v=>v>1000,'Left in peace this bond would last for a good part of an hour or more. Biotin and streptavidin hold even longer.']]});
+
+M('adhesion-in-flow',{page:'cell_mechanics',
+ try:'raise the wall shear stress to 1 Pa and see if five bonds are enough.',
+ ok:'Bonds break at the back while new ones form at the front. The cell rolls along slowly and has time to look around.',
+ start:'Bonds break at the back while new ones form at the front. The cell rolls along slowly and has time to look around.',
+ rules:[
+  ['Reading',v=>/swept/.test(v),'The blood takes it away. The bonds break faster than new ones can form.'],
+  ['Reading',v=>/firm/.test(v),'It sits tight. This is the moment when a white cell stops and gets ready to leave the vessel.'],
+  ['Force per bond (pN)',v=>v>100,'Over a hundred piconewtons on each bond. Hardly any bond between proteins stands that for long.'],
+  ['Free velocity if it let go (µm/s)',v=>v>8000,'If it lets go, it is gone within a blink. Such shear is found in small arteries, not in veins.'],
+  ['Drag force on the cell (pN)',(v,p)=>p.R>=10,'A large cell sticks out far into the stream. The drag grows with the square of its size.']]});
+
+M('traction-forces',{page:'cell_mechanics',
+ try:'stiffen the gel to 100 kPa and see how far away you can still find the pull.',
+ ok:'The gel gives a little, and the beads show the pull. The cell has written down its own force.',
+ start:'The gel gives a little, and the beads show the pull. The cell has written down its own force.',
+ rules:[
+  ['Can this adhesion be seen?',v=>/^no/.test(v),'The gel hides the pull from you. Take a softer gel or track the beads more precisely.'],
+  ['Stiffness of the gel (kPa)',v=>v<.5,'Soft like brain or fat. Most cells cannot spread well on this, so expect small forces in a real test.'],
+  ['Stiffness of the gel (kPa)',v=>v>=60,'As stiff as young bone. On something this hard, cells pull with all they have.'],
+  ['Mean traction stress (Pa)',v=>v>4000,'A strong pull for its size. Only a very contractile cell gets this high.'],
+  ['How far the displacement is visible (µm)',(v,p)=>v>200,'You can see this pull from many cell lengths away. Neighbouring cells would feel it too.']]});
+
+M('cell-rheology',{page:'cell_mechanics',
+ try:'raise the exponent to 0.6 and look at which modulus is larger now.',
+ ok:'It keeps creeping, but ever more slowly. No single time constant fits, which is typical of a living cell.',
+ start:'It keeps creeping, but ever more slowly. No single time constant fits, which is typical of a living cell.',
+ rules:[
+  ['Loss over storage',v=>v>1,'More loss than storage, so this cell is more liquid than solid. Honey rather than jelly.'],
+  ['Reading',v=>/elastic/.test(v),'Almost a rubber ball. It springs back and hardly remembers how long you pushed.'],
+  ['Stiffness at one second (Pa)',v=>v>=20000,'Very stiff for a cell. Check whether your bead is on the cell or on the dish.'],
+  ['Stiffness at one second (Pa)',v=>v<=50,'Very soft, like a white blood cell on its way through a narrow capillary. It has to squeeze somehow.'],
+  ['Exponent',(v,p)=>p.f>=100&&v<=.4,'At high frequency a cell always feels stiffer. In a real cell the water would take over from here.']]});
+
+M('cell-migration',{page:'cell_mechanics',
+ try:'add a gradient of 30 % and see how straight the paths become.',
+ ok:'At first it runs straight, then it forgets where it was going. Over hours the path looks like a random walk.',
+ start:'At first it runs straight, then it forgets where it was going. Over hours the path looks like a random walk.',
+ rules:[
+  ['Reading',v=>/shorter/.test(v),'You stopped watching before the cell turned. All you see are straight lines, so record for longer.'],
+  ['Mean displacement along the gradient (µm/min)',(v,p)=>p.g>=20,'The cells know the way now. The drift is small in each step, but it always adds up.'],
+  ['Straightness',v=>v>1.02,'Straighter than straight, which cannot be. The tracking error fakes movement when the cell hardly moves.'],
+  ['Speed (µm/min)',(v,p)=>v>=5&&p.g<20,'Quick as a fish keratocyte. Skin cells would need an hour for what these do in minutes.'],
+  ['Persistence time (min)',(v,p)=>v<=6&&p.t>=30&&p.g<20,'This cell changes its mind every few minutes. It works hard and gets nowhere much.']]});
+
+M('turgor-and-wall',{page:'cell_mechanics',
+ try:'thin the wall down to 5 nm and see what the same pressure does.',
+ ok:'The cell pushes hard from inside, and the thin wall takes it easily. The pressure keeps the cell firm.',
+ start:'The cell pushes hard from inside, and the thin wall takes it easily. The pressure keeps the cell firm.',
+ rules:[
+  ['Reading',v=>/no turgor/.test(v),'The outside is saltier, so the cell goes limp and pulls away from its wall. A thirsty plant looks like this.'],
+  ['Reading',v=>/bursts/.test(v),'The wall gives way. Penicillin kills bacteria like this, by spoiling the wall and letting the pressure do the rest.'],
+  ['Reading',v=>/close to its strength/.test(v),'It holds, but only just. A cell would lay down more wall before it grew any further.'],
+  ['Strain in the wall (%)',v=>typeof v==='number'&&v>10,'The wall is stretched by more than a tenth. A growing cell uses such strain to get longer.'],
+  ['Stress over pressure (times)',(v,p,m)=>v>200&&m['Turgor pressure (kPa)']>0,'A large radius on a thin wall multiplies the stress. Big plant cells need thick walls for this reason.']]});
+
+M('mechanosensing',{page:'cell_mechanics',
+ try:'raise the tension from 3 to 4 mN/m and see how suddenly the channel opens.',
+ ok:'The channel is still mostly shut. It opens within a narrow range of tension, so a small step can change a lot.',
+ start:'The channel is still mostly shut. It opens within a narrow range of tension, so a small step can change a lot.',
+ rules:[
+  ['Reading',v=>/burst/.test(v),'The membrane would tear before you got here. The channel should have opened long ago to save it.'],
+  ['Reading',v=>/mostly open/.test(v),'The channel is open and lets the pressure out. For a bacterium in the rain this is an emergency valve.'],
+  ['Work done by the tension (kT)',v=>v===0,'No tension, no message. The channel only knows thermal noise now.'],
+  ['Tension for half the channels open (mN/m)',(v,p,m)=>v>10&&!/burst/.test(m.Reading),'This channel would only open after the membrane has torn. As a safety valve it is useless.'],
+  ['Chance the domain is unfolded',v=>v>.5,'Your force has pulled the protein domain open. Hidden binding sites come out, and the cell notices.']]});
+
+M('redox-potentials',{page:'cell_energetics',
+ try:'choose succinate as the donor and see how many protons it can still pay for.',
+ ok:'The electrons fall and pay for the protons on the way. The cell takes the drop in steps, so it can catch much of it.',
+ start:'The electrons fall and pay for the protons on the way. The cell takes the drop in steps, so it can catch much of it.',
+ rules:[
+  ['Reading',v=>/have to be driven/.test(v),'Uphill, so nothing happens by itself. Cells can force this with a proton gradient, but it costs.'],
+  ['Reading',v=>/cannot pay/.test(v),'The electrons do fall, but not far enough for so many protons. Ask for fewer.'],
+  ['Efficiency of the pumping (%)',v=>typeof v==='number'&&v<40,'Most of the drop is lost as heat here. A real chain would pump more for this.'],
+  ['Potential at this ratio (mV)',(v,p,m)=>Math.abs(v-m['Standard potential of the donor (mV)'])>60,'The ratio has moved the potential far from its textbook value. In a cell the ratio is never one.']]});
+
+M('proton-motive-force',{page:'cell_energetics',
+ try:'choose the thylakoid, set the voltage to 10 mV and the pH difference to 3.',
+ ok:'Most of the force is electrical, and there is a little to spare. A mitochondrion lives like this.',
+ start:'Most of the force is electrical, and there is a little to spare. A mitochondrion lives like this.',
+ rules:[
+  ['Reading',v=>/no force/.test(v),'The two parts cancel, or point the wrong way. No proton will do any work for you here.'],
+  ['Reading',v=>/too small/.test(v),'Not enough push for an ATP at this price. More protons per ATP or a stronger force would do.'],
+  ['Chemical part (mV)',(v,p,m)=>v>m['Electrical part (mV)']&&v>0,'Now the pH does the work and the voltage only helps. Chloroplasts run this way.'],
+  ['Electrical part (mV)',v=>v>220,'More than any real membrane can hold for long. Protons would start leaking straight through.'],
+  ['Spare energy (kJ/mol)',v=>v>25,'Plenty of energy left over. A real cell would use the extra to push ATP even higher.']]});
+
+M('atp-synthase',{page:'cell_energetics',
+ try:'change the ring to 14 subunits and lower the force to 130 mV.',
+ ok:'One proton for each c subunit, and three ATP for each turn. The rotor wastes surprisingly little.',
+ start:'One proton for each c subunit, and three ATP for each turn. The rotor wastes surprisingly little.',
+ rules:[
+  ['Reading',v=>/backwards/.test(v),'The rotor turns the other way and burns ATP to pump protons. A useful trick when there is no air.'],
+  ['Subunits in the c ring',(v,p,m)=>v>=13&&/forwards/.test(m.Reading),'A big ring takes more protons, but it still works at a weaker force. Chloroplasts have fourteen.'],
+  ['Efficiency (%)',v=>typeof v==='number'&&v<65,'Much of the proton energy ends as heat. A smaller ring would get more ATP out of it.'],
+  ['ATP per second per synthase',v=>v>1000,'Over a thousand ATP a second from one tiny motor. Its rotor spins faster than a car engine.'],
+  ['Torque on the rotor (pN·nm)',v=>v>65,'A strong twist for a machine ten nanometres wide. Attached beads and rods have shown such torques.']]});
+
+M('respiratory-control',{page:'cell_energetics',
+ try:'add uncoupler up to ten times the leak and compare oxygen used with ATP made.',
+ ok:'Oxygen goes where ATP is needed, and the leak takes a small share. Good coupling, as in healthy mitochondria.',
+ start:'Oxygen goes where ATP is needed, and the leak takes a small share. Good coupling, as in healthy mitochondria.',
+ rules:[
+  ['Uncoupler (times the leak)',v=>v>=4,'The protons rush back in and make heat, not ATP. People once took this as a slimming drug, and some died of the heat.'],
+  ['ATP made now (nmol/s)',(v,p)=>p.d===0,'Nobody asks for ATP, so breathing slows to what the leak needs. The force has climbed to its top.'],
+  ['Respiratory control ratio',v=>typeof v==='string','No leak at all. Not even the best preparation is this tight.'],
+  ['Reading',(v,p)=>/poorly/.test(v)&&p.u<4,'The leak eats most of the fuel. In the lab you would throw this preparation away.'],
+  ['Proton-motive force now (mV)',(v,p)=>v<130&&p.d>0&&p.u<4,'The force has sagged, because the pumps cannot keep up. A real synthase would hardly work any more.']]});
+
+M('mitochondrial-potential',{page:'cell_energetics',
+ try:'raise the dye to 20 nmol/L and see if the signal can still be trusted.',
+ ok:'The dye piles up inside, first in the cell and then in the mitochondria. Bright means charged.',
+ start:'The dye piles up inside, first in the cell and then in the mitochondria. Bright means charged.',
+ rules:[
+  ['Does the dye quench itself?',(v,p,m)=>/^yes/.test(v)&&typeof m['Inside the mitochondria (µmol/L)']==='number','So much dye inside that it dims itself. A falling potential would now look brighter, which fools many people.'],
+  ['Inside the mitochondria (µmol/L)',v=>typeof v==='string','No mitochondrion can hold this much dye. It would clump, and block respiration as well.'],
+  ['Reading',v=>/low/.test(v),'This mitochondrion has lost its charge. The dye drifts out and the cell may soon clear it away.'],
+  ['Millivolts per tenfold accumulation',v=>v<40,'Two charges on the dye, so only half the voltage gives a factor of ten. It goes up in squares.'],
+  ['Accumulation into the cell (times)',(v,p)=>p.p<=-70&&p.z===1,'The cell’s own membrane adds a lot here. A change in the plasma membrane would look like a change in the mitochondria.']]});
+
+M('proton-leak-and-heat',{page:'cell_energetics',
+ try:'raise the oxygen use to 10 µmol per gram per minute and count the watts.',
+ ok:'The energy of the protons comes out as warmth. Per gram, brown fat gives far more than resting muscle.',
+ start:'The energy of the protons comes out as warmth. Per gram, brown fat gives far more than resting muscle.',
+ rules:[
+  ['Reading',v=>/dominates/.test(v),'This tissue now makes most of the heat. A small animal waking from hibernation comes close.'],
+  ['ATP still made (µmol/min)',v=>v===0,'Every proton takes the short way home. No ATP at all, just warmth.'],
+  ['Of that, uncoupled (W)',v=>v===0,'Nothing is uncoupled, so all the protons go through the synthase. The heat comes from using the ATP later.'],
+  ['Heat produced (W)',v=>v>3,'Several watts by now. You would feel that much warmth between your shoulder blades.'],
+  ['Heat produced (W)',v=>v<.1,'Barely any heat. The tissue is asleep, or there is hardly any of it.'],
+  ['Share of the whole body’s heat (%)',(v,p,m)=>v>10&&!/dominates/.test(m.Reading),'More than a tenth of what the body makes at rest. A baby keeps warm with help like this.']]});
+
+M('free-energy-of-atp',{page:'cell_energetics',
+ try:'raise the ADP to 1000 µmol/L and watch how much energy is lost.',
+ ok:'Far more than the textbook value, thanks to the concentrations. The cell keeps ADP very low on purpose.',
+ start:'Far more than the textbook value, thanks to the concentrations. The cell keeps ADP very low on purpose.',
+ rules:[
+  ['Reading',v=>/running down/.test(v),'ATP is losing its value. A cell in this state is close to giving up.'],
+  ['Free energy of hydrolysis (kJ/mol)',v=>v<-64,'Very well charged, more than most cells manage. Each ATP could do extra work.'],
+  ['Free energy of hydrolysis (kJ/mol)',(v,p,m)=>v>-51&&!/running down/.test(m.Reading),'Less energy per ATP than a healthy cell has. Pumps with steep gradients will feel it first.'],
+  ['Energy charge of the pool',v=>v<.85,'A good part of the pool is spent. The cell would switch on every pathway that makes ATP.'],
+  ['Standard value at this magnesium (kJ/mol)',(v,p)=>p.m<=.1,'With little magnesium, ATP is not the molecule your enzymes know. They want it with magnesium attached.']]});
+
+M('atp-budget',{page:'cell_energetics',
+ try:'raise the turnover to 100 per minute and see if the glucose can still pay.',
+ ok:'Each ATP lives only for seconds before it is used again. The cell keeps no real reserve.',
+ start:'Each ATP lives only for seconds before it is used again. The cell keeps no real reserve.',
+ rules:[
+  ['Share of the use that glucose covers (%)',v=>v<60,'Glucose does not cover the bill. Without another fuel the ATP would be gone in no time.'],
+  ['Share of the use that glucose covers (%)',v=>v>250,'More comes in than the cell can spend. In reality the pathway would slow down or store the rest.'],
+  ['Lifetime of one ATP molecule (s)',v=>v>60,'A very slow turnover, more like a resting spore than a busy cell. ATP can grow old here.'],
+  ['Lifetime of one ATP molecule (s)',v=>v<.5,'Each ATP is used within half a second. Muscle in a sprint works like this, but not for long.'],
+  ['ATP made from glucose per second',(v,p)=>p.o<=4,'Only fermentation, so most of the energy leaves as lactate. The cell must eat far more sugar for the same work.']]});
+
+M('photosynthesis-light-reactions',{page:'cell_energetics',
+ try:'change the wavelength to 450 nm and see what blue light does to the efficiency.',
+ ok:'Part of the light is now stored in ATP and NADPH. The ATP falls a little short, so some electrons go round again.',
+ start:'Part of the light is now stored in ATP and NADPH. The ATP falls a little short, so some electrons go round again.',
+ rules:[
+  ['Reading',v=>/^enough/.test(v),'There is enough ATP to go with the NADPH. No extra round through photosystem I is needed.'],
+  ['Energy stored as a share of the light absorbed (%)',(v,p)=>p.l<=500,'A blue photon carries more energy, but the leaf uses it like a red one. The rest is heat.'],
+  ['Photons absorbed (µmol/s)',(v,p)=>p.I>=1500,'Full sun. A real leaf cannot keep up any more and throws much of this away.'],
+  ['Photons absorbed (µmol/s)',(v,p)=>p.I<=30,'Deep shade. Every photon counts, and respiration may eat up what is gained.'],
+  ['Photons absorbed (µmol/s)',(v,p)=>p.a<=40,'Most of the light goes straight through this leaf. It must be thin or very pale.']]});
+
+M('oxygen-supply-limit',{page:'cell_energetics',
+ try:'grow the radius to 300 µm and look for the dead centre.',
+ ok:'Oxygen reaches the middle. Diffusion can still feed a piece of this size.',
+ start:'Oxygen reaches the middle. Diffusion can still feed a piece of this size.',
+ rules:[
+  ['Reading',(v,p)=>/anoxic/.test(v)&&/Sphere/.test(p.t),'The middle gets no oxygen at all. Tumours and thick cell cultures die from the inside like this.'],
+  ['Reading',(v,p)=>/anoxic/.test(v)&&/Krogh/.test(p.t),'The tissue far from the capillary runs dry. A real body would grow another vessel in between.'],
+  ['Reading',(v,p)=>/every part/.test(v)&&/Krogh/.test(p.t),'One capillary feeds this whole cylinder of tissue. August Krogh worked this out for muscle a century ago.'],
+  ['Consumption (µmol L⁻¹ s⁻¹)',v=>v>=100,'A very hungry tissue, like a heart at full speed. It needs a capillary beside nearly every cell.'],
+  ['Oxygen at the surface (µmol/L)',v=>v<=20,'Very little oxygen outside to begin with. There is no reserve for the way in.']]});
+
 })();

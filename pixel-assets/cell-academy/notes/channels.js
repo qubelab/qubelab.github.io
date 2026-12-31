@@ -80,7 +80,7 @@ A transmitter-gated channel binds two molecules of agonist and then opens, so it
 #channel-block
 A drug that blocks a channel can bind to the resting state, to the open state or to the inactivated state, and which it prefers decides what it does to a cell. An open-channel blocker needs the channel to open before it can act, so its effect accumulates during a train of stimuli and is greater the faster the cell is firing. That use dependence is why local anaesthetics and antiarrhythmics act on firing tissue and leave quiet tissue alone, and the modulated receptor hypothesis is the framework for it.
 = \frac{I}{I_0} = \frac{1}{1+\frac{[B]}{K_d}} || Steady-state block
-= K_d(V) = K_d(0)exp(\frac{zδFV}{RT}) || Voltage dependence of an open blocker
+= K_d(V) = K_d(0)exp(-\frac{zδFV}{RT}) || Voltage dependence of an open blocker that enters from inside
 = b_{n+1} = b_n+(1-b_n)f_{\text{block}}-b_nexp(-\frac{Δt}{τ_{\text{rec}}}) || Accumulation in a train
 @ hille1977 hondeghem1977 strichartz1973 ragsdale1994
 ? How much current a blocker removes, and how that grows with the rate of stimulation.

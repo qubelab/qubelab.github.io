@@ -12,8 +12,8 @@ Diffusion is quick over a micrometre and hopeless over a centimetre, because the
 - Cytoplasm is treated as a uniform viscous fluid.
 - Binding to immobile structures, which dominates for many proteins, is not included.
 #diffusion-versus-transport
-Diffusion needs no energy but loses badly over distance, while a motor costs ATP and wins. The crossover is at a distance of about the diffusion coefficient divided by the motor speed, which for a protein and a kinesin is a few micrometres, so directed transport only pays in axons, spindles and large plant cells. Carrying a cargo a metre down an axon takes a fortnight and a hundred million molecules of ATP, which is why nerves are so sensitive to anything that interferes with transport.
-= L^* = \frac{D}{v} || Crossover length
+Diffusion needs no energy but loses badly over distance, while a motor costs ATP and wins. The crossover is at six times the diffusion coefficient divided by the motor speed, which for a protein and a kinesin is some thirty micrometres, so directed transport only pays in axons, spindles and large plant cells. Carrying a cargo a metre down an axon takes a fortnight and a hundred million molecules of ATP, which is why nerves are so sensitive to anything that interferes with transport.
+= L^* = \frac{6D}{v} || Crossover length, where L²/6D = L/v
 = \text{Pe} = \frac{Lv}{D} || Péclet number
 = N_{\text{ATP}} = \frac{L}{d}n_{\text{motors}} || Cost in ATP
 @ howard2001 hirokawa2009 maeder2014 brady1982
@@ -56,7 +56,7 @@ The nuclear pore is a sieve filled with disordered, repeat-rich protein: molecul
 - The pore is a single exponential filter rather than a modelled meshwork.
 - Cargo competition for receptors is not included.
 #vesicle-traffic
-A compartment keeps its size because vesicles leave it as fast as they arrive. A sixty-nanometre vesicle carries about a hundredth of a square micrometre of membrane, so a compartment of a few hundred square micrometres is renewed completely within minutes, and the whole of the Golgi is rebuilt many times an hour. Fidelity is the hard part: because accuracy multiplies along a pathway, a chain of sorting steps needs retrieval routes to bring back what escapes, which is exactly what the retrieval signals do.
+A compartment keeps its size because vesicles leave it as fast as they arrive. A sixty-nanometre vesicle carries about a hundredth of a square micrometre of membrane, so a compartment of a few hundred square micrometres that sends out ten a second is renewed in about half an hour, and busier compartments in minutes. Fidelity is the hard part: because accuracy multiplies along a pathway, a chain of sorting steps needs retrieval routes to bring back what escapes, which is exactly what the retrieval signals do.
 = A_v = 4π(\frac{d}{2})^2 || Membrane per vesicle
 = t_{\text{renew}} = \frac{A_{\text{compartment}}}{rA_v} || Renewal time
 = f_{\text{correct}} = f^n || Fidelity along n steps
@@ -67,15 +67,15 @@ A compartment keeps its size because vesicles leave it as fast as they arrive. A
 - Compartments are well-mixed bags with no cisternal maturation.
 - Retrieval, which real cells use to recover accuracy, is not simulated.
 #finding-a-small-target
-A protein looking for one site among millions is limited by how fast diffusion can bring it to a small sphere, the Smoluchowski rate, which for a two-nanometre target is around a hundred million per molar per second. For a repressor in a bacterium with ten copies that gives a search of under a second. Measured rates were faster still, which Berg, Winter and von Hippel explained by facilitated diffusion: alternating three-dimensional hops with one-dimensional sliding along the DNA, which enlarges the effective target.
+A protein looking for one site among millions is limited by how fast diffusion can bring it to a small sphere, the Smoluchowski rate, which for a two-nanometre target is around a hundred million per molar per second. For a repressor in a bacterium with ten copies that gives a search of under a second. Measured rates were faster still, which Berg, Winter and von Hippel explained by facilitated diffusion: alternating three-dimensional hops with one-dimensional sliding along the DNA, which enlarges the effective target. Too much sliding is no help, because a protein that never lets go keeps reading the same stretch.
 = k = 4πDa || Smoluchowski rate
 = t_{\text{search}} = \frac{V}{4πDaN} || Time to find one target
-= \frac{k_{\text{1D+3D}}}{k_{\text{3D}}} ≈ \frac{l_{\text{slide}}}{2a} || Gain from sliding
+= \frac{k_{\text{1D+3D}}}{k_{\text{3D}}} ≈ (1-s)(1+s\frac{l_{\text{slide}}}{a}) || Gain when a share s of the time goes into sliding
 @ smoluchowski1918 bergwinter1981 halford2004 elf2007
 ? The time a protein needs to find a specific site, with and without sliding along DNA.
 + The rate constant is computed from first principles and matches measured diffusion limits.
 + The gain from one-dimensional sliding is estimated from the slide length.
-- Sliding is summarised by one antenna factor rather than simulated.
+- Sliding is summarised by one simple factor rather than simulated.
 - Non-specific binding that takes the protein out of play is not included.
 #gradient-sensing-limit
 A cell measures concentration by counting the molecules that arrive, and counting is noisy, so there is a limit to the gradient it can detect that no internal machinery can beat. Berg and Purcell showed the precision depends only on how many molecules arrive, so averaging longer or growing larger both help as a square root. A bacterium cannot resolve a gradient across its own length and so swims and compares over seconds instead, which is a temporal solution to a spatial problem.

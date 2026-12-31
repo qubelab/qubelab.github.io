@@ -26,7 +26,7 @@ Apply a suction to a cell with a glass pipette and the law of Laplace, applied t
 A thin layer of actin and myosin under the membrane pulls the surface tight, so a cell in suspension behaves as a drop with a pressure inside it. Half a millinewton per metre across a cell of eight micrometres is just over a hundred pascals, a centimetre of water, and that is what rounds a cell up as it enters mitosis. Whether it spreads on a surface instead is the same competition a drop faces, between the energy gained by adhering and the tension that resists the deformation.
 = ΔP = \frac{2σ}{R} || Laplace pressure of a cell
 = σ_{\text{cortex}} = \frac{τ}{h} || Stress in the cortical layer
-= cos θ = 1-\frac{W_{\text{adh}}}{σ} || Angle at the edge of the contact, zero for a cell that only touches the surface
+= cos θ = \frac{W_{\text{adh}}}{σ}-1 || Young and Dupré contact angle, 180° for a cell that only touches the surface
 @ bray1988 tinevez2009 clark2014 chugh2018
 ? The pressure inside a rounded cell and the contact it makes with a surface.
 + Tension, thickness and stress are related explicitly.
@@ -37,6 +37,7 @@ A thin layer of actin and myosin under the membrane pulls the surface tight, so 
 A bond under force does not have a strength; it has a lifetime, and that lifetime shortens exponentially with force over a scale set by the width of the energy barrier. Pull at a constant rate and the most likely rupture force therefore grows as the logarithm of the loading rate, which is what dynamic force spectroscopy measures and how the landscape is mapped. Catch bonds reverse the trend over a range of forces, so a cell can hold on more tightly as flow increases.
 = k_{\text{off}}(F) = k_0exp(\frac{Fx^‡}{k_BT}) || Bell's relation
 = f^* = \frac{k_BT}{x^‡}ln\frac{rx^‡}{k_BTk_0} || Most likely rupture force
+= r = \frac{k_0k_BT}{x^‡}(\sum_{n=1}^{N}\frac{1}{n^2}exp(-\frac{f^*x^‡}{nk_BT}))^{-1} || N bonds that share the load, solved for the force
 = \frac{df^*}{dlog r} = 2.303\frac{k_BT}{x^‡} || Slope per decade
 @ bell1978 evansritchie1997 merkel1999 marshall2003
 ? The lifetime of a bond under load and the force at which it is most likely to break.

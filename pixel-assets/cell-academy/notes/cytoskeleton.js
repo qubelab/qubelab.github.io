@@ -1,14 +1,14 @@
 /* Theory, equations and reference keys: filaments and motors. */
 QSeq.notes(String.raw`
 #filament-polymerisation
-A filament grows when subunits arrive faster than they leave, and the concentration at which those two rates are equal is the critical concentration, the ratio of the off rate to the on rate. Both ends of actin and of a microtubule obey that rule but with different constants, so the barbed end of actin has a critical concentration five times lower than the pointed end. Above it, added subunits all end up in polymer and the free concentration returns to the critical value, which makes the monomer pool self-buffering.
+A filament grows when subunits arrive faster than they leave, and the concentration at which those two rates are equal is the critical concentration, the ratio of the off rate to the on rate. Both ends of actin and of a microtubule obey that rule but with different constants, so the barbed end of actin has a critical concentration five times lower than the pointed end. Above it, added subunits all end up in polymer and the free concentration settles between the two critical values, which makes the monomer pool self-buffering.
 = \frac{dn}{dt} = k_{\text{on}}c-k_{\text{off}} || Net rate of addition
 = c_{\text{crit}} = \frac{k_{\text{off}}}{k_{\text{on}}} || Critical concentration
-= c_{\text{polymer}} = c_{\text{total}}-c_{\text{crit}} || Partition between monomer and polymer
+= c_{\text{polymer}} = c_{\text{total}}-\frac{k_{\text{off}}^++k_{\text{off}}^-}{k_{\text{on}}^++k_{\text{on}}^-} || Partition between monomer and polymer with both ends free
 @ oosawa1975 pollard1986 wegner1976 pollardborisy2003
 ? The growth rate of each end of a filament and the concentration at which growth stops.
 + The two ends are treated with their own measured constants.
-+ Shows that the free monomer concentration is buffered at the critical value.
++ Shows that the free monomer concentration is buffered between the two critical values.
 - Nucleation, which gives the lag before growth, is not simulated.
 - Capping and severing proteins are absent.
 #dynamic-instability
@@ -67,10 +67,10 @@ A single motor moves in jumps of a fixed size at random times, and the scatter o
 - The cycle is a chain of identical steps rather than a real kinetic scheme.
 - Load is not applied, so the stepping is at zero force.
 #many-motors
-Motors share a load, and because detachment is exponential in force, sharing between two motors does more than halve the force on each: it lengthens the run several-fold. A cargo with motors of both polarities does not average their velocities but argues, moving rapidly one way then the other, and small changes in the number engaged on each side flip its direction. That tug of war is how bidirectional transport is thought to be regulated.
+Motors share a load, and because detachment is exponential in force, sharing between two motors does more than halve the force on each. A motor that has let go can also bind again while the others hold on, so each extra motor lengthens the run several-fold. A cargo with motors of both polarities does not average their velocities but argues, moving rapidly one way then the other, and small changes in the number engaged on each side flip its direction. That tug of war is how bidirectional transport is thought to be regulated.
 = F_{\text{per motor}} = \frac{F}{N} || Equal sharing
 = k_{\text{off}}(F) = k_0exp(\frac{F}{F_d}) || Force-dependent detachment
-= L_N = \sum_{k=1}^{N}\frac{v}{k k_{\text{off}}} || Run length of a team
+= L_N = \frac{v}{Nk_{\text{on}}}((1+\frac{k_{\text{on}}}{k_{\text{off}}})^N-1) || Run length of a team without load, starting from one bound motor
 @ klumppLipowsky2005 mullerklumpp2008 hendricks2010 welte2004
 ? The velocity and run length of a cargo carried by several motors, and the outcome of a tug of war.
 + Run length is summed over the states with different numbers attached.
@@ -97,7 +97,7 @@ At the scale of a cell, inertia means nothing: the Reynolds number is a hundred-
 ? The drag, power and Reynolds number of a swimming cell, and how far it coasts.
 + The coasting distance is computed and shows why reciprocal strokes fail.
 + The mechanical power is compared with the cost in ATP.
-- The swimmer is a sphere; the flagellum's own drag is not resolved.
+- The swimmer is a sphere towing a straight thin rod; the turning of the flagellum is not resolved.
 - Wall effects and interactions between swimmers are ignored.
 #spindle-forces
 A chromosome moving a micrometre a minute needs only a fraction of a piconewton to overcome the drag of the cytoplasm, while a kinetochore with twenty microtubules can make tens of piconewtons. The speed is therefore set by the chemistry of depolymerisation, not by viscosity, and the spare force is what holds attached chromosomes under tension until the last one is captured, which is what the checkpoint senses.

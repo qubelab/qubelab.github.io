@@ -89,15 +89,15 @@ Transmitter is released in packets, and del Castillo and Katz showed that the nu
 - Release probability is the same at every site and does not change with calcium.
 - Postsynaptic saturation and desensitisation are not modelled.
 #calcium-signalling
-Calcium is a signal because its resting concentration is kept absurdly low, around a hundred nanomolar, ten thousand times below the outside. That means a small influx is a large relative change, but it also means almost all of the calcium that enters is immediately bound: in most cells only one ion in a hundred or two stays free, a ratio called the binding ratio, and it is what sets both the amplitude and the time course of the transient. Close to an open channel, within a few tens of nanometres, buffers cannot keep up and the concentration reaches tens of micromolar, which is the microdomain that triggers release.
-= Δ[Ca]_{\text{free}} = \frac{Δ[Ca]_{\text{total}}}{1+κ} || Buffering ratio
+Calcium is a signal because its resting concentration is kept absurdly low, around a hundred nanomolar, ten thousand times below the outside. That means a small influx is a large relative change, but it also means almost all of the calcium that enters is immediately bound: in most cells only about one ion in a hundred stays free, a ratio called the binding ratio, and it is what sets both the amplitude and the time course of the transient. Close to an open channel, within a few tens of nanometres, buffers cannot keep up and the concentration reaches tens of micromolar, which is the microdomain that triggers release.
+= Δ[Ca]_{\text{free}} ≈ \frac{Δ[Ca]_{\text{total}}}{1+κ} || Buffering ratio, for a small rise
 = τ = \frac{1+κ}{k_{\text{extrusion}}} || Decay of the transient
 = [Ca](r) = \frac{i}{8πFDr}exp(-\frac{r}{λ_{\text{buffer}}}) || Microdomain near a channel
 @ neher1998 neherAugustine1992 berridge2003 llinas1992
 ? The rise and fall of calcium in a cell after an influx, and the concentration close to an open channel.
 + The binding ratio is applied to both amplitude and time constant.
 + The microdomain is computed from the single-channel current.
-- Buffers are treated as fast and non-saturating.
+- Buffers are fast and can fill up, but the calcium outside is never used up.
 - Release from internal stores, which amplifies most real signals, is not included.
 #pacemaker-rhythm
 Some cells have no resting potential. A slow inward current depolarises them steadily after each spike until the threshold is crossed again, so the interval, and therefore the heart rate, is set by the slope of that drift. The vagus slows the heart by opening a potassium conductance that flattens the slope and by reducing the inward current, and sympathetic transmitters do the reverse; the arrangement is stable because the rate depends smoothly on both.
