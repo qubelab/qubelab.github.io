@@ -14178,4 +14178,910 @@ M('flux-balance',{page:'chem_metabolism',
   ['Acetate excreted',(v,p,m)=>p.k!=='citric acid cycle'&&v>0.01&&m['Lactate excreted']<=0.01,'Acetate comes out: the cell burns its sugar only half way. Oxygen is short, but not absent.'],
   ['Citric acid cycle',(v,p,m)=>v>0.01&&m['Lactate excreted']<=0.01&&m['Acetate excreted']<=0.01,'All sugar that is not built in is burned completely. Growth is limited by the food and not by oxygen.']]});
 
+/* Molecular Dynamics */
+M('harmonic-integrators',{page:'md_integrators',
+ try:'raise the time step to 2.1 and watch Verlet blow up.',
+ ok:'Nothing alarming here. Compare the methods over many more steps before you trust one of them.',
+ start:'The energy wobbles and does not drift. That is what a symplectic method buys you in a long simulation.',
+ rules:[
+  ['Result',v=>v==='unstable','The run has exploded. The step is too long for the spring, so no other output means anything.'],
+  ['Energy at the end / start',(v,p)=>p.ty==='Euler'&&v>1.2,'Plain Euler pumps energy into the spring at every step. Never use it for dynamics, however small the step.'],
+  ['Energy at the end / start',(v,p)=>p.ty[0]==='R'&&v<0.98,'Runge–Kutta is leaking energy bit by bit. It is precise over a few periods and wrong over a long run.'],
+  ['Largest energy error',(v,p,m)=>/Ver|Sym/.test(p.ty)&&v>0.1&&m['Result']!=='unstable','The energy swings widely but keeps coming back. That is stable, yet the step is too long for good averages.'],
+  ['Largest energy error',(v,p)=>/Ver|Sym/.test(p.ty)&&v<=0.1&&p.n*p.h>30,'The energy wobbles and does not drift. That is what a symplectic method buys you in a long simulation.'],
+  ['Steps per period',(v,p)=>v>300&&p.ty!=='Euler','You spend hundreds of steps on one oscillation. A larger step would do the same job for less.']]});
+
+M('time-step',{page:'md_integrators',
+ try:'make the hydrogen three times heavier and see how much step you gain.',
+ ok:'The step resolves this vibration reasonably well. Check the bias on the potential energy before you go any longer.',
+ start:'The run would be stable, but the bond stores clearly too much potential energy. Stable does not mean accurate.',
+ rules:[
+  ['Potential energy bias (%)',v=>v==='unstable','This step is beyond the stability limit. Shorten it or constrain the bond.'],
+  ['Potential energy bias (%)',v=>v>10,'The run would be stable, but the bond stores clearly too much potential energy. Stable does not mean accurate.'],
+  ['Steps per period',v=>v>40,'This motion is followed in fine detail. The time step could be longer unless something faster is present.'],
+  ['Period (fs)',(v,p)=>p.mH>1.5&&/H/.test(p.ty.slice(0,6)),'Heavier hydrogens slow the vibration while the total mass stays the same. Averages survive this, but time-dependent quantities shift a little.'],
+  ['Advised step, period/10 (fs)',v=>v>5,'A motion this slow would allow a very long step. In a real molecule the hydrogens would stop you first.']]});
+
+M('energy-conservation',{page:'md_integrators',
+ try:'double the time step and check that the noise grows about fourfold.',
+ ok:'The slope is a little away from two. Large steps or a short run can do that.',
+ start:'The noise falls with the square of the step, as it should. If your own code fails this test, look for a mistake in the forces.',
+ rules:[
+  ['Order found from the slope',v=>Math.abs(v-2)<0.1,'The noise falls with the square of the step, as it should. If your own code fails this test, look for a mistake in the forces.'],
+  ['RMS noise of total energy per particle',(v,p,m)=>v>0.02*m['RMS noise of kinetic energy per particle'],'The noise of the total energy is no longer tiny beside that of the kinetic energy. Reduce the step.'],
+  ['RMS noise of total energy per particle',(v,p,m)=>v<1e-3*m['RMS noise of kinetic energy per particle'],'The total energy is almost perfectly still while the kinetic energy fluctuates. You could afford a longer step.'],
+  ['Drift per unit time',(v,p)=>p.t<=1,'This run is too short to judge a drift. Drift only shows itself over a long time.']]});
+
+M('higher-order',{page:'md_integrators',
+ try:'raise the energy to 0.9 and see how much slower the real oscillation becomes.',
+ ok:'The orders come out as the textbooks say. For a large system, compare the cost per force evaluation and not per step.',
+ start:'Runge–Kutta looks even better than its name on energy. Do not be fooled, because its error only ever adds up.',
+ rules:[
+  ['Real period / small-amplitude period',v=>v>2,'The atom spends most of its time far out on the flat part of the curve. The harmonic period is no guide here.'],
+  ['Real period / small-amplitude period',v=>v<1.03,'Near the bottom the Morse curve is almost a spring. This is the easiest test an integrator can get.'],
+  ['Order found, Runge–Kutta 4',v=>v>4.7,'Runge–Kutta looks even better than its name on energy. Do not be fooled, because its error only ever adds up.'],
+  ['Order found, Yoshida 4 (symplectic)',(v,p)=>p.t>150&&Math.abs(v-4)<0.15,'Over this many periods the symplectic fourth order still holds. This is where it earns its extra force evaluations.']]});
+
+M('chaos',{page:'md_integrators',
+ try:'make the start difference a thousand times smaller and see how little time you gain.',
+ ok:'The two runs part company but their averages agree. Trust averages and never a single trajectory.',
+ start:'The two runs part company but their averages agree. Trust averages and never a single trajectory.',
+ rules:[
+  ['Time until the runs differ by 0.1 σ',v=>v==='not reached','The runs still agree at the end. Wait longer, because they will separate.'],
+  ['Lyapunov exponent (1/time)',v=>v>5,'Hot, hard collisions scramble the memory very fast. A tiny difference grows more than a hundredfold in one time unit.'],
+  ['Lyapunov exponent (1/time)',v=>v<2.5,'The memory fades more slowly here. The divergence is still exponential, only with a gentler slope.'],
+  ['Time until the runs differ by 0.1 σ',(v,p)=>p.d>=11&&typeof v==='number','You began with an error near the rounding limit and it still took over. More digits buy only a little more time.'],
+  ['Time until the runs differ by 0.1 σ',(v,p)=>p.d<=4&&typeof v==='number','With such a rough start the two runs part almost at once. Every measured starting position has an error like this.']]});
+
+M('reversibility',{page:'md_integrators',
+ try:'switch to single precision and find out how soon the way back is lost.',
+ ok:'The particles found their way home. Go on for longer before turning them round and see when that fails.',
+ start:'The particles found their way home. Go on for longer before turning them round and see when that fails.',
+ rules:[
+  ['Result',v=>v==='memory lost','The way back is lost and the crystal does not return. The equations are reversible, but the rounding errors are not.'],
+  ['RMS distance from the start after return (σ)',(v,p,m)=>v>1e-5&&m['Result'][0]==='r','They came back, but the rounding error has grown a great deal. A slightly longer run will not return.'],
+  ['RMS distance from the start after return (σ)',v=>v<1e-12,'The return is as exact as the computer can make it. The run was too short for chaos to act.'],
+  ['RMS distance from the start after return (σ)',(v,p,m)=>p.ty[0]==='S'&&m['Result'][0]==='r','Single precision survives here only because the run is short. Double precision would last about twice as long.']]});
+
+M('multiple-time-step',{page:'md_integrators',
+ try:'set the outer step close to half a fast period and watch the resonance.',
+ ok:'You save slow force evaluations at a price in accuracy. Check that the energy error suits what you want to measure.',
+ start:'You save slow force evaluations at a price in accuracy. Check that the energy error suits what you want to measure.',
+ rules:[
+  ['Result',v=>v!=='stable','You have hit the resonance. Smaller inner steps will not help, only a shorter outer step will.'],
+  ['Largest energy error',(v,p,m)=>v>0.3&&m['Result']==='stable','It survives, but the energy error is large. Stay well below half a period of the fast motion.'],
+  ['Largest energy error',v=>v<1e-3,'The slow force is evaluated far more often than needed. Stretch the outer step a little.'],
+  ['Slow force evaluations saved (%)',v=>v===0,'With one inner step this is ordinary Verlet. Nothing is saved.'],
+  ['Slow force evaluations saved (%)',(v,p)=>v>=96&&p.D<0.4,'Most of the inner steps are wasted. The error now comes from the outer step, so use fewer inner ones.']]});
+
+M('constraints',{page:'md_integrators',
+ try:'loosen the tolerance to 10⁻² and look at the energy drift.',
+ ok:'The bonds hold and the cost is modest. This is how most simulations run with a 2 fs step.',
+ start:'The bonds hold and the cost is modest. This is how most simulations run with a 2 fs step.',
+ rules:[
+  ['Energy drift (% of kinetic energy)',v=>Math.abs(v)>1,'The energy is running away because the bonds are only roughly fixed. Tighten the tolerance.'],
+  ['Mean SHAKE iterations',v=>v>8,'Every step now needs many passes over the chain. The next tolerance digit costs more than it is worth.'],
+  ['Largest bond error',v=>v<1e-10,'The bonds are exact to ten digits. The force field itself is not known nearly that well.'],
+  ['Mean SHAKE iterations',v=>v<1.5,'Hardly any correction was needed. A small step or a loose tolerance makes the work easy.'],
+  ['Degrees of freedom',(v,p)=>p.n>=15,'Remember to count the frozen bonds when you compute the temperature. Forgetting them gives a value that is far too low.']]});
+
+M('rigid-body',{page:'md_integrators',
+ try:'spin it about the largest moment and see the flipping stop.',
+ ok:'The body kept its axis for as long as you watched. Let it run longer or make the three moments more different.',
+ start:'It turns over again and again although the first tilt was tiny. You can see the same with a spinning phone or tennis racket.',
+ rules:[
+  ['Motion',(v,p)=>v[0]==='f'&&p.e<0.1,'It turns over again and again although the first tilt was tiny. You can see the same with a spinning phone or tennis racket.'],
+  ['Motion',(v,p)=>v[0]==='f'&&p.e>=0.1,'The start was already well tilted, so the flips follow quickly.'],
+  ['Motion',(v,p)=>v[0]==='s'&&p.ax!=='Middle axis','Rotation about this axis is stable. A small push only makes it wobble.'],
+  ['Motion',(v,p)=>p.e===0,'With no tilt at all even an unstable axis looks calm. Give it the smallest push before you conclude anything.'],
+  ['Largest energy error',v=>v>1e-4,'The rotation energy is getting noisy. Use a smaller step for such a fast rotor.']]});
+
+M('langevin-splitting',{page:'md_integrators',
+ try:'raise the time step to 1.8 and compare the three schemes.',
+ ok:'The schemes differ by an amount you can see. Pick the one whose positions stay right at your time step.',
+ start:'The schemes differ by an amount you can see. Pick the one whose positions stay right at your time step.',
+ rules:[
+  ['⟨x²⟩, Euler–Maruyama',v=>v==='unstable','The simple scheme has blown up while the splitting schemes carry on. That alone is a reason to use one of them.'],
+  ['⟨x²⟩, OBABO',v=>v>1.6,'OBABO spreads the positions far too widely at this step. BAOAB does the same work per step without that error.'],
+  ['⟨x²⟩, OBABO',(v,p)=>p.h<0.25&&p.g>0.1&&p.g<5,'At such a small step the choice of scheme hardly matters. It starts to matter when you want to go faster.'],
+  ['⟨x²⟩, BAOAB',(v,p)=>p.n<8000,'The run is short, so part of the deviation from one is only noise. Take more steps before you blame the scheme.'],
+  ['⟨x²⟩, BAOAB',(v,p)=>p.g<=0.05,'With so little friction the heat bath acts slowly. The averages need a very long run.'],
+  ['⟨x²⟩, BAOAB',(v,p)=>p.g>=8,'The motion is heavily damped and the oscillator only creeps. Successive steps tell you little that is new.']]});
+
+M('lennard-jones',{page:'md_forcefields',
+ try:'pick neon at the same temperature and see how weak its attraction is.',
+ ok:'This is the range where the liquid exists. The attraction and the heat are of similar size.',
+ start:'This is the range where the liquid exists. The attraction and the heat are of similar size.',
+ rules:[
+  ['Reduced temperature',v=>v<0.69,'The attraction wins clearly and the atoms would freeze. Expect a solid and not a liquid.'],
+  ['Reduced temperature',v=>v>1.32&&v<3.4,'You are above the critical point, so no liquid can form. Pairs still stick a little and pull the pressure down.'],
+  ['Second virial coefficient (L/mol)',v=>v>0,'Heat has beaten the attraction. The atoms now act mostly like hard balls and the gas pushes harder than an ideal one.'],
+  ['Depth ε (kJ/mol)',(v,p,m)=>v<0.4&&m['Reduced temperature']>0.69,'The well is very shallow. Only strong cooling would hold two of these atoms together.'],
+  ['Time unit σ√(m/ε) (ps)',v=>v>5,'Heavy or weakly bound atoms move lazily. A longer time step is fine here.']]});
+
+M('repulsion-forms',{page:'md_forcefields',
+ try:'raise the temperature to 15 and see the contact distances spread apart.',
+ ok:'The curves agree well around the minimum. Differences appear only when atoms are pressed together.',
+ start:'The curves agree well around the minimum. Differences appear only when atoms are pressed together.',
+ rules:[
+  ['Height of this barrier / ε',(v,p)=>v<50*p.T,'The barrier in front of the collapse is low for this temperature. Sooner or later two atoms would fall through it.'],
+  ['Contact distance at U = k_BT, 12–6 Lennard-Jones',(v,p)=>p.T>5,'Hot atoms climb far up the wall, and there the four forms disagree. High pressure data can tell them apart.'],
+  ['Contact distance at U = k_BT, Buckingham exp–6',(v,p)=>p.T<0.4,'Cold atoms never touch the steep wall. You could not tell these forms apart in such a cold system.'],
+  ['Contact distance at U = k_BT, Buckingham exp–6',(v,p,m)=>v>m['Contact distance at U = k_BT, 12–6 Lennard-Jones']+0.003,'This exponential wall is even harder than r⁻¹². Few real atoms are that stiff.']]});
+
+M('combining-rules',{page:'md_forcefields',
+ try:'make both sizes equal and watch the rules come together.',
+ ok:'The rules give clearly different well depths. Check which one your force field was fitted with.',
+ start:'The usual rule makes this mixed pair too sticky compared with the sixth-power rule. Noble gas mixtures are known to side with the weaker value.',
+ rules:[
+  ['Difference in depth, Waldman–Hagler (%)',v=>v>-2,'The sizes are nearly equal, so the choice of rule hardly matters.'],
+  ['Difference in depth, Waldman–Hagler (%)',v=>v<-60,'The atoms differ so much in size that the rules part completely. Fit this mixed pair to data of its own.'],
+  ['Difference in depth, Waldman–Hagler (%)',v=>v<=-20&&v>=-60,'The usual rule makes this mixed pair too sticky compared with the sixth-power rule. Noble gas mixtures are known to side with the weaker value.'],
+  ['Difference in depth, Lorentz–Berthelot (%)',(v,p)=>Math.max(p.e1/p.e2,p.e2/p.e1)>20,'One atom is sticky and the other is not. Averages over such unlike partners deserve little trust.']]});
+
+M('bond-stretching',{page:'md_forcefields',
+ try:'lower the wavenumber to 200 cm⁻¹ and compare the quantum with the heat.',
+ ok:'The quantum and the heat are of similar size here. A classical bond is only a rough picture.',
+ start:'The vibration is frozen in its lowest level. A classical spring would give it heat it cannot have, so you lose little by fixing the bond.',
+ rules:[
+  ['Zero-point energy (kJ/mol)',v=>v==='no bound level','This well is too shallow to hold even the lowest level. There is no bond.'],
+  ['Vibrational quantum / k_BT',(v,p,m)=>v>5&&typeof m['Zero-point energy (kJ/mol)']==='number','The vibration is frozen in its lowest level. A classical spring would give it heat it cannot have, so you lose little by fixing the bond.'],
+  ['Vibrational quantum / k_BT',v=>v<0.7,'The heat covers more than one quantum. A classical bond is acceptable here.'],
+  ['Thermal expansion of the bond (pm)',(v,p,m)=>v>2&&m['Vibrational quantum / k_BT']<=5&&typeof m['Zero-point energy (kJ/mol)']==='number','The bond is clearly longer when hot. A harmonic spring would miss this completely.'],
+  ['Fundamental with anharmonicity (cm⁻¹)',(v,p)=>v<0.85*p.nu&&v>0,'The real line lies far below the harmonic value. Do not fit a force constant to it without a correction.']]});
+
+M('torsion',{page:'md_forcefields',
+ try:'choose the amide bond and see how long a flip would take.',
+ ok:'Several conformers share the population. A simulation of some nanoseconds should visit them all.',
+ start:'About two thirds trans is what butane shows near room temperature. The small energy gap matters less than you might think.',
+ rules:[
+  ['Rough crossing time (ps)',v=>v==='practically never'||v>1e6,'You will not see this bond turn in an ordinary simulation. Start from the right conformer or use enhanced sampling.'],
+  ['Rough crossing time (ps)',v=>v<1,'The barrier hardly slows the rotation at this temperature. All angles are visited within picoseconds.'],
+  ['Population beyond ±120° (trans) (%)',v=>v>95,'Almost every molecule sits in the outer region near trans. The other conformers will be hard to count.'],
+  ['Population beyond ±120° (trans) (%)',v=>v<20,'Trans has become the rare shape. Check that the signs of your torsion terms are what you intended.'],
+  ['Population beyond ±120° (trans) (%)',(v,p)=>v>60&&v<80&&p.ty[0]==='B'&&p.V1===5.4&&p.T>=250&&p.T<=350,'About two thirds trans is what butane shows near room temperature. The small energy gap matters less than you might think.']]});
+
+M('electrostatics',{page:'md_forcefields',
+ try:'set the permittivity to 4 and remove the salt, as inside a protein, and compare the energy.',
+ ok:'The charges feel each other clearly without being locked together. Salt and distance both matter here.',
+ start:'At this distance heat is stronger than what is left of the interaction. The two would soon drift apart.',
+ rules:[
+  ['Energy with salt / k_BT',v=>Math.abs(v)<1,'At this distance heat is stronger than what is left of the interaction. The two would soon drift apart.'],
+  ['Energy with salt / k_BT',v=>v<-10,'These two would hardly ever let go. The simple screening theory is not valid for such strong attraction.'],
+  ['Energy with salt / k_BT',v=>v>10,'Two like charges at this distance would fly apart. You would need a force to hold them there.'],
+  ['Debye length (nm)',v=>v==='infinite','Without any salt the interaction reaches as far as the box allows. Ordinary cut-offs would be a serious mistake.'],
+  ['Debye length (nm)',(v,p)=>v<0.35&&p.er>40,'The screening length is smaller than an ion with its water shell. At such high salt the theory gives only a trend.'],
+  ['Bjerrum length (nm)',(v,p)=>v>5&&p.I<0.02&&p.q1*p.q2<0,'In such a medium charges attract over a very long distance. Nearly all ions would form pairs.']]});
+
+M('cutoffs',{page:'md_forcefields',
+ try:'extend the cut-off to 5 and watch the tail correction shrink.',
+ ok:'This is a common compromise. Add the tail corrections and quote the cut-off with your results.',
+ start:'This is a common compromise. Add the tail corrections and quote the cut-off with your results.',
+ rules:[
+  ['Energy at the cut-off',(v,p)=>p.ty==='Coulomb','A Coulomb energy is still large at any cut-off you can afford. Use Ewald sums and do not simply cut.'],
+  ['Tail correction, energy per particle',v=>v<-0.9,'You are throwing away a large part of the attraction. A correction this big should not be trusted.'],
+  ['Tail correction, energy per particle',v=>v>-0.03,'What you cut off hardly matters now. The price is paid in neighbours.'],
+  ['Neighbours inside the cut-off',v=>v>300,'Each particle now has hundreds of neighbours, and each of them costs time.'],
+  ['Force jump, plain cut-off',(v,p)=>v<-0.3&&p.ty[0]==='L','The force jumps hard at this cut-off and would heat the system. Shift or switch it.']]});
+
+M('periodic-boundaries',{page:'md_forcefields',
+ try:'change to the rhombic dodecahedron and count the water you save.',
+ ok:'The box is large enough for this cut-off. Make sure it still is when the molecule unfolds.',
+ start:'The box is large enough for this cut-off. Make sure it still is when the molecule unfolds.',
+ rules:[
+  ['Minimum image rule r_c < L/2',v=>v==='violated','A particle would meet two copies of the same neighbour. Enlarge the box or shorten the cut-off.'],
+  ['Distance solute to its image (nm)',(v,p)=>v<=p.rc,'The molecule can feel its own copy across the wall. Add more water around it.'],
+  ['Volume saved against a cube (%)',v=>v>10,'For a round molecule this box saves a lot of water at the same image distance. That is speed for free.'],
+  ['Water molecules (about)',v=>v>50000,'Most of the computer time goes into water now. Ask whether a thinner layer would do.'],
+  ['Water molecules (about)',v=>v<800,'This is a very small box. Finite-size effects may be larger than what you want to see.']]});
+
+M('ewald',{page:'md_forcefields',
+ try:'set the splitting parameter to 10 and add reciprocal vectors until the sum is right again.',
+ ok:'The sum is close but not converged. Include more terms on the side that carries most of the work.',
+ start:'The answer is right, whichever way the work is divided. That independence is the best check of an Ewald sum.',
+ rules:[
+  ['Relative error',v=>Math.abs(v)<1e-5,'The answer is right, whichever way the work is divided. That independence is the best check of an Ewald sum.'],
+  ['Relative error',(v,p)=>Math.abs(v)>1e-3&&p.al>5,'The narrow charge clouds need more reciprocal vectors than you allow. Add vectors or lower the splitting parameter.'],
+  ['Relative error',(v,p)=>Math.abs(v)>1e-3&&p.al<=5,'The real-space part has not died out within these shells. Add shells or raise the splitting parameter.'],
+  ['Real-space part',(v,p)=>p.nr===0&&p.al>=6,'With such narrow clouds the central cell alone is enough in real space.'],
+  ['Reciprocal part',(v,p)=>p.nk>=9&&p.al<5,'Most of these reciprocal vectors add nothing. You could stop much earlier.']]});
+
+M('particle-mesh',{page:'md_forcefields',
+ try:'drop the spline order to 2 and compare the error.',
+ ok:'The mesh error is acceptable for most work. The force field is less certain than this.',
+ start:'The mesh error is acceptable for most work. The force field is less certain than this.',
+ rules:[
+  ['Relative error',v=>Math.abs(v)>0.01,'The mesh is too coarse for these charge clouds. Use a finer grid or a smoother spline.'],
+  ['Relative error',v=>Math.abs(v)<1e-4,'The mesh matches the exact sum to four digits. You could save time with a coarser grid.'],
+  ['Relative error',(v,p)=>p.o==='2'||p.o===2,'Low-order splines spread each charge over very few points. Forces from such a mesh would be rough.'],
+  ['Grid points',v=>v>30000,'The fine grid costs a larger Fourier transform at every step. Try a higher spline order first.'],
+  ['Relative error',(v,p)=>p.al>=9,'A large splitting parameter pushes the work onto the mesh. The grid has to be fine enough to follow it.']]});
+
+M('neighbour-lists',{page:'md_forcefields',
+ try:'set the buffer to the best value shown and check how often the list is rebuilt.',
+ ok:'The list is doing its job. A different buffer could still save a little time.',
+ start:'The list is doing its job. A different buffer could still save a little time.',
+ rules:[
+  ['Steps between list updates',v=>v<=4,'The list is rebuilt almost all the time. Give it a wider buffer.'],
+  ['Best buffer (nm)',(v,p)=>p.rb>v+0.1,'The buffer is wider than it needs to be. You keep checking pairs that never interact.'],
+  ['Best buffer (nm)',(v,p)=>Math.abs(p.rb-v)<=0.02,'This buffer is about as good as it gets for these settings.'],
+  ['Cells per side',v=>v<3,'The box is too small for a cell grid to help. Checking all pairs is just as good.'],
+  ['All pairs',(v,p,m)=>v>1e6*m['Pairs in the buffered list']||p.N>=7,'Without a list you would check a hopeless number of pairs. This is what makes large systems possible at all.']]});
+
+M('water-models',{page:'md_forcefields',
+ try:'tilt the acceptor to −90° and watch the hydrogen bond change.',
+ ok:'The dimer keeps a fair hydrogen bond at this tilt. Look for the angle where the energy is lowest.',
+ start:'This is a strong hydrogen bond, stronger than between two real gas molecules. The model makes up for the polarization it leaves out.',
+ rules:[
+  ['Dimer energy at this tilt (kJ/mol)',v=>v>-15,'The hydrogen bond is mostly lost at this angle. Water is choosy about direction.'],
+  ['Dimer energy at this tilt (kJ/mol)',v=>v<-26,'This is a strong hydrogen bond, stronger than between two real gas molecules. The model makes up for the polarization it leaves out.'],
+  ['Dipole moment (D)',(v,p)=>p.ty==='TIP3P','TIP3P is cheap and very common. Its water flows about twice as fast as the real liquid.'],
+  ['Dipole moment (D)',(v,p)=>p.ty.startsWith('TIP4P'),'The negative charge sits off the oxygen in this model. That small shift helps it to describe ice.'],
+  ['Dipole moment (D)',(v,p)=>p.ty==='SPC','SPC has no correction for polarization. SPC/E adds one and gives a better density and diffusion.']]});
+
+M('polarization',{page:'md_forcefields',
+ try:'bring the two molecules to 1.6 Å and switch the damping on.',
+ ok:'The induced dipoles are moderate. A model with fixed charges would only get an average of this.',
+ start:'The induced dipoles are moderate. A model with fixed charges would only get an average of this.',
+ rules:[
+  ['Divergence distance without damping (Å)',(v,p)=>p.t===0&&p.r<1.15*v,'You are close to the polarization catastrophe or already past it. Switch the damping on.'],
+  ['Non-additive part (kJ/mol)',(v,p,m)=>Math.abs(v)>0.15*Math.abs(m['Induction energy (kJ/mol)'])&&(p.t>0||p.r>=1.15*m['Divergence distance without damping (Å)']),'The two dipoles strengthen each other noticeably. A sum over pairs cannot give this energy.'],
+  ['Non-additive part (kJ/mol)',(v,p,m)=>Math.abs(v)<0.01*Math.abs(m['Induction energy (kJ/mol)']),'The molecules respond almost independently. Pairwise terms would do here.'],
+  ['Dipole on molecule 1 (D)',(v,p)=>p.q===0,'Without an ion there is no field and nothing is induced.'],
+  ['Dipole on molecule 1 (D)',v=>Math.abs(v)>3,'The induced dipole is larger than that of water itself. A linear response is doubtful in such a strong field.']]});
+
+M('many-body',{page:'md_forcefields',
+ try:'bend the silicon angle to 90° and read the penalty.',
+ ok:'The extra term is at work here. Leave it out and the structure would change.',
+ start:'This angle costs next to nothing. Silicon likes the tetrahedron, and that is why it forms the diamond lattice.',
+ rules:[
+  ['Three-body energy at this angle (kJ/mol)',(v,p)=>v<1&&p.r<1.4,'This angle costs next to nothing. Silicon likes the tetrahedron, and that is why it forms the diamond lattice.'],
+  ['Three-body energy at this angle (kJ/mol)',v=>v>50,'The angle is punished hard. Such strain would soon push the third atom away.'],
+  ['Pair energy per bond (kJ/mol)',(v,p)=>p.r>=1.4,'The bond is stretched until little of it is left. The angle no longer matters to a broken bond.'],
+  ['What the extra term depends on',(v,p)=>p.ty[0]==='E','Each bond gets weaker as neighbours are added, although the total still grows. Pair potentials cannot do that.'],
+  ['What the extra term depends on',(v,p)=>p.ty[0]==='A','The three-body part is a tiny correction for three atoms. In the solid it adds up to several per cent.']]});
+
+M('learned-potential',{page:'md_forcefields',
+ try:'train on energies only and see how much the forces were helping.',
+ ok:'The fit is usable inside its data and nowhere else. Check it on points it has not seen.',
+ start:'It is excellent inside the data and lost just outside. A simulation that wanders there will fail without warning.',
+ rules:[
+  ['RMS error up to 0.1 nm beyond (kJ/mol)',(v,p,m)=>v>30&&m['RMS error inside the data range (kJ/mol)']<5,'It is excellent inside the data and lost just outside. A simulation that wanders there will fail without warning.'],
+  ['RMS error inside the data range (kJ/mol)',v=>v>15,'Even inside its own data the model is poor. Give it more points or a better kernel width.'],
+  ['RMS error inside the data range (kJ/mol)',(v,p)=>p.s>=5&&v<p.s&&v<=15,'The fit is better than the data it was given. Averaging over many points removes part of the noise.'],
+  ['Fitted numbers',(v,p)=>p.f==='Energies only'&&p.n<=12,'You are using only the energies. The forces come almost for free from a quantum calculation and say a lot about the slope.'],
+  ['RMS error up to 0.1 nm beyond (kJ/mol)',(v,p,m)=>v<5&&m['RMS error inside the data range (kJ/mol)']<5,'It holds up even a little outside its data. Wide coverage beats clever extrapolation.']]});
+
+M('maxwell-boltzmann',{page:'md_ensembles',
+ try:'draw only 100 molecules and see how far the temperature strays.',
+ ok:'The sample follows the curve as well as its size allows. The remaining difference is chance.',
+ start:'The sample follows the curve as well as its size allows. The remaining difference is chance.',
+ rules:[
+  ['Expected spread of this value (K)',(v,p)=>v>0.04*p.T,'With so few molecules the temperature itself is uncertain by several per cent. That is the nature of small systems and not a fault of the thermostat.'],
+  ['Expected spread of this value (K)',(v,p)=>v<0.007*p.T,'The sample is large enough to pin the temperature down to better than one per cent.'],
+  ['Mean speed (m/s)',v=>v>1500,'These particles are very fast. Shorten the time step or they will jump into each other.'],
+  ['Mean speed (m/s)',v=>v<100,'Cold or heavy particles crawl. You will need a long run before anything happens.'],
+  ['Mean kinetic energy (kJ/mol)',(v,p)=>p.m>150,'The mass changes the speed but not the mean kinetic energy. Heat is shared equally whatever the mass.']]});
+
+M('thermostats',{page:'md_ensembles',
+ try:'make the coupling time ten times longer and compare the Berendsen spread.',
+ ok:'The random thermostats come out close to one. Choose one of them if fluctuations matter to you.',
+ start:'Berendsen gives the right mean but squeezes the fluctuations. Use it to warm a system up and not to measure heat capacities.',
+ rules:[
+  ['σ_T / canonical, Berendsen',(v,p)=>v<0.9&&p.tau<1,'Berendsen gives the right mean but squeezes the fluctuations. Use it to warm a system up and not to measure heat capacities.'],
+  ['σ_T / canonical, Berendsen',(v,p)=>v<0.9&&p.tau>=1,'Even this gentle coupling keeps the Berendsen fluctuations too small. A long coupling time makes the fault smaller and does not remove it.'],
+  ['σ_T / canonical, Nosé–Hoover',v=>Math.abs(v-1)>0.25,'Nosé–Hoover is far from its canonical spread here. In a small system it oscillates and needs a much longer run.'],
+  ['σ_T / canonical, Langevin',(v,p)=>p.n<1200,'So few steps cannot settle a spread. Treat all of these numbers as rough.'],
+  ['σ_T / canonical, Andersen',(v,p)=>p.tau<=0.05,'Very frequent collisions give perfect temperatures and ruin the diffusion. Do not read any dynamics from such a run.']]});
+
+M('nose-hoover',{page:'md_ensembles',
+ try:'lengthen the chain to 3 and see the oscillator visit all states.',
+ ok:'The averages are not right yet. Run longer before you trust this thermostat.',
+ start:'The oscillator is trapped in a band and never sees the rest. Longer runs will not cure this, but a chain will.',
+ rules:[
+  ['⟨x⁴⟩/⟨x²⟩² (exact 3)',(v,p)=>p.M===1&&v<2.6,'The oscillator is trapped in a band and never sees the rest. Longer runs will not cure this, but a chain will.'],
+  ['⟨x⁴⟩/⟨x²⟩² (exact 3)',(v,p)=>p.M>=2&&Math.abs(v-3)<0.4,'The chain breaks the regular motion and the distribution comes out right.'],
+  ['⟨x²⟩ (exact 1)',(v,p)=>p.M===1&&Math.abs(p.x0-1)>0.6,'With a single thermostat the result depends on where you start. An equilibrium average must never do that.'],
+  ['Drift of the conserved quantity',v=>Math.abs(v)>0.01,'The conserved quantity is drifting. The thermostat mass is so light that it needs a shorter step.'],
+  ['⟨x²⟩ (exact 1)',(v,p)=>p.Q>=10,'A heavy thermostat reacts slowly. It needs a long run to share its heat.']]});
+
+M('langevin-dynamics',{page:'md_ensembles',
+ try:'lower the friction to 0.1 and watch the particles fly before they wander.',
+ ok:'You can see both the free flight and the random walk. Fit the diffusion only to the late part.',
+ start:'You can see both the free flight and the random walk. Fit the diffusion only to the late part.',
+ rules:[
+  ['Velocity memory 1/γ (ps)',(v,p)=>v>p.t/2,'The particles are still flying straight at the end. Wait much longer before you call this diffusion.'],
+  ['Velocity memory 1/γ (ps)',(v,p)=>v<=p.t/2&&p.g>=100,'The memory is gone almost at once. You could drop the velocities altogether and use Brownian dynamics.'],
+  ['Diffusion constant (10⁻⁵ cm²/s)',(v,p)=>v>20&&p.t>20/p.g,'This friction is far weaker than that of water. Fine for quick sampling, wrong for kinetics.'],
+  ['MSD at the end / theory',(v,p)=>p.N<60,'With so few particles the last point of the curve is mostly luck. Average over more of them.'],
+  ['Persistence length (nm)',(v,p)=>v<0.002,'A particle forgets its direction within a tiny fraction of an atom. Heat moves it, but nothing carries it along.']]});
+
+M('barostats',{page:'md_ensembles',
+ try:'switch to weak coupling and compare the spread of the volume.',
+ ok:'The mean pressure is about right. Wait for the volume to settle before you average.',
+ start:'The fluid gives way much less than an ideal gas would. That is how a dense liquid behaves.',
+ rules:[
+  ['Spread of the volume σ_V/V',(v,p)=>p.ty[0]==='B','The mean pressure may look right while the volume fluctuates the wrong amount. Do not take a compressibility from this method.'],
+  ['Compressibility from fluctuations',(v,p,m)=>p.ty[0]==='M'&&v<0.5*m['Ideal gas compressibility 1/P'],'The fluid gives way much less than an ideal gas would. That is how a dense liquid behaves.'],
+  ['Mean density',v=>v<0.15,'At this pressure you have a gas, and its volume swings widely. Such a box needs a long run.'],
+  ['Mean pressure',(v,p)=>p.P>=6,'The particles are pressed hard against each other. Every small volume change costs a lot of energy.'],
+  ['Mean pressure',(v,p)=>p.n<=1500,'The run is short and much of it still remembers the start density. Give it more steps.']]});
+
+M('fluctuations',{page:'md_ensembles',
+ try:'thin the fluid to a density of 0.1 and see the interaction part shrink.',
+ ok:'The two routes to the heat capacity agree about as well as a short run allows.',
+ start:'The two routes to the heat capacity agree about as well as a short run allows.',
+ rules:[
+  ['Interaction part, fluctuations',(v,p,m)=>Math.abs(v-m['Interaction part, finite difference'])>0.3,'The two routes disagree. Fluctuations need long runs, so this is the statistics talking and not physics.'],
+  ['Interaction part, fluctuations',v=>v<0.25,'In a thin or hot fluid nearly all the heat goes into motion. The particles hardly touch.'],
+  ['Heat capacity from fluctuations (k_B per particle)',(v,p)=>p.rho>=0.85,'In a dense fluid heat also has to loosen the packing. That is why the interaction part is so large.'],
+  ['Energy spread per particle, 32 particles',(v,p)=>p.T>=2.4,'The energy swings a lot in this small hot box. In a visible drop of liquid you would never notice it.'],
+  ['Heat capacity from fluctuations (k_B per particle)',(v,p)=>p.n<=2000,'This run is too short for a second moment. Means settle early, but fluctuations take their time.']]});
+
+M('metropolis',{page:'md_ensembles',
+ try:'cut the move size to 0.05 and see how the right well is neglected.',
+ ok:'The walker visits both wells and the populations agree. A fair share of moves is accepted.',
+ start:'The walker visits both wells and the populations agree. A fair share of moves is accepted.',
+ rules:[
+  ['Population of the right well (%)',(v,p,m)=>Math.abs(v-m['Exact (%)'])>5,'The populations have not settled. The walker crosses too rarely for this number of moves.'],
+  ['Accepted moves (%)',v=>v>85,'Nearly every move is accepted because the moves are tiny. High acceptance is not the same as good sampling.'],
+  ['Accepted moves (%)',v=>v<15,'Most moves are thrown away. Take smaller steps.'],
+  ['Barrier / k_BT',(v,p,m)=>v>8&&Math.abs(m['Population of the right well (%)']-m['Exact (%)'])<=5,'The barrier is high, yet the answer is close. Try another seed before you call that success.'],
+  ['Barrier / k_BT',v=>v<1,'The barrier is lower than the heat. The walker barely notices it.']]});
+
+M('pressure',{page:'md_ensembles',
+ try:'cool the fluid to 0.8 and see what happens to the pressure.',
+ ok:'Repulsion and attraction nearly balance. Check the tail correction before you quote a value.',
+ start:'The particles are crowded and the pressure is far above the ideal gas value. A small rise in density now costs a lot. The part beyond the cut-off changes the pressure noticeably. Never leave this correction out.',
+ rules:[
+  ['Pressure at the highest density',v=>v<0,'A negative pressure means that the liquid is stretched. It would pull the walls in or break into liquid and gas.'],
+  ['Compressibility factor P/(ρk_BT)',v=>v>2,'The particles are crowded and the pressure is far above the ideal gas value. A small rise in density now costs a lot.'],
+  ['Compressibility factor P/(ρk_BT)',(v,p,m)=>v<0.8&&m['Pressure at the highest density']>=0,'Attraction wins and the pressure falls below that of an ideal gas.'],
+  ['Without tail correction',(v,p,m)=>Math.abs(v-m['Pressure at the highest density'])>0.6,'The part beyond the cut-off changes the pressure noticeably. Never leave this correction out.'],
+  ['Second virial coefficient (σ³)',v=>v>0,'You are above the Boyle temperature. Even the dilute gas pushes harder than an ideal one.']]});
+
+M('widom',{page:'md_ensembles',
+ try:'raise the density to 0.9 and see the insertions fail.',
+ ok:'Enough test particles find a gap. The result is usable with its error.',
+ start:'The error is too large to be useful. Insert more often and run longer.',
+ rules:[
+  ['Average Boltzmann factor',v=>v<0.05,'Hardly any test particle finds a hole. A few lucky ones decide the whole result, so do not rely on it.'],
+  ['Statistical error',(v,p,m)=>v>0.25&&m['Average Boltzmann factor']>=0.05,'The error is too large to be useful. Insert more often and run longer.'],
+  ['Statistical error',v=>v<0.06,'Plenty of room for a guest. Insertion works very well in a thin fluid.'],
+  ['Excess chemical potential, highest density',v=>v>0,'Another particle is not welcome here. Pushing the neighbours away costs more than their attraction returns.'],
+  ['Excess chemical potential, highest density',(v,p)=>v<-2.5&&p.T<=1.2,'The cold fluid would gladly take another particle. Watch out for droplets, because at this temperature gas and liquid may separate.']]});
+
+M('annealing',{page:'md_ensembles',
+ try:'cool ten times more slowly and count the walkers that succeed.',
+ ok:'Some walkers find the lowest minimum and some stay trapped. Repeat the cooling and keep the best.',
+ start:'Some walkers find the lowest minimum and some stay trapped. Repeat the cooling and keep the best.',
+ rules:[
+  ['Found the lowest minimum (%)',(v,p)=>p.T0<=0.5,'The start was too cold. The walkers stay in the first valley they meet.'],
+  ['Found the lowest minimum (%)',(v,p)=>v<30&&p.T0>0.5&&p.c<=1000,'You cooled too fast and froze most walkers in poor valleys. Glass is made the same way.'],
+  ['Found the lowest minimum (%)',v=>v>=45,'Slow cooling pays off. About half of the walkers or more reach the lowest valley.'],
+  ['Found the lowest minimum (%)',(v,p)=>p.N<=30,'So few walkers make this percentage very rough. Add more before you compare two schedules.'],
+  ['Steps used',(v,p)=>p.c>=15000&&p.T0>=10,'Much of this long run is spent far too hot to decide anything. Start cooler and use the steps where the valleys compete.']]});
+
+M('minimization',{page:'md_liquids',
+ try:'choose the Rosenbrock valley and count what steepest descent needs.',
+ ok:'All three methods arrive. The clever ones simply ask for fewer energies.',
+ start:'All three methods arrive. The clever ones simply ask for fewer energies.',
+ rules:[
+  ['Energy evaluations, Steepest descent',v=>v>3000,'Steepest descent zigzags along the valley floor for thousands of steps. Use it only to remove bad contacts at the start.'],
+  ['Final energy, Steepest descent',(v,p,m)=>Math.max(Math.abs(v-m['Final energy, BFGS']),Math.abs(v-m['Final energy, Conjugate gradient']))>5,'The methods have ended in different valleys. A minimizer finds a minimum and not the best one.'],
+  ['Final energy, BFGS',(v,p)=>p.ty[0]==='M'&&v>-140,'This is not the deepest valley of the map. Only another start or some heat will show you the rest.'],
+  ['Energy evaluations, BFGS',(v,p)=>v<=8&&p.ty[0]==='N','A quadratic valley is no challenge to BFGS. After two steps it knows the whole shape.'],
+  ['Energy evaluations, Steepest descent',(v,p)=>p.tol<=2,'This tolerance is loose. It is enough before a simulation but not before a vibration analysis.']]});
+
+M('lj-fluid',{page:'md_liquids',
+ try:'cool it to 0.2 at density 1 and see what it turns into.',
+ ok:'The fluid has settled. Check the drift of the energy before you use the averages.',
+ start:'Neighbours are close but keep changing. This is a liquid.',
+ rules:[
+  ['Looks like',v=>v==='solid','The atoms sit in their places and hardly diffuse. You have made a solid.'],
+  ['Looks like',v=>v==='liquid','Neighbours are close but keep changing. This is a liquid.'],
+  ['Looks like',v=>v[0]==='g','The atoms meet only now and then. You have a gas or a thin fluid.'],
+  ['Pressure',v=>v<0,'The pressure is negative, so the box is too big for the cold material. It would shrink or split into two phases if it could.'],
+  ['Pressure',v=>v>8,'The atoms are squeezed hard. In argon this would take thousands of atmospheres.'],
+  ['Mean temperature',(v,p)=>p.eq<=300,'You gave it little time to forget the starting lattice. Equilibrate longer.']]});
+
+M('radial-distribution',{page:'md_liquids',
+ try:'cool the liquid to 0.5 and watch the first peak sharpen.',
+ ok:'A clear first shell and a fading second one are the mark of a liquid.',
+ start:'About twelve neighbours touch each atom, almost as in a crystal. What the liquid lacks is the order further out.',
+ rules:[
+  ['Height of the first peak',v=>v>3,'The first shell is very sharp. The liquid is close to freezing or colder than it should be.'],
+  ['Height of the first peak',(v,p)=>p.rho<=0.3,'Only close partners show up and there is no second shell. That is the picture of a dense gas.'],
+  ['Neighbours in the first shell',(v,p)=>v>11.5&&v<13.5&&p.rho>0.6,'About twelve neighbours touch each atom, almost as in a crystal. What the liquid lacks is the order further out.'],
+  ['Highest value of S(q)',v=>v>2.1,'The main peak of the structure factor is growing high. A simple liquid freezes when it reaches about 2.85.'],
+  ['Height of the first peak',(v,p)=>p.T>=2.2&&p.rho>0.3,'Heat lets the atoms climb closer together and blurs the shells.']]});
+
+M('melting',{page:'md_liquids',
+ try:'pack the crystal more tightly and see how much more heat it stands.',
+ ok:'The order survives all these temperatures. Heat it further if you want to see it melt.',
+ start:'The order is gone within one temperature step. A perfect crystal without a surface melts too late, so do not quote this as the melting point. The atoms were shaking far beyond the usual tenth of a neighbour distance. The crystal was overheated.',
+ rules:[
+  ['Order lost between temperatures',v=>/\d/.test(v),'The order is gone within one temperature step. A perfect crystal without a surface melts too late, so do not quote this as the melting point.'],
+  ['Order lost between temperatures',v=>v[0]==='a','It had already melted at your lowest temperature. Start colder.'],
+  ['Lindemann ratio, last crystal point',(v,p,m)=>v>0.15&&/\d/.test(m['Order lost between temperatures']),'The atoms were shaking far beyond the usual tenth of a neighbour distance. The crystal was overheated.'],
+  ['Lindemann ratio, coldest point',v=>v<0.05,'At the cold end the atoms barely move. Real atoms would still have their zero-point motion.'],
+  ['Order lost between temperatures',(v,p)=>p.k<=5,'With so few temperatures you only learn a wide range. Add points around the jump.']]});
+
+M('diffusion',{page:'md_liquids',
+ try:'lower the density to 0.4 and see how freely the atoms move.',
+ ok:'The two routes agree reasonably well. Always report the box size together with this number.',
+ start:'The small box holds the particles back by a good part of the value. Without this correction you would quote a diffusion that is too slow.',
+ rules:[
+  ['Box-size correction',(v,p,m)=>v>0.15*m['D from the displacement'],'The small box holds the particles back by a good part of the value. Without this correction you would quote a diffusion that is too slow.'],
+  ['D from the displacement',(v,p,m)=>Math.abs(v-m['D from the velocity correlation'])>0.1*v,'The two routes should give the same number and do not. The run is too short.'],
+  ['D from the displacement',(v,p)=>v>0.2,'The atoms move easily and travel far between turns. That is more like a dense gas than a liquid.'],
+  ['For argon (10⁻⁵ cm²/s)',(v,p)=>v>1&&v<3.2&&p.rho>0.7,'This is close to liquid argon, and also close to what water does at room temperature.'],
+  ['Box-size correction',(v,p)=>p.eta<=0.5&&p.rho>=0.7,'You entered a viscosity far too low for such a dense liquid, so the correction is overdone. Measure the viscosity first.']]});
+
+M('velocity-correlation',{page:'md_liquids',
+ try:'switch to the crystal and look at the spectrum at zero frequency.',
+ ok:'The memory fades within a few collisions. The area under the curve is the diffusion constant.',
+ start:'The dip below zero shows atoms bouncing off the cage of their neighbours. That is typical of a dense liquid.',
+ rules:[
+  ['Lowest value',(v,p)=>p.ty==='Liquid'&&v<-0.03,'The dip below zero shows atoms bouncing off the cage of their neighbours. That is typical of a dense liquid.'],
+  ['Lowest value',(v,p)=>p.ty==='Crystal'&&v<-0.15,'Each atom swings about its place and remembers it for a long time. This is vibration and not flow.'],
+  ['First zero crossing',(v,p)=>p.ty==='Gas'||v==='none','The memory fades slowly without a bounce. Collisions are rare, so each atom keeps its direction for a while.'],
+  ['Diffusion constant',(v,p)=>p.ty==='Crystal'&&Math.abs(v)<0.005,'The swings cancel and the diffusion constant is close to zero, as it should be for a solid.'],
+  ['Mean temperature',(v,p)=>p.ty==='Liquid'&&p.T>=2.5,'At this temperature collisions are hard and the cage opens quickly.']]});
+
+M('viscosity',{page:'md_liquids',
+ try:'thin the fluid to a density of 0.3 and see how easily it flows.',
+ ok:'The plateau gives a sensible viscosity. Repeat with other seeds to learn how large the scatter is.',
+ start:'That is the order of the viscosity of liquid argon, a fraction of that of water. With so small a box you cannot expect more.',
+ rules:[
+  ['Shear viscosity (plateau)',(v,p)=>v<0.4&&p.rho<=0.5,'A thin fluid flows easily. Its viscosity comes from particles carrying momentum and not from sticking together.'],
+  ['Shear viscosity (plateau)',(v,p)=>p.n<=4000,'This is a very short run for a stress correlation. Different seeds will give quite different values.'],
+  ['For argon (mPa s)',(v,p)=>p.T<=1.1&&p.rho>=0.75&&p.n>4000,'That is the order of the viscosity of liquid argon, a fraction of that of water. With so small a box you cannot expect more.'],
+  ['Maxwell relaxation time',(v,p)=>v<0.07&&p.rho>0.5,'The stress relaxes within a fraction of a time unit. Only on such short times does the liquid behave like a solid.'],
+  ['Shear viscosity (plateau)',(v,p)=>p.tm<=0.5,'You cut the correlation early. Look for a flat part of the curve before you read a value.']]});
+
+M('shear-flow',{page:'md_liquids',
+ try:'raise the highest shear rate to 4 and look for thinning.',
+ ok:'The viscosity hardly depends on the rate here. That is what you hope for before you quote one value.',
+ start:'The viscosity hardly depends on the rate here. That is what you hope for before you quote one value.',
+ rules:[
+  ['Behaviour',v=>v[0]==='s','The liquid gets thinner the faster you shear it. Extrapolate to zero rate if you want the ordinary viscosity.'],
+  ['Viscosity at the lowest rate',(v,p)=>p.g<=0.6,'At slow shear the signal drowns in the noise of a small box. Expect a large error on this value.'],
+  ['Viscosity at the highest rate',(v,p)=>p.g>=3,'Even the fastest laboratory instrument is far slower than this. The liquid has no time to relax.'],
+  ['Viscosity at the lowest rate',(v,p)=>p.n<=1200,'Too few steps for each rate. The low-rate points suffer first.'],
+  ['Viscosity at the highest rate',(v,p)=>p.rho<=0.5,'This fluid is thin and offers little resistance.']]});
+
+M('hard-spheres',{page:'md_liquids',
+ try:'fill the box to 0.5 and see how often the spheres touch.',
+ ok:'The pressure agrees with the known equation of state. Contacts alone explain it.',
+ start:'Touching neighbours are several times more likely than by chance. Each sphere is pressed against its cage.',
+ rules:[
+  ['Phase',v=>v!=='fluid is stable','The spheres could crystallize here just to gain room. No attraction is needed for that.'],
+  ['Pressure factor Z from contacts',v=>v<1.5,'With so much free room the spheres almost form an ideal gas.'],
+  ['Pressure factor Z from contacts',(v,p,m)=>Math.abs(v/m['Carnahan–Starling']-1)>0.1,'The contact value is off compared with the equation of state. Run more sweeps, because crowded spheres rearrange slowly.'],
+  ['Contact value g(1⁺)',v=>v>3,'Touching neighbours are several times more likely than by chance. Each sphere is pressed against its cage.'],
+  ['Accepted moves (%)',(v,p)=>p.n<=600,'This run is short. The first sweeps still remember the crystal you started from.']]});
+
+M('brownian-dynamics',{page:'md_liquids',
+ try:'lengthen the step to 0.1 µs and see the spread grow too wide.',
+ ok:'The spread agrees with theory within its error. A shorter step would hardly change it.',
+ start:'The spread agrees with theory within its error. A shorter step would hardly change it.',
+ rules:[
+  ['Relaxation time 1/(D k) (µs)',v=>v==='free diffusion','Without a spring nothing holds the particle. The spread only keeps growing with time.'],
+  ['Bias from the step (%)',v=>v>10,'The step is too long compared with the relaxation, and the particle overshoots its well. Shorten it.'],
+  ['Relaxation time 1/(D k) (µs)',(v,p)=>v>p.n*p.dt/10&&v!=='free diffusion','The run covers only a few relaxation times. The spread you see is still a matter of luck.'],
+  ['Bias from the step (%)',(v,p)=>v<0.1&&p.k>0&&1/(p.D*p.k)<=p.n*p.dt/10,'The step is far shorter than it has to be. You could go ten times faster without harm.'],
+  ['Theory √(k_BT/k) (nm)',v=>v<0.6,'A stiff trap holds the particle within less than a nanometre.']]});
+
+M('polymer',{page:'md_liquids',
+ try:'double the number of beads and see how much slower the chain becomes.',
+ ok:'The size agrees with a random walk. A real chain in a good solvent would swell beyond this.',
+ start:'The size agrees with a random walk. A real chain in a good solvent would swell beyond this.',
+ rules:[
+  ['Longest relaxation time (ns)',v=>v>1000,'The whole chain needs more than a microsecond to forget its shape. No short simulation would show you equilibrium.'],
+  ['RMS end-to-end distance (nm)',(v,p)=>p.N>=60,'The ends stay much closer than the length of the chain suggests. Four times the beads only doubles the size.'],
+  ['RMS end-to-end distance (nm)',(v,p)=>p.N<=8,'Such a short chain has no real coil. Do not expect the scaling laws to hold.'],
+  ['RMS end-to-end distance (nm)',(v,p,m)=>Math.abs(v/m['Theory b√(N−1) (nm)']-1)>0.06,'The size is off the theory by several per cent. Average over more chains.'],
+  ['Diffusion of the chain (nm²/ns)',v=>v<0.003,'The chain drifts very slowly because every bead adds its friction. Hydrodynamics would speed it up in reality.']]});
+
+M('free-energy-profile',{page:'md_freeenergy',
+ try:'give both valleys the same width and see the right one lose its people.',
+ ok:'Energy and width pull with similar strength. The free energy is the only fair judge.',
+ start:'The higher valley wins because it is wider. Judging by energy alone would give you the wrong answer.',
+ rules:[
+  ['Population right, with entropy (%)',(v,p,m)=>v>50&&m['Population right, from the energy only (%)']<50,'The higher valley wins because it is wider. Judging by energy alone would give you the wrong answer.'],
+  ['Population right, with entropy (%)',(v,p,m)=>v<50&&m['Population right, from the energy only (%)']>50,'The deeper valley loses because it is so narrow. There are simply too few ways to sit in it.'],
+  ['Entropy part −TΔS (k_BT₀)',v=>Math.abs(v)<0.15,'The valleys are equally wide or the system is cold, so entropy has little to say.'],
+  ['Population right, with entropy (%)',v=>v>99||v<1,'Nearly everything sits on one side. A simulation would hardly ever show you the other.'],
+  ['Free energy difference (k_BT₀)',(v,p)=>p.T>=3,'At high temperature the wide valley gains weight. Free energies measured hot cannot simply be used cold.']]});
+
+M('umbrella-sampling',{page:'md_freeenergy',
+ try:'use only 6 windows and see the overlap vanish.',
+ ok:'The histograms overlap and the profile holds together. More steps would smooth what is left.',
+ start:'The histograms overlap and the profile holds together. More steps would smooth what is left.',
+ rules:[
+  ['Result',v=>v[0]==='p','Some neighbouring windows hardly share any ground. The pieces of the profile are joined by guesswork there.'],
+  ['RMS error of the profile (k_BT)',(v,p,m)=>v>0.4&&m['Result'][0]==='w','The windows overlap, yet the curve is still rough. Sample each window longer.'],
+  ['RMS error of the profile (k_BT)',v=>v<0.15,'This profile is as good as you will ever need. The force field is now the larger error.'],
+  ['Smallest overlap of neighbours',v=>v>0.45,'The windows overlap more than they need to. You could use fewer of them or stiffer springs.'],
+  ['WHAM iterations',v=>v>8000,'The equations converge very slowly. A better first guess or fewer, wider windows would help.']]});
+
+M('perturbation',{page:'md_freeenergy',
+ try:'shift the minimum by 3 and compare the two directions.',
+ ok:'The directions differ a little. Their gap is a first hint of the true error.',
+ start:'Going from the narrow state to the wide one works worse. Start from the state that covers the other.',
+ rules:[
+  ['Hysteresis',v=>Math.abs(v)>2,'Forward and backward disagree badly. The states do not overlap, so put intermediate steps between them.'],
+  ['Hysteresis',(v,p,m)=>Math.abs(v)<0.1&&Math.abs(m['Forward A → B']-m['Exact ΔF (k_BT)'])<0.1,'Both directions agree with the exact value. The two states share enough ground.'],
+  ['Forward A → B',(v,p,m)=>Math.abs(v-m['Exact ΔF (k_BT)'])>0.3&&Math.abs(m['Hysteresis'])<=2,'The forward result is clearly off. Samples from one state miss places that matter to the other.'],
+  ['Backward A ← B',(v,p,m)=>Math.abs(v-m['Exact ΔF (k_BT)'])>2*Math.abs(m['Forward A → B']-m['Exact ΔF (k_BT)'])&&p.k1>p.k0&&Math.abs(v-m['Exact ΔF (k_BT)'])>0.1,'Going from the narrow state to the wide one works worse. Start from the state that covers the other.'],
+  ['Exact ΔF (k_BT)',(v,p)=>p.k0===p.k1,'The springs are equal, so the true difference is zero however far you shift.']]});
+
+M('thermodynamic-integration',{page:'md_freeenergy',
+ try:'run at a density of 0.2 and compare the integral with the insertion.',
+ ok:'The integral and the insertion agree within the error. Two methods that agree are worth more than one long run.',
+ start:'The integral and the insertion agree within the error. Two methods that agree are worth more than one long run.',
+ rules:[
+  ['Difference',(v,p,m)=>Math.abs(v)>2.5*m['Statistical error'],'The two methods disagree by more than the error allows. In a dense fluid suspect the insertion first.'],
+  ['Solvation free energy (ε)',v=>v<-0.5,'The liquid welcomes the new particle. Attraction pays more than the hole costs.'],
+  ['Solvation free energy (ε)',v=>v>3,'Making room for the particle is expensive. In such a crowded fluid insertion fails and integration still works.'],
+  ['Statistical error',v=>v>0.3,'The error is large. Put more steps where the slope fluctuates most.'],
+  ['Solvation free energy (ε)',(v,p)=>p.l<=4,'You integrate over very few points. Check that a few more leave the result unchanged.']]});
+
+M('soft-core',{page:'md_freeenergy',
+ try:'move the switching value to 0.01 and compare the two slopes.',
+ ok:'The soft core keeps the slope tame where plain scaling would jump about.',
+ start:'Another atom could sit right on top of this one at an affordable price. That is wanted here, because the particle is only half present.',
+ rules:[
+  ['Energy at full overlap, soft core',(v,p)=>p.l===1,'The particle is fully switched on and both forms are the same. Overlap is forbidden again.'],
+  ['Mean slope at this λ, plain (per density)',(v,p,m)=>p.l<0.05&&p.l>0,'Near zero the plain slope runs away while the soft one stays calm. This end point is why soft cores were invented.'],
+  ['Energy at full overlap, soft core',(v,p)=>v<3*p.T&&p.l<1&&p.l>0.05,'Another atom could sit right on top of this one at an affordable price. That is wanted here, because the particle is only half present.'],
+  ['Energy at full overlap, soft core',(v,p)=>v>=20*p.T&&p.l<1,'The core is still hard at this point. Atoms cannot pass through each other yet.'],
+  ['Mean slope at this λ, soft core (per density)',(v,p)=>p.al<=0.05,'With so small a softness you are nearly back to plain scaling and its trouble.']]});
+
+M('bar',{page:'md_freeenergy',
+ try:'move the states 5 apart and see which method survives.',
+ ok:'All estimates are fair here. Combining both directions still costs nothing extra.',
+ start:'Using both directions together cuts the error by more than half. The same samples simply tell you more.',
+ rules:[
+  ['RMS error, Bennett acceptance ratio',v=>v>1,'Even the best estimator cannot bridge a gap this wide. Add intermediate states.'],
+  ['RMS error, Bennett acceptance ratio',(v,p,m)=>v<=1&&v<0.4*Math.min(m['RMS error, Forward perturbation'],m['RMS error, Backward perturbation']),'Using both directions together cuts the error by more than half. The same samples simply tell you more.'],
+  ['RMS error, Bennett acceptance ratio',v=>v<0.04,'The states overlap so well that every method works.'],
+  ['One estimate with BAR',(v,p)=>p.n<=60,'With so few samples a single estimate says little. Look at the errors over many repeats.'],
+  ['Exact ΔF (k_BT)',(v,p)=>p.k0===p.k1,'With equal springs the exact answer is zero. Whatever you read beyond that is error.']]});
+
+M('metadynamics',{page:'md_freeenergy',
+ try:'use standard hills and see the error stop improving.',
+ ok:'The valleys are filled and the walker moves about. Let it run on until the profile stops changing.',
+ start:'Many crossings and a small error. That is what a converged run looks like.',
+ rules:[
+  ['Barrier crossings',v=>v<6,'The walker has hardly crossed. The profile of the far side means nothing yet.'],
+  ['RMS error of the profile (k_BT)',v=>v>1,'The profile is still far off. Hills that are too few, too small or too wide can all cause this.'],
+  ['RMS error of the profile (k_BT)',(v,p,m)=>v<0.35&&m['Barrier crossings']>=20,'Many crossings and a small error. That is what a converged run looks like.'],
+  ['Last hill height (k_BT)',(v,p,m)=>p.ty==='Standard'&&m['RMS error of the profile (k_BT)']>=0.35,'The hills never get smaller, so the profile keeps bouncing up and down. Well-tempered hills would let it settle.'],
+  ['RMS error of the profile (k_BT)',(v,p)=>p.s>=0.35,'The hills are wider than the details of the curve. They smear out the barrier.']]});
+
+M('replica-exchange',{page:'md_freeenergy',
+ try:'heat the hottest copy only to 1.5 times the lowest and see the help disappear.',
+ ok:'The exchange run is moving towards the exact value. Watch single copies travel up and down before you stop.',
+ start:'The exchange run is right and the plain run is stuck. The hot copies did the climbing.',
+ rules:[
+  ['Population right, replica exchange (%)',(v,p,m)=>Math.abs(v-m['Exact (%)'])<4&&Math.abs(m['Population right, plain run (%)']-m['Exact (%)'])>10,'The exchange run is right and the plain run is stuck. The hot copies did the climbing.'],
+  ['Population right, replica exchange (%)',(v,p,m)=>Math.abs(v-m['Exact (%)'])>12,'The populations are still wrong. The hottest copy is not hot enough or the run is too short.'],
+  ['Lowest exchange rate (%)',v=>v<25,'The temperatures are too far apart and the copies rarely swap. Add one between them.'],
+  ['Lowest exchange rate (%)',(v,p)=>v>90&&p.R>4,'The copies swap nearly every time. You are paying for more of them than you need.'],
+  ['Population right, plain run (%)',(v,p,m)=>Math.abs(v-m['Exact (%)'])<5&&p.h<=5,'The barrier is low enough for a plain run. Exchange is wasted effort here.']]});
+
+M('steered-md',{page:'md_freeenergy',
+ try:'pull ten times more slowly and watch the lost work fall.',
+ ok:'Some work is lost on the way, but the averages still recover the free energy fairly well.',
+ start:'Some work is lost on the way, but the averages still recover the free energy fairly well.',
+ rules:[
+  ['Lost work (k_BT)',v=>v>15,'You pull so fast that most of the work turns into heat. The exponential average now hangs on a few lucky pulls.'],
+  ['Lost work (k_BT)',v=>v<0.5,'The pull is nearly reversible. The mean work alone is almost the answer.'],
+  ['Jarzynski estimate',(v,p,m)=>v-m['Exact free energy change (k_BT)']>1&&m['Lost work (k_BT)']<=15,'The Jarzynski value is still too high, as it usually is with few pulls. Slow down or pull more often.'],
+  ['Forward and backward combined (BAR)',(v,p,m)=>Math.abs(v-m['Exact free energy change (k_BT)'])<0.3&&m['Jarzynski estimate']-m['Exact free energy change (k_BT)']>1,'Pulling both ways rescues the result. Do the same in an experiment if you can.'],
+  ['Exact free energy change (k_BT)',(v,p)=>p.kt===0,'Nothing holds the molecule back, so all the work is friction.']]});
+
+M('kramers',{page:'md_freeenergy',
+ try:'raise the barrier by three and see how many events are left.',
+ ok:'Simulation and theory agree roughly. The difference is partly the statistics of rare events.',
+ start:'Many crossings turn back at once because of friction. Transition-state theory counts them all and is too high.',
+ rules:[
+  ['Statistical error (%)',v=>v==='no event','Nothing crossed in the whole run. You can only say that the rate is smaller than one event in that time.'],
+  ['Events seen',v=>v>0&&v<30,'Only a handful of events. The rate could easily be wrong by a third.'],
+  ['Rate in the simulation (events per time)',(v,p,m)=>v>0&&p.g>=0.5&&m['Events seen']>=30&&v<0.5*m['Transition-state theory'],'Many crossings turn back at once because of friction. Transition-state theory counts them all and is too high.'],
+  ['Kramers rate',(v,p)=>p.g<=0.2,'With so little friction the formula is too optimistic. The particle first has to gather enough energy.'],
+  ['Kramers rate',(v,p)=>p.h<=3,'The barrier is hardly higher than the heat. No rate theory is exact for that.']]});
+
+M('committor',{page:'md_freeenergy',
+ try:'move the test point by 0.2 and see how fast the chance changes.',
+ ok:'The outcome is open here, though not balanced. Move the point until both ends are equally likely.',
+ start:'The outcome is open here, though not balanced. Move the point until both ends are equally likely.',
+ rules:[
+  ['Exact',v=>Math.abs(v-0.5)<0.03,'From here both ends are equally likely. This is the true transition state, whatever your order parameter says.'],
+  ['Exact',v=>v<0.05,'Nearly every trial falls back to the reactant. You are still in the first valley.'],
+  ['Exact',v=>v>0.95,'Nearly every trial reaches the product. The decision fell long before this point.'],
+  ['Committor at the test point, simulation',(v,p)=>p.n<=150&&v>0&&v<1,'So few trials leave several per cent of doubt. A committor is as uncertain as a coin toss.'],
+  ['Point with committor ½',(v,p,m)=>Math.abs(v-m['Top of the barrier'])>0.1,'The point of no return is not the top of the barrier. The slope on one side shifts it.']]});
+
+M('minimum-energy-path',{page:'md_freeenergy',
+ try:'switch the climbing image off and see how much of the barrier you miss.',
+ ok:'The path is close to its final shape. Give it more iterations before you quote the barrier.',
+ start:'The top image sits on the saddle point and the barrier is right.',
+ rules:[
+  ['Remaining force across the path',v=>v>10,'The path has not relaxed yet. Its barrier can still change a lot.'],
+  ['Barrier from the deep minimum',(v,p,m)=>Math.abs(v-m['Exact barrier'])<0.5&&m['Remaining force across the path']<=10,'The top image sits on the saddle point and the barrier is right.'],
+  ['Barrier from the deep minimum',(v,p,m)=>p.c==='Off'&&m['Exact barrier']-v>1&&m['Remaining force across the path']<=10,'No image happens to sit on the top, so the barrier comes out too low. Let the highest image climb.'],
+  ['Barrier from the deep minimum',(v,p)=>p.n<=6,'With so few images you may cut a corner or miss a valley in between.'],
+  ['Remaining force across the path',(v,p)=>p.n>=35,'Many images move together only slowly. They cost time and add little here.']]});
+
+M('accelerated-md',{page:'md_freeenergy',
+ try:'switch the boost off and count the crossings again.',
+ ok:'The boost helps and the reweighting can still repair it. Check that the result does not change with a longer run.',
+ start:'The boosted run crosses often while the plain one stays at home.',
+ rules:[
+  ['Crossings with boost',(v,p,m)=>v<4&&p.E>0,'Even with the boost it hardly crosses. Raise the threshold or make the boost stronger.'],
+  ['Mean boost factor of time',(v,p)=>p.E===0,'Without a boost this is an ordinary run. It stays in the valley where it began for a long time.'],
+  ['Effective samples kept (%)',v=>v<35,'Reweighting now depends on a small part of the frames. In a protein with a much larger boost it would be hopeless.'],
+  ['Crossings with boost',(v,p,m)=>v>=20&&m['Crossings without boost']<=1,'The boosted run crosses often while the plain one stays at home.'],
+  ['Crossings without boost',(v,p)=>v>=20,'The plain run crosses often enough by itself. You do not need a boost for this barrier.']]});
+
+M('adaptive-biasing-force',{page:'md_freeenergy',
+ try:'cut the run to 20 000 steps and see which bins go hungry.',
+ ok:'The bias has flattened the landscape. The remaining error comes from the bins with the fewest visits.',
+ start:'The error is only a few hundredths of the thermal energy. This is about the easiest coordinate the method will ever meet.',
+ rules:[
+  ['Bins visited (%)',v=>v<100,'Some places were never reached. The profile there is a guess.'],
+  ['RMS error (k_BT)',v=>v<0.05,'The error is only a few hundredths of the thermal energy. This is about the easiest coordinate the method will ever meet.'],
+  ['RMS error (k_BT)',v=>v>0.15,'The profile is not finished. Keep going until every bin has plenty of samples.'],
+  ['Least / mean visits',(v,p,m)=>v<0.4&&m['Bins visited (%)']===100,'The visits are uneven, so the walker has not yet diffused freely.'],
+  ['RMS error (k_BT)',(v,p)=>p.m<=5,'The full bias acts after only a few samples. In a molecule such early kicks could do harm.']]});
+
+M('binding-cycle',{page:'md_freeenergy',
+ try:'set the error of each leg to 4 and look at the range of the constant.',
+ ok:'This is moderate binding. The restraint term is part of the answer, so never drop it.',
+ start:'This is moderate binding. The restraint term is part of the answer, so never drop it.',
+ rules:[
+  ['Standard binding free energy (kJ/mol)',v=>v>0,'The cycle says that the ligand does not bind. Check the sign of each leg before you believe it.'],
+  ['Standard binding free energy (kJ/mol)',v=>v<-80,'Hardly any real ligand binds this strongly. Look for a mistake in one of the legs.'],
+  ['Standard binding free energy (kJ/mol)',v=>v<=-45&&v>=-80,'This would be a very strong drug. Repeat the legs with other starting structures before you celebrate.'],
+  ['Uncertainty (kJ/mol)',v=>v>5.5,'The error covers a factor of ten or more in the constant. You could not rank two ligands with this.'],
+  ['Uncertainty (kJ/mol)',(v,p)=>p.e<=0.3,'An error this small only counts the statistics. The force field itself is off by several kilojoules.']]});
+
+M('rmsd',{page:'md_analysis',
+ try:'bend the second helix by 60° and fit on the first one only.',
+ ok:'The shapes are similar after fitting. State which atoms you fitted, or nobody can compare the number.',
+ start:'One helix fits well and the other has swung away. A single number for the whole molecule would hide that.',
+ rules:[
+  ['RMSD after fitting (Å)',v=>v<1,'After fitting the two structures are practically the same. This is the size of thermal motion.'],
+  ['RMSD of helix 2 after fitting helix 1 (Å)',(v,p,m)=>v>3*m['RMSD of helix 1 after its own fit (Å)']&&v>2,'One helix fits well and the other has swung away. A single number for the whole molecule would hide that.'],
+  ['RMSD after fitting (Å)',v=>v>5,'This is a different shape. Above such values the RMSD no longer tells you how different.'],
+  ['RMSD of helix 1 after its own fit (Å)',(v,p)=>p.s>=2,'The noise is so large that even a rigid helix looks distorted.'],
+  ['RMSD before fitting (Å)',(v,p,m)=>v<1.2*m['RMSD after fitting (Å)'],'The copy was hardly rotated, so fitting changes little.']]});
+
+M('elastic-network',{page:'md_analysis',
+ try:'show mode 5 and compare how many residues take part.',
+ ok:'Several modes share the motion. Look at the softest ones first.',
+ start:'Several modes share the motion. Look at the softest ones first.',
+ rules:[
+  ['Collectivity of the shown mode',v=>v>0.55,'Most residues move together in this mode. Such motions are often the ones a protein uses.'],
+  ['Collectivity of the shown mode',v=>v<0.2,'Only a few residues move here. Do not read any function into such a local mode.'],
+  ['Share of the motion in the 3 softest modes (%)',v=>v>50,'Three modes carry more than half of the motion. The network is soft in just a few directions.'],
+  ['Springs',(v,p)=>p.rc>=15,'Nearly every residue is tied to every other. The molecule turns into a stiff block and loses its hinges.'],
+  ['Softest eigenvalue (k_BT/Å²)',(v,p)=>p.g>=5||p.g<=0.2,'The spring constant only sets the size of the motion. The pattern of each mode stays the same.']]});
+
+M('statistical-error',{page:'md_analysis',
+ try:'set the correlation time to zero and compare the two errors.',
+ ok:'The simple formula is too optimistic by a visible amount. Quote the error from long blocks.',
+ start:'Your frames are mostly copies of each other. The simple error is too small by the square root of this number.',
+ rules:[
+  ['Error from long blocks',v=>v==='run too short','The run is too short for its own memory. No analysis can give you a reliable error now.'],
+  ['Statistical inefficiency',(v,p,m)=>v>20&&m['Error from long blocks']!=='run too short','Your frames are mostly copies of each other. The simple error is too small by the square root of this number.'],
+  ['Statistical inefficiency',v=>v<1.5,'The frames are independent, so the simple formula is right for once.'],
+  ['Independent samples',v=>v<20,'You own fewer than twenty independent samples, however many frames are on the disk.'],
+  ['Mean (true value 0)',(v,p,m)=>Math.abs(v)>2*m['Exact error for this process'],'The mean lies more than two errors away from the truth. About one run in twenty does that.']]});
+
+M('pca',{page:'md_analysis',
+ try:'raise the noise to 2 and see the twist drown.',
+ ok:'The first component follows the hinge fairly well. Check it against a second run before you name it.',
+ start:'The first component is the hinge motion. The method found it without being told.',
+ rules:[
+  ['|Correlation| of component 1 with the hinge angle',v=>v>0.95,'The first component is the hinge motion. The method found it without being told.'],
+  ['|Correlation| of component 1 with the hinge angle',v=>v<0.5,'The largest motion is not the hinge any more. Never assume what component one means.'],
+  ['Variance in component 1 (%)',(v,p,m)=>v<20&&m['|Correlation| of component 1 with the hinge angle']<=0.95,'No direction stands out. This is mostly noise, and noise has no meaningful first component.'],
+  ['|Correlation| of component 2 with the twist angle',(v,p,m)=>v<0.6&&m['|Correlation| of component 1 with the hinge angle']>=0.5,'The second component is no clean twist. Noise or the curved path of a wide hinge motion has taken its place.'],
+  ['Variance in component 2 (%)',(v,p)=>p.f<=250,'With so few frames even pure noise can look like a motion.']]});
+
+M('ramachandran',{page:'md_analysis',
+ try:'cool the peptide to 200 K and see which regions are no longer reached.',
+ ok:'The regions are populated about as they should be. The rare left-handed one converges last.',
+ start:'The α population is still off. Crossing between the regions is rare, so this needs a longer run.',
+ rules:[
+  ['α region, simulation (%)',(v,p,m)=>Math.abs(v-m['α region, exact (%)'])>4,'The α population is still off. Crossing between the regions is rare, so this needs a longer run.'],
+  ['Left-handed, simulation (%)',(v,p,m)=>v<0.3*m['Left-handed, exact (%)'],'The left-handed region was hardly found. A missing region is easy to overlook because nothing warns you.'],
+  ['β / PPII region, exact (%)',v=>v>75,'Nearly everything sits in the extended region. The other shapes are a small minority.'],
+  ['α region, exact (%)',v=>v>60,'The α region dominates. With these energies the peptide would like to start a helix.'],
+  ['Left-handed, exact (%)',v=>v>30,'The left-handed region has become popular. In proteins that is typical of glycine.'],
+  ['β / PPII region, simulation (%)',(v,p)=>p.T>=900,'At this heat the peptide wanders everywhere. Real water would have boiled long ago.']]});
+
+M('markov-model',{page:'md_analysis',
+ try:'shorten the lag time to one step and see the slow process look too fast.',
+ ok:'The model comes close to the exact slow time. Test it at several lag times before you trust it.',
+ start:'The model comes close to the exact slow time. Test it at several lag times before you trust it.',
+ rules:[
+  ['Slowest time from the model (steps)',v=>v==='no crossing in the data','The trajectories never connect the two valleys. A model cannot know about a jump that nobody saw.'],
+  ['Slowest time from the model (steps)',(v,p,m)=>v<0.6*m['Exact slowest time (steps)'],'The model is too fast. The lag time is too short for the grid or the data hold too few slow jumps.'],
+  ['Slowest time from the model (steps)',(v,p,m)=>Math.abs(v/m['Exact slowest time (steps)']-1)<0.15,'The slow time is close to the exact one. Many short trajectories did the work of a very long one.'],
+  ['Second time, model (steps)',(v,p,m)=>p.l>3*m['Second time, exact (steps)'],'Your lag time is longer than the second process, so nothing certain can be said about that one.'],
+  ['Slowest time from the model (steps)',(v,p,m)=>v>1.5*m['Exact slowest time (steps)'],'The model is too slow. The few jumps in the data happened to be rarer than usual.']]});
+
+M('tica',{page:'md_analysis',
+ try:'shrink the fast motion to 0.3 and see both methods agree.',
+ ok:'Both methods see part of the slow jump. Only tICA was asked about time.',
+ start:'PCA chose the big fast motion and missed the rare event. tICA looks for slowness and finds it.',
+ rules:[
+  ['|Correlation| of component 1 with the slow jump, PCA',(v,p,m)=>v<0.4&&m['|Correlation| with the slow jump, tICA']>0.9,'PCA chose the big fast motion and missed the rare event. tICA looks for slowness and finds it.'],
+  ['|Correlation| of component 1 with the slow jump, PCA',v=>v>0.9,'Here the slow motion is also the largest one, so PCA finds it too. Do not count on that.'],
+  ['|Correlation| with the slow jump, tICA',v=>v<=0.9,'tICA is not sure of the slow direction either. The jump was seen too rarely.'],
+  ['Timescale of tICA 2 (steps)',(v,p,m)=>v==='below the lag time'&&p.l<=300&&m['|Correlation| with the slow jump, tICA']>0.9,'The second motion is over before your lag time is up. Only the slow one is left, which is just what you want.'],
+  ['Timescale of tICA 1 (steps)',(v,p)=>p.l>=1000,'The lag time is very long. Few independent pairs of frames are left and the timescale becomes noisy.']]});
+
+M('clustering',{page:'md_analysis',
+ try:'ask for 6 clusters where only 3 exist.',
+ ok:'The groups are visible but not sharp. Another number of clusters may be defended as well.',
+ start:'The groups are well separated and you asked for the right number.',
+ rules:[
+  ['Silhouette score',(v,p,m)=>v>0.7&&p.k===m['Number with the best silhouette'],'The groups are well separated and you asked for the right number.'],
+  ['Number with the best silhouette',(v,p)=>p.k>1&&p.k!==v,'Another number of clusters fits these data better. The method splits or merges groups without complaint.'],
+  ['Silhouette score',(v,p)=>p.k===1,'One cluster holds everything, so there is nothing to judge.'],
+  ['Silhouette score',(v,p)=>v<0.45&&p.k>1,'The clusters run into each other. You may be cutting one broad cloud into pieces.'],
+  ['Number with the best silhouette',(v,p)=>v!==p.g&&p.k===v,'The score prefers a number that is not the true one. Overlapping groups look like a single one to it.']]});
+
+M('surface-area',{page:'md_analysis',
+ try:'pull the helices 10 Å apart and watch the buried area vanish.',
+ ok:'Part of the surface is buried between the helices. That is what drives them together in water.',
+ start:'Part of the surface is buried between the helices. That is what drives them together in water.',
+ rules:[
+  ['Buried between the helices (Å²)',v=>v<1,'The helices no longer hide any surface from each other. The water sees two separate molecules.'],
+  ['Buried between the helices (Å²)',v=>v>700,'A large area is hidden from water. Contacts like this hold proteins together.'],
+  ['Accessible surface (Å²)',(v,p)=>p.rp===0,'With a probe of no size you measure the bare surface, including cracks that no water could enter.'],
+  ['Accessible surface (Å²)',(v,p)=>p.rp>=3,'The ball is far bigger than a water molecule. It rolls over every groove and sees only the outline.'],
+  ['Accessible surface (Å²)',(v,p)=>p.m<=50,'So few points make the area jump when the molecule turns. Use more of them.']]});
+
+M('lattice-folding',{page:'md_analysis',
+ try:'make all beads H and count how many shapes are equally good.',
+ ok:'Folded and unfolded chains exist side by side. You are near the folding temperature.',
+ start:'Only a few shapes hide the H beads best. A good sequence is one with a clear favourite.',
+ rules:[
+  ['Shapes with the most contacts',v=>v>50,'Very many shapes are equally good. Such a chain collapses but never picks one fold.'],
+  ['Folded fraction (%)',(v,p,m)=>v>90&&m['Shapes with the most contacts']<=50,'Almost every chain is in its best shape. The contacts beat the disorder at this temperature.'],
+  ['Folded fraction (%)',(v,p,m)=>v<10&&m['Shapes with the most contacts']<=50,'The chain is unfolded nearly all the time. There are simply too many open shapes.'],
+  ['Shapes with the most contacts',v=>v<=4,'Only a few shapes hide the H beads best. A good sequence is one with a clear favourite.'],
+  ['Most H–H contacts',v=>v<=1,'With hardly any H beads there is nothing to hold the chain together.']]});
+
+M('two-state-folding',{page:'md_analysis',
+ try:'cool the protein to 255 K and see its stability fall again.',
+ ok:'The protein is stable, but only by a little. Most real proteins live like this.',
+ start:'The protein is stable, but only by a little. Most real proteins live like this.',
+ rules:[
+  ['Stability in water (kJ/mol)',v=>v<0,'The protein is unfolded even without denaturant. A midpoint concentration has no meaning here.'],
+  ['Stability in water (kJ/mol)',v=>v>60,'This protein is unusually stable. You would need a lot of denaturant or heat to open it.'],
+  ['Temperature of highest stability (K)',(v,p,m)=>p.T<v-10&&m['Stability in water (kJ/mol)']<=60,'You are on the cold side, where cooling makes the protein less stable. Few people expect that.'],
+  ['Unfolding time in water (s)',(v,p,m)=>v>86400&&m['Stability in water (kJ/mol)']>0,'Once folded it stays so for more than a day. You will only see it open with denaturant.'],
+  ['Folding time in water (s)',(v,p,m)=>v<1e-5&&m['Stability in water (kJ/mol)']>0,'It folds within microseconds. A stopped-flow instrument would miss it, so use a temperature jump.']]});
+
+M('worm-like-chain',{page:'md_analysis',
+ try:'pull with only 0.05 pN and see how much DNA stays coiled.',
+ ok:'The chain is partly straight. This is the range where the persistence length can be fitted best.',
+ start:'The chain is partly straight. This is the range where the persistence length can be fitted best.',
+ rules:[
+  ['Relative extension',v=>v>1,'The chain is longer than its contour. You are stretching the bonds, and real DNA would change its structure above about 65 pN.'],
+  ['Relative extension',v=>v>0.9&&v<=1,'The chain is almost straight. Each further bit of length needs far more force.'],
+  ['Relative extension',v=>v<0.3,'The chain is still a loose coil and acts as a soft spring. Thermal noise is large in this range.'],
+  ['RMS end-to-end distance without force (nm)',(v,p)=>p.L<2*p.P,'The piece is hardly longer than its own stiffness. It behaves as a rod, so the formula is not made for it.'],
+  ['Characteristic force k_BT/P (pN)',v=>v>2,'Such a flexible chain needs piconewtons before it even begins to align. Unfolded proteins are like this.']]});
+
+M('order-parameters',{page:'md_analysis',
+ try:'open the cone to 60° and see the order parameter collapse.',
+ ok:'The bond moves moderately. Compare with the neighbours along the chain before you call it flexible.',
+ start:'The bond moves moderately. Compare with the neighbours along the chain before you call it flexible.',
+ rules:[
+  ['Order parameter S² from the trajectory',v=>v>0.85,'This bond is almost rigid. You find such values in helices and sheets.'],
+  ['Order parameter S² from the trajectory',v=>v<0.4,'The bond is very mobile, as in a loose end or loop.'],
+  ['Order parameter S² from the trajectory',(v,p,m)=>Math.abs(v-m['Theory for a cone'])>0.025,'The trajectory has not visited the whole cone evenly. Run longer before you compare with an experiment.'],
+  ['Heteronuclear NOE',(v,p,m)=>v<0.4&&m['Order parameter S² from the trajectory']>=0.4,'A low NOE reveals internal motion on the scale of tens to hundreds of picoseconds or a very small molecule.'],
+  ['¹⁵N R₂ (1/s)',v=>v>25,'The signal decays quickly and the lines get broad. Large, slowly turning proteins suffer from this.']]});
+
+M('path-integral',{page:'md_quantum',
+ try:'use a single bead and see the energy drop to the classical value.',
+ ok:'The ring comes close to the quantum result. A few more beads would close the gap.',
+ start:'The real atom is smeared out far more than heat alone would do. Zero-point motion rules here.',
+ rules:[
+  ['Energy for this number of beads, exact',(v,p,m)=>v<0.8*m['Quantum energy (kJ/mol)'],'Too few beads. Most of the zero-point energy is still missing.'],
+  ['ħω/k_BT',v=>v<1,'The heat is larger than the quantum, so the classical answer is nearly right. You may leave the beads out.'],
+  ['Energy, simulation (kJ/mol)',(v,p,m)=>Math.abs(v/m['Energy for this number of beads, exact']-1)>0.1,'The run has not settled on the value for this ring. Stiff rings with many beads need many more moves.'],
+  ['Energy for this number of beads, exact',(v,p,m)=>v>0.97*m['Quantum energy (kJ/mol)']&&m['ħω/k_BT']>=1,'You have enough beads. What remains is only the noise of the sampling.'],
+  ['Quantum spread (pm)',(v,p,m)=>v>2.5*m['Classical spread (pm)'],'The real atom is smeared out far more than heat alone would do. Zero-point motion rules here.']]});
+
+M('nuclear-quantum',{page:'md_quantum',
+ try:'replace hydrogen by tritium and watch it leave the middle.',
+ ok:'The proton is spread out noticeably. A classical treatment would miss part of this.',
+ start:'The proton is found in the middle far more often than a classical one. It passes under the barrier.',
+ rules:[
+  ['Density at the centre, quantum / classical',(v,p,m)=>v>10&&m['Lowest level (kJ/mol)']<p.h,'The proton is found in the middle far more often than a classical one. It passes under the barrier.'],
+  ['Density at the centre, quantum / classical',v=>v<2,'Here a classical particle would do nearly as well.'],
+  ['Lowest level (kJ/mol)',(v,p)=>v>p.h&&Math.abs(p.a)<3,'The lowest level lies above the barrier. The proton is shared and belongs to both oxygens.'],
+  ['Tunnel splitting (cm⁻¹)',(v,p)=>v<20&&Math.abs(p.a)<3,'The two sides hardly talk to each other. Over this distance tunnelling is slow.'],
+  ['Ring size (pm)',(v,p)=>p.P<=4,'With so few beads the ring cannot show the quantum spread.'],
+  ['Tunnel splitting (cm⁻¹)',(v,p)=>Math.abs(p.a)>=10,'One side is clearly lower, so the proton stays there. This gap is an energy difference and no longer a tunnel splitting.']]});
+
+M('ring-polymer',{page:'md_quantum',
+ try:'choose the quartic well and watch the oscillation fade too soon.',
+ ok:'The ring follows the exact curve at first. Trust it for short times and be careful later on.',
+ start:'For a spring the method is exact, and only sampling noise is left. Do not judge it by this case.',
+ rules:[
+  ['⟨x²⟩ (Kubo), exact',(v,p)=>p.ty==='Harmonic','For a spring the method is exact, and only sampling noise is left. Do not judge it by this case.'],
+  ['⟨x²⟩, ring polymer',(v,p)=>p.ty==='Quartic','The ring starts correctly and then loses the beat. It cannot keep the interference of real quantum motion.'],
+  ['⟨x²⟩ (Kubo), exact',(v,p)=>p.b>=4,'This is cold, so quantum effects are strong. Make sure that there are enough beads.'],
+  ['⟨x²⟩, classical',(v,p)=>p.b<=0.5,'At this temperature classical and quantum curves almost coincide.'],
+  ['⟨x²⟩, ring polymer',(v,p)=>p.P===1,'A ring of one bead is just classical dynamics.']]});
+
+M('tunnelling',{page:'md_quantum',
+ try:'cool to 150 K and see how the isotope effect grows.',
+ ok:'Tunnelling helps the reaction a little. Temperature still controls the rate.',
+ start:'The simple Wigner correction is far too small here. It is meant for weak tunnelling only.',
+ rules:[
+  ['Crossover temperature, H (K)',(v,p)=>p.T<v,'You are below the crossover. Hydrogen now goes mostly through the barrier, and cooling slows it less and less.'],
+  ['Wigner estimate, H',(v,p,m)=>m['Tunnelling factor, H']>2*v,'The simple Wigner correction is far too small here. It is meant for weak tunnelling only.'],
+  ['Tunnelling factor, H',v=>v<1.2,'Hardly any tunnelling. The rate is that of climbing over the top.'],
+  ['Isotope effect k_H/k_D',(v,p,m)=>v>2.5*m['Isotope effect without tunnelling'],'The isotope effect is far larger than zero-point energy can explain. In an enzyme this would be the evidence for tunnelling.'],
+  ['Rate, H (1/s)',v=>v>1e12,'The reaction is as fast as a vibration. Transition-state theory should not be stretched that far.']]});
+
+M('car-parrinello',{page:'md_quantum',
+ try:'make the fictitious mass a hundred times larger and see the electrons lag behind.',
+ ok:'The electrons follow, though not perfectly. A smaller fictitious mass would help at the price of a shorter step.',
+ start:'The nucleus moves as if you had solved for the electrons at every step. You got that almost for free.',
+ rules:[
+  ['Result',v=>v[0]==='e','The electrons have picked up energy from the nucleus and left the ground state. Lower the fictitious mass or widen the gap.'],
+  ['Largest difference of the positions',(v,p,m)=>v<0.02&&m['Result'][0]==='a','The nucleus moves as if you had solved for the electrons at every step. You got that almost for free.'],
+  ['Largest difference of the positions',(v,p,m)=>v>0.1&&m['Result'][0]==='a','The electrons stay near the ground state, but the path has drifted from the exact one.'],
+  ['Electronic frequency / nuclear frequency (about)',(v,p,m)=>v>150&&m['Result'][0]==='a','The electrons swing very fast compared with the nucleus. Safe, but it forces a tiny time step.'],
+  ['Electronic frequency / nuclear frequency (about)',(v,p)=>p.W<=0.3,'The gap is almost closed at the crossing. This is where both methods should worry you.']]});
+
+M('surface-hopping',{page:'md_quantum',
+ try:'lower the momentum below 8.9 and see the hops being refused.',
+ ok:'The trajectories share the states much as the exact wave does. Phases are still missing from the picture.',
+ start:'The hopping agrees with the exact wave to a few per cent. For a single crossing the method is reliable.',
+ rules:[
+  ['Upper state after passing, hopping (%)',(v,p,m)=>p.k<8.9,'There is not enough energy for the upper state. Every hop upward has to be refused.'],
+  ['Upper state after passing, hopping (%)',(v,p,m)=>Math.abs(v-m['Upper state, exact quantum (%)'])<4&&p.k>=8.9,'The hopping agrees with the exact wave to a few per cent. For a single crossing the method is reliable.'],
+  ['Upper state after passing, hopping (%)',(v,p,m)=>Math.abs(v-m['Upper state, exact quantum (%)'])>=8&&p.k>=8.9,'Hopping and the exact result differ clearly. Each trajectory decides for itself and carries no phase, and strong coupling brings that out.'],
+  ['Upper state, exact quantum (%)',(v,p)=>v>75&&p.k>=8.9,'The states hardly notice each other and the electron stays in its original orbital. Fast motion or weak coupling does this.'],
+  ['Upper state after passing, hopping (%)',(v,p)=>p.N<=150,'So few trajectories leave an error of several per cent.']]});
+
+M('empirical-valence-bond',{page:'md_quantum',
+ try:'let the enzyme cut the reorganization by 50 % and read the speed-up.',
+ ok:'The reaction runs at a moderate rate. Fit the coupling to a known reaction before you predict a new one.',
+ start:'The transition state comes early and resembles the reactant. Downhill reactions do that.',
+ rules:[
+  ['Rate increase by the enzyme',(v,p,m)=>v>1e4&&m['Barrier (kJ/mol)']>5,'A smaller reorganization speeds the reaction enormously. An enzyme does it by holding its polar groups ready.'],
+  ['Barrier (kJ/mol)',v=>v<=5,'Hardly any barrier is left. Rate theory says little about such a reaction.'],
+  ['Barrier (kJ/mol)',v=>v>110,'Near room temperature this reaction would take weeks or longer. A simulation will never see it without help.'],
+  ['Transition state at',(v,p,m)=>v<0.45&&m['Barrier (kJ/mol)']>5,'The transition state comes early and resembles the reactant. Downhill reactions do that.'],
+  ['Transition state at',(v,p,m)=>v>0.55&&m['Barrier (kJ/mol)']>5,'The transition state comes late and resembles the product. Uphill reactions do that.'],
+  ['Marcus barrier without coupling (kJ/mol)',(v,p,m)=>v-m['Barrier (kJ/mol)']>40&&m['Barrier (kJ/mol)']>5,'The coupling takes a large piece off the barrier. The two states are thoroughly mixed at the top.']]});
+
+M('qm-mm',{page:'md_quantum',
+ try:'turn the charge near the product positive and see the barrier rise.',
+ ok:'The surroundings shift the reaction a little. Try the charge closer or in a less screening medium.',
+ start:'The surroundings shift the reaction a little. Try the charge closer or in a less screening medium.',
+ rules:[
+  ['Rate change',(v,p)=>p.e[0]==='M','The quantum region is blind to its surroundings in this scheme. Use electrostatic embedding for any charged reaction.'],
+  ['Rate change',(v,p)=>v>10&&p.e[0]==='E','One well placed charge speeds up the reaction more than tenfold. This is how a polar active site works.'],
+  ['Rate change',(v,p)=>v<0.35&&p.e[0]==='E','This charge works against the reaction. Turn its sign or move it away.'],
+  ['Energy shift of the product state (kJ/mol)',(v,p)=>Math.abs(v)<1&&p.e[0]==='E','The charge is too far away, too well screened or has too little to act on.'],
+  ['Energy shift of the product state (kJ/mol)',(v,p)=>p.r<=0.25&&Math.abs(v)>=1&&p.e[0]==='E','The charge sits almost on top of the reacting part. At such a distance the quantum region leaks into it and the energy goes wrong.'],
+  ['Barrier in vacuum (kJ/mol)',v=>v<=5,'There is no barrier to speak of even without the surroundings.']]});
+
 })();
