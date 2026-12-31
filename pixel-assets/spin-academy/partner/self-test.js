@@ -9,6 +9,13 @@ const pages={};function family(page){if(pages[page])return pages[page];const h=f
  for(const m of h.matchAll(/<script src="([^"]+)"/g))if(!/\/(ui|partner|lines)\.js$|tutorial-theme\.js$/.test(m[1]))vm.runInContext(fs.readFileSync(path.join(T,m[1]),'utf8'),c,{filename:m[1]});
  return pages[page]=vm.runInContext('QSeq',c).families[h.match(/data-library="([^"]+)"/)[1]];}
 const sentence=s=>typeof s==='string'&&s.length>25&&!/ {2}/.test(s);
+/* Settings that turn on a rule which the sweeps below never meet, because it needs one exact point (a pole,
+   a resonance, a quiet window in the chaos). The experiment is run there for real. */
+const REACH={'math_calculus#taylor-series':[{f:'ln(1 + x)',x:1},{f:'ln(1 + x)',x:-2}],'math_calculus#complex-functions':[{f:'1/z',x:0,y:0}],
+ 'math_calculus#residue-theorem':[{x:-1}],'math_calculus#vector-fields':[{x:1,y:0}],'math_computing#optimizers':[{r:-1}],
+ 'math_differential#bifurcations':[{k:'Pitchfork (\u03bcx \u2212 x\u00b3)',m:-0.08}],'math_differential#logistic-map':[{r:3.83}],
+ 'math_differential#greens-function':[{g:0,v:3},{g:3}],'math_operators#random-field-relaxation':[{b:16.5}],'math_symmetry#wigner-matrices':[{m:3}],
+ 'math_fields#laplace-relaxation':[{m:'Over-relaxation',w:1.96}],'math_fields#split-operator':[{v:'Barrier',k:2}],'math_fields#kdv-solitons':[{a:6}]};
 const wired=new Set();
 const ONLY=process.env.QPONLY?new Set(process.env.QPONLY.split(',')):null;
 for(const [key,e] of Object.entries(E)){const id=key.slice(key.indexOf('#')+1);if(ONLY&&!ONLY.has(id)&&!ONLY.has(key))continue;const w='partner '+key;
@@ -46,6 +53,8 @@ for(const [key,e] of Object.entries(E)){const id=key.slice(key.indexOf('#')+1);i
  for(const q of exp.params){if(!q.options||real.length>=9)continue;
   for(const v of q.options.slice(0,4)){if(v===P[q.key]||real.length>=9)continue;
    const r=probe1(Object.assign({},P,{[q.key]:v}));if(r)real.push(r);}}
+ for(const S of REACH[key]||[]){ok(Object.keys(S).every(k=>k in P),w+': a recorded setting does not exist');
+  const Q=Object.assign({},P,S),mm=Object.create(null);try{for(const [k,v] of exp.run(Q).metrics)mm[k]=v;real.push([Q,mm]);}catch(err){ok(false,w+': the experiment fails at a recorded setting');}}
  /* Both ends of every number, whatever they cost: this runs only for a rule that has not fired yet,
     and the setting that turns one on is as often the last number in the list as the first. */
  const nums=exp.params.filter(q=>!q.options).slice(0,8);

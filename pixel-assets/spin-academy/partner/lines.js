@@ -10978,4 +10978,810 @@ A('counting-fit',{page:'signal_data',
   ['Maximum likelihood: scatter (ns)',(v,p,m)=>typeof m['Smallest scatter that is possible (ns)']==='number'&&v>1.3*m['Smallest scatter that is possible (ns)'],'The scatter is well above the Cramér–Rao limit, so there is information in the data that the fit is not using: usually the range of channels is too narrow.'],
   ['Least squares, no weights: scatter (ns)',(v,p,m)=>typeof m['Maximum likelihood: scatter (ns)']==='number'&&v>1.3*m['Maximum likelihood: scatter (ns)'],'Unweighted least squares is noticeably noisier than the likelihood fit, which is the price of ignoring that each channel has its own Poisson error.']]});
 
+/* Mathematical & Computational Methods. Some outputs are written numbers such as "3.4 × 10⁻³"; num() reads them back (NaN for words). */
+const num=v=>{if(typeof v==='number')return v;const m=/^([\u2212-]?[\d.]+(?:e[+-]?\d+)?)(?: \u00d7 10([\u207b\u2070\u00b9\u00b2\u00b3\u2074-\u2079]+))?$/.exec(String(v).trim());
+ return m?+m[1].replace('\u2212','-')*10**(m[2]?+[...m[2]].map(c=>c==='\u207b'?'-':'\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079'.indexOf(c)).join(''):0):NaN;};
+
+A('numerical-differentiation',{page:'math_calculus',
+ try:'make the step smaller and smaller and find where the error turns round and grows again.',
+ ok:'The step is close to the best one for this formula, so little accuracy is left to gain.',
+ start:'The step is more than ten times larger than the best one, so the formula itself sets the error. A smaller step helps here, down to the best value and no further. Even at its best step the forward difference reaches only about half of the sixteen digits. Central differences do better for one more function value.',
+ rules:[
+  ['Limited here by',v=>v==='rounding','The step is too small. The two values agree in most of their digits, and dividing the few that differ by a tiny step magnifies the rounding.'],
+  ['Limited here by',v=>typeof v==='string'&&v.indexOf('nothing')===0,'The complex step subtracts nothing, so rounding has nothing to spoil. It needs a formula that accepts complex numbers, which most programs can be given.'],
+  ['Best step for this formula (log\u2081\u2080)',(v,p)=>p.m!=='Complex step'&&p.h>v+1,'The step is more than ten times larger than the best one, so the formula itself sets the error. A smaller step helps here, down to the best value and no further.'],
+  ['Error at the best step',(v,p)=>p.m==='Forward difference'&&num(v)<1e-6,'Even at its best step the forward difference reaches only about half of the sixteen digits. Central differences do better for one more function value.']]});
+
+A('numerical-integration',{page:'math_calculus',
+ try:'integrate the periodic function with trapezoids, then the jump with Gauss points.',
+ ok:'The rule suits the function and the number of points is reasonable for it.',
+ start:'Gauss points would reach eight digits with very few values of this function. The points are placed where a polynomial is pinned down best, and a smooth function is nearly a polynomial.',
+ rules:[
+  ['Relative error',(v,p)=>p.f==='Jump at 0.4','A jump spoils every rule, because each of them assumes a smooth curve between the points. Split the range at the jump and integrate the two pieces separately.'],
+  ['Relative error',(v,p)=>p.f==='\u221ax on 0 to 1','The curve starts with a vertical slope at zero, and more points help only slowly. Substituting x = u\u00b2 removes the trouble completely.'],
+  ['Relative error',(v,p)=>p.f==='Periodic exp(cos x)'&&p.m==='Trapezoids'&&num(v)<1e-6,'Plain trapezoids are superb here. Over a full period of a smooth function their errors cancel, and no cleverer rule is needed.'],
+  ['Values for eight digits: Gauss',(v,p,m)=>v<=20&&p.m==='Trapezoids'&&num(m['Relative error'])>1e-8,'Gauss points would reach eight digits with very few values of this function. The points are placed where a polynomial is pinned down best, and a smooth function is nearly a polynomial.'],
+  ['Relative error',v=>num(v)<1e-13,'The error is at the level of rounding, so any further point is wasted.']]});
+
+A('taylor-series',{page:'math_calculus',
+ try:'choose 1/(1 + x\u00b2), go past x = 1 and add more terms.',
+ ok:'The point lies inside the radius of convergence, so more terms bring the polynomial closer.',
+ start:'The point lies inside the radius of convergence, so more terms bring the polynomial closer.',
+ rules:[
+  ['Exact value',v=>v==='not defined here','The function itself has no real value at this point, so there is nothing for the polynomial to approach.'],
+  ['More terms help here?',v=>typeof v==='string'&&v.indexOf('no')===0,'You are beyond the radius of convergence. Each extra power makes the sum worse, however many you add.'],
+  ['Reason for the limit',v=>typeof v==='string'&&v.indexOf('off the real line')>=0,'The function is smooth for every real x, yet the series stops working at 1. What limits it are the two infinite points at plus and minus i.'],
+  ['More terms help here?',v=>typeof v==='string'&&v.indexOf('barely')===0,'This is exactly the edge of the circle of convergence. The terms shrink slowly or not at all, so a series is a poor tool here.'],
+  ['Error',v=>num(v)<1e-12,'The polynomial agrees with the function to rounding. Close to the expansion point a few powers are enough.']]});
+
+A('asymptotic-series',{page:'math_calculus',
+ try:'add terms one at a time past the best number and watch the sum run away.',
+ ok:'Stop here: the smallest term has just been used and every later one makes the answer worse.',
+ start:'The terms are still shrinking, so the next one improves the answer. The smallest term comes near number 1/x.',
+ rules:[
+  ['Reading',v=>typeof v==='string'&&v.indexOf('too many')===0,'You have passed the best number of terms, and the sum is now moving away from the answer. The series diverges for every x above zero, so this always happens in the end.'],
+  ['Best number of terms',v=>v<=2,'With x this large the terms grow almost at once. The series is of little use here, and the integral should be computed directly.'],
+  ['Smallest error that can be reached',v=>num(v)<1e-10,'For small x the best error falls like exp(\u22121/x), so a divergent series gives many correct digits before it turns.'],
+  ['Reading',v=>v==='more terms help','The terms are still shrinking, so the next one improves the answer. The smallest term comes near number 1/x.']]});
+
+A('complex-functions',{page:'math_calculus',
+ try:'choose z\u00b2 and move the point to zero, where angles are doubled instead of kept.',
+ ok:'The derivative is neither zero nor infinite here, so small shapes are turned and scaled but keep their angles.',
+ start:'The value goes round zero twice while the point goes round once, so the circle holds two more zeros than poles, counted with their order.',
+ rules:[
+  ['Value at this point',v=>v==='infinite','You are standing on a pole, where the value is infinite. The circle count sees it as one negative turn.'],
+  ['Angles kept?',v=>typeof v==='string'&&v.indexOf('no')===0,'The derivative vanishes or is infinite at this point, and that is the only way a function like this can fail to keep angles.'],
+  ['Turns of the value along the circle',v=>typeof v==='number'&&v<0,'The value circles zero backwards, so the circle holds more poles than zeros. No value inside has to be known to say so.'],
+  ['Small shapes grow by a factor of',v=>typeof v==='number'&&v>1e-9&&v<0.2,'Small shapes shrink a great deal here, because the derivative is small. Their angles are still kept.'],
+  ['Turns of the value along the circle',v=>v===2,'The value goes round zero twice while the point goes round once, so the circle holds two more zeros than poles, counted with their order.']]});
+
+A('residue-theorem',{page:'math_calculus',
+ try:'grow the circle until it takes in the second pole and watch the integral jump.',
+ ok:'The two ways of computing the integral agree, and the path keeps a safe distance from the poles.',
+ start:'The step-by-step sum is right to rounding with so few points, because the path is a full period and the function on it is smooth.',
+ rules:[
+  ['Integral computed step by step',v=>v==='\u2013','The path runs straight through a pole, where the integral has no value. Move the circle a little to either side.'],
+  ['Poles inside',v=>v===0,'No pole inside, so the integral is zero whatever the shape of the path. The function is smooth throughout the disc.'],
+  ['Distance of the nearest pole from the path',(v,p)=>v<0.1&&v>0,'The path passes very close to a pole, so the function changes quickly there and the step-by-step sum needs many points.'],
+  ['Difference',v=>num(v)>1e-3,'The numerical sum has not converged: there are too few points for how close the path comes to a pole.'],
+  ['Difference',(v,p)=>p.n<=128&&num(v)<1e-12,'The step-by-step sum is right to rounding with so few points, because the path is a full period and the function on it is smooth.']]});
+
+A('orthogonal-polynomials',{page:'math_calculus',
+ try:'build the step from more and more polynomials and look at the overshoot beside the jump.',
+ ok:'The two polynomials have no overlap, and the sum describes most of the function.',
+ start:'A step is hard to build from smooth pieces. The remainder falls slowly with the degree, and the overshoot beside the jump does not shrink in height.',
+ rules:[
+  ['Perpendicular?',v=>v==='the same polynomial','You have chosen the same degree twice, so this is the length of one polynomial and not an overlap of two.'],
+  ['What is left of the function (%)',(v,p)=>p.g==='Step'&&v>5,'A step is hard to build from smooth pieces. The remainder falls slowly with the degree, and the overshoot beside the jump does not shrink in height.'],
+  ['What is left of the function (%)',v=>num(v)<0.1,'Almost nothing of the function is left over. A smooth function needs only a few polynomials, because its shadows shrink very fast with the degree.'],
+  ['What is left of the function (%)',(v,p)=>p.k<3,'Only the lowest degrees are allowed, so the sum can follow the rough shape and no detail.']]});
+
+A('laplace-transform',{page:'math_calculus',
+ try:'raise the number of terms from 12 to 24 and see the digits disappear.',
+ ok:'The number of terms suits double precision, and the function is smooth enough for this inversion.',
+ start:'Several digits are already lost to cancellation, because the weights are large and change sign. That is the price of going backwards: the inverse transform is an ill-posed problem.',
+ rules:[
+  ['Digits lost by cancellation',v=>v>13,'The weights are so large and alternate so strongly in sign that rounding has eaten nearly all sixteen digits. Fewer terms give a better answer.'],
+  ['Error',(v,p)=>p.f==='Oscillation sin(3t)'&&num(v)>0.01,'An inversion that uses only real values of s smears out oscillations. More terms do not cure it; a method that follows a path in the complex plane does.'],
+  ['Error',(v,p)=>p.n<=6&&num(v)>1e-3,'With so few terms the inversion is only a rough sketch of the function. About twelve to sixteen terms is the usual compromise in double precision.'],
+  ['Digits lost by cancellation',v=>v>5,'Several digits are already lost to cancellation, because the weights are large and change sign. That is the price of going backwards: the inverse transform is an ill-posed problem.']]});
+
+A('saddle-point-method',{page:'math_calculus',
+ try:'switch the first correction on and then make n smaller than one.',
+ ok:'The peak is narrow enough for the estimate to be good without any correction.',
+ start:'The error is above one per cent because the peak is wide and slightly lopsided. The first correction takes care of most of that.',
+ rules:[
+  ['Relative error (%)',(v,p)=>p.n<1,'With n below one there is no sharp peak left, so a method that looks only at its top has little to work with.'],
+  ['Relative error (%)',(v,p)=>p.c==='On'&&v<0.1,'One correction term has removed most of the error. For the factorial it is the factor 1 + 1/(12n).'],
+  ['Relative error (%)',v=>v<0.1,'The estimate is good to better than a part in a thousand, and it improves as n grows. In statistical mechanics n is a number of particles, so nobody notices the error.'],
+  ['Without the correction (%)',(v,p)=>p.c==='Off'&&v>1,'The error is above one per cent because the peak is wide and slightly lopsided. The first correction takes care of most of that.']]});
+
+A('vector-fields',{page:'math_calculus',
+ try:'move the loop until the origin lies outside it and compare the flow.',
+ ok:'The flow through the loop and the circulation along it both match what is summed up inside.',
+ start:'The flow is 2π for every loop that holds the origin, whatever its size. All of the divergence sits in that single point.',
+ rules:[
+  ['Flow out through the loop',v=>typeof v==='string'&&v.indexOf('the loop runs')===0,'The loop runs through the origin, where this field is infinite. Move it a little and the theorems work again.'],
+  ['Flow out through the loop',(v,p)=>p.f==='Source at the origin'&&Math.abs(v-2*Math.PI)<1e-3,'The flow is 2\u03c0 for every loop that holds the origin, whatever its size. All of the divergence sits in that single point.'],
+  ['Circulation along the loop',(v,p)=>p.f==='Vortex at the origin'&&Math.abs(v)>1,'The curl is zero at every point you can visit, yet the circulation is 2\u03c0. The whirl is concentrated in the origin, as in the field around a long straight wire.'],
+  ['Can the field come from a potential?',(v,p)=>p.f==='Shear flow','Shear flow has straight stream lines and still has curl: a small paddle wheel in it would turn, because one side is pushed faster than the other.'],
+  ['Flow out through the loop',(v,p)=>/origin/.test(p.f)&&Math.abs(v)<1e-6,'The origin lies outside the loop, so everything that flows in also flows out.']]});
+
+A('matrix-as-map',{page:'math_linear',
+ try:'choose the projection and see why it cannot be undone.',
+ ok:'An ordinary matrix: it turns, stretches and skews, and it can be undone.',
+ start:'The circle has become an ellipse. Its half axes are the singular values, the longest and the shortest stretch that this matrix can produce.',
+ rules:[
+  ['Can it be undone?',v=>typeof v==='string'&&v.indexOf('no')===0,'The determinant is zero, so the plane has been squeezed onto a line or a point. Many points land in the same place and no matrix can tell them apart again.'],
+  ['Lengths kept?',v=>typeof v==='string'&&v.indexOf('yes')===0,'Every length is kept, so this matrix is orthogonal and its inverse is simply its transpose.'],
+  ['Orientation',v=>v==='turned over','The determinant is negative, so the plane has been turned over like a page. No rotation can do that.'],
+  ['Shortest stretch',(v,p,m)=>v>1e-9&&m['Longest stretch']/v>10,'One direction is stretched more than ten times as much as another. The ratio is the condition number, and it tells how far errors can grow when you undo the map.'],
+  ['Determinant: areas change by',(v,p)=>p.k==='Shear'&&Math.abs(v-1)<1e-9,'A shear changes lengths and angles but keeps every area, since each layer only slides along its neighbour.'],
+  ['Longest stretch',(v,p,m)=>p.k==='Own numbers'&&v>2*m['Shortest stretch'],'The circle has become an ellipse. Its half axes are the singular values, the longest and the shortest stretch that this matrix can produce.']]});
+
+A('gaussian-elimination',{page:'math_linear',
+ try:'swap rows and see the lost digits come back at almost no cost.',
+ ok:'The numbers stay moderate on the way, so the solution is as good as the number format allows.',
+ start:'The numbers have grown enormously on the way, and each power of ten costs about one digit. Swapping rows keeps the growth small.',
+ rules:[
+  ['Correct digits, about',(v,p)=>v<2&&p.v==='No','Hardly any digit is right, although the system itself is harmless. Dividing by a tiny first element made the other numbers huge and pushed the information out of the format.'],
+  ['Growth of the numbers on the way',(v,p)=>p.v==='No'&&num(v)>1e4,'The numbers have grown enormously on the way, and each power of ten costs about one digit. Swapping rows keeps the growth small.'],
+  ['Correct digits, about',(v,p)=>/Single/.test(p.r)&&v<8,'Single precision starts with about seven digits, and nothing computed from them can have more.'],
+  ['Row swaps',(v,p)=>p.v==='Yes'&&v>0,'With the largest divisor brought to the top each time, every multiplier stays at one or below. That is all partial pivoting does.']]});
+
+A('condition-number',{page:'math_linear',
+ try:'close the angle to one degree and watch the crossing point smear out along the lines.',
+ ok:'The two lines cross at a good angle, so the result is about as accurate as the data.',
+ start:'The error of the result is several times the error of the data. It stays below the bound that the condition number sets, which is reached only in the worst direction.',
+ rules:[
+  ['Error of the data (%)',v=>v===0,'With perfect data the result is perfect too. The condition number then matters only for rounding, which is always there.'],
+  ['Condition number',v=>v>100,'The lines are almost parallel, and a small shift of one moves the crossing point a long way. More careful arithmetic does not help; only better data or a different measurement does.'],
+  ['Hilbert matrix: error of a computed solution',v=>num(v)>0.01,'The Hilbert matrix has beaten double precision. If you meet this in a fit, use orthogonal polynomials in place of the plain powers of x.'],
+  ['Largest error seen in the result (%)',(v,p)=>p.e>0&&v>3*p.e,'The error of the result is several times the error of the data. It stays below the bound that the condition number sets, which is reached only in the worst direction.']]});
+
+A('eigenvalues-and-eigenvectors',{page:'math_linear',
+ try:'make the two off-diagonal elements different and watch the right angle go.',
+ ok:'Two real eigenvalues with two separate directions, although not at right angles.',
+ start:'A symmetric matrix always has real eigenvalues and eigenvectors at right angles. Hamiltonians in quantum mechanics share this: they are Hermitian, the complex version of symmetric.',
+ rules:[
+  ['Kind',v=>typeof v==='string'&&v.indexOf('complex')===0,'No arrow in the plane keeps its direction, so the eigenvalues are complex. Applied again and again, this matrix makes a spiral or a circle.'],
+  ['Kind',v=>typeof v==='string'&&v.indexOf('only one')===0,'The two directions have merged into one, so there is no pair of eigenvectors to build a diagonal form from. In physics such a point is called exceptional.'],
+  ['Angle between them (\u00b0)',v=>typeof v==='number'&&v<20,'The two eigenvectors are nearly parallel. The eigenvalues then react strongly to small changes of the matrix.'],
+  ['Test arrow is turned by (\u00b0)',v=>typeof v==='number'&&Math.abs(v)<1,'Your test arrow hardly turns, so you have found an eigenvector by hand.'],
+  ['Kind',v=>typeof v==='string'&&v.indexOf('symmetric')===0,'A symmetric matrix always has real eigenvalues and eigenvectors at right angles. Hamiltonians in quantum mechanics share this: they are Hermitian, the complex version of symmetric.']]});
+
+A('power-iteration',{page:'math_linear',
+ try:'bring the second eigenvalue up to 0.99 of the first, then switch to the inverse method.',
+ ok:'The iteration is converging on the largest eigenvalue at a comfortable rate.',
+ start:'The eigenvalue is much better than the vector: for a symmetric matrix its error is the square of the error of the vector.',
+ rules:[
+  ['Found the largest one?',(v,p,m)=>!/^Power/.test(p.m)&&typeof m['Steps until the misfit is below 10\u207b\u00b9\u2070']==='number'&&typeof v==='string'&&v.indexOf('no')===0,'The method has converged on another eigenvalue, the one nearest to the shift. That is a feature: it lets you pick out any level you want.'],
+  ['Error of the vector falls per step by a factor of',(v,p)=>/^Power/.test(p.m)&&typeof v==='number'&&v>0.95,'The second eigenvalue is so close behind the first that each step gains almost nothing. The gap decides the speed, not the size of the matrix.'],
+  ['Error of the vector falls per step by a factor of',v=>typeof v==='string','The Rayleigh quotient updates its shift at every step, and near the end the number of correct digits triples each time.'],
+  ['Error of the vector falls per step by a factor of',(v,p)=>typeof v==='number'&&/inverse/.test(p.m)&&v<0.6,'A shift close to one eigenvalue makes the inverse method fast. The price is one linear system to solve in each step.'],
+  ['Error of the vector falls per step by a factor of',(v,p)=>typeof v==='number'&&/inverse/.test(p.m)&&v>0.95,'The shift lies about halfway between two eigenvalues, so neither of them wins. Move it closer to the one you want.'],
+  ['Error',(v,p)=>/^Power/.test(p.m)&&num(v)<1e-5,'The eigenvalue is much better than the vector: for a symmetric matrix its error is the square of the error of the vector.']]});
+
+A('jacobi-diagonalization',{page:'math_linear',
+ try:'add rotations until the off-diagonal part drops off a cliff.',
+ ok:'The matrix is on its way to diagonal form, and every rotation removes something.',
+ start:'You have made fewer rotations than there are elements to remove, so a good part is still left. Each element comes back a little when its neighbours are removed.',
+ rules:[
+  ['Off-diagonal part at the start',v=>v===0,'There is nothing beside the diagonal, so the matrix already shows its eigenvalues.'],
+  ['Left after these rotations',v=>num(v)<1e-9,'Nothing but rounding is left beside the diagonal, so the diagonal now holds the eigenvalues. The collected rotations are the eigenvectors.'],
+  ['Left after these rotations',(v,p,m)=>p.k<m['Elements above the diagonal']&&num(v)>0.1,'You have made fewer rotations than there are elements to remove, so a good part is still left. Each element comes back a little when its neighbours are removed.'],
+  ['Rotations per element',(v,p)=>v>3.5,'Each element has to be removed several times over, since later rotations bring part of it back.']]});
+
+A('singular-value-decomposition',{page:'math_linear',
+ try:'load the noise picture and see that it cannot be compressed.',
+ ok:'A few layers carry most of the picture and the rest can be dropped with little loss.',
+ start:'You have kept at least as many layers as the rank, so the picture is exact. The other layers are empty.',
+ rules:[
+  ['Saving',v=>typeof v==='string'&&v.indexOf('none')===0,'With this many layers you store more numbers than the picture has. Compression pays only when few layers are enough.'],
+  ['Layers for 99 % of the weight',(v,p)=>p.k==='Noise','Noise has no structure to share between rows, so its singular values fall slowly and every layer matters about as much as the next.'],
+  ['Relative error of the picture (%)',(v,p,m)=>p.r>=m['Rank']&&num(v)<1e-6,'You have kept at least as many layers as the rank, so the picture is exact. The other layers are empty.'],
+  ['Relative error of the picture (%)',(v,p)=>p.k!=='Noise'&&p.n>=0.05&&p.n<=0.5&&p.r>=4&&p.r<=12,'The picture has noise in it, and the error is counted against that noisy version. What the dropped layers hold is mostly noise, so leaving them out cleans the picture.'],
+  ['Relative error of the picture (%)',(v,p)=>p.k!=='Noise'&&p.n===0&&num(v)>20,'Much of the picture is still missing. Curved edges and small details need many layers, because one layer can only paint rows times columns.']]});
+
+A('orthogonalization',{page:'math_linear',
+ try:'keep the same vectors and change only the method.',
+ ok:'The vectors are perpendicular to rounding and can be used as axes.',
+ start:'The textbook method has failed here. Its error grows with the square of the condition number, so eight powers of ten are enough to use up all sixteen digits.',
+ rules:[
+  ['Usable as perpendicular axes?',(v,p)=>v==='no'&&/^Classical Gram/.test(p.m),'The textbook method has failed here. Its error grows with the square of the condition number, so eight powers of ten are enough to use up all sixteen digits.'],
+  ['Usable as perpendicular axes?',(v,p)=>v!=='yes, to rounding'&&/^Modified/.test(p.m),'The modified order loses digits only in proportion to the condition number. That is far better than the textbook version, but these vectors are too nearly parallel for it as well.'],
+  ['Work, about (steps)',(v,p)=>/twice/.test(p.m),'Doing it twice costs twice the work and repairs the result completely. Twice is enough, as long as the vectors are not parallel to rounding.'],
+  ['Departure from right angles',(v,p)=>/^Householder/.test(p.m),'Mirrors keep lengths exactly, so rounding cannot build up whatever the vectors are. This is what library routines use.']]});
+
+A('conjugate-gradient',{page:'math_linear',
+ try:'raise the condition number to 10 000 and compare the two methods.',
+ ok:'The valley is nearly round, so both methods reach the bottom quickly.',
+ start:'Conjugate gradients are already more than twice as fast, for one extra vector of memory. The gap widens as the valley gets narrower.',
+ rules:[
+  ['Steps with conjugate gradients',(v,p)=>p.u==='Three groups'&&v<=10,'The eigenvalues sit in three groups, so a handful of steps is enough whatever the condition number. Good preconditioners try to create exactly this.'],
+  ['Steps with steepest descent',(v,p,m)=>p.u!=='Three groups'&&(typeof v==='string'||v>10*m['Steps with conjugate gradients']),'Steepest descent zigzags across the narrow valley and needs more than ten times as many steps. Its number of steps grows with the condition number, that of conjugate gradients with the square root.'],
+  ['Steps with conjugate gradients',(v,p)=>v>p.n,'More steps than unknowns. On paper that cannot happen, but rounding slowly spoils the independence of the directions.'],
+  ['Steps with steepest descent',(v,p,m)=>v>2*m['Steps with conjugate gradients'],'Conjugate gradients are already more than twice as fast, for one extra vector of memory. The gap widens as the valley gets narrower.']]});
+
+A('matrix-exponential',{page:'math_linear',
+ try:'shorten the time until the plain series works again.',
+ ok:'The matrix is small enough for the plain series to be safe.',
+ start:'The plain series is wrong here. Its terms rise to enormous values before they fall, and what survives their cancellation is mostly rounding. Halving the time until the series is harmless and then squaring gives nearly all digits. Library routines do this, usually with a fraction of two polynomials in place of the series.',
+ rules:[
+  ['Error of the plain series',(v,p,m)=>num(m['Largest term on the way'])>1e6&&num(v)>1e-3,'The plain series is wrong here. Its terms rise to enormous values before they fall, and what survives their cancellation is mostly rounding.'],
+  ['Error of the plain series',(v,p,m)=>num(v)>1e-3&&p.n<m['Size of A\u00b7t'],'There are too few terms. The terms start to shrink only once their number has passed the size of the matrix times the time.'],
+  ['Largest term on the way',(v,p,m)=>num(v)>1e3&&num(m['Error of the plain series'])<=1e-3,'The largest term is more than a thousand times bigger than one, and more than three digits are lost in the sum.'],
+  ['Error with scaling and squaring',(v,p,m)=>num(v)<1e-10&&num(m['Error of the plain series'])>1e-6,'Halving the time until the series is harmless and then squaring gives nearly all digits. Library routines do this, usually with a fraction of two polynomials in place of the series.']]});
+
+A('floating-point-errors',{page:'math_computing',
+ try:'make x smaller until the direct formula has no correct digit left.',
+ ok:'The two numbers that are subtracted differ enough, so little is lost.',
+ start:'More than half of the sixteen digits have gone in a single subtraction. The rewritten formula never subtracts nearly equal numbers and keeps them all.',
+ rules:[
+  ['Correct digits left',v=>v<1,'Nothing is left: the subtraction removed every digit that both numbers shared, and only rounding remains.'],
+  ['Correct digits left',v=>v<8,'More than half of the sixteen digits have gone in a single subtraction. The rewritten formula never subtracts nearly equal numbers and keeps them all.'],
+  ['Same, added in pairs',(v,p)=>/Single/.test(p.r)&&p.n===6,'A million additions in single precision have shifted the plain sum by about one per cent. Each small number loses its last digits against the large total; adding in pairs avoids this at no cost.'],
+  ['Correct digits left',v=>v>=8,'The direct formula still has half of its digits or more, which is enough for many purposes. Making x ten times smaller costs one or two more.']]});
+
+A('interpolation',{page:'math_computing',
+ try:'raise the number of points and compare the equal steps with the Chebyshev points.',
+ ok:'All four curves behave, because the function is smooth and the points are few.',
+ start:'The polynomial through equal steps swings wildly near the ends, and more points make it worse. The same polynomial through Chebyshev points is calm.',
+ rules:[
+  ['Largest error: polynomial, equal steps',(v,p,m)=>p.s===0&&num(v)>1&&num(v)>5*num(m['Largest error: polynomial, Chebyshev points']),'The polynomial through equal steps swings wildly near the ends, and more points make it worse. The same polynomial through Chebyshev points is calm.'],
+  ['Growth of errors, equal steps, about',(v,p)=>p.s>0&&num(v)>50,'Noise in the values is magnified by the polynomial through equal steps. This factor says by how much at worst, and it nearly doubles with every point.'],
+  ['Largest error: cubic spline',(v,p)=>p.f==='Step','No smooth curve can follow a jump. All of them overshoot beside it except the straight lines, so split the data at the jump.'],
+  ['Largest error: polynomial, Chebyshev points',v=>num(v)<1e-6,'For a smooth function on good points the polynomial is extremely accurate. Each further point multiplies the error by a factor below one.'],
+  ['Largest error: cubic spline',(v,p)=>p.s>0.05,'Every curve here is forced through noisy points and so copies the noise. If the values are uncertain, fit a smooth curve and do not interpolate.']]});
+
+A('root-finding',{page:'math_computing',
+ try:'choose arctan x = 0 and start Newton at 1.3, then at 1.5.',
+ ok:'Newton started close enough, so the number of correct digits doubles at each step.',
+ start:'Bisection needs several times as many steps, because it gains one binary digit each time. Its number of steps is known beforehand, though, and it cannot fail.',
+ rules:[
+  ['Newton: last value',v=>v==='runs away','Newton has been thrown away by a nearly flat tangent, and it does not come back. Bisection would have found this root, slowly and surely.'],
+  ['Bisection: steps for ten digits',v=>v==='no change of sign between the two ends','The function has the same sign at both ends, so bisection has no bracket to work in. Move one of them to the other side of the root.'],
+  ['Newton: steps for ten digits',v=>typeof v==='string','Newton has not settled within the steps shown. Either the start is poor or too few steps are shown.'],
+  ['Slope at the start',v=>Math.abs(v)<0.05,'The slope at the start is almost zero, so the first tangent meets the axis very far away.'],
+  ['Bisection: steps needed by theory',(v,p,m)=>typeof v==='number'&&typeof m['Newton: steps for ten digits']==='number'&&v>3*m['Newton: steps for ten digits'],'Bisection needs several times as many steps, because it gains one binary digit each time. Its number of steps is known beforehand, though, and it cannot fail.']]});
+
+A('newton-fractal',{page:'math_computing',
+ try:'put the centre on a border and make the picture a hundred times narrower.',
+ ok:'Most of the picture lies well inside one basin, so the answer does not depend on small details of the start.',
+ start:'The centre of the picture never reaches a root. For these equations the slope at zero vanishes, so the first tangent never meets the axis.',
+ rules:[
+  ['Undecided starts (%)',v=>v>1,'Some starts have not settled after 80 steps. Stretching each step makes Newton nervous, and shortening it makes it slow.'],
+  ['Roots',v=>v===2,'With two roots the border is a plain straight line halfway between them. The intricate pattern begins with three.'],
+  ['Points beside a border (%)',(v,p)=>p.w<0.1&&v>5,'You have zoomed in a long way and the border is as rich as before. It is a fractal, so no magnification makes it simple.'],
+  ['Start in the centre leads to root number',(v,p)=>p.x===0&&p.y===0&&typeof v==='string','The centre of the picture never reaches a root. For these equations the slope at zero vanishes, so the first tangent never meets the axis.'],
+  ['Steps on average',(v,p)=>p.r<0.5,'Taking only part of each step makes the paths smoother and the borders tamer, but the digits no longer double.']]});
+
+A('monte-carlo-integration',{page:'math_computing',
+ try:'go to twelve dimensions and look at the share of points that still hit.',
+ ok:'Enough points land in the ball for a fair estimate.',
+ start:'This run is luckier than it should be. The expected error is the honest figure to quote, not the distance from a known answer.',
+ rules:[
+  ['Share of points that hit (%)',v=>v<1,'Fewer than one point in a hundred lands in the ball. In many dimensions nearly all of the box lies in its corners, and throwing blindly wastes the effort.'],
+  ['Relative error (%)',(v,p,m)=>v>2*m['Expected relative error (%)'],'This run is more than two standard deviations off, which happens about once in twenty. Change the seed before you suspect the method.'],
+  ['Points along each side of a regular grid of the same size',v=>typeof v==='number'&&v<4,'A regular grid of the same size would have only two or three points along each side. Random points have no such problem, and their error does not depend on the dimension.'],
+  ['Expected relative error (%)',v=>v<0.3,'To gain the next digit you need a hundred times more points. This slow square root is the weak side of every Monte Carlo method.'],
+  ['Relative error (%)',(v,p,m)=>v<0.5*m['Expected relative error (%)'],'This run is luckier than it should be. The expected error is the honest figure to quote, not the distance from a known answer.']]});
+
+A('importance-sampling',{page:'math_computing',
+ try:'shift the sampling too far, past the threshold, and compare its own error estimate with the real error.',
+ ok:'The sampling sits near the threshold and the weights are well behaved.',
+ start:'Blind sampling did not see the event even once. It would report zero with no sign that anything is wrong.',
+ rules:[
+  ['Its own estimate of the error (%)',(v,p,m)=>typeof v==='number'&&(p.w<0.8||p.m>p.a+1.5)&&m['Relative error of the shifted sampling (%)']>2*v,'The real error is more than twice the estimate. A few huge weights carry the answer, and in this run most of them were missed.'],
+  ['Hits in blind sampling',(v,p)=>v===0,'Blind sampling did not see the event even once. It would report zero with no sign that anything is wrong.'],
+  ['Gain: blind points that give the same error',(v,p)=>num(v)<0.8*10**p.n,'This shift is worse than sampling blindly. The sampled points and the important region do not overlap enough.'],
+  ['Exact probability',v=>num(v)>0.05,'The event is common, so blind sampling does well and there is little to gain here.']]});
+
+A('random-number-generators',{page:'math_computing',
+ try:'look at the built-in generator in the same view and compare the plane distance.',
+ ok:'This generator passes the simple tests here, which is necessary and not sufficient.',
+ start:'Every three neighbours in a row lie on one of a few planes. The equal-frequency test and the correlation see nothing, so test what your simulation really uses.',
+ rules:[
+  ['Verdict',v=>typeof v==='string'&&v.indexOf('all triples')===0,'Every three neighbours in a row lie on one of a few planes. The equal-frequency test and the correlation see nothing, so test what your simulation really uses.'],
+  ['Verdict',v=>typeof v==='string'&&v.indexOf('repeats')===0,'The generator has started over during the test. After one period you are averaging the same numbers again, and the error stops falling.'],
+  ['Test of equal frequencies: probability',v=>v>0.999,'The boxes are filled too evenly. Real random numbers scatter, so a perfect result is a warning as well.'],
+  ['Correlation of neighbours',(v,p,m)=>Math.abs(num(v))>3*m['Expected scatter of this correlation'],'Neighbouring numbers are correlated by more than three times the scatter that chance allows.']]});
+
+A('quasi-random-numbers',{page:'math_computing',
+ try:'go to twelve dimensions and see how much of the advantage is left.',
+ ok:'The even points and the random ones give comparable errors for this function.',
+ start:'Filling the gaps on purpose pays off: random points would need the square of this ratio more to do as well.',
+ rules:[
+  ['Ratio',v=>v<1,'The even sequence does no better than random points here. Many dimensions or a jump in the function take its advantage away.'],
+  ['Error falls as points to the power: Halton',(v,p)=>p.f==='Inside a ball','The function jumps at the surface of the ball, which costs the even points much of their speed. They like smooth functions.'],
+  ['Ratio',v=>v>10,'The even points are more than ten times better. Random points would need over a hundred times as many to catch up.'],
+  ['Ratio',v=>v>2,'Filling the gaps on purpose pays off: random points would need the square of this ratio more to do as well.']]});
+
+A('optimizers',{page:'math_computing',
+ try:'switch the method to BFGS, then add noise to the gradient and compare again.',
+ ok:'The method shown has reached the lowest valley.',
+ start:'Gradient descent creeps along the floor of a narrow valley, since the steepest direction prevents a longer step. BFGS has learned the shape of the valley and is much further down.',
+ rules:[
+  ['End point',v=>v==='runs away','The step is too long and the method has been thrown out of the valley. Along the steepest direction each step overshoots by more than it gains.'],
+  ['Ended in the lowest valley?',(v,p)=>v==='no'&&p.l==='Two valleys','It has come to rest in the wrong valley or not come far enough. A downhill method sees only the slope under its feet, so the start decides.'],
+  ['BFGS: height left',(v,p,m)=>p.z>1&&num(v)>num(m['Adam: height left']),'With noise in the gradient BFGS learns a false curvature and falls behind. That is why neural networks are trained with simpler methods.'],
+  ['Gradient descent: height left',(v,p,m)=>p.l!=='Two valleys'&&num(v)>100*num(m['BFGS: height left']),'Gradient descent creeps along the floor of a narrow valley, since the steepest direction prevents a longer step. BFGS has learned the shape of the valley and is much further down.'],
+  ['Height above the lowest point',v=>num(v)<1e-8,'The minimum has been reached to well beyond any practical need.']]});
+
+A('global-optimization',{page:'math_computing',
+ try:'raise the dimensions to ten and keep the number of calls the same.',
+ ok:'The method has found the deepest valley and did so in most of the repeats.',
+ start:'All eight repeats found the deepest valley. Agreement between independent runs is the best evidence you can get, though it is no proof.',
+ rules:[
+  ['Lowest value found (true: 0)',v=>num(v)>0.5,'It has stopped in a false valley. Nothing in the result says so, and that is the danger: only repeated runs or more calls would tell.'],
+  ['Success of 8 further runs (value below 0.01, at most 20 000 calls)',v=>typeof v==='string'&&parseInt(v,10)<=4,'At most half of the repeats succeed. One good run would have given a false sense of safety.'],
+  ['Valleys in the landscape, about',(v,p)=>p.r<1,'With waves this low the landscape is nearly a simple bowl, and an ordinary downhill method is quicker.'],
+  ['Success of 8 further runs (value below 0.01, at most 20 000 calls)',v=>typeof v==='string'&&parseInt(v,10)===8,'All eight repeats found the deepest valley. Agreement between independent runs is the best evidence you can get, though it is no proof.']]});
+
+A('algorithm-scaling',{page:'math_computing',
+ try:'buy a computer a hundred times faster and see how little the slow method gains.',
+ ok:'At this size both methods finish in reasonable time, so choose the simpler one.',
+ start:'The better algorithm wins by more than ten thousand here. A laptop with the good method then beats a large computer with the slow one. The faster computer gives the slow method only a modest increase in size, because its work grows with the square of n or faster.',
+ rules:[
+  ['Ratio',v=>num(v)>1e4,'The better algorithm wins by more than ten thousand here. A laptop with the good method then beats a large computer with the slow one.'],
+  ['Ratio',v=>num(v)<3,'At this size the two methods are close, and the simple one is often faster in practice because its steps are cheaper.'],
+  ['Faster computer: slow method can grow by',(v,p)=>v<0.5*p.f**.7,'The faster computer gives the slow method only a modest increase in size, because its work grows with the square of n or faster.'],
+  ['The fast method wins from a size of about',(v,p)=>Math.pow(10,p.n)<v,'This problem is smaller than the point where the clever method begins to pay. Its overhead is larger than what it saves.']]});
+
+A('automatic-differentiation',{page:'math_computing',
+ try:'raise the number of inputs to a million and compare the three costs.',
+ ok:'All three ways agree on the slope for this small program.',
+ start:'Forward and backward mode agree to rounding, since both apply the chain rule exactly. They differ in cost: one goes by inputs, the other by outputs.',
+ rules:[
+  ['Error of the differences',(v,p)=>p.h<-9,'With so small a step the differences are spoiled by rounding, while the dual numbers do not use a step at all.'],
+  ['Error of the differences',(v,p)=>p.h>-3,'The step is long, so the differences measure a chord and not the slope. There is no step to choose in automatic differentiation.'],
+  ['Program runs for all slopes: differences',v=>v>1e5,'Differences would need a run of the program for each input and more. Backward mode needs only a few runs in total, and this makes training large networks possible.'],
+  ['Slope, forward mode (dual numbers)',v=>Math.abs(v)<0.05,'The slope has become small, because each step passes on a little less than it received. In a deep network this is the problem of vanishing gradients: the early layers hardly learn.'],
+  ['Slope, forward mode (dual numbers)',v=>Math.abs(v)>5,'The slope has grown from step to step, so a small change of the input is multiplied many times. In a deep network this is called an exploding gradient.'],
+  ['Difference of the two',v=>num(v)<1e-12,'Forward and backward mode agree to rounding, since both apply the chain rule exactly. They differ in cost: one goes by inputs, the other by outputs.']]});
+
+A('richardson-extrapolation',{page:'math_computing',
+ try:'choose the area below \u221ax and see why the extrapolation gains so little.',
+ ok:'The observed order matches the assumed one, so the extrapolation can be trusted.',
+ start:'The extrapolated value is right to rounding, although the best direct result has far fewer digits. The old results were good for more than they showed.',
+ rules:[
+  ['Assumption good?',v=>typeof v==='string'&&v.indexOf('no')===0,'The error does not shrink the way you assumed, so the extrapolation removes the wrong term. Always check the observed order first.'],
+  ['Order observed from the last three results',v=>typeof v==='string','With one halving there are only two results, so the order cannot be checked. Add another before you trust the answer.'],
+  ['Its error',v=>num(v)<1e-13,'The extrapolated value is right to rounding, although the best direct result has far fewer digits. The old results were good for more than they showed.'],
+  ['Its error',(v,p,m)=>p.k<=2&&num(v)<1e-3&&!/^no/.test(m['Assumption good?']),'Two or three crude results already combine to a much better one. The cost is a few subtractions.']]});
+
+A('runge-kutta',{page:'math_differential',
+ try:'keep the step and change Euler for Runge\u2013Kutta 4.',
+ ok:'The error is small for this step and falls with the order of the method.',
+ start:'Euler looks at the slope once per step and pays for it: half the step only halves the error. A higher order is almost always cheaper. The measured order agrees with the formula. This is the best quick test of a new program: if the order is wrong, there is a mistake in the code.',
+ rules:[
+  ['Largest error',v=>v==='the solution runs away'||num(v)>100,'The computed solution has run away. This is instability and not a lack of accuracy, and only a shorter step or another method cures it.'],
+  ['Largest error',(v,p)=>p.m==='Euler'&&p.q==='Oscillation'&&num(v)>0.1,'Euler makes every oscillation grow, since each step follows the tangent out of the circle. A shorter step slows this down and does not stop it.'],
+  ['Largest error',(v,p)=>p.m==='Euler'&&p.q!=='Oscillation'&&num(v)>1e-3,'Euler looks at the slope once per step and pays for it: half the step only halves the error. A higher order is almost always cheaper.'],
+  ['Largest error',v=>num(v)<1e-12,'The error has reached the level of rounding, and even shorter steps would start to make it grow.'],
+  ['Order, measured from the slope below',(v,p,m)=>typeof v==='number'&&Math.abs(v-m['Order, from the formula'])<0.15,'The measured order agrees with the formula. This is the best quick test of a new program: if the order is wrong, there is a mistake in the code.']]});
+
+A('stability-regions',{page:'math_differential',
+ try:'set the decay to zero and see that Euler is unstable for every step.',
+ ok:'The step lies inside the stable region and follows the true solution fairly well.',
+ start:'It is stable and still wrong: the computed solution fades much more slowly than the true one. Stability only says that nothing explodes.',
+ rules:[
+  ['Verdict',v=>typeof v==='string'&&v.indexOf('unstable: it grows')===0,'An undamped oscillation should keep its size, but here it grows. For this method the step lies outside the stable region.'],
+  ['Verdict',v=>typeof v==='string'&&v.indexOf('unstable: the')===0,'The true solution fades while the computed one explodes. Rate times step has left the stable region of this method.'],
+  ['Computed factor per step',(v,p,m)=>m['Verdict']==='stable'&&Math.abs(v)>2*m['True factor per step']&&Math.abs(v)>0.3,'It is stable and still wrong: the computed solution fades much more slowly than the true one. Stability only says that nothing explodes.'],
+  ['Largest stable step for this problem',v=>v==='no limit','This implicit method is stable for any step here. The step is then chosen for accuracy alone.'],
+  ['Phase per step: computed and true (\u00b0)',(v,p)=>p.w*p.h>1,'More than a radian of the oscillation passes in one step. The phase is badly followed even where the size is right.']]});
+
+A('stiff-equation-solvers',{page:'math_differential',
+ try:'keep this step and switch to implicit Euler.',
+ ok:'The step suits the slow part of the solution, and the fast part does no harm.',
+ start:'The fast part has died out long ago in reality, yet it still dictates the step and has blown up. This is what stiff means.',
+ rules:[
+  ['Error at late times',v=>typeof v==='string'&&v.indexOf('the solution')===0,'The fast part has died out long ago in reality, yet it still dictates the step and has blown up. This is what stiff means.'],
+  ['Factor per step for the fast part',(v,p)=>/^Crank/.test(p.m)&&v<-0.5,'Crank\u2013Nicolson flips the sign of the fast part at each step and hardly reduces it. You see a slow zigzag that is not in the equation.'],
+  ['Steps the fast rate would force on Runge\u2013Kutta 4',(v,p,m)=>/^Implicit/.test(p.m)&&v>3*m['Steps used'],'Implicit Euler steps across the fast part and needs far fewer steps than an explicit method. Each step costs more, since an equation has to be solved in it.'],
+  ['Fast rate \u00d7 step',(v,p)=>v<1&&/Explicit|Runge/.test(p.m),'The step is short enough to resolve the fast part, so an explicit method works. For most of the time that effort is wasted.']]});
+
+A('adaptive-step',{page:'math_differential',
+ try:'raise the eccentricity to 0.99 and compare the smallest and the largest step.',
+ ok:'The orbit is nearly round, so the steps hardly change and equal steps would do as well.',
+ start:'The longest step is more than a hundred times the shortest one. Equal steps would all have to be as short as the one at closest approach.',
+ rules:[
+  ['Distance from the start after the last orbit',v=>num(v)>0.1,'The planet misses its starting point by a wide margin. The allowed error applies to one step, and the small errors add up over the orbit.'],
+  ['Largest over smallest',v=>v>100,'The longest step is more than a hundred times the shortest one. Equal steps would all have to be as short as the one at closest approach.'],
+  ['Largest over smallest',v=>v>10&&v<=100,'The steps shrink near the Sun and stretch far away from it, because the force changes quickly near the Sun and slowly far out.'],
+  ['Steps rejected',(v,p,m)=>v>0.5*m['Steps accepted'],'Many steps were tried and thrown away, because the force changes faster than the last step suggested.'],
+  ['Change of the energy',v=>num(v)<1e-10,'The energy is kept almost perfectly at this tolerance. It still drifts slowly, and for millions of orbits a symplectic method is the better choice.']]});
+
+A('phase-portrait',{page:'math_differential',
+ try:'choose the oscillator of van der Pol and start once inside and once outside the loop.',
+ ok:'The arrows show where every start will go without solving the equations.',
+ start:'A complex pair of eigenvalues means turning. The imaginary part is the angular frequency and the real part decides whether the spiral runs in or out.',
+ rules:[
+  ['After 30 time units',(v,p)=>/^Linear/.test(p.s)&&v==='left the picture'&&(p.a+p.d>1e-9||p.a*p.d<p.b*p.c),'This start runs away. At least one eigenvalue has a positive real part, and one is enough to carry nearly every start off.'],
+  ['After 30 time units',(v,p)=>/^Van der Pol/.test(p.s),'Nearly every start ends on the same closed loop, from inside and from outside. The size of the oscillation belongs to the system and not to the start.'],
+  ['After 30 time units',(v,p)=>/^Two wells/.test(p.s),'There are two places to come to rest, and the border between their basins runs through the saddle in the middle.'],
+  ['After 30 time units',(v,p)=>/^Predator/.test(p.s),'The amounts go round for ever on a loop that depends on the start. There is no friction and no attracting loop, so a small disturbance changes the cycle for good.'],
+  ['Eigenvalues there (0, 0)',(v,p)=>/^Linear/.test(p.s)&&typeof v==='string'&&v.indexOf('i')>=0,'A complex pair of eigenvalues means turning. The imaginary part is the angular frequency and the real part decides whether the spiral runs in or out.']]});
+
+A('bifurcations',{page:'math_differential',
+ try:'move \u03bc slowly to the critical setting and watch the recovery time grow.',
+ ok:'The state is far from any critical setting and recovers quickly from a push.',
+ start:'One stable and one unstable point: the unstable one is the edge between recovering and running away. They approach each other as μ falls to zero.',
+ rules:[
+  ['Resting points at this setting',v=>v===0,'No resting point is left. The stable and the unstable one met and vanished together, so the system runs off.'],
+  ['Where this start ends',(v,p,m)=>m['Resting points at this setting']>0&&v==='runs away','This start lies on the wrong side of the unstable point and runs away, although a resting state exists.'],
+  ['Time to recover from a small push',v=>typeof v==='string'&&v.split(', ').some(x=>x==='endless'||num(x)>5),'The state recovers slowly, which means a critical setting is near. This slowing down is studied as an early warning, for lakes and for the climate.'],
+  ['Resting points at this setting',(v,p)=>/^Switch/.test(p.k)&&v===3,'Two stable states exist side by side, and the history decides which one you find. This is how a switch or a genetic memory works.'],
+  ['Stable ones',(v,p)=>/^Pitchfork/.test(p.k)&&typeof v==='string'&&v.indexOf(', ')>0,'The symmetric state has become unstable and two equal ones have taken its place. The equation is still symmetric, but the state it chooses is not.'],
+  ['Resting points at this setting',(v,p)=>/^Saddle/.test(p.k)&&v===2,'One stable and one unstable point: the unstable one is the edge between recovering and running away. They approach each other as \u03bc falls to zero.']]});
+
+A('logistic-map',{page:'math_differential',
+ try:'set r to 3.83 and find the quiet window with a cycle of three.',
+ ok:'The population settles on one steady value.',
+ start:'The population repeats after a few years, and the negative exponent means that small errors die out. The next doubling comes sooner than the last one.',
+ rules:[
+  ['Behaviour at late times',v=>v==='dies out','Below r = 1 each generation is smaller than the last one, so the population dies out from any start.'],
+  ['Behaviour at late times',v=>v==='chaos','Chaos: two starts that differ in the ninth digit soon have nothing in common. The rule is exact and there is no chance in it at all.'],
+  ['Behaviour at late times',v=>v==='cycle of 3 values','A cycle of three in the middle of chaos. Li and Yorke proved that a map with a cycle of three has cycles of every other length as well.'],
+  ['Lyapunov exponent per step',v=>Math.abs(v)<0.02,'The exponent is close to zero, so you are near a doubling point or at the edge of chaos, where the map takes very long to settle.'],
+  ['Behaviour at late times',v=>typeof v==='string'&&/^cycle of (?!3 )/.test(v),'The population repeats after a few years, and the negative exponent means that small errors die out. The next doubling comes sooner than the last one.']]});
+
+A('lorenz-attractor',{page:'math_differential',
+ try:'improve the start a million times and see how little time you gain.',
+ ok:'The system comes to rest, so every forecast is safe.',
+ start:'Errors grow by a constant factor per unit of time, so a start that is a million times better buys only a fixed extra time. That is the limit of weather forecasts.',
+ rules:[
+  ['Behaviour',v=>v==='regular loops','The motion has settled on a loop that repeats. Such quiet windows lie between the chaotic ranges of \u03c1.'],
+  ['Behaviour',(v,p,m)=>v==='chaos'&&typeof m['They lose stability at \u03c1 =']==='number'&&p.r<m['They lose stability at \u03c1 ='],'Chaos and two stable resting points exist together at this setting. Which one you get depends on the start.'],
+  ['A million times better start adds only',v=>typeof v==='number'&&v>0,'Errors grow by a constant factor per unit of time, so a start that is a million times better buys only a fixed extra time. That is the limit of weather forecasts.'],
+  ['Resting points beside the origin',v=>v==='none','Below \u03c1 = 1 the warm air does not move at all, and everything returns to rest at the origin.']]});
+
+A('shooting-method',{page:'math_differential',
+ try:'find the high shot for the same target.',
+ ok:'The target is well within reach and a few shots are enough.',
+ start:'With air the best angle is below 45°, because time spent high up costs speed.',
+ rules:[
+  ['Angle found (\u00b0)',v=>typeof v==='string','No angle reaches this target at this speed. The boundary problem has no solution, and no better guess will produce one.'],
+  ['Farthest reach at this speed (m)',(v,p)=>p.x>0.9*v&&p.x<=v,'The target is close to the farthest reach, where the flat and the high solution merge. The landing point hardly depends on the angle there, so the correction becomes delicate.'],
+  ['Best angle for distance (\u00b0)',(v,p)=>p.k>0&&v<44,'With air the best angle is below 45\u00b0, because time spent high up costs speed.'],
+  ['Shots needed',v=>v>10,'It took many shots, since the first guess was far off. A good start matters here as in every search for a zero.'],
+  ['Best angle for distance (\u00b0)',(v,p)=>p.k===0,'Without air the best angle is 45\u00b0, and the flat and the high shot add up to 90\u00b0.']]});
+
+A('greens-function',{page:'math_differential',
+ try:'set the frequency of the force to the ringing frequency and lower the damping.',
+ ok:'The sum of delayed kicks matches the direct solution.',
+ start:'The damping is weak, so each kick is remembered over several swings. After Fourier transformation this long ringing is a narrow line.',
+ rules:[
+  ['Long-time amplitude for a sine wave of this frequency',v=>v==='grows for ever','The force hits an undamped system exactly at its own frequency, so the amplitude keeps growing.'],
+  ['Kind of damping',v=>v==='creeps back','The damping is so strong that the system creeps back without ringing. More damping now makes it slower.'],
+  ['Kind of damping',v=>v==='critical','Critical damping gives the fastest return without overshoot, which is what a door closer or a meter needle is set for.'],
+  ['Largest difference to a direct solution',(v,p)=>p.f==='Random kicks','The force is random, and the same sum still gives the answer. The force may be anything; only the system has to be linear.'],
+  ['Frequency of ringing (rad/s)',(v,p,m)=>/^S/.test(p.f)&&v>0&&Math.abs(p.v-v)<0.2*v&&m['Kind of damping']==='rings','The force comes close to the ringing frequency, so successive kicks add up in step. That is resonance, seen as a sum.'],
+  ['Kind of damping',(v,p)=>v==='rings'&&p.g<0.1*p.w,'The damping is weak, so each kick is remembered over several swings. After Fourier transformation this long ringing is a narrow line.']]});
+
+A('heat-equation-schemes',{page:'math_fields',
+ try:'raise the step ratio just past 0.5 with the explicit scheme.',
+ ok:'The heat spreads smoothly, and the scheme needs no attention at this step.',
+ start:'The scheme is stable, although the shortest wrinkles change sign at each step. Beside a sharp edge you can see this as a faint zigzag.',
+ rules:[
+  ['Verdict',v=>typeof v==='string'&&v.indexOf('unstable')===0,'Each step carries more heat out of a cell than it can give, so neighbours swing past each other and the zigzags grow. Keep the ratio below one half or use an implicit scheme.'],
+  ['Factor per step for the shortest zigzag',(v,p)=>/^Crank/.test(p.m)&&v<-0.5,'Crank\u2013Nicolson is stable at this step but hardly damps the sharpest zigzags. A few fully implicit steps at the start remove them.'],
+  ['Largest error',(v,p)=>/^Fully/.test(p.m)&&p.r>2,'The fully implicit scheme allows any step, but its error grows in proportion to the step. Stable is not the same as accurate.'],
+  ['Verdict',v=>typeof v==='string'&&v.indexOf('stable, but')===0,'The scheme is stable, although the shortest wrinkles change sign at each step. Beside a sharp edge you can see this as a faint zigzag.'],
+  ['Steps needed by the explicit scheme on a twice finer grid',(v,p)=>/^Explicit/.test(p.m)&&p.n>100,'A fine grid is expensive for the explicit scheme: half the spacing means four times the steps, and twice the cells on top of that.']]});
+
+A('wave-equation-grid',{page:'math_fields',
+ try:'set the Courant number to exactly 1 and then to 1.02.',
+ ok:'The pulse is wide compared with the cells, so the grid carries it well.',
+ start:'A small error is left, since the short waves in the pulse run a little too slowly. A larger Courant number, up to 1, makes it smaller here.',
+ rules:[
+  ['Verdict',v=>typeof v==='string'&&v.indexOf('unstable')===0,'In one step the wave moves further than one cell, and the scheme only knows its direct neighbours. The calculation cannot follow and blows up.'],
+  ['Largest error',(v,p)=>p.c===1,'At a Courant number of exactly 1 the scheme moves the wave by one cell per step and is perfect. This works in one dimension with one constant speed, and hardly anywhere else.'],
+  ['The pulse falls behind by about (cells)',(v,p)=>typeof v==='number'&&v>2,'The pulse arrives late, because short waves travel too slowly on the grid. The delay grows with the distance, so a pulse needs more cells for a long journey.'],
+  ['Speed of the shortest wave (2 cells), relative',(v,p)=>typeof v==='number'&&p.w<3,'This pulse is only a few cells wide and contains many waves that the grid carries too slowly. They trail behind as ripples.'],
+  ['Largest error',(v,p)=>p.c<1&&num(v)>0.02,'A small error is left, since the short waves in the pulse run a little too slowly. A larger Courant number, up to 1, makes it smaller here.']]});
+
+A('advection-schemes',{page:'math_fields',
+ try:'compare the upwind scheme with the superbee limiter over ten rounds.',
+ ok:'The shape is carried round with little change.',
+ start:'The upwind scheme acts like extra diffusion and has flattened the shape. The amount is still right, so checking the total alone would not show it.',
+ rules:[
+  ['Verdict',v=>v==='unstable for every step','Centred differences look like the natural choice, and with simple Euler steps they are unstable whatever the step. The information has to come from upstream.'],
+  ['Verdict',v=>typeof v==='string'&&v.indexOf('unstable: C')===0,'The shape moves more than one cell per step, so the scheme looks in the wrong place for it.'],
+  ['Lowest value (exact: 0)',(v,p)=>/^Lax/.test(p.m)&&p.c<=1&&v<-0.02,'The scheme has produced values below zero and above one. For a concentration that is nonsense, and a chemical reaction added to it would go badly wrong.'],
+  ['Highest value (exact: 1)',(v,p)=>p.m==='Upwind'&&p.c<=1&&typeof v==='number'&&v<0.9,'The upwind scheme acts like extra diffusion and has flattened the shape. The amount is still right, so checking the total alone would not show it.'],
+  ['Mean error',(v,p)=>/^Limited/.test(p.m)&&typeof v==='number'&&v<0.1,'The limiter keeps the edges fairly sharp without false waves. It decides at each cell how much of the higher order can be allowed.']]});
+
+A('laplace-relaxation',{page:'math_fields',
+ try:'switch to over-relaxation with the same number of rounds.',
+ ok:'The picture is close to the final solution.',
+ start:'The picture may look finished, but it is far from the solution. Small changes from round to round only show that the method is slow.',
+ rules:[
+  ['Largest error of this picture',(v,p)=>/^Over/.test(p.m)&&p.w>1.93,'The factor is close to 2, where each correction overshoots by almost as much as it gains. The picture then swings for a long time before it settles.'],
+  ['Largest error of this picture',(v,p)=>num(v)>0.05,'The picture may look finished, but it is far from the solution. Small changes from round to round only show that the method is slow.'],
+  ['Largest error of this picture',(v,p)=>/^Over/.test(p.m)&&(p.w===0||p.w>1.3)&&num(v)<1e-3,'Going a good way beyond the average speeds this up greatly: the rounds now grow with the number of points along a side and not with its square.'],
+  ['Rounds for a change below 10\u207b\u2079: Jacobi',(v,p)=>v>3000,'On a fine grid long wrinkles need thousands of plain rounds. Multigrid methods remove them on a coarser grid, where they are short.']]});
+
+A('finite-elements',{page:'math_fields',
+ try:'choose parabolas for the even load and look at the error.',
+ ok:'The tents follow the solution closely.',
+ start:'At the joints the result is exact, and all of the error sits between them. This is a gift of one dimension and does not hold for plates or solids.',
+ rules:[
+  ['Largest error',v=>num(v)<1e-12,'The error is only rounding: within each element the solution is itself a parabola or a straight line, so nothing is lost.'],
+  ['Relative to the largest value (%)',v=>v>10,'So few elements cut the curve into coarse corners. Twice as many straight ones make the error about four times smaller.'],
+  ['Error at the joints between elements',(v,p,m)=>num(v)<1e-12&&num(m['Largest error'])>1e-6,'At the joints the result is exact, and all of the error sits between them. This is a gift of one dimension and does not hold for plates or solids.'],
+  ['Error with twice as many elements',(v,p,m)=>num(v)<0.2*num(m['Largest error'])&&p.d==='Parabolas','With parabolas each doubling brings more than with straight lines, for the price of one more unknown per element.']]});
+
+A('spectral-accuracy',{page:'math_fields',
+ try:'change the smooth function for the triangle and see the advantage vanish.',
+ ok:'The function is smooth, so a few waves describe it well.',
+ start:'The derivative is right to rounding with so few points. For smooth periodic functions the error falls faster than any power of the number of points.',
+ rules:[
+  ['Fourier parts fall',v=>v==='as 1/k','The two ends do not match, so for the Fourier method there is a jump at the edge. Its waves fade slowly and spoil the derivative everywhere.'],
+  ['Fourier parts fall',v=>v==='as 1/k\u00b2','The kink of the triangle leaves waves that fade slowly, and the derivative there has a jump. Fourier methods lose their advantage at such points.'],
+  ['Error of the Fourier derivative',v=>num(v)<1e-10,'The derivative is right to rounding with so few points. For smooth periodic functions the error falls faster than any power of the number of points.'],
+  ['Error of the Fourier derivative',(v,p)=>/^exp|bell/.test(p.f)&&num(v)>1e-3,'The grid is too coarse for the narrowest feature. Once it is resolved, the error drops very quickly.']]});
+
+A('split-operator',{page:'math_fields',
+ try:'raise the time step and look at the energy, since the total probability will not warn you.',
+ ok:'The wave moves as it should, and the splitting error is small.',
+ start:'The centre of the wave moves exactly like a classical particle. In a harmonic well this holds for a wave of any shape and follows from the theorem of Ehrenfest.',
+ rules:[
+  ['Error of the wave (0 = perfect, 1.4 = nothing left)',v=>num(v)>0.3,'The wave is badly wrong, and still the total probability is 1. This method keeps it by construction, so check the energy or halve the step.'],
+  ['Error of the wave (0 = perfect, 1.4 = nothing left)',(v,p)=>p.m==='Simple'&&num(v)>0.01,'The simple splitting has an error in proportion to the step. Cutting the potential step into two halves removes it at almost no cost.'],
+  ['Mean position',(v,p,m)=>p.v==='Harmonic well'&&typeof m['Mean position of a classical particle']==='number'&&Math.abs(v-m['Mean position of a classical particle'])<0.05,'The centre of the wave moves exactly like a classical particle. In a harmonic well this holds for a wave of any shape and follows from the theorem of Ehrenfest.'],
+  ['Mean position',(v,p,m)=>p.v==='Barrier'&&m['Probability to the right of the barrier']>0.1&&m['Probability to the right of the barrier']<0.9,'Part of the wave passes the barrier and part is thrown back. The mean position then lies where there may be hardly any wave at all.']]});
+
+A('burgers-shock',{page:'math_fields',
+ try:'choose the step and compare the position of the front in the two schemes.',
+ ok:'The wave is still smooth, and both schemes agree.',
+ start:'The fast part has caught up with the slow part and a front has formed. Its speed follows from conservation: the jump of the flux divided by the jump of the value.',
+ rules:[
+  ['State',(v,p)=>/^Not/.test(p.s)&&typeof v==='string'&&v.indexOf('shock')>=0,'The front looks sharp and moves at the wrong speed. A scheme that does not conserve the amount can converge to a false solution, however fine the grid.'],
+  ['Thickness of the front from friction, 8\u03bd/jump',(v,p)=>typeof v==='number'&&v<2/p.c&&p.t>0.32&&p.i!=='Step','The real front is thinner than two grid cells, so what you see is the thickness of the grid and not that of the friction.'],
+  ['State',v=>v==='smoothed by friction','The friction is strong enough to keep the front broad. No shock forms, and the wave fades instead.'],
+  ['State',v=>v==='shock','The fast part has caught up with the slow part and a front has formed. Its speed follows from conservation: the jump of the flux divided by the jump of the value.'],
+  ['Waves break after (without friction)',(v,p)=>typeof v==='number'&&p.t>0.6*v&&p.t<v,'The front is getting steep and will break soon. The time depends only on the steepest downhill slope at the start.'],
+  ['State',v=>v==='a shock from the start','The step is a shock from the beginning. It moves with the average of the values on its two sides.']]});
+
+A('drum-modes',{page:'math_fields',
+ try:'compare the tones of the circle with those of the square.',
+ ok:'The mode is well resolved by the grid.',
+ start:'Two patterns share this tone, usually because of the symmetry of the outline. Any mixture of them is a pattern too, so the picture you see is one choice of many. The error is above two per cent, mostly because a curved or slanted edge becomes a staircase on this grid. The higher the mode, the worse it gets.',
+ rules:[
+  ['Exact value',v=>typeof v==='string','No simple formula exists for this mode, so the grid is the only way to its tone. Refine it and see how much the number moves.'],
+  ['Modes with the same tone',v=>v>=2,'Two patterns share this tone, usually because of the symmetry of the outline. Any mixture of them is a pattern too, so the picture you see is one choice of many.'],
+  ['Error (%)',(v,p)=>typeof v==='number'&&v>2&&/Circle|Triangle/.test(p.s),'The error is above two per cent, mostly because a curved or slanted edge becomes a staircase on this grid. The higher the mode, the worse it gets.'],
+  ['Error (%)',(v,p)=>typeof v==='number'&&v<1&&/Square|Rectangle/.test(p.s),'Straight edges fit the grid exactly, so the tones are good to better than one per cent even on a coarse grid.']]});
+
+A('kdv-solitons',{page:'math_fields',
+ try:'let the tall wave pass the low one and compare its position with that of a lone wave.',
+ ok:'The two waves are still well apart and move on their own.',
+ start:'They have passed through each other and kept their shapes. The only trace is a jump in position: the tall one is ahead of where it would have been.',
+ rules:[
+  ['Lasting jump of the first wave after passing',v=>v==='they never meet','Two solitons of the same speed have the same height, so neither can catch the other.'],
+  ['Time of the meeting, about',(v,p)=>typeof v==='number'&&Math.abs(p.t-v)<0.1,'They are passing right now. The height during the meeting is less than the sum of the two, because the waves do not simply add.'],
+  ['Lasting jump of the first wave after passing',(v,p,m)=>typeof v==='number'&&typeof m['Time of the meeting, about']==='number'&&p.t>m['Time of the meeting, about']+0.1,'They have passed through each other and kept their shapes. The only trace is a jump in position: the tall one is ahead of where it would have been.'],
+  ['Change of the total square (%)',(v,p)=>p.s==='A broad hump','A broad hump breaks up into solitons, the tallest in front. How many there are is fixed by the start.'],
+  ['Change of the total square (%)',v=>num(v)>0.05,'The total square should not change. It drifts a little here, because the grid and the time step are rather coarse for waves this narrow.']]});
+
+A('kronecker-product',{page:'math_operators',
+ try:'swap the order of the two spins and compare the pattern of the matrix.',
+ ok:'The product acts on both spins at once, and its size is the product of the two sizes.',
+ start:'One factor is the identity, so the operator acts on a single spin and leaves the other alone. Its eigenvalues are those of one spin, repeated.',
+ rules:[
+  ['Eigenvalues',v=>typeof v==='string'&&v.indexOf('not')===0,'Raising and lowering operators are not Hermitian, so this product describes a transition and has no measured values.'],
+  ['Elements that are not zero',(v,p)=>p.a==='1'&&p.b==='1','Both factors do nothing, so the product is the identity of the whole space. Its trace counts the states.'],
+  ['Elements that are not zero',(v,p)=>(p.b==='1')!==(p.a==='1'),'One factor is the identity, so the operator acts on a single spin and leaves the other alone. Its eigenvalues are those of one spin, repeated.'],
+  ['Size of the matrix',(v,p)=>p.s!=='1/2','The second spin is larger than \u00bd, so the matrix grows by its 2S + 1 levels. Nitrogen-14 with spin 1 is the common case in radicals.'],
+  ['Eigenvalues',(v,p)=>/^[xyz]$/.test(p.a)&&/^[xyz]$/.test(p.b),'A product of two spin components is a piece of a coupling between the spins. A scalar coupling is the sum of the xx, yy and zz products.']]});
+
+A('commutators-and-product-operators',{page:'math_operators',
+ try:'use the coupling 2 I1z I2z on I1x and find the antiphase operator.',
+ ok:'The Hamiltonian turns the start operator into another one, at the rate set by the frequency.',
+ start:'This is a plain rotation of one spin about a field, the same as in the Bloch picture.',
+ rules:[
+  ['Do they commute?',v=>typeof v==='string'&&v.indexOf('yes')===0,'The two commute, so nothing moves. A coupling does not touch longitudinal magnetization for this reason.'],
+  ['Turning angle (\u00b0)',(v,p,m)=>typeof v==='number'&&/^yes/.test(m['Commuting twice returns the start operator'])&&Math.abs(v%180-90)<1,'A quarter turn: the start operator has been changed completely into its commutator. For a coupling this happens after the time 1/(2J).'],
+  ['Turning angle (\u00b0)',(v,p,m)=>typeof v==='number'&&m['Do they commute?']==='no'&&p.h==='2 I1z I2z'&&/^I1[xy]$/.test(p.r),'The coupling turns in-phase magnetization into antiphase, which can then be passed to the other spin. This is the first step of every INEPT and HSQC.'],
+  ['Turning angle (\u00b0)',(v,p,m)=>v===0&&m['Do they commute?']==='no','No time has passed or the frequency is zero, so the state is still the start operator.'],
+  ['Do they commute?',(v,p)=>v==='no'&&/^I1/.test(p.h)&&/^I1/.test(p.r),'This is a plain rotation of one spin about a field, the same as in the Bloch picture.']]});
+
+A('density-matrix-states',{page:'math_operators',
+ try:'choose the singlet mixed with noise and lower the pure share below one third.',
+ ok:'This pair has no entanglement.',
+ start:'The pair is entangled but noisy, and the entropy of the whole is no longer below that of one spin. The entropy alone would miss the entanglement here.',
+ rules:[
+  ['Purity of the pair (1 = perfectly known)',(v,p,m)=>v>0.999&&m['Purity of one spin alone']<0.501,'The pair is known perfectly, and each spin alone is completely random. No classical pair of objects can do that.'],
+  ['Entanglement (concurrence, 0 to 1)',(v,p)=>/^Singlet/.test(p.k)&&v<1e-6,'With a pure share of one third or less, the noise has removed all entanglement. The singlet share can still be above its random value of a quarter.'],
+  ['Entanglement (concurrence, 0 to 1)',(v,p)=>/^Two/.test(p.k)&&v<1e-6,'Two independent spins are never entangled. Whatever you learn about one says nothing about the other.'],
+  ['Entropy of the pair (bits)',(v,p,m)=>v<m['Entropy of one spin alone (bits)']-1e-6,'The whole is less uncertain than its part. Only entangled states allow this, so it is a proof of entanglement.'],
+  ['Entanglement (concurrence, 0 to 1)',(v,p,m)=>v>1e-6&&m['Entropy of the pair (bits)']>=m['Entropy of one spin alone (bits)']-1e-6,'The pair is entangled but noisy, and the entropy of the whole is no longer below that of one spin. The entropy alone would miss the entanglement here.']]});
+
+A('liouville-space',{page:'math_operators',
+ try:'raise the drive until the eigenvalues change and the steady magnetization is saturated.',
+ ok:'Rotation and relaxation sit together in one matrix, and it agrees with the Bloch equations.',
+ start:'One matrix exponential gives the same as solving the Bloch equations step by step. The gain comes with coupled spins, where no such simple equations exist.',
+ rules:[
+  ['Steady state Mx, My, Mz',(v,p)=>p.m<0,'A negative equilibrium polarisation stands for a spin that is held upside down, for example by optical pumping.'],
+  ['Steady state Mx, My, Mz',(v,p)=>p.v*p.v*p.a*p.b>10*(1+(p.w*p.b)**2),'The drive is strong enough to saturate the spin: most of the equilibrium polarisation is gone in the steady state.'],
+  ['Steady state Mx, My, Mz',(v,p)=>p.v===0,'Without a drive the spin returns to equilibrium. The eigenvalues are then simply \u22121/T1 and \u22121/T2 with the offset as frequency.'],
+  ['Largest difference to the Bloch equations',v=>num(v)<1e-6,'One matrix exponential gives the same as solving the Bloch equations step by step. The gain comes with coupled spins, where no such simple equations exist.']]});
+
+A('lindblad-equation',{page:'math_operators',
+ try:'ask for a T2 longer than twice T1 and look at the smallest eigenvalue.',
+ ok:'The rates can be written in Lindblad form, so the probabilities stay positive for every start.',
+ start:'At zero temperature the spin ends in its ground state, which is pure again. The purity falls first and then recovers.',
+ rules:[
+  ['Smallest eigenvalue of the density matrix on the way',v=>v<-1e-6,'A probability has become negative. The equation looked harmless, but the coherence outlives the populations and that is impossible.'],
+  ['Physical?',(v,p,m)=>m['Smallest eigenvalue of the density matrix on the way']>=-1e-6&&typeof v==='string'&&v.indexOf('no')===0,'These rates cannot come from any real process, even though nothing negative shows for this start. Another start would reveal it.'],
+  ['Rate of pure dephasing needed (1/\u00b5s)',(v,p)=>Math.abs(v)<1e-6,'T2 is exactly twice T1, so no pure dephasing is left. This is the best coherence that the decay allows.'],
+  ['Rate of pure dephasing needed (1/\u00b5s)',(v,p)=>v>3/p.a,'Pure dephasing dominates: the phase is lost long before the population decays. That is the usual case for electron spins in solids.'],
+  ['Purity at the end',(v,p)=>p.n<0.01&&p.b<=2*p.a&&p.T>3*p.a&&v>0.9&&v<=1.000001,'At zero temperature the spin ends in its ground state, which is pure again. The purity falls first and then recovers.']]});
+
+A('propagator-methods',{page:'math_operators',
+ try:'raise the number of products until each method in turn becomes accurate.',
+ ok:'There are enough products for all of the methods at this time step.',
+ start:'The Taylor series has large terms of changing sign and is useless at this step. The Chebyshev polynomials never exceed one, so they do not suffer from this. The Krylov method is far ahead, because it adapts to the energies that the state really contains. It has to store all of its vectors for that.',
+ rules:[
+  ['Half the energy range \u00d7 time',(v,p)=>p.m<v,'There are fewer products than half the energy range times the time, so the Chebyshev series cannot follow the fastest phases yet. Shorten the step or allow more products.'],
+  ['Error: Taylor series',v=>num(v)>1,'The Taylor series has large terms of changing sign and is useless at this step. The Chebyshev polynomials never exceed one, so they do not suffer from this.'],
+  ['Error: Krylov subspace',(v,p,m)=>num(v)<1e-3*num(m['Error: Chebyshev polynomials']),'The Krylov method is far ahead, because it adapts to the energies that the state really contains. It has to store all of its vectors for that.'],
+  ['Error: Chebyshev polynomials',v=>num(v)<1e-12,'Chebyshev is exact to rounding. Once the number of products passes half the energy range times the time, the error falls faster than exponentially.'],
+  ['Numbers in the full matrix',v=>v>1e6,'The full matrix would hold over a million numbers and is never built here. Only its action on the state is needed.']]});
+
+A('radical-pair-from-scratch',{page:'math_operators',
+ try:'make the two decay rates different and see which of the three methods still works.',
+ ok:'The three ways give the same singlet yield, which is the best check of a new program.',
+ start:'The field has cut the singlet yield by more than a tenth, although its energy is far smaller than kT. That is possible because only the spin motion during the short life of the pair matters.',
+ rules:[
+  ['Singlet yield from time steps',v=>typeof v==='string','The slow decay needs a longer calculation than these short time steps allow. The superoperator gives the yield in one go, without following the time at all.'],
+  ['Singlet yield from the energy levels',v=>typeof v==='string','With unequal rates the reaction itself mixes into the spin motion, so energy levels alone are no longer enough. The superoperator has no such limit.'],
+  ['Difference between steps and superoperator',v=>num(v)>1e-3,'The time steps are too long for the fastest spin motion or decay. Halve them and see whether the yield moves.'],
+  ['Effect of the field (%)',(v,p)=>p.B>0&&p.B<0.3*p.a&&v<-5,'A field much weaker than the hyperfine coupling already changes the yield. It lifts a degeneracy that held back part of the spin motion at zero field, and this is called the low-field effect.'],
+  ['Effect of the field (%)',(v,p)=>p.B>3*p.a&&v<-5,'In a strong field two of the three triplet states are out of reach, and only one still mixes with the singlet. The yield comes back towards one half when the decay is slow, but stays below its zero-field value here.'],
+  ['Effect of the field (%)',(v,p)=>p.B>=0.3*p.a&&p.B<=3*p.a&&v<-10,'The field has cut the singlet yield by more than a tenth, although its energy is far smaller than kT. That is possible because only the spin motion during the short life of the pair matters.'],
+  ['Effect of the field (%)',(v,p)=>Math.abs(v)<1&&p.a<0.1,'With almost no hyperfine coupling nothing mixes singlet and triplet, so the field has nothing to act on.']]});
+
+A('random-field-relaxation',{page:'math_operators',
+ try:'make the correlation time longer until the theory stops being valid.',
+ ok:'The simulated spins and the theory agree within the scatter.',
+ start:'The simulated times differ from the theory by some per cent. With a few hundred spins that is only the scatter of the average.',
+ rules:[
+  ['Theory valid?',v=>typeof v==='string'&&v.indexOf('no')===0,'The random field changes so slowly that a spin turns a long way before it does. The decay is then no longer a simple exponential, and Redfield theory does not apply.'],
+  ['Theory valid?',v=>v==='only roughly','You are at the edge of the theory. It assumes that the field changes many times before a spin has turned noticeably.'],
+  ['Frequency \u00d7 correlation time',(v,p,m)=>v>3&&m['T1 from theory (\u00b5s)']>2*m['T2 from theory (\u00b5s)'],'The field changes slowly compared with the precession. T1 becomes long, since few fluctuations are left at that frequency, while T2 stays short.'],
+  ['Frequency \u00d7 correlation time',v=>v<0.1,'The field changes much faster than the spin precesses, so T1 and T2 are equal. This is the case of a small molecule in a thin liquid.'],
+  ['T2 from the simulated spins (\u00b5s)',(v,p,m)=>typeof v==='number'&&m['Theory valid?']==='yes'&&Math.abs(v/m['T2 from theory (\u00b5s)']-1)>0.05,'The simulated times differ from the theory by some per cent. With a few hundred spins that is only the scatter of the average.']]});
+
+A('trotter-error',{page:'math_operators',
+ try:'keep the slices and switch from first to second order.',
+ ok:'The slices are fine enough for the commutator of the two parts.',
+ start:'First order needs ten times more slices for ten times less error. In the symmetric form ten times more slices gain a factor of a hundred, for almost the same work.',
+ rules:[
+  ['Size of the commutator',v=>v<1e-9,'The two parts commute, so one slice is already exact. All of the error comes from the commutator.'],
+  ['Error of the whole motion',v=>num(v)>0.5,'The splitting has failed: the slices are too long for how strongly the two parts disturb each other.'],
+  ['Error of the whole motion',(v,p)=>p.o==='First'&&num(v)>1e-3,'First order needs ten times more slices for ten times less error. In the symmetric form ten times more slices gain a factor of a hundred, for almost the same work.'],
+  ['Exponentials per slice',(v,p,m)=>p.o==='Fourth'&&num(m['Error of the whole motion'])<1e-3,'Fourth order costs several times more exponentials per slice, and it pays when high accuracy is wanted.'],
+  ['Error of the whole motion',(v,p)=>p.o==='Second'&&num(v)<0.05,'The symmetric form lets the first-order errors cancel, so doubling the slices makes the error four times smaller.']]});
+
+A('floquet-theory',{page:'math_operators',
+ try:'raise the drive to the size of the splitting and watch the rotating frame fail.',
+ ok:'The drive moves part of the population to and fro.',
+ start:'The drive meets the splitting, and even a weak drive moves the whole population. This is ordinary magnetic resonance.',
+ rules:[
+  ['Difference',v=>num(v)>1e-3,'The Floquet matrix is too small for this drive. It needs more harmonics when the drive is strong compared with its frequency.'],
+  ['Rotating frame valid?',v=>v==='no','The drive is too strong for the rotating frame. The half that turns the wrong way now matters as much as the other one.'],
+  ['Highest transfer',v=>v<0.05,'Hardly anything is transferred, because the drive is far from the splitting. It would have to be about as strong as that distance to move much.'],
+  ['Highest transfer',(v,p)=>v>0.9&&p.v<0.5*p.d&&Math.abs(p.w-p.d)<0.2*p.d,'The drive meets the splitting, and even a weak drive moves the whole population. This is ordinary magnetic resonance.'],
+  ['Shift of the resonance (Bloch\u2013Siegert), about (rad/\u00b5s)',(v,p)=>v>0.02*p.d&&v<0.2*p.d,'The part that turns backwards shifts the resonance by several per cent. Bloch and Siegert described this in 1940.']]});
+
+A('cost-of-spin-systems',{page:'math_operators',
+ try:'add spins one by one with the superoperator and find where the memory ends.',
+ ok:'This system fits easily, so use the method that is simplest to get right.',
+ start:'State vectors reach about twice as many spins as a density matrix in the same memory. Mixed states then need an average over several random vectors.',
+ rules:[
+  ['Fits into the memory?',v=>v==='no','This does not fit into the memory. Another computer buys only a few spins, and another method buys many.'],
+  ['Most spins \u00bd: superoperator',(v,p)=>p.m==='Superoperator'&&typeof v==='number','The superoperator needs the fourth power of the number of states, so each added spin \u00bd multiplies the memory by 16.'],
+  ['States',(v,p)=>p.i>0,'Each spin 1 multiplies the number of states by three, so a few nitrogens cost more than the same number of protons.'],
+  ['Most spins \u00bd in this memory: state vector',(v,p,m)=>typeof v==='number'&&typeof m['Most spins \u00bd: density matrix']==='number'&&v>=2*m['Most spins \u00bd: density matrix'],'State vectors reach about twice as many spins as a density matrix in the same memory. Mixed states then need an average over several random vectors.']]});
+
+A('trace-sampling',{page:'math_operators',
+ try:'switch from random waves to random up or down and compare the errors.',
+ ok:'A few random states already give the yield within the uncertainty.',
+ start:'These random waves pin down the yield to better than a hundredth. With more nuclei each wave averages over more states, so fewer waves are needed.',
+ rules:[
+  ['Estimated uncertainty',v=>typeof v==='string','One random state gives an answer but no error estimate. Use at least two so that you can see the scatter.'],
+  ['Work saved',v=>v==='none','There are as many samples as nuclear states, so nothing is saved. For a few nuclei take the full sum.'],
+  ['Largest error of the curve',(v,p)=>/up or down/.test(p.w)&&v>0.02,'Each random pattern stands for a single nuclear state, so many are needed. A random wave holds all of them at once and averages much better.'],
+  ['Singlet yield with all states',v=>typeof v==='string','The exact sum is left out at this size, and the scatter between the samples is the only check. That is the normal situation in a large calculation.'],
+  ['Estimated uncertainty',(v,p)=>/waves/.test(p.w)&&typeof v==='number'&&v<0.01,'These random waves pin down the yield to better than a hundredth. With more nuclei each wave averages over more states, so fewer waves are needed.']]});
+
+A('group-table',{page:'math_symmetry',
+ try:'pick a turn and a mirror and carry them out in both orders.',
+ ok:'The result is again an operation of the group, as it has to be.',
+ start:'The two orders give different results. Groups like this one have representations of two or more dimensions, and with them degenerate levels.',
+ rules:[
+  ['Together',(v,p)=>p.a===1||p.b===1,'One of the two operations is the identity, so the other one is the result.'],
+  ['Commutative group?',v=>typeof v==='string'&&v.indexOf('yes')===0,'The order never matters in this group. Every operation is then a class of its own, and every irreducible representation has dimension one.'],
+  ['Operations that commute with all',(v,p)=>/^Quaternion/.test(p.g),'In this group \u22121 commutes with everything and is not the identity. A turn by 360\u00b0 acts on a spin \u00bd in the same way.'],
+  ['Does the order matter?',v=>v==='yes','The two orders give different results. Groups like this one have representations of two or more dimensions, and with them degenerate levels.'],
+  ['Does the order matter?',(v,p,m)=>m['Commutative group?']==='no'&&p.a!==1&&p.b!==1&&typeof v==='string'&&v.indexOf('not')===0,'This pair happens to commute, although the group as a whole does not.']]});
+
+A('character-tables',{page:'math_symmetry',
+ try:'take the same row twice and then two different rows.',
+ ok:'Two different rows are perpendicular, as they always are.',
+ start:'There are as many species as operations, so every one of them has dimension one. No level in this group is degenerate by symmetry.',
+ rules:[
+  ['Operations in the group',(v,p)=>p.a===p.b,'You are multiplying a row by itself. The average of the products is then 1, which is the test that a representation cannot be split further.'],
+  ['An arrow (x, y, z) belongs to',v=>typeof v==='string'&&/^T/.test(v),'All three directions belong to one species, so the molecule has no special axis. Its polarisability and its g-tensor must be the same in every direction.'],
+  ['Operations in the group',(v,p,m)=>m['Irreducible representations']===v,'There are as many species as operations, so every one of them has dimension one. No level in this group is degenerate by symmetry.'],
+  ['Operations in the group',v=>v>=24,'A large group with only a few classes. The table replaces dozens of matrices by one small square of numbers.']]});
+
+A('reducing-representations',{page:'math_symmetry',
+ try:'go from water to benzene and count how many vibrations show up in neither spectrum.',
+ ok:'Counting the atoms that stay in place gives the symmetry of every motion.',
+ start:'Every vibration shows up in both spectra. With so little symmetry nothing is forbidden.',
+ rules:[
+  ['Seen in both',(v,p,m)=>p.k==='Vibrations'&&v===0&&/SF|Sulfur|Benzene/.test(p.m),'No vibration appears in both spectra, because the molecule has a centre of symmetry. Turned round, this test proves such a centre from two spectra.'],
+  ['Silent',(v,p)=>v>0&&p.k==='Vibrations','Some vibrations are seen in neither the infrared nor the Raman spectrum. Neutrons still see them, since they do not care about light.'],
+  ['Different vibration frequencies',(v,p,m)=>v<m['Vibrations'],'There are fewer frequencies than vibrations, because symmetry makes some of them equal. A line that splits therefore reports a loss of symmetry.'],
+  ['Counted: symmetry species',(v,p)=>p.k==='Bond stretches','The bond stretches alone tell you how many stretching bands to expect. For metal carbonyls this distinguishes the isomers.'],
+  ['Seen in both',(v,p,m)=>p.k==='Vibrations'&&v===m['Different vibration frequencies'],'Every vibration shows up in both spectra. With so little symmetry nothing is forbidden.']]});
+
+A('projection-operators',{page:'math_symmetry',
+ try:'start from another atom and find the partner of the same species.',
+ ok:'The combination has one pure symmetry and mixes only with central orbitals of the same species.',
+ start:'More than one combination belongs to this species, so the energy level is degenerate. The one shown depends on the atom you started from. Neighbours have mostly opposite signs, so this combination pushes the outer atoms apart. It lies higher in energy than the fully symmetric one.',
+ rules:[
+  ['Coefficients',v=>typeof v==='string'&&v.indexOf('nothing')===0,'Nothing remains, because the outer orbitals contain no combination of this species. A zero here is a result and saves the calculation.'],
+  ['Species',v=>typeof v==='string'&&/^(A1g?|A1\u2032|A1')$/.test(v),'The fully symmetric combination: all equivalent orbitals enter with the same sign.'],
+  ['Independent combinations of this species',(v,p,m)=>v>=2&&/^[ET]/.test(m['Species']),'More than one combination belongs to this species, so the energy level is degenerate. The one shown depends on the atom you started from.'],
+  ['Sum over neighbours (positive = binding)',v=>typeof v==='number'&&v<0,'Neighbours have mostly opposite signs, so this combination pushes the outer atoms apart. It lies higher in energy than the fully symmetric one.']]});
+
+A('symmetry-selection-rules',{page:'math_symmetry',
+ try:'choose a forbidden pair and look for a vibration that makes it allowed.',
+ ok:'Light along at least one axis can drive this transition.',
+ start:'The transition is allowed for one polarisation and forbidden for another. With an oriented crystal this tells you the symmetry of the excited state.',
+ rules:[
+  ['Magnetic dipole transition',(v,p,m)=>v==='allowed'&&Object.keys(m).filter(k=>/^Light/.test(k)).every(k=>m[k]==='forbidden'),'Electric light cannot drive this one, but the magnetic field of the light can. Such lines are about a hundred thousand times weaker.'],
+  ['Magnetic dipole transition',(v,p,m)=>v!=='allowed'&&Object.keys(m).filter(k=>/^Light/.test(k)).every(k=>m[k]==='forbidden'),'Forbidden for every polarisation. A vibration of the right symmetry can still lend some intensity, which is why such bands are weak and not absent.'],
+  ['Start state',(v,p)=>p.a===p.b,'Start and end have the same symmetry, so their product contains the fully symmetric species. Light can then act only along a direction that is itself fully symmetric.'],
+  ['Pairs of species with an electric transition (%)',v=>v<35,'In this group most pairs are forbidden. High symmetry makes a spectrum simple and hides much of what is there.'],
+  ['Magnetic dipole transition',(v,p,m)=>{const l=Object.keys(m).filter(k=>/^Light/.test(k));return l.some(k=>m[k]==='allowed')&&l.some(k=>m[k]==='forbidden');},'The transition is allowed for one polarisation and forbidden for another. With an oriented crystal this tells you the symmetry of the excited state.']]});
+
+A('rotations-and-quaternions',{page:'math_symmetry',
+ try:'swap the two axes and compare where the single turn points.',
+ ok:'The two turns combine to one turn about a new axis.',
+ start:'The two orders end in clearly different orientations. In a pulse sequence the order of the pulses matters for the same reason.',
+ rules:[
+  ['Single turn with the same effect (\u00b0)',v=>v<1e-6,'The two turns cancel, or each is a full circle, so the body is back where it was.'],
+  ['Turn between the two orders (\u00b0)',v=>v<1e-6,'The order makes no difference here, because the axes are the same or one of the turns has no effect or both are half turns about axes at right angles.'],
+  ['Quaternion',v=>typeof v==='string'&&/^\(-/.test(v),'The first number is negative, so on this path the body has turned by more than 180\u00b0. The opposite quaternion describes the same turn of a body, and for a spin \u00bd it differs by a sign.'],
+  ['Only one combination of two angles counts?',v=>typeof v==='string'&&v.indexOf('yes')===0,'Gimbal lock: the first and the third Euler axis coincide, so only the sum or the difference of two angles matters. Quaternions have no such place.'],
+  ['Turn between the two orders (\u00b0)',v=>v>30,'The two orders end in clearly different orientations. In a pulse sequence the order of the pulses matters for the same reason.']]});
+
+A('wigner-matrices',{page:'math_symmetry',
+ try:'set j = 2 with both levels in the middle and tilt to the magic angle.',
+ ok:'The tilt spreads the start level over several others, and the probabilities add up to one.',
+ start:'The mean follows the cosine, exactly as for a classical arrow. The spread over the levels is what is quantum about it.',
+ rules:[
+  ['Matrix element',(v,p)=>p.b===0||p.b===180,'Without a tilt, or with a full reversal, each level goes to exactly one other level.'],
+  ['Matrix element',(v,p,m)=>p.j==='2'&&String(m['Start level m'])==='0'&&String(m['End level m\u2032'])==='0'&&Math.abs(num(v))<1e-3&&Math.abs(p.b-54.7356)<1,'The magic angle: this element is (3cos\u00b2\u03b8 \u2212 1)/2 and vanishes here. Spinning a sample about this axis averages its dipolar couplings away.'],
+  ['Probability',(v,p)=>p.m!==p.k&&v<1e-6,'This transfer never happens at this angle. The zeros of these functions decide which signals a pulse can create.'],
+  ['Probability',v=>v>0.9,'Nearly everything ends in this one level, so the tilt acts almost like a simple relabelling.'],
+  ['Mean m after the tilt',(v,p,m)=>Math.abs(v)>0.1&&Math.abs(v-m['Expected: m \u00d7 cos of the angle'])<1e-6,'The mean follows the cosine, exactly as for a classical arrow. The spread over the levels is what is quantum about it.']]});
+
+A('orientation-averaging',{page:'math_symmetry',
+ try:'use fewer directions with a narrow line and watch false ripples appear.',
+ ok:'There are enough directions for this line width, so the pattern is smooth.',
+ start:'Neighbouring directions give lines further apart than their width, so part of the ripple is false. Add directions or broaden the lines, and do not read these peaks as structure.',
+ rules:[
+  ['Lines between neighbouring directions, about (ppm)',(v,p)=>v>2*p.l,'Neighbouring directions give lines further apart than their width, so part of the ripple is false. Add directions or broaden the lines, and do not read these peaks as structure.'],
+  ['Relative error for a smooth function',(v,p)=>/^Random/.test(p.m),'Random directions leave gaps and clumps. An even spread of the same number of points is far better, so there is no reason to choose them here.'],
+  ['Error of the powder pattern (%)',(v,p)=>/^Equal steps/.test(p.m)&&v>2,'Equal steps of both angles crowd the points at the poles, where they count least. A spiral uses the same number much better.'],
+  ['Error of the powder pattern (%)',v=>v<2,'The pattern is accurate to better than two per cent. More directions would only cost time.']]});
+
+A('double-turn-of-spinors',{page:'math_symmetry',
+ try:'turn to 720\u00b0 and watch the interferometer become bright again.',
+ ok:'The turned path has gained a phase, and the interferometer turns it into brightness.',
+ start:'After a full turn the wave has changed its sign. The spin alone shows nothing of it, and only the comparison with an unturned path does.',
+ rules:[
+  ['Factor on the wave',(v,p)=>/^-1 [+\u2212] 0 i$/.test(String(v))&&p.a%720===360,'After a full turn the wave has changed its sign. The spin alone shows nothing of it, and only the comparison with an unturned path does.'],
+  ['Turn after which everything repeats (\u00b0)',(v,p)=>v===360,'This spin is a whole number, so one full turn brings everything back. The sign belongs to half-integer spins only.'],
+  ['Factor on the wave',(v,p,m)=>m['Turn after which everything repeats (\u00b0)']===720&&p.a>0&&p.a%720===0,'Two full turns restore the wave completely. For half-integer spins this is the true period.'],
+  ['Intensity after one full turn',(v,p)=>p.c<0.2,'The contrast is so low that the sign is hard to see. Low contrast means that the two paths are not equally bright or not equal in length.'],
+  ['Level m',(v,p)=>v===0,'The level m = 0 does not notice a turn about its own axis at all, so its phase never changes.']]});
+
+A('block-diagonalization',{page:'math_symmetry',
+ try:'add a field along x and see the blocks melt into one.',
+ ok:'Each block can be solved by itself, which saves most of the work.',
+ start:'The blocks cost less than a tenth of the full matrix, since the work grows with the cube of the size. The saving improves with every added spin.',
+ rules:[
+  ['Is Sz conserved?',v=>typeof v==='string'&&v.indexOf('no')===0,'The field along x mixes states with different numbers of up spins, so the blocks by Sz are gone. Turning the axes so that the field points along z would bring them back.'],
+  ['Blocks found',(v,p)=>!p.b&&/^Binary/.test(p.o),'The matrix has the same blocks as before, but in this order they are scattered and hard to see. Sorting by the conserved quantity makes them visible.'],
+  ['Different energies',(v,p)=>!p.b&&/^All/.test(p.s),'When all couplings are equal the energy depends only on the total spin, so a handful of values replaces the whole list. Equivalent nuclei in a radical are treated like this.'],
+  ['Work compared with the full matrix (%)',v=>v<10,'The blocks cost less than a tenth of the full matrix, since the work grows with the cube of the size. The saving improves with every added spin.']]});
+
 })();
