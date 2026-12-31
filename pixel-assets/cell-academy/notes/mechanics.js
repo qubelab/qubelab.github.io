@@ -70,7 +70,7 @@ A cell on a soft gel dimples it, and because the gel is a linear elastic half-sp
 #cell-rheology
 Push on a cell and it keeps creeping, with no relaxation time anywhere. Over five decades of frequency the modulus rises as a weak power law, with an exponent near 0.2, so the cell is much closer to a solid than to a liquid but cannot be described by any arrangement of springs and dashpots. The exponent rises towards one as the cytoskeleton is loosened and falls as it is stiffened, so a single number summarises the whole spectrum, which is the signature of soft glassy matter.
 = J(t) = At^β || Power-law creep
-= G^*(ω) = \frac{1}{A}\frac{ω^β}{Γ(1+β)} || Modulus from the compliance
+= |G^*(ω)| = \frac{1}{A}\frac{ω^β}{Γ(1+β)} || Size of the modulus from the compliance
 = \frac{G''}{G'} = tan(\frac{πβ}{2}) || Loss over storage
 @ fabry2001 sollich1998 kollmannsberger2011 hoffman2006
 ? The stiffness and the loss of a cell as functions of frequency, and the exponent behind them.

@@ -72,13 +72,13 @@ A data set is judged by three numbers: how much of the unique data was measured,
 - The signal in each shell comes from a simple model of the exposure, not from a real detector.
 - Overloads, ice rings and detector gaps are not simulated.
 #crystal-radiation-damage
-X-rays destroy a crystal while measuring it. Most of the damage comes from photoelectrons released by absorbed photons, which break disulfides and decarboxylate acidic side chains long before the lattice itself falls apart. Henderson's estimate, refined for protein crystallography by Owen and co-workers, is that about twenty to thirty megagrays at a hundred kelvin halves the high-resolution intensities. At room temperature the tolerance is roughly a hundred times lower, which is why almost all data are now collected frozen, and why large data sets are often spread over several crystals.
+X-rays destroy a crystal while measuring it. Most of the damage comes from photoelectrons released by absorbed photons, which break disulfides and decarboxylate acidic side chains long before the lattice itself falls apart. Henderson estimated that about twenty megagrays at a hundred kelvin halves the intensities. Owen and co-workers later measured about forty-three megagrays for frozen protein crystals, and advised stopping at thirty. At room temperature the tolerance is roughly a hundred times lower, which is why almost all data are now collected frozen, and why large data sets are often spread over several crystals.
 = D = \frac{E_{\text{abs}}}{m} || Dose, in grays
 = I(D) = I_0 e^{-\text{ln}2 \frac{D}{D_{1/2}}} || Decay of the high-resolution signal
-= D_{1/2} ≈ 20\text{ MGy at }100\text{ K} || Experimental half-dose limit
+= D_{1/2} ≈ 20\text{ MGy at }100\text{ K} || Henderson's estimate of the half-dose
 @ hendersonlimit1990 owen2006 garman2010 ravelli2000
 ? The dose a crystal receives, how much high-resolution signal is left, and how many crystals a full data set needs.
-+ Uses the measured half-dose limit rather than a guess.
++ Uses Henderson's half-dose of 20 MGy, which is on the safe side of the measured value.
 + Makes the choice between one crystal and many an arithmetic question.
 - Absorption is treated with one average coefficient instead of a full calculation.
 - Specific damage to particular side chains appears only as a general loss of signal.
@@ -87,7 +87,7 @@ A diffraction pattern contains two things at once. The crystal lattice decides w
 = I(\mathbf{q}) = |F_{\text{mol}}(\mathbf{q})|^2 · |L(\mathbf{q})|^2 || Molecular transform times the lattice function
 = Δq = \frac{1}{a} || Spacing of the spots
 = δq = \frac{1}{N a} || Width of a spot from a crystal N cells across
-= I_{\text{diffuse}} ∝ 1-e^{-q^2 ⟨u^2⟩} || Intensity lost to disorder
+= I_{\text{diffuse}} ∝ 1-e^{-4π^2 q^2 ⟨u^2⟩} || Intensity lost to disorder
 @ ewald1921 bragg1913 welberry2004 rupp
 ? Where the spots fall, how strong they are, and how much intensity sits in a diffuse background.
 + The pattern is computed by Fourier transform of real atoms, not drawn by hand.

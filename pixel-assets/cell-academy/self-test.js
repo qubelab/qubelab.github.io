@@ -219,6 +219,7 @@ require('../spin-academy/academy-test.js')(__dirname,['membranes','channels','ex
   near('Peak = rest + rise, nmol/L',peak,free+100,.02);
   near('τ = (1+κ)/k, ms',tau,(1+kappa)/2000*1e3,.02);
   ok('The microdomain near the channel is far higher than the bulk',micro>10*peak*1e-3);
+  near('Microdomain, i/(4πFDr) for a channel in a membrane, µmol/L',micro,2e-12/(4*Math.PI*96485.33212*220e-12*50e-9)*1e3,.05);
   const [,,k2,free2]=M('calcium-signalling',{i:2,t:2,V:1,b:400,K:1,e:2000,r:100,d:50},'Calcium entering','Rise in total','Buffering capacity','Rise in free calcium');
   ok('More buffer, smaller free rise',k2>kappa&&free2<free);});
  T('pacemaker-rhythm',()=>{const [,interval,rate,drive,,,,r0]=M('pacemaker-rhythm',{f:25,K:36,a:60,r:1000,t:4000,v:0},'Spikes in','Interval between beats','Rate','Drive after vagal','Change in rate','Slow potassium','Vagal slowing','Rate without slowing');
