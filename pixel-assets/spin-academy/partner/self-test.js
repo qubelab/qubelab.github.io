@@ -11,7 +11,7 @@ const pages={};function family(page){if(pages[page])return pages[page];const h=f
 const sentence=s=>typeof s==='string'&&s.length>25&&!/ {2}/.test(s);
 /* Settings that turn on a rule which the sweeps below never meet, because it needs one exact point (a pole,
    a resonance, a quiet window in the chaos). The experiment is run there for real. */
-const REACH={'struct_crystals#unit-cells':[{c:28},{A:40,B:40,G:120},{z:2}],
+const REACH={'solid_bands#square-lattice-bands':[{f:1}],'struct_crystals#unit-cells':[{c:28},{A:40,B:40,G:120},{z:2}],
  'struct_crystals#bragg-and-resolution':[{l:3,d:1},{l:3,h:40,k:40}],
  'struct_crystals#systematic-absences':[{g:'F 2 2 2'},{g:'P 1'},{g:'I 4'}],
  'struct_crystals#laue-symmetry':[{g:'Cubic (m-3m)'}],
