@@ -75,30 +75,32 @@ E('axial-resolution','Blunt along the axis','','The same lens separates two obje
  const along=p.dir==='Along the axis';
  const balls=[{z:nz/2-(along?sep/2/dz:0),y:n/2-(along?0:sep/2/px),x:n/2,r:.6/px*.25,w:1,az:dz/px},
   {z:nz/2+(along?sep/2/dz:0),y:n/2+(along?0:sep/2/px),x:n/2,r:.6/px*.25,w:1,az:dz/px}];
+ if(p.sep/(along?p.dz:p.px)>(along?nz:n)-6)throw Error('The objects lie outside the picture. Bring them closer or use larger steps.');
  const t=ballsIn(n,nz,balls,true),bl=blur3(t,n,nz,sxy,sz),mx=peak(bl)||1;
  const stn=vol(n,nz);for(let i=0;i<stn.length;i++){const ph=bl[i]/mx*p.ph+15;stn[i]=ph+Math.sqrt(ph+4)*r.normal();}
  /* the profile joining the two objects */
  const prof=along?idx(nz).map(z=>V(stn,n,z,Math.round(n/2),Math.round(n/2))):idx(n).map(i=>V(stn,n,Math.round(nz/2),i,Math.round(n/2)));
  const stepNm=along?p.dz:p.px;
  const mid=Math.round(prof.length/2),pk1=peak(prof.slice(0,mid)),pk2=peak(prof.slice(mid)),
-  dip=low(prof.slice(Math.round(prof.length*.35),Math.round(prof.length*.65))),
-  contrast=(Math.min(pk1,pk2)-dip)/(Math.min(pk1,pk2)+dip||1);
+  /* the lowest point between the two objects, never outside them */
+  half=Math.min(prof.length/2-1,Math.max(0,Math.floor(p.sep/stepNm/2-.01))),dip=low(prof.slice(mid-half,mid+half+1)),
+  contrast=Math.max(0,1-dip/(Math.min(pk1,pk2)||1));
  const limXY=.51*lam/p.na*1000,limZ=1.77*p.ni*lam/(p.na*p.na)*1000;
  return {metrics:[['Distance put in (nm)',p.sep],['Direction',p.dir],
   ['Resolution across (nm)',limXY],['Resolution along the axis (nm)',limZ],
   ['Ratio of the two',limZ/limXY],
-  ['Contrast of the dip between them',contrast],['Separated at a dip of 0.26?',contrast>.26?1:0],
+  ['Depth of the dip between them',contrast],['Separated at a dip of 0.26?',contrast>.26?1:0],
   ['Depth of field, nλ/NA² (nm)',p.ni*lam/(p.na*p.na)*1000],
   ['Step used in this direction (nm)',stepNm],['Points between the two objects',p.sep/stepNm]],
  note:'The axial width of the point spread function goes as the index times the wavelength over the square of the numerical aperture, while the lateral width goes as the wavelength over the aperture, so the ratio of the two grows as the aperture falls: a dry lens of aperture 0.6 is five or six times worse along the axis than across it. Two objects half a micrometre apart in depth therefore merge where the same pair side by side are clearly separate, and any claim about an object being above or below another needs that distance to be compared with the axial limit, not the lateral one.',
  plots:[plot('The profile joining the two objects','Position (nm)','Counts',[['Measured',idx(prof.length).map(i=>(i-prof.length/2)*stepNm),prof],['Dip',[(0-prof.length/2)*stepNm,(prof.length/2)*stepNm],[dip,dip],'dash']],{}),
-  plot('Contrast of the dip against distance','Distance between the objects (nm)','Contrast',(()=>{const ss=[100,200,400,600,1000,1500,2000,3000];
-   const f=dirAlong=>ss.map(q=>{const se=q/1000,bb=[{z:nz/2-(dirAlong?se/2/dz:0),y:n/2-(dirAlong?0:se/2/px),x:n/2,r:.15,w:1,az:dz/px},
+  plot('Depth of the dip against distance','Distance between the objects (nm)','Depth of the dip',(()=>{const ss=[100,200,400,600,1000,1500,2000,3000];
+   const f=dirAlong=>ss.map(q=>{const st=dirAlong?p.dz:p.px,N2=dirAlong?nz:n;if(q/st>N2-6)return NaN;const se=q/1000,bb=[{z:nz/2-(dirAlong?se/2/dz:0),y:n/2-(dirAlong?0:se/2/px),x:n/2,r:.15,w:1,az:dz/px},
      {z:nz/2+(dirAlong?se/2/dz:0),y:n/2+(dirAlong?0:se/2/px),x:n/2,r:.15,w:1,az:dz/px}];
     const b2=blur3(ballsIn(n,nz,bb,true),n,nz,sxy,sz),m2=peak(b2)||1,
      pr=dirAlong?idx(nz).map(z=>V(b2,n,z,Math.round(n/2),Math.round(n/2))/m2):idx(n).map(i=>V(b2,n,Math.round(nz/2),i,Math.round(n/2))/m2);
-    const md=Math.round(pr.length/2),a=peak(pr.slice(0,md)),b=peak(pr.slice(md)),d=low(pr.slice(Math.round(pr.length*.35),Math.round(pr.length*.65)));
-    return (Math.min(a,b)-d)/(Math.min(a,b)+d||1);});
+    const md=Math.round(pr.length/2),a=peak(pr.slice(0,md)),b=peak(pr.slice(md)),h2=Math.max(0,Math.floor(q/st/2-.01)),d=low(pr.slice(md-h2,md+h2+1));
+    return Math.max(0,1-d/(Math.min(a,b)||1));});
    return [['Along the axis',ss,f(true)],['Side by side',ss,f(false)],['Rayleigh dip',[100,3000],[.26,.26],'dash']];})(),{})],
  maps:[map('Side view','x (µm)','Depth (µm)',idx(n).map(j=>j*px),idx(nz).map(z=>z*dz),sideView(stn,n,nz,Math.round(n/2)),{})]};});
 
@@ -451,8 +453,8 @@ E('stitching-tiles','Stitching a mosaic','','Large fields are built from overlap
  const good=errs.filter(v=>Number.isFinite(v));
  /* the mosaic, placed from the stage positions alone, and the share imaged twice */
  const twice=1-((stepT*(K-1)+n)**2)/(K*K*n*n);
- const seam=(()=>{const a=tilesArr[0],b=tilesArr[1];if(ov<2)return NaN;
-  const ea=mean(idx(ov).map(j=>a[Math.round(n/2)*n+n-ov+j])),eb=mean(idx(ov).map(j=>b[Math.round(n/2)*n+j]));
+ /* the later tile is laid over the earlier one: its dark edge meets a brighter part */
+ const seam=(()=>{if(ov<2)return NaN;const L=j=>1-p.shade/100*((j-(n-1)/2)/(n/2))**2,ea=L(n-ov-1),eb=L(0);
   return 100*Math.abs(ea-eb)/((ea+eb)/2);})();
  return {metrics:[['Tiles',K*K],['Overlap (%)',p.ov],['Overlap (pixels)',ov],
   ['Error of the stage per move (pixels)',p.jit],

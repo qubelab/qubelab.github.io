@@ -10,7 +10,7 @@ A microscope images a point source as a small pattern, the point spread function
 + The whole of image formation follows from this one function.
 + The share of light in the core can be checked against the known value.
 - The ideal pattern assumes no aberration and a thin, index-matched sample.
-- Defocus is treated as an average here, not as the full three dimensional field.
+- Defocus follows the scalar theory for small angles, which is only rough at the highest apertures.
 #psf-from-beads
 The point spread function of a real instrument is measured by imaging beads much smaller than the resolution, so that each gives the pattern itself. One bead is too noisy to use: many are found, centred to a fraction of a pixel and averaged, which both reduces the noise and reveals aberration as asymmetry. A bead of finite size broadens the answer, so the measured width must have the bead size removed in quadrature.
 = h_{\text{meas}} = h * b || The bead adds its own size

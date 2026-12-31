@@ -124,8 +124,8 @@ Q A molecule gives four times as many photons. What happens to the localisation 
 - It does not change.
 - It worsens twofold.
 X Square root again: four times the photons, half the uncertainty.
-N Raise the photons per molecule to 5000. What is the measured precision, in nm? || ph:Photons per molecule := 5000 || Precision measured (nm) || 1.2878 || 5
-X {a} nm, against 3.5 nm with 500 photons, and the spot itself is 187 nm wide.
+N Raise the photons per molecule to 5000. What is the measured precision, in nm? || ph:Photons per molecule := 5000 || Precision measured (nm) || 1.4298 || 5
+X {a} nm, against 5.1 nm with 500 photons, and the spot itself is 191 nm wide.
 K Resolution and precision are different things. One molecule at a time can be placed to a nanometre.
 @ micro_movies#mean-squared-displacement | How far, in how long
 W The average squared displacement against lag time gives the diffusion coefficient from its slope. Short tracks and few of them make that slope very uncertain.

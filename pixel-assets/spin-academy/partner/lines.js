@@ -926,7 +926,7 @@ A('chirp-echo',{page:'epr_pulsed',
   ['Echo / fully coherent sum',v=>v<0.5,'Half the echo or more is being lost. Either the refocusing is not adiabatic or the two chirps are mismatched.'],
   ['Echo / fully coherent sum',v=>v>0.9,'Nearly the whole line is being refocused, which is what a chirp buys you over a rectangular pulse of the same power.'],
   ['\u03bd\u2081 of chirp \u03c0 (MHz)',(v,p)=>v>100,'This needs a very strong field at the sample. Chirps trade length for power, and here the trade has gone the expensive way.'],
-  ['Echo maximum at (ns after \u03c4)',v=>Math.abs(v)>200,'The echo is well away from the nominal time, so the two sweeps are not matched: the frequency that refocuses first is not the one you expect.']]});
+  ['Echo maximum at (ns after \u03c4)',(v,p)=>Math.abs(v-p.t1/2)>Math.max(30,.3*p.t1/2),'The echo is well away from the nominal time, so the two sweeps are not matched: the frequency that refocuses first is not the one you expect.']]});
 
 A('spin-lock-epr',{page:'epr_pulsed',
  try:'lower the lock field below the linewidth and watch the locked fraction collapse.',
@@ -4689,7 +4689,7 @@ A('photobleaching',{page:'micro_pixels',
   ['Signal change measured, raw (%)',(v,p,m)=>Math.abs(v-m['True change (%)'])>20,'The raw series says the signal fell, and the truth is something else entirely. Bleaching is a multiplicative decay on everything in the field, so it mimics exactly the kind of result people look for.'],
   ['after correcting for bleaching (%)',(v,p,m)=>Math.abs(v-m['True change (%)'])<5,'With the decay fitted and divided out, the true change comes back. The fit needs a region that should not be changing, which is the part of the protocol worth arguing about.'],
   ['Photons left in the last frame (%)',v=>v<20,'Four fifths of the signal is gone by the end of the series. Beyond that point the later frames are mostly noise, whatever the correction does to their mean.'],
-  ['Rate found from the curve',(v,p,m)=>Math.abs(v-m['Bleaching rate put in (per frame)'])>0.3*m['Bleaching rate put in (per frame)']+0.002,'The fitted rate does not match the real one, usually because a fraction never bleaches: a single exponential cannot describe two populations.']]});
+  ['Rate found from the reference region',(v,p,m)=>Math.abs(v-m['Bleaching rate put in (per frame)'])>0.3*m['Bleaching rate put in (per frame)']+0.002,'The fitted rate does not match the real one, usually because a fraction never bleaches: a single exponential cannot describe two populations.']]});
 
 /* Microscopy Academy: filters */
 
@@ -5064,7 +5064,7 @@ A('the-point-spread-function',{page:'micro_restore',
  ok:'In focus: a spot about 190 nm wide, with 85 per cent of the light inside the first dark ring.',
  start:'About 85 per cent of the light inside the first dark ring, close to the 84 per cent of an ideal Airy pattern. The rest is in the rings, and it is what makes faint objects hard to see beside bright ones.',
  rules:[
-  ['Share of the light inside the first dark ring (%)',v=>Math.abs(v-84)<3,'About 85 per cent of the light inside the first dark ring, which is the Airy pattern\u2019s own figure. The rest is in the rings, and it is what makes faint objects hard to see beside bright ones.'],
+  ['Share of the light inside the first dark ring (%)',v=>Math.abs(v-84)<3,'About 85 per cent of the light inside the first dark ring, close to the 84 per cent of an ideal Airy pattern. The rest is in the rings, and it is what makes faint objects hard to see beside bright ones.'],
   ['Peak brightness left at this defocus (%)',v=>v<50,'More than half the peak is gone with defocus, and the light has not disappeared: it has moved into a wide halo that lands on everything nearby.'],
   ['Centre to first dark point along the axis, 2n\u03bb/NA\u00b2 (nm)',v=>v<600,'The first dark point sits well under a micron from the focus, because this distance falls as the square of the aperture. High aperture buys lateral resolution and costs axial tolerance.'],
   ['Width of the spot at half height (nm)',(v,p,m)=>v<m['Resolution limit of Abbe, \u03bb/2NA (nm)'],'The spot is narrower than the Abbe limit, which is not a contradiction: the limit is about separating two points, and the width of one is a different question.']]});
@@ -5117,7 +5117,7 @@ A('richardson-lucy',{page:'micro_restore',
   ['after',(v,p,m)=>Math.abs(v-m['Total counts before'])<1,'The total counts are conserved exactly. Richardson-Lucy moves photons about and never creates or destroys them, which is what makes it the method of choice when brightness has to be measured afterwards.'],
   ['Roughness inside a smooth object (%)',(v,p,m)=>v>2*m['in the blurred picture (%)'],'Smooth regions have broken into speckle, which is this algorithm\u2019s characteristic failure at high iteration counts: it is fitting the noise, and photon noise looks like faint structure.'],
   ['Iterations with the smallest error',(v,p)=>p.it>2*v,'Well past the iteration count that minimizes the error. More iterations always sharpen the picture and stop improving it, which is why the stopping point is part of the method.'],
-  ['Most negative value',v=>v>=0,'Nothing negative anywhere. The multiplicative update cannot produce a negative value, which keeps the result physically meaningful however far it is run.']]});
+  ['Lowest value',v=>v>=0,'Nothing negative anywhere. The multiplicative update cannot produce a negative value, which keeps the result physically meaningful however far it is run.']]});
 
 A('wrong-psf',{page:'micro_restore',
  try:'assume a blur twice the true width and watch rings appear around everything.',
@@ -5183,8 +5183,8 @@ A('z-stacks-and-sampling',{page:'micro_volumes',
 
 A('axial-resolution',{page:'micro_volumes',
  try:'put the same separation side by side instead of along the axis and watch it resolve.',
- ok:'Six hundred nanometres along the axis: just resolved, where the same distance across would be easy.',
- start:'Nearly four times blunter along the axis than across. This is the single most important fact about three-dimensional light microscopy, and it is set by the aperture angle.',
+ ok:'Resolved along the axis. The same distance across the field would have been far easier.',
+ start:'Not resolved along the axis. The same separation across the field would be resolved several times over: axial resolution is the poor relation, and it is poor by a factor of three or four. Nearly four times blunter along the axis than across. This is the single most important fact about three-dimensional light microscopy, and it is set by the aperture angle.',
  rules:[
   ['Separated at a dip of 0.26?',(v,p)=>!v&&typeof p.dir==='string'&&p.dir.indexOf('axis')>=0,'Not resolved along the axis. The same separation across the field would be resolved several times over: axial resolution is the poor relation, and it is poor by a factor of three or four.'],
   ['Ratio of the two',v=>v>3.5,'Nearly four times blunter along the axis than across. This is the single most important fact about three-dimensional light microscopy, and it is set by the aperture angle.'],
@@ -5305,10 +5305,10 @@ A('spot-detection',{page:'micro_movies',
 
 A('localisation-precision',{page:'micro_movies',
  try:'switch to the centre of mass and watch the precision fall behind the fit.',
- ok:'A few nanometres of precision from five hundred photons: fifty times better than the spot width.',
- start:'The measured precision matches the theory, which is the spot width over the root of the photons, with background added. Localization is not resolution: a single spot can be placed far more precisely than two can be separated. The molecule is placed more than twenty times finer than the spot it makes. Every super-resolution method built on single molecules rests on this one fact.',
+ ok:'A few nanometres of precision from five hundred photons: nearly forty times finer than the spot width.',
+ start:'The measured precision comes close to the theory, which is the spot width over the root of the photons, with background added. Localization is not resolution: a single spot can be placed far more precisely than two can be separated. The molecule is placed more than twenty times finer than the spot it makes. Every super-resolution method built on single molecules rests on this one fact.',
  rules:[
-  ['Precision measured (nm)',(v,p,m)=>Math.abs(v-m['Precision expected including background (nm)'])<0.3*v,'The measured precision matches the theory, which is the spot width over the root of the photons, with background added. Localization is not resolution: a single spot can be placed far more precisely than two can be separated.'],
+  ['Precision measured (nm)',(v,p,m)=>Math.abs(v-m['Precision expected including background (nm)'])<0.3*v,'The measured precision comes close to the theory, which is the spot width over the root of the photons, with background added. Localization is not resolution: a single spot can be placed far more precisely than two can be separated.'],
   ['Improvement over the spot width',v=>v>20,'The molecule is placed more than twenty times finer than the spot it makes. Every super-resolution method built on single molecules rests on this one fact.'],
   ['Precision measured (nm)',(v,p,m)=>v>2*m['Precision expected including background (nm)'],'Worse than theory allows, which is what the centre of mass gives: it is pulled by the background in the corners of the window, while a fit is not.'],
   ['Pixel in the sample (nm)',(v,p,m)=>v>m['Standard width of the spot (nm)'],'The pixel is larger than the standard width of the spot, so the position within the pixel is poorly determined: there is an optimum pixel size for localization, and it is about this width.']]});

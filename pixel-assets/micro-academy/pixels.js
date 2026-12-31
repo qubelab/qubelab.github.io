@@ -243,17 +243,18 @@ E('photobleaching','Fading over a time series','','Fluorophores are destroyed by
   frames.push(im);let s2=0,c=0,b2=0,cb=0;for(let i=0;i<n*n;i++){if(m0[i]){s2+=im[i]-100;c++;}else{b2+=im[i]-100;cb++;}}
   mv.push(s2/c);bg.push(b2/cb);}
  const ts=idx(p.fr),y=mv.map((v,i)=>v-bg[i]);
- /* fit a decay plus a constant to the measured curve */
- const fitK=(()=>{let best=[1e18,0];for(let q=0;q<=60;q++){const k=q/400,E2=ts.map(t=>Math.exp(-k*t));
-  const mE=mean(E2),my=mean(y);let sxy=0,sxx=0;for(let i=0;i<ts.length;i++){sxy+=(E2[i]-mE)*(y[i]-my);sxx+=(E2[i]-mE)**2;}
-  const a=sxy/(sxx||1),b=my-a*mE,e=sum(ts.map((t,i)=>(y[i]-(a*E2[i]+b))**2));if(e<best[0])best=[e,k,a,b];}return best;})();
+ /* the rate comes from a reference that does not change: here the same objects without the true change */
+ const n1=y[0]*m0.reduce((a,v)=>a+(v?1:0),0),ref=ts.map(t=>{const b=p.frac/100+(1-p.frac/100)*Math.exp(-p.k*t);return y[0]*(b+Math.sqrt(b/Math.max(1,n1))*r.normal());});
+ /* fit a decay plus a constant to the reference curve */
+ const fr0=p.frac/100,fitK=(()=>{let best=[1e18,0,0,0];for(let q=0;q<=140;q++){const k=q/400,E2=ts.map(t=>fr0+(1-fr0)*Math.exp(-k*t));
+  const A=sum(E2.map((v,i)=>v*ref[i]))/sum(E2.map(v=>v*v)),e=sum(E2.map((v,i)=>(ref[i]-A*v)**2));if(e<best[0])best=[e,k,A*(1-fr0),A*fr0];}return best;})();
  const kFit=fitK[1],corrY=y.map((v,i)=>v/Math.max(1e-9,(p.frac/100+(1-p.frac/100)*Math.exp(-kFit*i))));
- const change=100*(y.at(-1)/y[0]-1),changeCorr=100*(corrY.at(-1)/corrY[0]-1),half=kFit>0?Math.log(2)/kFit:Infinity;
- return {metrics:[['Bleaching rate put in (per frame)',p.k],['Rate found from the curve',kFit],['Half life (frames)',half],
+ const change=100*(y.at(-1)/y[0]-1),changeCorr=100*(corrY.at(-1)/corrY[0]-1),half=kFit>0?Math.log(2)/kFit:'no bleaching';
+ return {metrics:[['Bleaching rate put in (per frame)',p.k],['Rate found from the reference region',kFit],['Half life (frames)',half],
   ['Signal change measured, raw (%)',change],['after correcting for bleaching (%)',changeCorr],['True change (%)',p.rise],
   ['Photons left in the last frame (%)',100*(p.frac/100+(1-p.frac/100)*Math.exp(-p.k*(p.fr-1)))]],
- note:'Bleaching follows a decay towards a floor, because some molecules sit in a protected place or in a dark state that returns. The rate is measured from the series itself, from a region that should not change, or from a sample fixed on purpose. Correction divides by the fitted curve; it cannot create photons, so the later frames stay noisier. Less light, shorter exposures and oxygen scavengers reduce the problem at the source.',
- plots:[plot('Mean brightness over the series','Frame','Counts above the background',[['Measured',ts,y],['Fitted decay',ts,ts.map(t=>fitK[2]*Math.exp(-kFit*t)+fitK[3]),'dash'],['After correction',ts,corrY]],{ymin:0}),
+ note:'Bleaching follows a decay towards a floor, because some molecules sit in a protected place or in a dark state that returns. The rate must come from something that does not change by itself: a reference region, as here, or a sample fixed on purpose. Correction divides by the fitted curve; it cannot create photons, so the later frames stay noisier. Less light, shorter exposures and oxygen scavengers reduce the problem at the source.',
+ plots:[plot('Mean brightness over the series','Frame','Counts above the background',[['Measured',ts,y],['Reference region',ts,ref,'dots'],['Fitted decay',ts,ts.map(t=>fitK[2]*Math.exp(-kFit*t)+fitK[3]),'dash'],['After correction',ts,corrY]],{ymin:0}),
   plot('Background over the series','Frame','Counts',[['Background',ts,bg]],{})],
  maps:[show('First frame',frames[0],n,.065,{}),show('Last frame',frames.at(-1),n,.065,{})]};});
 })();

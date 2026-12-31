@@ -21,12 +21,14 @@ const pois=(r,lam)=>{if(lam<=0)return 0;if(lam<30){const L=Math.exp(-lam);let k=
 const camera=(ph,r,{g=1,read=2,off=100,full=65535,dark=0,qe=1}={})=>apply(ph,v=>{const e=pois(r,Math.max(0,v*qe+dark));return Math.min(full,Math.round(off+(e+read*r.normal())/g));});
 // ---- point spread functions ------------------------------------------------------------------
 /* Airy pattern of a circular lens; px = pixel size, lam and na in the same length unit */
-const airy=(n,{na=1.4,lam=.52,px=.065,z=0}={})=>{const o=img(n),c=n>>1,k=TAU/lam;let s=0;
- for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=(j-c)*px,y=(i-c)*px,rr=Math.hypot(x,y);let v;
-  if(z===0){const u=k*na*rr;v=rr<1e-9?1:(2*QSeq.opt.J1(u)/u)**2;}
-  else{/* defocus: average the Airy pattern over the geometric blur circle of radius z·NA */const b=Math.abs(z)*na/Math.sqrt(Math.max(1e-6,1-na*na/(1.518*1.518)))*.5;let t=0,w=0;for(let m=0;m<12;m++){const q=(m+.5)/12*b,u=k*na*Math.abs(rr-q);t+=(q||1e-9)*(u<1e-9?1:(2*QSeq.opt.J1(u)/u)**2);w+=(q||1e-9);}v=t/(w||1);}
-  o[i*n+j]=v;s+=v;}
- return apply(o,v=>v/s);};
+const airy=(n,{na=1.4,lam=.52,px=.065,z=0,ni=1.518,raw=false}={})=>{const o=img(n),c=n>>1,k=TAU/lam;let s=0,I;
+ if(z===0)I=v=>v<1e-9?1:(2*QSeq.opt.J1(v)/v)**2;
+ else{/* defocus: I = |2∫J₀(vρ)exp(iuρ²/2)ρdρ|², tabulated against v; on the axis it is sinc²(u/4), dark first at 2nλ/NA² */const u=k*Math.abs(z)*na*na/ni,vm=k*na*px*(c+1)*Math.SQRT2,m=Math.max(60,Math.ceil((vm+u)/2)),h=.1,N=Math.ceil(vm/h)+2,T=new Float64Array(N),cs=[],sn=[];
+  for(let q=0;q<m;q++){const p=(q+.5)/m;cs.push(2*p/m*Math.cos(u*p*p/2));sn.push(2*p/m*Math.sin(u*p*p/2));}
+  for(let i=0;i<N;i++){let a=0,b=0;for(let q=0;q<m;q++){const J=QSeq.opt.J0(i*h*(q+.5)/m);a+=J*cs[q];b+=J*sn[q];}T[i]=a*a+b*b;}
+  I=v=>{const q=Math.min(N-2,Math.floor(v/h)),f=v/h-q;return T[q]+f*(T[q+1]-T[q]);};}
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){const v=I(k*na*Math.hypot(j-c,i-c)*px);o[i*n+j]=v;s+=v;}
+ return raw?o:apply(o,v=>v/s);};
 const gaussPSF=(n,sig)=>{const o=img(n),c=n>>1;let s=0;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const v=Math.exp(-(((i-c)**2+(j-c)**2)/(2*sig*sig)));o[i*n+j]=v;s+=v;}return apply(o,v=>v/s);};
 const fwhmOf=(psf,n)=>{/* width at half height of the central row, found outwards from the peak */
  const c=n>>1,row=idx(n).map(j=>psf[c*n+j]);let pk=0;for(let j=0;j<n;j++)if(row[j]>row[pk])pk=j;const m=row[pk];

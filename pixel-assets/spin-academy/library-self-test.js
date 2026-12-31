@@ -54,6 +54,8 @@ T('odmr cycle without light',()=>{for(const [id,k] of [['odmr-g2','w'],['odmr-op
 T('odmr cycle',()=>near('Optical pumping steady state',run('odmr-g2',{tm:20,bg:0}).plots[0].series[0].y.at(-1),1,1e-3));
 const top=(o,i=0,j=0)=>{const s=o.plots[i].series[j];return [s.x,s.y];},peak=([x,y],f=Math.max)=>x[y.indexOf(f(...y))];
 T('radical pair, analytical',()=>{const o=run('delta-g-mechanism',{a1:0,a2:0,a3:0,dg:2,k:100,Bm:10}),[x,y]=top(o),B=x.at(-1),w=2*Math.PI*.002*13.99624493*B*1e3;near('Δg-only singlet yield',y.at(-1),.5+.5*1e4/(1e4+w*w),1e-6);});
+T('J resonance, wide sweep',()=>near('found on a coarse grid',metric(run('j-resonance',{sJ:0,Bm:2000}),'Extremum'),20,1.4));
+T('Chirp echo, long pulses',()=>near('no copy of the echo',metric(run('chirp-echo',{t1:2000}),'Echo maximum'),1000,30));
 T('J resonance',()=>near('S–T crossing at 2|J|',metric(run('j-resonance',{J:-15,sJ:0}),'Extremum'),30,1.4));
 T('low-field CIDNP',()=>near('Field of maximum',peak(top(run('cidnp-low-field',{J:-10})),Math.min),20,1.5));
 T('Kaptein',()=>{for(const b of ['Triplet','Singlet'])for(const prod of ['Recombination (cage)','Escape'])for(const dg of [3,-3])for(const a of [1.5,-1.5]){const o=run('cidnp-net',{b,prod,dg,a});runs++;if((metric(o,'Nuclear')>0)!==(metric(o,'Kaptein')[0]==='+'))fail('Kaptein rule '+[b,prod,dg,a]);}});
