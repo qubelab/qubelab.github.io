@@ -64,7 +64,7 @@ Q Why are images taken at several defocus values?
 - To correct for drift.
 - To reduce radiation damage.
 X The correction afterwards restores the amplitudes but cannot invent what a zero destroyed.
-N Set the defocus to 3 µm. Where is the first zero of the transfer function, in Å? || z:Defocus (µm, underfocus is positive) := 3 || First zero of the transfer function (Å) || 24.394 || 4
+N Set the defocus to 3 µm. Where is the first zero of the transfer function, in Å? || z:Defocus (µm, underfocus is positive) := 3 || First zero of the transfer function (Å) || 24.567 || 4
 X {a} Å, against 17.3 Å at 1.5 µm: more defocus means more contrast at low resolution and zeros that move to lower resolution with it.
 K Contrast and information fight each other through the defocus. That is why a data set spans a range.
 @ struct_cryoem#resolution-and-particles | What the next ångström costs

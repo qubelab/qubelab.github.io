@@ -40,8 +40,8 @@ blob=(nat,R,seed=2)=>{const r=rng(seed),els=[],xyz=[];const mix=[['C',.52],['N',
   els.push(el);xyz.push([x,y,z]);}
  return {els,xyz};},
 /* structure factor of atoms given in fractional coordinates */
-sf=(h,k,l,frac,els,B,cl)=>{const s=Math.sqrt(cl.dstar2(h,k,l))/2;let re=0,im=0;
- for(let i=0;i<frac.length;i++){const f=f0(els[i],s)*Math.exp(-B*s*s),p=2*PI*(h*frac[i][0]+k*frac[i][1]+l*frac[i][2]);re+=f*Math.cos(p);im+=f*Math.sin(p);}
+sf=(h,k,l,frac,els,B,cl)=>{const s=Math.sqrt(cl.dstar2(h,k,l))/2;const damp=Math.exp(-B*s*s),fs={};let re=0,im=0;/* each element's factor once per reflection */
+ for(let i=0;i<frac.length;i++){const f=fs[els[i]]??(fs[els[i]]=f0(els[i],s)*damp),p=2*PI*(h*frac[i][0]+k*frac[i][1]+l*frac[i][2]);re+=f*Math.cos(p);im+=f*Math.sin(p);}
  return [re,im];},
 /* --- Fourier transforms -------------------------------------------------------------------- */
 fft2=(re,im,N,inv)=>{const row=new Float64Array(N),rowi=new Float64Array(N);

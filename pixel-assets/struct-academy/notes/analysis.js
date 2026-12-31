@@ -103,7 +103,7 @@ Structures are conserved far longer than sequences, so comparing shapes finds re
 #point-group-assemblies
 Identical subunits that bind each other in the same way must produce a symmetric assembly, and closed assemblies of identical subunits can only have the cyclic, dihedral and cubic point symmetries. That is why almost every complex in the databases falls into that short list, and why a reported assembly with an impossible symmetry is usually a mistake. Because several interfaces form at once, assembly switches on steeply with concentration, so a complex can be fully formed at one concentration and absent at a tenth of it.
 = \text{closed symmetries: } C_n,\ D_n,\ T,\ O,\ I || What is possible
-= n_{\text{interfaces}} = \frac{n_{\text{subunits}} × n_{\text{kinds}}}{2} || Interfaces in the assembly
+= n_{\text{contacts}} = n_{\text{subunits}} \text{ around an axis of order three or more, } \frac{n_{\text{subunits}}}{2} \text{ across a twofold axis} || Contacts of each kind
 = f = \frac{1}{1+(K_d/c)^h} || Assembly against concentration
 @ monod1965 goodsellolson2000 levy2008 ahnert2015
 ? The composition, buried area and assembly energy of a symmetric complex, and how much is assembled at a given concentration.

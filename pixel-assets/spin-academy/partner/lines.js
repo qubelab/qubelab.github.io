@@ -15902,4 +15902,801 @@ M('limited-proteolysis',{page:'prot_disorder',
   ['Half-life of a flexible site (min)',(v,p)=>v>2*p.t,'Even the loops are mostly uncut at this time. Add protease or wait.'],
   ['Structured sites cut (%)',(v,p,m)=>p.f>0&&v<20&&m['Half-life of a flexible site (min)']<p.t/3,'The loops are gone and the folded parts are still there. The bands you see now are the domains.']]});
 
+/* Structural Biology */
+M('unit-cells',{page:'struct_crystals',
+ try:'put two molecules in each asymmetric unit and see whether this cell can still hold them.',
+ ok:'This cell and this protein suit each other. About as much water as protein is what you should expect.',
+ start:'A fairly dry crystal, on the tight side of normal. Such crystals often diffract well.',
+ rules:[
+  ['Is the packing usual?',v=>/do not close/.test(v),'These three angles cannot meet in one corner, so there is no box. Bring one of them back towards ninety degrees.'],
+  ['Solvent content (%)',v=>/does not fit/.test(v),'You are asking for more protein than the cell has room for. Take out a molecule, or check the space group again.'],
+  ['Matthews coefficient Vm (Å³/Da)',v=>v>1.23&&v<=1.6,'It would fit, but with hardly any water between the molecules. I would count the copies again before believing it.'],
+  ['Matthews coefficient Vm (Å³/Da)',v=>v>4.5,'That is a very empty crystal. Before you celebrate a loose packing, ask whether there is room for another copy.'],
+  ['Solvent content (%)',(v,p)=>v<45&&v>25&&p.n*p.z<=8,'A fairly dry crystal, on the tight side of normal. Such crystals often diffract well.'],
+  ['Reflections to 2 Å',v=>v>100000,'A cell this large gives you an enormous number of reflections. The spots will also sit close together, so plan the detector distance with care.']]});
+
+M('bragg-and-resolution',{page:'struct_crystals',
+ try:'pull the detector back to 1000 mm and see whether your resolution is still on it.',
+ ok:'The resolution you want lands on the detector. Leave a little margin at the edge and collect.',
+ start:'Your detector reaches well beyond the resolution you asked for. You could move it back and give the spots more room.',
+ rules:[
+  ['Is that resolution on the detector?',v=>/never reach/.test(v),'No angle will do it, because the shortest spacing you can reach is half the wavelength. Change the wavelength, not the detector.'],
+  ['Is that resolution on the detector?',v=>/shorter wavelength/.test(v),'At this wavelength those spots fly off sideways or backwards. A shorter wavelength brings them round to the front.'],
+  ['Is that resolution on the detector?',v=>/closer/.test(v),'The spots you want miss the edge of the detector. Move it closer before you waste a crystal.'],
+  ['Scattering angle 2θ (°)',v=>typeof v==='string','This set of planes is too finely spaced for your wavelength. It simply cannot reflect.'],
+  ['Best resolution at the corner-free edge (Å)',(v,p)=>v<p.d*.7,'Your detector reaches well beyond the resolution you asked for. You could move it back and give the spots more room.']]});
+
+M('systematic-absences',{page:'struct_crystals',
+ try:'raise the noise on the missing reflections to 30 % and see whether the screw axis survives.',
+ ok:'The missing reflections really look missing. You can narrow down the space group with some confidence.',
+ start:'The missing reflections really look missing. You can narrow down the space group with some confidence.',
+ rules:[
+  ['Can the screw axis be seen?',v=>/noise/.test(v),'A reflection that should be zero looks alive here. Measure the axial reflections again before you rule out a screw axis.'],
+  ['Of them absent by centring (%)',v=>v>60,'Three quarters of the reflections are gone. That is the clear mark of a face-centred lattice.'],
+  ['Of them absent by centring (%)',v=>v>40&&v<60,'Half of all reflections are missing, so this lattice is centred. The program should have told you before you did.'],
+  ['Rule for this lattice',v=>/nothing/.test(v),'Nothing is missing, so there is nothing to read off. A primitive lattice without screw axes is the dullest case, and an honest one.'],
+  ['Rule for this lattice',(v,p)=>/P 2₁$|P 6₃/.test(p.g),'Only a handful of spots along one axis carry this evidence. Make sure your data set actually includes them.'],
+  ['Axial reflections checked',v=>v<=12,'That is not many axial reflections to build a case on. One bad measurement could change your mind.']]});
+
+M('laue-symmetry',{page:'struct_crystals',
+ try:'switch to the cubic class and watch how little of reciprocal space you still have to measure.',
+ ok:'The symmetry does part of the work for you. Every extra copy is a free repeat measurement.',
+ start:'The symmetry does part of the work for you. Every extra copy is a free repeat measurement.',
+ rules:[
+  ['Anomalous data',v=>/keep them apart/.test(v),'There is an anomalous signal, so keep the Friedel pairs apart. Merge them and you average away your phases.'],
+  ['Fraction of reciprocal space to measure',v=>v>.4,'With no rotations to help you, half of reciprocal space must be measured. Expect to turn the crystal through half a circle.'],
+  ['Fraction of reciprocal space to measure',v=>v<.03,'Symmetry this high means a short run could be complete. Spend the time you save on better counting.'],
+  ['R-merge expected (%)',v=>v>15,'That R-merge looks alarming, but do not judge by it alone. Look at the R-pim and the half-set correlation as well.'],
+  ['R-merge expected (%)',v=>v<1,'Measurements this good are rare. If a real data set looked like this, I would check that the detector was not saturated.']]});
+
+M('structure-factors',{page:'struct_crystals',
+ try:'add a heavy atom of atomic number 80 and look at its share of the intensity.',
+ ok:'Ordinary atoms, ordinary statistics. No single atom dominates, and that is why the phases are so hard to guess.',
+ start:'Ordinary atoms, ordinary statistics. No single atom dominates, and that is why the phases are so hard to guess.',
+ rules:[
+  ['Temperature factor from the Wilson plot (Å²)',v=>typeof v==='string','The reflections stop long before atoms can be seen, so the slope means nothing. Use more of them or a smaller cell.'],
+  ['Share of the intensity from the heavy atom (%)',v=>v>20,'One atom is supplying a large part of the signal. That is a gift if you need phases.'],
+  ['Share of the intensity from the heavy atom (%)',v=>v>0&&v<=20,'The heavy atom is there, but it is one voice in a large choir. You will need careful measurements to pick it out.'],
+  ['⟨I²⟩/⟨I⟩² (2 for data without twinning)',v=>v>4,'Such a high ratio means a few reflections tower over the rest. Clustered atoms in an empty cell do that.'],
+  ['⟨I²⟩/⟨I⟩² (2 for data without twinning)',(v,p)=>v<1.7&&p.n<30,'With so few atoms the statistics of Wilson do not hold. Do not read twinning into a ratio like this one.'],
+  ['Temperature factor from the Wilson plot (Å²)',(v,p)=>typeof v==='number'&&Math.abs(v-p.B)>15,'The Wilson plot is well off the value you put in. Too few reflections, or too few atoms, make a poor straight line.']]});
+
+M('temperature-factors',{page:'struct_crystals',
+ try:'set the temperature factor to 80 and see how little of the intensity is left.',
+ ok:'The atoms move a fair amount but the structure is still readable. This is an everyday protein crystal.',
+ start:'The peaks are wider than the gap between the atoms. You will have to rely on known bond lengths to place them.',
+ rules:[
+  ['Typical movement of an atom (Å)',v=>v>1.1,'Atoms wandering this far leave almost no density. I would not place side chains in such a region.'],
+  ['Typical movement of an atom (Å)',v=>v<.3,'These atoms are nearly still. You will only see this in a small, well-packed and well-frozen crystal.'],
+  ['Resolution needed to separate them (Å)',v=>typeof v==='string','Better data will not help here, because the atoms themselves are blurred. Cool the crystal or find a tighter one.'],
+  ['Effective temperature factor with the disordered part (Å²)',(v,p)=>p.q>20&&v>p.B+3,'A loose part is pulling the average up. Look at the factors residue by residue instead of quoting one number.'],
+  ['Resolution needed to separate them (Å)',(v,p)=>typeof v==='number'&&v>=p.d&&p.B<80,'At this resolution the two atoms show up as separate peaks. Enjoy it, because most protein maps never get there.'],
+  ['Width of a density peak (Å)',(v,p)=>v>p.r*1.4,'The peaks are wider than the gap between the atoms. You will have to rely on known bond lengths to place them.']]});
+
+M('data-completeness',{page:'struct_crystals',
+ try:'collect a wedge of only 20 degrees and watch the completeness fall.',
+ ok:'Complete, repeated and strong enough at the edge. That is a data set you can build on.',
+ start:'Complete, repeated and strong enough at the edge. That is a data set you can build on.',
+ rules:[
+  ['Is the wedge long enough?',v=>/wider/.test(v),'You stopped turning too early and part of the data was never measured. No amount of processing brings it back.'],
+  ['I/σ in the outer shell',v=>v<1,'The outer shell is almost pure noise. Cut the data a little earlier, or expose for longer.'],
+  ['I/σ in the outer shell',v=>v>15,'The outermost spots are still very strong. This crystal has more to give, so move the detector closer.'],
+  ['Multiplicity (how often each was measured)',v=>v<2.5,'Each reflection was seen only once or twice. You have no good way to spot a bad measurement.'],
+  ['Multiplicity (how often each was measured)',v=>v>16,'Many repeats average the errors down nicely. Just check that the last images are not from a dying crystal.'],
+  ['Resolution where I/σ falls below 2 (Å)',v=>typeof v==='number','The signal fades before the limit you chose. The number on the detector edge is not the resolution of your data.']]});
+
+M('crystal-radiation-damage',{page:'struct_crystals',
+ try:'warm the crystal to room temperature and see how few images it survives.',
+ ok:'The dose stays inside the limit. Even so, compare the first and the last images before you merge them.',
+ start:'By the last image a fair part of the fine detail has faded. Watch the site you care about, because metal centres go first.',
+ rules:[
+  ['Crystals needed for a full data set',v=>typeof v==='string','The first image already kills it. Cut the flux or spread the beam before you touch another crystal.'],
+  ['Within the limit?',v=>/^no/.test(v),'You are past the point where half the signal has gone. Use several crystals, or a weaker beam.'],
+  ['Half-dose limit (MGy)',v=>v<1,'At room temperature a crystal takes only a tiny fraction of the frozen dose. Work fast and keep spare crystals ready.'],
+  ['Total dose (MGy)',(v,p,m)=>v<.1*m['Half-dose limit (MGy)'],'You have used only a sliver of what this crystal can take. A longer exposure would buy you stronger data.'],
+  ['Signal left at the end (%)',v=>v>50&&v<80,'By the last image a fair part of the fine detail has faded. Watch the site you care about, because metal centres go first.'],
+  ['Images before half the signal is gone',(v,p)=>p.b>p.x*2,'Much of your beam misses the crystal and only adds background. Match the beam to the crystal.']]});
+
+M('diffraction-image',{page:'struct_crystals',
+ try:'shift the lattice points by 15 % of the cell and look at what fills the space between the spots.',
+ ok:'Neat spots on a dark background. The lattice sets where they are and the molecule sets how bright they are.',
+ start:'Neat spots on a dark background. The lattice sets where they are and the molecule sets how bright they are.',
+ rules:[
+  ['Intensity in the spots (% of the total)',v=>v<50,'More of the light is now between the spots than in them. That haze is the signature of a disordered crystal.'],
+  ['What the disorder does',(v,p,m)=>/fade/.test(v)&&m['Intensity in the spots (% of the total)']>=50,'A haze is creeping in between the spots, and the far ones suffer first. The lattice is getting untidy.'],
+  ['Spacing of the spots (1/Å)',v=>v<.01,'A long cell crowds the spots together. On a real detector you would have to step back to separate them.'],
+  ['Width of a spot (1/Å)',(v,p)=>p.c<=4,'Only a few cells across, so every spot is broad. A lattice needs many repeats to give a sharp one.'],
+  ['Highest resolution on this grid (Å)',v=>v>4,'This grid is too coarse to show atoms. Add points or shrink the crystal before you read anything into the outer part.'],
+  ['Spots above 5 % of the strongest',(v,p)=>p.B>70,'The outer spots have sunk away because the atoms move so much. More exposure would hardly help.']]});
+
+M('powder-pattern',{page:'struct_crystals',
+ try:'shrink the crystals to 5 nm and watch the rings swell.',
+ ok:'Sharp, separate rings. The positions give you the cell and the missing ones give you the lattice.',
+ start:'Sharp, separate rings. The positions give you the cell and the missing ones give you the lattice.',
+ rules:[
+  ['Rings in this range',v=>v===0,'The detector stops before the first ring. Go to a larger angle or a shorter wavelength.'],
+  ['Can the first two rings be told apart?',v=>/overlap/.test(v),'The first two rings run into each other. Larger crystals or a cleaner instrument would separate them.'],
+  ['Width from the crystal size (° 2θ)',(v,p)=>v>4*p.m&&p.L<20,'The crystals are so small that their size sets the width. This is where the Scherrer equation works well.'],
+  ['Crystal size from the width (nm)',(v,p)=>v<.6*p.L,'The instrument is broadening the ring more than the crystals do, so the size you read off is too small. Measure a standard and subtract it.'],
+  ['Its indices',v=>v==='1 1 1','The first ring is the 1 1 1, with 1 0 0 and 1 1 0 missing. That points to a face-centred lattice.'],
+  ['Its indices',v=>v==='0 1 1','The 1 0 0 ring is absent and the 1 1 0 comes first. Think of a body-centred lattice.']]});
+
+M('twinning',{page:'struct_crystals',
+ try:'set the twin fraction to zero and check that both tests return to normal.',
+ ok:'Nothing suspicious in these intensities. Carry on, but glance at the statistics again if refinement gets stuck.',
+ start:'This crystal is badly twinned. Look for another one first, and tell the refinement program if you cannot find one.',
+ rules:[
+  ['Warning',(v,p)=>/hide/.test(v)&&p.f>.15,'Pseudo-symmetry is making the two orientations look alike, so the tests miss part of the twinning. Do not trust a clean result here.'],
+  ['Verdict',(v,p)=>/strongly/.test(v)&&p.n>=1000,'This crystal is badly twinned. Look for another one first, and tell the refinement program if you cannot find one.'],
+  ['Verdict',(v,p)=>/partly/.test(v)&&p.n>=1000,'There is some twinning in here. You can usually work with it, as long as you admit it.'],
+  ['Reflections used',v=>v<1000,'With so few reflections these averages jump around. Do not call a crystal twinned on this evidence.'],
+  ['Twin fraction estimated',(v,p)=>Math.abs(v-p.f)>.15,'The estimate is well away from the fraction you put in. The simple statistics have their limits.']]});
+
+M('phase-problem',{page:'struct_phasing',
+ try:'take none of the phases from the other structure and see which one the map shows.',
+ ok:'The phases are pulling the picture one way and the amplitudes the other. Guess who usually wins.',
+ start:'The map shows the structure that lent its phases, even though the amplitudes belong to the other one. Remember this whenever you phase with a model.',
+ rules:[
+  ['Which structure does the map show?',(v,p)=>/phases/.test(v)&&p.f>90,'The map shows the structure that lent its phases, even though the amplitudes belong to the other one. Remember this whenever you phase with a model.'],
+  ['Phases taken from the second (%)',v=>v<10,'Amplitudes and phases come from the same structure, so the map is right. In a real experiment you would never have those phases.'],
+  ['Phases taken from the second (%)',v=>v>=35&&v<=65,'Half the phases come from each structure, and the map shows bits of both. This is what a half-wrong model does to you.'],
+  ['Error put on the amplitudes (%)',v=>v>40,'The amplitudes are very noisy and yet the picture holds up. Errors in the phases would have hurt far more.']]});
+
+M('patterson-map',{page:'struct_phasing',
+ try:'raise the number of heavy atoms to eight and count the vectors you would have to sort out.',
+ ok:'The heavy-atom vectors can still be read. Work out the sites by hand once, it is good practice.',
+ start:'The heavy-atom vectors can still be read. Work out the sites by hand once, it is good practice.',
+ rules:[
+  ['Heavy atoms',v=>v===1,'One atom has no partner, so there is no vector to find. In a real crystal its symmetry mates would supply some.'],
+  ['Can the heavy atoms be found?',v=>/too much/.test(v),'The heavy atoms are lost among the others. Choose a heavier element or a smaller protein.'],
+  ['Vectors between them (not counting the origin)',v=>v>=30,'That is a crowded map, with vectors on top of each other. Leave this one to a program.'],
+  ['Share of the scattering from the heavy atoms (%)',v=>v>90,'Almost nothing but heavy atoms here. It makes a clean teaching picture, but no protein looks like this.'],
+  ['Can the heavy atoms be found?',(v,p)=>/yes/.test(v)&&p.e>=30,'Even with these noisy intensities the vectors come through. A few strong peaks forgive a lot.']]});
+
+M('isomorphous-replacement',{page:'struct_phasing',
+ try:'raise the non-isomorphism to 10 % and see what is left of the signal.',
+ ok:'The heavy atom changes the data by more than the errors do. Soak a few more crystals and keep going.',
+ start:'The signal is fine, but one derivative still leaves two possible phases for most reflections. Get a second one, or use the anomalous signal.',
+ rules:[
+  ['Will it work?',v=>/^no/.test(v),'The change is lost in the errors. A heavier atom or more sites would help, but first check that the cell has not shifted.'],
+  ['Noise and non-isomorphism together (%)',(v,p)=>p.i>p.e*2,'The heavy atom has disturbed the crystal, and that hurts more than your measuring errors. Try a gentler soak.'],
+  ['Derivatives used',(v,p,m)=>v===1&&/yes/.test(m['Will it work?']),'The signal is fine, but one derivative still leaves two possible phases for most reflections. Get a second one, or use the anomalous signal.'],
+  ['Derivatives used',(v,p,m)=>v>=3&&/yes/.test(m['Will it work?']),'Several derivatives agree on one phase for each reflection. This is how the first protein structures were solved.'],
+  ['Expected change in the amplitudes (%)',v=>v>40,'A change this large is easy to measure. Make sure it comes from the heavy atom and not from a damaged crystal.']]});
+
+M('anomalous-scattering',{page:'struct_phasing',
+ try:'move far from the edge and watch the Bijvoet difference vanish.',
+ ok:'The signal stands above the noise. Keep the dose low, because these differences are the first thing damage destroys.',
+ start:'The signal stands above the noise. Keep the dose low, because these differences are the first thing damage destroys.',
+ rules:[
+  ['Will single-wavelength phasing work?',(v,p)=>/^no/.test(v)&&/Far/.test(p.w),'You are far from the absorption edge, so the atoms barely notice. Tune the beam to the peak.'],
+  ['Will single-wavelength phasing work?',(v,p)=>/^no/.test(v)&&!/Far/.test(p.w),'The difference is buried in the noise. Measure more often, or put more of these atoms in the protein.'],
+  ['f″ at this wavelength (electrons)',(v,p,m)=>/Sulfur/.test(p.a)&&/yes/.test(m['Will single-wavelength phasing work?']),'Phasing on sulfur that is already in the protein, very elegant. It only works with careful, highly repeated data.'],
+  ['Dispersive difference between wavelengths (%)',(v,p)=>/inflection/.test(p.w),'At the inflection point you trade some Bijvoet signal for the largest shift in f′. That pays off when you collect more than one wavelength.'],
+  ['Signal over noise',v=>v>15,'A signal this strong should phase the structure almost by itself. You can afford a shorter run and less damage.'],
+  ['Bijvoet difference (%)',(v,p,m)=>v<2&&/yes/.test(m['Will single-wavelength phasing work?']),'The difference is below two percent, so everything depends on the repeats. Collect them all from one crystal if it lasts.']]});
+
+M('molecular-replacement',{page:'struct_phasing',
+ try:'raise the sequence identity to 60 % and watch the translation score climb.',
+ ok:'The search should place this model. Look for the density of something you left out before you believe it.',
+ start:'You are in the grey zone, so close and yet not certain. Trim the loops from the model and try again.',
+ rules:[
+  ['Translation score Z',v=>v<5,'A score this low is what chance gives you. Find a closer model or try a predicted one.'],
+  ['Translation score Z',(v,p,m)=>v>=5&&/not/.test(m['Will it work?']),'You are in the grey zone, so close and yet not certain. Trim the loops from the model and try again.'],
+  ['Expected coordinate difference (Å)',(v,p)=>p.i<30,'Below thirty percent identity the model is off by more than an ångström. Even the right position may look wrong.'],
+  ['Share of the structure the model covers (%)',v=>v<45,'Your model covers less than half of what is in the cell. Find the other parts, or place several copies.'],
+  ['Translation score Z',v=>v>15,'No doubt about this one. Now worry about model bias, not about the search.']]});
+
+M('density-modification',{page:'struct_phasing',
+ try:'average over four copies of the molecule and compare the final phase error.',
+ ok:'The cycles have cleaned the phases up. Look at the map now, not at the numbers.',
+ start:'The cycles have cleaned the phases up. Look at the map now, not at the numbers.',
+ rules:[
+  ['Is the map interpretable?',v=>/resolution/.test(v),'The phases are fine, but the data are too coarse to trace a chain. Only a better crystal will change that.'],
+  ['Is the map interpretable?',(v,p)=>/not yet/.test(v)&&p.n>4,'The map is still too rough to build in. More copies or a better start will do more than extra cycles.'],
+  ['Solvent in the cell (%)',v=>v<30,'With so little solvent there is hardly anything to flatten. This trick likes wet crystals.'],
+  ['Phase error at the start (°)',(v,p,m)=>v<25&&/yes/.test(m['Is the map interpretable?']),'The phases were good to begin with, so there was little left to gain. Go and build the model.'],
+  ['Copies averaged',(v,p,m)=>v>=4&&/yes/.test(m['Is the map interpretable?']),'Every copy is another look at the same density. Few tricks in crystallography are this generous.'],
+  ['Cycles',(v,p,m)=>v<=4&&p.e>=25&&!/resolution/.test(m['Is the map interpretable?']),'You stopped before the phases settled. Let it run, cycles cost nothing.']]});
+
+M('map-quality',{page:'struct_phasing',
+ try:'drop the resolution to 4 Å and see how much of the detail survives.',
+ ok:'A working map. Trust the main chain first and the side chains second.',
+ start:'A working map. Trust the main chain first and the side chains second.',
+ rules:[
+  ['What can be seen',v=>/poor/.test(v),'With phases this poor the picture is mostly invention. Improve them before you build a single residue.'],
+  ['What can be seen',v=>/single atoms/.test(v),'At this resolution you can point at individual atoms. Most protein crystallographers would envy you.'],
+  ['What can be seen',v=>/only the shape|backbone path/.test(v),'You will see the course of the chain at best. Do not let anyone talk you into placing side chains.'],
+  ['Resolution needed to split them (Å)',v=>typeof v==='string','The atoms move too much for any resolution to separate them. The blur is in the crystal, not in your data.'],
+  ['Dip between them (% of the peak)',(v,p)=>v>20&&p.e<=30,'There is a clear dip between the two atoms, so you can place each one by eye. Below that dip you would be trusting geometry.'],
+  ['Phase error (°)',v=>v>30&&v<=60,'The phases are shaky, and some of these bumps are not real. Compare with an omit map before you believe a detail.']]});
+
+M('r-factors',{page:'struct_phasing',
+ try:'take all restraints away at 3 Å resolution and watch the gap open.',
+ ok:'The free reflections agree with the rest, so the model has earned its parameters. That is the test that counts.',
+ start:'The free reflections agree with the rest, so the model has earned its parameters. That is the test that counts.',
+ rules:[
+  ['Verdict',v=>/too large/.test(v),'R looks good but R-free does not follow. You have been fitting noise, so use fewer parameters or more restraints.'],
+  ['Reflections per parameter',(v,p)=>v<1&&p.r>=4,'There are fewer reflections than parameters. Only the restraints keep this model honest.'],
+  ['R-free (%)',v=>v>30,'An R-free above thirty says something is still wrong with the model. Look for missing parts before you polish.'],
+  ['Reflections kept free',v=>v<400,'Your free set is tiny, so R-free will jump about by itself. Set aside more reflections if you can.'],
+  ['Reflections per parameter',v=>v>10,'You have data to spare. At this ratio you can afford a more detailed description of the motion.']]});
+
+M('refinement',{page:'struct_phasing',
+ try:'turn the weight on the data up to 20 and watch what happens to the bond lengths.',
+ ok:'Data and chemistry are in balance. Stop when the errors stop falling, not when you get bored.',
+ start:'Data and chemistry are in balance. Stop when the errors stop falling, not when you get bored.',
+ rules:[
+  ['Geometry',v=>/strained/.test(v),'The bonds are being bent to please the data. Turn the weight down, because chemistry was right before you came along.'],
+  ['Advice',(v,p,m)=>/dominating/.test(v)&&/normal/.test(m.Geometry),'The restraints will not let the data speak. Raise the weight a little.'],
+  ['Advice',v=>/too high/.test(v),'At this resolution the data cannot carry so much weight. The R factor may drop, but the model is getting worse.'],
+  ['Coordinate error at the end (Å)',(v,p)=>p.n<=5,'Too few cycles, the atoms are still on their way. Give it more before you judge the result.'],
+  ['Coordinate error at the end (Å)',(v,p)=>v>.5&&p.n>5,'Refinement has not rescued this model. If the start is this far off, rebuild by hand first.']]});
+
+M('model-bias',{page:'struct_phasing',
+ try:'switch to a simulated annealing omit map and see how much of the wrong part is left.',
+ ok:'Some memory of the model always stays in the map. Keep asking which density would survive without it.',
+ start:'This map flatters your model, right or wrong. Never use it alone to judge a doubtful side chain.',
+ rules:[
+  ['Will the mistake be seen?',v=>/no mistake/.test(v),'There is nothing wrong with this model, so there is no bias to find. A real model is never that kind.'],
+  ['Map used',(v,p)=>v==='2Fo − Fc'&&p.e>0,'This map flatters your model, right or wrong. Never use it alone to judge a doubtful side chain.'],
+  ['Map used',v=>v==='Simulated annealing omit','You left the region out and shook the rest, so the map has mostly forgotten your model. Density that comes back now is worth believing.'],
+  ['Will the mistake be seen?',v=>/yes/.test(v),'The difference peak is high enough to catch your eye. Follow it, and do not explain it away.'],
+  ['Wrong part of the model (%)',v=>v>30,'With so much of the model wrong, the phases are wrong everywhere. Fix the large errors first.']]});
+
+M('contrast-transfer',{page:'struct_cryoem',
+ try:'double the defocus and watch the zeros crowd together.',
+ ok:'A sensible compromise between seeing the particles and keeping the detail. Collect over a range, so that every gap gets filled.',
+ start:'A sensible compromise between seeing the particles and keeping the detail. Collect over a range, so that every gap gets filled.',
+ rules:[
+  ['First zero of the transfer function (Å)',v=>typeof v==='string','No zero falls inside this range. That sounds ideal, but so close to focus you will struggle to see the particles.'],
+  ['Zeros before the Nyquist limit',v=>v>150,'The signal flips sign well over a hundred times before the edge. A small mistake in defocus will scramble the fine detail.'],
+  ['Defocus (Å)',v=>v<=6000,'You are close to focus, so the fine detail is safe but the particles are faint. Small proteins will be hard to pick.'],
+  ['Astigmatism (nm)',v=>v>100,'The rings are no longer round. You can correct for it, but realign the microscope before the next session.'],
+  ['Nyquist limit of this pixel (Å)',v=>v>4,'With pixels this large you will never see a side chain. Raise the magnification if the resolution matters.'],
+  ['Contrast at 20 Å',v=>v<.35,'One of the gaps falls close to 20 Å, so the outline of the particles is weak. Shift the defocus a little and it comes back.']]});
+
+M('electron-dose',{page:'struct_cryoem',
+ try:'turn the dose weighting off and compare the signal you end up with.',
+ ok:'The dose is spread sensibly. The early frames carry the detail and the late ones carry the shape.',
+ start:'Weighting rescues a good part of the signal here. A plain sum would have drowned the early frames in later noise.',
+ rules:[
+  ['Signal left in the last frame (%)',v=>v<1,'By the last frame nothing is left at this resolution. Those frames still help you find the particles, but keep them out of the fine detail.'],
+  ['Gain from weighting (%)',(v,p)=>p.w==='No','You are adding every frame as if it were fresh. Switch the weighting on, it costs nothing.'],
+  ['Gain from weighting (%)',(v,p)=>v>15&&p.w==='Yes','Weighting rescues a good part of the signal here. A plain sum would have drowned the early frames in later noise.'],
+  ['Electrons scattered more than once (%)',v=>v>40,'The ice is so thick that many electrons scatter twice. Look for thinner holes before you collect more.'],
+  ['Dose per frame (e⁻/Å²)',v=>v>4,'Each frame takes a big gulp of dose, so you cannot separate fresh from damaged. Record more, shorter frames.']]});
+
+M('particle-picking',{page:'struct_cryoem',
+ try:'drop the threshold to 2 σ and count how much junk comes along.',
+ ok:'A fair balance between lost particles and junk. Let the two-dimensional classes do the rest of the cleaning.',
+ start:'A fair balance between lost particles and junk. Let the two-dimensional classes do the rest of the cleaning.',
+ rules:[
+  ['Can this particle be seen at all?',v=>/too small/.test(v),'You cannot see this particle in this ice. Go for thinner ice, or put something larger on it to hold on to.'],
+  ['Purity of the set (%)',(v,p,m)=>v<30&&m['Particles found (%)']<30,'You lose most of the particles and still pick mostly junk. The threshold is not the problem here, the contrast is.'],
+  ['Purity of the set (%)',(v,p,m)=>v<30&&m['Particles found (%)']>=30,'Most of these picks are not particles. Raise the threshold, or you will spend a week averaging ice.'],
+  ['Particles found (%)',(v,p,m)=>v<30&&m['Purity of the set (%)']>=30,'The threshold is throwing away most of your particles. Lower it and clean up later.'],
+  ['Can this particle be seen at all?',v=>/barely/.test(v),'You can just about make them out. Average a few by hand first and use those as a template.'],
+  ['Particles found (%)',(v,p,m)=>v>90&&m['Purity of the set (%)']>70,'You find nearly all of them and most of the picks are real. Days like this are rare.']]});
+
+M('particle-averaging',{page:'struct_cryoem',
+ try:'halve the alignment error and see how many fewer images you need.',
+ ok:'Enough good images, well aligned. The average shows what no single picture ever could.',
+ start:'Alignment costs you about half of the signal or more. Every bit of it you win back is worth many images.',
+ rules:[
+  ['Loss from alignment error (%)',v=>v>80,'Poor alignment smears out nearly everything at this resolution. More images will not save you, so fix the alignment.'],
+  ['Correctly aligned',(v,p)=>p.f<40,'Most of your images are aligned wrongly and only add noise. Clean the set before you grow it.'],
+  ['Images saved by the symmetry (times)',v=>v>=12,'Symmetry does the work of many extra days at the microscope. Make sure the particle really has it before you impose it.'],
+  ['Images used',(v,p,m)=>v<1000&&p.f>=40&&m['Loss from alignment error (%)']<=80,'A few hundred images give you a blob, not a structure. Keep collecting.'],
+  ['Loss from alignment error (%)',v=>v>40&&v<=80,'Alignment costs you about half of the signal or more. Every bit of it you win back is worth many images.']]});
+
+M('resolution-and-particles',{page:'struct_cryoem',
+ try:'bring the B factor down to 60 and compare the microscope time you need.',
+ ok:'The plan fits the time you have booked. Spend the first hour checking the ice all the same.',
+ start:'The plan fits the time you have booked. Spend the first hour checking the ice all the same.',
+ rules:[
+  ['Verdict',(v,p)=>/more time/.test(v)&&p.B>150,'With a B factor this high no booking is long enough. Work on the sample, not on the calendar.'],
+  ['Verdict',(v,p)=>/more time/.test(v)&&p.B<=150,'You will run out of time before you reach this resolution. Ask for a little less, or for more days.'],
+  ['Cost of half an ångström better (times)',v=>v>100,'The next half ångström would cost over a hundred times more images. Stop here and build the model.'],
+  ['Effect of the symmetry (times fewer images)',v=>v>=12,'High symmetry makes this almost easy. That is why virus shells and cages led the way.'],
+  ['Microscope time needed (h)',(v,p)=>v<.05*p.h,'You will have what you need in a fraction of the session. Use the rest for a second sample.']]});
+
+M('fourier-shell-correlation',{page:'struct_cryoem',
+ try:'choose the tight mask with 40 % overfitting and compare the reported resolution with the honest one.',
+ ok:'The two half maps agree as far as they claim to. Quote the number and show the whole curve.',
+ start:'The two half maps agree as far as they claim to. Quote the number and show the whole curve.',
+ rules:[
+  ['Verdict',v=>/inflating/.test(v),'The mask is making this number prettier than the map. Quote the corrected value, because a careful reader will ask.'],
+  ['Phase randomisation test',v=>!/^done/.test(v),'You skipped the randomisation test. Without it nobody can tell how much of this comes from the mask.'],
+  ['Mask used',v=>v==='No mask','Without a mask the empty solvent drags the correlation down. The map is probably better than this number says.'],
+  ['Particles',v=>v<2000,'With so few particles the two halves soon disagree. Collect more before you worry about the threshold.'],
+  ['Resolution at 0.143',(v,p)=>p.n>5.5&&/Soft/.test(p.m),'You have plenty of particles, so the sample itself sets the limit now. More data will not sharpen it much.']]});
+
+M('preferred-orientation',{page:'struct_cryoem',
+ try:'narrow the distribution to 30 degrees, then tilt the stage and see how much you win back.',
+ ok:'The views cover the sphere well enough. Look at the map from all sides anyway.',
+ start:'Particles facing every way, just as you would wish. Not many samples are this polite.',
+ rules:[
+  ['Verdict',v=>/smeared/.test(v),'Nearly all particles lie the same way, so the map is stretched in one direction. Change the grid or add a little detergent.'],
+  ['Verdict',v=>/^tilt/.test(v),'Some views are missing and the map will show it. Tilt the stage, or try another support film.'],
+  ['Sampling efficiency',(v,p)=>p.t>=30&&v>.6&&p.w<150,'Tilting the stage has filled in many of the missing views. The price is thicker ice and more drift.'],
+  ['Particles needed to make up for it',(v,p)=>v>5*10**p.n,'You would need several times more particles to make up for the lopsided views. A better grid is far cheaper.'],
+  ['Width of the distribution (°)',v=>v>=170,'Particles facing every way, just as you would wish. Not many samples are this polite.']]});
+
+M('map-sharpening',{page:'struct_cryoem',
+ try:'set the sharpening to -300 and look at how the noise climbs.',
+ ok:'The sharpening matches the blur. Side chains should come out without a halo of grain.',
+ start:'The sharpening matches the blur. Side chains should come out without a halo of grain.',
+ rules:[
+  ['Verdict',v=>/over/.test(v),'You have sharpened the noise along with the protein. Those crisp little bumps are not water molecules.'],
+  ['Sharpening applied (Å²)',v=>v>0,'A positive value blurs the map even more. That helps you follow a floppy part, but never judge the detail this way.'],
+  ['Verdict',(v,p)=>/under/.test(v)&&p.S<=0,'There is still detail hidden under the blur. Sharpen a little more and watch the side chains appear.'],
+  ['Low-pass filter',(v,p,m)=>v==='No'&&!/under/.test(m['Verdict']),'You left the filter off, so everything beyond the resolution limit is pure noise turned up loud. Switch it on.'],
+  ['B factor of the map (Å²)',v=>v>250,'This map was badly blurred to begin with. Sharpening helps you see it, but it cannot create what was never recorded.']]});
+
+M('tomography-missing-wedge',{page:'struct_cryoem',
+ try:'collect a second tilt axis and see how much of the wedge goes away.',
+ ok:'A reasonable tilt series. Just remember that everything looks longer along the beam than it is.',
+ start:'A reasonable tilt series. Just remember that everything looks longer along the beam than it is.',
+ rules:[
+  ['Verdict',v=>/too thick/.test(v),'At the highest tilt almost no electrons get through. Thin the specimen before you do anything else.'],
+  ['Elongation along the beam (times)',v=>v>2,'Things look more than twice as long along the beam as they are. Do not measure any thickness in this tomogram.'],
+  ['Geometry',v=>v==='Dual axis','The second axis turns the missing wedge into a smaller pyramid. You pay for it with half the dose for each series.'],
+  ['Dose per image (e⁻/Å²)',v=>v<1,'Each picture gets less than one electron per square ångström. You may not be able to align images this empty.'],
+  ['Resolution from the Crowther limit (Å)',(v,p)=>v<60&&p.a<=8,'So many views of so thin a specimen give you a detailed tomogram. The dose will stop you before the geometry does.'],
+  ['Finest detail this pixel can record (Å)',(v,p,m)=>v>25,'These pixels are coarse. Fine for finding organelles, useless for fitting a protein.']]});
+
+M('subtomogram-averaging',{page:'struct_cryoem',
+ try:'collect ten times more subtomograms and see whether the resolution comes within reach.',
+ ok:'Enough copies in enough directions. You can now ask what the protein looks like at home.',
+ start:'You do not have enough copies for this resolution yet. Collect more, or be content with a coarser map.',
+ rules:[
+  ['Coverage of reciprocal space',v=>v<.75,'All your particles face much the same way, so their wedges overlap. More of the same views will not fill the gap.'],
+  ['Verdict',v=>/more tomograms/.test(v),'You do not have enough copies for this resolution yet. Collect more, or be content with a coarser map.'],
+  ['Subtomograms used',v=>v<300,'A few hundred copies will give you a shape and little more. Pick more generously.'],
+  ['Counting symmetry and alignment',(v,p)=>p.c>=6,'Each particle counts several times over because of its symmetry. Check that the symmetry holds inside the cell too.'],
+  ['Coverage of reciprocal space',(v,p,m)=>v>.95&&/reached/.test(m.Verdict),'The wedges fill each other in and nothing is missing. This is what one tomogram alone could never give you.']]});
+
+M('form-factors',{page:'struct_scattering',
+ try:'switch from the sphere to the long rod and compare the slopes.',
+ ok:'The curve has the marks of this shape. With real data you would now try to prove yourself wrong with another one.',
+ start:'The dip gives you the radius of a sphere with one division. Real proteins are not round enough to be so kind.',
+ rules:[
+  ['Slope in the outer part of the curve',v=>typeof v==='string','You stopped measuring before the outer slope begins. Go to a larger angle.'],
+  ['What the slope means',v=>/rod/.test(v),'The curve falls slowly, about as one over q. That is what a long thin object does.'],
+  ['What the slope means',v=>/sheet/.test(v),'A slope near two can mean a sheet, a shell or a floppy chain. You need another plot to tell them apart.'],
+  ['First minimum at q (1/Å)',(v,p)=>typeof v==='number'&&p.S==='Sphere'&&p.e<8,'The dip gives you the radius of a sphere with one division. Real proteins are not round enough to be so kind.'],
+  ['First minimum at q (1/Å)',(v,p)=>p.e>=8,'Noise is filling the curve in. Do not read a dip into it that is not there.']]});
+
+M('guinier-analysis',{page:'struct_scattering',
+ try:'add 3 % of the large species and see how the size jumps.',
+ ok:'A straight line inside the right range. Report the size together with the range you used.',
+ start:'A straight line inside the right range. Report the size together with the range you used.',
+ rules:[
+  ['Verdict',v=>/beamstop/.test(v),'The angles you need are hidden behind the beamstop. Move the detector back or you will never see the size.'],
+  ['Verdict',(v,p)=>/aggregation/.test(v)&&p.a>0,'The line curls upwards at the smallest angles. Spin the sample down and run it over a column before you try again.'],
+  ['Verdict',v=>/too wide/.test(v),'You have fitted past the point where the approximation holds. Stop at a qRg of about 1.3.'],
+  ['Verdict',v=>/noise/.test(v),'The fit is off by more than I would accept, although the range is fine. Better counting will help you here.'],
+  ['Aggregation added (%)',(v,p,m)=>v>0&&/reliable/.test(m.Verdict),'There are aggregates in there and the fit still looks respectable. That is exactly how people get fooled.'],
+  ['Points used',v=>v>=5&&v<15,'You are drawing a line through a handful of points. Measure more of them at small angles.']]});
+
+M('kratky-plot',{page:'struct_scattering',
+ try:'unfold half of the molecules and watch the tail of the plot lift.',
+ ok:'Some order and some freedom. A plot like this is a good reason not to force a single model on the data.',
+ start:'A clean bell that comes back down. This molecule is folded, and you can go ahead and model a shape.',
+ rules:[
+  ['Reading',(v,p)=>/compact/.test(v)&&p.e<10,'A clean bell that comes back down. This molecule is folded, and you can go ahead and model a shape.'],
+  ['Reading',v=>/mostly unfolded/.test(v),'The curve climbs to a plateau and never returns. There is no single shape to fit here.'],
+  ['Radius of gyration of the mixture (Å)',(v,p,m)=>v>1.6*p.R&&p.f>=40&&!/compact/.test(m.Reading),'The unfolded share makes the average size much larger than the folded protein. Do not read this number as one molecule.'],
+  ['Slope at high q',(v,p)=>p.e>=10,'With this much noise the right-hand side of the plot is anybody’s guess. Multiplying by q squared makes noise look like structure.']]});
+
+M('pair-distance-distribution',{page:'struct_scattering',
+ try:'switch to two spheres joined and look for the shoulder at the distance between them.',
+ ok:'The curve comes down smoothly to zero, which is what you want. Try a slightly longer limit and check that nothing changes.',
+ start:'The curve comes down smoothly to zero, which is what you want. Try a slightly longer limit and check that nothing changes.',
+ rules:[
+  ['Verdict',(v,p,m)=>/not reach/.test(v)&&p.D>0&&p.D<.85*m['Largest distance in the shape (Å)'],'You cut the distances off too early, so the molecule comes out too small. Let the curve reach zero by itself.'],
+  ['Verdict',(v,p,m)=>/not reach/.test(v)&&!(p.D>0&&p.D<.85*m['Largest distance in the shape (Å)']),'The recovered size does not match the shape. The angles or the largest distance are wrong for an object like this.'],
+  ['Largest distance assumed (Å)',(v,p,m)=>v>1.5*m['Largest distance in the shape (Å)'],'You allow distances that the molecule does not have. Watch for ripples in the tail, they are not real.'],
+  ['Shape',v=>v==='Two spheres joined','One hump for the distances inside each half and more beyond it for the distances between them. That is the sign of two domains.'],
+  ['Shape',v=>v==='Long rod','An early peak and a long straight tail. The peak feels the thickness of the rod and the end of the tail its length.'],
+  ['Resolution of the real-space picture (Å)',v=>v>25,'The data stop so early that only the outline is meaningful. Do not discuss domains with this curve.']]});
+
+M('mass-from-scattering',{page:'struct_scattering',
+ try:'put a 25 % error on the concentration and see what it does to the mass.',
+ ok:'The mass is good enough to tell a monomer from a dimer. That is the question it usually has to answer.',
+ start:'The mass is good enough to tell a monomer from a dimer. That is the question it usually has to answer.',
+ rules:[
+  ['Verdict',v=>/invisible/.test(v),'The solvent is as dense as the protein, so there is nothing to see. Change the buffer.'],
+  ['Standard used',v=>v==='None','Without a standard the forward scattering is just a number. Measure water or a known protein on the same day.'],
+  ['Verdict',v=>/concentration better/.test(v),'The mass can be no better than the concentration you typed in. Measure the absorbance again.'],
+  ['Concentration (mg/mL)',v=>v>15,'At this concentration the molecules start to notice each other and the mass will drift. Dilute and extrapolate.'],
+  ['Forward scattering',v=>v<5e-5,'The signal is very weak, so buffer subtraction will decide the answer. Match your buffer by dialysis.']]});
+
+M('contrast-matching',{page:'struct_scattering',
+ try:'go to 72 % heavy water and see which partner disappears.',
+ ok:'You see both partners at once. Measure at several mixtures and you can pull them apart.',
+ start:'One partner has vanished and you see the other by itself. This is the reason to put up with a neutron source.',
+ rules:[
+  ['At this buffer you mostly see',v=>/neither/.test(v),'Both partners match the water, so there is almost nothing left to measure. Shift the buffer or deuterate one of them.'],
+  ['At this buffer you mostly see',v=>/alone/.test(v),'One partner has vanished and you see the other by itself. This is the reason to put up with a neutron source.'],
+  ['Difference between the two match points (%)',v=>v<8,'The two match points are nearly the same, so no buffer separates them. Deuterate one partner.'],
+  ['Difference between the two match points (%)',v=>v>60,'The match points are far apart, which gives you a wide choice of buffers. Deuteration was worth the trouble.'],
+  ['Heavy water in the buffer (%)',(v,p,m)=>v>90&&/both/.test(m['At this buffer you mostly see']),'Nearly pure heavy water keeps the background from hydrogen low. Check that your protein stays soluble in it.']]});
+
+M('flexible-molecules',{page:'struct_scattering',
+ try:'let the largest conformer grow to 150 Å and see whether one shape still fits.',
+ ok:'An average over many shapes, and the curve shows it. Describe the crowd, not one member of it.',
+ start:'An average over many shapes, and the curve shows it. Describe the crowd, not one member of it.',
+ rules:[
+  ['Does one shape fit the average?',v=>/deceptively/.test(v),'One shape fits this average very well, and it may be a shape that no molecule ever takes. A good fit is not a proof.'],
+  ['Conformers',v=>v<8,'A handful of conformers is not an ensemble. The answer will change with every new draw.'],
+  ['Weighted, as scattering sees it (Å)',(v,p,m)=>v>1.15*m['Mean radius of gyration (Å)'],'A few large conformers dominate what you measure. The size from the curve is well above the plain average.'],
+  ['Larger than the mean by (%)',(v,p)=>typeof v==='string'||p.e>=10,'The noise is larger than the effect you are after. Count for longer before you talk about ensembles.'],
+  ['Mean radius of gyration (Å)',(v,p)=>p.w>.8,'Most of the molecules are compact and only a few are stretched. It is easy to overlook them, and they may be the ones that matter.']]});
+
+M('concentration-effects',{page:'struct_scattering',
+ try:'raise the concentration to 30 mg/mL and see how far the size drifts.',
+ ok:'The molecules hardly notice each other here. Measure one dilution anyway, so that you can show it.',
+ start:'The molecules push each other apart, so yours looks smaller than it is. Measure a dilution series, or add some salt.',
+ rules:[
+  ['Radius of gyration measured (Å)',v=>typeof v==='string','The curve bends down towards zero angle and no size can be read from it. Dilute the sample a lot.'],
+  ['Aggregates added (%)',(v,p,m)=>v>.5&&m['Shift from the interaction (%)']>3,'Aggregates make the molecule look bigger, and no dilution series will remove them. Clean the sample first.'],
+  ['Shift from the interaction (%)',(v,p)=>v<-3&&/Repulsion/.test(p.z),'The molecules push each other apart, so yours looks smaller than it is. Measure a dilution series, or add some salt.'],
+  ['Shift from the interaction (%)',(v,p)=>v>3&&/Attraction/.test(p.z)&&p.a<=.5,'The molecules attract each other and yours looks too big. It resembles aggregation, but dilution makes it go away.'],
+  ['Volume fraction (%)',v=>v>4,'That is a crowded solution. What you measure now is partly the arrangement of the molecules, not their shape.']]});
+
+M('light-scattering-sizing',{page:'struct_scattering',
+ try:'add 20 % of dimers and see how much of the light they claim.',
+ ok:'One population with one size. A quick check like this can save you a wasted beamtime.',
+ start:'One population with one size. A quick check like this can save you a wasted beamtime.',
+ rules:[
+  ['Sample',v=>/clearly mixed/.test(v),'More than one size is flickering here. Filter the sample or run it over a column before you trust any radius.'],
+  ['Share of the light from the dimers (%)',v=>v>30,'The dimers claim far more of the light than their share of the molecules. Large particles always shout louder in this method.'],
+  ['Sample',v=>/slightly/.test(v),'The sample is a little uneven. Fine for a first look, but I would not crystallise it yet.'],
+  ['Radius given (nm)',v=>v>100,'At this size you are looking at vesicles or dust rather than a protein. Check at a second angle.'],
+  ['Decay time (s)',(v,p)=>p.v>2.5,'A thick buffer slows everything down. Enter the right viscosity, or the size comes out wrong by the same factor.']]});
+
+M('scattering-with-separation',{page:'struct_scattering',
+ try:'push the overlap up to 80 % and see whether any part of the peak is still clean.',
+ ok:'The size stays flat across the peak. Average those frames and leave the edges out.',
+ start:'The size drifts across the peak, so a second species is leaking in. Use the side of the peak that stays flat.',
+ rules:[
+  ['Species in the sample',v=>v===1,'One species and one peak. Take the frames where the size is flat and you are done.'],
+  ['Purity at the top of the peak (%)',v=>v<60,'Even at the top of the peak you see a mixture. A longer column is the only honest cure.'],
+  ['Reading',(v,p,m)=>/overlap/.test(v)&&m['Purity at the top of the peak (%)']>=60,'The size drifts across the peak, so a second species is leaking in. Use the side of the peak that stays flat.'],
+  ['Reading',(v,p)=>/one species/.test(v)&&p.n===2&&p.r<=p.R*1.15&&p.r>=p.R*.85,'The size looks flat, but only because both species are the same size. Flat does not always mean pure.'],
+  ['Frames measured',v=>v<20,'So few frames give you little choice over where to cut. Take shorter exposures.']]});
+
+M('noe-buildup',{page:'struct_nmr',
+ try:'stretch the mixing time to 400 ms and watch the distance drift away from the truth.',
+ ok:'The volume gives the distance back quite well. Quote it as an upper limit all the same.',
+ start:'The volume gives the distance back quite well. Quote it as an upper limit all the same.',
+ rules:[
+  ['Distance given (Å)',v=>v>5.5,'At this distance the peak is hardly above the noise. Seeing nothing here does not mean the protons are far apart.'],
+  ['Error (%)',v=>v<-12,'The relay protons pass magnetisation along and make the pair look closer than it is. Shorten the mixing time.'],
+  ['Error (%)',v=>v>12,'You waited so long that the peak stopped growing, and the distance comes out too large. Measure at a few short mixing times.'],
+  ['Relay protons',v=>v===0,'No protons nearby to pass the signal on, so the ruler is clean. In a real protein core you would not be so lucky.'],
+  ['Rotational correlation time (ns)',v=>v>40,'Such a large protein tumbles slowly and cross-relaxes fast. Keep the mixing time very short.']]});
+
+M('chemical-shift-index',{page:'struct_nmr',
+ try:'raise the noise on the shifts to 1.2 ppm and see how much of the helix breaks up.',
+ ok:'The shifts tell you the secondary structure before you have a single distance. Not bad for an afternoon.',
+ start:'The shifts tell you the secondary structure before you have a single distance. Not bad for an afternoon.',
+ rules:[
+  ['Verdict',v=>/noisy/.test(v),'Too many residues land in the wrong class. Check the referencing first, because a wrong zero does exactly this.'],
+  ['Smoothing window',v=>v>=7,'Such a wide window melts the ends of every element into its neighbours. Short strands may vanish altogether.'],
+  ['Noise on the shifts (ppm)',(v,p)=>v>.5&&p.w<=1,'You have noisy shifts and no smoothing. A window of three residues would steady the picture.'],
+  ['Strand residues put in',v=>v>0&&v<4,'A strand this short is hard to catch from shifts alone. Look for cross-strand contacts to confirm it.'],
+  ['Helix residues put in',(v,p)=>v>.7*p.n,'Nearly everything here is helix. An easy case for the shifts, and a hard one for assigning the crowded spectrum.']]});
+
+M('scalar-coupling-angles',{page:'struct_nmr',
+ try:'move φ to -120 degrees and look at how much larger the coupling becomes.',
+ ok:'One coupling, several possible angles. Use a second coupling or the shifts to pick the right one.',
+ start:'Several angles fit this one number. A program that picks the wrong branch will still look satisfied.',
+ rules:[
+  ['Number of solutions',v=>v===0,'No angle gives this coupling, so noise has pushed it off the curve. Measure it again before you use it.'],
+  ['Angle uncertainty from the error (°)',v=>v>25,'You are on a flat part of the curve, where the coupling hardly cares about the angle. It tells you very little here.'],
+  ['Number of solutions',v=>v>=4,'Several angles fit this one number. A program that picks the wrong branch will still look satisfied.'],
+  ['Angle uncertainty from the error (°)',v=>v<3,'The curve is steep here and your error is small. This is a restraint worth having.']]});
+
+M('residual-dipolar-couplings',{page:'struct_nmr',
+ try:'turn one domain by 40 degrees and compare the quality factor of the whole with that of the first domain.',
+ ok:'The model and the couplings agree. These numbers hold the whole molecule together, not just neighbours.',
+ start:'The model and the couplings agree. These numbers hold the whole molecule together, not just neighbours.',
+ rules:[
+  ['Verdict',v=>/domains/.test(v),'Each domain may be fine by itself, but they sit wrongly against each other. No short distance would ever have told you.'],
+  ['Verdict',v=>/refining/.test(v),'The couplings do not fit the model as it stands. Refine against them, but keep some aside for a check.'],
+  ['Bonds measured',v=>v<15,'You are fitting five alignment numbers with only a few couplings. A good agreement means nothing here.'],
+  ['Alignment Da (Hz)',(v,p)=>v<3*p.e,'The alignment is so weak that the errors compete with the couplings. Add a little more of the aligning medium.'],
+  ['Alignment Da (Hz)',v=>v>25,'With alignment this strong, couplings to distant protons broaden the lines. Dilute the medium a bit.']]});
+
+M('backbone-dynamics',{page:'struct_nmr',
+ try:'lower the order parameter to 0.4 and see which of the three measurements reacts most.',
+ ok:'A bond with some freedom of its own. Compare it with its neighbours before you build a story on it.',
+ start:'This amide just follows the molecule around. The well-behaved residues are the ones to use for the tumbling time.',
+ rules:[
+  ['Reading',v=>/inflated/.test(v),'Slow exchange is adding to R₂, so the protein looks larger than it is. Leave this residue out when you work out the tumbling.'],
+  ['Overhauser enhancement',v=>v<.4,'An enhancement this low means the bond moves on its own. It is a loose end or a floppy loop.'],
+  ['Reading',(v,p,m)=>/rigid/.test(v)&&m['Overhauser enhancement']>=.65,'This amide just follows the molecule around. The well-behaved residues are the ones to use for the tumbling time.'],
+  ['Correlation time of the whole molecule (ns)',v=>v>25,'The molecule tumbles so slowly that the lines will be broad. Warm the sample if the protein can stand it.'],
+  ['R₂/R₁',(v,p)=>v<2.5&&p.M<8,'A small protein that tumbles fast, so R₁ and R₂ come close together. The ratio is a poor measure of size here.']]});
+
+M('restrained-calculation',{page:'struct_nmr',
+ try:'take away all long-range restraints and see what happens to the accuracy.',
+ ok:'Enough restraints in the right places. Now look at the ones that are violated, because they often carry the news.',
+ start:'Enough restraints in the right places. Now look at the ones that are violated, because they often carry the news.',
+ rules:[
+  ['Long-range restraints per residue',v=>v<1,'Without contacts between distant residues you get pieces of helix and strand, but no fold. Go back and look for them.'],
+  ['Enough structures kept?',v=>/^no/.test(v),'You want to keep more structures than converged. Calculate more, and do not fill the bundle with failures.'],
+  ['Accuracy expected (Å)',v=>v<.6,'That is a well determined structure. Have it checked with data you did not use.'],
+  ['Restraints per residue',(v,p,m)=>v<8&&p.l>=1&&m['Accuracy expected (Å)']>=.6,'The restraints are thin on the ground. Every new assignment will still move this structure.'],
+  ['Structures that converged',(v,p)=>v>=.85*p.c,'Nearly every start ends in the same place. The data really do ask for this fold.']]});
+
+M('structure-bundles',{page:'struct_nmr',
+ try:'raise the systematic error to 1.5 Å and see whether the bundle warns you.',
+ ok:'The bundle is about as good as it looks. Quote the core and the ends separately.',
+ start:'Most of the spread comes from the loose ends. Superpose on the core, or the picture looks worse than it is.',
+ rules:[
+  ['Lesson',v=>/tighter/.test(v),'A lovely tight bundle in the wrong place. The spread will never tell you that, only independent data will.'],
+  ['Accuracy over the core only (Å)',(v,p,m)=>v>m['Precision over the core (Å)']&&/agree/.test(m.Lesson),'The core lies further from the truth than the models lie from each other. The spread alone makes you too confident.'],
+  ['Models in the bundle',v=>v<8,'With so few models you cannot judge the spread. Twenty is the custom for a good reason.'],
+  ['Precision over the ends (Å)',(v,p,m)=>v>2*m['Precision over the core (Å)']&&p.b<1,'Most of the spread comes from the loose ends. Superpose on the core, or the picture looks worse than it is.'],
+  ['Precision over the core (Å)',v=>v>2.5,'Even the core is fuzzy, so the restraints leave too much freedom. I would not discuss side chains yet.'],
+  ['Loose residues at each end',v=>v===0,'No loose ends at all, which is rare for a protein in solution. It does make the numbers easy to read.']]});
+
+M('paramagnetic-restraints',{page:'struct_nmr',
+ try:'swap the nitroxide for gadolinium and see how much further you can reach.',
+ ok:'The distance sits inside the useful window. Remember that the tag swings about on its tether.',
+ start:'The distance sits inside the useful window. Remember that the tag swings about on its tether.',
+ rules:[
+  ['Signals lost inside (Å)',(v,p)=>p.r<v,'This signal is too close to the electron and has broadened away. All you can say is that it is near.'],
+  ['Useful out to (Å)',(v,p)=>p.r>v,'You are beyond the reach of this centre, and the effect is lost in the errors. Take a stronger tag or move it closer.'],
+  ['Pseudocontact shift (ppm)',(v,p,m)=>v>.1&&p.r>=m['Signals lost inside (Å)'],'The lanthanide shifts the signal as well as broadening it. The shift carries direction too, so you get more than a distance.'],
+  ['Centre',v=>/Gd/.test(v),'Gadolinium has seven unpaired electrons and a long reach. It also wipes out everything around it.']]});
+
+M('chemical-shift-perturbation',{page:'struct_nmr',
+ try:'lower the dissociation constant to 0.1 µM and see whether the fit can still find it.',
+ ok:'The curve bends where it should and the fit can find the constant. Map the shifting residues onto the structure next.',
+ start:'The curve is nearly two straight lines, so only the bend knows the strength. Put most of your points around one equivalent.',
+ rules:[
+  ['Advice',v=>/dilute/.test(v),'The binding is far tighter than your protein is dilute. You will get the ratio of partners, not the strength.'],
+  ['Bound at the last point (%)',v=>v<40,'You stopped long before the protein was full. Keep adding, or the fit has to guess the end point.'],
+  ['Error (%)',(v,p,m)=>Math.abs(v)>25&&!/dilute/.test(m.Advice)&&m['Bound at the last point (%)']>=40,'The fit is well off the true value. More points around the bend would help more than more points at the end.'],
+  ['Dissociation constant (µM)',v=>v>1000,'This is very weak binding. Make sure the shifts do not come from a change in pH or salt.'],
+  ['Shape of the curve',(v,p,m)=>/tight/.test(v)&&!/dilute/.test(m.Advice),'The curve is nearly two straight lines, so only the bend knows the strength. Put most of your points around one equivalent.']]});
+
+M('size-limit-in-nmr',{page:'struct_nmr',
+ try:'choose TROSY and deuterate fully, then see how large the molecule may become.',
+ ok:'Lines you can work with. Collect the spectrum before the sample changes its mind.',
+ start:'The lines are narrow enough, but most of the signal dies during the transfer. Keep the pulse sequence short.',
+ rules:[
+  ['Verdict',(v,p)=>/broad/.test(v)&&/Methyl/.test(p.T),'Even methyl labelling cannot save lines this broad. Cut the complex into smaller pieces, or go to the electron microscope.'],
+  ['Verdict',(v,p)=>/broad/.test(v)&&!/Methyl/.test(p.T),'The lines have melted into the baseline. Deuterate, warm the sample, or try a TROSY experiment.'],
+  ['Signal left after a 30 ms transfer (%)',(v,p,m)=>v<20&&/usable/.test(m.Verdict),'The lines are narrow enough, but most of the signal dies during the transfer. Keep the pulse sequence short.'],
+  ['Correlation time (ns)',(v,p)=>p.t<15,'Cold water is thick and slows the tumbling. A few degrees more would narrow every line.'],
+  ['Largest molecule with usable lines (kDa)',(v,p,m)=>v>150&&/usable/.test(m.Verdict),'With this labelling you can go far beyond the usual limit. The price is an expensive sample.'],
+  ['Linewidth (Hz)',v=>v<8,'Narrow lines all round. A protein of this size is a pleasure to work on.']]});
+
+M('contact-map',{page:'struct_prediction',
+ try:'let 40 % of the predictions go wrong and see whether the fold can still be found.',
+ ok:'The contacts point to one fold. Check that they come from all over the chain and not from one corner.',
+ start:'The contacts point to one fold. Check that they come from all over the chain and not from one corner.',
+ rules:[
+  ['Residues',(v,p)=>/coil/.test(p.f),'A random coil has no lasting contacts, so the map is an empty diagonal. Nothing here will fold a chain.'],
+  ['Enough to fold the chain?',(v,p)=>/^no/.test(v)&&!/coil/.test(p.f),'There are too few good contacts to hold the chain in one shape. Keep more predictions, or get a deeper alignment.'],
+  ['Of them correct (%)',v=>v<70,'Many of these contacts are wrong. A folding program tolerates some, but wrong ones in agreement will mislead it.'],
+  ['What the map shows',v=>/^lines/.test(v),'Lines crossing the diagonal mean strands that pair up. You can read the order of the sheet straight from the map.'],
+  ['Long-range contacts per residue',(v,p)=>p.c>=11,'With so generous a cut-off nearly everything counts as a contact. The map fills up and says less.']]});
+
+M('coevolution-signal',{page:'struct_prediction',
+ try:'shrink the alignment to a hundred sequences and see what the precision does.',
+ ok:'The family is deep enough for the contacts to stand out. Look at the strongest pairs first.',
+ start:'The family is deep enough for the contacts to stand out. Look at the strongest pairs first.',
+ rules:[
+  ['Method',v=>v==='Plain correlation','Plain correlation mixes up friends with friends of friends. Use a method that separates direct from indirect pairs.'],
+  ['Can the fold be predicted from this alone?',(v,p)=>/^no/.test(v)&&p.m==='Direct coupling','The family is too small to give the contacts away. Search a larger database, or bring in another kind of data.'],
+  ['Effective depth',(v,p)=>v<.15*10**p.N,'Most of these sequences are near copies of each other. They count, but not for much.'],
+  ['Precision of the top L predictions (%)',(v,p)=>v>=94&&p.N>3.8,'You have reached the ceiling, so more sequences will not add much. Spend your time on the modelling.'],
+  ['Effective depth',(v,p)=>p.g>=35,'There are a lot of gaps in this alignment. Drop the worst sequences before they blur the signal.']]});
+
+M('homology-model',{page:'struct_prediction',
+ try:'lower the sequence identity to 25 % and see which part of the model suffers first.',
+ ok:'The fold is right and the core is close. Treat the loops as a suggestion.',
+ start:'The fold is right and the core is close. Treat the loops as a suggestion.',
+ rules:[
+  ['Same fold as the target?',v=>/uncertain/.test(v),'I would not even bet on the fold here. Try a predicted model or look for a better template.'],
+  ['Sequence identity (%)',v=>v<30&&v>=10,'This is the twilight zone, where the alignment itself goes wrong. One slip shifts a whole strand by a residue.'],
+  ['What it can be used for',(v,p,m)=>/active-site/.test(v)&&/yes/.test(m['Same fold as the target?']),'Close enough to think about chemistry. Still, check each side chain in the site against the sequence.'],
+  ['Side chains in the right rotamer (%)',(v,p)=>p.s==='No','You kept the side chains of the template. Rebuild them, it takes minutes.'],
+  ['Over the loops (Å)',v=>v>5,'The loops are off by several ångström. If your binding site is made of loops, this model cannot help you.']]});
+
+M('prediction-confidence',{page:'struct_prediction',
+ try:'drop the confidence to 60 and see what the model is still good for.',
+ ok:'The numbers support what you want to do. Colour the model by confidence and keep that picture beside you.',
+ start:'Each domain can be fine while the way they are put together is a guess. Treat them as separate bodies.',
+ rules:[
+  ['What the band means',v=>/very low/.test(v),'A confidence this low usually means the chain is disordered. Do not interpret the spaghetti.'],
+  ['What the band means',v=>/^low/.test(v),'The fold may be right, but do not trust the details. I would not design a mutation from this.'],
+  ['Are the domains placed relative to each other?',(v,p)=>/^no/.test(v)&&p.c>=70,'Each domain can be fine while the way they are put together is a guess. Treat them as separate bodies.'],
+  ['Residues with low confidence',(v,p)=>p.d>50,'More than half of the chain is uncertain. It may simply be floppy, so look for a partner that orders it.'],
+  ['What the band means',v=>/very high/.test(v),'As good as a decent crystal structure, at least for the main chain. It still shows only one state of the protein.']]});
+
+M('ramachandran-validation',{page:'struct_prediction',
+ try:'switch to a poor model and see how many residues leave the favoured regions.',
+ ok:'About what you would expect. Go through the outliers one by one, there are not many.',
+ start:'Not a single outlier. Either the model is very good, or someone used this plot as a restraint.',
+ rules:[
+  ['Verdict',v=>/rebuild/.test(v),'Too many residues bend in ways a protein cannot. Rebuild those stretches before you refine any further.'],
+  ['Outliers counted',(v,p)=>v===0&&/Well/.test(p.q),'Not a single outlier. Either the model is very good, or someone used this plot as a restraint.'],
+  ['What is expected',v=>/loops/.test(v),'Predicted models score well here because they learned from good structures. That says nothing about whether the loops are right.'],
+  ['Residues in the left-handed region',(v,p)=>p.g>15,'With so many glycines, expect visitors in the left-handed region. They are allowed to be there.'],
+  ['Outliers counted',(v,p)=>v>0&&v<6&&p.q!=='Poor','A few outliers are left. Real ones exist, but each needs clear density to defend it.']]});
+
+M('clash-score',{page:'struct_prediction',
+ try:'leave the hydrogens out and see how much better the score seems to get.',
+ ok:'Few enough overlaps to live with. Look at the worst one, it often points to a flipped side chain.',
+ start:'A very clean model. Whoever built this took their time.',
+ rules:[
+  ['Hydrogens included',v=>v==='No','Without hydrogens you are not really testing anything. Add them and look again.'],
+  ['Verdict',(v,p)=>/too many/.test(v)&&p.h==='Yes','Atoms are sitting on top of each other. Fix these by hand, because more cycles will not.'],
+  ['Clash score (per 1000 atoms)',(v,p)=>v<3&&p.h==='Yes'&&p.w<=8,'A very clean model. Whoever built this took their time.'],
+  ['Waters placed too close (%)',v=>v>8,'Many of the waters sit too close to the protein. Some of them are probably ions or alternative side chains.'],
+  ['Better than this share of structures (%)',(v,p)=>p.d>3.2&&p.h==='Yes','At this resolution the data cannot push atoms apart, so the restraints must. Judge the score with that in mind.']]});
+
+M('model-to-map',{page:'struct_prediction',
+ try:'refine all atoms freely and compare the two agreements.',
+ ok:'The held-back data agree with the fit. That is the only agreement worth quoting.',
+ start:'The held-back data agree with the fit. That is the only agreement worth quoting.',
+ rules:[
+  ['Verdict',v=>/nobody/.test(v),'You kept nothing back, so there is no way to tell a good fit from a flattering one. Split the data and start again.'],
+  ['Verdict',v=>/noise/.test(v),'The model fits the map it was refined against and not the other one. You are modelling noise.'],
+  ['Refinement',(v,p)=>v==='Rigid body'&&p.e>1.5&&p.d<=6,'Moving the model as one piece cannot repair errors this large. Let the domains move separately, then the chain.'],
+  ['Resolution of the map (Å)',v=>v>6,'At this resolution you can place domains, not residues. Keep the model rigid and stay modest.'],
+  ['Agreement with the map used',(v,p)=>v>.8&&p.d<3,'The model sits very well in the map. Now look at the few places where it does not.']]});
+
+M('model-comparison',{page:'struct_prediction',
+ try:'remove the badly placed tail and watch the overall deviation recover.',
+ ok:'The measures agree with each other. That is the easy case, so enjoy it.',
+ start:'One bad tail spoils the overall deviation while the core is fine. Quote a score that forgives a few residues.',
+ rules:[
+  ['Which number is misleading?',(v,p,m)=>/tail/.test(v)&&m['Over the core only (Å)']<=3&&/yes/.test(m['Same fold?']),'One bad tail spoils the overall deviation while the core is fine. Quote a score that forgives a few residues.'],
+  ['Same fold?',v=>/^no/.test(v),'These two do not share a fold by the usual measure. Check the residue numbering before you believe it.'],
+  ['Over the core only (Å)',v=>v>3,'Even the core disagrees by several ångström. The fold may be the same, but the details are not.'],
+  ['Residues',v=>v<40,'For a chain this short the scores are not reliable. Many small folds look alike by accident.'],
+  ['Local score, lDDT (%)',(v,p,m)=>v>90&&/none/.test(m['Which number is misleading?']),'The local surroundings are nearly identical. You could use one structure in place of the other.']]});
+
+M('side-chain-accuracy',{page:'struct_prediction',
+ try:'pick the long side chains and compare the first dihedral with all of them together.',
+ ok:'Good on the inside, doubtful on the surface. Check the few side chains your question depends on.',
+ start:'Good on the inside, doubtful on the surface. Check the few side chains your question depends on.',
+ rules:[
+  ['Good enough for chemistry?',v=>/yes/.test(v),'These side chains can be used for real chemistry. Even so, look at the density of the ones that matter.'],
+  ['Side chain',v=>/^Long/.test(v),'Four dihedrals in a row multiply their errors. On the surface there may not be one right answer anyway.'],
+  ['Side-chain deviation (Å)',(v,p)=>p.b>1.2,'The backbone is too far off for any side chain to land in the right place. Fix the main chain first.'],
+  ['Buried residues (%)',v=>v<25,'Most of these side chains stick out into the water and wave about. A low score here is not entirely the fault of the method.'],
+  ['Side chain',v=>/^Aromatic/.test(v),'Aromatic rings are large and usually packed, which makes them easy to check. If one is wrong, the core around it is wrong too.']]});
+
+M('complex-prediction',{page:'struct_prediction',
+ try:'switch to an antibody and its antigen and see how far the score falls.',
+ ok:'A usable starting point for this pair. Test it with a mutation in the interface before you publish it.',
+ start:'A usable starting point for this pair. Test it with a mutation in the interface before you publish it.',
+ rules:[
+  ['Seen in the training data',v=>v==='Yes','The program has seen this complex before, so a good score proves nothing. Judge it on a new one.'],
+  ['Quality band',v=>v==='wrong','The two proteins are stuck together at random. Find crosslinks or mutations that tell you where they touch.'],
+  ['Type of complex',v=>/^Antibody/.test(v),'Antibodies never evolved together with their antigens, so there is no shared history to read. Expect to need experiments.'],
+  ['Coevolution between the chains, Nf',(v,p)=>v>60&&!/^Antibody/.test(p.t),'The two chains have a long common history, and it shows. This is where prediction is at its best.'],
+  ['Interface area (Å²)',v=>v<600,'The interface is small, so many wrong poses look nearly as good. Do not stop at the first one.'],
+  ['Quality band',(v,p)=>v==='high quality'&&p.s==='No','A very good prediction for a complex. The side chains in the interface still deserve a look.']]});
+
+M('secondary-structure',{page:'struct_analysis',
+ try:'switch to the beta strand, add 1.2 Å of noise and see whether the pattern is still recognised.',
+ ok:'The distances speak clearly. You could have found this element with a ruler.',
+ start:'Five and a half ångström per turn and a steady ladder of hydrogen bonds. A textbook helix.',
+ rules:[
+  ['Agrees with the chain given?',v=>/^no/.test(v),'Noise in the coordinates has hidden the real pattern. At low resolution, trust the hydrogen bonds less and the shape more.'],
+  ['Pattern found',(v,p,m)=>/helix/.test(v)&&/yes/.test(m['Agrees with the chain given?']),'Five and a half ångström per turn and a steady ladder of hydrogen bonds. A textbook helix.'],
+  ['Pattern found',(v,p,m)=>/strand/.test(v)&&/yes/.test(m['Agrees with the chain given?']),'The chain is stretched almost to its full length, so this is a strand. By itself it would not last, it needs a neighbour.'],
+  ['Bonds below the cut-off',(v,p)=>p.f==='Alpha helix'&&v<.3*p.n,'Your energy cut-off is so strict that most real bonds are thrown out. The usual value is -0.5.'],
+  ['Pattern found',(v,p,m)=>/coil/.test(v)&&/yes/.test(m['Agrees with the chain given?']),'No repeating pattern here. That does not mean disorder, because many loops hold one exact shape.']]});
+
+M('hydrogen-bonds-geometry',{page:'struct_analysis',
+ try:'bend the angle to 110 degrees and see how much of the energy is left.',
+ ok:'A bond of ordinary quality. State your cut-offs whenever you report a count.',
+ start:'Short and nearly straight, a very good bond. In the core of a protein it is worth protecting.',
+ rules:[
+  ['Strength',v=>/not a/.test(v),'I would not call this a hydrogen bond. The atoms are near each other, but they do not point the right way or sit too far apart.'],
+  ['Strength',v=>v==='strong','Short and nearly straight, a very good bond. In the core of a protein it is worth protecting.'],
+  ['Change from loosening the cut-offs (%)',v=>v>100,'Loosen the limits a touch and the count doubles. Any number you quote here is really a choice.'],
+  ['Strength',v=>v==='weak','A weak one, because it is bent, stretched or squeezed. It counts in a list, but do not build an argument on it.'],
+  ['Counted as bonds with your cut-offs',(v,p)=>p.e>.5,'The coordinates are uncertain by more than half an ångström. At that level hydrogen bonds come and go by chance.']]});
+
+M('packing-and-voids',{page:'struct_analysis',
+ try:'swap a large side chain for a small one and see what the hole costs.',
+ ok:'Packed about as well as proteins usually are. Look for the few holes, they are often there for a reason.',
+ start:'Packed about as well as proteins usually are. Look for the few holes, they are often there for a reason.',
+ rules:[
+  ['Reading',v=>/impossible/.test(v),'These atoms do not fit into this sphere. Give the molecule a larger radius.'],
+  ['Reading',v=>/loosely/.test(v),'Far too much empty space for a folded protein. Either atoms are missing or this thing is not folded.'],
+  ['Effect of the mutation on stability (kcal/mol)',(v,p)=>/^Large/.test(p.m),'You left a hole behind, and the protein pays for it with stability. A few such holes and it will not fold.'],
+  ['Effect of the mutation on stability (kcal/mol)',(v,p)=>/^Small/.test(p.m),'You are forcing a large group into a small space. The neighbours will have to move, or the fold gives way.'],
+  ['Cavity volume (Å³)',v=>v>400,'That is a lot of hollow space. Check whether water or a ligand should be sitting in there.']]});
+
+M('binding-pockets',{page:'struct_analysis',
+ try:'make the pocket shallow, about 3 Å deep, and see whether the probe still finds it.',
+ ok:'It is a hollow, but not one I would start a drug project on. Look at the other pockets too.',
+ start:'A good size, well enclosed and greasy enough. This is where I would send the chemists.',
+ rules:[
+  ['Is it found with this probe?',v=>/^no/.test(v),'The probe runs past this one. Take a smaller probe, or accept that the hollow is too open to count.'],
+  ['Likely to bind a drug-like molecule?',(v,p,m)=>/yes/.test(v)&&/yes/.test(m['Is it found with this probe?']),'A good size, well enclosed and greasy enough. This is where I would send the chemists.'],
+  ['Volume of the pocket (Å³)',v=>v>1500,'This is a cave rather than a pocket. A small molecule would rattle around in it.'],
+  ['Hydrophobic surface (%)',v=>v<30,'The walls are very polar, so a drug would have to beat water at its own game. Expect weak binders.'],
+  ['Rank among the pockets on the surface',v=>v>4,'Several other pockets are larger than this one. Find out which of them the natural ligand uses.']]});
+
+M('interfaces-and-assemblies',{page:'struct_analysis',
+ try:'shrink the buried area to 300 Å² and see how the verdict changes.',
+ ok:'Large enough and conserved enough to be real. Confirm the assembly in solution before you name it.',
+ start:'Large enough and conserved enough to be real. Confirm the assembly in solution before you name it.',
+ rules:[
+  ['Verdict',v=>/accident/.test(v),'This looks like two molecules that happened to touch in the crystal. Do not build a mechanism on it.'],
+  ['Dissociation constant (M)',(v,p,m)=>/practically/.test(v)&&/real/.test(m.Verdict),'By this estimate the two would never come apart. The area rule overshoots for large interfaces, so read it simply as very tight.'],
+  ['Free energy of association (kcal/mol)',(v,p,m)=>v>-5&&/real/.test(m.Verdict),'The contact looks real but weak. It may form only when the proteins are crowded together, as they are in a cell.'],
+  ['Hydrophobic share (%)',v=>v>80,'A very greasy interface. Alone in water these subunits would clump, so expect a permanent complex.'],
+  ['Hydrogen bonds across the interface',(v,p,m)=>v>25&&/real/.test(m.Verdict),'So many bonds across the gap make the contact choosy. Partners that do not match will not stick.']]});
+
+M('surface-electrostatics',{page:'struct_analysis',
+ try:'lower the salt to 10 mM and see how far the field reaches.',
+ ok:'The salt keeps the field close to the surface. A partner has to come near before it feels any of it.',
+ start:'The salt keeps the field close to the surface. A partner has to come near before it feels any of it.',
+ rules:[
+  ['Potential at the surface (mV)',v=>Math.abs(v)>100,'That is a huge potential, more than this simple theory can handle. In reality ions would crowd onto the surface and tame it.'],
+  ['Debye screening length (Å)',v=>v>25,'With so little salt the charges reach far into the water. Good for steering, but the protein may also stick to everything.'],
+  ['Debye screening length (Å)',v=>v<4.5,'All that salt wraps up every charge. Proteins that meet through their charges will let go of each other.'],
+  ['Net charge',v=>Math.abs(v)<1,'No net charge, so there is nothing to push the molecules apart. This is where proteins like to fall out of solution.'],
+  ['Shift in a pKa from that',v=>v>4,'Burying a bare charge here would shift its pKa by several units. The protein will leave it neutral or give it a partner.']]});
+
+M('docking-scoring',{page:'struct_analysis',
+ try:'raise the noise in the score to 4 and see whether a good pose still comes out on top.',
+ ok:'The good poses rise to the top. Redock a known ligand before you trust a new one.',
+ start:'The good poses rise to the top. Redock a known ligand before you trust a new one.',
+ rules:[
+  ['Advice',v=>/never came close/.test(v),'No pose came near the right answer, so the score never had a chance. Search longer, or let the side chains move.'],
+  ['Advice',v=>/cannot pick/.test(v),'The right pose is in the pile, but the score cannot find it. Rescore with another method, or use what you know about the site.'],
+  ['Deviation of the best-scoring pose (Å)',(v,p,m)=>v>2.5&&/working/.test(m.Advice),'The pose at the very top is wrong, although a good one is close behind. Always look at the first ten, not just the first.'],
+  ['Enrichment in the top one percent (times)',v=>v<2,'You would do about as well picking compounds at random. Do not order anything on the strength of this screen.'],
+  ['Actives expected among them',(v,p,m)=>v<1&&m['Enrichment in the top one percent (times)']>=2,'Even with this enrichment you may not hit a single active. Test more than the top one percent.']]});
+
+M('conformational-change',{page:'struct_analysis',
+ try:'set the rotation to zero and add 10 % breathing, then look at the difference matrix again.',
+ ok:'Something moved, but not in one clean step. Look at the difference matrix, not at the superposition.',
+ start:'Two solid pieces and one joint. Superpose on one domain and you will see the other one swing.',
+ rules:[
+  ['Is there a hinge?',v=>/yes/.test(v),'Two solid pieces and one joint. Superpose on one domain and you will see the other one swing.'],
+  ['Is there a hinge?',v=>/hardly/.test(v),'Next to nothing moved between these two states. What you see is the uncertainty of the coordinates.'],
+  ['Is there a hinge?',v=>/as a whole/.test(v),'The change is spread over the whole molecule, with no clear joint. Breathing does that, and so do poor coordinates.'],
+  ['Rotation of the second domain (°)',v=>v>60,'That is a very large swing. Check that nothing would crash on the way from one state to the other.'],
+  ['Hinge put in at residue',(v,p)=>v<.2*p.n||v>.8*p.n,'The hinge sits near one end, so only a small piece moves. A superposition on everything would almost hide it.']]});
+
+M('structural-alignment',{page:'struct_analysis',
+ try:'cut the matched residues to 40 and see how quickly the fold becomes doubtful.',
+ ok:'The two share a fold over most of their length. Now ask whether they share a job.',
+ start:'The sequences have forgotten each other but the shapes have not. This is what structural comparison is for.',
+ rules:[
+  ['Same fold?',v=>/^no/.test(v),'Too few residues match, or they match too loosely. A few helices in common do not make a family.'],
+  ['In the twilight zone of sequence comparison?',(v,p,m)=>/^yes/.test(v)&&/yes/.test(m['Same fold?']),'The sequences have forgotten each other but the shapes have not. This is what structural comparison is for.'],
+  ['In the twilight zone of sequence comparison?',(v,p,m)=>/^no/.test(v)&&/yes/.test(m['Same fold?']),'You would have found this relative from the sequence alone. The structure still shows you where they differ.'],
+  ['Share of the smaller structure matched (%)',(v,p,m)=>v<60&&/yes/.test(m['Same fold?']),'Only part of the smaller one matches. They may share a domain and nothing else.'],
+  ['Deviation over the matched residues (Å)',(v,p,m)=>v<1&&/yes/.test(m['Same fold?']),'The matched parts lie almost on top of each other. Look at the loops, the interesting differences sit there.']]});
+
+M('point-group-assemblies',{page:'struct_analysis',
+ try:'choose the icosahedral group and count the contacts that hold the shell together.',
+ ok:'A sensible assembly for these numbers. Check the mass in solution, it settles many arguments.',
+ start:'A sensible assembly for these numbers. Check the mass in solution, it settles many arguments.',
+ rules:[
+  ['Energy of one interface (kcal/mol)',v=>v>-2,'Each contact is too weak to hold anything. You need more buried area, or many more contacts at once.'],
+  ['Subunits',v=>v>=24,'Many copies of one small protein make a large container. Viruses found this trick to save on genes.'],
+  ['Kinds of interface',(v,p)=>v===2,'Two different kinds of contact hold this together. Break the weaker one and it falls into smaller rings.'],
+  ['Total area buried (Å²)',(v,p)=>p.x<.1&&p.i>600,'You are working at a very low concentration. If it still holds together here, it will hold in the cell.'],
+  ['Symmetry',v=>/^C[346]/.test(v),'A closed ring, with every subunit holding on to the next. Rings like this often have a hole with a purpose.']]});
+
 })();
