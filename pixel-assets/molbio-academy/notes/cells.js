@@ -12,7 +12,7 @@ As long as nothing is short, each cell divides after the same time, so the numbe
 - The lag is put in by hand rather than derived.
 - Death and maintenance in the stationary phase use one constant.
 #growth-laws
-Only ribosomes make ribosomes, so a cell that grows twice as fast must devote twice the share of its protein to them. That straight line between growth rate and ribosome content was measured in the nineteen fifties and limits how fast any cell can grow, since even a cell made of nothing but ribosomes doubles only about every twenty minutes.
+Only ribosomes make ribosomes, so a cell that grows twice as fast must devote twice the share of its protein to them. That straight line between growth rate and ribosome content was measured in the nineteen fifties and limits how fast any cell can grow, since even a cell made of nothing but ribosomes doubles only once in the time a ribosome needs to make another one, about six minutes, and real cells never come near that.
 = φ_R = \frac{μ}{k_{\text{el}}}\frac{m_R}{m_{aa}} || Ribosomal share of the protein
 = μ_{\text{max}} = \frac{k_{\text{el}}m_{aa}}{m_R} || Limit if everything were ribosomes
 = \text{output} = n_R k_{\text{el}} f_{\text{active}} || Amino acids joined per second
@@ -100,7 +100,7 @@ A cell must either die or live, never half. Enzymes that activate each other giv
 - The many real caspases are reduced to one variable.
 - Variation between cells is not simulated.
 #virus-infection
-A virus enters a cell, is copied and the cell bursts. During the first part nothing can be found outside the cell at all, the eclipse, and then free virus rises in one step. The height of that step divided by the number of infected cells gives the burst size, the measurement of Ellis and Delbrück that started bacteriophage work.
+A virus enters a cell, is copied and the cell bursts. No new virus is found outside until the cell bursts, and then free virus rises in one step. For the first part of that time, the eclipse, there is no finished virus even inside the cell. The height of that step divided by the number of infected cells gives the burst size, the measurement of Ellis and Delbrück that started bacteriophage work.
 = P(k) = \frac{m^ke^{-m}}{k!} || How many viruses a cell receives
 = \text{burst size} = \frac{\text{virus released}}{\text{cells infected}} || From the step in the curve
 = f_{\text{infected}} = 1-e^{-m} || Share of cells infected

@@ -38,11 +38,14 @@ require('../spin-academy/academy-test.js')(__dirname,['dna','expression','protei
  T('genetic-code',()=>{const [c,m,b,s]=M('genetic-code',{v:'Polar requirement'},'Cost of the natural code','Mean cost of a random code','Random codes that are better','Natural code below the mean');ok('The natural code is better than random',c<m);ok('Fewer than 5 % of random codes are better',b<5);ok('More than two standard deviations better',s>2);});
  T('codon-usage',()=>{const [t,v,n,y]=M('codon-usage',{n:300,c:18,a:0},'Time to make one protein','Mean speed','Ribosomes on one mRNA','Proteins finished per mRNA and minute');
   near('Time = length / speed, s',t,300/v,.02);ok('A protein of 300 residues takes a few tens of seconds',t>5&&t<120);ok('Yield positive',y>0&&n>0);});
+ T('codon-usage',()=>{const [on,by,why]=M('codon-usage',{i:3},'Ribosomes on one mRNA','Distance between ribosomes','What limits');ok('Ribosomes never sit closer than ten codons',by>=10&&why==='the slowest codon');});
+ T('ribosome-traffic',()=>{for(const [o,n] of [[{},'the default'],[{f:.5},'a very slow codon'],[{f:40,a:.3},'few starts'],[{f:40,a:.3,b:.2},'slow release']]){const [J,...w]=M('ribosome-traffic',o,'Proteins finished per second','What limits');const lim={'the slow codon':M('ribosome-traffic',o,'Flow through the slow codon')[0]}[w[0]];if(lim)near('Simulated flow through '+n,J,lim,.25);}
+  ok('Slow release at the end is recognised',M('ribosome-traffic',{f:40,a:.3,b:.2},'What limits')[0]==='the release at the end');});
  T('ribosome-traffic',()=>near('k/(1+√ℓ)² for ℓ = 10 codons',M('ribosome-traffic',{k:15,l:10},'Largest possible flow')[0],15/(1+Math.sqrt(10))**2,1e-6));
  T('rna-folding',()=>{const [p]=M('rna-folding',{q:'Hairpin (designed)'},'Paired bases');ok('A designed hairpin pairs most of its bases, %',p>50);
   const r=M('rna-folding',{q:'Random'},'Paired bases')[0];ok('A random sequence pairs less well',r<=p+5);});
  T('riboswitch',()=>{const [a]=M('riboswitch',{c:0},'Gene read through'),[b]=M('riboswitch',{c:1000},'Gene read through');ok('The ligand changes the output',Math.abs(b-a)>5);
-  near('Ligand for half the switch = K_D, µM',M('riboswitch',{K:5},'Ligand for half of the switch')[0],5,.5);});
+  near('Ligand for half the switch = K (1 + e^{d/RT}), µM',M('riboswitch',{K:5,d:5,T:37},'Ligand for half of the switch')[0],5*(1+e(5e3/(8.314462618*310.15))),1e-9);ok('An off switch reads less with ligand, an on switch more',b<a&&M('riboswitch',{c:1000,y:'On switch'},'Gene read through')[0]>M('riboswitch',{c:0,y:'On switch'},'Gene read through')[0]);});
  T('toggle-switch',()=>{ok('Two stable states at the default',M('toggle-switch',{},'Stable states found')[0]>=2);
   ok('One state only without cooperativity',M('toggle-switch',{n:1},'Stable states found')[0]<2);});
  T('repressilator',()=>{const [p,st,ph]=M('repressilator',{},'Period','Is the steady state stable','Phase shift between');ok('The ring oscillates at the default',String(st).startsWith('no'));ok('Period between 10 and 2000 min',p>10&&p<2000);near('A third of a cycle between the genes, °',ph,120,.02);});
@@ -52,7 +55,7 @@ require('../spin-academy/academy-test.js')(__dirname,['dna','expression','protei
   const l=M('sequence-properties',{p:'Lysozyme (hen egg white)'},'Absorption coefficient')[0];near('Lysozyme: 6 Trp, 3 Tyr, 4 disulfides',l,6*5500+3*1490+4*125,.01);});
  T('charge-and-pi',()=>{const pi=M('charge-and-pi',{p:'Ubiquitin (human)',k:0,a:0},'Isoelectric point now')[0];near('The charge is zero at the isoelectric point',M('charge-and-pi',{p:'Ubiquitin (human)',k:0,a:0,H:+pi},'Charge at the buffer pH')[0],0,.02);
   const sh=M('charge-and-pi',{p:'Ubiquitin (human)',a:4},'Shift of the pI')[0];ok('Phosphate groups lower the isoelectric point',sh<0);});
- T('membrane-helices',()=>{const b=M('membrane-helices',{p:'Bacteriorhodopsin'},'Stretches found')[0];ok('Bacteriorhodopsin has about seven membrane helices',b>=5&&b<=9);
+ T('membrane-helices',()=>{const b=M('membrane-helices',{p:'Bacteriorhodopsin'},'Stretches found')[0];ok('Bacteriorhodopsin shows most of its helices at the usual threshold',b>=5&&b<=7);for(const t of [1,1.2,1.4,1.5]){const [k,sh]=M('membrane-helices',{t},'Stretches found','Share of the chain');ok('All seven helices of bacteriorhodopsin at threshold '+t,k===7);ok('No residue is counted twice at threshold '+t,sh<=100);}
   near('Ubiquitin crosses no membrane',M('membrane-helices',{p:'Ubiquitin (human)'},'Stretches found')[0],0,1e-9);
   near('Residues to cross 3 nm at 0.15 nm each',M('membrane-helices',{d:3},'Residues needed to cross')[0],20,1e-9);});
  T('helical-wheel',()=>{near('360° / 100° per residue',M('helical-wheel',{t:100},'Residues per turn')[0],3.6,1e-9);
@@ -62,10 +65,12 @@ require('../spin-academy/academy-test.js')(__dirname,['dna','expression','protei
   const cold=M('thermal-denaturation',{T:60,H:350,c:5},'Cold denaturation below')[0];ok('Cold denaturation below the melting temperature, °C',cold<60);});
  T('chemical-denaturation',()=>{const [h,g,m]=M('chemical-denaturation',{g:25,m:6,n:0},'Midpoint of the transition','Stability in water','m-value');near('Midpoint = ΔG / m, M urea',h,25/6,.02);near('Stability as entered',g,25,.02);near('m-value as entered',m,6,.02);
   near('Half unfolded at the midpoint, %',M('chemical-denaturation',{g:25,m:6,u:25/6,n:0},'Unfolded at your urea')[0],50,.02);});
+ T('chemical-denaturation',()=>{const [r,fit]=M('chemical-denaturation',{g:25,m:6,n:0},'Residues, estimated','Stability from a line');near('Myers: about 110 residues for 6 kJ/(mol M)',r,((6e3/4.184-374)/.11+907)/93,1e-9);near('The line through clean points gives the stability back',fit,25,1e-6);});
  T('protein-binding',()=>{near('c = n[P]/K_D',M('protein-binding',{K:10,p:100,n:1},'c value')[0],10,1e-6);
   near('Free partner at the midpoint = K_D for one site, nM',M('protein-binding',{K:10,p:100,n:1},'Free partner at that point')[0],10*1e3/1e3,.5);});
  T('dimerization',()=>{const [d]=M('dimerization',{K:1,c:1,h:'No, only pairs'},'Protein in pairs now');const m=(-1+Math.sqrt(1+8))/4;near('From the exact quadratic, %',d,100*(1-m),.02);
   const hi=M('dimerization',{K:1,c:100,h:'No, only pairs'},'Protein in pairs now')[0];ok('More protein means more pairs',hi>d);});
+ T('phosphorylation-switch',()=>{const [h,s1,s9]=M('phosphorylation-switch',{a:1,b:1},'Hill coefficient','Signal needed for 10','Signal needed for 90');near('Hill coefficient from the two doses',h,ln(81)/ln(s9/s1),1e-9);near('10 % at the dose given for it',M('phosphorylation-switch',{a:1,b:1,s:+s1},'Protein with phosphate now')[0],10,1e-6);});
  T('phosphorylation-switch',()=>{const n=M('phosphorylation-switch',{a:.01,b:.01},'Hill coefficient of the response')[0];ok('Saturated enzymes give a sharp switch',n>3);
   const s=M('phosphorylation-switch',{a:100,b:100},'Hill coefficient of the response')[0];ok('Unsaturated enzymes give a gentle curve',s<1.5);
   near('Half modified when the two enzymes are equal, %',M('phosphorylation-switch',{k:1,f:1,a:1,b:1},'Protein with phosphate now')[0],50,.02);});
@@ -93,6 +98,8 @@ require('../spin-academy/academy-test.js')(__dirname,['dna','expression','protei
  /* sequence analysis */
  T('pairwise-alignment',()=>{const [i,s]=M('pairwise-alignment',{a:'Closely related',t:'Global (whole sequences)'},'Identical positions','Score');const [iu]=M('pairwise-alignment',{a:'Unrelated',t:'Global (whole sequences)'},'Identical positions');ok('Related sequences align better than unrelated ones',i>iu);ok('Score positive for related sequences',s>0);
   const [loc]=M('pairwise-alignment',{a:'Distant',t:'Local (best piece)'},'Score');ok('A local alignment never scores below zero',loc>=0);});
+ T('pairwise-alignment',()=>{/* the score must equal the score of the alignment that is shown */for(const t of ['Global (whole sequences)','Local (best piece)'])for(const s of [31,32,33]){const r=run('pairwise-alignment',{t,s,g:5,o:-4,e:-.5}),a=r.tables[0].rows.map(v=>v[1]).join(''),b=r.tables[0].rows.map(v=>v[2]).join('');let q=0;for(let i=0;i<a.length;i++)q+=a[i]==='-'?(i&&a[i-1]==='-'?0:-4)-.5:b[i]==='-'?(i&&b[i-1]==='-'?0:-4)-.5:a[i]===b[i]?2:-1;near(t+', score of the path shown',metric(r,'Score'),q,1e-9);}
+  ok('Unrelated sequences are not called a match, whole or in part',['Global (whole sequences)','Local (best piece)'].every(t=>M('pairwise-alignment',{a:'Unrelated',t},'Is the match')[0]!=='yes, clearly'));ok('Related ones are',M('pairwise-alignment',{},'Is the match')[0]==='yes, clearly');});
  T('dotplot',()=>{const [p,c,sig]=M('dotplot',{d:20,i:15},'Points drawn','Points expected by chance','Signal over background');ok('More points than chance gives',p>c);near('Signal = points / chance',sig,p/c,.05);});
  T('reading-frames',()=>{const [l,g,f]=M('reading-frames',{L:300},'Longest open frame','Gene put in','Was it found');ok('The gene put in is found',String(f)==='yes');ok('The longest frame is at least as long as the gene',l>=g-5);
   const [m,pst]=M('reading-frames',{g:50},'Mean length of an open frame','Chance that a codon is a stop');near('Mean length = 1 / chance of a stop',m,1/pst,.1);});
@@ -101,12 +108,14 @@ require('../spin-academy/academy-test.js')(__dirname,['dna','expression','protei
  T('substitution-saturation',()=>{const [o,d]=M('substitution-saturation',{d:20,m:'Jukes and Cantor',r:0},'Observed differences','Corrected distance');near('Jukes–Cantor from the counted difference',d,-.75*ln(1-4/3*o/100),.03);
   const [mx]=M('substitution-saturation',{},'Largest possible difference');near('Saturation at 75 %',mx,75,1e-9);});
  T('phylogenetic-tree',()=>{const [c,b]=M('phylogenetic-tree',{n:6,d:.3,v:0},'Correct','Mean support of a branching');ok('Most branchings are recovered, %',c>50);ok('Support above half, %',b>50);});
+ T('phylogenetic-tree',()=>{const [c,k]=M('phylogenetic-tree',{n:8,v:0,e:0},'Correct','Inner branches');near('Exact distances give the exact tree, %',c,100,1e-9);near('Eight species have five inner branches',k,5,1e-9);});
  T('molecular-clock',()=>{const [t]=M('molecular-clock',{s:.6,r:.0045},'Time since the split');near('t = silent changes / 2 × rate, Myr',t,.6/(2*.0045),1e-6);
   const [w]=M('molecular-clock',{s:.6,n:.12},'Ratio of changing to silent');near('dN/dS',w,.12/.6,.05);});
  T('rna-seq-counts',()=>{const [a,c,r,se,no,nr]=M('rna-seq-counts',{m:100,f:2,a:.01},'Counts in group A','Measured change','Real change','Uncertainty of the change','Counting noise alone','Repeats needed');near('Real change as entered, log₂',r,1,1e-9);ok('Measured close to the real change',Math.abs(c-r)<.6);near('Counting noise = 1/√counts, %',no,10,.02);ok('Counts positive',a>0);ok('A few repeats are enough for this change',nr>0&&nr<10);});
  T('multiple-testing',()=>{const [g,r,b,f,th]=M('multiple-testing',{g:20000,a:.05},'Genes tested','Hits at the raw threshold','Hits with that strict','Hits controlling the false','Threshold after the correction');near('Genes as entered',g,20000,1e-9);near('α / m',th,.05/20000,.02);ok('Bonferroni is the strictest, then the false discovery rate',b<=f&&f<=r);});
  /* cells */
  T('bacterial-growth',()=>{const [g,d,n]=M('bacterial-growth',{m:30,t:0,s:200,y:1e9,n:1e4},'Fastest growth rate','Shortest doubling time','Expected from the sugar');near('ln2 per half hour',g,Math.LN2/.5,.05);near('Doubling time, min',d,30,.05);near('Cells per mL = yield × sugar per litre / 1000 + start',n,200*1e9/1e3+1e4,1e-6);});
+ T('growth-laws',()=>{const [p,n]=M('growth-laws',{g:1},'Protein that is ribosomal','Ribosomes per cell');near('About a tenth of the protein at one doubling per hour, %',p,10,.15);ok('Some ten thousand ribosomes',n>5e3&&n<3e4);});
  T('growth-laws',()=>{const [t,p]=M('growth-laws',{g:1},'Doubling time','Protein that is ribosomal');near('One doubling per hour, min',t,60,1e-9);ok('Ribosomal share between 10 and 50 %',p>10&&p<50);
   const f=M('growth-laws',{g:2},'Protein that is ribosomal')[0];near('The share grows in proportion to the rate',f,2*p,.02);});
  T('cell-cycle-control',()=>{near('The adder corrects by one half each generation',M('cell-cycle-control',{r:'Add a constant amount'},'Correction of a wrong size')[0],.5,.1);
@@ -119,6 +128,9 @@ require('../spin-academy/academy-test.js')(__dirname,['dna','expression','protei
  T('chemotaxis',()=>{ok('The population drifts up the gradient',M('chemotaxis',{g:50},'Mean speed up the gradient')[0]>.2);
   ok('No drift without a gradient',Math.abs(M('chemotaxis',{g:0},'Mean speed up the gradient')[0])<.5);
   near('D = v²τ/3 for a random walk, mm²/s',M('chemotaxis',{v:25,t:1},'Random spreading')[0],25*25*1/3*1e-6,.02);});
+ T('cell-cycle-control',()=>near('The adder adds one mean birth size per cycle',M('cell-cycle-control',{b:3},'Added per cycle')[0],3,.02));
+ T('hybridization-stringency',()=>ok('A perfect match never binds less than a poor one',[20,55,80].every(T=>M('hybridization-stringency',{T},'Signal over cross')[0]>=1)));
+ T('chemotaxis',()=>{const s=M('chemotaxis',{g:0,n:1000},'Spread of the cells','Random spreading');near('Spread √(2Dt) without a gradient, mm',s[0],Math.sqrt(2*s[1]*400),.08);});
  T('morphogen-gradient',()=>{near('λ = √(D/k), µm',M('morphogen-gradient',{D:10,k:.001},'Decay length')[0],100,1e-6);
   near('The 1/e point lies one decay length from the source, µm',M('morphogen-gradient',{D:10,k:.001,a:100/Math.E},'First border at')[0],100,1e-3);
   near('Time to build the gradient = λ²/D, min',M('morphogen-gradient',{D:10,k:.001},'Time to build the gradient')[0],100*100/10/60,1e-6);});
@@ -131,6 +143,7 @@ require('../spin-academy/academy-test.js')(__dirname,['dna','expression','protei
  T('virus-infection',()=>{near('1 − exp(−0.1), %',M('virus-infection',{m:.1},'Cells that catch a virus')[0],100*(1-e(-.1)),1e-6);
   near('150 × 10 % infectious',M('virus-infection',{b:150,f:10},'Infectious viruses released per cell')[0],15,1e-9);
   near('Cells with more than one virus, %',M('virus-infection',{m:1},'Cells with more than one')[0],100*(1-2*e(-1)),1e-6);});
+ T('bacterial-growth',()=>{const at=w=>M('bacterial-growth',{t:200,w},'Time to reach')[0];near('Switching for an hour costs an hour',at(60)-at(0),1,.1);});
  T('antibiotic-killing',()=>{near('−k c/(c+K) with no growth above the MIC',M('antibiotic-killing',{c:4,k:3,K:1,m:30},'Net growth rate')[0],-3*4/5,1e-6);
   const [r,d]=M('antibiotic-killing',{c:4,t:8},'Reduction (powers of ten)','Time for a hundredfold');ok('The cells are reduced',r>1);ok('Hundredfold reduction within the treatment, h',d>0&&d<8);});
  /* inheritance, variation and evolution */
@@ -138,6 +151,7 @@ require('../spin-academy/academy-test.js')(__dirname,['dna','expression','protei
   ok('Two genes give 9 : 3 : 3 : 1',String(M('mendel-crosses',{c:'Two genes (AaBb × AaBb)'},'Expected ratio')[0])==='9 : 3 : 3 : 1');
   ok('A lethal class turns 1 : 2 : 1 into 2 : 1',String(M('mendel-crosses',{c:'One gene (Aa × Aa)',d:'Incomplete (middle form)',l:'Yes'},'Expected ratio')[0])==='2 : 1');
   ok('A test cross gives 1 : 1',String(M('mendel-crosses',{c:'Test cross (Aa × aa)'},'Expected ratio')[0])==='1 : 1');});
+ T('mendel-crosses',()=>{ok('A lethal class shows as 2 : 1 with complete dominance too',String(M('mendel-crosses',{d:'Complete',l:'Yes'},'Expected ratio')[0])==='2 : 1');});
  T('linkage-mapping',()=>{const [r12,r23,co,ko]=M('linkage-mapping',{a:12,b:20,i:.4,n:200000},'Recombinants 1–2','Recombinants 2–3','Coefficient of coincidence','Map distance 1–2 after Kosambi');
   near('Distance 1–2, %',r12,12,.08);near('Distance 2–3, %',r23,20,.06);near('Coincidence = 1 − interference',co,.6,.1);near('Kosambi correction of 12 %',ko,25*ln((1+2*.12)/(1-2*.12)),.1);});
  T('hardy-weinberg',()=>{const [p,het,car]=M('hardy-weinberg',{p:.3,n:200000,f:0},'Allele A','Heterozygous Aa','Carriers per affected');near('Allele frequency',p,.3,.02);near('2pq, %',het,42,.03);near('2pq/q² for the rarer allele',car,2*.3*.7/(.3*.3),.06);
@@ -155,6 +169,7 @@ require('../spin-academy/academy-test.js')(__dirname,['dna','expression','protei
  T('inbreeding',()=>{const [F,r]=M('inbreeding',{r:'First cousins',q:.01,n:1},'Inbreeding coefficient','Times higher');near('F = 1/16 for first cousins',F,1/16,1e-9);near('(q² + Fq(1−q))/q²',r,(1e-4+1/16*.01*.99)/1e-4,1e-6);
   near('F = 1/4 for brother and sister',M('inbreeding',{r:'Brother and sister',n:1},'Inbreeding coefficient')[0],.25,1e-9);
   near('No relationship, no extra risk',M('inbreeding',{r:'Unrelated',n:1},'Times higher')[0],1,1e-9);});
+ T('inbreeding',()=>{near('Brother and sister, second generation: 3/8',M('inbreeding',{r:'Brother and sister',n:2},'Inbreeding coefficient')[0],3/8,1e-9);});
  T('coalescent-diversity',()=>{const [th,pi,t2,S]=M('coalescent-diversity',{N:10000,u:-8,L:1000,n:20,b:0},'θ = 4 N u','Expected differences between','Time back to the common ancestor of two','Variable positions expected');
   near('4 N u',th,4e-4,1e-9);near('θ over the whole sequence',pi,4e-4*1000,1e-9);near('2N generations',t2,20000,1e-9);
   let h=0;for(let i=1;i<20;i++)h+=1/i;near('θ L Σ 1/i',S,4e-4*1000*h,1e-6);
@@ -164,4 +179,16 @@ require('../spin-academy/academy-test.js')(__dirname,['dna','expression','protei
  T('resistance-evolution',()=>{near('1 − exp(−N u) with N u = 1, %',M('resistance-evolution',{n:9,u:-9,m:1},'Chance that resistance')[0],100*(1-e(-1)),1e-6);
   ok('Two drugs make it far less likely',M('resistance-evolution',{n:9,u:-9,m:2},'Chance that resistance')[0]<1);
   near('Growth with the cost of resistance, 1/day',M('resistance-evolution',{g:1,c:5},'Growth rate of resistant cells')[0],.95,1e-9);});
+ /* every slider must change something, and no output may be infinite or undefined */
+ for(const F of Object.values(QSeq.families))for(const x of F.exps||[])if(/^molbio/.test(F.id||F.key||''))T(x.id,()=>{
+  const go=(x,P)=>{try{return x.run(P);}catch(e){if(!/^[A-Z][^{}]+\.$/.test(e.message)||/undefined|not a function/.test(e.message))throw e;return {metrics:[['refused',e.message]],plots:[]};}},D=Object.fromEntries(x.params.map(q=>[q.key,q.options?q.options[0]:q.def])),B=[D],see=o=>JSON.stringify([o.metrics.map(m=>m[1]),o.plots,(o.maps||[]).map(m=>[m.x?.length,...Array.from(m.z||m.v||[]).slice(0,5000)])]);
+  for(const q of x.params)for(const v of q.options?q.options.slice(1):[])B.push({...D,[q.key]:v});
+  B.push({...D,...Object.fromEntries(x.params.filter(q=>!q.options).map(q=>[q.key,Number.isInteger(q.def)?Math.round((q.def+q.max)/2):(q.def+q.max)/2]))});
+  const base=[];let bad='';
+  for(const q of x.params){let used=false;                 /* the settings shown first come first; stop when the control has acted */
+   for(let i=0;i<B.length&&!used;i++){base[i]=base[i]||see(go(x,B[i]));
+    for(const v of q.options||[q.min,q.max]){if(v===B[i][q.key])continue;const o=go(x,{...B[i],[q.key]:v});if(see(o)!==base[i])used=true;
+     for(const [k,y] of o.metrics)if(typeof y==='number'&&!Number.isFinite(y))bad=`${k} at ${q.key} = ${v}`;}}
+   ok(`The control ${q.key} does something`,used);}
+  ok('Every number is finite'+(bad&&': '+bad),!bad);});
 });
