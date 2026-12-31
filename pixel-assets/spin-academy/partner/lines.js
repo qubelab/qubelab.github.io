@@ -2319,8 +2319,8 @@ A('hnha',{page:'nmr_biomolecular',
 
 A('hdx-nmr',{page:'nmr_biomolecular',
  try:'raise the opening free energy and watch the protection factor climb exponentially.',
- ok:'A protection factor in the hundreds, the usual range for a hydrogen bonded in a folded structure.',
- start:'A protection factor in the hundreds, the usual range for a hydrogen bonded in a folded structure.',
+ ok:'A protection factor in the hundreds: a hydrogen bond near the end of a helix or in a mobile part. The core of a stable protein reaches a million and more.',
+ start:'A protection factor in the hundreds: a hydrogen bond near the end of a helix or in a mobile part. The core of a stable protein reaches a million and more.',
  rules:[
   ['Protection factor',v=>v>1e5,'Very strong protection: this proton exchanges only when the structure opens globally, which is what makes hydrogen exchange a measure of stability rather than of accessibility.'],
   ['Protection factor',v=>v<10,'Barely protected, so this proton is effectively in free solution. Such sites need the fast methods rather than a time course.'],
@@ -5062,7 +5062,7 @@ A('replicates-and-statistics',{page:'micro_measure',
 A('the-point-spread-function',{page:'micro_restore',
  try:'defocus by a micron and watch the spot widen while the peak collapses.',
  ok:'In focus: a spot about 190 nm wide, with 85 per cent of the light inside the first dark ring.',
- start:'About 85 per cent of the light inside the first dark ring, which is the Airy pattern’s own figure. The rest is in the rings, and it is what makes faint objects hard to see beside bright ones.',
+ start:'About 85 per cent of the light inside the first dark ring, close to the 84 per cent of an ideal Airy pattern. The rest is in the rings, and it is what makes faint objects hard to see beside bright ones.',
  rules:[
   ['Share of the light inside the first dark ring (%)',v=>Math.abs(v-84)<3,'About 85 per cent of the light inside the first dark ring, which is the Airy pattern\u2019s own figure. The rest is in the rings, and it is what makes faint objects hard to see beside bright ones.'],
   ['Peak brightness left at this defocus (%)',v=>v<50,'More than half the peak is gone with defocus, and the light has not disappeared: it has moved into a wide halo that lands on everything nearby.'],
@@ -5846,7 +5846,7 @@ A('marcus-theory',{page:'photo_electron',
  ok:'In the normal region: more driving force would still make this faster.',
  start:'In the normal region: more driving force would still make this faster.',
  rules:[
-  ['Region',v=>typeof v==='string'&&v.indexOf('inverted')>=0,'The inverted region: the reaction is so exothermic that it has slowed down again. It took thirty years to see experimentally, and it is why charge recombination can be slower than charge separation.'],
+  ['Region',v=>typeof v==='string'&&v.indexOf('inverted')>=0,'The inverted region: the reaction is so exothermic that it has slowed down again. It took some twenty-five years to see experimentally, and it is why charge recombination can be slower than charge separation.'],
   ['Activation energy (eV)',v=>v<0.005,'Essentially barrierless, which happens when the driving force matches the reorganization energy. That is the top of the Marcus parabola, and the fast forward steps of photosynthesis sit near it.'],
   ['Rate (s\u207b\u00b9)',(v,p,m)=>v<0.01*m['Highest rate, at \u2212\u0394G = \u03bb (s\u207b\u00b9)'],'A hundredfold below what this coupling could manage, because the driving force is far from the reorganization energy on one side or the other.'],
   ['Time constant (ps)',(v,p)=>v<0.1&&p.V>200,'Sub-picosecond transfer, with a coupling so strong that the reaction is no longer in the non-adiabatic regime the formula assumes: the rate then saturates at the rate of nuclear motion.']]});
@@ -6583,7 +6583,7 @@ A('molecular-alignment',{page:'mag_radical',
 
 A('energy-comparison',{page:'mag_effects',
  try:'raise the field until the spin energy matches kT and see how large it has to be.',
- ok:'The spin energy is ten million times smaller than kT, and the chemistry still notices.',
+ ok:'The spin energy is about five million times smaller than kT, and the chemistry still notices.',
  start:'Hundreds of tesla would be needed for the spin energy to match kT at this temperature. This is the whole paradox of magnetic field effects, and the resolution is kinetic rather than thermodynamic: the field changes a rate, not an equilibrium. The spin energy is a millionth of kT or less. Nothing about populations can change; what changes is the coherent evolution of a pair of spins that is not yet in equilibrium with anything.',
  rules:[
   ['Field for an electron spin energy of 1 kT (T)',v=>v>100,'Hundreds of tesla would be needed for the spin energy to match kT at this temperature. This is the whole paradox of magnetic field effects, and the resolution is kinetic rather than thermodynamic: the field changes a rate, not an equilibrium.'],
@@ -8012,7 +8012,7 @@ A('hofstadter-butterfly',{page:'solid_bands',
  ok:'Three bands at one third of a flux quantum per cell.',
  start:'Within reach of a laboratory magnet, because the cell is large. That is exactly the trick of graphene on boron nitride, where the butterfly was finally seen in 2013. The number of subbands equals the denominator of the flux fraction, which is the heart of the problem: the spectrum depends on whether the flux is rational and on nothing continuous. Hofstadter found that in 1976 as a graduate student.',
  rules:[
-  ['Field for one flux quantum per cell (T)',v=>v>1000,'Thousands of tesla for one flux quantum through an atomic cell, which is why the butterfly went unobserved for forty years. It took moire superlattices, with cells a hundred times larger, to bring the field into range.'],
+  ['Field for one flux quantum per cell (T)',v=>v>1000,'Thousands of tesla or more for one flux quantum through an atomic cell, which is why the butterfly went unobserved for forty years. It took moire superlattices, with cells a hundred times larger, to bring the field into range.'],
   ['Field for one flux quantum per cell (T)',v=>v<50,'Within reach of a laboratory magnet, because the cell is large. That is exactly the trick of graphene on boron nitride, where the butterfly was finally seen in 2013.'],
   ['Number of bands at this flux',(v,p)=>v===p.r,'The number of subbands equals the denominator of the flux fraction, which is the heart of the problem: the spectrum depends on whether the flux is rational and on nothing continuous. Hofstadter found that in 1976 as a graduate student.'],
   ['Total width of the bands (hopping)',(v,p,m)=>v<0.5*m['Total width without a field (hopping)'],'The field has collapsed the total bandwidth to a fraction of its zero-field value, because the electrons are being forced into cyclotron orbits. In the strong-field limit the band becomes a set of flat Landau levels.']]});
@@ -8793,9 +8793,9 @@ A('vector-potential',{page:'em_magnets',
 A('halbach-array',{page:'em_magnets',
  try:'switch to alternating poles and watch the one-sidedness disappear.',
  ok:'A Halbach row: ten times more field above than below.',
- start:'The field is many times stronger on one side, which is the whole point of the arrangement: the rotating magnetization adds on one face and cancels on the other. Halbach found it for particle beams in the 1970s, and fridge magnets have used it ever since. The field decays within about one magnet width, as a Halbach array must: the period of the magnetization sets the decay length. Making the field reach further means making the magnets larger, not stronger.',
+ start:'The field is many times stronger on one side, which is the whole point of the arrangement: the rotating magnetization adds on one face and cancels on the other. Mallinson described it in 1973, Halbach used it for particle beams a few years later, and flat fridge magnets work the same way. The field decays within about one magnet width, as a Halbach array must: the period of the magnetization sets the decay length. Making the field reach further means making the magnets larger, not stronger.',
  rules:[
-  ['Above / below',v=>v>5,'The field is many times stronger on one side, which is the whole point of the arrangement: the rotating magnetization adds on one face and cancels on the other. Halbach found it for particle beams in the 1970s, and fridge magnets have used it ever since.'],
+  ['Above / below',v=>v>5,'The field is many times stronger on one side, which is the whole point of the arrangement: the rotating magnetization adds on one face and cancels on the other. Mallinson described it in 1973, Halbach used it for particle beams a few years later, and flat fridge magnets work the same way.'],
   ['Above / below',v=>v<1.5,'No one-sidedness here, because the magnetization does not rotate: alternating poles give a symmetric field. The quarter-turn progression is what breaks the symmetry.'],
   ['Field falls to 1/e within (mm)',(v,p)=>v<1.5*p.w,'The field decays within about one magnet width, as a Halbach array must: the period of the magnetization sets the decay length. Making the field reach further means making the magnets larger, not stronger.'],
   ['Magnetic pressure on iron above (kPa)',v=>v>50,'Tens of kilopascals of magnetic pressure, which is how maglev and magnetic bearings carry load. The pressure is the field squared over twice mu-zero, and one tesla gives about four atmospheres.']]});
@@ -8828,7 +8828,7 @@ A('mass-spectrometer',{page:'em_magnets',
   ['Closest pair is separated',v=>typeof v==='string'&&v.indexOf('yes')<0,'The closest pair overlaps at this resolving power. Carbon monoxide and nitrogen both sit at mass 28 and differ by 0.011 u, so telling them apart needs a resolving power of about 2500: that is the standard benchmark for high resolution.'],
   ['Resolving power, mass / width',v=>v>3000,'A resolving power in the thousands, which separates species of the same nominal mass by their mass defect. That is how an exact molecular formula is read off a spectrum.'],
   ['Needed for the closest pair',(v,p,m)=>typeof m['Resolving power, mass / width']==='number'&&v>m['Resolving power, mass / width'],'More resolving power is needed than this instrument has. Narrowing the slits buys resolution at the cost of signal, which is the permanent trade of the technique.'],
-  ['Speed of the first ion (km/s)',v=>v>1000,'Over a thousand kilometres a second, which is a thousandth of light speed and still entirely non-relativistic. A sector instrument separates by momentum per charge, so the accelerating voltage and the field both enter.']]});
+  ['Speed of the first ion (km/s)',v=>v>1000,'Over a thousand kilometres a second, which is a third of a per cent of light speed and still entirely non-relativistic. A sector instrument separates by momentum per charge, so the accelerating voltage and the field both enter.']]});
 
 A('cyclotron',{page:'em_magnets',
  try:'raise the field until relativity puts the particle out of step.',
@@ -9149,11 +9149,11 @@ A('synchrotron-light',{page:'em_radiation',
 A('undulator',{page:'em_radiation',
  try:'raise the strength parameter past one and watch the harmonics appear.',
  ok:'A 5 keV first harmonic, one per cent wide, from a hundred periods.',
- start:'The electrons swing further than the natural opening angle of the radiation, so the cones from successive wiggles do not fully overlap: this is the wiggler regime, with a broad spectrum and many harmonics. Below that the device is a true undulator with narrow lines. Brilliance of order 10^18, which is a modern undulator beamline: the coherent addition over N periods gives N squared on axis rather than N. That is the whole reason undulators replaced bending magnets.',
+ start:'The electrons swing further than the natural opening angle of the radiation, so the cones from successive wiggles do not fully overlap: this is the wiggler regime, with a broad spectrum and many harmonics. Below that the device is a true undulator with narrow lines. Brilliance above 10^18, which is what undulators are built for: the coherent addition over N periods gives N squared on axis rather than N. That is the whole reason undulators replaced bending magnets.',
  rules:[
   ['Width of the line (%)',(v,p)=>v>2,'The line is broadened well beyond the one-over-N limit, by the energy spread of the beam or by looking off axis. An undulator line is only as narrow as the electron beam is cold, which is why storage rings fight so hard for small emittance.'],
   ['Largest angle of the path (\u00b5rad)',(v,p,m)=>typeof m['Opening angle of the line (\u00b5rad)']==='number'&&v>3*m['Opening angle of the line (\u00b5rad)'],'The electrons swing further than the natural opening angle of the radiation, so the cones from successive wiggles do not fully overlap: this is the wiggler regime, with a broad spectrum and many harmonics. Below that the device is a true undulator with narrow lines.'],
-  ['Photons on the axis (per s, mrad\u00b2, 0.1 % band)',(v,p)=>typeof v==='string','Brilliance of order 10^18, which is a modern undulator beamline: the coherent addition over N periods gives N squared on axis rather than N. That is the whole reason undulators replaced bending magnets.'],
+  ['Photons on the axis (per s, mrad\u00b2, 0.1 % band)',(v,p)=>typeof v==='string','Brilliance above 10^18, which is what undulators are built for: the coherent addition over N periods gives N squared on axis rather than N. That is the whole reason undulators replaced bending magnets.'],
   ['Total power (kW)',v=>v>5,'Kilowatts of power in a beam millimetres across, which is a serious engineering problem: the first optical element has to survive it. Water-cooled diamond and glancing-incidence mirrors exist for this reason.']]});
 
 A('blue-sky',{page:'em_radiation',
