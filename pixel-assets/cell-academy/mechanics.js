@@ -69,7 +69,7 @@ E('bond-rupture','Pulling a bond apart','','A bond under force does not have a s
  Fs=lin(0,100,100),ls=Fs.map(life),
  /* n bonds that share the load and break one after another (Williams) */
  team=(()=>{const need=p.r*p.x/(kT*p.k);let lo=0,hi=5000;for(let i=0;i<60;i++){const F=(lo+hi)/2;let s=0;for(let j=1;j<=p.n;j++)s+=Math.exp(-F*p.x/(j*kT))/(j*j);if(1/s<need)lo=F;else hi=F;}return lo;})(),
- best=p.c==='Catch bond'?Fs[ls.indexOf(Math.max(...ls))]:0;
+ best=p.c==='Catch bond'?Math.max(0,(50-Math.log(2)*kT/p.x)/3):0;/* where the slope of the off rate is zero */
  return {metrics:[['Lifetime with no force (s)',t0],['Lifetime at '+p.F+' pN (s)',tF],['Shortening (times)',t0/tF],['Most likely rupture force (pN)',fStar>0?fStar:'it lets go by itself first'],['Force per decade of loading rate (pN)',slope],['Thermal energy kT (pN·nm)',kT],['Force where the lifetime is longest (pN)',best],['Rupture force for '+p.n+' bonds in parallel (pN)',p.c==='Catch bond'?'worked out for slip bonds only':team>1e-6?team:'they let go by themselves first'],['Kind of bond',p.c],['Reading',p.c==='Catch bond'?'a catch bond: pulling makes it live longer, up to a point':'a slip bond: force always shortens its life']],
  note:'The Bell model gives a rupture force that grows as the logarithm of the loading rate, with a slope set by the width of the barrier, so dynamic force spectroscopy maps the energy landscape. Catch bonds, found in selectins and in integrins, reverse that over a range of forces, which is how a cell can hold on more tightly as flow increases.',
  plots:[plot('Rupture force against loading rate','log₁₀ loading rate (pN/s)','Rupture force (pN)',[['Bell and Evans',rs.map(Math.log10),fs],['This rate',[Math.log10(p.r)],[Math.max(0,fStar)],'dots']]),

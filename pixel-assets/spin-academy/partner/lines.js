@@ -2670,8 +2670,9 @@ A('alc-musr',{page:'spin_chemistry',
  ok:'A level-crossing resonance at the predicted field, which is how a muoniated radical is characterised.',
  start:'A narrow window around a field of this size: easy to miss the resonance entirely if the coupling is not already known.',
  rules:[
+  ['Minimum found at (mT)',v=>typeof v==='string','There is no dip here. The muon flip needs an anisotropic coupling, and the proton flip-flop needs a proton that couples to the electron.'],
   ['Minimum found at (mT)',(v,p,m)=>Math.abs(v-m['Predicted resonance (mT)'])>0.02*v,'The dip is not where the simple formula puts it, which means the anisotropy is shifting it. In an oriented sample that shift is the measurement.'],
-  ['Depth of dip',v=>v<0.05,'A shallow resonance. The proton flip-flop line is weak unless the two couplings are comparable.'],
+  ['Depth of dip',(v,p,m)=>v<0.05&&typeof m['Minimum found at (mT)']==='number','A shallow resonance. The proton flip-flop line is weak unless the two couplings are comparable.'],
   ['Depth of dip',(v,p)=>Math.abs(p.Dm)>100,'A large anisotropy broadens the resonance in a powder, which is how muon spin rotation measures molecular orientation and dynamics.'],
   ['Predicted resonance (mT)',(v,p)=>p.w<0.05*v,'A narrow window around a field of this size: easy to miss the resonance entirely if the coupling is not already known.']]});
 
