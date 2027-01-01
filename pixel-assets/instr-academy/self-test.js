@@ -294,6 +294,7 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
   ok('asymmetry makes an even harmonic',q(id,{c:3,y:5},'Second harmonic before the filter (dBc)')>q(id,{c:3,y:0},'Second harmonic before the filter (dBc)'));
   ok('a filter attenuates the third more than the second',q(id,{f:500,F:700,n:5},'Attenuation at the third (dB)')<q(id,{f:500,F:700,n:5},'Attenuation of the filter at the second (dB)'));
   ok('a higher order filter attenuates more',q(id,{n:9},'Attenuation at the third (dB)')<q(id,{n:3},'Attenuation at the third (dB)'));
+  ok('no order helps above the harmonics',s(id,{F:2100},'Order of filter needed').indexOf('none')===0);
   ok('and the verdict follows the limit set',s(id,{m:-90,n:3},'Within the limit you set').indexOf('no')===0);});
 
  T('power-combining',id=>{
@@ -523,6 +524,9 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
   rel('the pulse bandwidth is one over its length',q(id,{w:50},'Bandwidth of the pulse (MHz)'),1/50e-9/1e6,1e-6);
   ok('a short pulse is wider than a sharp resonator',s(id,{w:1,Q:10000},'The pulse is wider than the device').indexOf('yes')===0);
   ok('and it is stretched',q(id,{w:1,Q:10000},'Stretching (×)')>1);
+  rel('a five-pole Butterworth filter delays 3.236 times longer than one pole of the same width',q(id,{k:'Filter, 5 poles'},'Group delay here (ns)')/q(id,{},'Group delay here (ns)'),3.23607,1e-4);
+  rel('and the aperture of the measurement does not change it',q(id,{k:'Filter, 5 poles',a:9},'Group delay here (ns)')/q(id,{k:'Filter, 5 poles',a:1},'Group delay here (ns)'),1,1e-9);
+  rel('a cable delays without stretching',q(id,{k:'Cable, 10 m'},'Stretching (×)'),1,1e-9);
   ok('a higher quality factor delays more',q(id,{Q:10000},'Group delay here (ns)')>q(id,{Q:100},'Group delay here (ns)'));});
 
 
