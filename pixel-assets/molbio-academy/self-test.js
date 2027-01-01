@@ -138,7 +138,7 @@ require('../spin-academy/academy-test.js')(__dirname,['dna','expression','protei
  T('morphogen-gradient',()=>{near('λ = √(D/k), µm',M('morphogen-gradient',{D:10,k:.001},'Decay length')[0],100,1e-6);
   near('The 1/e point lies one decay length from the source, µm',M('morphogen-gradient',{D:10,k:.001,a:100/Math.E},'First border at')[0],100,1e-3);
   near('Time to build the gradient = λ²/D, min',M('morphogen-gradient',{D:10,k:.001},'Time to build the gradient')[0],100*100/10/60,1e-6);});
- T('diffusion-in-cell',()=>{const d=M('diffusion-in-cell',{r:2,e:1,c:0,T:20},'Diffusion coefficient')[0];near('Stokes–Einstein at 20 °C, µm²/s',d,1.380649e-23*293.15/(6*Math.PI*1e-3*2e-9)*1e12,1e-6);
+ T('diffusion-in-cell',()=>{const d=M('diffusion-in-cell',{r:2,e:1,c:0,T:20},'Diffusion coefficient')[0];near('Stokes–Einstein at 20 °C, µm²/s',d,1.380649e-23*293.15/(6*Math.PI*1.002e-3*2e-9)*1e12,.005);near('Water at 37 °C is thinner (0.692 mPa s), µm²/s',M('diffusion-in-cell',{r:2,e:1,c:0,T:37},'In pure water')[0],1.380649e-23*310.15/(6*Math.PI*.692e-3*2e-9)*1e12,.005);
   near('No crowding: the same as in water',M('diffusion-in-cell',{r:2,e:1,c:0,T:20},'In pure water')[0],d,1e-9);
   near('Time to cross = L²/6D, s',M('diffusion-in-cell',{r:2,e:1,c:0,T:20,d:10},'Time to cross the cell')[0],100/(6*d),1e-6);});
  T('apoptosis-switch',()=>{const [st,th]=M('apoptosis-switch',{},'Steady states of the system','Signal needed to die');ok('Three solutions, so two stable states',st>=3);ok('A threshold exists',th>0);near('Flip time does not depend on the length of the run',M('apoptosis-switch',{s:1,T:60},'Time until')[0]/M('apoptosis-switch',{s:1,T:180},'Time until')[0],1,.02);
