@@ -9,14 +9,15 @@ E('gibbs-helmholtz','The stability curve','','A protein is not simply more stabl
  dG=t=>gibbsHelmholtz(p.h,Tm,p.c,t),
  here=dG(T),
  ts=lin(-40,120,161),gs=ts.map(t=>dG(T0(t))),
- Ts=ts[gs.indexOf(Math.max(...gs))],
- best=Math.max(...gs),
+ /* the top lies where the entropy of unfolding is zero */
+ Ttop=Tm*Math.exp(-p.h/(Tm*p.c))-273.15,Ts=Math.min(120,Math.max(-40,Ttop)),
+ best=dG(T0(Ts)),
  cold=ts.find(t=>dG(T0(t))>0),
  hot=[...ts].reverse().find(t=>dG(T0(t))>0),
  f=fracFolded(here,T),
  perRes=best/p.n*1e3,
  dS=p.h/Tm;
- return {metrics:[['Stability at this temperature (kcal/mol)',here],['Folded fraction (%)',100*f],['Greatest stability (kcal/mol)',best],['Temperature of greatest stability (°C)',Ts],['Melting temperature (°C)',p.m],['Cold denaturation below (°C)',cold>-39.5?cold:'below −40 °C'],['Entropy of unfolding at Tm (cal per mol per K)',dS*1e3],['Stability per residue (cal/mol)',perRes],['Reading',best<15?'marginal, as almost all proteins are':'unusually stable']],
+ return {metrics:[['Stability at this temperature (kcal/mol)',here],['Folded fraction (%)',100*f],['Greatest stability (kcal/mol)',best],['Temperature of greatest stability (°C)',Ttop<-40?'below −40 °C':Ts],['Melting temperature (°C)',p.m],['Cold denaturation below (°C)',cold>-39.5?cold:'below −40 °C'],['Entropy of unfolding at Tm (cal per mol per K)',dS*1e3],['Stability per residue (cal/mol)',perRes],['Reading',best<15?'marginal, as almost all proteins are':'unusually stable']],
  note:'The curve is a parabola because the heat capacity of unfolding is large and positive: the unfolded chain exposes oily surface, and oily surface in water has a big heat capacity. Cold denaturation is predicted for every protein but usually hides below freezing, so it is seen only in destabilised mutants or under pressure.',
  plots:[plot('Stability against temperature','Temperature (°C)','Stability (kcal/mol)',[['This protein',ts,gs],['Zero',ts,ts.map(()=>0),'dash'],['This temperature',[p.T],[here],'dots']]),
   plot('Folded fraction against temperature','Temperature (°C)','Folded fraction',[['This protein',ts,ts.map(t=>fracFolded(dG(T0(t)),T0(t)))],['This temperature',[p.T],[f],'dots']],{ymin:0,ymax:1})]};},
@@ -52,7 +53,7 @@ E('dsc-thermogram','Reading a calorimeter','','A scanning calorimeter measures t
  tPeak=ts[cp.indexOf(peak)],
  area=cp.reduce((a,v,i)=>a+(i?(v-p.c*f(ts[i]))*(ts[i]-ts[i-1]):0),0),
  ratio=area/p.h,
- width=(()=>{const half=(peak-p.c/2)/2;const lo=ts.find((t,i)=>cp[i]>half),hi=[...ts].reverse().find((t,i)=>cp[cp.length-1-i]>half);return hi-lo;})(),
+ width=(()=>{/* height above the sloping base line, read between the points */const e=cp.map((v,i)=>v-p.c*f(ts[i])),k=e.indexOf(Math.max(...e)),half=e[k]/2,at=(i,j)=>ts[i]+(ts[j]-ts[i])*(half-e[i])/(e[j]-e[i]);let a=k,b=k;while(a>0&&e[a]>half)a--;while(b<e.length-1&&e[b]>half)b++;return (b>k&&e[b]<=half?at(b-1,b):ts[b])-(a<k&&e[a]<=half?at(a,a+1):ts[a]);})(),
  fs=ts.map(f);
  return {metrics:[['Melting temperature from the peak (°C)',tPeak],['Peak height (kcal per mol per K)',peak],['Calorimetric enthalpy (kcal/mol)',area],['Enthalpy put in (kcal/mol)',p.h],['van \u2019t Hoff enthalpy (kcal/mol)',vH],['Ratio of van \u2019t Hoff to calorimetric',vH/area],['Width at half height (°C)',width],['Heat capacity change (kcal per mol per K)',p.c],['Reading',Math.abs(vH/area-1)<0.15?'the two enthalpies agree, so the protein unfolds in one step':vH/area>1.15?'the van \u2019t Hoff enthalpy is larger, so molecules unfold together in groups':'the van \u2019t Hoff enthalpy is smaller, so there is an intermediate']],
  note:'The ratio of the van \u2019t Hoff to the calorimetric enthalpy is the oldest test of two-state behaviour, and it needs no model beyond the measurement itself. A ratio below one means the transition is broader than two states allow, which is what an intermediate does; above one means the molecules are unfolding in cooperative groups, as subunits do.',

@@ -147,7 +147,7 @@ E('intensity-and-background','Mean brightness or total brightness?','','The mean
  const bgLocal=median(Array.from(im).filter((v,i)=>ring[i]));
  const meanRaw=pr.map(o=>o.mean),meanSub=pr.map(o=>o.mean-bgLocal),totSub=pr.map(o=>o.sum-bgLocal*o.area);
  /* the truth: the photons the object itself gave */
- const trueTot=pos.map(q=>{let s2=0;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const dd=Math.hypot(i-q.y,j-q.x);if(dd<q.rad)s2+=clean[i*n+j]/mx*p.ph;}return s2;});
+ const trueTot=pos.map(q=>{let s2=0;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const dd=Math.hypot(i-q.y,j-q.x);if(dd<q.rad+3)s2+=t[i*n+j]/mx*p.ph;}return s2;});
  const areaTrue=pos.map(q=>PI*q.rad*q.rad);
  const cs=fitLine(pr.map(o=>o.area),totSub),csM=fitLine(pr.map(o=>o.area),meanSub);
  return {metrics:[['Objects measured',pr.length],['Background put in (photons)',p.bg],['Background measured in a ring (counts)',bgLocal-100],
@@ -156,7 +156,7 @@ E('intensity-and-background','Mean brightness or total brightness?','','The mean
   ['Total brightness of an object (counts)',mean(totSub)],['True total (photons)',mean(trueTot)],
   ['Error of the total (%)',100*(mean(totSub)/mean(trueTot)-1)],
   ['Mask grown by (pixels)',p.grow]],
- note:'The sum over an object counts molecules, so it is what a comparison of amount should use, and it grows with the size of the object. The mean is a concentration and should not depend on size; if it does, either the background has not been removed or the mask is wrong. Growing a mask adds background pixels, which lowers the mean and leaves the background subtracted sum unchanged, so the sum is the more forgiving measure. The background must be taken from a ring around each object, since it is rarely the same across a field.',
+ note:'The sum over an object counts molecules, so it is what a comparison of amount should use, and it grows with the size of the object. The mean is a concentration and should not depend on size; if it does, either the background has not been removed or the mask is wrong. A tight mask misses the blurred edge and loses part of the total. Growing it by a few pixels collects that light; beyond this only background is added, which lowers the mean but hardly changes the sum until neighbours merge, so the sum is the more forgiving measure. The background must be taken from a ring around each object, since it is rarely the same across a field.',
  plots:[plot('Brightness against the size of the object','Area (pixels)','Brightness',[['Total, background removed',pr.map(o=>o.area),totSub,'dots'],['Mean, background removed',pr.map(o=>o.area),meanSub,'dots'],['Straight line through the totals',[0,peak(pr.map(o=>o.area))],[cs.a,cs.a+cs.b*peak(pr.map(o=>o.area))],'dash']],{}),
   plot('Error of the total against how the mask is grown','Mask grown by (pixels)','Error of the total (%)',(()=>{const gs=[-3,-2,-1,0,1,2,3,4,5];
    return [['Error',gs,gs.map(q=>{let m2=thresh(im,otsu(im));if(q>0)m2=dilate(m2,n,q);else if(q<0)m2=erode(m2,n,-q);

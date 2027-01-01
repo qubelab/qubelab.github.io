@@ -275,7 +275,7 @@ require('../spin-academy/academy-test.js')(__dirname,['residues','electrostatics
   ok('Twelve calories per mole per kelvin a residue, as Privalov found',per>10&&per<17);
   const [,,dCp2]=M('heat-capacity-and-burial',{n:240,a:40,b:25,x:0.45,y:-0.26,m:60,h:800},'Non-polar','Polar','Heat capacity change');
   near('Twice the chain, twice the heat capacity',dCp2,2*dCp,1e-9);});
- T('dsc-thermogram',()=>{const [tPeak,peak,area,put,vH,ratio,width,c]=M('dsc-thermogram',{h:110,m:62,c:1.6,u:1,r:1,n:0,S:3},'Melting temperature from the peak','Peak height','Calorimetric enthalpy','Enthalpy put in','van','Ratio of van','Width at half height','Heat capacity change');
+ T('dsc-thermogram',()=>{near('van ’t Hoff width, °C',M('dsc-thermogram',{},'Width at half height')[0],3.527*.0019872*335.15**2/110,.03);const [tPeak,peak,area,put,vH,ratio,width,c]=M('dsc-thermogram',{h:110,m:62,c:1.6,u:1,r:1,n:0,S:3},'Melting temperature from the peak','Peak height','Calorimetric enthalpy','Enthalpy put in','van','Ratio of van','Width at half height','Heat capacity change');
   near('The peak is at the melting temperature, °C',tPeak,62,0.3);
   near('Enthalpy put in as given, kcal/mol',put,110,1e-9);
   near('One cooperative unit, so the van ’t Hoff enthalpy is the same',vH,110,1e-9);

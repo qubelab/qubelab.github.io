@@ -10,7 +10,7 @@ const el=id=>document.getElementById('p_'+id)||document.getElementById(id),
  /* the anisotropy page gives the tensor, the others one isotropic coupling */
  hyperfine=()=>el('a')?num('a'):(2*num('axy')+num('az'))/3,
  place=()=>{const d=plot.querySelector('.library-diagram');return d?(d.insertAdjacentHTML('afterend',L.blochHTML()),d):(plot.insertAdjacentHTML('beforeend',L.blochHTML()),null);};
-const settings=()=>({hf:hyperfine(),J:num('J'),D:num('D'),B:el('B')?num('B'):num('maxB')/2,
+const settings=()=>({hf:hyperfine(),axy:num('axy'),az:num('az'),J:num('J'),D:num('D'),B:el('B')?num('B'):num('maxB')/2,
  k:(num('rate')||1e6)/1e6,T:mod==='mary'?2:(el('duration')?num('duration'):2),state:state()});
 const extras={field_max_mT:()=>el('maxB')?num('maxB'):5*Math.max(1,num('B')||1),relaxation_rate_s:()=>num('relax')||1e6};
 let wait=0;const draw=()=>{clearTimeout(wait);

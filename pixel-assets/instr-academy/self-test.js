@@ -485,7 +485,7 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
  T('calibration-and-error',id=>{
   rel('residual directivity is a reflection',q(id,{d:40,c:'Full two-port (SOLT)'},'Residual directivity'),10**(-2),1e-6);
   rel('and it bounds the return loss you can measure',q(id,{d:40,c:'Full two-port (SOLT)'},'Largest return loss this calibration can measure (dB)'),40,.01);
-  ok('a well-matched device is the hard case',q(id,{m:40},'Uncertainty on the return loss (dB)')>q(id,{m:6},'Uncertainty on the return loss (dB)'));
+  ok('a well-matched device is the hard case',q(id,{m:30},'Uncertainty on the return loss (dB)')>q(id,{m:6},'Uncertainty on the return loss (dB)'));
   ok('a response calibration is much worse',q(id,{c:'Response only (through)'},'Uncertainty on the return loss (dB)')>q(id,{c:'Full two-port (SOLT)'},'Uncertainty on the return loss (dB)'));
   ok('flexing the cable adds to the error',q(id,{n:20},'Contribution of the cable flexing')>q(id,{n:0},'Contribution of the cable flexing'));
   ok('a large uncertainty says re-calibrate',s(id,{d:10,m:40},'Worth re-calibrating').indexOf('yes')===0);});

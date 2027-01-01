@@ -32,10 +32,13 @@ E('the-point-spread-function','The spot a point becomes','','A single molecule i
 E('psf-from-beads','Measuring the blur from beads','','Small beads stand in for points. Averaging many of them, each shifted to the same centre, gives a point spread function clean enough to deconvolve with.',
  'm#:Beads in the field:12:1:40;ph#:Photons in the brightest pixel:250:30:8000;dia:Bead diameter (nm):100:20:500;na:Numerical aperture:1.4:0.3:1.49;px:Pixel in the sample (nm):65:20:150;n#:Picture size:128:64:192;S#:Random seed:1:1:999',p=>{
  const r=rng(p.S),n=1<<Math.round(Math.log2(p.n)),px=p.px/1000,lam=.52,psf=airy(n,{na:p.na,lam,px});
+ /* widths of the blur alone, and of the blur with a round bead, on a fine grid without noise */
+ const fine=Math.max(.006,.006*.9/p.na),fp=airy(256,{na:p.na,lam,px:fine}),fb=img(256);
+ for(let i=0;i<256;i++)for(let j=0;j<256;j++)fb[i*256+j]=Math.sqrt(Math.max(0,(p.dia/2000)**2-((i-128)**2+(j-128)**2)*fine*fine));
  const t=img(n),pos=[];let tries=0;
  while(pos.length<p.m&&tries++<500){const y=10+r()*(n-20),x=10+r()*(n-20);if(pos.some(o=>Math.hypot(o[0]-y,o[1]-x)<14))continue;pos.push([y,x]);}
  const rad=p.dia/2/1000/px;
- pos.forEach(([y,x])=>{for(let i=0;i<n;i++)for(let j=0;j<n;j++){const d=Math.hypot(i-y,j-x);if(d<rad+2)t[i*n+j]+=1/(1+Math.exp((d-rad)/.4));}});
+ pos.forEach(([y,x])=>{for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(Math.hypot(i-y,j-x)>rad+1)continue;/* thickness of the bead along the view, averaged over the pixel */let q=0;for(let a=0;a<9;a++)for(let b=0;b<9;b++)q+=Math.sqrt(Math.max(0,rad*rad-(i+(a-4)/9-y)**2-(j+(b-4)/9-x)**2));t[i*n+j]+=q/81/rad;}});
  const clean=apply(convF(t,psf),v=>Math.max(0,v)),mx=peak(clean)||1,im=camera(apply(clean,v=>v/mx*p.ph+12),r,{g:1,read:2,off:100});
  /* cut a window round each bead, shift it to the centre of mass, average */
  const W=12,avg=img(2*W),cnt=[];
@@ -47,13 +50,16 @@ E('psf-from-beads','Measuring the blur from beads','','Small beads stand in for 
   for(let i=0;i<2*W;i++)for(let j=0;j<2*W;j++){const yy=ci+i-W,xx=cj+j-W,i0=Math.floor(yy),j0=Math.floor(xx),fy=yy-i0,fx=xx-j0;
    o[i*2*W+j]=(1-fy)*((1-fx)*at(im,n,i0,j0)+fx*at(im,n,i0,j0+1))+fy*((1-fx)*at(im,n,i0+1,j0)+fx*at(im,n,i0+1,j0+1))-100;}return o;};
  const one=cutOut(pos[0]);
- const fwAvg=fwhmOf(avg,2*W)*p.px,fwOne=fwhmOf(one,2*W)*p.px,fwTrue=fwhmOf(psf,n)*p.px,
-  beadErr=Math.sqrt(Math.max(0,fwAvg*fwAvg-fwTrue*fwTrue));
- const noiseAvg=sd(idx(4*W*W).map(i=>avg[i]).filter((v,i)=>{const y=(i/(2*W))|0,x=i%(2*W);return Math.hypot(y-W,x-W)>W-2;})),
-  noiseOne=sd(idx(4*W*W).map(i=>one[i]).filter((v,i)=>{const y=(i/(2*W))|0,x=i%(2*W);return Math.hypot(y-W,x-W)>W-2;}));
+ const fwAvg=fwhmOf(avg,2*W)*p.px,fwOne=fwhmOf(one,2*W)*p.px,fwTrue=fwhmOf(fp,256)*fine*1000,fwBead=fwhmOf(convF(fb,fp),256)*fine*1000,
+  beadErr=Math.sqrt(Math.max(0,fwBead*fwBead-fwTrue*fwTrue)),restErr=Math.sqrt(Math.max(0,fwAvg*fwAvg-fwBead*fwBead));
+ /* noise alone: the recorded picture minus the noise-free one, cut out and averaged in the same way */
+ const res=apply(im,(v,i)=>v-clean[i]/mx*p.ph-112),tail=idx(4*W*W).filter(i=>Math.hypot(((i/(2*W))|0)-W,i%(2*W)-W)>W-2),
+  cuts=pos.map(([y,x])=>{const [ci,cj]=centroid(apply(im,v=>Math.max(0,v-100)),n,Math.round(y),Math.round(x),6);return tail.map(q=>{const yy=ci+((q/(2*W))|0)-W,xx=cj+q%(2*W)-W,i0=Math.floor(yy),j0=Math.floor(xx),fy=yy-i0,fx=xx-j0;
+   return (1-fy)*((1-fx)*at(res,n,i0,j0)+fx*at(res,n,i0,j0+1))+fy*((1-fx)*at(res,n,i0+1,j0)+fx*at(res,n,i0+1,j0+1));});}),
+  noiseOne=Math.sqrt(mean(cuts.map(c=>sd(c)**2))),noiseAvg=sd(tail.map((_,i)=>mean(cuts.map(c=>c[i]))));
  return {metrics:[['Beads averaged',pos.length],['Width from one bead (nm)',fwOne],['Width from the average (nm)',fwAvg],
   ['True width of the point spread function (nm)',fwTrue],['Bead diameter',p.dia],
-  ['Width added by the size of the bead (nm)',beadErr],
+  ['Width added by the size of the bead (nm)',beadErr],['added by pixels, noise and shifting (nm)',restErr],
   ['Noise in the tail of one bead (counts)',noiseOne],['in the average',noiseAvg],['Improvement',noiseOne/Math.max(1e-9,noiseAvg)]],
  note:'A bead is only a point if it is well below the resolution, which in practice means a hundred nanometres or less; a larger bead broadens the measured spot, and the two widths add roughly in quadrature. Averaging many beads after centring each one to sub-pixel precision gives the faint rings and the tails, which carry the high frequency information that deconvolution relies on. The beads must be mounted in the same medium as the sample, since a mismatch of refractive index changes the blur more than anything else.',
  plots:[plot('Through the middle','Position (nm)','Counts',[['One bead',idx(2*W).map(j=>(j-W)*p.px),idx(2*W).map(j=>one[W*2*W+j])],['Average of all beads',idx(2*W).map(j=>(j-W)*p.px),idx(2*W).map(j=>avg[W*2*W+j])]],{}),

@@ -92,7 +92,11 @@ const radicalpy=()=>{const P=globalThis.QPhysics,o=P.ops(3),I=P.eye(8),D=o[0].re
  for(const [hf,J,D,B,state,kind,n,want] of RADICALPY){const q={hf,J,D,B,state,k:1,T:n*.005},r=Q.radicalpyStates(q,B,kind,4,.005,n).at(-1);near(`RadicalPy ${kind} ${state} B=${B}`,want.map((_,i)=>P.expect(ops[i],r)),want,2e-6);
   const num=k=>({relaxation_rate_s:4e6,field_max_mT:B})[k],end=t=>t.frames.at(-1).v[0].reduce((s,v)=>s+v[2],0)/2;
   {const t=Q.toolBloch('radicalpy',kind==='none'?'time':'relaxation',{num,q,models:[kind]}),tr=kind==='t1'?P.tr(r):1;near(`RadicalPy page ${kind} ${state} B=${B}: S − T0 at the end`,end(t),(want[0]-want[1])/tr,2e-5);}}
- for(const [hf,J,D,B,state,th,t,want] of FLAVIN)near(`RadicalPy flavin ${state} θ=${th} D=${D}`,Q.radicalpyFlavin({hf,J,D,state},B,th,t),want,2e-5);};
+ for(const [hf,J,D,B,state,th,t,want] of FLAVIN)near(`RadicalPy flavin ${state} θ=${th} D=${D}`,Q.radicalpyFlavin({hf,J,D,state},B,th,t),want,2e-5);
+ // the spheres and the plots of the same page must be the same molecule
+ require('./library/radicalpy.js');const plotOf=(id,o)=>{const e=Q.registry[id],r=e.run({...def(e),...o});return {m:k=>r.metrics.find(x=>x[0].startsWith(k))[1],s:r.plots[0].series};};
+ for(const o of [{a:1.5,B:1},{a:1.5,B:1,J:.3,D:-1.4},{a:2,B:5,J:-.5,D:2}]){const c=plotOf('radicalpy_time',{...o,duration:.1}).s[0],r=Q.radicalpyStates({hf:o.a,J:o.J||0,D:o.D||0,B:o.B,state:'singlet'},o.B,'none',0,.01,10);r.forEach((x,i)=>near(`time page, sphere and plot, D=${o.D||0}`,P.expect(ops[0],x),(c.y||c[2])[60*i],5e-3));}
+ for(const o of [{az:2,axy:.5,B:1},{az:0,axy:4,B:3,J:.4,D:-1.5}]){const r=plotOf('radicalpy_anisotropy',{...o,rate:'1 × 10⁸',nth:5,nph:4});for(const [th,k] of [[0,'Yield with the field along'],[90,'Yield with the field across']]){let y=0;const n=150,h=.1/n;for(let i=0;i<=n;i++)y+=(i&&i<n?i%2?4:2:1)*h/3*100*Math.exp(-100*i*h)*Q.radicalpyAxial({J:0,D:0,...o,state:'singlet'},o.B,th,i*h);near(`direction page, sphere and plot, θ=${th}`,y,r.m(k),2e-3);}}};
 if(part===parts){tools();radicalpy();
  // Spin Academy pages take their models from bloch-models.js, the other academies from their own spheres.js (which may build on bloch-models.js)
  const own=h=>/-academy\/spheres\.js/.test(h),tool=h=>/bloch-(overlay|radicalpy)\.js/.test(h),order=(h,...l)=>l.every((x,i)=>h.includes(x)&&(!i||h.indexOf(l[i-1])<h.indexOf(x)));
