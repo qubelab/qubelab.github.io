@@ -1,9 +1,27 @@
-/* Academy film: plays without sound while it is in view. Visitors who ask for
-   less motion, or who pause it themselves, see the still picture or the controls. */
+/* Academy film: plays silently while it is in view; the button turns the music on.
+   Visitors who ask for less motion see the still picture until they press play. */
 (() => {
-  const film = document.getElementById('academyFilm');
-  if (!film || !('IntersectionObserver' in window)) return;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const film = document.getElementById('academyFilm'), button = document.getElementById('academySound');
+  if (!film) return;
+  if (button) {
+    const show = () => {
+      const on = !film.muted && film.volume > 0;
+      button.textContent = on ? '♪ SOUND OFF' : '♪ SOUND ON';
+      button.dataset.on = on;
+    };
+    let first = true;
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      film.muted = !film.muted;
+      if (film.muted) return;
+      if (!film.volume) film.volume = 1;
+      if (first) { first = false; film.currentTime = 0; }  // hear the music from its start
+      film.play().catch(() => {});
+    });
+    film.addEventListener('volumechange', show);
+    show();
+  }
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   let mine = false, stopped = false;
   film.addEventListener('pause', () => { if (!mine && !film.ended) stopped = true; mine = false; });
   film.addEventListener('play', () => { stopped = false; });

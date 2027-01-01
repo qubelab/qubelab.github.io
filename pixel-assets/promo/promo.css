@@ -1,2 +1,4 @@
 .promo{margin:0 0 72px}.promo video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0a1026}.promo figcaption{margin-top:28px;color:#b6b5d0;font-size:15px;line-height:1.7}
 .promo-go{display:block;margin-top:20px}
+.promo-sound{border:2px solid #99f2dc;background:#1a1e3b;color:#99f2dc;font:8px var(--pixel);padding:7px 10px;cursor:pointer}.promo-sound[hidden]{display:none}.promo-sound[data-on=true]{background:#99f2dc;color:#14233a}
+.promo .game-titlebar{height:44px}
