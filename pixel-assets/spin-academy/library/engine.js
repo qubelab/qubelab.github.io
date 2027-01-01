@@ -6,7 +6,7 @@ const Q=root.QPhysics,{z,N,eye,scale,add,mul,adj,kron,tr}=Q,lin=(a,b,n)=>n<2?[a]
 const families={},registry={};
 // ---- registration -------------------------------------------------------------------------
 // params: "key:label:default:min:max; key:label=option|option"   (key ending in # means integer)
-function parseParams(text){return text.split(';').map(s=>s.trim()).filter(Boolean).map(s=>{const eq=s.indexOf('=');if(eq>0&&!/(:-?[\d.]+){3}$/.test(s)){const [key,label]=s.slice(0,eq).split(':');return {key,label,options:s.slice(eq+1).split('|')};}
+function parseParams(text){return text.split(';').map(s=>s.trim()).filter(Boolean).map(s=>{const eq=s.indexOf('=');if(eq>0&&!/(:-?[\d.]+){3}$/.test(s)){const [key,label]=s.slice(0,eq).split(':');return {key,label,options:s.slice(eq+1).split(/\|(?![01+−-]i?⟩)/)/* the bar of a ket such as |0⟩ separates nothing */};}
  const [key,label,def,min,max]=s.split(':');return {key:key.replace('#',''),label:label.replace(/#$/,''),int:/#$/.test(key+label.slice(-1))||key.endsWith('#'),def:+def,min:+min,max:+max};});}
 function family(id,info){families[id]={id,exps:[],...info};
  return function E(eid,name,seq,text,params,run,presets){/* presets: {key, values:{option:{param:value}}} — choosing the option loads its values */const e={id:eid,name,seq,text,params:parseParams(params),run,presets,family:id};if(registry[eid])throw Error('Duplicate experiment '+eid);registry[eid]=e;families[id].exps.push(e);};}

@@ -71,9 +71,9 @@ A('qubit-t1',{page:'qis_characterization',
   ['Upper bound on T₂ (µs)',(v,p)=>p.tm>20*v,'Your longest delay runs far past the recovery, so most of the points are measuring the same flat line.']]});
 
 A('state-tomography',{page:'qis_characterization',
- try:'cut the shots per axis and watch the reconstructed Bloch vector wander outside the sphere.',
+ try:'cut the shots per axis to ten and watch the reconstructed Bloch vector land outside the sphere.',
  ok:'A physical reconstruction: the Bloch vector sits inside the sphere and the fidelity is high.',
- start:'The raw Bloch vector is longer than one, which no state can be. That is counting noise, and it is why the estimate has to be projected back.',
+ start:'A physical reconstruction: the Bloch vector sits inside the sphere and the fidelity is high.',
  rules:[
   ['Raw Bloch length',v=>v>1,'The raw Bloch vector is longer than one, which no state can be. That is counting noise, and it is why the estimate has to be projected back.'],
   ['Fidelity to ideal pure state',v=>v<0.9,'A fidelity this low is the depolarization you set, not the measurement; tomography is only reporting it.'],

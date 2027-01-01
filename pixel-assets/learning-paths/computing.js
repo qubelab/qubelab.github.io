@@ -64,8 +64,8 @@ Q What does a reconstructed Bloch vector longer than one mean?
 - The measurement axes are not orthogonal.
 - The qubit is entangled with another.
 X That is why maximum-likelihood reconstruction is used instead of plain inversion.
-N Raise the depolarization to 0.2. What is the fidelity to the ideal pure state? || mix:Depolarization := 0.2 || Fidelity to ideal pure state || 0.88605 || 4
-X {a}, against 0.992 with two per cent depolarization: a tenfold worse channel costs about eleven per cent of the fidelity.
+N Raise the depolarization to 0.2. What is the fidelity to the ideal pure state? || mix:Depolarization := 0.2 || Fidelity to ideal pure state || 0.915 || 4
+X {a}, against 0.990 with two per cent depolarization: a tenfold worse channel costs about eight per cent of the fidelity.
 K Tomography is a measurement with error bars. Quote the shots along with the fidelity.
 @ qis_characterization#randomized-benchmarking | An error per gate, free of readout
 W Random sequences of gates that should return the qubit to its starting state decay at a rate that gives the error per gate, and the readout error only changes the height of the curve, not its decay.

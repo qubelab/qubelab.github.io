@@ -110,6 +110,10 @@ T('pulsed radical pair',()=>{near('a 360° pulse changes nothing',metric(run('rp
 T('pulsed RYDMR',()=>{const big=x=>Math.abs(metric(run('pulsed-rydmr',x),'Largest change of the yield')),t90=250/(28.0249514*2),few={B1:20,tp:t90/10};
  near('a 180° pulse on both electrons does far less than a 90° pulse',big({...few,tp:2*few.tp})/big(few),0,.05);
  near('and the default pulse is close to 90°',metric(run('pulsed-rydmr'),'Flip angle'),90,5);});
+T('menus',()=>{const st=f=>metric(run('state-tomography',{mix:0,n:100000,...f}),'Fidelity');for(const o of ['|0⟩','|+⟩','|+i⟩','Custom'])near('a known state '+o,st({st:o}),1,.01);
+ const row=o=>run('state-tomography',{st:o,mix:0,n:100000}).plots[0].series[0].y;near('|0⟩ points along z',row('|0⟩')[2],1,1e-9);near('|+i⟩ points along y',row('|+i⟩')[1],1,1e-9);
+ for(const F of Object.values(Q.families))for(const e of F.exps)for(const q of e.params)if(q.options&&(q.options.some(o=>!o.trim()||/^.?⟩/.test(o))||new Set(q.options).size<q.options.length))fail('broken menu '+e.id+' '+q.key+': '+q.options.join(' / '));});
+T('RFDR zero-quantum relaxation',()=>{const last=T2=>run('rfdr',{T2}).plots[0].series[0].y;if(JSON.stringify(Array.from(last(.5)))===JSON.stringify(Array.from(last(50))))fail('T₂ has no effect');});
 T('magnetic isotope effect',()=>{const R=globalThis.QRadical,o=run('rp_isotopes');
  near('the coupling scales with γ',metric(o,'Signed scaling'),R.isotopes.H2.gamma/R.isotopes.H1.gamma,1e-9);
  near('¹²C carries no coupling',metric(run('rp_isotopes',{sub:'¹³C → ¹²C'}),'Signed scaling'),0,1e-9);});

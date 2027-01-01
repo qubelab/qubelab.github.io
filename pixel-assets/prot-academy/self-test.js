@@ -642,7 +642,8 @@ require('../spin-academy/academy-test.js')(__dirname,['residues','electrostatics
   ok('A larger destabilisation clears most of it away',ratio5<ratio/2);
   const [,,,,ratio0]=M('stability-and-abundance',{g:6,s:10,d:0.05,u:20,T:37,c:1000,m:0},'Unfolded','Unfolded fraction, mutant','Molecules of wild type','Molecules of mutant','Fraction of wild-type level');
   near('No mutation, no loss, %',ratio0,100,1e-6);});
- T('backbone-substitutions',()=>{const [m,ent,per,pen,n,tot,after,fac]=M('backbone-substitutions',{m:'Glycine to alanine',n:1,s:4,T:25,a:0.8,g:8,r:'No'},'Mutation','Entropy term at this temperature','Change per site','Penalty for being in a turn','Sites changed','Total change in stability','Stability after','Factor in the folding equilibrium');
+ T('backbone-substitutions',()=>{for(const m of ['Glycine to alanine','Alanine to glycine','Anything to proline','Proline to anything'])for(const r of ['No','Yes']){const o=run('backbone-substitutions',{m,r,T:40}),s=o.plots.find(x=>/against temperature/.test(x.title)).series;near('the marker lies on the curve: '+m,s[1].y[0],s[0].y[40],1e-9);}
+  const [m,ent,per,pen,n,tot,after,fac]=M('backbone-substitutions',{m:'Glycine to alanine',n:1,s:4,T:25,a:0.8,g:8,r:'No'},'Mutation','Entropy term at this temperature','Change per site','Penalty for being in a turn','Sites changed','Total change in stability','Stability after','Factor in the folding equilibrium');
   ok('Glycine to alanine',m==='Glycine to alanine');
   near('TΔS for 4 cal per mol per K, kcal/mol',ent,298.15*4e-3,1e-6);
   near('No turn, so no penalty',pen,0,1e-9);near('The whole entropy term is gained',per,ent,1e-9);
