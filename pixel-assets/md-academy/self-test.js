@@ -11,6 +11,11 @@
  T('langevin-dynamics',()=>{for(const [g,t] of [[10,.2],[10,5],[1,5]])near('Langevin spread against the exact formula',metric(run('langevin-dynamics',{g,t,N:2000}),'MSD'),1,.12);});
  T('langevin-splitting',()=>{const r=run('langevin-splitting').tables[0].rows;near('BAOAB position variance',r[0][1],1,.03);near('OBABO velocity variance',r[1][2],1,.03);});
  T('hard-spheres',()=>{const o=run('hard-spheres');near('Hard-sphere pressure',metric(o,'Pressure factor')/metric(o,'Carnahan'),1,.06);});
+ T('hard-spheres',()=>{const o=run('hard-spheres',{ph:.5});near('Dense spheres are a fluid, not the starting crystal',metric(o,'Pressure factor')/metric(o,'Carnahan'),1,.08);});
+ T('radial-distribution',()=>near('Main peak of S(q) of a dense liquid, about 2.4',metric(run('radial-distribution'),'Highest value'),2.4,.3));
+ T('viscosity',()=>ok('A denser liquid is thicker',metric(run('viscosity',{rho:.9}),'Shear viscosity')>metric(run('viscosity'),'Shear viscosity')));
+ T('diffusion',()=>ok('Atoms still move at density 0.9',metric(run('diffusion',{rho:.9}),'D from the displacement')>.01));
+ T('barostats',()=>ok('A box that is still changing is reported',/still far/.test(run('barostats',{ty:'Berendsen (weak coupling)',tau:5,P:10,n:1000}).note)&&!/still far/.test(run('barostats').note)));
  T('radial-distribution',()=>near('Neighbours in the first shell',metric(run('radial-distribution'),'Neighbours'),12.8,.5));
  T('barostats',()=>near('Pressure reached',metric(run('barostats'),'Mean pressure'),1,.12));
  T('thermodynamic-integration',()=>{const o=run('thermodynamic-integration');near('Integration against insertion',metric(o,'Difference'),0,4*metric(o,'Statistical'));});
