@@ -70,7 +70,7 @@ E('ph-rate-profile','Enzymes have a favourite pH','','An enzyme that needs one g
  rate=p.k*f(p.p),
  ps=lin(2,12,101),rs=ps.map(x=>p.k*f(x)),
  opt=ps[rs.indexOf(Math.max(...rs))],
- width=(()=>{const mx=Math.max(...rs),lo=ps.find(x=>p.k*f(x)>mx/2),hi=[...ps].reverse().find(x=>p.k*f(x)>mx/2);return hi-lo;})(),
+ width=(()=>{const mx=Math.max(...rs),i=rs.findIndex(v=>v>mx/2),j=rs.findLastIndex(v=>v>mx/2),c=(a,b)=>{/* a is above half height, b below */for(let k=0;k<50;k++){const m=(a+b)/2;p.k*f(m)>mx/2?a=m:b=m;}return a;};return (j<rs.length-1?c(ps[j],ps[j+1]):ps[j])-(i?c(ps[i],ps[i-1]):ps[i]);})(),
  rel=rate/Math.max(...rs);
  return {metrics:[['pH chosen',p.p],['Rate here (per s)',rate],['Best pH',opt],['Rate at the best pH (per s)',Math.max(...rs)],['Fraction of the best rate (%)',100*rel],['Width at half height (pH units)',width],['Acidic limb pKa',p.a+p.s],['Basic limb pKa',p.b],['Reading',rel>0.8?'near the top of the bell, where measurements are least sensitive to pH':'well down the side, so small pH errors matter a great deal']],
  note:'Chymotrypsin shows the classic bell with limbs near pH six and nine, for the histidine of the catalytic triad and the amino terminus that holds the active site together. Reading pKa values off a rate profile assumes the ionisations are independent and that only the chemistry, not the binding, changes with pH.',
@@ -174,7 +174,7 @@ E('charge-and-solubility','Why proteins fall out at their isoelectric point','',
  S=Math.pow(10,logS),
  Is=lin(0.001,4,80),ss=Is.map(x=>Math.log10(p.c)+0.006*net*net+0.5*Math.abs(net)*Math.sqrt(x)/(1+Math.sqrt(x))-ks*x),
  ps=lin(2,12,101),pls=ps.map(x=>{const q=charge(seq,x);return Math.log10(p.c)+0.006*q*q+0.5*Math.abs(q)*Math.sqrt(p.I)/(1+Math.sqrt(p.I))-out;}),
- best=Is[ss.indexOf(Math.max(...ss))];
+ best=(()=>{/* where salting in and salting out balance */let a=0,b=4;for(let i=0;i<60;i++){const m=(a+b)/2;0.25*Math.abs(net)/(Math.sqrt(m)*(1+Math.sqrt(m))**2)>ks?a=m:b=m;}return a<1e-9?0:a;})();
  return {metrics:[['Sequence',p.q],['Net charge at this pH',net],['Isoelectric point',iso],['Solubility (mg/mL)',S],['log₁₀ solubility',logS],['Salting-in term',inSalt],['Salting-out term',out],['Salt that dissolves it best (mol/L)',best],['Reading',Math.abs(p.p-iso)<0.5?'at the isoelectric point, where solubility is lowest and crystals are grown':S<1?'close to coming out of solution':'comfortably soluble']],
  note:'Ammonium sulfate is the classic precipitant because it salts out hard without denaturing, and the Cohn equation that describes it is a straight line of the logarithm of solubility against salt. Crystallographers work just on the edge of that line, usually within half a unit of the isoelectric point.',
  plots:[plot('Solubility against salt','Ionic strength (mol/L)','log₁₀ solubility (mg/mL)',[['This protein',Is,ss],['This salt',[p.I],[logS],'dots']]),
