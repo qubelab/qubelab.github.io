@@ -211,7 +211,7 @@ E('projections','What a projection throws away','','A maximum projection makes a
  /* the true amount in each object, and what each projection reports for it */
  /* the true amount is the light the object itself holds, before any blurring moved it about */
  const trueTot=balls.map(b=>{let s2=0;for(let z=0;z<nz;z++)for(let i=0;i<n;i++)for(let j=0;j<n;j++){
-  const d=Math.hypot((z-b.z)*(dz/px),i-b.y,j-b.x);if(d<=b.r)s2+=truth[(z*n+i)*n+j]/mx*p.ph;}return s2;});
+  const d=Math.hypot((z-b.z)*(dz/px),i-b.y,j-b.x);if(d<=b.r+1.5)/* with the soft edge */s2+=truth[(z*n+i)*n+j]/mx*p.ph;}return s2;});
  /* read each object with the background of that projection taken off, as any real measurement would */
  const bgOf=im=>median(Array.from(im));
  const readOf=(im,b,bg)=>{let s2=0,c=0;for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(Math.hypot(i-b.y,j-b.x)<=b.r){s2+=im[i*n+j]-bg;c++;}}return {sum:s2,mean:s2/c};};
@@ -304,7 +304,7 @@ E('segmentation-in-three-dimensions','Segmenting in three dimensions','','An obj
   const byLabel=new Map();own.forEach(v=>byLabel.set(v,(byLabel.get(v)||0)+1));
   merged=Array.from(byLabel.values()).filter(v=>v>1).reduce((a,v)=>a+v,0);}
  const volTrue=4/3*PI*p.rad**3,voxVol=px*px*dz;
- const volMeas=sum(Array.from(mask))*voxVol/Math.max(1,p.m);
+ const volMeas=sum(Array.from(mask))*voxVol/Math.max(1,balls.length);/* those that fitted into the picture */
  return {metrics:[['Method',p.way],['Objects drawn',balls.length],['Pieces found',pieces],
   ['Pieces per object',pieces/Math.max(1,balls.length)],
   ['Objects joined to a neighbour',merged],['Slices in the stack',nz],

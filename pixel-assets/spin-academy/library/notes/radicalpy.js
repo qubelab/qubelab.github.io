@@ -2,7 +2,7 @@
 QSeq.notes(String.raw`
 #radicalpy_levels
 A radical pair is two electron spins, far enough apart to be nearly free but close enough to remember that they were made together, plus the magnetic nuclei of the two radicals. Its levels are those of the singlet and the three triplet states, shifted by the Zeeman interaction of each electron, by the hyperfine coupling to the nuclei, and by the exchange and dipolar couplings between the two electrons. At zero field all four electronic states lie within a hyperfine coupling of one another and mix freely; as the field grows T₊ and T₋ are pushed away and only S and T₀ are left close enough to mix. Exchange and the dipolar coupling push the triplets away from the singlet whatever the field, which is why a pair held at a fixed distance can be blind to a weak field.
-= H/h = γ \mathbf{B}·(\mathbf{S}_A + \mathbf{S}_B) + \mathbf{S}_A·\mathbf{A}·\mathbf{I} - J(2\mathbf{S}_A·\mathbf{S}_B + \frac{1}{2}) + D(3S_{Az}S_{Bz} - \mathbf{S}_A·\mathbf{S}_B) || The radical-pair spin Hamiltonian
+= H/h = γ \mathbf{B}·(\mathbf{S}_A + \mathbf{S}_B) + \mathbf{S}_A·\mathbf{A}·\mathbf{I} - J(2\mathbf{S}_A·\mathbf{S}_B + \frac{1}{2}) + \frac{2}{3}D(3S_{Az}S_{Bz} - \mathbf{S}_A·\mathbf{S}_B) || The radical-pair spin Hamiltonian
 = γ/2π = 28.025 \text{ MHz mT}^{-1} || Electron gyromagnetic ratio used for both radicals
 = |S⟩ = \frac{1}{\sqrt{2}}(|αβ⟩ - |βα⟩) || The singlet state the pair is usually born in
 @ steiner1989 timmel1998 efimova2008

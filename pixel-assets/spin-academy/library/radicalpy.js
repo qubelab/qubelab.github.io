@@ -16,7 +16,7 @@ const build=(p,theta=0,phi=0)=>{const w=GAM*p.B,st=Math.sin(theta),ct=Math.cos(t
  zeeB=scale(add(add(scale(SB[0],n[0]),scale(SB[1],n[1])),scale(SB[2],n[2])),w),
  A=[p.axy??p.a,p.axy??p.a,p.az??p.a].map(v=>GAM*v),
  hf=add(add(scale(mul(SA[0],I[0]),A[0]),scale(mul(SA[1],I[1]),A[1])),scale(mul(SA[2],I[2]),A[2])),
- J=GAM*p.J,dd=GAM*p.D,SS=dot(SA,SB),
+ J=GAM*p.J,dd=GAM*p.D*2/3/* D is the splitting of T₀ from T₊ and T₋ */,SS=dot(SA,SB),
  ex=scale(add(scale(SS,2),scale(eye(8),.5)),-J),
  dip=scale(add(scale(mul(SA[2],SB[2]),3),scale(SS,-1)),dd);
  return add(add(add(add(zee,zeeB),hf),ex),dip);};
@@ -35,7 +35,7 @@ const RATEOF={'1 × 10⁶':1,'1 × 10⁵':.1,'1 × 10⁷':10,'1 × 10⁸':100},R
 
 /* ---- 1. Energy levels ------------------------------------------------------------------------- */
 const E1=QSeq.family('energy-levels',{title:'Radical Pair Energy Levels',tag:'SPIN CHEMISTRY',blurb:'The eight levels of two electrons and one proton, and how the field pulls them apart.',
- model:'Exact diagonalization of H/h = γ B·(S_A + S_B) + S_A·A·I − J(2 S_A·S_B + ½) + D(3 S_Az S_Bz − S_A·S_B), with γ = 28.025 MHz/mT, couplings given in mT and one spin-½ nucleus on radical A.'});
+ model:'Exact diagonalization of H/h = γ B·(S_A + S_B) + S_A·A·I − J(2 S_A·S_B + ½) + ⅔D(3 S_Az S_Bz − S_A·S_B), with γ = 28.025 MHz/mT, couplings given in mT and one spin-½ nucleus on radical A.'});
 E1('radicalpy_levels','Radical Pair Energy Levels','light:=excitation+B₀:/swept+levels:!E(B₀)','Sweep the field and watch the eight levels of a one-proton radical pair separate into the Zeeman pattern.',
  'a:Hyperfine coupling (mT):1.5:0:5; J:Exchange (mT):0:-5:5; D:Dipolar (mT):0:-5:5; maxB:Maximum field (mT):5:0.1:50; field:Marked field (mT):1:0:50',
  p=>{if(p.field>p.maxB)throw Error('The marked field must lie inside the sweep.');
@@ -71,9 +71,12 @@ E3('radicalpy_mary','Magnetically Affected Reaction Yield','light:=excitation+B�
  'a:Hyperfine coupling (mT):1.5:0:5; J:Exchange (mT):0:-5:5; D:Dipolar (mT):0:-5:5; rate:Recombination rate (s⁻¹)='+RATES+'; initial:Initial state='+STATE+'; observable:Product measured='+STATE+'; maxB:Maximum field (mT):5:0.5:50',
  p=>{const k=rateOf(p.rate),x=lin(0,p.maxB,61),y=x.map(B=>yieldOf(build({...p,B}),p.initial,p.observable,k)),
   zero=y[0],sat=y.at(-1),change=y.map(v=>100*(v-zero)),
-  dip=y.indexOf(Math.min(...y)),
-  half=(()=>{const target=(y[dip]+sat)/2;for(let i=dip+1;i<x.length;i++)if((y[i]-target)*(y[i-1]-target)<=0)return x[i-1]+(x[i]-x[i-1])*(target-y[i-1])/((y[i]-y[i-1])||1);return NaN;})(),
-  lfe=Math.min(...y)<zero-1e-6?Math.min(...y)-zero:0;
+  /* the low-field effect: a first swing against the high-field change, or a swing beyond it */
+  sg=Math.sign(sat-zero)||1,dev=y.map(v=>sg*(v-zero)),lo=dev.indexOf(Math.min(...dev)),hi=dev.indexOf(Math.max(...dev)),
+  e=dev[lo]<-1e-6?lo:hi<y.length-1&&dev[hi]>1.02*dev.at(-1)?hi:0,yB=B=>yieldOf(build({...p,B}),p.initial,p.observable,k),top=(f,a,b)=>{for(let i=0;i<50;i++){const c=a+.382*(b-a),d=a+.618*(b-a);if(f(c)>f(d))b=d;else a=c;}return (a+b)/2;},
+  se=e?Math.sign(y[e]-zero):1,Be=e?top(B=>se*yB(B),x[e-1],x[Math.min(x.length-1,e+1)]):0,ye=e?yB(Be):zero,lfe=ye-zero,
+  half=(()=>{const target=(ye+sat)/2;if(Math.abs(ye-sat)<1e-9)return NaN;
+   for(let i=Math.max(1,e);i<x.length;i++)if(x[i]>Be&&(y[i]-target)*((x[i-1]<=Be?ye:y[i-1])-target)<=0){let a=Math.max(Be,x[i-1]),b=x[i];const up=y[i]>target;for(let q=0;q<25;q++){const m=(a+b)/2;if((yB(m)>target)===up)b=m;else a=m;}return (a+b)/2;}return NaN;})();
   return {metrics:[['Yield at zero field',zero],['Yield at the highest field',sat],['Field effect (percentage points)',100*(sat-zero)],
     ['Half-saturation field (mT)',Number.isFinite(half)?half:'the curve does not reach half'],['Low-field effect (percentage points)',100*lfe],['Hyperfine coupling (mT)',p.a]],
    note:'The width of the curve is set mainly by the hyperfine coupling: the field has to beat the field the nucleus already applies before it can stop the mixing. Only a very fast reaction, faster than the mixing itself, makes the curve wider.',
@@ -100,22 +103,30 @@ E4('radicalpy_anisotropy','Anisotropic Response of a Radical Pair','light:=excit
 
 /* ---- 5. Relaxation ------------------------------------------------------------------------------ */
 const E5=QSeq.family('relaxation-models',{title:'Relaxation in a Radical Pair',tag:'SPIN CHEMISTRY',blurb:'What random motion does to the spin states, compared model by model on the same pair.',
- model:'The density matrix is propagated in small steps under the exact Hamiltonian, with a Lindblad term added for each model: random local fields on both electrons, singlet–triplet dephasing, or no relaxation at all. Rates are phenomenological.'});
+ model:'The density matrix is propagated in small steps under the exact Hamiltonian, with a relaxation term added for each model: random local fields on both electrons, singlet–triplet dephasing, or no relaxation at all. Rates are phenomenological.'});
 E5('radicalpy_relaxation','Relaxation in a Radical Pair','light:pair_formed |t| populations:!P(t)','Add random fields or singlet–triplet dephasing and watch how differently each one erases the oscillation.',
  'a:Hyperfine coupling (mT):1.5:0:5; B:Magnetic field (mT):1:0:50; J:Exchange (mT):0:-5:5; D:Dipolar (mT):0:-5:5; rate:Recombination rate (s⁻¹)='+RATES+'; relax:Relaxation rate (s⁻¹)='+RATES+'; initial:Initial state='+STATE+'; observable:Population shown='+STATE+'; duration:Time window (µs):2:0.1:5',
  p=>{const k=rateOf(p.rate),g=rateOf(p.relax),H=build(p),ev=eig(H),nt=401,x=lin(0,p.duration,nt),dt=p.duration/(nt-1),
   U=Q.propagator(ev,dt),Ud=adj(U),PS=proj.Singlet,PT=proj['Triplet (all three)'],P=proj[p.observable],
-  /* Lindblad step, first order in γ dt: random fields use the six single-electron operators */
-  fields=[SA[0],SA[1],SA[2],SB[0],SB[1],SB[2]],
-  stepNone=r=>mul(mul(U,r),Ud),
-  stepFields=r=>{let q=mul(mul(U,r),Ud),d=z(64);for(const L of fields){const Lr=mul(mul(L,q),adj(L)),LL=mul(adj(L),L);d=add(d,scale(add(Lr,scale(add(mul(LL,q),mul(q,LL)),-.5)),g*dt*4/3));}return add(q,d);},
-  stepST=r=>{let q=mul(mul(U,r),Ud);const c=add(mul(mul(PS,q),PT),mul(mul(PT,q),PS));return add(q,scale(c,-g*dt));},
+  /* random fields: each electron forgets its direction at the relaxation rate (T₁ = T₂ = 1/rate); exact over one step */
+  fields=[...SA,...SB],
+  lost=(q,S,f)=>add(scale(q,1-.75*f),scale(add(add(mul(mul(S[0],q),S[0]),mul(mul(S[1],q),S[1])),mul(mul(S[2],q),S[2])),f)),
+  fg=1-Math.exp(-g*dt),stepNone=r=>mul(mul(U,r),Ud),
+  stepFields=r=>lost(lost(mul(mul(U,r),Ud),SA,fg),SB,fg),
+  stepST=r=>{let q=mul(mul(U,r),Ud);const c=add(mul(mul(PS,q),PT),mul(mul(PT,q),PS));return add(q,scale(c,-fg));},
   runModel=step=>{let r=scale(proj[p.initial],1/tr(proj[p.initial])),out=[];for(let i=0;i<nt;i++){out.push(tr(mul(P,r)));r=step(r);}return out;},
   none=runModel(stepNone),rf=runModel(stepFields),st=runModel(stepST),
-  area=y=>y.reduce((s,v,i)=>s+v*Math.exp(-k*x[i])*dt,0)*k;
-  return {metrics:[['Relaxation rate (µs⁻¹)',g],['Recombination rate (µs⁻¹)',k],['Yield without relaxation',area(none)],
-    ['Yield with random fields',area(rf)],['Yield with singlet–triplet dephasing',area(st)],['Population left at the end, random fields',rf.at(-1)]],
-   note:'Relaxation and recombination compete: whichever is faster decides how much of the spin motion survives to be read out, and random fields and pure dephasing leave quite different traces behind.',
+  /* yields to the very end: solve k·X − L(X) = k·ρ₀, so neither the window nor the step matters */
+  final=D=>{const A=Array.from({length:128},()=>new Float64Array(128)),r0=rho0(p.initial);
+   for(let c=0;c<128;c++){const E=z(8);E[c]=1;const HE=mul(H,E),EH=mul(E,H),d=D(E);
+    for(let q=0;q<64;q++){const re=HE[2*q]-EH[2*q],im=HE[2*q+1]-EH[2*q+1];/* −i·2π[H,E] */A[2*q][c]=-TAU*im-d[2*q];A[2*q+1][c]=TAU*re-d[2*q+1];}
+    A[c][c]+=k;}
+   const X=QSeq.solve(A,Array.from(r0,v=>v*k));return tr(mul(P,Float64Array.from(X)));},
+  dFields=q=>{let d=scale(q,-1.5*g);for(const L of fields)d=add(d,scale(mul(mul(L,q),L),g));return d;},
+  dST=q=>scale(add(mul(mul(PS,q),PT),mul(mul(PT,q),PS)),-g);
+  return {metrics:[['Relaxation rate (µs⁻¹)',g],['Recombination rate (µs⁻¹)',k],['Yield without relaxation',yieldOf(H,p.initial,p.observable,k)],
+    ['Yield with random fields',final(dFields)],['Yield with singlet–triplet dephasing',final(dST)],['Population left at the end, random fields',rf.at(-1)]],
+   note:'Relaxation and recombination compete: whichever is faster decides how much of the spin motion survives to be read out, and random fields and pure dephasing leave quite different traces behind. The yields count every pair until the last one has reacted, whatever the time window.',
    plots:[plot('The same pair under three relaxation models','Time (µs)','Population of the surviving pairs',
     [['No relaxation',x,none],['Random local fields',x,rf],['Singlet–triplet dephasing',x,st]],{ymin:0,ymax:1})]};});
 })();

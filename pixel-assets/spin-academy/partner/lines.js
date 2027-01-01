@@ -181,7 +181,7 @@ A('radicalpy_relaxation',{page:'relaxation_models',
   ['Relaxation rate (\u00b5s\u207b\u00b9)',(v,p,m)=>v>5*m['Recombination rate (\u00b5s\u207b\u00b9)'],'Relaxation now outruns recombination. The spin memory is gone before the pair reacts, and the field effect goes with it.'],
   ['Relaxation rate (\u00b5s\u207b\u00b9)',(v,p,m)=>v<0.2*m['Recombination rate (\u00b5s\u207b\u00b9)'],'Relaxation is far slower than recombination, so the pair reacts before the bath can touch it. This is the regime a sensor wants.'],
   ['Yield with singlet\u2013triplet dephasing',(v,p,m)=>Math.abs(v-m['Yield without relaxation'])<Math.abs(m['Yield with random fields']-m['Yield without relaxation']),'Dephasing moves the yield less than random fields do: it scrambles the phase but cannot move population between singlet and triplet.'],
-  ['Population left at the end, random fields',v=>v>0.5,'Over half the pairs are still alive at the end of the window, so the yields you are comparing are not yet final.']]});
+  ['Population left at the end, random fields',v=>v>0.5,'The state you chose still holds over half of the surviving pairs at the end of the window. Random fields have not finished their work: left alone, they end with a quarter in each state.']]});
 
 A('radicalpy_time',{page:'time_evolution',
  try:'shorten the time window until the first minimum falls outside it, and see how much you lose.',
@@ -4582,12 +4582,12 @@ A('sampling-and-nyquist',{page:'micro_pixels',
   ['Dip between the two beads (%)',(v,p,m)=>v>26&&p.d<m['Resolution limit of Abbe, \u03bb/2NA (nm)'],'The two beads are closer than the Abbe limit and still show a dip, which is a reminder that the limit is a convention about contrast, not a wall: with enough photons a little below it is still visible.']]});
 
 A('pixel-size-calibration',{page:'micro_pixels',
- try:'tilt the grid and watch the calibration drift away from the truth.',
- ok:'The grid gives the pixel size to within a few per cent of the truth.',
- start:'That is what the error costs in practice: an object of a known size would be reported wrong by this much, consistently, in every image from this setup.',
+ try:'choose a coarser grid, so that fewer than three periods fit, and watch the calibration drift away from the truth.',
+ ok:'The grid gives the pixel size to within a few tenths of a per cent. That is as good as a stage micrometer needs to be.',
+ start:'The grid gives the pixel size to within a few tenths of a per cent. That is as good as a stage micrometer needs to be.',
  rules:[
   ['Error of the calibration (%)',v=>Math.abs(v)>5,'More than five per cent out, and every size measured on this microscope carries that error. A calibration is not a detail of the method: it multiplies every number in the paper.'],
-  ['Error of the calibration (%)',(v,p)=>p.tilt>10,'The grid is tilted, and a tilted grid reads as a longer period than it has. Rotate the slide, or measure along the grid rather than along the pixels.'],
+  ['Error of the calibration (%)',(v,p)=>p.tilt>10,'The grid is tilted, and the Fourier peak does not mind: it measures along the grid. Counting lines along a row of pixels would read a longer period.'],
   ['Periods across the picture',v=>v<3,'Only a few periods in the field. The period is found from a Fourier peak, and a peak built from three cycles is broad: more cycles in view means a better calibration.'],
   ['A 20 pixel object would be called (\u00b5m)',(v,p,m)=>Math.abs(v-m['and really is (\u00b5m)'])>0.1,'That is what the error costs in practice: an object of a known size would be reported wrong by this much, consistently, in every image from this setup.']]});
 
@@ -5071,8 +5071,8 @@ A('the-point-spread-function',{page:'micro_restore',
 
 A('psf-from-beads',{page:'micro_restore',
  try:'use a 500 nm bead and watch its own size swamp the measurement.',
- ok:'Averaging a dozen beads gives a quiet point-spread function, a little wide from the bead size.',
- start:'The bead contributes as much width as the optics do, so this measures the two together. A bead for this purpose should be well under half the expected spot. Averaging the beads has quietened the tails appreciably, which is what matters: deconvolution divides by this function, so noise in its wings becomes structure in every restored image.',
+ ok:'Averaging a dozen beads gives a quiet point-spread function, a little wide from the bead, the pixels and the shifting.',
+ start:'Averaging the beads has quietened the tails appreciably, which is what matters: deconvolution divides by this function, so noise in its wings becomes structure in every restored image.',
  rules:[
   ['Width added by the size of the bead (nm)',(v,p,m)=>v>0.5*m['True width of the point spread function (nm)'],'The bead contributes as much width as the optics do, so this measures the two together. A bead for this purpose should be well under half the expected spot.'],
   ['Improvement',(v,p,m)=>v>1.5,'Averaging the beads has quietened the tails appreciably, which is what matters: deconvolution divides by this function, so noise in its wings becomes structure in every restored image.'],

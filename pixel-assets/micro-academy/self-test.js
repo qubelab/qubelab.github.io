@@ -13,7 +13,7 @@ require('../spin-academy/academy-test.js')(__dirname,['pixels','filters','restor
   ok('a pixel twice too large loses the dip between two beads',q(id,{px:200},'Dip between the two beads (%)')<q(id,{px:60},'Dip between the two beads (%)'));
   ok('at the Nyquist pixel the two beads are still seen apart',/yes/i.test(s(id,{px:80},'Two beads seen apart?')));});
  T('pixel-size-calibration',id=>{rel('the calibration is recovered from a grid of known spacing',q(id,{},'Calibration from the grid'),q(id,{},'True size of a pixel in the sample (nm)'),.05);
-  ok('the error stays small',abs(q(id,{},'Error of the calibration (%)'))<5);
+  ok('the error stays small, tilted or not',[0,3,20].every(t=>abs(q(id,{tilt:t},'Error of the calibration (%)'))<.5));
   ok('a wrong calibration renames every length',abs(q(id,{mag:40},'A 20 pixel object would be called (µm)')-q(id,{mag:40},'and really is (µm)'))<.2*q(id,{mag:40},'and really is (µm)'));});
  T('bit-depth-and-clipping',id=>{rel('rounding noise is the step over √12',q(id,{bits:8},'Noise added by rounding'),q(id,{bits:8},'Smallest step in photons')/Math.sqrt(12),.3);
   ok('more bits give a wider range of numbers',q(id,{bits:16},'Largest number the camera can write')>q(id,{bits:8},'Largest number the camera can write'));
@@ -105,7 +105,7 @@ require('../spin-academy/academy-test.js')(__dirname,['pixels','filters','restor
   rel('the first dark ring is at 0.61λ/NA',q(id,{},'First dark ring of Airy, 0.61λ/NA (nm)'),.61*520/1.4,.02);
   ok('a lower aperture gives a wider spot',q(id,{na:.7},'Width of the spot at half height (nm)')>1.5*q(id,{na:1.4},'Width of the spot at half height (nm)'));
   ok('defocus widens the spot and lowers its peak',q(id,{z:1},'Peak brightness left at this defocus (%)')<100);});
- T('psf-from-beads',id=>{ok('averaging many beads lowers the noise in the tail',q(id,{},'in the average')<q(id,{},'Noise in the tail of one bead (counts)'));
+ T('psf-from-beads',id=>{rel('noise falls as the root of the number',q(id,{},'Improvement'),Math.sqrt(12),.15);rel('a small bead adds its own spread',q(id,{},'Width added by the size of the bead (nm)'),2.355*100/Math.sqrt(20),.2);ok('averaging many beads lowers the noise in the tail',q(id,{},'in the average')<q(id,{},'Noise in the tail of one bead (counts)'));
   ok('by about the square root of their number',q(id,{},'Improvement')>1.5);
   ok('a bead of finite size widens the measured spot',q(id,{dia:400},'Width added by the size of the bead (nm)')>q(id,{dia:50},'Width added by the size of the bead (nm)'));
   rel('a small bead measures the spot itself',q(id,{dia:50},'Width from the average (nm)'),q(id,{dia:50},'True width of the point spread function (nm)'),.25);});
@@ -210,10 +210,10 @@ require('../spin-academy/academy-test.js')(__dirname,['pixels','filters','restor
   ok('a density per area carries it the other way',q(id,{shape:'Concentration'},'Error of the reported value (%)')<0);
   rel('with the right calibration the radius is right',q(id,{},'Radius measured with the right calibration (µm)'),q(id,{},'True radius (µm)'),.12);});
  T('intensity-and-background',id=>{ok('the mean does not depend on size once the background is off',abs(q(id,{},'Does the mean depend on size? (counts per pixel of area)'))<.05*abs(q(id,{},'Does the total? (counts per pixel of area)')));
-  ok('the total survives a mask that is a little wide',abs(q(id,{grow:1},'Error of the total (%)'))<10);
-  ok('a mask grown much further takes in the background',abs(q(id,{grow:3},'Error of the total (%)'))>abs(q(id,{grow:1},'Error of the total (%)')));
+  ok('a grown mask collects the blurred edge',abs(q(id,{grow:3},'Error of the total (%)'))<5&&q(id,{grow:0},'Error of the total (%)')<-10);
+  ok('growing lowers the mean',q(id,{grow:3},'with the background removed')<q(id,{},'with the background removed'));
   rel('the background is found in the ring',q(id,{},'Background measured in a ring (counts)'),q(id,{},'Background put in (photons)'),.35);
-  rel('the total brightness matches the photons put in',q(id,{},'Total brightness of an object (counts)'),q(id,{},'True total (photons)'),.12);});
+  rel('the total brightness matches the photons put in',q(id,{grow:3},'Total brightness of an object (counts)'),q(id,{grow:3},'True total (photons)'),.05);});
  T('saturation-and-linearity',id=>{rel('unsaturated objects are proportional to the truth',q(id,{},'using unsaturated objects only'),1,.12);
   ok('saturation biases the brightest object downwards',q(id,{},'Error of the brightest object (%)')<0);
   ok('with a deeper well nothing saturates',q(id,{full:65535},'Objects with saturated pixels')<1);
@@ -321,7 +321,7 @@ require('../spin-academy/academy-test.js')(__dirname,['pixels','filters','restor
   ok('the correction brings it back',abs(q(id,{},'After the two thirds correction (%)'))<abs(q(id,{},'Error of that area (%)')));
   rel('the radius follows from the volume',q(id,{},'Radius from the volume (µm)'),q(id,{},'True radius (µm)'),.08);
   ok('a higher threshold measures a smaller volume',q(id,{thr:70},'Volume measured (µm³)')<q(id,{thr:30},'Volume measured (µm³)'));});
- T('segmentation-in-three-dimensions',id=>{rel('labelling in the volume finds each object once',q(id,{way:'In the volume'},'Pieces per object'),1,.25);
+ T('segmentation-in-three-dimensions',id=>{ok('the volume is per object found, also when fewer fit',Math.abs(q(id,{rad:1.6},'Error of the volume'))<20&&Math.abs(q(id,{m:16},'Error of the volume'))<20);rel('labelling in the volume finds each object once',q(id,{way:'In the volume'},'Pieces per object'),1,.25);
   ok('labelling slice by slice reports many more',q(id,{way:'Slice by slice'},'Pieces found')>3*q(id,{way:'In the volume'},'Pieces found'));
   rel('slice by slice gives about one piece per slice through the object',q(id,{way:'Slice by slice'},'Pieces per object'),q(id,{way:'Slice by slice'},'Slices across one object'),.3);
   ok('and in the volume nothing is joined to a neighbour',q(id,{way:'In the volume'},'Objects joined to a neighbour')<1);});

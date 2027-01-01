@@ -86,7 +86,7 @@ E('effective-concentration','Tethers and the concentration they create','','Tie 
  occTether=ceff/(ceff+p.k),
  occFree=p.c/(p.c+p.k),
  ns=lin(2,300,80),cs=ns.map(x=>{const q=Math.pow(b*Math.pow(x,nu),2);return Math.log10(Math.max(1e-12,Math.pow(3/(2*Math.PI*q),1.5)*Math.exp(-3*p.r*p.r/(2*q))*1e27/6.022e23*1e6));}),
- best=ns[cs.indexOf(Math.max(...cs))],
+ best=Math.min(300,Math.max(2,Math.pow(p.r/b,1/nu)))/* the density is largest when the mean square size equals the distance squared */,
  rs=lin(5,150,80),rc=rs.map(x=>Math.log10(Math.max(1e-12,Math.pow(3/(2*Math.PI*r2),1.5)*Math.exp(-3*x*x/(2*r2))*1e27/6.022e23*1e6)));
  return {metrics:[['Linker length (residues)',p.n],['Root mean square end separation (Å)',Math.sqrt(r2)],['Distance to bridge (Å)',p.r],['Effective concentration (µmol/L)',ceff],['Times the free concentration',boost],['Bound when tethered (%)',100*occTether],['Bound when free (%)',100*occFree],['Best linker length (residues)',best],['Reading',ceff>1e3?'a millimolar effective concentration, which is how weak domains make strong complexes':'the tether is the wrong length to help much']],
  note:'Effective concentrations of a tenth to ten millimolar are typical for linkers of twenty to fifty residues, which is why multidomain proteins can use interactions far too weak to work on their own. Too short a linker cannot reach and too long a one dilutes the end, so there is always an optimum.',

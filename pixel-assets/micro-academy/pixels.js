@@ -34,12 +34,14 @@ E('pixel-size-calibration','What is a pixel worth?','','Every length in a pictur
   t[i*n+j]=(Math.abs((u/per)-Math.round(u/per))<.08||Math.abs((v/per)-Math.round(v/per))<.08)?1:0;}
  const psf=gaussPSF(n,1.2),im=acquire(t,n,{psf,photons:p.ph,bg:8,r}),prof=idx(n).map(j=>mean(idx(n).map(i=>im[i*n+j])));
  /* spacing from the Fourier transform of a line through the picture */
- const mi0=mean(im),F=QSeq.mi.fft2(apply(im,v=>v-mi0),null,false),S=QSeq.mi.spec(F),half=n>>1;
+ const mi0=mean(im),hw=i=>.5-.5*Math.cos(2*PI*(i+.5)/n),F=QSeq.mi.fft2(apply(im,(v,i)=>(v-mi0)*hw(i%n)*hw(Math.floor(i/n))),null,false),S=QSeq.mi.spec(F),half=n>>1;
  const acc=new Float64Array(half),cnt=new Float64Array(half);
  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const q=Math.round(Math.hypot(i-half,j-half));if(q<half){acc[q]+=S[i*n+j];cnt[q]++;}}
  const rad=idx(half).map(q=>cnt[q]?acc[q]/cnt[q]:0);
- let kk=2;for(let q=3;q<half-1;q++)if(rad[q]>rad[kk])kk=q;
- const fit=(()=>{const a0=rad[kk-1],b0=rad[kk],c0=rad[kk+1],d=a0-2*b0+c0;return kk+(d?.5*(a0-c0)/d:0);})();
+ /* the strongest point of the two-dimensional transform, placed between the points with its neighbours; the soft window keeps the peak clean */
+ let top=-1;for(let i=1;i<n-1;i++)for(let j=half;j<n-1;j++)if(Math.hypot(i-half,j-half)>1.9&&(top<0||S[i*n+j]>S[top]))top=i*n+j;
+ const sub=s=>{const [a0,b0,c0]=[top-s,top,top+s].map(q=>Math.log(S[q]+1e-300)),d=a0-2*b0+c0;return d?.5*(a0-c0)/d:0;},
+  fit=Math.hypot(Math.floor(top/n)+sub(n)-half,top%n+sub(1)-half);
  const perFound=n/fit,calib=p.sp/perFound,err=100*(calib-px)/px;
  return {metrics:[['True size of a pixel in the sample (nm)',px*1000],['Period found in the picture (pixels)',perFound],['Calibration from the grid (nm per pixel)',calib*1000],
   ['Error of the calibration (%)',err],['A 20 pixel object would be called (µm)',20*calib],['and really is (µm)',20*px],['Periods across the picture',n/per]],
