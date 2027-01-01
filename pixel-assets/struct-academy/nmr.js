@@ -129,9 +129,9 @@ E('chemical-shift-perturbation','Mapping a binding site by titration','','Add a 
   b=(P+L+Kd-Math.sqrt(Math.pow(P+L+Kd,2)-4*P*L))/2;return b/P;}),
  shift=bound.map(f=>f*p.m+p.e*r.normal()),
  /* fit the constant back from the curve */
- fit=(()=>{let best=[1e9,0];for(let i=0;i<220;i++){const Kd=Math.pow(10,-2+i*.03),
-   pred=ratios.map(x=>{const L=x*p.P,P=p.P,b=(P+L+Kd-Math.sqrt(Math.pow(P+L+Kd,2)-4*P*L))/2;return b/P*p.m;}),
-   e=mean(shift.map((v,j)=>(v-pred[j])**2));if(e<best[0])best=[e,Kd];}return best[1];})(),
+ fit=(()=>{const miss=Kd=>{const pred=ratios.map(x=>{const L=x*p.P,P=p.P,b=(P+L+Kd-Math.sqrt(Math.pow(P+L+Kd,2)-4*P*L))/2;return b/P*p.m;});return mean(shift.map((v,j)=>(v-pred[j])**2));};
+  let best=[1e9,0];for(let i=0;i<220;i++){const e=miss(10**(-2+i*.03));if(e<best[0])best=[e,-2+i*.03];}
+  let a=best[1]-.03,b=best[1]+.03;for(let i=0;i<40;i++){const c=a+(b-a)*.382,d=a+(b-a)*.618;miss(10**c)<miss(10**d)?b=d:a=c;}return 10**((a+b)/2);})(),
  regime=p.K>p.P/10?'fast exchange: the peak moves':'tight binding, close to a straight line to one equivalent',
  sat=bound.at(-1),
  err=100*(fit/p.K-1),

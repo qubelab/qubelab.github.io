@@ -54,13 +54,15 @@ const E2=QSeq.family('time-evolution',{title:'Radical Pair Time Evolution',tag:'
  model:'Exact propagation of the same Hamiltonian from the chosen precursor. Populations are conditional on the pair still existing; the surviving view multiplies them by the exponential survival exp(−kt).'});
 E2('radicalpy_time','Radical Pair Time Evolution','light:pair_formed |t| populations:!P(t)','Watch singlet turn into triplet and back, at the rate the hyperfine coupling sets.',
  'a:Hyperfine coupling (mT):1.5:0:5; B:Magnetic field (mT):0:0:50; J:Exchange (mT):0:-5:5; D:Dipolar (mT):0:-5:5; rate:Recombination rate (s⁻¹)='+RATES+'; initial:Initial state='+STATE+'; mode:Populations=Conditional on survival|Multiplied by survival; duration:Time window (µs):0.3:0.1:5',
- p=>{const k=rateOf(p.rate),H=build(p),x=lin(0,p.duration,601),surv=p.mode!=='Conditional on survival',
+ p=>{const k=rateOf(p.rate),H=build(p),/* about 20 points for each turn, also in a long window */n=Math.min(8001,Math.max(601,Math.ceil(20*p.duration*GAM*(p.a+p.B+Math.abs(p.J)+Math.abs(p.D)))+1)),x=lin(0,p.duration,n),surv=p.mode!=='Conditional on survival',
   names=Object.keys(proj),ys=names.map(nm=>[nm,x,trace(H,p.initial,nm,k,x,surv)]),
   S=ys[0][2],low=Math.min(...S);
   /* equal minima repeat, so take the bottom of the first dip that reaches the lowest value */
   let first=S.findIndex(v=>v<=low+.005);while(first+1<S.length&&S[first+1]<S[first])first++;
+  /* a parabola through three points gives the time between two steps of the grid */
+  const bend=first&&first<S.length-1?S[first-1]-2*S[first]+S[first+1]:0,tMin=x[first]+(bend>0?(x[1]-x[0])*(S[first-1]-S[first+1])/(2*bend):0);
   return {metrics:[['Recombination rate (µs⁻¹)',k],['Lifetime (µs)',1/k],['Singlet at t = 0',S[0]],['Lowest singlet population',Math.min(...S)],
-    ['Time of that minimum (µs)',x[first]],['Hyperfine coupling (MHz)',GAM*p.a]],
+    ['Time of that minimum (µs)',tMin],['Hyperfine coupling (MHz)',GAM*p.a]],
    note:'The pair oscillates between singlet and triplet at the frequency of the coupling that mixes them, and the reaction removes pairs all the while, so the oscillation is read out against a falling survival.',
    plots:[plot('Populations of the four electronic states','Time (µs)',surv?'Population of all pairs':'Population of the surviving pairs',ys,{ymin:0,ymax:1})]};});
 

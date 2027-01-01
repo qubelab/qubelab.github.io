@@ -152,6 +152,7 @@ require('../spin-academy/academy-test.js')(__dirname,['crystals','phasing','cryo
   const [,,,,n6]=M('subtomogram-averaging',{B:200,d:6,w:0,c:1,f:100},'Subtomograms','Counting','Coverage','Signal at','Subtomograms needed');
   near('The requirement follows exp(B/2d²)',n6/n8,e(200/2*(1/36-1/64)),1e-6);});
  /* ---- scattering in solution ---- */
+ T('form-factors',()=>{for(const R of [28,30,31])near('size from the first minimum (Å)',M('form-factors',{S:'Sphere',R,e:0},'Size from the first')[0],R,.01);});
  T('form-factors',()=>{const [,,Rg,I0,qmin,size,slope]=M('form-factors',{S:'Sphere',R:30,e:0},'Shape','Size given','Radius of gyration','Forward scattering','First minimum at q','Size from the first minimum','Slope in the outer part');
   near('Sphere: Rg = R√(3/5), Å',Rg,30*Math.sqrt(.6),1e-9);near('The curve is normalised to one at zero angle',I0,1,.01);
   near('First minimum at qR = 4.493',size,30,.03);near('Porod slope of a smooth surface',slope,4,.15);
@@ -256,6 +257,8 @@ require('../spin-academy/academy-test.js')(__dirname,['crystals','phasing','cryo
   const [,Sgd,,,,,reachGd]=M('paramagnetic-restraints',{c:'Gd³⁺ tag',e:0},'Centre','Electron spin','Enhancement','Distance from','Error','Signals lost inside','Useful out to');
   near('Gadolinium has seven unpaired electrons',Sgd,3.5,1e-9);ok('And reaches much further than a nitroxide',reachGd>reach*1.4);
   near('Nitroxide: K = 1.23 × 10⁻³² cm⁶/s²',rate*8e-42*8/(4e-8+3e-8/(1+(2*Math.PI*6)**2)),1.23e-32,.01);ok('Signals close to the centre are lost',lost>5&&lost<reach);});
+ T('chemical-shift-perturbation',()=>{for(const K of [3.3,10,47,800])near('a clean curve returns the constant',M('chemical-shift-perturbation',{K,e:0},'Fitted from')[0]/K,1,1e-4);});
+ T('coevolution-signal',()=>{const N=M('coevolution-signal',{},'Sequences needed')[0];near('this depth gives 60 %',M('coevolution-signal',{N:Math.log10(N)},'Precision of the top')[0],60,1e-6);});
  T('chemical-shift-perturbation',()=>{const [K,P,fit,,bound]=M('chemical-shift-perturbation',{K:10,P:100,e:0,n:20,x:4},'Dissociation constant','Protein concentration','Fitted from the curve','Error','Bound at the last point');
   near('The constant is recovered from the curve, µM',fit,K,.1);ok('Four equivalents saturate tight binding, %',bound>90);
   const [,,,errTight]=M('chemical-shift-perturbation',{K:.05,P:100,e:.005,n:20},'Dissociation constant','Protein concentration','Fitted from the curve','Error');

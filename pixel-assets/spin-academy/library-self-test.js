@@ -66,6 +66,8 @@ T('low-field CIDNP',()=>near('Field of maximum',peak(top(run('cidnp-low-field',{
 T('Kaptein',()=>{for(const b of ['Triplet','Singlet'])for(const prod of ['Recombination (cage)','Escape'])for(const dg of [3,-3])for(const a of [1.5,-1.5]){const o=run('cidnp-net',{b,prod,dg,a});runs++;if((metric(o,'Nuclear')>0)!==(metric(o,'Kaptein')[0]==='+'))fail('Kaptein rule '+[b,prod,dg,a]);}});
 T('CIDEP sign',()=>{runs++;if(metric(run('cidep-rpm'),'Pattern')!=='E/A')fail('triplet precursor with J < 0 must give E/A');});
 T('SCRP',()=>{const o=run('scrp-trepr',{b:'Triplet',J:-3,D:0,dg:3,a1:0,a2:0,pow:'Single orientation, pair ∥ B₀'});runs++;if(metric(o,'Polarization')!=='E/A/E/A')fail('SCRP doublets');});
+T('Concatenated drive',()=>{/* fine Runge–Kutta integration, 400 steps for each turn of the first drive */const q=run('concatenated-drive',{tm:60}).plots[0].series;const k=q[1].x.findIndex(v=>v>=29.9999);near('coherence after 300 turns',q[1].y[k],.3902,.002);near('single drive',q[0].y[k],.027842,1e-5);});
+T('Fast oscillations are drawn with enough points',()=>{for(const [id,o] of [['rabi',{d:100}],['odmr-ramsey',{d:200}],['quantum-dot-st',{J:500}],['dq-magnetometry',{B:500}],['quad-nutation',{w1:300,tm:200}]]){const r=run(id,o),s=r.plots[0].series.find(s=>s.style!=='dots'),y=Array.from(s.y),m=Math.max(...y)-Math.min(...y);let t=0;for(let i=1;i<y.length-1;i++)if((y[i]-y[i-1])*(y[i+1]-y[i])<0&&Math.abs(y[i+1]-y[i])>.02*m)t++;near(id+': turning points for each step',t/y.length,0,.25);}near('a note when no grid is fine enough',+/too fast to draw/.test(run('rabi',{w1:1000,tm:1000}).note),1,0);near('no note at the start',+/too fast/.test(run('rabi').note||''),0,0);});
 T('Rabi far from resonance',()=>{for(const d of [50,500])near('first maximum 1/(2Ω_eff)',metric(run('odmr-rabi',{d}),'Reached'),.5/Math.hypot(5,d),.05*.5/d);});
 T('ALC without a dip',()=>{if(metric(run('alc-musr',{c:'Δ₁ resonance (muon flip)',Dm:0}),'Minimum')!=='no dip in this window')throw Error('the edge of the window is no resonance');});
 T('ALC',()=>{const o=run('alc-musr');near('ALC position',metric(o,'Minimum'),metric(o,'Predicted'),1);near('ALC position in a window that reaches zero field',metric(run('alc-musr',{w:5000}),'Minimum'),metric(o,'Predicted'),15);});
@@ -139,6 +141,7 @@ T('RadicalPy levels',()=>{const split=run('radicalpy_levels',{a:0,D:1,maxB:.1,fi
  const o=run('radicalpy_levels'),G=28.025;near('eight levels',metric(o,'Levels'),8,0);
  near('the zero-field spread is the hyperfine coupling',metric(o,'Zero-field spread'),1.5*G,1e-9);
  near('the Zeeman splitting follows the field',metric(o,'Zeeman splitting at the mark'),G*(5/2)/2.5,1e-9);});
+T('First minimum of the singlet population',()=>{/* half a turn at the hyperfine frequency: 1/(2a) */for(const duration of [.1,.3,1,5])near('time in a window of '+duration+' µs',metric(run('radicalpy_time',{duration}),'Time of that'),.5/metric(run('radicalpy_time'),'Hyperfine coupling'),2e-5);});
 T('RadicalPy time evolution',()=>{const o=run('radicalpy_time');near('a singlet pair starts in the singlet',metric(o,'Singlet at t = 0'),1,1e-9);
  near('a T₀ pair does not',metric(run('radicalpy_time',{initial:'Triplet T₀'}),'Singlet at t = 0'),0,1e-9);
  near('the lifetime is 1/k',metric(o,'Lifetime (µs)'),1/metric(o,'Recombination rate'),1e-12);});
