@@ -63,7 +63,7 @@ E('termination-reflection','Why the end of the cable matters','','A cable is not
 
 /* ---- 05 sampling and aliasing ------------------------------------------------------------------- */
 E('sampling-aliasing','Sampling, aliasing and interpolation','','A digital scope only knows the points it took. Too few of them and a fast sine comes back as a slow one that was never there.',
-'f:Frequency of the signal (MHz):90:0.001:20000;S:Sample rate (MSa/s):100:0.1:500000;B:Bandwidth of the front end (MHz):200:1:40000;i:Interpolation=Sine (sin x / x)|Straight lines|Dots only;n:Points on the screen:500:50:10000;k:Signal=Sine|Square wave|Two tones',
+'f:Frequency of the signal (MHz):90:0.001:20000;S:Sample rate (MSa/s):100:0.1:500000;B:Bandwidth of the front end (MHz):200:1:40000;i:Interpolation=Sine (sin x / x)|Straight lines|Dots only;n#:Points on the screen:500:50:10000;k:Signal=Sine|Square wave|Two tones',
  p=>{const f=p.f*1e6,fs=p.S*1e6,fo=Math.abs(f-Math.round(f/fs)*fs),per=fs/f,amp=2**(-.5*(f/(p.B*1e6))**2);
  const T=Math.max(12/Math.min(f,fo||f),p.n/fs),ns=Math.min(p.n,Math.max(8,Math.round(T*fs))),dt=1/fs;
  const sig=x=>p.k==='Square wave'?Math.sign(Math.sin(TAU*f*x)||1):p.k==='Two tones'?.5*(Math.sin(TAU*f*x)+Math.sin(TAU*1.12*f*x)):Math.sin(TAU*f*x);

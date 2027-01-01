@@ -62,7 +62,7 @@ E('deep-mutational-scan','Every mutation at once','','Make every single mutation
  tol=flat.filter(x=>x>-0.5).length,
  noise=1/Math.sqrt(p.n),
  perPos=Array.from({length:L},(_,i)=>mean(z.map(r=>r[i]).filter(x=>x===x))),
- sens=perPos.map((x,i)=>[x,i]).sort((a,b)=>a[0]-b[0]).slice(0,5).map(x=>x[1]+1),
+ sens=perPos.map((x,i)=>[x,i]).filter(x=>x[0]===x[0]).sort((a,b)=>a[0]-b[0]).slice(0,5).map(x=>x[1]+1),
  h=hist(flat,-6,2,32),
  missing=100*(1-flat.length/(20*L));
  return {metrics:[['Variants measured',flat.length],['Variants missing from the library (%)',missing],['Strongly deleterious (%)',100*dead/flat.length],['Tolerated (%)',100*tol/flat.length],['Mean fitness effect',mean(flat)],['Noise from the read depth',noise],['Five most sensitive positions',sens.join(', ')],['Buried positions',kind.filter(k=>k==='buried').length],['Reading',100*dead/flat.length>30?'a tightly constrained protein, as enzymes usually are':'a tolerant protein with room to change']],

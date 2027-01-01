@@ -94,13 +94,14 @@ E('camera-gain','Gain and the photon transfer curve','','Point the camera at an 
  for(const L of levels){const a=new Float64Array(p.pix).fill(L),c=camera(a,r,{g:p.g,read:p.read,off:p.off,full:65535});
   M.push(mean(c)-p.off);V.push(vari(c));}
  /* each variance has the same relative error, so weight by one over its square */
- const w=V.map(v=>1/Math.max(v*v,1e-9)),sw=sum(w),mx=sum(M.map((v,i)=>w[i]*v))/sw,my=sum(V.map((v,i)=>w[i]*v))/sw;
+ /* levels near the largest count are cut off and left out */
+ const use=levels.map(L=>L/p.g+5*Math.sqrt(L+p.read**2)/p.g+p.off<65535),w=V.map((v,i)=>use[i]?1/Math.max(v*v,1e-9):0),sw=sum(w),mx=sum(M.map((v,i)=>w[i]*v))/sw,my=sum(V.map((v,i)=>w[i]*v))/sw;
  let sxy=0,sxx=0;for(let i=0;i<M.length;i++){sxy+=w[i]*(M[i]-mx)*(V[i]-my);sxx+=w[i]*(M[i]-mx)**2;}
  const slope=sxy/sxx,inter=my-slope*mx,gFound=1/slope,readFound=Math.sqrt(Math.max(0,inter))*gFound;
  return {metrics:[['Gain found (electrons per count)',gFound],['True gain',p.g],['Read noise found (electrons)',readFound],['True read noise',p.read],
   ['Intercept of the line (counts²)',inter],['Photons for which shot noise equals read noise',p.read**2],
   ['Counts at which the two noises are equal',p.read**2/p.g]],
- note:'For a camera the variance of a pixel is the mean signal in counts divided by the gain (in electrons per count), plus a constant from the read noise. A straight line through variance against mean therefore measures both at once, with no knowledge of the light source. Below the crossing point the picture is read-noise limited and longer exposure helps a lot; above it the picture is photon limited and only more photons help.',
+ note:'For a camera the variance of a pixel is the mean signal in counts divided by the gain (in electrons per count), plus a constant from the read noise. A straight line through variance against mean therefore measures both at once, with no knowledge of the light source. Below the crossing point the picture is read-noise limited and longer exposure helps a lot; above it the picture is photon limited and only more photons help.'+(use.every(Boolean)?'':' The brightest levels here exceed the largest count the camera can store (65 535). Their variance collapses, so they are left out of the line.'),
  plots:[plot('Photon transfer curve','Mean above the offset (counts)','Variance (counts²)',[['Levels',M,V,'dots'],['Straight line',M,M.map(v=>inter+slope*v),'dash']],{}),
   plot('Noise against signal','Mean above the offset (counts)','Noise (counts, RMS)',[['Measured',M,V.map(v=>Math.sqrt(v)),'dots'],['Read noise alone',[M[0],M.at(-1)],[Math.sqrt(Math.max(0,inter)),Math.sqrt(Math.max(0,inter))],'dash'],['Shot noise alone',M,M.map(v=>Math.sqrt(Math.max(v,0)/Math.max(1e-6,gFound)))]],{})]};});
 
