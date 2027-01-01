@@ -356,6 +356,7 @@ require('../spin-academy/academy-test.js')(__dirname,['residues','electrostatics
   near('No crowders, no crowding',crowd0,0,1e-9);
   const [,,crowdH]=M('osmolytes-and-crowding',{g:6,o:'Glycerol',c:1,f:40,r:17,u:34,R:30,T:37},'Osmolyte','Effect of the osmolyte','Effect of crowding');
   ok('More crowders stabilise more',crowdH>crowd);});
+ for(const T0 of [5,48])T('hydrogen-exchange',()=>{const x=run('hydrogen-exchange',{T:T0}).plots[1],i=x.series[0].x.findIndex(u=>Math.abs(u-7)<1e-9);near('Curve against pH passes through the setting at '+T0+' °C',x.series[0].y[i],x.series[1].y[0],1e-6);});
  T('hydrogen-exchange',()=>{const [kint,Kop,kop,kex,P,dG,half,left,reg]=M('hydrogen-exchange',{g:8,k:10,c:1e4,p:7,T:25,d:24,n:60},'Intrinsic exchange rate','Equilibrium constant for opening','Opening rate','Measured exchange rate','Protection factor','Free energy from the protection factor','Half-life of a protected proton','Protons still unexchanged','Regime');
   near('Intrinsic rate at pH 7 and 25 °C, per s',kint,10,1e-9);
   near('K_op = exp(−ΔG/RT)',Kop,e(-8/RT(25)),1e-9);
