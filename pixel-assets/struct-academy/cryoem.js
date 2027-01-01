@@ -129,7 +129,7 @@ E('subtomogram-averaging','Averaging inside the cell','','Picking the same objec
  snr=Math.sqrt(N*cover)*Math.exp(-p.B/(4*p.d*p.d))*.08,
  need=Math.pow(.08*Math.exp(-p.B/(4*p.d*p.d)),-2)*9/cover/p.c/(p.f/100),
  ds=lin(3,40,120),ns=ds.map(d=>Math.pow(.08*Math.exp(-p.B/(4*d*d)),-2)*9/cover/p.c/(p.f/100)),
- reach=ds.find((d,i)=>ns[i]<=Math.pow(10,p.n)*p.c*p.f/100)??40,
+ /* solve 9/(.08 e^(−B/4d²))² / (cover c f) = 10^n c f for d */good=Math.pow(10,p.n)*(p.c*p.f/100)**2*cover*.0064/9,reach=good>1?Math.max(3,Math.min(40,Math.sqrt(p.B/(2*Math.log(good))))):40,
  ws=lin(0,.6,60),cs=ws.map(W=>1-W*Math.exp(-(p.o/60)));
  return {metrics:[['Subtomograms used',Math.pow(10,p.n)],['Counting symmetry and alignment',N],['Coverage of reciprocal space',cover],['Signal at '+p.d+' Å',snr],['Subtomograms needed for '+p.d+' Å',need],['Resolution reachable (Å)',reach],['Gain from the orientations (%)',100*(cover/(1-p.w)-1)],['Verdict',snr>3?'the resolution asked for should be reached':'collect more tomograms or average over symmetry']],note:'Averaging works inside a cell for the same reason it works for purified particles, and because the objects sit in many orientations the wedges of different tomograms fill each other in. Ribosomes in cells have reached better than 3 Å this way.',plots:[plot('Subtomograms needed','Resolution (Å)','log₁₀ number',[['Needed',ds,ns.map(v=>L10(Math.max(1,v)))],['Available',[3,40],[L10(Math.max(1,N)),L10(Math.max(1,N))],'dash']],{revx:true}),plot('How the orientations fill the wedge','Missing wedge per tomogram','Coverage',[['Coverage',ws,cs],['Yours',[p.w,p.w],[0,1],'dash']],{ymin:0,ymax:1})]};});
 })();

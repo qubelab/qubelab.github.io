@@ -65,4 +65,5 @@ require('../spin-academy/academy-test.js')(__dirname,['absorption','emission','t
  T('chlorophyll-fluorescence',()=>near('Fᵥ/Fₘ',metric(run('chlorophyll-fluorescence'),'Highest'),.8,1e-9));
  T('vision',()=>near('Poisson, one photon',metric(run('vision',{th:1,d:0,N:1/.06*1,nm:498}),'Chance'),100*(1-Math.exp(-1)),.01));
  T('sunscreen',()=>near('UV index with a high sun',metric(run('sunscreen'),'UV index'),9,2.5));
+ T('ozone-layer',()=>{const r=run('ozone-layer');near('Converged column, Dobson units',metric(r,'Ozone column'),368,2);near('Days to rebuild the ozone',metric(r,'Time to rebuild'),115,4);});
 });

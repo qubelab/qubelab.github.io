@@ -52,4 +52,5 @@ require('../spin-academy/academy-test.js')(__dirname,['earth','radical','crypto'
  T('rayleigh-test',()=>{const c=G.circ([10,350]);near('Mean of 10° and 350°',Math.cos(c.m*rad),1,1e-9);const e=G.circ(Array.from({length:20},(_,i)=>18*i));near('Even spread: r = 0',e.r,0,1e-9);});
  T('choice-test',()=>ok('26 of 40 for p < 0.05',M('choice-test',{},'needed by one')[0]==='26 of 40'));
  T('replication',()=>{const [a]=M('replication',{h:1,w:20000},'False alarms');near('One analysis: 5 %',a,5,.08);});
+ T('stoner-wohlfarth',()=>near('Field across the axis: no remanence',metric(run('stoner-wohlfarth',{a:90}),'Field where the measured value is zero'),0,.02));
 });
