@@ -2348,7 +2348,7 @@ A('mary',{page:'spin_chemistry',
   ['Low-field extremum (%)',(v,p,m)=>v*m['Effect at largest field (%)']<0,'The low-field effect has the opposite sign to the high-field one. That sign change is what distinguishes a genuine radical-pair mechanism from an ordinary field dependence.'],
   ['Effect at largest field (%)',v=>Math.abs(v)<1,'Barely a per cent of effect. Either the pair reacts before the hyperfine coupling can mix the states, or relaxation has taken the correlation.'],
   ['Weller estimate of B\u00bd (mT)',(v,p)=>p.Bm<3*v,'Your sweep ends close to the half-saturation field, so the curve has not flattened and the amplitude is underestimated.'],
-  ['Weller estimate of B\u00bd (mT)',(v,p)=>p.k>10/(0.0176*Math.max(Math.abs(p.a1),0.01)),'The pair reacts much faster than the hyperfine coupling mixes the states, so there is no time for a field effect to develop.']]});
+  ['Effect at largest field (%)',(v,p)=>Math.abs(v)<2&&p.k>3*176*Math.max(Math.abs(p.a1),Math.abs(p.a2),Math.abs(p.a3)),'The pair reacts much faster than the hyperfine coupling mixes the states, so there is no time for a field effect to develop.']]});
 
 A('time-resolved-mfe',{page:'spin_chemistry',
  try:'give the two radicals a g difference and watch coherent beats appear at that frequency.',
@@ -2416,7 +2416,7 @@ A('rydmr',{page:'spin_chemistry',
  start:'The Rabi frequency beats the recombination rate, so the microwave can act within the pair lifetime. That is the condition for RYDMR to work at all.',
  rules:[
   ['Effect at centre (%)',v=>Math.abs(v)<1,'A weak resonance. The microwave has to turn the spins faster than the pair reacts, which is a demanding condition.'],
-  ['Effect at centre (%)',(v,p)=>p.B1*0.0176*1e3>p.kS,'The Rabi frequency beats the recombination rate, so the microwave can act within the pair lifetime. That is the condition for RYDMR to work at all.'],
+  ['Effect at centre (%)',(v,p)=>176*p.B1>p.kS,'The Rabi frequency beats the recombination rate, so the microwave can act within the pair lifetime. That is the condition for RYDMR to work at all.'],
   ['Resonance field (mT)',(v,p)=>p.f>100,'A high microwave frequency, which separates the two radicals by their g values and turns this into a selective experiment on one of them.'],
   ['Yield without microwaves',(v,p)=>p.ke>10*p.kS,'Nearly every pair escapes, so there is little recombination left for the microwaves to change.']]});
 
@@ -4407,7 +4407,7 @@ A('zernike-psf',{page:'optics_fourier',
   ['Strehl ratio',v=>v>0.8,'Above the Strehl criterion of 0.8, the usual boundary of diffraction-limited performance: about a fourteenth of a wave RMS.'],
   ['Mar\u00e9chal estimate exp(\u2212(2\u03c0\u03c3)\u00b2)',(v,p,m)=>Math.abs(v-m['Strehl ratio'])>0.1,'The Maréchal estimate no longer matches the exact calculation, which is expected: it is an expansion for small aberrations, and this one is not small.'],
   ['Strehl ratio',v=>v<0.3,'Severely aberrated. Past this point the light is not in a core with rings but spread into a halo, and the Strehl ratio stops being a useful summary.'],
-  ['Airy radius (\u00b5m)',(v,p)=>p.ob>0.5,'A heavily obstructed pupil narrows the core and throws light into the rings: the Strehl ratio falls even with no aberration at all.']]});
+  ['Airy radius (\u00b5m)',(v,p)=>p.ob>0.5,'A heavily obstructed pupil narrows the core and throws light into the rings. The Strehl ratio does not show this, because it compares with a perfect lens that has the same obstruction.']]});
 
 A('holography',{page:'optics_fourier',
  try:'lower the reference tilt towards two pixels a fringe and watch the orders overlap.',
@@ -8079,7 +8079,7 @@ A('hanle-effect',{page:'solid_spintronics',
   ['Half width of the curve (mT)',(v,p,m)=>v<0.5*m['Half width if detected at the injector itself (mT)'],'The curve is much narrower than it would be at the injector, because the spins that reach the detector have spent longer in the field. Hanle width is a measure of transit time, not only of lifetime.'],
   ['Mean angle turned in this field (\u00b0)',v=>v>90,'The spins turn through more than a quarter revolution on the way, so the signal has passed its first zero. Fitting the whole curve, not its width, is what separates the lifetime from the diffusion coefficient.'],
   ['Spin diffusion length (\u00b5m)',(v,p)=>p.L>3*v,'The detector is several diffusion lengths away, so very little arrives. The Hanle curve is still the cleanest proof that what arrives is a spin current and not an artefact.'],
-  ['Turns in this field (GHz)',(v,p)=>p.g>10,'A large g-factor makes the spins turn in a much smaller field, which is why narrow-gap semiconductors give Hanle curves microtesla wide. The same property makes them fast to manipulate and quick to dephase.']]});
+  ['Turns in this field (GHz)',(v,p)=>p.g>10,'A large g-factor makes the spins turn in a much smaller field, which is why a narrow-gap semiconductor gives a much narrower Hanle curve than silicon with the same spin lifetime. The same property makes its spins fast to manipulate and quick to dephase.']]});
 
 A('spin-relaxation-walk',{page:'solid_spintronics',
  try:'switch the mechanism and watch the dependence on collisions reverse.',
