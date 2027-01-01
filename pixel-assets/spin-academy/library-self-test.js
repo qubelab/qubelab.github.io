@@ -107,6 +107,9 @@ T('radical pair entanglement',()=>{near('a singlet pair starts with perfect fide
  near('and a triplet pair with none',metric(run('rp_entanglement',{initial:'Triplet T₀'}),'fidelity at t = 0'),0,1e-9);});
 T('pulsed radical pair',()=>{near('a 360° pulse changes nothing',metric(run('rp_pulse',{angle:360}),'Change made by the pulse'),0,1e-9);
  near('and no pulse changes nothing',metric(run('rp_pulse',{angle:0}),'Change made by the pulse'),0,1e-9);});
+T('pulsed RYDMR',()=>{const big=x=>Math.abs(metric(run('pulsed-rydmr',x),'Largest change of the yield')),t90=250/(28.0249514*2),few={B1:20,tp:t90/10};
+ near('a 180° pulse on both electrons does far less than a 90° pulse',big({...few,tp:2*few.tp})/big(few),0,.05);
+ near('and the default pulse is close to 90°',metric(run('pulsed-rydmr'),'Flip angle'),90,5);});
 T('magnetic isotope effect',()=>{const R=globalThis.QRadical,o=run('rp_isotopes');
  near('the coupling scales with γ',metric(o,'Signed scaling'),R.isotopes.H2.gamma/R.isotopes.H1.gamma,1e-9);
  near('¹²C carries no coupling',metric(run('rp_isotopes',{sub:'¹³C → ¹²C'}),'Signed scaling'),0,1e-9);});

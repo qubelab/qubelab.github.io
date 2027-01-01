@@ -78,7 +78,7 @@ Microwaves connect T₀ with T₊ and T₋ and thereby change the yield. The spe
 - Strong microwaves broaden lines.
 - Only spin-correlated pairs are seen.
 #pulsed-rydmr
-A short pulse exchanges T₀ and T± population at a chosen time. The response against pulse delay follows the pair and separates spin relaxation from recombination.
+A short pulse exchanges T₀ and T± population at a chosen time. It works best when it turns both spins by 90°; after 180°, T₀ is back where it was and T₊ and T₋ have only traded places. The response against pulse delay follows the pair and separates spin relaxation from recombination.
 = ΔΦ(t) = Tr\{X[Uρ(t)U^† - ρ(t)]\} || Yield change, X being the adjoint yield operator and U the pulse
 @ hoff1981 araki2000
 ? Yield change against the delay of a microwave pulse, which gives pair kinetics.

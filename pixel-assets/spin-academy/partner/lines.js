@@ -276,7 +276,7 @@ A('rp_energy',{page:'rp_energy',
   ['Singlet yield (%)',(v,p)=>p.B>100,'At a field this high only T\u2080 still mixes with the singlet. The yield has saturated and will not move much further.']]});
 
 A('rp_gradient',{page:'rp_gradient',
- try:'move the central field to where the MARY curve is steepest and watch the contrast rise.',
+ try:'move the central field up to 2 mT, where the MARY curve is flat, and watch the contrast fade.',
  ok:'Real contrast across the sample: the gradient maps a slope of the MARY curve onto position.',
  start:'The yield changes by more than ten points across the sample, which is what makes the gradient visible as an image. Part of the sample sits at zero field, where the low-field effect pushes the yield the other way. Expect a sign change across the image.',
  rules:[
@@ -920,7 +920,7 @@ A('secsy',{page:'epr_pulsed',
   ['Outer cross / diagonal',(v,p,m)=>v<0.3*m['Adjacent cross / diagonal'],'The outer cross peaks are much weaker than the adjacent ones, which is the signature of nuclear flips: they move one quantum at a time.']]});
 
 A('chirp-echo',{page:'epr_pulsed',
- try:'shorten the chirp and watch the adiabaticity fall away with the echo.',
+ try:'shorten the chirp and watch how much more microwave field the same sweep needs.',
  ok:'A well-behaved chirp echo: the sweep covers the line and the refocusing stays adiabatic across it.',
  start:'A well-behaved chirp echo: the sweep covers the line and the refocusing stays adiabatic across it.',
  rules:[
@@ -1173,7 +1173,7 @@ A('deer-tikhonov',{page:'epr_dipolar',
   ['Overlap with truth',(v,p)=>Math.abs(p.r1-p.r2)<2.5*p.s,'The two distances are closer than their widths, so no regularization will separate them: the information is not in the trace.']]});
 
 A('spin-counting',{page:'epr_dipolar',
- try:'lower the labelling efficiency and watch the apparent number of spins fall with it.',
+ try:'lower the labelling efficiency and watch how many more spins it takes to explain the same depth.',
  own:1,ok:'An apparent count near three, which with this labelling and inversion is consistent with a trimer.',
  start:'An apparent count near three, which with this labelling and inversion is consistent with a trimer.',
  rules:[
@@ -1235,7 +1235,7 @@ A('hyscore',{page:'epr_hyperfine',
   ['Nuclear Larmor frequency (MHz)',(v,p)=>p.tau>800,'A long tau: expect missing sections of the ridge. HYSCORE spectra are normally recorded at several tau values and added.']]});
 
 A('matched-eseem',{page:'epr_hyperfine',
- try:'tune the drive towards the nuclear frequency and watch the matched transfer grow.',
+ try:'move the drive away from the nuclear frequency and watch the matched transfer fade.',
  ok:'The drive is close to matched, which transfers far more coherence than a hard pulse would.',
  start:'The drive is matched to the nuclear frequency, which is the condition this experiment is built around: weak pulses, long, and far more efficient than hard ones.',
  rules:[
@@ -2115,7 +2115,7 @@ A('odmr-optical-cycle',{page:'odmr',
   ['Contrast in that window (%)',v=>Math.abs(v)>30,'Contrast above thirty per cent, which is better than a nitrogen-vacancy centre at room temperature manages and points to one of the other platforms.']]});
 
 A('odmr-pl-field',{page:'odmr',
- try:'misalign the field and watch the quenching dips deepen and spread.',
+ try:'line the field up with the axis and watch the quenching dips vanish, then tilt it and watch them return and spread.',
  own:1,ok:'Two anti-crossings in the sweep, one from the excited state and one from the ground state.',
  start:'The ground-state crossing sits at twice the excited-state one, because the zero-field splittings are in that ratio. It is a quick check that the sweep is calibrated.',
  rules:[
@@ -2247,7 +2247,7 @@ A('hetcor-solution',{page:'nmr_2d',
   ['Relative S/N versus \u00b9H detection (\u03b3C/\u03b3H)^{3/2}',(v,p)=>Math.abs(p.J0-140)>40,'The delay is set for a coupling well away from the usual one-bond value.']]});
 
 A('hsqc-tocsy',{page:'nmr_2d',
- try:'lengthen the mixing time and watch magnetization leave the attached proton for its neighbours.',
+ try:'lengthen the mixing time to 140 ms and watch the magnetization come all the way back to the attached proton.',
  ok:'Most of the magnetization has moved on to the neighbour, which is what gives this experiment its reach.',
  start:'Nearly everything has moved to the neighbouring proton, so this slice reports the spin system rather than the directly bound proton.',
  rules:[
@@ -2411,7 +2411,7 @@ A('j-resonance',{page:'spin_chemistry',
   ['Expected resonance 2|J| (mT)',(v,p)=>p.Bm<v,'The sweep ends before the resonance, so the feature is outside the plot.']]});
 
 A('rydmr',{page:'spin_chemistry',
- try:'raise the microwave field and watch the effect grow until the pair reacts before it can turn.',
+ try:'raise the microwave field and watch the effect change sign once it locks the two spins together.',
  ok:'A clear resonance in the reaction yield: magnetic resonance read out by chemistry rather than by absorption.',
  start:'The Rabi frequency beats the recombination rate, so the microwave can act within the pair lifetime. That is the condition for RYDMR to work at all.',
  rules:[
@@ -2421,13 +2421,14 @@ A('rydmr',{page:'spin_chemistry',
   ['Yield without microwaves',(v,p)=>p.ke>10*p.kS,'Nearly every pair escapes, so there is little recombination left for the microwaves to change.']]});
 
 A('pulsed-rydmr',{page:'spin_chemistry',
- try:'set the pulse to turn one electron by 180 degrees and watch the effect peak.',
- ok:'A pulse close to a full inversion of one electron, which is where the yield change is largest.',
- start:'Close to a pi pulse on one electron, which converts singlet into triplet most effectively and gives the largest change in yield.',
+ try:'make the pulse twice as long, so that it turns both radicals right over, and watch most of the effect vanish.',
+ ok:'The pulse turns both radicals by an angle in between, so T₀ is only partly exchanged with the other two triplet states.',
+ start:'Close to 90 degrees, which turns T₀ completely into T₊ and T₋. Those two no longer mix with the singlet, so the yield changes most.',
  rules:[
-  ['Flip angle of one electron (\u00b0)',v=>Math.abs(v-180)<20,'Close to a pi pulse on one electron, which converts singlet into triplet most effectively and gives the largest change in yield.'],
-  ['Flip angle of one electron (\u00b0)',v=>v<45,'A small flip angle does little to the spin state. Either the field is weak or the pulse is short.'],
-  ['Flip angle of one electron (\u00b0)',v=>v>540,'Several full turns. The pulse is long compared with its own period, and during it the pair is also reacting.'],
+  ['Flip angle of one electron (°)',(v,p)=>v<540&&Math.abs(v%180-90)<20&&p.tp/1000*p.kS<=.5,'Close to 90 degrees, which turns T₀ completely into T₊ and T₋. Those two no longer mix with the singlet, so the yield changes most.'],
+  ['Flip angle of one electron (°)',v=>v<540&&v>90&&Math.min(v%180,180-v%180)<20,'Close to a half turn or a full turn of both radicals. T₀ comes back to itself and T₊ and T₋ at most trade places, so the yield hardly changes.'],
+  ['Flip angle of one electron (°)',v=>v<45,'A small flip angle does little to the spin state. Either the field is weak or the pulse is short.'],
+  ['Flip angle of one electron (°)',v=>v>540,'Several full turns. The pulse is long compared with its own period, and during it the pair is also reacting.'],
   ['Yield without pulse',(v,p)=>p.tp/1000*p.kS>0.5,'The pulse is a large fraction of the pair lifetime, so the spins are reacting while they turn and the simple flip-angle picture breaks down.']]});
 
 A('rf-magnetic-field-effect',{page:'spin_chemistry',
@@ -2685,7 +2686,7 @@ A('triplet-triplet-annihilation',{page:'spin_chemistry',
   ['Largest increase (%)',(v,p)=>typeof p.avg==='string'&&p.avg.indexOf('Single')>=0,'A single orientation shows much sharper features than a powder, including resonances where two pair levels cross. Most real films average them away.']]});
 
 A('singlet-fission',{page:'spin_chemistry',
- try:'raise the fission rate and watch the field effect on the prompt fluorescence shrink.',
+ try:'slow the fission down and watch the field effect on the prompt fluorescence shrink.',
  ok:'A field effect on fission, which is the standard evidence that the triplet pair is a spin-correlated intermediate.',
  start:'A large effect on the prompt fluorescence. Fission competes with emission, so anything that slows the spin mixing shows up as light. Fission is nearly quantitative at zero field, which is what makes these materials interesting: two triplets from one photon.',
  rules:[
@@ -2695,7 +2696,7 @@ A('singlet-fission',{page:'spin_chemistry',
   ['Change of prompt fluorescence at largest field (%)',(v,p)=>Math.abs(p.D)>50000,'A zero-field splitting this large needs a field of tesla to compete with, so the usual laboratory sweep sees only the beginning of the effect.']]});
 
 A('triplet-doublet-quenching',{page:'spin_chemistry',
- try:'raise the field and watch the quenching fall towards the spin-statistical limit.',
+ try:'cut the largest field to 50 mT and see that half of the fall is already there.',
  ok:'Quenching above the spin-statistical limit at zero field, falling as the field separates the quartet states.',
  start:'Quenching well above the spin-statistical limit, because mixing between the doublet and quartet manifolds opens channels that simple counting leaves closed. A large field effect, which is the clearest evidence that the encounter pair has a spin state worth tracking.',
  rules:[
@@ -2939,7 +2940,7 @@ A('repetitive-readout',{page:'qis_sensing',
   ['SNR after M reads',(v,p,m)=>v<2,'The accumulated signal-to-noise is still under two, so the two states are not cleanly distinguishable.']]});
 
 A('heisenberg-limit',{page:'qis_sensing',
- try:'raise the number of spins and watch the entangled advantage grow as its square root.',
+ try:'raise the number of spins past ten and watch the faster dephasing eat up the entangled advantage.',
  ok:'An entangled state is beating independent spins here, by about the square root of their number.',
  start:'An entangled state is beating independent spins here, by about the square root of their number.',
  rules:[
@@ -3123,7 +3124,7 @@ A('spin-lock-qis',{page:'qis_decoupling',
   ['T\u2081\u03c1 (\u00b5s)',(v,p)=>p.w>10*p.s,'A strong lock, which pushes the filter to high frequency: this is how the noise spectrum is mapped out, one drive strength at a time.']]});
 
 A('composite-gates',{page:'qis_decoupling',
- try:'ask for a smaller rotation and watch the composite sequence stay five times as long.',
+ try:'ask for a smaller rotation and watch the extra 720 degrees of the sequence stay the same.',
  ok:'A composite pulse that corrects amplitude errors to second order, at five times the length.',
  start:'The composite sequence turns the spin several times further than the gate itself. That extra time is what pays for the error cancellation, and it is also time for the spin to decohere. The familiar BB1 phase of about 104 degrees, which is where the first and second order amplitude errors cancel together.',
  rules:[
@@ -3153,7 +3154,7 @@ A('stirap',{page:'qis_decoupling',
   ['Lost from |2\u27e9',(v,p)=>v>0.05,'A measurable loss, so the middle state is being populated and it decays. With a strong enough coupling that loss can be made negligible however short the state\u2019s life.']]});
 
 A('grape',{page:'qis_decoupling',
- try:'widen the detuning range and watch the optimizer need a longer pulse.',
+ try:'widen the detuning range and watch the fidelity of a pulse of the same length fall.',
  ok:'An optimized pulse that holds its fidelity across the whole ensemble it was designed for.',
  start:'An optimized pulse that holds its fidelity across the whole ensemble it was designed for.',
  rules:[
@@ -3427,7 +3428,7 @@ A('phase-estimation',{page:'qis_algorithms',
   ['P(within 1/2\u1d57)',(v,p)=>p.e>0.05,'Several per cent of error per gate, and phase estimation is a deep circuit: the counting register accumulates all of it.']]});
 
 A('shor',{page:'qis_algorithms',
- try:'choose a base whose order is odd and watch the run fail even when the period is found.',
+ try:'choose base 14 for the number 15 and watch the run fail even though the period is found.',
  ok:'The order is found and the factors follow, which is the whole of the algorithm in one run.',
  start:'The order is found and the factors follow, which is the whole of the algorithm in one run.',
  rules:[
@@ -3467,7 +3468,7 @@ A('hhl',{page:'qis_algorithms',
   ['Fidelity with classical solution',v=>v<0.95,'The prepared state is not the solution, which at this size means the phase estimation inside is not resolving the eigenvalues.']]});
 
 A('hamiltonian-simulation',{page:'qis_algorithms',
- try:'halve the step and watch the first-order error fall twice as fast as the second-order one.',
+ try:'double the number of steps and watch the first-order error halve while the second-order one falls to a quarter.',
  ok:'A Trotter step small enough that both splittings are accurate, with second order clearly better.',
  start:'The symmetric splitting is substantially more accurate for the same number of steps, because its leading error term cancels.',
  rules:[
@@ -3549,7 +3550,7 @@ A('snell',{page:'optics_rays',
   ['Refraction angle (\u00b0)',(v,p)=>p.n2<p.n1,'Going from dense to rare, so the ray bends away from the normal and there is an angle beyond which it cannot leave at all.']]});
 
 A('fermat',{page:'optics_rays',
- try:'move the crossing point by hand and watch every other path take longer.',
+ try:'raise the second index and watch the crossing point move so that less of the way lies in the slow material.',
  own:1,ok:'The path that the light takes is the quickest one, and Snell\u2019s law falls out of it.',
  start:'The two invariants agree to six figures. Snell’s law is not an extra assumption here: it is what minimizing the travel time gives. The bent path beats the straight one. The straight line is shorter in distance but spends more of itself in the slow medium.',
  rules:[
@@ -3659,7 +3660,7 @@ A('seidel-aberrations',{page:'optics_rays',
   ['RMS spot radius (\u00b5m)',(v,p)=>Math.abs(p.W)>8,'A large wavefront coefficient. The primary aberrations are a low-order description, and at this size the higher orders matter too.']]});
 
 A('grin-lens',{page:'optics_rays',
- try:'set the length to a quarter pitch and watch the rod collimate from its own face.',
+ try:'make the rod a little longer than a quarter pitch and watch the focus move inside it.',
  own:1,ok:'A quarter-pitch rod: light from the front face leaves collimated, which is why these are used on fibre ends.',
  start:'The working distance is zero, so the focus sits on the end face itself. That is the quarter-pitch condition, and it is why these rods butt straight against a fibre.',
  rules:[
@@ -3701,7 +3702,7 @@ A('gaussian-beam',{page:'optics_beams',
   ['Rayleigh range (m)',(v,p)=>p.z<0.3*v,'Still inside the Rayleigh range, where the beam is close to collimated and the wavefront is nearly flat.']]});
 
 A('beam-focusing',{page:'optics_beams',
- try:'move the input waist closer to the lens and watch the focus move off the focal plane.',
+ try:'narrow the input beam to 0.2 mm and watch the focus move well behind the focal plane.',
  own:1,ok:'A tight focus about one focal length behind the lens, close to the simple estimate.',
  start:'A tight focus about one focal length behind the lens, close to the simple estimate.',
  rules:[
@@ -4065,7 +4066,7 @@ A('michelson',{page:'optics_interference',
   ['Coherence length (\u00b5m)',(v,p)=>p.dl>1,'A broad line, so the coherence length is short: white light gives fringes only within a few microns of zero path, which is what makes that position findable at all.']]});
 
 A('mach-zehnder',{page:'optics_interference',
- try:'bias the interferometer at quadrature and watch the sensitivity to the sample peak.',
+ try:'turn the bias until the two outputs are equal and watch the shot-noise error reach its smallest value.',
  own:1,ok:'Biased at quadrature, with the shot-noise limit on the index change a part in a hundred million.',
  start:'Less than a hundred-thousandth of a part per million. An interferometer measures phase, and phase is the quantity optics does best.',
  rules:[
@@ -4297,7 +4298,7 @@ A('zone-plate',{page:'optics_diffraction',
   ['Focus intensity (incident = 1)',(v,p)=>p.n<=1,'A single zone is a pinhole, not a lens: there is no focus to speak of, only a diffracted blur.']]});
 
 A('talbot',{page:'optics_diffraction',
- try:'step to half a Talbot length and watch the image reappear shifted by half a period.',
+ try:'step on to a whole Talbot length and watch the image return to its starting place.',
  own:1,ok:'Halfway along the Talbot length, where the grating reappears displaced by half a period.',
  start:'The half-Talbot plane, where the self-image returns shifted by half a period. Between these planes lie the fractional images, with two, three or more lines for every one of the grating.',
  rules:[
@@ -4877,7 +4878,7 @@ A('watershed-splitting',{page:'micro_segment',
   ['Smallest distance between peaks used',(v,p,m)=>v>1.5*m['Radius of the objects'],'The minimum distance between peaks is larger than the objects themselves, so neighbouring objects cannot each keep a peak: they will be merged by construction.']]});
 
 A('seeded-watershed',{page:'micro_segment',
- try:'raise the leak into the background and watch the cell boundaries wander outwards.',
+ try:'cut the cell channel to ten photons and watch the cell outlines dissolve into the background.',
  own:1,ok:'One piece per nucleus, with a mean overlap near nine tenths against the true cells.',
  start:'Exactly one piece per seed, which is the property that makes this the standard approach: the nuclei decide how many cells there are, and the cell channel only decides where the boundaries fall.',
  rules:[
@@ -4887,7 +4888,7 @@ A('seeded-watershed',{page:'micro_segment',
   ['Share of the field inside the cell mask (%)',(v,p)=>p.leak>50,'The cell channel leaks heavily into the background, so the mask spreads over the field: the boundaries now sit where the leak fades, not where the cells end.']]});
 
 A('pixel-classification',{page:'micro_segment',
- try:'paint only a handful of pixels and watch the classifier overfit them.',
+ try:'change the random seed and see how much the result depends on which pixels were painted.',
  own:1,ok:'The learned mask clearly beats a plain threshold on this textured background.',
  start:'The classifier beats a threshold by a wide margin, because it sees texture and scale as well as brightness. On a picture where brightness alone separates the classes it would not.',
  rules:[
@@ -6561,7 +6562,7 @@ A('compass-relaxation',{page:'mag_radical',
   ['Change of the yield with relaxation, \u0394\u03a6',(v,p)=>typeof p.w==='string'&&p.w.indexOf('only')>=0,'Only one radical is relaxing, and that is enough: coherence is a property of the pair, so either partner can destroy it.']]});
 
 A('radical-distance',{page:'mag_radical',
- try:'tune the exchange against the dipolar coupling and watch them cancel.',
+ try:'set the exchange coupling to 0.05 mT and watch the signal shrink once it no longer cancels the dipolar coupling.',
  own:1,ok:'Near the cancellation condition, where the two couplings offset each other.',
  start:'Close to the condition where exchange and dipolar couplings cancel. That cancellation is what makes a compass possible at a distance where the couplings alone would be far larger than the Earth’s field. The Earth’s field is a small fraction of the dipolar coupling, so without cancellation the singlet and triplet are split far too much for a fifty microtesla field to matter.',
  rules:[
@@ -6593,7 +6594,7 @@ A('energy-comparison',{page:'mag_effects',
   ['Magnetite chain / heat energy',v=>v<1,'Even the magnetite chain now falls below kT, so thermal buffeting would scramble it. The size of the crystal chain is not incidental: it is what makes the mechanism work.']]});
 
 A('field-ranges',{page:'mag_effects',
- try:'raise the field to ten tesla and watch the g-value mechanism take over.',
+ try:'raise the difference of the g values and watch its mechanism set in at a much lower field.',
  own:1,ok:'Several regimes at once: a low-field effect, a half-field feature and a g-value effect above.',
  start:'The g-value mechanism needs a much larger field than the hyperfine one, which is why the two show up in different experiments: millitesla for hyperfine, tesla for g values. The lifetime limit is only a few microtesla, so a pair this long-lived can respond to the Earth’s field. That limit, not the hyperfine coupling, is what sets the smallest useful field.',
  rules:[
@@ -6623,7 +6624,7 @@ A('half-field',{page:'mag_effects',
   ['Change of the yield at strong field (%)',v=>Math.abs(v)<2,'Barely any effect at strong field. With couplings this small or a lifetime this short there is nothing for the field to act on.']]});
 
 A('micelle-cage',{page:'mag_effects',
- try:'shorten the correlation time and watch relaxation stop limiting the escape.',
+ try:'shorten the correlation time to 0.01 ns and watch relaxation undo part of the effect of the field.',
  own:1,ok:'A fourfold change in escape between zero field and two hundred millitesla.',
  start:'The field more than doubles the escape yield. Micelles give the largest field effects in solution chemistry precisely because the cage holds the pair together long enough for the spins to evolve. A large effect, well beyond anything a thermodynamic argument allows. The field is not changing an energy; it is closing two of the three triplet channels back to the singlet.',
  rules:[
@@ -6877,7 +6878,7 @@ A('magnetotaxis',{page:'mag_magnetite',
   ['Mean speed along the field, simulation (\u00b5m/s)',(v,p)=>p.B===0,'With no field the net speed along any axis averages to nothing, however fast the cells swim. The experiment that shows magnetotaxis is this one with the magnet taken away.']]});
 
 A('torque-channel',{page:'mag_magnetite',
- try:'lengthen the lever arm and watch the force on the gate grow.',
+ try:'shorten the lever arm and watch the force on the gate grow.',
  own:1,ok:'A hundred and twenty piconewton-nanometres of torque: enough to bias a channel.',
  start:'More than ten kT of torque in the Earth’s field, which is the attraction of the magnetite hypothesis: it needs no coherence, no light and no quantum argument, only a crystal and a lever. The thermal fluctuation of the tether exceeds the magnetic force on the gate, so a single channel cannot report the direction. Averaging over many channels is what recovers it.',
  rules:[
@@ -7541,7 +7542,7 @@ A('spin-density-aromatic',{page:'qchem_magnetic',
   ['Sum of the spin densities',v=>Math.abs(v-1)>0.01,'The spin densities no longer sum to one, which they must for one unpaired electron. That is a diagnostic of the parameterization rather than of the molecule.']]});
 
 A('g-values',{page:'qchem_magnetic',
- try:'reduce the covalency and watch g move further from the free-electron value.',
+ try:'raise the share on the metal, which makes the bond less covalent, and watch g move further from the free-electron value.',
  own:1,ok:'Copper(II): g parallel at 2.32, well above the free-electron value.',
  start:'g lies above the free-electron value, which identifies a more than half-filled shell: a hole rather than an electron. The sign of the g shift is the first thing read from an EPR spectrum, and it fixes the electron count.',
  rules:[
@@ -8772,7 +8773,7 @@ A('two-magnets',{page:'em_magnets',
   ['Carries at this gap (kg)',(v,p,m)=>typeof m['Force without a gap (N)']==='number'&&m['Holding force (N)']<0.3*m['Force without a gap (N)'],'Most of the holding force has been lost to a small gap: a coat of paint or a sheet of paper already costs a small magnet part of its grip. That steep fall is why magnetic latches are machined flat.']]});
 
 A('two-dipoles',{page:'em_magnets',
- try:'turn one dipole sideways and watch the energy change sign.',
+ try:'turn one dipole right round and watch the energy pass zero at a right angle and change sign.',
  own:1,ok:'Two electron spins 2 nm apart: 3.3 MHz of dipolar coupling.',
  start:'Megahertz of dipolar coupling, which is exactly the regime of DEER and of spin labelling: the coupling goes as one over the cube of the distance, and measuring it gives the distance to within an angstrom or two. That is the lab’s own stock in trade. Microtesla, comparable to the Earth’s field: this is the scale of the local fields that broaden an EPR line and that drive spin relaxation in a solid.',
  rules:[
@@ -9452,7 +9453,7 @@ A('probe-loading',{page:'instr_scope',
   ['Quality factor left of that resonance',(v,p)=>v<.9*p.Q,'The probe resistance has eaten into the quality factor. A resistive load on a resonator is the one kind of loading that shows up as damping rather than as detuning.']]});
 
 A('probe-compensation',{page:'instr_scope',
- try:'turn the compensation capacitor to the value that makes the square wave square.',
+ try:'turn the compensation capacitor to 10 pF and watch the square wave lose its corners.',
  ok:'Compensated: the square wave is square and the amplitude is right at every frequency.',
  start:'Compensated: the square wave is square and the amplitude is right at every frequency.',
  rules:[
@@ -9492,7 +9493,7 @@ A('vertical-resolution',{page:'instr_scope',
   ['Steps used by the signal',v=>v<20,'Only a handful of converter steps across the whole signal. The staircase on the screen is the instrument, and no amount of averaging will smooth it without noise to dither against.']]});
 
 A('trigger-jitter',{page:'instr_scope',
- try:'trigger on the fast edge instead of the sine and watch the jitter fall.',
+ try:'trigger on the slow sine instead of the fast edge and watch the jitter grow.',
  ok:'The jitter is small against the edge, so the averaged trace is the real one.',
  start:'Averaging has taken the amplitude noise down as the square root of the sweeps. Note what it has not touched: the jitter is exactly as it was.',
  rules:[
@@ -9753,7 +9754,7 @@ A('power-combining',{page:'instr_amplifiers',
   ['Power in the resistor if one fails (W)',v=>v>50,'If one amplifier fails, the resistor takes tens of watts. Whether it survives that is worth knowing before it happens.']]});
 
 A('amplifier-recovery',{page:'instr_amplifiers',
- try:'blank the stage harder and watch the recovery time fall by a time constant for every few decibels.',
+ try:'blank the stage by fifty decibels and watch the recovery time fall to nothing.',
  ok:'The stage is back inside tolerance before the measurement window opens.',
  start:'The stage is still recovering when the window opens, so the first part of every trace has the wrong gain. It averages beautifully and it is entirely spurious. The gain is still wrong by more than a per cent when the window opens, which is a baseline artefact in every averaged trace.',
  rules:[
@@ -9984,7 +9985,7 @@ A('time-domain-gating',{page:'instr_analysers',
   ['Span needed for 10 mm resolution (GHz)',v=>v>15,'Resolving to a centimetre would need more than fifteen gigahertz of span, which is a different instrument rather than a different setting.']]});
 
 A('group-delay',{page:'instr_analysers',
- try:'shorten the pulse until it is wider than the resonator and watch it stretch.',
+ try:'shorten the pulse, so that its spectrum grows wider still than the resonator, and watch it stretch.',
  ok:'The pulse passes with its shape intact and simply arrives late.',
  start:'The pulse is wider in frequency than the device, so its edges are cut off: what comes out is longer and softer than what went in. The pulse leaves more than a fifth longer than it arrived, which changes the turning angle and the excitation bandwidth together.',
  rules:[
@@ -10156,7 +10157,7 @@ A('digitiser-settings',{page:'instr_spectrometer',
   ['Signal to noise in one shot (dB)',v=>v<0,'The signal is below the noise in a single shot, which is normal in this work but makes every setting on this page matter.']]});
 
 A('field-and-frequency',{page:'instr_spectrometer',
- try:'lock the field and the frequency together and watch the residual collapse.',
+ try:'stabilize the frequency alone, then lock the two together, and watch the residual collapse.',
  ok:'Field and frequency are both stable enough for the line being measured.',
  start:'More than ten milligauss of field drift: for an electron that is tens of kilohertz, and it is as bad as the same fraction on the source.',
  rules:[
@@ -10287,14 +10288,14 @@ A('signal-averaging',{page:'signal_noise',
   ['Signal to noise of one scan',v=>v<0.05,'The single scan is so far below the noise that thousands of them will be needed: improving one scan is worth the square of improving the count.']]});
 
 A('mains-interference',{page:'signal_noise',
- try:'set the averaging time to a whole number of mains periods and watch the hum cancel.',
+ try:'set the averaging time to 25 ms, which is not a whole number of mains periods, and watch the hum come back.',
  ok:'The hum is rejected by the averaging time and little is left at the input.',
  start:'The hum is larger than the signal before any averaging. Averaging over whole mains periods is free; finding the loop is better. Tens of microvolts of hum at the input. Most of it is usually common mode rather than induced, so look at the earthing before the shielding.',
  rules:[
   ['Signal to hum without averaging (dB)',v=>v<0,'The hum is larger than the signal before any averaging. Averaging over whole mains periods is free; finding the loop is better.'],
   ['Hum at the input (µV rms)',v=>v>50,'Tens of microvolts of hum at the input. Most of it is usually common mode rather than induced, so look at the earthing before the shielding.'],
   ['Left over from the common mode (µV rms)',v=>v>10,'What the common-mode rejection leaves is the larger part of the hum here, which points at the input stage and the balance of the source, not at the cable.'],
-  ['Hum after averaging (µV rms)',v=>v>1,'The averaging time does not divide the mains period, so the hum survives it. A time of exactly twenty milliseconds, or any multiple, costs nothing and removes it.']]});
+  ['Hum after averaging (µV rms)',v=>v>1,'The averaging time is not a whole number of mains periods, so the hum survives it. A time of exactly twenty milliseconds, or any multiple, costs nothing and removes it.']]});
 
 A('detection-limit',{page:'signal_noise',
  try:'raise the number of blanks and watch the decision threshold come down.',
@@ -10357,7 +10358,7 @@ A('field-modulation',{page:'signal_detection',
   ['Signal to noise',v=>v<3,'Under three. More modulation buys signal up to a point, and past it buys only width.']]});
 
 A('boxcar-integrator',{page:'signal_detection',
- try:'set the gate to the best width and watch the signal to noise reach its peak.',
+ try:'make the gate much narrower or much wider than the best width and watch the signal to noise fall either way.',
  ok:'The gate is close to the width that collects the most signal for the least noise.',
  start:'The gate is open for less than a ten-thousandth of the time, so almost everything the detector sees is thrown away. That is the price of looking only where the signal is.',
  rules:[
@@ -10407,7 +10408,7 @@ A('quadrature-errors',{page:'signal_detection',
   ['Correction',v=>typeof v==='string'&&v.indexOf('None')===0,'No correction is being applied, so what you see is what the hardware gives. Cycling costs time; correcting from a measurement costs nothing but care.']]});
 
 A('matched-filter',{page:'signal_detection',
- try:'match the filter to the pulse and watch the gain in signal to noise reach its maximum.',
+ try:'lengthen the pulse and watch the gain in signal to noise stay while two close pulses run together.',
  ok:'The filter matches the pulse, which is the most signal to noise obtainable.',
  start:'The filter matches the pulse, which is the most signal to noise obtainable.',
  rules:[
@@ -10640,7 +10641,7 @@ A('transmission-line',{page:'signal_filters',
   ['Echo returns after (ns)',v=>v>100,'The echo comes back a hundred nanoseconds later, so a fast edge arrives twice with a clear gap between the two.']]});
 
 A('tuned-probe',{page:'signal_filters',
- try:'tune and match until the reflection dips at the frequency you want.',
+ try:'change the tuning capacitor by one per cent and watch the reflection dip walk away from the frequency you want.',
  ok:'The probe is tuned and matched, and nearly all the power reaches the coil.',
  start:'The probe is tuned and matched, and nearly all the power reaches the coil.',
  rules:[
@@ -12520,7 +12521,7 @@ A('brownian-ratchet',{page:'stat_random',
   ['Mean progress per cycle (nm)',(v,p)=>v>0.002&&p.F===0,'Heat supplies the motion and the shape of the teeth the direction, but the energy is paid by the switching. A potential that stays on would give nothing.']]});
 
 A('stochastic-kinetics',{page:'stat_random',
- try:'raise the number of molecules to 2000 and see the scatter shrink.',
+ try:'raise the number of molecules to 2000 and see the scatter shrink relative to the mean.',
  ok:'The mean roughly follows the rate equation, and the scatter around it is clearly visible.',
  start:'Fewer than two molecules are left on average, so in most runs it is none, one or two. A smooth concentration has lost its meaning. The scatter is more than a third of the mean. Two cells that start the same would look quite different.',
  rules:[

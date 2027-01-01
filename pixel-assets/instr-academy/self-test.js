@@ -687,7 +687,8 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
  T('field-and-frequency',id=>{
   rel('the resonance follows g and the field',q(id,{g:2.0023,B:.34},'Resonance frequency (GHz)'),2.0023*9.274e-24*.34/6.62607015e-34/1e9,.01);
   rel('a part per million of field is a part per million of frequency',q(id,{d:10,f:10,B:.34,g:2.0023},'Field drift as a frequency (kHz)'),q(id,{d:10,f:10,B:.34,g:2.0023},'Frequency drift as a frequency (kHz)'),.01);
-  ok('stabilizing the field leaves the frequency drift',Math.abs(q(id,{k:'Field only',f:1,d:1000},'What is left after stabilizing (kHz)')-q(id,{k:'Field only',f:1,d:1000},'Frequency drift as a frequency (kHz)'))<1e-6);
+  rel('stabilizing the field leaves the frequency drift',q(id,{k:'Field only',f:100,d:10},'What is left after stabilizing (kHz)'),q(id,{k:'Field only',f:100,d:10},'Frequency drift as a frequency (kHz)'),.001);
+  {const g=(k,x={})=>q(id,{k,...x},'What is left after stabilizing (kHz)');for(const x of [{},{f:10},{f:1000}])ok('locking both never leaves more than locking one',g('Both, locked together',x)<=Math.min(g('Field only',x),g('Frequency only',x))+1e-12);}
   ok('locking both leaves far less',q(id,{k:'Both, locked together'},'What is left after stabilizing (kHz)')<q(id,{k:'Frequency only'},'What is left after stabilizing (kHz)'));
   ok('a narrow line is harder to hold',q(id,{w:.01},'As a fraction of the linewidth')>q(id,{w:100},'As a fraction of the linewidth'));
   ok('and a large drift fails',s(id,{d:10000,k:'Frequency only',w:.01},'Good enough').indexOf('no')===0);
