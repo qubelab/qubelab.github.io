@@ -46,7 +46,8 @@ An enzyme cuts DNA wherever its recognition sequence appears. For a random seque
 - Blocking by methylation and partial digestion are not included.
 #gel-electrophoresis
 A charged molecule is pulled through a gel and is held back by the mesh. Small molecules slip through, large ones must snake through and all move at nearly the same speed, which is why very long DNA cannot be separated on an ordinary gel. Changing the gel concentration moves the useful range.
-= μ = \frac{μ_0}{1+a\,\text{ln}(1+L/L_0)} || Mobility against length
+= μ = \frac{μ_0}{1+a\,\text{ln}(1+L_{\text{eff}}/L_0)} || Mobility against length
+= L_{\text{eff}} = L^*(1-e^{-L/L^*}) || Pieces much longer than L* all move alike; L* falls with the field and the gel concentration
 = d = μ E t || Distance travelled
 = R_f = \frac{d}{d_{\text{dye}}} || Position relative to the front
 @ ogston lermanfrisch slaterviovy sambrook

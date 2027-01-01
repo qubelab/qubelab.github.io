@@ -142,7 +142,7 @@ require('../spin-academy/academy-test.js')(__dirname,['crystals','phasing','cryo
  T('tomography-missing-wedge',()=>{const [n,per,miss,el,res,thick]=M('tomography-missing-wedge',{t:60,i:3,D:120,T:200,g:'Single axis'},'Images in the tilt series','Dose per image','Missing wedge','Elongation','Resolution from the Crowther','Thickness at the highest');
   near('Images over the tilt range',n,41,1e-9);near('Dose shared between the images',per,120/41,1e-6);
   near('A ±60° range misses a third of the directions',miss,(90-60)/90,1e-9);
-  near('Crowther: π D / N, Å',res,PI*2000/41,1e-6);near('Thickness at 60° is twice the thickness',thick,400,1e-6);
+  near('Crowther: thickness × tilt step in radians, Å',res,2000*3*PI/180,1e-6);{const [,pd,md,ed]=M('tomography-missing-wedge',{t:60,i:3,D:120,g:'Dual axis'},'Images in the tilt series','Dose per image','Missing wedge','Elongation');near('Two axes at ±60° miss a pyramid of 16 %',md,.161,.01);ok('Two axes elongate less',ed<el&&ed>1);near('Two series share the dose',pd,120/82,1e-6);}near('Thickness at 60° is twice the thickness',thick,400,1e-6);
   const a=60*PI/180;near('Elongation of Radermacher',el,Math.sqrt((a+Math.sin(a)*Math.cos(a))/(a-Math.sin(a)*Math.cos(a))),1e-6);
   const [,,,el70]=M('tomography-missing-wedge',{t:70},'Images','Dose','Missing wedge','Elongation');ok('A wider tilt range elongates less',el70<el);});
  T('subtomogram-averaging',()=>{const [,,cov]=M('subtomogram-averaging',{w:0,o:180},'Subtomograms used','Counting symmetry','Coverage of reciprocal');
