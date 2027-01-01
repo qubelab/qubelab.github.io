@@ -5,14 +5,16 @@
 
 /* Version 3 — actual member-inspired 16-bit sprites, not generic CSS avatars. */
 .portrait{height:270px;isolation:isolate}
-.portrait .sprite-art{display:block;position:relative;z-index:1;height:256px;width:auto;max-width:90%;object-fit:contain;object-position:center bottom;image-rendering:pixelated;filter:drop-shadow(6px 6px 0 rgba(22,25,58,.38));transition:transform 180ms steps(4,end);transform:translateY(6px)}
-.person-card:hover .sprite-art,.person-card:focus-within .sprite-art{transform:translateY(1px)}
-.portrait .sprite-cat{height:250px}
-.portrait:after{z-index:2}
+.portrait .sprite-art{display:block;position:relative;z-index:1;align-self:end;height:248px;width:auto;max-width:90%;object-fit:contain;object-position:center bottom;image-rendering:pixelated;filter:drop-shadow(6px 6px 0 rgba(22,25,58,.38));transition:transform 180ms steps(4,end);transform:translateY(-7px)}
+.person-card:hover .sprite-art,.person-card:focus-within .sprite-art{transform:translateY(-12px)}
+.portrait .sprite-cat{height:242px}
+.portrait:after{z-index:0}
 .portrait:before{pointer-events:none;z-index:0}
 .portrait-decoration{z-index:3}
+/* one star on each side of the character, clear of the hair on narrow cards */
+.portrait-stars{left:16px;right:16px;display:flex;justify-content:space-between}
 .game-scene .scientist-sprite{image-rendering:pixelated;transform-box:fill-box}
-@media(max-width:650px){.portrait{height:255px}.portrait .sprite-art{height:243px}.portrait .sprite-cat{height:237px}}
+@media(max-width:650px){.portrait{height:255px}.portrait .sprite-art{height:235px}.portrait .sprite-cat{height:229px}}
 @media(prefers-reduced-motion:reduce){.portrait .sprite-art{transition:none}}
 
 /* 2026 RESEARCH FOCUS / FOUR 16-BIT QUESTS */
