@@ -58,20 +58,6 @@ for (const button of document.querySelectorAll('[data-quest]')) {
   });
 }
 
-const fieldButtons = document.querySelectorAll('[data-field]');
-for (const button of fieldButtons) {
-  button.addEventListener('click', () => {
-    const on = button.dataset.field === 'on';
-    fieldButtons.forEach((item) => {
-      const active = item === button;
-      item.classList.toggle('active', active);
-      item.setAttribute('aria-pressed', String(active));
-    });
-    document.querySelector('.terminal-wrap').classList.toggle('field-on', on);
-    document.getElementById('fieldReadout').textContent = on ? 'FIELD APPLIED / ACTIVE' : 'IDLE / BASELINE';
-  });
-}
-
 const fxButton = document.querySelector('.fx-toggle');
 fxButton.addEventListener('click', () => {
   const enabled = document.body.classList.toggle('no-crt') === false;
