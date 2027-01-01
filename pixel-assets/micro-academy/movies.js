@@ -329,7 +329,7 @@ E('recovery-after-bleaching','Recovery after bleaching','','Bleach a patch and w
  const tHalf=.224*p.rad*p.rad/p.D,ts=idx(p.fr).map(f=>(f+1)*p.dt);
  const F0=1-p.depth/100,Finf=1-(p.depth/100)*(1-p.mob/100)*1-0*p.mob;
  const ideal=ts.map(t=>{const f=1-Math.exp(-Math.log(2)*t/tHalf);return F0+(p.mob/100)*(1-F0)*f;});
- const meas=ideal.map(v=>{const c=v*p.ph+15;return (c+Math.sqrt(c+4)*r.normal())/p.ph;});
+ const meas=ideal.map(v=>{const c=v*p.ph+15;return (c+Math.sqrt(c+4)*r.normal()-15)/p.ph;/* the background beside the cell is taken off */});
  /* fit the recovery: a single exponential towards a plateau */
  const fit=(()=>{let best=[1e18,0,0,0];for(let q=1;q<=120;q++){const th=tHalf*Math.pow(10,(q-60)/40),E2=ts.map(t=>1-Math.exp(-Math.log(2)*t/th)),
    mE=mean(E2),my=mean(meas);let sxy=0,sxx=0;for(let i=0;i<ts.length;i++){sxy+=(E2[i]-mE)*(meas[i]-my);sxx+=(E2[i]-mE)**2;}

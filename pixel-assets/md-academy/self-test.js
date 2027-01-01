@@ -8,6 +8,7 @@
  T('particle-mesh',()=>ok('Particle mesh error',Math.abs(metric(run('particle-mesh'),'Relative'))<5e-3));
  T('many-body',()=>near('Silicon cohesive energy (Stillinger–Weber)',metric(run('many-body'),'Diamond'),-4.336,.003));
  T('water-models',()=>near('SPC/E dipole moment',metric(run('water-models'),'Dipole'),2.351,.002));
+ T('langevin-dynamics',()=>{for(const [g,t] of [[10,.2],[10,5],[1,5]])near('Langevin spread against the exact formula',metric(run('langevin-dynamics',{g,t,N:2000}),'MSD'),1,.12);});
  T('langevin-splitting',()=>{const r=run('langevin-splitting').tables[0].rows;near('BAOAB position variance',r[0][1],1,.03);near('OBABO velocity variance',r[1][2],1,.03);});
  T('hard-spheres',()=>{const o=run('hard-spheres');near('Hard-sphere pressure',metric(o,'Pressure factor')/metric(o,'Carnahan'),1,.06);});
  T('radial-distribution',()=>near('Neighbours in the first shell',metric(run('radial-distribution'),'Neighbours'),12.8,.5));

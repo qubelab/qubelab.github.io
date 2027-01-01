@@ -13,6 +13,7 @@ require('../spin-academy/academy-test.js')(__dirname,['bonds','scf','correlation
  T('gaussian-basis',()=>{near('STO-3G at ζ = 1',M('gaussian-basis',{},'Energy (hartree)')[0],-.49698,2e-4);near('One Gaussian, −4/(3π)',M('gaussian-basis',{n:1},'Energy (hartree)')[0],-4/3/Math.PI,2e-4);});
  T('hartree-fock',()=>{const E=M('hartree-fock',{},'Total energy','Virial');near('Water, 6-31G (PySCF)',E[0],-75.984,.003);near('Virial ratio',E[1],2,.01);});
  T('basis-set-limit',()=>near('Helium limit −2.86168',M('basis-set-limit',{},'Energy with')[0],-2.86168,6e-4));
+ T('basis-set-limit',()=>near('Beryllium with the smallest set stays above its limit',M('basis-set-limit',{a:'Beryllium',n:2},'Energy with')[0],-13.711,.01));
  T('superposition-error',()=>{const [a,b]=M('superposition-error',{},'Binding, uncorrected','Binding, corrected');ok('The error looks like binding',a>b);});
  T('broken-symmetry',()=>near('Coulson–Fischer point of H₂, Å',M('broken-symmetry',{},'Coulson')[0],1.2,.03));
  T('dissociation-correlation',()=>{const [e,u,r]=M('dissociation-correlation',{},'Exact in this basis','UHF','RHF');ok('Order of the methods',e<u&&u<r);});
