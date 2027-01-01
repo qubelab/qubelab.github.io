@@ -94,7 +94,7 @@ E('edge-detection','Finding edges','','The gradient of a picture is large where 
  maps:[show('The picture',im,n,.065,{}),show('Size of the gradient',g,n,.065,{}),show('Edges found',Float64Array.from(edge),n,.065,{})]};});
 
 E('laplacian-of-gaussian','Finding spots at the right scale','','A filter shaped like a spot with a negative ring answers most strongly to spots of its own size. Sweeping the size finds how large the spots are.',
- 'r0:True radius of the spots (pixels):2.5:1:8;sig:Filter scale σ (pixels):1.8:0.5:8;ph#:Photons per spot:200:20:2000;m#:Spots:25:5:60;n#:Picture size:96:64:160;S#:Random seed:1:1:999',p=>{
+ 'r0:True radius of the spots (pixels):2.5:1:8;sig:Filter scale σ (pixels):1.8:0.5:8;ph#:Photons in the brightest pixel:200:20:2000;m#:Spots:25:5:60;n#:Picture size:96:64:160;S#:Random seed:1:1:999',p=>{
  const r=rng(p.S),n=1<<Math.round(Math.log2(p.n)),t=img(n),pos=[];
  for(let q=0;q<p.m;q++){const y=6+r()*(n-12),x=6+r()*(n-12);if(pos.some(o=>Math.hypot(o[0]-y,o[1]-x)<3*p.r0))continue;pos.push([y,x]);
   for(let i=0;i<n;i++)for(let j=0;j<n;j++){const d=Math.hypot(i-y,j-x);if(d<p.r0+5)t[i*n+j]+=Math.exp(-d*d/(2*p.r0*p.r0));}}
@@ -144,8 +144,9 @@ E('fourier-filtering','Filtering in Fourier space','','A picture can be split in
    p.kind==='Band stop on the stripes'?(Math.abs(Math.abs(fy)-1/p.sf)<.02&&Math.abs(fx)<.02?0:1):1;}
  const R=new Float64Array(n*n),I=new Float64Array(n*n);for(let i=0;i<n*n;i++){R[i]=F.re[i]*H[i];I[i]=F.im[i]*H[i];}
  const out=apply(fft2(R,I,true).re,v=>v+mean(im));
- const ref=apply(sig,v=>v+100),stripeLeft=q=>{const col=idx(n).map(i=>mean(idx(n).map(j=>q[i*n+j])));
-  let a=0;for(let i=0;i<n;i++)a+=col[i]*Math.sin(2*PI*i/p.sf);return 2*Math.abs(a)/n;};
+ /* the stripes also add an even glow of half their depth, which is not a stripe */
+ const ref=apply(sig,v=>v+100+p.ph*p.strip/200),stripeLeft=q=>{const col=idx(n).map(i=>mean(idx(n).map(j=>q[i*n+j])));
+  let a=0;for(let i=0;i<n;i++)a+=col[i]*Math.sin(2*PI*i/p.sf);return 4*Math.abs(a)/n;};
  return {metrics:[['Stripe depth put in (counts)',p.ph*p.strip/100],['Stripe left in the raw picture',stripeLeft(im)],
   ['after filtering',stripeLeft(out)],['Error against the clean picture before (RMS counts)',rms(im,ref)],['after',rms(out,ref)],
   ['Cut at (cycles per pixel)',p.cut],['Smallest detail kept (pixels)',p.kind==='Low pass'?1/p.cut:1],

@@ -1,6 +1,7 @@
 /* Run with: node pixel-assets/optics-academy/self-test.js [part of a module id] */
 'use strict';require('../spin-academy/academy-test.js')(__dirname,['rays','components','instruments','interference','fourier','beams'],'optics',({run,metric,near,ok,T})=>{
  const R=Math.PI/180;
+ T('optical-fibre',()=>{/* roots of the Bessel functions below V = 11.03: 17 */near('LP modes',metric(run('optical-fibre',{nm:300}),'Guided LP modes'),17,.1);near('LP modes, strong guide',metric(run('optical-fibre',{n2:1}),'Guided LP modes'),42,.1);});
  T('snell',()=>near('Snell',metric(run('snell'),'Refraction angle'),Math.asin(Math.sin(40*R)/1.5168)/R,.01));
  T('rainbow',()=>near('Primary bow',metric(run('rainbow'),'Bow radius'),42.0,.2));
  T('thin-lens',()=>{const o=run('thin-lens');near('Lens equation and magnification',metric(o,'Image distance')/250,-metric(o,'Magnification'),1e-3);});

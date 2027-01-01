@@ -10,7 +10,7 @@ const putSpot=(t,n,y,x,w)=>{const i=Math.floor(y),j=Math.floor(x);if(i<0||j<0||i
  const fy=y-i,fx=x-j;t[i*n+j]+=w*(1-fy)*(1-fx);t[i*n+j+1]+=w*(1-fy)*fx;t[(i+1)*n+j]+=w*fy*(1-fx);t[(i+1)*n+j+1]+=w*fy*fx;};
 
 E('spot-detection','Finding the spots','','A spot finder smooths at the size of the spot, keeps the local maxima and throws away everything below a threshold. Both ends of that rule cost something.',
- 'ph#:Photons per spot:200:20:3000;bg#:Background photons:20:0:200;m#:Spots:40:5:150;th:Threshold (% of the largest answer):25:2:80;sig:Scale of the filter (pixels):1.3:0.3:5;na:Numerical aperture:1.4:0.5:1.49;px:Pixel in the sample (nm):100:30:300;n#:Picture size:128:96:192;S#:Random seed:1:1:999',p=>{
+ 'ph#:Photons in the brightest pixel:200:20:3000;bg#:Background photons:20:0:200;m#:Spots:40:5:150;th:Threshold (% of the largest answer):25:2:80;sig:Scale of the filter (pixels):1.3:0.3:5;na:Numerical aperture:1.4:0.5:1.49;px:Pixel in the sample (nm):100:30:300;n#:Picture size:128:96:192;S#:Random seed:1:1:999',p=>{
  const r=rng(p.S),n=1<<Math.round(Math.log2(p.n)),px=p.px/1000,psf=airy(n,{na:p.na,lam:.52,px}),t=img(n),pos=[];
  for(let q=0;q<p.m;q++){const y=3+r()*(n-6),x=3+r()*(n-6);pos.push([y,x]);putSpot(t,n,y,x,1);}
  const clean=apply(convF(t,psf),v=>Math.max(0,v)),mx=peak(clean)||1,
@@ -33,16 +33,18 @@ E('spot-detection','Finding the spots','','A spot finder smooths at the size of 
  maps:[show('The picture',im,n,px,{}),show('Answer of the filter',resp,n,px,{div:true})]};});
 
 E('localisation-precision','How precisely can one molecule be placed?','','The centre of a spot can be found far better than the spot is wide. The limit falls as one over the square root of the photons collected.',
- 'ph#:Photons per molecule:500:20:20000;bg#:Background photons per pixel:5:0:100;na:Numerical aperture:1.4:0.5:1.49;px:Pixel in the sample (nm):100:30:300;rep#:Repeats:60:10:300;meth:Method=Centre of mass|Gaussian fit;S#:Random seed:1:1:999',p=>{
- const r=rng(p.S),n=32,px=p.px/1000,lam=.52,psf=airy(n,{na:p.na,lam,px}),fw=fwhmOf(psf,n)*px*1000,s0=fw/2.3548;
- const trials=idx(p.rep).map(()=>{const y=n/2+r()-.5,x=n/2+r()-.5,t=img(n);putSpot(t,n,y,x,1);
-  const c=apply(convF(t,psf),v=>Math.max(0,v)),mxx=peak(c)||1,im=camera(apply(c,v=>v/mxx*p.ph*(1)+p.bg),r,{g:1,read:2,off:100}),
-   e=apply(im,v=>Math.max(0,v-100-p.bg));
-  if(p.meth==='Centre of mass'){const [ci,cj]=centroid(e,n,Math.round(y),Math.round(x),4);return [ci-y,cj-x];}
+ 'ph#:Photons per molecule:500:20:20000;bg#:Background photons per pixel:5:0:100;na:Numerical aperture:1.4:0.5:1.49;px:Pixel in the sample (nm):100:30:300;rep#:Repeats:60:10:300;meth:Method=Gaussian fit|Centre of mass;S#:Random seed:1:1:999',p=>{
+ const r=rng(p.S),n=32,px=p.px/1000,lam=.52,fw=fwhmOf(airy(256,{na:p.na,lam,px:.01}),256)*10,s0=fw/2.3548;/* width of the optical spot, before the pixels */
+ const sf=Math.sqrt(s0*s0+p.px**2/12),trials=idx(p.rep).map(()=>{const y=n/2+r()-.5,x=n/2+r()-.5;
+  /* the Airy pattern at its true place, averaged over each pixel */const c=img(n);for(let i=0;i<n;i++)for(let j=0;j<n;j++){let q=0;for(const a of [-1,0,1])for(const b of [-1,0,1]){const v=2*PI*p.na/lam*px*Math.hypot(i+a/3-y,j+b/3-x);q+=v<1e-6?1:(2*QSeq.opt.J1(v)/v)**2;}c[i*n+j]=q/9;}
+  const tot=sum(c)||1,im=camera(apply(c,v=>v/tot*p.ph+p.bg),r,{g:1,read:2,off:100}),
+   e=apply(im,v=>v-100-p.bg);
+  if(p.meth==='Centre of mass'){/* over a window of about two standard widths */const w=clamp(Math.round(2*s0/p.px),1,8),i0=Math.round(y),j0=Math.round(x);let s=0,si=0,sj=0;for(let u=-w;u<=w;u++)for(let v=-w;v<=w;v++){const q=at(e,n,i0+u,j0+v);s+=q;si+=q*u;sj+=q*v;}
+   const lim=v=>s>0?clamp(v/s,-w,w):0;return [i0+lim(si)-y,j0+lim(sj)-x];}
   /* a least squares fit of a Gaussian of known width, solved on a small grid of offsets */
-  const cost=(yy,xx)=>{let num=0,den=0;for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const g=Math.exp(-(((Math.round(y)+i-yy)**2+(Math.round(x)+j-xx)**2)*px*px*1e6)/(2*s0*s0));
+  const cost=(yy,xx)=>{let num=0,den=0;for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const g=Math.exp(-(((Math.round(y)+i-yy)**2+(Math.round(x)+j-xx)**2)*px*px*1e6)/(2*sf*sf));
     num+=g*at(e,n,Math.round(y)+i,Math.round(x)+j);den+=g*g;}
-   const A=num/(den||1);let err=0;for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const g=Math.exp(-(((Math.round(y)+i-yy)**2+(Math.round(x)+j-xx)**2)*px*px*1e6)/(2*s0*s0));
+   const A=num/(den||1);let err=0;for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const g=Math.exp(-(((Math.round(y)+i-yy)**2+(Math.round(x)+j-xx)**2)*px*px*1e6)/(2*sf*sf));
     err+=(at(e,n,Math.round(y)+i,Math.round(x)+j)-A*g)**2;}
    return err;};
   /* a coarse search over offsets, then a finer one around the best, so the grid itself does not set the limit */
@@ -60,7 +62,7 @@ E('localisation-precision','How precisely can one molecule be placed?','','The c
   ['Precision expected including background (nm)',thom],
   ['Improvement over the spot width',fw/errNm],['Pixel in the sample (nm)',p.px],
   ['Repeats',p.rep]],
- note:'The centre of a spot made of N photons can be found to about the width of the spot divided by the square root of N, with two corrections: the pixel adds its own size squared over twelve to the effective width, and background light adds a variance that falls as the square of the photon count, so it dominates at low signal. This is the Thompson formula, and it is the whole basis of single molecule localisation microscopy: a hundred photons give a precision of about ten nanometres and a few thousand about two, from a spot two hundred and fifty nanometres wide.',
+ note:'The centre of a spot made of N photons can be found to about the width of the spot divided by the square root of N, with two corrections: the pixel adds its own size squared over twelve to the effective width, and background light adds a variance that falls as the square of the photon count, so it dominates at low signal. This is the Thompson formula, and it is the whole basis of single molecule localisation microscopy: a hundred photons give a precision of about ten nanometres and a few thousand about two, from a spot two hundred and fifty nanometres wide. A simple least squares fit, as here, comes out a little worse than the formula, because the spot is not a true Gaussian and bright pixels are noisier.',
  plots:[plot('Precision against photons','Photons collected','Precision (nm)',(()=>{const ns=[50,100,200,500,1000,2000,5000,10000];
    return [['Expected including background',ns,ns.map(q=>{const t2=Math.sqrt(sa2/q+8*PI*sa2*sa2*(p.bg+4)/(a*a*q*q));return t2;})],
     ['Photon noise alone',ns,ns.map(q=>Math.sqrt(sa2/q))],['Measured here',[p.ph],[errNm],'dots'],['Width of the spot',[ns[0],ns.at(-1)],[fw,fw],'dash']];})(),{}),

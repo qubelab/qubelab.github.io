@@ -223,7 +223,7 @@ E('ratio-imaging','Ratios between two channels','','A ratio cancels the thicknes
  maps:[show('Channel one',A,n,.065,{}),show('Channel two',B2,n,.065,{})]};});
 
 E('colocalisation','Measuring colocalisation','','Two stains may sit in the same places or merely in the same cell. Correlation and overlap measure different things, and both need a control for chance.',
- 'frac:Share of channel one that truly shares a place (%):60:0:100;m#:Spots per channel:60:10:200;ph#:Photons per spot:300:20:2000;na:Numerical aperture:1.4:0.5:1.49;px:Pixel in the sample (nm):65:20:200;n#:Picture size:128:64:160;S#:Random seed:1:1:999',p=>{
+ 'frac:Share of channel one that truly shares a place (%):60:0:100;m#:Spots per channel:60:10:200;ph#:Photons in the brightest pixel:300:20:2000;na:Numerical aperture:1.4:0.5:1.49;px:Pixel in the sample (nm):65:20:200;n#:Picture size:128:64:160;S#:Random seed:1:1:999',p=>{
  const r=rng(p.S),n=1<<Math.round(Math.log2(p.n)),px=p.px/1000,psf=airy(n,{na:p.na,lam:.52,px}),tA=img(n),tB=img(n);
  const posA=[],posB=[];
  for(let q=0;q<p.m;q++){const y=4+r()*(n-8),x=4+r()*(n-8);posA.push([y,x]);
@@ -269,7 +269,7 @@ E('colocalisation','Measuring colocalisation','','Two stains may sit in the same
  maps:[show('Channel one',A,n,px,{}),show('Channel two',B,n,px,{})]};});
 
 E('colocalisation-pitfalls','What colocalisation cannot tell you','','At the resolution of a light microscope, two molecules in the same spot may be two hundred nanometres apart. Crowding alone produces overlap.',
- 'dens:Spots per square micrometre:4:0.2:30;dist:True distance between the partners (nm):0:0:600;na:Numerical aperture:1.4:0.5:1.49;px:Pixel in the sample (nm):65:20:200;ph#:Photons per spot:300:20:2000;n#:Picture size:128:64:160;S#:Random seed:1:1:999',p=>{
+ 'dens:Spots per square micrometre:4:0.2:30;dist:True distance between the partners (nm):0:0:600;na:Numerical aperture:1.4:0.5:1.49;px:Pixel in the sample (nm):65:20:200;ph#:Photons in the brightest pixel:300:20:2000;n#:Picture size:128:64:160;S#:Random seed:1:1:999',p=>{
  const r=rng(p.S),n=1<<Math.round(Math.log2(p.n)),px=p.px/1000,psf=airy(n,{na:p.na,lam:.52,px}),fw=fwhmOf(psf,n)*px,
   area=(n*px)**2,m=Math.max(2,Math.round(p.dens*area));
  const put=(t,[y,x])=>{const i=Math.floor(clamp(y,0,n-2)),j=Math.floor(clamp(x,0,n-2)),fy=y-i,fx=x-j;
@@ -403,13 +403,14 @@ E('replicates-and-statistics','What counts as a repeat','','A thousand cells fro
   seDays=Math.sqrt(vari(A.dayVals)/A.dayVals.length+vari(B.dayVals)/B.dayVals.length);
  const diff=100*(mean(B.all)/mean(A.all)-1);
  /* how often a difference is declared when there is none, at the five per cent level */
- const falseRate=(level)=>{let bad=0;const R=60;for(let q=0;q<R;q++){const X=run(1),Y=run(1);
-  const t=level==='cells'?tOf(X.all,Y.all):tOf(X.dayVals,Y.dayVals);if(Math.abs(t)>1.96)bad++;}return 100*bad/R;};
+ const T5=[4.303,2.776,2.447,2.306,2.228,2.179,2.145,2.12,2.101,2.086,2.074]/* limits of the t test for two groups of 2 to 12 days */;
+ const falseRate=(level)=>{if(level==='days'&&p.days<2)return 'needs two days or more';let bad=0;const R=60;for(let q=0;q<R;q++){const X=run(1),Y=run(1);
+  const t=level==='cells'?tOf(X.all,Y.all):tOf(X.dayVals,Y.dayVals);if(Math.abs(t)>(level==='cells'?1.96:T5[p.days-2]))bad++;}return 100*bad/R;};
  return {metrics:[['Cells measured in each group',A.all.length],['Days',p.days],['True difference (%)',p.eff],
   ['Measured difference (%)',diff],
-  ['Error bar from the cells (%)',100*seCells/mean(A.all)],['Error bar from the days (%)',100*seDays/mean(A.dayVals)],
-  ['Ratio of the two error bars',seCells?seDays/seCells:NaN],
-  ['t value counting cells as repeats',tCells],['t value counting days as repeats',tDays],
+  ['Error bar from the cells (%)',100*seCells/mean(A.all)],['Error bar from the days (%)',p.days>1?100*seDays/mean(A.dayVals):'needs two days or more'],
+  ['Ratio of the two error bars',seCells&&p.days>1?seDays/seCells:'–'],
+  ['t value counting cells as repeats',tCells],['t value counting days as repeats',p.days>1?tDays:'needs two days or more'],
   ['False differences found when there is none, counting cells (%)',falseRate('cells')],
   ['counting days (%)',falseRate('days')]],
  note:'Cells in the same dish share their medium, their passage and their day, so they are not independent; the dish, or better the day, is the unit that was really repeated. Counting cells shrinks the error bar by the square root of their number and reports differences that will not appear again, which is the commonest statistical fault in imaging papers. The remedy is simple: average within each dish, then work with those averages, show them as points over the bar, and say in the legend how many independent experiments they come from.',

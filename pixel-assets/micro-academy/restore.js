@@ -12,17 +12,17 @@ const bestRow=(a,n)=>{let bi=0,bv=-1;for(let i=0;i<n;i++){let t=0;for(let j=0;j<
 E('the-point-spread-function','The spot a point becomes','','A single molecule is smaller than the wavelength, so its picture is the point spread function of the microscope: an Airy pattern in the focal plane and an hourglass along the axis.',
  'na:Numerical aperture:1.4:0.3:1.49;lam:Wavelength (nm):520:380:750;ni:Refractive index of the medium:1.518:1:1.6;px:Pixel in the sample (nm):40:10:150;z:Defocus (µm):0:0:2;n#:Picture size:128:64:192',p=>{
  const n=1<<Math.round(Math.log2(p.n)),lam=p.lam/1000,px=p.px/1000,na=Math.min(p.na,p.ni-.01);
- const psf=airy(n,{na,lam,px,z:0}),psz=airy(n,{na,lam,px,z:p.z});
+ const psf=airy(n,{na,lam,px,raw:true}),psz=airy(n,{na,lam,px,z:p.z,ni:p.ni,raw:true});
  const fw=fwhmOf(psf,n)*px*1000,fwz=fwhmOf(psz,n)*px*1000;
  const air=.61*lam/na*1000,abbe=lam/(2*na)*1000,ax=2*p.ni*lam/(na*na)*1000;
- const pk0=peak(psf),c=(n-1)/2,prof=idx(n).map(j=>psf[Math.round(c)*n+j]/pk0),xs=idx(n).map(j=>(j-c)*px*1000);
+ const pk0=peak(psf),c=n>>1,prof=idx(n).map(j=>psf[Math.round(c)*n+j]/pk0),xs=idx(n).map(j=>(j-c)*px*1000);
  const ring=(()=>{let s=0,t=0;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const rr=Math.hypot(i-c,j-c)*px;if(rr<air/1000)s+=psf[i*n+j];t+=psf[i*n+j];}return s/t;})();
  /* light along the axis: the same pattern defocused step by step */
- const zs=lin(-1.5,1.5,31),axial=zs.map(q=>{const a=airy(n,{na,lam,px,z:Math.abs(q)});return a[Math.round(c)*n+Math.round(c)];}),am=peak(axial);
+ const zs=lin(-1.5,1.5,121),axial=zs.map(q=>{const u=PI*na*na*q/(2*p.ni*lam);return Math.abs(u)<1e-9?1:(Math.sin(u)/u)**2;}),am=1;
  return {metrics:[['First dark ring of Airy, 0.61λ/NA (nm)',air],['Width of the spot at half height (nm)',fw],
   ['Resolution limit of Abbe, λ/2NA (nm)',abbe],['Centre to first dark point along the axis, 2nλ/NA² (nm)',ax],
   ['Share of the light inside the first dark ring (%)',100*ring],
-  ['Width at this defocus (nm)',fwz],['Peak brightness left at this defocus (%)',100*psz[Math.round(c)*n+Math.round(c)]/psf[Math.round(c)*n+Math.round(c)]],
+  ['Width at this defocus (nm)',psz[Math.round(c)*n+Math.round(c)]<Math.max(.1,.9*peak(psz))?'no single spot any more: rings':fwz],['Peak brightness left at this defocus (%)',100*psz[Math.round(c)*n+Math.round(c)]/psf[Math.round(c)*n+Math.round(c)]],
   ['Highest spatial frequency passed (per µm)',cut(na,lam)]],
  note:'The point spread function is the squared Fourier transform of the pupil, which for a round lens is the Airy pattern: a bright disc holding about 84 per cent of the light, surrounded by faint rings. Its width at half height is close to half the wavelength divided by the numerical aperture, while along the axis the spot is two to three times longer than it is wide. Every widefield picture is the object convolved with this shape, which is why restoration needs it and why it must be measured, not assumed.',
  plots:[plot('Through the middle of the spot','Position (nm)','Brightness',[['In focus',xs,prof],['Defocused',xs,idx(n).map(j=>psz[Math.round(c)*n+j]/peak(psf))],['Half height',[xs[0],xs.at(-1)],[.5,.5],'dash']],{}),
@@ -30,7 +30,7 @@ E('the-point-spread-function','The spot a point becomes','','A single molecule i
  maps:[show('The spot in focus',apply(psf,v=>v/pk0),n,px,{gain:.45}),show('The spot out of focus',apply(psz,v=>v/pk0),n,px,{gain:.45})]};});
 
 E('psf-from-beads','Measuring the blur from beads','','Small beads stand in for points. Averaging many of them, each shifted to the same centre, gives a point spread function clean enough to deconvolve with.',
- 'm#:Beads in the field:12:1:40;ph#:Photons per bead:250:30:8000;dia:Bead diameter (nm):100:20:500;na:Numerical aperture:1.4:0.3:1.49;px:Pixel in the sample (nm):65:20:150;n#:Picture size:128:64:192;S#:Random seed:1:1:999',p=>{
+ 'm#:Beads in the field:12:1:40;ph#:Photons in the brightest pixel:250:30:8000;dia:Bead diameter (nm):100:20:500;na:Numerical aperture:1.4:0.3:1.49;px:Pixel in the sample (nm):65:20:150;n#:Picture size:128:64:192;S#:Random seed:1:1:999',p=>{
  const r=rng(p.S),n=1<<Math.round(Math.log2(p.n)),px=p.px/1000,lam=.52,psf=airy(n,{na:p.na,lam,px});
  const t=img(n),pos=[];let tries=0;
  while(pos.length<p.m&&tries++<500){const y=10+r()*(n-20),x=10+r()*(n-20);if(pos.some(o=>Math.hypot(o[0]-y,o[1]-x)<14))continue;pos.push([y,x]);}
@@ -154,7 +154,7 @@ E('richardson-lucy','Richardson–Lucy, step by step','','This method asks which
  return {metrics:[['Iterations used',p.it],['Error of the blurred picture (RMS counts)',rms(e,ref)],['after this many iterations',rms(out,ref)],
   ['Iterations with the smallest error',best],['Smallest error reached',Math.min(...sweep.map(q=>q[0]))],
   ['Total counts before',totalBefore],['after',totalAfter],['in the object',totalTrue],
-  ['Most negative value',low(out)],['Roughness inside a smooth object (%)',100*speck(out)],['in the blurred picture (%)',100*speck(e)],['in the object itself (%)',100*speck(truth)]],
+  ['Lowest value',low(out)],['Roughness inside a smooth object (%)',100*speck(out)],['in the blurred picture (%)',100*speck(e)],['in the object itself (%)',100*speck(truth)]],
  note:'Each step compares the current guess, blurred, with the measured picture and multiplies the guess by the blurred ratio of the two. Because every factor is positive the answer can never go negative, and the total number of counts is preserved exactly. Early iterations sharpen, late ones start to fit the noise, breaking smooth areas into bright speckles, so the number of iterations acts as the regularisation. In practice it is chosen by eye or stopped when the change between steps falls below the noise.',
  plots:[plot('Error against iterations','Iterations','Value',[['Error against the object (RMS counts)',its,sweep.map(q=>q[0])],['Roughness inside a smooth object (%)',its,fits.map(f=>100*speck(f))],['Used here',[p.it,p.it],[0,peak(sweep.map(q=>q[0]))],'dash']],{}),
   plot('A line through the picture','Pixel','Counts',(()=>{const rw=bestRow(ref,n);return [['Blurred',idx(n),idx(n).map(j=>e[rw*n+j])],['Restored',idx(n),idx(n).map(j=>out[rw*n+j])],['Object',idx(n),idx(n).map(j=>ref[rw*n+j]),'dash']];})(),{})],
@@ -263,7 +263,7 @@ E('learned-denoising','A denoiser trained on the data','','A small model can lea
  maps:[show('Noisy picture',C,n,.065,{}),show('After the learned filter',pred,n,.065,{}),showPix('The weights the model learned',K,2*w+1,{div:true})]};});
 
 E('resolution-after-deconvolution','How much resolution is really gained','','Deconvolution sharpens, but the information it uses must be in the data. Two close beads separate only if enough photons were collected.',
- 'd:Distance of the two beads (nm):180:60:600;ph#:Photons per bead:1000:50:20000;it#:Iterations:30:1:40;na:Numerical aperture:1.4:0.5:1.49;px:Pixel in the sample (nm):40:15:100;n#:Picture size:96:64:128;S#:Random seed:1:1:999',p=>{
+ 'd:Distance of the two beads (nm):180:60:600;ph#:Photons in the brightest pixel:1000:50:20000;it#:Iterations:30:1:40;na:Numerical aperture:1.4:0.5:1.49;px:Pixel in the sample (nm):40:15:100;n#:Picture size:96:64:128;S#:Random seed:1:1:999',p=>{
  const r=rng(p.S),n=1<<Math.round(Math.log2(p.n)),px=p.px/1000,lam=.52,psf=airy(n,{na:p.na,lam,px}),fc=cut(p.na,lam);
  const c=(n-1)/2,hd=p.d/1000/px/2,t=img(n);
  const put=(y,x)=>{const i=Math.floor(y),j=Math.floor(x),fy=y-i,fx=x-j;t[i*n+j]+=(1-fy)*(1-fx);t[i*n+j+1]+=(1-fy)*fx;t[(i+1)*n+j]+=fy*(1-fx);t[(i+1)*n+j+1]+=fy*fx;};
@@ -282,7 +282,7 @@ E('resolution-after-deconvolution','How much resolution is really gained','','De
   ['Dip in the raw picture (%)',100*dipOf(e)],['after deconvolution (%)',100*dipOf(out)],
   ['Smallest distance with a 26 % dip, raw (nm)',Number.isFinite(firstAbove(0,.26))?firstAbove(0,.26):'none of the distances tried'],
   ['after deconvolution (nm)',Number.isFinite(firstAbove(1,.26))?firstAbove(1,.26):'none of the distances tried'],
-  ['Gain in resolution',Number.isFinite(firstAbove(0,.26))&&Number.isFinite(firstAbove(1,.26))?firstAbove(0,.26)/firstAbove(1,.26):'cannot be worked out here'],['Photons per bead',p.ph]],
+  ['Gain in resolution',Number.isFinite(firstAbove(0,.26))&&Number.isFinite(firstAbove(1,.26))?firstAbove(0,.26)/firstAbove(1,.26):'cannot be worked out here'],['Photons in the brightest pixel',p.ph]],
  note:'Deconvolution lifts the frequencies the lens passed weakly, which does improve the separation of close objects, typically by a factor between one and a half and two when the photon count is high. It can never recover anything beyond the cut-off, so the gain depends entirely on signal to noise: with few photons the high frequencies are buried in noise and no method can bring them back. Claims of resolution should therefore always be accompanied by the photon count and a measurement such as the Fourier ring correlation, not by the width of a sharpened line profile.',
  plots:[plot('Dip against distance','Distance of the beads (nm)','Dip between the peaks (%)',[['Raw',ds,sweep.map(q=>100*q[0])],['After deconvolution',ds,sweep.map(q=>100*q[1])],['26 %',[ds[0],ds.at(-1)],[26,26],'dash']],{}),
   plot('Through the two beads','Pixel','Counts',[['Raw',idx(n),idx(n).map(j=>e[Math.round(c)*n+j])],['After deconvolution',idx(n),idx(n).map(j=>out[Math.round(c)*n+j])]],{})],

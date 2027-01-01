@@ -51,7 +51,7 @@ require('../spin-academy/academy-test.js')(__dirname,['pixels','filters','restor
   ok('the two exposures joined measure the brightest cell',abs(q(id,{},'two exposures joined (%)'))<8);
   ok('and the faintest one',abs(q(id,{},'Faintest cell, error of the brightness, long (%)'))<20);
   ok('a wider spread of brightness needs more range',q(id,{ratio:300},'Range needed (brightest over faintest)')>q(id,{ratio:20},'Range needed (brightest over faintest)'));});
- T('photobleaching',id=>{rel('the rate is recovered from the curve',q(id,{},'Rate found from the curve'),q(id,{},'Bleaching rate put in (per frame)'),.2);
+ T('photobleaching',id=>{for(const rise of [-60,150])ok('a real change comes back '+rise,abs(q(id,{rise,ph:2000},'after correcting for bleaching (%)')-rise)<12);rel('the rate is recovered from the curve',q(id,{},'Rate found from the reference region'),q(id,{},'Bleaching rate put in (per frame)'),.2);
   ok('the raw trend is wrong and the corrected one is right',abs(q(id,{},'after correcting for bleaching (%)')-q(id,{},'True change (%)'))<abs(q(id,{},'Signal change measured, raw (%)')-q(id,{},'True change (%)')));
   ok('the last frame has lost most of its photons',q(id,{},'Photons left in the last frame (%)')<60);});
 
@@ -101,7 +101,7 @@ require('../spin-academy/academy-test.js')(__dirname,['pixels','filters','restor
   ok('a black point above the background clips pixels to black',q(id,{lo:60},'Pixels shown as pure black (%)')>q(id,{lo:0},'Pixels shown as pure black (%)'));});
 
  // ---- blur and restoration
- T('the-point-spread-function',id=>{rel('the core holds 84 per cent of the light',q(id,{},'Share of the light inside the first dark ring (%)'),83.8,.04);
+ T('the-point-spread-function',id=>{rel('sinc² along the axis',q(id,{z:.5},'Peak brightness left at this defocus (%)'),100*(Math.sin(Math.PI*.5/.8055)/(Math.PI*.5/.8055))**2,.02);ok('dark at 2nλ/NA²',q(id,{z:.8055},'Peak brightness left at this defocus (%)')<.1);rel('the core holds 84 per cent of the light',q(id,{},'Share of the light inside the first dark ring (%)'),83.8,.04);
   rel('the first dark ring is at 0.61λ/NA',q(id,{},'First dark ring of Airy, 0.61λ/NA (nm)'),.61*520/1.4,.02);
   ok('a lower aperture gives a wider spot',q(id,{na:.7},'Width of the spot at half height (nm)')>1.5*q(id,{na:1.4},'Width of the spot at half height (nm)'));
   ok('defocus widens the spot and lowers its peak',q(id,{z:1},'Peak brightness left at this defocus (%)')<100);});
@@ -121,7 +121,7 @@ require('../spin-academy/academy-test.js')(__dirname,['pixels','filters','restor
   ok('the filter raises the gradient of the picture',qi(id,{},'after',1)>q(id,{},'Mean gradient before'));});
  T('richardson-lucy',id=>{ok('the restoration improves on the blurred picture',q(id,{},'after this many iterations')<q(id,{},'Error of the blurred picture (RMS counts)'));
   rel('the total number of counts is conserved',qi(id,{},'after',1),q(id,{},'Total counts before'),1e-6);
-  ok('brightness never goes negative',q(id,{},'Most negative value')>=0);
+  ok('brightness never goes negative',q(id,{},'Lowest value')>=0);
   ok('more iterations make a smooth object rougher',q(id,{it:60},'Roughness inside a smooth object (%)')>q(id,{it:5},'Roughness inside a smooth object (%)'));});
  T('wrong-psf',id=>{rel('the best assumed width is the true one',q(id,{},'Best assumed width over true, by error'),1,.15);
   ok('a wrong width costs a great deal',q(id,{ratio:1.3},'Error added by the wrong blur (%)')>20);
@@ -239,7 +239,7 @@ require('../spin-academy/academy-test.js')(__dirname,['pixels','filters','restor
   rel('and the large ones',q(id,{},'Large density after the correction'),qi(id,{},'true',1),.15);
   rel('the over-counting is (t+d_large)/(t+d_small)',q(id,{},'Density of the large objects, counted')/q(id,{},'Density of the small objects, counted'),q(id,{},'Chance of a large object appearing, over a small one'),.12);
   ok('counting objects rather than profiles removes the bias',abs(q(id,{frame:'Paired sections'},'Share counted that are large (%)')-50)<abs(q(id,{frame:'Count every profile'},'Share counted that are large (%)')-50));});
- T('replicates-and-statistics',id=>{ok('counting cells shrinks the error bar',q(id,{},'Error bar from the cells (%)')<q(id,{},'Error bar from the days (%)'));
+ T('replicates-and-statistics',id=>{for(const days of [3,8])ok('days with the t limit: about five per cent, '+days,q(id,{eff:0,days,cells:20},'counting days (%)')<=15);ok('one day gives no test',typeof run(id,{days:1}).metrics.find(v=>v[0]==='counting days (%)')[1]==='string');ok('counting cells shrinks the error bar',q(id,{},'Error bar from the cells (%)')<q(id,{},'Error bar from the days (%)'));
   ok('and declares differences that are not there',q(id,{eff:0},'False differences found when there is none, counting cells (%)')>3*q(id,{eff:0},'counting days (%)'));
   ok('counting days keeps the false rate near five per cent',q(id,{eff:0},'counting days (%)')<30);
   ok('the t value is far larger when cells are counted as repeats',abs(q(id,{},'t value counting cells as repeats'))>abs(q(id,{},'t value counting days as repeats')));});
@@ -249,7 +249,7 @@ require('../spin-academy/academy-test.js')(__dirname,['pixels','filters','restor
   ok('a low threshold fills the list with noise',q(id,{th:2},'Correct share of what was found (%)')<q(id,{},'Correct share of what was found (%)'));
   ok('a high threshold loses the faint ones',q(id,{th:70},'Found share of the real spots (%)')<=q(id,{},'Found share of the real spots (%)'));
   rel('the signal to noise of one spot follows the photons',q(id,{},'Signal to noise of one spot'),300/Math.sqrt(300+20+4),.25);});
- T('localisation-precision',id=>{rel('the precision follows the Thompson formula',q(id,{},'Precision measured (nm)'),q(id,{},'Precision expected including background (nm)'),.5);
+ T('localisation-precision',id=>{for(const ph of [300,3000])rel('a fit reaches the formula, '+ph,q(id,{meth:'Gaussian fit',ph,rep:300},'Precision measured (nm)'),q(id,{ph},'Precision expected including background (nm)'),.25);rel('the precision follows the Thompson formula',q(id,{},'Precision measured (nm)'),q(id,{},'Precision expected including background (nm)'),.5);
   ok('four times the photons halves the error',q(id,{ph:2000},'Precision measured (nm)')<.75*q(id,{ph:500},'Precision measured (nm)'));
   ok('the centre is found far better than the spot is wide',q(id,{},'Improvement over the spot width')>4);
   ok('a fit does at least as well as the centre of mass',q(id,{meth:'Gaussian fit'},'Precision measured (nm)')<1.5*q(id,{meth:'Centre of mass'},'Precision measured (nm)'));});
@@ -298,8 +298,8 @@ require('../spin-academy/academy-test.js')(__dirname,['pixels','filters','restor
   rel('the axial width is 1.77nλ/NA²',q(id,{},'Spot width along the axis (nm)'),1.77*1.33*520/(1.2*1.2),.02);
   ok('a coarse step under-samples the axial spot',q(id,{dz:1200},'Points across the axial spot')<2);
   ok('the voxel is not a cube',abs(q(id,{},'Voxel, is it a cube?')-1)>.5);});
- T('axial-resolution',id=>{ok('the axial limit is several times the lateral one',q(id,{},'Ratio of the two')>2);
-  ok('the same pair is resolved across but not along',q(id,{dir:'Side by side'},'Contrast of the dip between them')>q(id,{dir:'Along the axis'},'Contrast of the dip between them'));
+ T('axial-resolution',id=>{ok('600 nm along the axis stays one blob, whatever the step',[50,150,300].every(dz=>q(id,{dz},'Separated at a dip of 0.26?')===0)&&q(id,{sep:600,dir:'Side by side'},'Separated at a dip of 0.26?')===1);ok('the axial limit is several times the lateral one',q(id,{},'Ratio of the two')>2);
+  ok('the same pair is resolved across but not along',q(id,{dir:'Side by side'},'Depth of the dip between them')>q(id,{dir:'Along the axis'},'Depth of the dip between them'));
   rel('the depth of field is nλ/NA²',q(id,{},'Depth of field, nλ/NA² (nm)'),1.33*520/(1.2*1.2),.02);
   ok('a wide separation is resolved in both directions',q(id,{sep:3000,dir:'Side by side'},'Separated at a dip of 0.26?')>0&&q(id,{sep:3000,dir:'Along the axis'},'Separated at a dip of 0.26?')>0);});
  T('out-of-focus-light',id=>{ok('the pinhole keeps the light of the plane in focus',q(id,{mode:'Confocal'},'Share of the brightness that is the object itself (%)')>q(id,{mode:'Widefield'},'Share of the brightness that is the object itself (%)'));
