@@ -11,6 +11,8 @@ function lj(o){const M=o.n||3,N=4*M**3,L=(N/o.rho)**(1/3),rc=Math.min(o.rc||2.5,
  // stochastic velocity rescaling (Bussi, Donadio, Parrinello)
  S.csvr=(T,tau,dt=S.dt)=>{const K=S.ke(),Kt=S.dof*T/2,c=Math.exp(-dt/tau),g=r.normal();let s=g*g;/* sum of dof−1 squared normals */s+=gam((S.dof-1)/2,r)*2;const a2=c+Kt/(S.dof*K)*(1-c)*s+2*g*Math.sqrt(c*(1-c)*Kt/(S.dof*K)),a=Math.sqrt(Math.max(0,a2));for(let i=0;i<3*N;i++)v[i]*=a;};
  S.equil=(T,n)=>{for(let i=0;i<n;i++){S.step();if(i<n*.4){if(i%5===0)S.scale(T);}else S.csvr(T,.1);}S.noDrift();};
+ // a dense liquid: melt the starting lattice first, because close to freezing it would survive as a crystal
+ S.liquid=(T,n)=>{if(N/S.V>.84)S.equil(Math.max(3.5,T),400);S.equil(T,n);};
  // pair-distance histogram
  S.rdf=(h,rm)=>{const L=S.L,H=L/2,nb=h.length;for(let i=0;i<3*N-3;i+=3)for(let j=i+3;j<3*N;j+=3){let p=x[i]-x[j],q=x[i+1]-x[j+1],s=x[i+2]-x[j+2];p-=L*Math.round(p/L);q-=L*Math.round(q/L);s-=L*Math.round(s/L);const d=Math.sqrt(p*p+q*q+s*s);if(d<rm)h[Math.floor(d/rm*nb)]+=2;}};S.gr=(h,rm,m)=>{const nb=h.length,dr=rm/nb;return Array.from(h,(c,i)=>c/(m*N*(N/S.L**3)*4/3*Math.PI*(((i+1)*dr)**3-(i*dr)**3)));};
  S.force();return S;}

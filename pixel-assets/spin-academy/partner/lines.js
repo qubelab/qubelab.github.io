@@ -14597,7 +14597,7 @@ M('radial-distribution',{page:'md_liquids',
   ['Height of the first peak',v=>v>3,'The first shell is very sharp. The liquid is close to freezing or colder than it should be.'],
   ['Height of the first peak',(v,p)=>p.rho<=0.3,'Only close partners show up and there is no second shell. That is the picture of a dense gas.'],
   ['Neighbours in the first shell',(v,p)=>v>11.5&&v<13.5&&p.rho>0.6,'About twelve neighbours touch each atom, almost as in a crystal. What the liquid lacks is the order further out.'],
-  ['Highest value of S(q)',v=>v>2.1,'The main peak of the structure factor is growing high. A simple liquid freezes when it reaches about 2.85.'],
+  ['Highest value of S(q)',v=>v>2.85,'The main peak of the structure factor is above 2.85. A simple liquid freezes at about this height.'],
   ['Height of the first peak',(v,p)=>p.T>=2.2&&p.rho>0.3,'Heat lets the atoms climb closer together and blurs the shells.']]});
 
 M('melting',{page:'md_liquids',
@@ -14664,7 +14664,7 @@ M('hard-spheres',{page:'md_liquids',
   ['Pressure factor Z from contacts',v=>v<1.5,'With so much free room the spheres almost form an ideal gas.'],
   ['Pressure factor Z from contacts',(v,p,m)=>Math.abs(v/m['Carnahan–Starling']-1)>0.1,'The contact value is off compared with the equation of state. Run more sweeps, because crowded spheres rearrange slowly.'],
   ['Contact value g(1⁺)',v=>v>3,'Touching neighbours are several times more likely than by chance. Each sphere is pressed against its cage.'],
-  ['Accepted moves (%)',(v,p)=>p.n<=600,'This run is short. The first sweeps still remember the crystal you started from.']]});
+  ['Accepted moves (%)',(v,p)=>p.n<=600,'This run is short. Few contacts were counted, so the pressure is rough.']]});
 
 M('brownian-dynamics',{page:'md_liquids',
  try:'lengthen the step to 0.1 µs and see the spread grow too wide.',
