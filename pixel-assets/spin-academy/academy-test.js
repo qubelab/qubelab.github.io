@@ -11,6 +11,7 @@ module.exports=(dir,files,prefix,theory)=>{
  const near=(n,a,b,t)=>{runs++;if(!(Math.abs(a-b)<=t))fail(`${n}: ${a}, expected ${b} ± ${t}`);};
  const ok=(n,c)=>{runs++;if(!c)fail(n);};
  const all=a=>Array.from(a).every(Number.isFinite);
+ for(const f of Object.values(Q.families))if(f.id.includes(only))for(const e of f.exps)for(const q of e.params){runs++;if(/#/.test(q.label)){bad++;console.error('FAIL',e.id+': # in the label '+q.label);}}
  for(const f of Object.values(Q.families))if(f.id.includes(only))for(const e of f.exps)for(const v of [{},...e.params.filter(p=>p.options).flatMap(p=>p.options.slice(1).map(o=>({[p.key]:o,...(e.presets&&e.presets.key===p.key?e.presets.values[o]:{})})))]){runs++;const id=e.id+' '+JSON.stringify(v);try{const o=run(e.id,v);
   for(const p of o.plots||[])for(const s of p.series)if(!s.x.length||s.x.length!==s.y.length||!all(s.x)||!all(s.y))fail(id+' plot '+p.title);
   // names under an axis are a list placed at 0, 1, 2 … (an empty one hides the ticks); the page reads labels for plots, xlabels and ylabels for maps

@@ -56,7 +56,7 @@ require('../spin-academy/academy-test.js')(__dirname,['noise','filters','detecti
  T('coil-driver',()=>{const o=run('coil-driver',{T:20}),c=o.plots[0].series[0];near('Final current, A',Math.max(...c.y),10,.01);});
  T('field-compensation',()=>near('No misalignment, nothing left',M('field-compensation',{a:0},'misalignment is ignored')[0],0,1e-9));
  T('hall-sensor',()=>near('InSb, V/(A T)',M('hall-sensor',{},'per ampere')[0],1/(2e22*q*1e-6),1e-6));
- T('fluxgate',()=>{const f=B=>M('fluxgate',{B},'Second harmonic')[0];near('Sign follows the field',f(20),-f(-20),1e-6);near('Zero field',f(0),0,1e-6);});
+ T('fluxgate',()=>{const f=B=>M('fluxgate',{B},'Second harmonic')[0];near('Sign follows the field',f(20),-f(-20),1e-6);near('Zero field',f(0),0,1e-6);const c=(d,s)=>M('fluxgate',{d,s},'Field from the linear')[0];ok('Calibration holds at a strong drive',Math.abs(c(1e4,150)-20)<.5);near('Steep core, strong drive',c(1e4,20),20,.5);});
  T('induction-coil',()=>near('Induced voltage, µV',M('induction-coil',{},'Induced')[0],2*Math.PI*1e3*1e3*Math.PI*4e-4*1e-9*1e6,1e-6));
  T('squid',()=>{const o=run('squid',{L:1,x:.25});const s=o.plots[1].series;near('Small inductance: 2I₀|cos πΦ/Φ₀|',Math.max(...s[0].y.map((v,i)=>Math.abs(v-s[1].y[i]))),0,.25);const [a]=M('squid',{x:.25},'Voltage (µV)'),[b]=M('squid',{x:1.25},'Voltage (µV)');near('Period of one flux quantum',a,b,1e-6);});
  /* data */

@@ -6758,7 +6758,7 @@ A('photocycle',{page:'mag_crypto',
  ok:'Thirty per cent of the molecules active, with a small steady-state difference.',
  start:'The excitation rate is away from the value that maximizes the steady-state difference. Too slow and few molecules are active; too fast and they are all saturated, which flattens the difference between directions. The steady state passes on only part of the change in yield, because saturation compresses it. The primary spin effect is not the same as what the cell can read.',
  rules:[
-  ['Best excitation rate (1/h)',(v,p)=>Math.abs(p.q-v)>0.5*v,'The excitation rate is away from the value that maximizes the steady-state difference. Too slow and few molecules are active; too fast and they are all saturated, which flattens the difference between directions.'],
+  ['Best excitation rate (1/h)',(v,p)=>Math.abs(p.q-v)>0.4*v,'The excitation rate is away from the value that maximizes the steady-state difference. Too slow and few molecules are active; too fast and they are all saturated, which flattens the difference between directions.'],
   ['Relative difference / change of the yield',v=>v<0.6,'The steady state passes on only part of the change in yield, because saturation compresses it. The primary spin effect is not the same as what the cell can read.'],
   ['Active molecules, direction 1 (%)',v=>v>80,'Most molecules are already active, so the system is saturated and a change in yield has little room to show. A compass wants to sit on the steep part of this curve.'],
   ['Difference (% of all molecules)',v=>v<0.2,'Under a fifth of a per cent difference in the active population, which is what the receptor-noise experiment has to work with.']]});
@@ -8134,7 +8134,7 @@ A('rashba-transistor',{page:'solid_spintronics',
  ok:'A 240 degree spin rotation across the channel, switchable by the gate.',
  start:'A large on-off ratio in principle. The Datta-Das proposal of 1990 is elegant and has never worked as specified: every real implementation loses it to the problems the next rules name. The Rashba field is worth tens of tesla, which is the appeal of spin-orbit coupling: an electric gate produces an effective magnetic field no magnet could.',
  rules:[
-  ['Best on/off ratio in this gate range',v=>v>1000,'A large on-off ratio in principle. The Datta-Das proposal of 1990 is elegant and has never worked as specified: every real implementation loses it to the problems the next rules name.'],
+  ['Best on/off ratio in this gate range',v=>v>1000||/million/.test(v),'A large on-off ratio in principle. The Datta-Das proposal of 1990 is elegant and has never worked as specified: every real implementation loses it to the problems the next rules name.'],
   ['Transmission of the device',(v,p)=>p.w>30&&Math.abs(v-0.5)<0.15,'The modulation has washed out to a half, because electrons travelling at different angles rotate by different amounts. Ballistic, single-mode transport is what the proposal needs and what a real channel does not provide.'],
   ['Splitting / thermal energy',v=>v<1,'The Rashba splitting is below the thermal energy, so the spin precession is thermally smeared. This is why the experiments are done at a few kelvin in narrow-gap material.'],
   ['Magnetic field that would give this splitting for g = 2 (T)',v=>v>10,'The Rashba field is worth tens of tesla, which is the appeal of spin-orbit coupling: an electric gate produces an effective magnetic field no magnet could.']]});
