@@ -55,7 +55,7 @@ require('../spin-academy/academy-test.js')(__dirname,['absorption','emission','t
  T('quantum-dot',()=>near('CdSe Bohr radius (nm)',metric(run('quantum-dot'),'Bohr'),5,.3));
  T('tauc-plot',()=>{near('Direct gap',metric(run('tauc-plot'),'from the line'),2.3,.02);near('Indirect gap',metric(run('tauc-plot',{ty:'Indirect'}),'from the line'),2.3,.03);});
  T('carrier-recombination',()=>near('Yield',metric(run('carrier-recombination'),'Internal'),1e8/(5e6+1e8+1e7),1e-9));
- T('detailed-balance',()=>{near('6000 K sun, 1.1 eV gap: about 30 %',metric(run('detailed-balance',{Eg:1.1,Ts:6000,Tc:300}),'Efficiency limit'),29.5,1.5);near('Full concentration: 40 % at 1.1 eV',metric(run('detailed-balance',{Eg:1.1,Ts:6000,Tc:300,C:46000}),'Efficiency limit'),40.8,2);});
+ T('detailed-balance',()=>{near('6000 K sun, 1.1 eV gap: about 30 %',metric(run('detailed-balance',{Eg:1.1,Ts:6000,Tc:300}),'Efficiency limit'),29.5,1.5);near('Full concentration: 40 % at 1.1 eV',metric(run('detailed-balance',{Eg:1.1,Ts:6000,Tc:300,C:46000}),'Efficiency limit'),40.8,2);if(!(metric(run('detailed-balance',{Eg:.3,Ts:5165,Tc:361,C:22630}),'Open-circuit voltage')<=.3))near('the voltage stays below the gap',1,0,0);});
  T('solar-cell-curve',()=>{const o=run('solar-cell-curve',{Rs:0,Rp:1e7});near('Voltage of an ideal diode',metric(o,'Open-circuit'),1.4*K.kT*298*Math.log(25/1e-13),.001);});
  T('singlet-fission',()=>near('No back reaction',metric(run('singlet-fission',{S:3}),'Triplet yield'),200*1e13/(1e13+8e7)*100/102,.01));
  T('exciton-splitting',()=>near('tanh law',metric(run('exciton-splitting'),'reach an interface'),100*Math.tanh(.75)/.75,1e-9));

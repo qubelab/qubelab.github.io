@@ -85,10 +85,10 @@ E('linking-frame-to-frame','Joining spots into tracks','','Each spot in one fram
   lost+=A.length-got.size;}
  const total=right+wrong+lost;
  const meanSep=side/Math.sqrt(m),ratio=Math.sqrt(2*p.D*p.dt)/meanSep;
- const sweep=lin(.05,3,20),both=sweep.map(q=>{let rr=0,ww=0;
-  for(let f=0;f+1<p.fr;f++){const A=det[f],B=det[f+1],links=linkFrames(A.map(z=>[z[0],z[1]]),B.map(z=>[z[0],z[1]]),q/px);
-   for(const [i,j] of links){if(A[i][2]===B[j][2])rr++;else ww++;}}
-  return [100*rr/Math.max(1,rr+ww),100*rr/Math.max(1,m*(p.fr-1))];}),curve=both.map(v=>v[0]),
+ const sweep=lin(.05,3,20),/* links are made from the shortest up, so one linking with the longest step holds all shorter ones; a crowded field needs fewer frames */
+  nf=Math.min(p.fr-1,Math.max(4,Math.ceil(1.5e6/(m*p.dens*28)))),all=idx(nf).flatMap(f=>linkFrames(det[f],det[f+1],3/px).map(([i,j,d])=>[d*px,det[f][i][2]===det[f+1][j][2]])),
+  both=sweep.map(q=>{let rr=0,ww=0;for(const [d,good] of all)if(d<=q*(1+1e-12)){if(good)rr++;else ww++;}
+  return [100*rr/Math.max(1,rr+ww),100*rr/Math.max(1,m*nf)];}),curve=both.map(v=>v[0]),
   /* a small step makes few wrong links but loses many right ones, so the best step finds the most right links */
   found=both.map(v=>v[1]);
  return {metrics:[['Molecules in the field',m],['Typical step between frames (µm)',Math.sqrt(2*p.D*p.dt)],
@@ -103,38 +103,30 @@ E('linking-frame-to-frame','Joining spots into tracks','','Each spot in one fram
 
 E('gap-closing','Blinking, missed frames and gaps','','A molecule that is missed in one frame breaks its track in two. Allowing a gap repairs it, at the risk of joining two different molecules.',
  'miss:Chance of missing a spot (%):20:0:60;gap#:Frames a gap may span:1:0:5;D:Diffusion coefficient (µm²/s):0.1:0.005:2;dt:Time between frames (s):0.05:0.005:1;dens:Molecules per square micrometre:0.4:0.05:4;fr#:Frames:40:10:120;px:Pixel in the sample (nm):100:40:300;n#:Picture size:128:64:160;S#:Random seed:1:1:999',p=>{
- const r=rng(p.S),n=1<<Math.round(Math.log2(p.n)),px=p.px/1000,side=n*px,m=Math.max(2,Math.round(p.dens*side*side)),
+ const r=rng(p.S),px=p.px/1000,n0=1<<Math.round(Math.log2(p.n)),n=Math.min(n0,Math.max(12,Math.floor(Math.sqrt(400/p.dens)/px)))/* a corner with 400 molecules is enough for a crowded field */,side=n*px,m=Math.max(2,Math.round(p.dens*side*side)),
   step=Math.sqrt(2*p.D*p.dt)/px;
  const st=idx(m).map(()=>({y:3+r()*(n-6),x:3+r()*(n-6)})),frames=[];
  for(let f=0;f<p.fr;f++){const here=[];st.forEach((t,i)=>{if(r()>=p.miss/100)here.push([t.y,t.x,i]);
    t.y=clamp(t.y+step*r.normal(),2,n-3);t.x=clamp(t.x+step*r.normal(),2,n-3);});frames.push(here);}
  /* link, allowing a spot to be matched across up to the chosen number of missing frames */
- const maxD=3*step*Math.sqrt(1+p.gap);
- const tracks=[];const openT=[];
- frames.forEach((fr,f)=>{const used=new Set();
-  openT.forEach(tr=>{if(f-tr.last>p.gap+1||tr.done)return;let b=-1,bd=1e9;
-   fr.forEach((q,j)=>{if(used.has(j))return;const d=Math.hypot(q[0]-tr.y,q[1]-tr.x)/Math.sqrt(f-tr.last);if(d<bd&&d<=maxD){bd=d;b=j;}});
-   if(b>=0){used.add(b);tr.y=fr[b][0];tr.x=fr[b][1];tr.last=f;tr.pts.push(fr[b]);}});
-  fr.forEach((q,j)=>{if(used.has(j))return;const tr={y:q[0],x:q[1],last:f,pts:[q]};openT.push(tr);tracks.push(tr);});
-  openT.forEach(tr=>{if(f-tr.last>p.gap+1)tr.done=true;});});
+ /* spots of each frame in order of y, so that only those within reach are compared */
+ const order=frames.map(fr=>idx(fr.length).sort((a,b)=>fr[a][0]-fr[b][0])),build=g=>{const mD=3*step*Math.sqrt(1+g),ts=[];let op=[];
+  frames.forEach((fr,f)=>{const used=new Set(),o=order[f];op=op.filter(tr=>f-tr.last<=g+1);
+   op.forEach(tr=>{let b=-1,bd=1e9;const w=Math.sqrt(f-tr.last),R=mD*w;let l=0,h=o.length;while(l<h){const c=(l+h)>>1;fr[o[c]][0]<tr.y-R?l=c+1:h=c;}
+    for(;l<o.length;l++){const j=o[l],q=fr[j];if(q[0]>tr.y+R)break;if(used.has(j))continue;const d=Math.hypot(q[0]-tr.y,q[1]-tr.x)/w;if(d<=mD&&(d<bd||d===bd&&j<b)){bd=d;b=j;}}
+    if(b>=0){used.add(b);tr.y=fr[b][0];tr.x=fr[b][1];tr.last=f;tr.pts.push(fr[b]);}});
+   fr.forEach((q,j)=>{if(used.has(j))return;const tr={y:q[0],x:q[1],last:f,pts:[q]};op.push(tr);ts.push(tr);});});return ts;};
+ const runs=[0,1,2,3,4,5].map(build),tracks=runs[p.gap];
  const lens=tracks.map(t=>t.pts.length),pure=tracks.filter(t=>new Set(t.pts.map(q=>q[2])).size===1);
- const idsCovered=new Set(tracks.flatMap(t=>t.pts.map(q=>q[2])));
- const bestPer=idx(m).map(i=>{const own=tracks.filter(t=>t.pts.some(q=>q[2]===i));
-  return own.length?Math.max(...own.map(t=>t.pts.filter(q=>q[2]===i).length)):0;});
- const sweep=[0,1,2,3,4,5].map(g=>{const mD=3*step*Math.sqrt(1+g),ts=[],op=[];
-  frames.forEach((fr,f)=>{const us=new Set();
-   op.forEach(tr=>{if(f-tr.last>g+1)return;let b=-1,bd=1e9;
-    fr.forEach((q,j)=>{if(us.has(j))return;const d=Math.hypot(q[0]-tr.y,q[1]-tr.x)/Math.sqrt(f-tr.last);if(d<bd&&d<=mD){bd=d;b=j;}});
-    if(b>=0){us.add(b);tr.y=fr[b][0];tr.x=fr[b][1];tr.last=f;tr.pts.push(fr[b]);}});
-   fr.forEach((q,j)=>{if(us.has(j))return;const tr={y:q[0],x:q[1],last:f,pts:[q]};op.push(tr);ts.push(tr);});});
-  const pu=ts.filter(t=>new Set(t.pts.map(q=>q[2])).size===1).length;
+ const bestPer=Array(m).fill(0);tracks.forEach(t=>{const c=new Map();t.pts.forEach(q=>c.set(q[2],(c.get(q[2])||0)+1));c.forEach((v,i)=>bestPer[i]=Math.max(bestPer[i],v));});
+ const sweep=runs.map(ts=>{const pu=ts.filter(t=>new Set(t.pts.map(q=>q[2])).size===1).length;
   return [mean(ts.map(t=>t.pts.length)),100*pu/Math.max(1,ts.length),ts.length];});
  return {metrics:[['Molecules',m],['Frames',p.fr],['Chance of missing a spot (%)',p.miss],
   ['Tracks built',tracks.length],['Mean length of a track (frames)',mean(lens)],['Longest track',peak(lens)],
   ['Tracks holding only one molecule (%)',100*pure.length/Math.max(1,tracks.length)],
   ['Longest piece of each molecule, on average (frames)',mean(bestPer)],
   ['Frames a gap may span',p.gap],['Longest possible track',p.fr]],
- note:'Blinking of a fluorophore, a molecule going briefly out of focus and a detector that misses a faint frame all look the same to a tracker. Allowing a gap of one or two frames recovers most of the length, and the search radius must grow as the square root of the gap because the molecule has had longer to move. Beyond that the chance of joining the wrong molecule rises quickly, which shows up as unusually long tracks with a sudden jump in them. A track length distribution with a hard cut at the gap setting is the tell-tale sign of the setting being too small.',
+ note:'Blinking of a fluorophore, a molecule going briefly out of focus and a detector that misses a faint frame all look the same to a tracker. Allowing a gap of one or two frames recovers most of the length, and the search radius must grow as the square root of the gap because the molecule has had longer to move. Beyond that the chance of joining the wrong molecule rises quickly, which shows up as unusually long tracks with a sudden jump in them. A track length distribution with a hard cut at the gap setting is the tell-tale sign of the setting being too small.'+(n<n0?' The field is crowded, so only a part of it with about 400 molecules is followed.':''),
  plots:[plot('Track length and purity against the gap allowed','Frames a gap may span','Value',[['Mean track length (frames)',[0,1,2,3,4,5],sweep.map(q=>q[0])],['Tracks holding one molecule (%)',[0,1,2,3,4,5],sweep.map(q=>q[1])],['Used here',[p.gap,p.gap],[0,peak(sweep.map(q=>Math.max(q[0],q[1])))],'dash']],{}),
   plot('Distribution of track lengths','Length (frames)','Tracks',(()=>{const h=hist(lens,Math.min(20,Math.max(5,peak(lens))));return [['Tracks',h.edges,Array.from(h.h),'bar']];})(),{})]};});
 
@@ -226,10 +218,11 @@ E('cell-tracking-divisions','Following cells that divide','','Cells move slowly 
   const next=[];for(const c of cells){c.y=clamp(c.y+p.speed*r.normal(),0,W);c.x=clamp(c.x+p.speed*r.normal(),0,W);
    if(r()<p.rate/100){const a={y:c.y+1.2,x:c.x,id:nextId++,born:f+1},b={y:c.y-1.2,x:c.x,id:nextId++,born:f+1};
     lineage.push([c.id,a.id,b.id,f+1]);next.push(a,b);}else next.push(c);}
-  cells=next;}
+  cells=next;if(cells.length>800)break;/* the field is full */}
+ const nf=frames.length;
  /* link: nearest partner, and if splitting is allowed a cell may take two partners */
  let correct=0,missed=0,swapped=0,divisionsFound=0;
- for(let f=0;f+1<p.fr;f++){const A=frames[f],B=frames[f+1],used=new Set();
+ for(let f=0;f+1<nf;f++){const A=frames[f],B=frames[f+1],used=new Set();
   const pairs=[];A.forEach((a,i)=>B.forEach((b,j)=>{const d=Math.hypot(a.y-b.y,a.x-b.x);if(d<=p.maxD)pairs.push([d,i,j]);}));
   pairs.sort((q,z)=>q[0]-z[0]);const taken=new Map();
   for(const [d,i,j] of pairs){if(used.has(j))continue;const have=taken.get(i)||0;
@@ -243,10 +236,10 @@ E('cell-tracking-divisions','Following cells that divide','','Cells move slowly 
  return {metrics:[['Cells at the start',p.m],['Cells at the end',frames.at(-1).length],['Divisions that happened',divisions],
   ['Divisions found',divisionsFound],['Share of divisions found (%)',100*divisionsFound/Math.max(1,divisions)],
   ['Links made correctly',correct],['Links to the wrong cell',swapped],['Cells with no link into them',missed],
-  ['Growth rate per frame (%)',100*(Math.pow(frames.at(-1).length/p.m,1/p.fr)-1)],
-  ['Doubling time (frames)',Math.log(2)/Math.log(Math.max(1.0001,frames.at(-1).length/p.m)/1)*p.fr/Math.log(2)*Math.log(2)]],
- note:'Division is the one event that makes cell tracking harder than particle tracking: a track must end and two must begin, and the two daughters start a fraction of a cell apart, well inside any sensible search radius. A tracker without splitting will link the parent to one daughter and start a new track for the other, which loses the relationship and biases every measurement made per lineage. Division also has a visible signature in the pictures, a rounding up and a sharp rise in brightness of the chromatin, and detecting it first makes the linking much easier.',
- plots:[plot('Number of cells over time','Frame','Cells',[['Cells',idx(p.fr),frames.map(f=>f.length)],['Smooth growth',idx(p.fr),idx(p.fr).map(f=>p.m*Math.pow(1+p.rate/100,f)),'dash']],{}),
+  ['Growth rate per frame (%)',100*(Math.pow(frames.at(-1).length/p.m,1/(nf-1))-1)],
+  ['Doubling time (frames)',Math.log(2)/Math.log(Math.max(1.0001,frames.at(-1).length/p.m))*(nf-1)]],
+ note:'Division is the one event that makes cell tracking harder than particle tracking: a track must end and two must begin, and the two daughters start a fraction of a cell apart, well inside any sensible search radius. A tracker without splitting will link the parent to one daughter and start a new track for the other, which loses the relationship and biases every measurement made per lineage. Division also has a visible signature in the pictures, a rounding up and a sharp rise in brightness of the chromatin, and detecting it first makes the linking much easier.'+(nf<p.fr?` The film stops after ${nf} frames, because more than 800 cells fill the field.`:''),
+ plots:[plot('Number of cells over time','Frame','Cells',[['Cells',idx(nf),frames.map(f=>f.length)],['Smooth growth',idx(nf),idx(nf).map(f=>p.m*Math.pow(1+p.rate/100,f)),'dash']],{}),
   plot('The paths of the cells','x (µm)','y (µm)',(()=>{const ids=Array.from(new Set(frames.flatMap(f=>f.map(c=>c.id)))).slice(0,10);
    return ids.map(id=>{const xs=[],ys=[];frames.forEach(f=>{const c=f.find(z=>z.id===id);if(c){xs.push(c.x);ys.push(c.y);}});return ['Cell '+id,xs,ys];});})(),{})]};});
 

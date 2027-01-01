@@ -188,7 +188,9 @@ function frc(a,b){const n=Math.round(Math.sqrt(a.length)),A=fft2(a,null,false),B
 // ---- tracking -----------------------------------------------------------------------------------------
 /* link spots between two frames: nearest free partner within a maximum distance */
 function linkFrames(A,B,maxD){const used=new Set(),out=[];
- const pairs=[];A.forEach((a,i)=>B.forEach((b,j)=>{const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d<=maxD)pairs.push([d,i,j]);}));
+ /* B in order of its first coordinate, so that only spots within reach are compared */
+ const pairs=[],o=B.map((b,j)=>j).sort((p,q)=>B[p][0]-B[q][0]);A.forEach((a,i)=>{let l=0,h=o.length;while(l<h){const m=(l+h)>>1;B[o[m]][0]<a[0]-maxD?l=m+1:h=m;}
+  for(;l<o.length;l++){const j=o[l],b=B[j];if(b[0]>a[0]+maxD)break;const d=Math.sqrt((a[0]-b[0])**2+(a[1]-b[1])**2);if(d<=maxD)pairs.push([d,i,j]);}});
  pairs.sort((p,q)=>p[0]-q[0]);const ai=new Set();
  for(const [d,i,j] of pairs){if(ai.has(i)||used.has(j))continue;ai.add(i);used.add(j);out.push([i,j,d]);}
  return out;}
