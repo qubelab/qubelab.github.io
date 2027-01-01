@@ -177,24 +177,13 @@
     if (w > .45) { box(x - 1, y - 7, 3, 14, '#17203f'); const a = up ? -7 : 4; box(x - 4, y + (up ? -4 : 2), 9, 3, '#17203f'); box(x - 1, y + a, 3, 3, '#17203f'); }
   };
 
-  // --- Lewis ------------------------------------------------------------------------------
-  const sprite = new Image();
+  // --- Lewis: 16 positions of one walking cycle, seen from the side, then the jump --------
+  const sprite = new Image(), FW = 92, FH = 140, CYCLE = 86;      // CYCLE: ground covered by two steps
   sprite.onload = () => draw();
-  sprite.src = 'pixel-assets/sprites/lewis-hero.png';
+  sprite.src = 'pixel-assets/sprites/lewis-walk.png';
   const drawLewis = (y, step, air) => {
     faded(.35 * (1 - y / 160), () => disc(LX, FLOOR + 1, 24 - r(y / 12), 4, 2, '#05081a'));
-    if (!sprite.complete || !sprite.naturalWidth) return;
-    const top = FLOOR - 136 - y, phase = step * Math.PI * 2;
-    const bob = air ? 0 : -r(1.5 * Math.abs(Math.sin(phase)));
-    // each leg swings from the hip: strips further down move further
-    [[0, 26, Math.sin(phase)], [26, 27, -Math.sin(phase)]].forEach(([sx, w, s], leg) => {
-      const swing = air ? (leg ? 7 : -5) : 7 * s, lift = air ? (leg ? 9 : 3) : 7 * Math.max(0, Math.cos(phase) * (leg ? -1 : 1));
-      for (let k = 0; k < 43; k++) {
-        const u = k / 42;
-        g.drawImage(sprite, sx, 93 + k, w, 1, LX - 26 + sx + r(swing * u), top + 93 + bob + k - r(lift * u), w, 1.5);
-      }
-    });
-    g.drawImage(sprite, 0, 0, 53, 95, LX - 26, top + bob, 53, 95);
+    if (sprite.complete && sprite.naturalWidth) g.drawImage(sprite, (air ? 16 : Math.floor(step * 16) % 16) * FW, 0, FW, FH, LX - 43, FLOOR - 135 - r(y), FW, FH);
   };
 
   // --- the gate between two worlds ------------------------------------------------------------
@@ -247,7 +236,7 @@
     const before = pos;
     pos = mod(pos + SPEED * dt, LAP);
     if (pos < before) coins.forEach(c => { c.got = false; });      // a new lap: everything is back
-    if (y > 0) { y += vy * dt - G * dt * dt / 2; vy -= G * dt; if (y <= 0) { y = 0; vy = 0; } } else stride = (stride + dt * 1.25) % 1;
+    if (y > 0) { y += vy * dt - G * dt * dt / 2; vy -= G * dt; if (y <= 0) { y = 0; vy = 0; } } else stride = (stride + dt * SPEED / CYCLE) % 1;
     // until somebody plays, he jumps for the high spins himself
     if (y === 0 && t - lastTap > 12 && coins.some(c => c.high && !c.got && Math.abs(mod(c.x - pos, LAP) - SPEED * JUMP / G) < 3)) jump();
     coins.forEach((c, i) => {
