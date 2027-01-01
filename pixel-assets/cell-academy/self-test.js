@@ -381,7 +381,7 @@ require('../spin-academy/academy-test.js')(__dirname,['membranes','channels','ex
   const [,,,f10]=M('bond-rupture',{k:1,x:0.5,r:1000,T:37,F:10,c:'Slip bond',n:1},'Lifetime with','Lifetime at','Shortening','Most likely rupture force');
   near('Ten times the loading rate adds one slope, pN',f10,fs+slope,1e-6);
   const [,,,,,,best]=M('bond-rupture',{k:1,x:0.5,r:100,T:37,F:10,c:'Catch bond',n:1},'Lifetime with','Lifetime at','Shortening','Most likely','Force per decade','Thermal','Force where the lifetime is longest');
-  ok('A catch bond lives longest at a finite force',best>0);});
+  near('Force where the catch bond lives longest, pN',best,(50-Math.log(2)*1.380649e-2*310.15/.5)/3,1e-4);});
  T('adhesion-in-flow',()=>{const [F,,per,off,life]=M('adhesion-in-flow',{w:0.2,R:4,n:5,k:1,x:0.5,o:10,T:37},'Drag force','Torque','Force per bond','Off rate under load','Lifetime of a bond');
   near('Goldman drag 32 τ a², pN',F,32*0.2*16e-12*1e12,1e-6);
   near('The load is shared, pN',per,F/5,1e-9);near('Lifetime = 1/k_off, ms',life,1e3/off,1e-6);
