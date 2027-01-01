@@ -289,7 +289,7 @@ require('../spin-academy/academy-test.js')(__dirname,['pixels','filters','restor
   ok('many molecules are under-counted',q(id,{N:12},'Molecules counted from the steps')<12);
   ok('a step must stand above the noise',q(id,{N:2},'Step divided by noise')>q(id,{N:12},'Step divided by noise'));});
  T('recovery-after-bleaching',id=>{rel('the half time gives the coefficient',q(id,{},'From the half time (µm²/s)'),q(id,{},'Diffusion coefficient put in (µm²/s)'),.2);
-  rel('the plateau gives the mobile share',q(id,{},'from the plateau (%)'),q(id,{},'Share that can move, put in (%)'),.15);
+  rel('the plateau gives the mobile share',q(id,{},'from the plateau (%)'),q(id,{},'Share that can move, put in (%)'),.05);rel('also with few photons, because the background is taken off',q(id,{ph:60,fr:200},'from the plateau (%)'),80,.1);
   rel('the half time goes as the squared radius',q(id,{rad:3},'Half time expected (s)'),4*q(id,{rad:1.5},'Half time expected (s)'),.02);
   ok('a slow frame rate leaves too few points before the half time',q(id,{dt:3},'Frames before the half time')<2);});
 
