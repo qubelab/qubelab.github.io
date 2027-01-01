@@ -416,7 +416,7 @@ require('../spin-academy/academy-test.js')(__dirname,['membranes','channels','ex
   const [,,p50]=M('mechanosensing',{s:half,A:20,G:15,T:37,F:5,x:10,u:20},'Work','Free energy','Open probability');
   near('At that tension the channel is half open',p50,0.5,.01);});
  /* ---- transport and organisation ---- */
- T('diffusion-in-the-cytoplasm',()=>{const [r,Dw,D,t]=M('diffusion-in-the-cytoplasm',{M:27,e:1,c:3.5,T:37,L:10,v:0.73},'Radius of the molecule','Diffusion coefficient in water','In cytoplasm','Time to cross 10');
+ T('diffusion-in-the-cytoplasm',()=>{const [r,Dw,D,t]=M('diffusion-in-the-cytoplasm',{M:27,e:1,c:3.5,T:37,L:10,v:0.73},'Radius of the molecule','Without the crowding','In cytoplasm','Time to cross 10');
   near('Stokes and Einstein, µm²/s',Dw,1.380649e-23*310.15/(6*PI*1e-3*r*1e-9)*1e12,.01);
   near('Crowding divides it',D,Dw/3.5,1e-9);near('t = L²/6D, ms',t,100/(6*D)*1e3,1e-6);
   const [r8]=M('diffusion-in-the-cytoplasm',{M:216,e:1,c:3.5,T:37,L:10,v:0.73},'Radius of the molecule');
