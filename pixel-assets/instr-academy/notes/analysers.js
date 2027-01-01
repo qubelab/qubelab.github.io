@@ -120,5 +120,6 @@ Phase shift matters little; its slope matters a great deal. Group delay is that 
 + Connects a frequency-domain measurement to a pulse on a scope.
 + Shows the aperture trap in group-delay measurements.
 - The stretching formula is a Gaussian approximation.
+- The five-pole filter is a Butterworth band-pass as wide as the resonator; the cable is taken as loss-free and far wider than the pulse.
 - Only magnitude dispersion is treated, not higher-order terms.
 `);
