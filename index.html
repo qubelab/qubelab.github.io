@@ -75,8 +75,8 @@
             <div class="hero-visual">
                 <div class="game-window">
                     <div class="game-titlebar"><span><i></i><i></i><i></i> QUBE_WORLD.EXE</span><span><span
-                                id="labStage">STAGE 01/04</span> <b>✕</b></span></div>
-                    <div aria-label="Animated 16-bit laboratory: Lewis moves between the magnet, the microscope and the screen"
+                                id="labStage">WORLD 1/4</span> <b>✕</b></span></div>
+                    <div aria-label="Animated pixel-art game: Lewis walks from the laboratory through a night sky and a living cell to the world of spins, collecting spins on the way"
                         class="game-scene" role="group">
                         <svg aria-hidden="true" preserveaspectratio="xMidYMid meet" shape-rendering="crispEdges"
                             viewbox="0 0 576 396" xmlns="http://www.w3.org/2000/svg">
@@ -257,11 +257,14 @@
                             <rect fill="#70b79e" height="28" width="11" x="533" y="317"></rect>
                         </svg>
                         <span class="game-caption"><span class="indicator"></span> <span
-                                id="labCaption">MAGNETIC FIELD ON</span></span>
-                        <button aria-label="Play laboratory animation" class="lab-animation-toggle" hidden=""
-                            id="labAnimationToggle" type="button">▶ PLAY</button>
-                        <span class="scene-coordinates"><span id="labCoordinates">X:203 Y:286</span><br /><span
-                                id="labField">FIELD: ACTIVE</span></span>
+                                id="labCaption">IT STARTS IN THE LAB</span></span>
+                        <span class="scene-coordinates"><span id="labCount">SPINS 00/20</span><span hidden
+                                id="labHint">TAP TO JUMP</span></span>
+                    </div>
+                    <div class="lab-controls" hidden id="labControls">
+                        <button id="labMusic" type="button">♪ MUSIC ON</button>
+                        <button id="labJump" type="button">▲ JUMP</button>
+                        <button id="labAnimationToggle" type="button">Ⅱ PAUSE</button>
                     </div>
                     <div class="game-status"><span><b>♥ ♥ ♥</b> DISCOVERY MODE</span><span>POSTECH · KR <span
                                 class="save-icon">▣</span></span></div>
@@ -603,6 +606,7 @@
                     EXPLORING</small></div>
         </div>
     </footer>
+    <script defer="" src="pixel-assets/lab-animation/music.js"></script>
     <script defer="" src="pixel-assets/lab-animation/animation.js"></script>
     <script defer="" src="pixel-assets/promo/promo.js"></script>
 </body>

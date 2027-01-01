@@ -1,7 +1,20 @@
-/* QUBE World animated laboratory. The scene is SVG; this styles only its controls. */
+/* QUBE World: the canvas lies over the original SVG laboratory; the controls sit below it. */
 .game-scene .scientist-sprite{animation:none;}
-.game-scene #labCell{transition:filter .4s ease;}
-.lab-animation-toggle{position:absolute;right:12px;bottom:16px;z-index:3;display:inline-flex;align-items:center;justify-content:center;border:2px solid #637497;background:#10162e;color:#b8f3ec;font:7px/1.8 var(--pixel);padding:9px 10px;cursor:pointer;box-shadow:3px 3px 0 #202442;}
-.lab-animation-toggle[hidden]{display:none;}
-.lab-animation-toggle:hover,.lab-animation-toggle:focus-visible{background:#b8f3ec;color:#10162e;outline:2px solid #f9d19f;outline-offset:2px;}
-@media(max-width:650px){.lab-animation-toggle{font-size:7px;bottom:9px;right:8px;padding:7px 8px;}.game-scene .game-caption{max-width:calc(100% - 104px);white-space:normal;gap:5px;}}
+.game-scene canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.game-scene.is-live svg{visibility:hidden;}
+.game-scene .game-caption,.game-scene .scene-coordinates{z-index:2;pointer-events:none;}
+.game-scene .game-caption{max-width:calc(100% - 36px);white-space:normal;}
+.game-scene .scene-coordinates{background:rgba(15,21,43,.82);padding:7px 9px;color:#fff;}
+#labHint{display:block;color:var(--gold);animation:blink 1.4s step-end infinite;}
+#labHint[hidden]{display:none;}
+.lab-controls{display:flex;gap:8px;padding:10px;background:#1b2343;border-top:4px solid #77749f;}
+.lab-controls[hidden],.lab-controls button[hidden]{display:none;}
+.lab-controls button{flex:1;min-height:40px;border:2px solid #637497;background:#10162e;color:#b8f3ec;font:8px/1.6 var(--pixel);padding:8px 6px;cursor:pointer;white-space:nowrap;}
+.lab-controls button:hover,.lab-controls button:focus-visible,.lab-controls [data-on=true]{background:#b8f3ec;color:#10162e;}
+.lab-controls button:focus-visible{outline:2px solid #f9d19f;outline-offset:2px;}
+.lab-controls button:disabled{opacity:.45;cursor:default;}
+.float-label{pointer-events:none;}
+.float-label.is-unlocked{animation:unlocked 1.4s ease-out;}
+@keyframes unlocked{0%,100%{transform:rotate(3deg) scale(1)}15%{transform:rotate(-5deg) scale(1.35)}35%{transform:rotate(6deg) scale(1.2)}60%{transform:rotate(-1deg) scale(1.25)}}
+@media(prefers-reduced-motion:reduce){#labHint,.float-label.is-unlocked{animation:none;}}
+@media(max-width:650px){.lab-controls{gap:6px;padding:8px;}.lab-controls button{font-size:7px;min-height:44px;}.game-scene .scene-coordinates{right:8px;top:8px;font-size:6px;}.game-scene .game-caption{max-width:calc(100% - 20px);font-size:6px;}}
