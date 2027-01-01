@@ -60,6 +60,8 @@ require('../spin-academy/academy-test.js')(__dirname,['dna','expression','protei
   near('Residues to cross 3 nm at 0.15 nm each',M('membrane-helices',{d:3},'Residues needed to cross')[0],20,1e-9);});
  T('helical-wheel',()=>{near('360° / 100° per residue',M('helical-wheel',{t:100},'Residues per turn')[0],3.6,1e-9);
   const [L]=M('helical-wheel',{n:18,t:100},'Length of this piece');near('18 residues × 0.15 nm',L,18*.15,.02);});
+ T('thermal-denaturation',()=>{for(const c of [11,11.9,12,13])near('Width 10–90 % without cold unfolding in it, c='+c,M('thermal-denaturation',{c},'Width of the transition')[0],11.8,.4);});
+ T('fluctuation-test',()=>near('Rate also with many mutations',lg(M('fluctuation-test',{u:-6,n:8.5,c:400,h:'By chance during growth'},'Mutation rate, estimated')[0]),-6,.06));
  T('thermal-denaturation',()=>{near('Half unfolded at the melting temperature, %',M('thermal-denaturation',{T:60,t:60},'Unfolded at your temperature')[0],50,.02);
   const [g,K]=M('thermal-denaturation',{T:60,t:37,H:350,c:5},'Free energy of unfolding','Equilibrium constant unfolded');near('K = exp(−ΔG/RT)',K,e(-g*1e3/(8.314462618*310.15)),1e-3);
   const cold=M('thermal-denaturation',{T:60,H:350,c:5},'Cold denaturation below')[0];ok('Cold denaturation below the melting temperature, °C',cold<60);});
