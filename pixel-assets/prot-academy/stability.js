@@ -170,7 +170,7 @@ E('hydrogen-exchange','Counting the breathing of a fold','','Amide protons swap 
  half=Math.log(2)/kex/3600,
  left=Math.exp(-kex*p.d*3600),
  gs=lin(1,15,57),hs=gs.map(G=>{const K=Math.exp(-G/(R*T)),k=p.c*K*kint/(p.c+kint);return Math.log10(Math.log(2)/k/3600);}),
- ps=lin(2,11,91),pk=ps.map(x=>{const ki=p.k*Math.pow(10,x-7),k=p.c*Kop*ki/(p.c+ki);return Math.log10(Math.log(2)/k/3600);});
+ ps=lin(2,11,91),pk=ps.map(x=>{const ki=p.k*Math.pow(10,x-7)*Math.exp(17*(1/298.15-1/T)*1e3/1.987),k=p.c*Kop*ki/(p.c+ki);return Math.log10(Math.log(2)/k/3600);});
  return {metrics:[['Intrinsic exchange rate (per s)',kint],['Equilibrium constant for opening',Kop],['Opening rate (per s)',kop],['Measured exchange rate (per s)',kex],['Protection factor',P],['Free energy from the protection factor (kcal/mol)',R*T*Math.log(P)],['Half-life of a protected proton (h)',half],['Protons still unexchanged after '+p.d+' h (%)',100*left],['Regime',regime]],
  note:'In the EX2 limit, which is where most experiments sit, the protection factor is simply the equilibrium constant for opening, so a factor of ten million is a free energy of about nine and a half kilocalories per mole. Raise the pH and the intrinsic rate rises tenfold per unit until the protein crosses into EX1, where the measurement gives the opening rate instead.',
  plots:[plot('Half-life against the free energy of opening','Free energy of opening (kcal/mol)','log₁₀ half-life (h)',[['This protein',gs,hs],['This proton',[p.g],[Math.log10(half)],'dots']]),

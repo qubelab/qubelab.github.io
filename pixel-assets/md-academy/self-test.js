@@ -19,6 +19,7 @@
  T('bar',()=>{const o=run('bar');ok('Acceptance ratio beats one-sided estimates',metric(o,'RMS error, Bennett')<metric(o,'RMS error, Forward'));});
  T('order-parameters',()=>{const o=run('order-parameters');near('Cone order parameter',metric(o,'S² from'),metric(o,'Theory'),.02);});
  T('worm-like-chain',()=>near('DNA characteristic force',metric(run('worm-like-chain'),'Characteristic'),.0823,.001));
+ T('path-integral',()=>{for(const P of [2,3,4,6]){const o=run('path-integral',{P,nu:1500,n:40000});near(`Path integral energy, ${P} beads`,metric(o,'simulation')/metric(o,'number of beads'),1,.04);}});
  T('path-integral',()=>{const o=run('path-integral');near('Path integral energy',metric(o,'simulation')/metric(o,'number of beads'),1,.05);});
  T('nuclear-quantum',()=>{const o=run('nuclear-quantum');near('Proton in a double well',metric(o,'Energy, simulation'),metric(o,'exact quantum'),.7);});
  T('torsion',()=>{for(const T of [10,100,300]){const o=run('torsion',{T}),a=metric(o,'(trans)'),b=metric(o,'gauche/cis');near('Conformer shares add up at '+T+' K',a+b,100,1e-6);ok('Conformer shares between 0 and 100 % at '+T+' K',a>=0&&a<=100&&b>=0&&b<=100);}near('Free rotation: a third of the angles is trans',metric(run('torsion',{V1:0,V2:0,V3:0,gc:0}),'(trans)'),100/3,.01);});
