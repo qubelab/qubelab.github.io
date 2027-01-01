@@ -90,8 +90,8 @@ A reconstruction is blurred by everything that the averaging could not correct, 
 - The map is represented by a radial amplitude profile, not a real three-dimensional map.
 - Local sharpening, now common, is not treated.
 #tomography-missing-wedge
-A specimen can only be tilted so far before it becomes too thick for electrons, so a wedge of directions is never measured and every tomogram is stretched along the beam. Crowther's sampling condition says the resolution of a tomogram is the thickness times pi divided by the number of views, so a thick specimen needs many images and each one gets very few electrons. The elongation that the missing wedge causes was quantified by Radermacher, and dual-axis collection reduces the gap from a wedge to a pyramid but cannot remove it.
-= d = \frac{π D}{N} || Crowther's limit for thickness D and N views
+A specimen can only be tilted so far before it becomes too thick for electrons, so a wedge of directions is never measured and every tomogram is stretched along the beam. Crowther's sampling condition says the resolution of a tomogram is the thickness times pi divided by the number of views in half a turn, so a thick specimen needs small tilt steps and each of the many images gets very few electrons. The elongation that the missing wedge causes was quantified by Radermacher, and dual-axis collection reduces the gap from a wedge to a pyramid but cannot remove it.
+= d = \frac{π D}{N} = D\,Δθ || Crowther's limit for thickness D, with N = 180°/Δθ views in half a turn
 = e_{xz} = \sqrt{\frac{α+sinαcosα}{α-sinαcosα}} || Elongation for a tilt range of ±α
 = t(α) = \frac{t_0}{cosα} || Thickness seen at tilt α
 @ crowther1970 radermacher1988 lucic2013 turonova2017

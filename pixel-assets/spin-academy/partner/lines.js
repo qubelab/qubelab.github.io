@@ -16247,7 +16247,7 @@ M('tomography-missing-wedge',{page:'struct_cryoem',
   ['Elongation along the beam (times)',v=>v>2,'Things look more than twice as long along the beam as they are. Do not measure any thickness in this tomogram.'],
   ['Geometry',v=>v==='Dual axis','The second axis turns the missing wedge into a smaller pyramid. You pay for it with half the dose for each series.'],
   ['Dose per image (e⁻/Å²)',v=>v<1,'Each picture gets less than one electron per square ångström. You may not be able to align images this empty.'],
-  ['Resolution from the Crowther limit (Å)',(v,p)=>v<60&&p.a<=8,'So many views of so thin a specimen give you a detailed tomogram. The dose will stop you before the geometry does.'],
+  ['Resolution from the Crowther limit (Å)',(v,p)=>v<40&&p.a<=8,'So many views of so thin a specimen give you a detailed tomogram. The dose will stop you before the geometry does.'],
   ['Finest detail this pixel can record (Å)',(v,p,m)=>v>25,'These pixels are coarse. Fine for finding organelles, useless for fitting a protein.']]});
 
 M('subtomogram-averaging',{page:'struct_cryoem',
@@ -17144,7 +17144,7 @@ M('restriction-digest',{page:'molbio_methods',
   ['Largest fragment (kb)',v=>v>40,'The largest piece will not leave the top of a normal gel. You need pulsed fields for that.']]});
 
 M('gel-electrophoresis',{page:'molbio_methods',
- try:'use 2 % agarose and see which bands move further apart.',
+ try:'use 0.5 % agarose for 0.8 hours and watch the longest pieces move further apart.',
  ok:'All the bands are on the gel and you can count them. Take the picture before you change anything.',
  start:'All the bands are on the gel and you can count them. Take the picture before you change anything.',
  rules:[
