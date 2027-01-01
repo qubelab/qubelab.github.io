@@ -46,8 +46,11 @@ E('channel-noise-analysis','Counting channels from the noise','','A current carr
 E('dwell-times','How long a channel stays open','','Open and shut times are exponential because a channel has no memory. Their means are the inverse of the rate constants, and a second exponential means a second closed state.',
  'o:Mean open time (ms):2:0.2:50;c:Mean shut time (ms):8:0.2:200;n#:Openings recorded:800:200:20000;d:Second shut state (fraction):0:0:0.9;D:Its mean time (ms):80:5:500;m:Missed events shorter than (ms):0.05:0:0.5;s#:Random seed:11:1:999',
  p=>{const r=rng(p.s),ops=[],shs=[];
- for(let k=0;k<p.n;k++){let t=-p.o*Math.log(1-r());if(t>p.m)ops.push(t);
-  const slow=r()<p.d,u=-(slow?p.D:p.c)*Math.log(1-r());if(u>p.m)shs.push(u);}
+ /* an event too short to be seen joins its two neighbours into one long event */
+ let now=null,len=0;const ev=(open,t)=>{if(now===null){if(t>p.m){now=open;len=t;}return;}if(open===now||t<=p.m){len+=t;return;}(now?ops:shs).push(len);now=open;len=t;};
+ for(let k=0;k<p.n;k++){ev(true,-p.o*Math.log(1-r()));
+  const slow=r()<p.d,u=-(slow?p.D:p.c)*Math.log(1-r());ev(false,u);}
+ if(now!==null)(now?ops:shs).push(len);if(ops.length<2||shs.length<2)throw Error('Nearly all events are shorter than the recording can show. Lower the limit for missed events.');
  const mo=mean(ops),mc=mean(shs),
  Po=mo/(mo+mc),
  kClose=1/mo,kOpen=1/mc,
@@ -57,7 +60,7 @@ E('dwell-times','How long a channel stays open','','Open and shut times are expo
  bias=100*(mo/p.o-1),
  ts=lin(0,Math.max(5*p.o,1),100),surv=ts.map(t=>100*Math.exp(-t/p.o));
  return {metrics:[['Mean open time asked for (ms)',p.o],['Mean open time measured (ms)',mo],['Bias from missed events (%)',bias],['Mean shut time measured (ms)',mc],['Open probability',Po],['Closing rate (1/s)',kClose*1e3],['Opening rate (1/s)',kOpen*1e3],['Openings kept',ops.length],['Second shut state (fraction)',p.d],['Shape of the shut-time histogram',p.d>.05?'two components: there is a second shut state':'one exponential: a single shut state']],
- note:'A memoryless channel gives exponential dwell times, so one histogram component means one state. Events shorter than the filter can resolve are missed, which lengthens the apparent mean time and is the main systematic error in single-channel work.',
+ note:'A memoryless channel gives exponential dwell times, so one histogram component means one state. An event shorter than the filter can resolve is missed, and the two events around it look like one. This lengthens the apparent mean times and is the main systematic error in single-channel work.',
  plots:[plot('Open times','log₁₀ open time (ms)','Counts',[['Measured',ho.x,ho.n,'bar']]),
   plot('Shut times','log₁₀ shut time (ms)','Counts',[['Measured',hc.x,hc.n,'bar']]),
   plot('Survival of the open state','Time (ms)','Still open (%)',[['Exponential',ts,surv]])]};});

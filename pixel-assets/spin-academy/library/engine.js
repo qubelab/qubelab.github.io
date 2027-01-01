@@ -3,13 +3,16 @@
  * EPR and quantum-information experiments use MHz and µs, NMR experiments use Hz and s. */
 (function(root){'use strict';
 const Q=root.QPhysics,{z,N,eye,scale,add,mul,adj,kron,tr}=Q,lin=(a,b,n)=>n<2?[a]:Array.from({length:n},(_,i)=>a+(b-a)*i/(n-1)),TAU=2*Math.PI,rad=Math.PI/180;
+/* x values from a to b with at least ten points for each turn of an oscillation of frequency f, never fewer than n */
+const fine=(a,b,n,f,cap=4001)=>{const w=Math.ceil(10*Math.abs((b-a)*f))+1,x=lin(a,b,Math.min(Math.max(cap,n),Math.max(n,w||0)));x.coarse=w>2.5*Math.max(cap,n);return x;};
+const COARSE='The oscillation is too fast to draw over this range, so the curve can show false slow waves. Choose a shorter range to see it.';
 const families={},registry={};
 // ---- registration -------------------------------------------------------------------------
 // params: "key:label:default:min:max; key:label=option|option"   (key ending in # means integer)
 function parseParams(text){return text.split(';').map(s=>s.trim()).filter(Boolean).map(s=>{const eq=s.indexOf('=');if(eq>0&&!/(:-?[\d.]+){3}$/.test(s)){const [key,label]=s.slice(0,eq).split(':');return {key,label,options:s.slice(eq+1).split(/\|(?![01+−-]i?⟩)/)/* the bar of a ket such as |0⟩ separates nothing */};}
  const [key,label,def,min,max]=s.split(':');return {key:key.replace('#',''),label:label.replace(/#$/,''),int:/#$/.test(key+label.slice(-1))||key.endsWith('#'),def:+def,min:+min,max:+max};});}
 function family(id,info){families[id]={id,exps:[],...info};
- return function E(eid,name,seq,text,params,run,presets){/* presets: {key, values:{option:{param:value}}} — choosing the option loads its values */const e={id:eid,name,seq,text,params:parseParams(params),run,presets,family:id};if(registry[eid])throw Error('Duplicate experiment '+eid);registry[eid]=e;families[id].exps.push(e);};}
+ return function E(eid,name,seq,text,params,run,presets){/* presets: {key, values:{option:{param:value}}} — choosing the option loads its values */const go=(...a)=>{const r=run(...a);if(r?.plots?.some(q=>q.series.some(s=>s.x?.coarse)))r.note=r.note?r.note+' '+COARSE:COARSE;return r;},e={id:eid,name,seq,text,params:parseParams(params),run:go,presets,family:id};if(registry[eid])throw Error('Duplicate experiment '+eid);registry[eid]=e;families[id].exps.push(e);};}
 const defaults=e=>Object.fromEntries(e.params.map(p=>[p.key,p.options?p.options[0]:p.def]));
 // ---- theory notes and references --------------------------------------------------------------
 const theory={},refs={};
@@ -152,5 +155,5 @@ function fig(title,[x0,x1,y0,y1],o={}){const w=o.w||760,pad=14,sx=(w-2*pad)/(x1-
 function aboutHTML(id){const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),t=theory[id],ul=(h,c,a)=>`<h3 class="${c}">${h}</h3><ul class="${c}">${a.map(x=>`<li>${rich(esc(x))}</li>`).join('')}</ul>`;return t&&t.measured?`<div class="panel-topline"><span>▤ EXPERIMENT GUIDE</span></div><h3>WHAT IS MEASURED</h3><p>${rich(esc(t.measured))}</p>${ul('PROS','pros',t.pros)}${ul('CONS','cons',t.cons)}`:'';}
 function showAbout(id){const box=document.querySelector('.layout'),html=aboutHTML(id);if(!box)return;let el=document.getElementById('guide');if(!el){el=document.createElement('section');el.id='guide';el.className='panel about-panel';el.setAttribute('aria-label','Experiment guide');box.classList.add('with-about');box.append(el);}el.innerHTML=html;el.hidden=!html;}
 function theoryHTML(id,name){const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),sub=s=>esc(s).replace(/_(\{[^}]+\}|[A-Za-z0-9Α-Ωα-ω±⊥∥])/g,(_,x)=>`<sub>${x.replace(/[{}]/g,'')}</sub>`).replace(/\^(\{[^}]+\}|\d+|½|[A-Za-z*†])/g,(_,x)=>`<sup>${x.replace(/[{}]/g,'')}</sup>`),t=theory[id];if(!t)return '';return `<h2>THEORY &amp; EQUATIONS</h2><h3>${esc(name)}</h3><p>${sub(t.text)}</p>${t.eq.map(([q,d])=>`<div class="eq" tabindex="0">${mathml(q)}<p>${sub(d)}</p></div>`).join('')}<h2>REFERENCES</h2><ol>${t.ref.filter(k=>refs[k]).map(k=>{const r=cite(refs[k]);return `<li>${esc(r.authors.replace(/\.$/,''))}. ${rich(esc(r.title))}. <em>${esc(r.where)}</em>.${r.doi?` <a href="https://doi.org/${encodeURI(r.doi)}" target="_blank" rel="noopener">doi:${esc(r.doi)}</a>`:''}</li>`;}).join('')}</ol>`;}
-root.QSeq={fig,aboutHTML,showAbout,theoryHTML,theory,refs,notes,mathml,cite,Q,TAU,rad,families,registry,family,defaults,plot,map,lc,heig,U,ap,ct,ex,mmul,mvec,rexp,solve,sys,lines,fid,spec,lor,peaks,peaks2D,fft,ft,pow2,modulation,twoD,bloch,gauss,powder,rng,norm,fmt,rich,fmtMetric,sv,G,cx,run,gateF,lin};
+root.QSeq={fig,aboutHTML,showAbout,theoryHTML,theory,refs,notes,mathml,cite,Q,TAU,rad,families,registry,family,defaults,plot,map,lc,heig,U,ap,ct,ex,mmul,mvec,rexp,solve,sys,lines,fid,spec,lor,peaks,peaks2D,fft,ft,pow2,modulation,twoD,bloch,gauss,powder,rng,norm,fmt,rich,fmtMetric,sv,G,cx,run,gateF,lin,fine};
 })(typeof window==='undefined'?globalThis:window);

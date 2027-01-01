@@ -72,6 +72,7 @@ require('../spin-academy/academy-test.js')(__dirname,['partition','phases','bind
  /* networks */
  T('consecutive-reactions',()=>{const [m,t]=M('consecutive-reactions',{},'Largest amount','Time of');near('ln 3/2 s',t,ln(3)/2,1e-6);near('Maximum 3^(−3/2)',m,3**-1.5,1e-6);});
  T('kinetic-control',()=>{const [a,b]=M('kinetic-control',{t:12},'Product K','Product T');near('Equilibrium after long time',a/b,e(-13e3/R/300),1e-4);const [c,d]=M('kinetic-control',{t:0},'Product K','Product T');near('Kinetic ratio at short time',c/d,e(7e3/R/300),1e-2);});
+ T('branching-explosion',()=>{for(const k of ['Lower limit','Upper limit']){const P=M('branching-explosion',{},k)[0],[f,g]=M('branching-explosion',{P},'Net growth','Gain by');if(!(Math.abs(f)<1e-4*g))throw Error(k+': growth and loss do not balance');}});
  T('branching-explosion',()=>{const [r,a,b]=M('branching-explosion',{w:-6},'Result','Lower limit','Upper limit');ok('Walls that lose nothing: explosion with a lower limit below the range',r==='explosion'&&a==='below 0.001'&&b>10&&b<30);});
  T('surface-catalysis',()=>{const [l]=M('surface-catalysis',{m:'One from the gas (Eley–Rideal)',A:20},'Limit');ok('Eley–Rideal wants a surface full of B',l.startsWith('covered by B'));});
  T('michaelis-menten',()=>{const r=run('michaelis-menten',{E:1e-4,e:0}),p=r.plots[1].series,i=p[1].x.length>>1;near('K_M',metric(r,'Michaelis constant'),6,1e-9);near('Full equations follow the formula',p[1].y[i],p[2].y[i],.01);near('Fit without errors',metric(r,'Michaelis constant from'),6,1e-4);});

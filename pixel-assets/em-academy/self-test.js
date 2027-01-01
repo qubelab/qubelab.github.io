@@ -61,6 +61,7 @@ require('../spin-academy/academy-test.js')(__dirname,['charges','magnets','induc
  T('maxwell-grid',id=>{near('reflection (1−n)/(1+n)',q(id,{e:4,d:15,n:20,w:4,t:1.1},'Largest field left'),-1/3,.004);near('energy kept',q(id,{t:.6},'Energy left'),1,.005);ok('too large step explodes',/unstable/.test(s(id,{C:1.02,t:5},'Calculation')));});
  T('radiation-pressure',id=>{rel('mirror 9.08 µPa',q(id,{R:100},'Pressure of'),2*1361.2/c*1e6,1e-3);rel('β = P(1+R)R²/mGM',q(id,{},'gravity'),1361.2/c*1.9*1.495978707e11**2/(.005*1.32712440018e20),1e-3);ok('β above one half escapes',/leaves|away/.test(s(id,{m:2},'Orbit')));});
  T('surface-plasmon',id=>{near('gold in water near 72°',q(id,{},'Angle of the dip'),71.8,.4);near('thick film: dispersion',q(id,{},'Expected'),72.06,.05);ok('molecules shift it up',q(id,{d:5},'Shift by')>.3);ok('other polarisation: none',/no dip/.test(s(id,{o:'Across the plane of incidence'},'Angle of')));});
+ T('radar-absorber',id=>{near('one sheet: |r| = 1/√(1+4tan²) gives the band',q(id,{},'Width of this band'),2*(1-2/Math.PI*Math.atan(Math.sqrt(99)/2)),.002);});
  T('radar-absorber',id=>{ok('one 377 Ω sheet: perfect',q(id,{},'Reflected power at')<-55);ok('metal alone reflects',q(id,{n:0},'Reflected power at')>-.01);ok('three sheets: wider band',q(id,{n:3,R:280,m:3},'Width of')>1.5*q(id,{},'Width of'));near('quarter wave',q(id,{},'Best frequency'),c/(4*7.5e-3)/1e9,1e-3);});
 
  // ---- cables, waveguides and resonators
