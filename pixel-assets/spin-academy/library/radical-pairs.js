@@ -75,10 +75,11 @@ E4('rp_isotopes','Magnetic Isotope Effect','light:=excitation+B₀:/swept+yield:
  common+'; sub:Substitution=¹H → ²H|¹⁴N → ¹⁵N|¹³C → ¹²C; maxB:Maximum field (mT):10:0.001:1000',
  p=>{const q=pars(p),fam=({'¹H → ²H':['H1','H2'],'¹⁴N → ¹⁵N':['N14','N15'],'¹³C → ¹²C':['C13','C12']})[p.sub],
   ref=R.isotopes[fam[0]],x=fieldGrid(p.maxB),
-  curves=fam.map(iso=>{const f=R.isotopes[iso].gamma/ref.gamma;return x.map(B=>R.yields(R.model({...q,iso,B,Axy:q.Axy*f,Az:q.Az*f})).S);}),
+  at=(iso,B)=>{const f=R.isotopes[iso].gamma/ref.gamma;return R.yields(R.model({...q,iso,B,Axy:q.Axy*f,Az:q.Az*f})).S;},
+  curves=fam.map(iso=>x.map(B=>at(iso,B))),
   effect=Math.max(...curves[0].map((v,i)=>Math.abs(v-curves[1][i])));
   return {metrics:[['Reference isotope',ref.label],['Substituted isotope',R.isotopes[fam[1]].label],['Signed scaling of A',R.isotopes[fam[1]].gamma/ref.gamma],
-    ['Largest yield difference (%)',pc(effect)],['Zero-field yield, reference (%)',pc(curves[0][0])],['Zero-field yield, substituted (%)',pc(curves[1][0])]],
+    ['Largest yield difference (%)',pc(effect)],['Difference at the chosen field (%)',pc(at(fam[1],p.B)-at(fam[0],p.B))],['Zero-field yield, reference (%)',pc(curves[0][0])],['Zero-field yield, substituted (%)',pc(curves[1][0])]],
    note:'The substitution family overrides the nucleus chosen above. Nothing about the chemistry changes except the nuclear magnetic moment, and yet the product yield does: this is the magnetic isotope effect.',
    plots:[plot('Singlet yield of each isotope','Field (mT)','Singlet product yield',fam.map((a,i)=>[R.isotopes[a].label,x,curves[i]]),{ymin:0,ymax:1}),
     plot('Field effect measured from zero field','Field (mT)','ΔΦS',fam.map((a,i)=>[R.isotopes[a].label,x,curves[i].map(v=>v-curves[i][0])]))]};},presets);

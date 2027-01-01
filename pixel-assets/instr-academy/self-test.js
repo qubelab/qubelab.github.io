@@ -197,6 +197,8 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
   ok('worse crosstalk couples more onto a neighbour',q(id,{c:-20},'Crosstalk onto a neighbour (mV)')>q(id,{c:-60},'Crosstalk onto a neighbour (mV)'));});
 
  T('pulse-sequence-timing',id=>{
+  rel('a 16 ns pulse on a 10 ns clock is 20 ns long',q(id,{c:100,p:16},'Pulse length actually produced (ns)'),20,1e-9);
+  rel('and turns a quarter too far',q(id,{c:100,p:16},'Error of the turning angle from that (%)'),25,1e-9);
   rel('resolution is one over the clock',q(id,{c:100},'Resolution of the sequencer (ns)'),10,1e-9);
   near('a delay on the grid is produced exactly',q(id,{c:100,d:1},'Error of that delay (ns)'),0,1e-6);
   rel('the worst rounding is half a tick',q(id,{c:100},'Worst rounding error (ns)'),5,1e-9);

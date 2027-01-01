@@ -6,6 +6,7 @@
  T('rainbow',()=>near('Primary bow',metric(run('rainbow'),'Bow radius'),42.0,.2));
  T('thin-lens',()=>{const o=run('thin-lens');near('Lens equation and magnification',metric(o,'Image distance')/250,-metric(o,'Magnification'),1e-3);});
  T('prism',()=>{const o=run('prism'),n=metric(o,'Index');near('Minimum deviation',metric(o,'Minimum deviation'),2*Math.asin(n*Math.sin(30*R))/R-60,.01);});
+ T('fibre-coupling',()=>{const e=fr=>metric(run('fibre-coupling',{fr}),'Coupling efficiency');near('Fresnel loss can be left out',e('Include')/e('Ignore'),.9663,1e-6);});
  T('fresnel-rhomb',()=>near('Fresnel rhomb is a quarter-wave plate',metric(run('fresnel-rhomb'),'Total'),90,.5));
  T('bragg-mirror',()=>{const o=run('bragg-mirror');near('Bragg mirror',metric(o,'Peak'),metric(o,'Analytic'),.01);});
  T('fabry-perot',()=>near('Finesse',metric(run('fabry-perot'),'Finesse'),Math.PI*Math.sqrt(.95)/.05,.01));
