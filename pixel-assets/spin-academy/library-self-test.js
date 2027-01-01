@@ -66,6 +66,7 @@ T('low-field CIDNP',()=>near('Field of maximum',peak(top(run('cidnp-low-field',{
 T('Kaptein',()=>{for(const b of ['Triplet','Singlet'])for(const prod of ['Recombination (cage)','Escape'])for(const dg of [3,-3])for(const a of [1.5,-1.5]){const o=run('cidnp-net',{b,prod,dg,a});runs++;if((metric(o,'Nuclear')>0)!==(metric(o,'Kaptein')[0]==='+'))fail('Kaptein rule '+[b,prod,dg,a]);}});
 T('CIDEP sign',()=>{runs++;if(metric(run('cidep-rpm'),'Pattern')!=='E/A')fail('triplet precursor with J < 0 must give E/A');});
 T('SCRP',()=>{const o=run('scrp-trepr',{b:'Triplet',J:-3,D:0,dg:3,a1:0,a2:0,pow:'Single orientation, pair ∥ B₀'});runs++;if(metric(o,'Polarization')!=='E/A/E/A')fail('SCRP doublets');});
+T('Rabi far from resonance',()=>{for(const d of [50,500])near('first maximum 1/(2Ω_eff)',metric(run('odmr-rabi',{d}),'Reached'),.5/Math.hypot(5,d),.05*.5/d);});
 T('ALC without a dip',()=>{if(metric(run('alc-musr',{c:'Δ₁ resonance (muon flip)',Dm:0}),'Minimum')!=='no dip in this window')throw Error('the edge of the window is no resonance');});
 T('ALC',()=>{const o=run('alc-musr');near('ALC position',metric(o,'Minimum'),metric(o,'Predicted'),1);near('ALC position in a window that reaches zero field',metric(run('alc-musr',{w:5000}),'Minimum'),metric(o,'Predicted'),15);});
 T('coupled protons',()=>{

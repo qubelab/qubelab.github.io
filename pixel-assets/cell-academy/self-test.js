@@ -94,6 +94,7 @@ require('../spin-academy/academy-test.js')(__dirname,['membranes','channels','ex
   near('Variance at half activation = N i²/4, pA²',vhalf,500*4/4,1e-9);
   near('The parabola recovers the unitary current, pA',ifit,i,.08);near('And the number of channels',Nfit,N,.15);
   near('Conductance from the fitted current, pS',gfit,ifit/100*1e3,1e-6);});
+ T('dwell-times',()=>{/* mean apparent opening when short shuts join two openings */for(const [o,c,m] of [[1,1,.5],[2,8,.5],[3,1,.3]]){const q=Math.exp(-m/c),s=c-m*q/(1-q);near('Mean open time with missed events, ms',M('dwell-times',{o,c,m,n:20000,d:0},'Mean open time measured')[0],m+o+(1-q)/q*(s+o),.04);}});
  T('dwell-times',()=>{const [o,mo,bias,mc,Po,kc,ko]=M('dwell-times',{o:2,c:8,n:4000,d:0,D:80,m:0,s:11},'Mean open time asked','Mean open time measured','Bias from missed','Mean shut time measured','Open probability','Closing rate','Opening rate');
   near('Exponential dwells recover the mean open time, ms',mo,o,.06);near('And the mean shut time, ms',mc,8,.08);
   near('p_o = τ_o/(τ_o+τ_s)',Po,mo/(mo+mc),1e-6);

@@ -4510,7 +4510,7 @@ A('telescope',{page:'optics_instruments',
   ['Exit pupil diameter (mm)',v=>v>7,'The exit pupil is wider than a dark-adapted eye, so some of the aperture is wasted: the eye becomes the stop rather than the objective.'],
   ['Exit pupil diameter (mm)',v=>v<0.7,'A very small exit pupil. The eye\u2019s own floaters and diffraction become visible, which is the practical limit on magnification whatever the aperture.'],
   ['Image',(v,p)=>typeof p.ty==='string'&&p.ty.indexOf('Galilean')>=0,'A Galilean telescope gives an upright image and a short tube, and its exit pupil lies inside the instrument where the eye cannot reach it: that is why the field is so narrow.'],
-  ['Diffraction limit (arcsec)',(v,p)=>Math.abs(p.f1/p.f2)>0.5*p.D,'The magnification is past about half the aperture in millimetres, which is the usual ceiling: beyond it the view grows bigger with little new detail.']]});
+  ['Diffraction limit (arcsec)',(v,p)=>Math.abs(p.f1/p.f2)>0.5*p.D,'The magnification is past about half the aperture in millimetres, where a sharp eye already sees all the detail there is. More makes the view larger and easier on the eye, and about twice the aperture is the usual ceiling.']]});
 
 A('camera',{page:'optics_instruments',
  try:'stop down until diffraction catches up with the depth of field you gained.',
@@ -17851,7 +17851,7 @@ M('dwell-times',{page:'cell_channels',
  rules:[
   ['Shape of the shut-time histogram',(v,p)=>/two/.test(v)&&p.D>5*p.c,'Two humps in the shut times, so there are two ways to be shut. You have found a hidden state.'],
   ['Shape of the shut-time histogram',(v,p)=>/two/.test(v)&&p.D<=5*p.c,'There is a second shut state, but its times lie too close to the first. The two humps blur into one.'],
-  ['Bias from missed events (%)',v=>v>15,'You miss the short openings, so the average looks too long. A faster filter would catch them.'],
+  ['Bias from missed events (%)',v=>v>15,'You miss the short closings, so two openings look like one long one. A faster filter would catch them.'],
   ['Openings kept',v=>v>=8000,'Thousands of openings make a very smooth histogram. Someone was patient, or had a good seal.'],
   ['Open probability',v=>v>.8,'The channel is open most of the time. Now the rare closings carry the information.']]});
 
