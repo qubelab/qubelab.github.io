@@ -121,7 +121,7 @@ Blurring removes fine details almost completely. The exact inverse multiplies th
 - The blur must be known exactly.
 #kalman-filter
 The filter carries two things: the best estimate and its uncertainty. Between two readings the estimate moves according to a model, and the uncertainty grows. A new reading pulls the estimate towards itself, more strongly when the filter is unsure. During a gap the filter keeps predicting with growing error bars.
-= x_k^- = Fx_{k-1},   P_k^- = FP_{k-1}F^T+Q || Prediction
+= x_k^- = Fx_{k-1},   P_k^- = F P_{k-1}F^T+Q || Prediction
 = K = P^-H^T(HP^-H^T+R)^{-1} || Weight of the new reading
 = x_k = x_k^-+K(z_k-Hx_k^-) || Correction
 @ kalman welch2006 maybeck

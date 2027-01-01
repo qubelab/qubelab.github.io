@@ -20,6 +20,11 @@ let failures=0,total=0,brackets=0;const fail=m=>{failures++;console.error('FAIL'
 for(const q of ['(\\frac{a}{b})^2','f(x) = \\frac{a}{b}','\\frac{1}{1+k(B)}','|\\frac{a}{b}|','|ψ⟩⟨ψ|','⟨a|H|b⟩','P(x|y)','|+⟩','[^1O_2]','‖x‖_2','\\{0,1\\}']){const r=check(q);if(r.bad.length||!r.pairs)fail(`sample ${q}: ${r.bad}`);}
 // … and these must be found
 for(const q of ['(a+b','a)','[a)','|a','\\frac{a}{b']){if(!check(q).bad.length)fail(`error not found in ${q}`);}
+// symbols that were once read wrongly: a function after a single letter, products of letters, chemical names, short names in an index
+for(const [q,w,n] of [['d ln p','>ln<'],['dln p','>ln<','>dln<'],['qlog q','>log<','>qlog<'],['arctan z','>arctan</mi><mspace'],['det A','>det</mi><mspace'],['ΔpH','>pH<'],['pK_a','<mi mathvariant="normal">p</mi>'],['[Na]','>Na<'],['J_{sc}','>sc<'],['a_{ij}','<mi>i</mi>','>ij<'],['e^{-E/RT}','<mi>R</mi>','>RT<'],['µ_0','>μ<','>µ<']]){const h=Q.mathml(q);if(!h.includes(w)||n&&h.includes(n))fail(`${q} is read as ${h}`);}
+// labels of plots, controls and results
+for(const [q,w] of [['Energy (k_BT)','Energy (k<sub>B</sub>T)'],['Φ_S','Φ<sub>S</sub>'],['k_H/k_D','k<sub>H</sub>/k<sub>D</sub>'],['t_mix (ms)','t<sub>mix</sub> (ms)'],['⟨S_z(0)S_z(d)⟩','⟨S<sub>z</sub>(0)S<sub>z</sub>(d)⟩'],['I_zS_z','I<sub>z</sub>S<sub>z</sub>'],['size^(1/8)','size<sup>1/8</sup>'],['a₀^(−3/2)','a₀<sup>−3/2</sup>'],['e^(−(Ω+2γ)t)','e<sup>−(Ω+2γ)t</sup>'],['(V/m)^½','(V/m)<sup>½</sup>'],['Time (ms)','Time (ms)']])if(Q.rich(q)!==w)fail(`label ${q} is shown as ${Q.rich(q)}`);
+if(!/^Φ<tspan dy="[^>]*>S<\/tspan><tspan dy="-[^>]*> \(x\)<\/tspan>$/.test(Q.rich('Φ_S (x)',1)))fail('label in a plot: '+Q.rich('Φ_S (x)',1));
 const dirs=[];(function find(d){for(const e of fs.readdirSync(d,{withFileTypes:true}))if(e.isDirectory()&&!e.name.startsWith('_')){const p=path.join(d,e.name);e.name==='notes'?dirs.push(p):find(p);}})(ROOT);
 for(const d of dirs.sort()){let n=0,p=0,ids=0;for(const f of fs.readdirSync(d).filter(f=>f.endsWith('.js'))){for(const k in Q.theory)delete Q.theory[k];require(path.join(d,f));
   const lines=(fs.readFileSync(path.join(d,f),'utf8').match(/^=/gm)||[]).length,eq=Object.entries(Q.theory).flatMap(([id,t])=>{ids++;return t.eq.map(e=>[id,e[0]]);});if(eq.length!==lines)fail(`${f}: ${lines} equations written, ${eq.length} read`);

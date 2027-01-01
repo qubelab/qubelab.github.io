@@ -139,7 +139,7 @@ Near a level anti-crossing the hyperfine coupling flips an electron and a nucleu
 #odmr-four-point
 Four frequencies on the slopes of the two lines give two independent sums. One depends on temperature through D and the other on magnetic field.
 = δD = \frac{δν_+ + δν_-}{2}, \quad δB = \frac{h(δν_+ - δν_-)}{2gμ_B} || Separation of temperature and field
-= \frac{dD}{dT} ≈ -74\ kHz/K || NV centre near room temperature
+= \frac{dD}{dT} ≈ -74\text{ kHz/K} || NV centre near room temperature
 @ acosta2010 kucsko2013
 ? Counts at four frequencies, which give temperature and field separately.
 + Fast.

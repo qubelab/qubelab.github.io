@@ -68,8 +68,8 @@ On a metal that binds weakly, the barrier to split the molecule is high. On a me
 - Steps, supports and other steps of the reaction are left out.
 #chain-reaction
 Heat splits a few bromine molecules into atoms. Each atom starts a cycle: it takes a hydrogen atom from H₂, and the free H atom attacks the next Br₂. The bromine atom is back and starts again. One pair of atoms can thus make many molecules. The product HBr catches H atoms and slows its own formation. Bodenstein and Lind found the rate law in 1906, thirteen years before it was explained.
-= \frac{\text{d}[HBr]}{\text{d}t} = \frac{2k_2\sqrt{K}[H_2][Br_2]^{1/2}}{1+[HBr]/(8.4[Br_2])} || Rate law of the chain
-= [Br] = \sqrt{K[Br_2]} || Bromine atoms in balance with the molecules
+= \frac{\text{d}[\text{HBr}]}{\text{d}t} = \frac{2k_2\sqrt{K}[\text{H}_2][\text{Br}_2]^{1/2}}{1+[\text{HBr}]/(8.4[\text{Br}_2])} || Rate law of the chain
+= [\text{Br}] = \sqrt{K[\text{Br}_2]} || Bromine atoms in balance with the molecules
 = ν = \frac{r}{r_{start}} || Chain length
 @ bodensteinlind christiansen polanyi1920 baulch
 ? The bromine that is left after heating for a given time, from its colour or by titration.
@@ -79,7 +79,7 @@ Heat splits a few bromine molecules into atoms. Each atom starts a cycle: it tak
 - Light also splits bromine and must be kept out.
 #branching-explosion
 One hydrogen atom that meets oxygen leads to three new atoms. This wins against the losses only in a certain range of pressure. At low pressure atoms reach the wall before they react. At high pressure a third molecule helps H and O₂ to form HO₂, which reacts slowly. The mixture therefore explodes between two limits. The upper limit rises with temperature, the lower one falls.
-= \frac{\text{d}[H]}{\text{d}t} = (2k_2[O_2]-k_9[O_2][M]-k_w)[H] || Balance of the hydrogen atoms
+= \frac{\text{d}[\text{H}]}{\text{d}t} = (2k_2[\text{O}_2]-k_9[\text{O}_2][M]-k_w)[\text{H}] || Balance of the hydrogen atoms
 = [M]_2 = \frac{2k_2}{k_9} || Upper limit
 = k_w ≈ \frac{D}{(d/2π)^2} || Loss by diffusion to the wall of a sphere with diameter d
 @ semenov hinshelwoodthompson lewiselbe baulch

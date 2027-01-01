@@ -79,8 +79,8 @@ Keep a cell depolarised and it fires again and again, at a rate that rises with 
 - Bursting, which needs a slower variable still, is not reproduced.
 #synaptic-transmission
 Transmitter is released in packets, and del Castillo and Katz showed that the number released follows binomial statistics with a number of sites and a probability of release. That makes the variance of the response an estimate of the size of one packet and so of the number of sites, without resolving them: the quantal content comes out of the noise. Repeated stimulation depletes the readily releasable pool and the responses depress, recovering over a few hundred milliseconds, which is the commonest form of short-term plasticity.
-= ⟨ I ⟩ = npq || Mean response
-= σ^2 = npq^2(1-p) || Variance of a binomial release
+= ⟨ I ⟩ = n p q || Mean response
+= σ^2 = n p q^2(1-p) || Variance of a binomial release
 = P(\text{failure}) = (1-p)^n || Probability of a failure
 @ delcastillokatz1954 katz1967 zucker2002 clements2000
 ? The mean, variance and failure rate of synaptic responses, and the quantal parameters they imply.

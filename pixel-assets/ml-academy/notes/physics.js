@@ -105,7 +105,7 @@ A network is trained only on configurations far from the transition, where cold 
 #spectrum-to-parameters
 Fitting a spectrum takes many evaluations of the model; a network trained on simulated spectra answers in microseconds, which matters when thousands of spectra arrive from an imaging run. It is only as good as the simulation: a real line shape it has never seen is read wrongly without any warning.
 = S(f) = \sum_k \frac{1}{1+(\frac{f-f_k}{w})^2} || Model of the spectrum
-= \hatθ = g_φ(S) \;\text{instead of}\; \hatθ = \text{arg}min_θ‖S-S_θ‖^2 || Learned inverse against a fit
+= \hatθ = g_φ(S) \;\text{instead of}\; \hatθ = argmin_θ‖S-S_θ‖^2 || Learned inverse against a fit
 @ cranmer2020 papamakarios2019 wigley2016
 ? The parameters of a spectrum, read directly from the measured curve.
 + Thousands of spectra can be analysed in real time.

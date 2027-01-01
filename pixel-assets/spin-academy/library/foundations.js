@@ -56,7 +56,7 @@ E3('thermal_polarization','Thermal Spin Polarization','B₀:=static_field+bath:=
 const E4=QSeq.family('triplet-zfs',{title:'Triplet Zero-Field Splitting',tag:'EPR',blurb:'The three levels of a triplet state, split without any field at all, and how a field moves them.',
  model:'Exact diagonalization of H/h = D[Sz² − 2/3] + E(Sx² − Sy²) + (g μB/h) B·S for S = 1 at one orientation of the field in the zero-field axis frame.'});
 E4('triplet_zfs','Triplet Zero-Field Splitting','light:flash+MW:=CW+B₀:/swept+signal:!absorption','Set the axial and rhombic splitting of a triplet and follow its three levels as the field grows.',
- 'D:Axial D (MHz):1200:-10000:10000; E:Rhombic E (MHz):150:-10000:10000; g:g factor:2.0023:0.1:5; theta:Field angle (degrees):35:0:180; range:Field sweep max (T):0.15:0.0001:5; marker:Marker (mT):25:0:5000',
+ 'D:Axial D (MHz):1200:-10000:10000; E:Rhombic E (MHz):150:-10000:10000; g:g factor:2.0023:0.1:5; theta:Field angle (°):35:0:180; range:Field sweep max (T):0.15:0.0001:5; marker:Marker (mT):25:0:5000',
  p=>{if(p.marker>p.range*1000)throw Error('The marker must lie inside the field sweep.');
   const th=rad(p.theta),x=lin(0,p.range*1000,301),y=x.map(b=>Q.triplet(p.D,p.E,p.g,b/1000,th)),
    zero=Q.triplet(p.D,p.E,p.g,0,th),m=Q.triplet(p.D,p.E,p.g,p.marker/1000,th);

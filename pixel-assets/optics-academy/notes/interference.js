@@ -31,7 +31,7 @@ Both arms are passed once, so a sample can be placed in one of them. Small phase
 - Hard to align and drifts, as the arms are separate.
 #sagnac
 A rotating loop is longer for light that travels with the rotation. The difference depends on the enclosed area and not on the shape or index of the loop.
-= Δφ = \frac{8πNA}{λc}Ω || Phase of a fibre gyroscope with N turns of area A
+= Δφ = \frac{8πN A}{λc}Ω || Phase of a fibre gyroscope with N turns of area A
 = Δf = \frac{4A}{λL}Ω || Beat frequency of a ring laser with perimeter L
 @ post1967 vali1976
 ? Phase shift between opposite directions around a loop, which gives rotation.

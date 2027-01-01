@@ -56,7 +56,7 @@ The one-diode model joins a current source, a diode and two resistances. The ser
 - The lamp must match the sun.
 #water-splitting
 Water splitting stores 237 kJ/mol, or 1.23 V. The electrodes need extra voltage that grows with the logarithm of the current. A light absorber must supply the sum of both, so a single material needs a rather large gap.
-= 2H_2O → 2H_2+O_2, \quad E^0 = 1.23\text{ V} || Reaction
+= 2\text{H}_2\text{O} → 2\text{H}_2+\text{O}_2, \quad E^0 = 1.23\text{ V} || Reaction
 = V = 1.23+b_alog\frac{J}{J_{0a}}+b_clog\frac{J}{J_{0c}}+JR || Voltage needed
 = η_{STH} = \frac{1.23\text{ V}·J}{P_{in}} || Solar-to-hydrogen efficiency
 @ fujishima walter
@@ -164,7 +164,7 @@ Three amino acids of the green fluorescent protein form the dye without any help
 #photodynamic-therapy
 A dye in the tissue is excited and makes singlet oxygen, which kills cells close by. Red light goes deepest because blood absorbs it least. If the light is too strong, oxygen is used faster than the blood brings it.
 = φ(z) = φ_0ke^{-μ_{eff}z}, \quad μ_{eff} = \sqrt{3μ_a(μ_a+μ_s')} || Light in tissue
-= \frac{d[^1O_2]}{dt} = Φ_Δ\frac{μ_{dye}φ}{hν}\frac{[O_2]}{[O_2]+K} || Production of singlet oxygen
+= \frac{d[^1\text{O}_2]}{dt} = Φ_Δ\frac{μ_{dye}φ}{hν}\frac{[\text{O}_2]}{[\text{O}_2]+K} || Production of singlet oxygen
 @ dolmans jacques schweitzer
 ? The dose of singlet oxygen at each depth of the tissue.
 + Acts only where light and dye meet.

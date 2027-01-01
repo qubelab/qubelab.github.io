@@ -29,7 +29,7 @@ const selected=(id,fallback='')=>{const v=field(id)?.value;if(v==null)return fal
 const enabled=id=>{const e=field(id);return e?(e.type==='checkbox'?e.checked:e.value==='On'):false;};
 const rad=x=>x*Math.PI/180;
 const colors=['#99f2dc','#c8b4ff','#ffd68a','#ffb8b4'];
-const fmt=x=>Math.abs(x)<1e-10?'0':Number(x.toPrecision(5)).toString();
+const fmt=x=>Math.abs(x)<1e-10?'0':Number(x.toPrecision(5)).toString().replace(/e-(\d+)/,(_,n)=>'×10⁻'+[...n].map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('')).replace('-','−');
 const scale=(a,b)=>Q.scale(a,b);
 const add=(a,b)=>Q.add(a,b);
 const mul=(a,b)=>Q.mul(a,b);
@@ -166,14 +166,14 @@ function spinSnapshot(){
   const phi=-2*Math.PI*gamma*B*t;
   return {label:'Exactly propagated reference nuclear spin',type:I===.5?'bloch':'moment',
    vectors:[vec(cells[0]+' · prepared +x',[Math.cos(phi),Math.sin(phi),0],`t=${fmt(t)} µs`)],
-   meta:`Reference preparation, not an isotope-atlas measurement: an ideal spin-coherent +x state evolves for t=${fmt(t)} µs under H/h=−(γ/2π)B I_z with B=${fmt(B)} T and γ/2π=${fmt(gamma)} MHz/T. This is exact under the Zeeman-only Larmor model.${I>.5?' For I>½ the arrow gives ⟨I⟩/I, not the full higher-spin density matrix.':''}`};
+   meta:`Reference preparation, not an isotope-atlas measurement: an ideal spin-coherent +x state evolves for t=${fmt(t)} µs under H/h=−(γ/2π)B I<sub>z</sub> with B=${fmt(B)} T and γ/2π=${fmt(gamma)} MHz/T. This is exact under the Zeeman-only Larmor model.${I>.5?' For I>½ the arrow gives ⟨I⟩/I, not the full higher-spin density matrix.':''}`};
  }
  case 'polar':{
   const sp=selected('species','e');
   const row=species(sp),I=row.I,gamma=row.gamma;
   const B=number('B',9.4),T=number('T',298),p=Q.polarization(I,gamma,B,T);
   return {label:'Exact equilibrium spin polarization',type:I===.5?'bloch':'moment',
-   vectors:[vec(sp,[0,0,p],'⟨I_z⟩/I = '+fmt(p))],
+   vectors:[vec(sp,[0,0,p],'⟨I<sub>z</sub>⟩/I = '+fmt(p))],
    meta:`Exact Zeeman thermal polarization at B=${fmt(B)} T and T=${fmt(T)} K; the vector length is NOT artificially magnified.${I>.5?' For spin I > ½ this is the exact dipole moment, not a complete Bloch description.':''}`};
  }
  case 'triplet':{
@@ -307,7 +307,7 @@ function sphere(item,index,type){
 function correlationHTML(corr){
  if(!corr)return '';
  const t=corr.tensor;
- return `<div class="bloch-corr"><h4>Exact electron-pair correlations</h4><div class="bloch-corr-grid"><span>⟨σAx σBx⟩ ${fmt(t[0])}</span><span>⟨σAy σBy⟩ ${fmt(t[4])}</span><span>⟨σAz σBz⟩ ${fmt(t[8])}</span><span>Singlet fraction ${fmt(corr.singlet)}</span></div><p class="note">From the same normalized two-spin density matrix. Local Bloch vectors can vanish while pair correlations remain nonzero.</p></div>`;
+ return `<div class="bloch-corr"><h4>Exact electron-pair correlations</h4><div class="bloch-corr-grid"><span>⟨σ<sub>Ax</sub> σ<sub>Bx</sub>⟩ ${fmt(t[0])}</span><span>⟨σ<sub>Ay</sub> σ<sub>By</sub>⟩ ${fmt(t[4])}</span><span>⟨σ<sub>Az</sub> σ<sub>Bz</sub>⟩ ${fmt(t[8])}</span><span>Singlet fraction ${fmt(corr.singlet)}</span></div><p class="note">From the same normalized two-spin density matrix. Local Bloch vectors can vanish while pair correlations remain nonzero.</p></div>`;
 }
 function exact(data){return `<section class="spin-chart bloch-autopanel" aria-label="Physical Bloch sphere readout">
  <h3>${data.label}</h3>

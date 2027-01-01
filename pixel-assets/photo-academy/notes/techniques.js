@@ -141,7 +141,7 @@ A second beam with a dark centre forces excited molecules at the rim to emit bef
 - The dark centre must be perfect.
 #localization-microscopy
 The image of one molecule is a wide spot, but its centre can be found precisely if there are enough photons. The molecules are switched on one after another and their centres are added to a picture. The resolution depends on the precision and on the density of the labels.
-= σ^2 = \frac{s_a^2}{N}(\frac{16}{9}+\frac{8πs_a^2b^2}{Na^2}), \quad s_a^2 = s^2+\frac{a^2}{12} || Precision with N photons and background b² per pixel
+= σ^2 = \frac{s_a^2}{N}(\frac{16}{9}+\frac{8πs_a^2b^2}{N a^2}), \quad s_a^2 = s^2+\frac{a^2}{12} || Precision with N photons and background b² per pixel
 = d ≈ \sqrt{(2.35σ)^2+(\frac{2}{ρ})^2} || Resolution with a label density ρ
 @ betzig rust mortensen
 ? The positions of many single molecules.

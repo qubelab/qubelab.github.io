@@ -111,7 +111,7 @@ In a plate that carries a current, the magnetic force pushes the charges to one 
 #fluxgate
 A drive current magnetizes two halves of a soft core in opposite directions, so their signals cancel. An outer field helps one half and hinders the other. They saturate at different moments, and the sum contains a signal at twice the drive frequency. Its size and sign give the field.
 = M(H) = M_s\text{ tanh}\frac{H}{H_s} || Simple curve of the soft core
-= V = -NA\frac{d}{dt}[B(H_d+H_0)+B(-H_d+H_0)] || Voltage of the pick-up coil around both halves
+= V = -N A\frac{d}{dt}[B(H_d+H_0)+B(-H_d+H_0)] || Voltage of the pick-up coil around both halves
 = V_{2f} ∝ H_0 || Second harmonic for small fields
 @ primdahl ripka gordonbrown
 ? The second harmonic of the pick-up voltage of a saturated core.
@@ -122,7 +122,7 @@ A drive current magnetizes two halves of a soft core in opposite directions, so 
 #induction-coil
 The voltage is the change of the flux through all turns. It grows with frequency, so the coil is excellent for radio waves and useless for constant fields. The resistance of the wire gives thermal noise. Capacitance between the turns makes a resonance above which the signal falls.
 = V = 2πfN A B || Voltage of a coil in a field of the frequency f
-= B_n = \frac{\sqrt{4k_BTR+e_n^2}}{2πfNA} || Smallest field per root hertz
+= B_n = \frac{\sqrt{4k_BTR+e_n^2}}{2πf N A} || Smallest field per root hertz
 = f_0 = \frac{1}{2π\sqrt{LC}} || Own resonance of the coil
 @ tumanski ripka houltrichards
 ? The voltage of a coil in an alternating magnetic field.

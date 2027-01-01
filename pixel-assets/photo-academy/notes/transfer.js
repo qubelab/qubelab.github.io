@@ -94,8 +94,8 @@ Many molecules have a low triplet yield. A sensitizer such as benzophenone cross
 - Oxygen must be removed.
 #singlet-oxygen
 Oxygen has a triplet ground state and a singlet state only 94 kJ/mol above it. Triplet molecules transfer their energy to it. The lifetime of singlet oxygen depends strongly on the solvent, because O–H vibrations take up the energy.
-= Φ_Δ = Φ_TS_Δ\frac{k_q[O_2]}{k_q[O_2]+1/τ_T} || Quantum yield
-= [^1O_2](t) ∝ e^{-t/τ_Δ}-e^{-t/τ_T} || Signal after a pulse
+= Φ_Δ = Φ_TS_Δ\frac{k_q[\text{O}_2]}{k_q[\text{O}_2]+1/τ_T} || Quantum yield
+= [^1\text{O}_2](t) ∝ e^{-t/τ_Δ}-e^{-t/τ_T} || Signal after a pulse
 @ schweitzer
 ? The weak glow of singlet oxygen at 1270 nm.
 + Direct and specific proof of singlet oxygen.

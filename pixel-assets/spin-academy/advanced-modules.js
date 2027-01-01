@@ -15,7 +15,7 @@ const plot=(title,xlabel,ylabel,series,opt={})=>({title,xlabel,ylabel,series,opt
 const series=(name,x,y)=>({name,x,y});
 // Resolve the fastest coherence (8 points per period), or say so when the cap is reached.
 const timeGrid=(duration,fmax,cap=2001)=>{const want=Math.max(201,Math.ceil(8*duration*fmax)+1);return {x:lin(0,duration,Math.min(want,cap)),note:want>cap?note('Time sampling limit reached: fast oscillations may be under-resolved. Shorten the time window or lower B.'):''};};
-const common=(extras=true)=>number('gA','g factor · radical A',2.003,1,3)+number('gB','g factor · radical B',2.002,1,3)+(extras?number('J','Exchange J / h (MHz)',0,-100,100)+number('r','Distance (nm; 0 = no dipole)',0,0,100)+number('theta','Dipolar axis angle (degrees)',0,0,180):'');
+const common=(extras=true)=>number('gA','g factor · radical A',2.003,1,3)+number('gB','g factor · radical B',2.002,1,3)+(extras?number('J','Exchange J / h (MHz)',0,-100,100)+number('r','Distance (nm; 0 = no dipole)',0,0,100)+number('theta','Dipolar axis angle (°)',0,0,180):'');
 const bathNuclei=`A,N14,10\nA,H1,8\nB,H1,5`;
 const bathDefault=()=>P.parseNuclei(bathNuclei);
 const getBase=()=>{let v={gA:val('gA'),gB:val('gB'),J:id('J')?val('J'):0,r:id('r')?val('r'):0,theta:id('theta')?val('theta'):0,B:id('B')?val('B'):0};if(v.r>0&&v.r<.5)throw Error('Dipolar distance must be zero (off) or ≥ 0.5 nm.');return v;};

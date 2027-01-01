@@ -3,7 +3,7 @@
    Everything is browser-local: the lines come from partner lines.js, nothing is sent anywhere, and
    the component never answers free text. ui.js calls QPartner.react() after each successful run. */
 (()=>{'use strict';
-const E=Object.create(null),KEY='qube-partner',esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const E=Object.create(null),KEY='qube-partner',esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),rich=s=>(window.QSeq&&window.QSeq.rich||(x=>x))(esc(s));
 let box=null,talk=null,hint=null,shown=false;
 const off=()=>{try{return localStorage.getItem(KEY)==='off';}catch(e){return false;}};
 const store=v=>{try{localStorage.setItem(KEY,v);}catch(e){}};
@@ -28,7 +28,7 @@ const find=(id,page)=>E[(page||PAGE)+'#'+id]||null;
 function react(exp,p,out){const entry=find(exp&&exp.id);if(!build())return;
  if(!entry){box.hidden=true;shown=false;return;}
  const m=Object.create(null);for(const [k,v] of (out&&out.metrics)||[])m[k]=typeof v==='number'?v:v;
- box.hidden=false;shown=true;talk.innerHTML=pick(entry,p,m,moved(exp,p)).map(esc).join(' ');hint.innerHTML='<b>Try:</b> '+esc(entry.try);}
+ box.hidden=false;shown=true;talk.innerHTML=pick(entry,p,m,moved(exp,p)).map(rich).join(' ');hint.innerHTML='<b>Try:</b> '+rich(entry.try);}
 window.QPartner={add:(id,entry)=>{E[entry.page+'#'+id]=entry;},react:(exp,p,out)=>{try{react(exp,p,out);}catch(e){console.error(e);}},
  linesFor:(id,p,m,page,exp)=>{const e=find(id,page);return e?pick(e,p,m,moved(exp,p)):[];},lines:E,isShown:()=>shown};
 })();

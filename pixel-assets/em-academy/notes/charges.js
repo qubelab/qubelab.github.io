@@ -89,7 +89,7 @@ A molecule in a liquid feels the field of its neighbours in addition to the appl
 - Dipole moments in a liquid are larger than in the gas.
 #field-at-a-tip
 On a conductor the charge collects where the surface bends most. For a half ellipsoid on flat ground the field at the tip is known exactly and grows with height divided by tip radius. If the field reaches billions of volts per metre, electrons tunnel out of the metal. In air a spark starts earlier, if the strong field reaches far enough.
-= γ = \frac{E_{\text{tip}}}{E_0} = \frac{1}{N}, \quad N = \frac{1-e^2}{e^2}(\frac{arctanh\,e}{e}-1) || Enhancement of a half ellipsoid
+= γ = \frac{E_{\text{tip}}}{E_0} = \frac{1}{N}, \quad N = \frac{1-e^2}{e^2}(\frac{arctanh e}{e}-1) || Enhancement of a half ellipsoid
 = e^2 = 1-\frac{r}{h} || Shape, tip radius r and height h
 = J = \frac{A E^2}{φ}\,exp(-\frac{B φ^{3/2}}{E}) || Field emission, Fowler and Nordheim
 @ fowler1928 forbes2003 peek1929 moore2000

@@ -57,7 +57,7 @@ A lipophilic cation with a delocalised charge, such as tetraphenylphosphonium or
 - The cytoplasmic potential is taken as a fixed offset.
 #proton-leak-and-heat
 Not every proton that is pumped out comes back through the synthase. Some leak, and in brown fat a protein called thermogenin makes that leak the whole point: the proton-motive force is dissipated as heat rather than captured as ATP, and a newborn or a hibernating mammal warms itself with it. Even in ordinary tissue the leak accounts for a fifth or more of resting respiration, which is a large part of basal metabolic rate.
-= P = J_{O_2} × 470\text{ kJ/mol} || Heat from the oxygen used
+= P = J_{\text{O}_2} × 470\text{ kJ/mol} || Heat from the oxygen used
 = \text{fraction wasted} = \frac{J_{\text{leak}}}{J_{\text{total}}} || Proportion of respiration leaked
 = \frac{dT}{dt} = \frac{P}{mc_p} || Rate of warming
 @ nicholls1974 cannon2004 brand2005 rolfe1997
