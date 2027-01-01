@@ -87,7 +87,7 @@ Each point is given a probability of choosing every other as a neighbour, and a 
 #unmixing-spectra
 A table of mixed spectra is written as amounts times pure spectra, with no negative numbers anywhere. The multiplicative update keeps both parts non-negative. The answer is unique only if some mixtures are nearly pure or each substance has a region of its own; otherwise part of one spectrum can hide inside another while the fit stays perfect.
 = X ≈ WH,\quad W,H ≥ 0 || Non-negative factorisation
-= H ← H⊙\frac{W^{\text{T}}X}{W^{\text{T}}WH},\quad W ← W⊙\frac{XH^{\text{T}}}{WHH^{\text{T}}} || Multiplicative updates
+= H ← H⊙\frac{W^{\text{T}}X}{W^{\text{T}}WH},\quad W ← W⊙\frac{XH^{\text{T}}}{W H H^{\text{T}}} || Multiplicative updates
 @ paatero1994 lee1999 donoho2003
 ? The spectra of the pure substances and their amounts, from mixtures alone.
 + The parts are non-negative and can be read as real spectra.
@@ -116,7 +116,7 @@ With correlated features a point can lie inside the range of every single featur
 - Strange is not the same as wrong; discoveries often begin as outliers.
 #self-organizing-map
 A net of nodes is thrown into the data. For every point the nearest node and its neighbours in the net are pulled towards it. A wide reach at the start orders the net roughly, and a shrinking reach works out the details; a short reach from the beginning leaves folds that never disappear.
-= c = \text{arg}min_k ‖x-w_k‖ || Nearest node
+= c = argmin_k ‖x-w_k‖ || Nearest node
 = w_k ← w_k + η\,h(k,c)\,(x-w_k),\quad h = exp(-\frac{‖r_k-r_c‖^2}{2σ^2}) || Update of node and neighbours
 @ kohonen1982 kohonen2013 ultsch2005
 ? The distance of each point to its nearest node, and whether its two best nodes are neighbours in the net.

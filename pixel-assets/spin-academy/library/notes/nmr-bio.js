@@ -110,7 +110,7 @@ Amide protons are replaced by deuterium when the protein is dissolved in D₂O. 
 - PH matters.
 #titration
 In fast exchange peaks move with the bound fraction. Fitting the shift against ligand concentration gives the dissociation constant.
-= Δδ_{obs} = Δδ_{max} \frac{(P + L + K_D) - \sqrt{(P + L + K_D)^2 - 4PL}}{2P} || Single-site binding with total concentrations P and L
+= Δδ_{obs} = Δδ_{max} \frac{(P + L + K_D) - \sqrt{(P + L + K_D)^2 - 4P L}}{2P} || Single-site binding with total concentrations P and L
 = Δδ = \sqrt{Δδ_H^2 + (αΔδ_N)^2} || Combined shift change, α ≈ 0.14–0.2
 @ williamson2013
 ? Shift of protein peaks during ligand addition, which gives Kd and the binding site.

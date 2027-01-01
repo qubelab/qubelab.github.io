@@ -92,7 +92,7 @@ An unpaired electron broadens nearby signals and, if it is anisotropic, shifts t
 #chemical-shift-perturbation
 Adding a partner a little at a time and watching which signals move is the simplest NMR experiment on binding. The pattern of shifts gives the surface involved, and the shape of the curve gives the strength, provided the dissociation constant is comparable with the protein concentration. Much tighter than that and the titration becomes two straight lines whose crossing gives the stoichiometry but not the strength. Peaks that broaden and disappear usually mean exchange on the intermediate timescale, which is itself informative.
 = Δδ_{\text{obs}} = Δδ_{\text{max}} \frac{[PL]}{[P]_{\text{tot}}} || Shift follows the bound fraction
-= [PL] = \frac{(P+L+K_d)-\sqrt{(P+L+K_d)^2-4PL}}{2} || Bound concentration
+= [PL] = \frac{(P+L+K_d)-\sqrt{(P+L+K_d)^2-4P L}}{2} || Bound concentration
 = Δδ = \sqrt{Δδ_H^2+(0.14 Δδ_N)^2} || Combined shift of the two nuclei
 @ williamson2011 fielding2007 zuiderwegcsp2002 pellecchia2008
 ? The titration curve, the dissociation constant fitted from it, and which part of the molecule binds.

@@ -102,7 +102,7 @@ Phonons carry heat until they are scattered. In a cold crystal they fly from wal
 #crystal-slip
 To shift one half of a crystal over the other, all bonds would have to break at once. Measured strengths are a thousand times lower. The reason is the dislocation: the misfit is limited to a narrow region that moves step by step. In the model of Frenkel and Kontorova a chain of atoms lies on a wavy substrate. The stiffer the chain, the wider the misfit, and the easier it moves.
 = E = \sum_n\frac{K}{2}(x_{n+1}-x_n-a)^2+\frac{V}{2}(1-cos\frac{2πx_n}{a}) || Energy of the chain
-= x(n) = \frac{2a}{π} arctan \, e^{n/w}, \quad w = \frac{a}{2π}\sqrt{\frac{2K}{V}} || Shape of a wide misfit
+= x(n) = \frac{2a}{π} arctan e^{n/w}, \quad w = \frac{a}{2π}\sqrt{\frac{2K}{V}} || Shape of a wide misfit
 = E_k = \frac{2a}{π}\sqrt{2K V} || Its energy
 @ peierls1940 taylor1934 peyrard1983 braun1998
 ? The force needed to move the misfit by one lattice spacing.

@@ -33,8 +33,8 @@ Data are split into a few groups. Each group in turn is held back while the mode
 - Leaving out single points gives a nearly unbiased but noisy estimate.
 #ridge-and-lasso
 A penalty on the size of the coefficients keeps a flexible model under control. A penalty on the squares shrinks all coefficients smoothly towards zero; a penalty on the absolute values sets most of them exactly to zero and so selects features. Above a known penalty every coefficient of the second kind vanishes.
-= \hat w = \text{arg}min \frac{1}{2n}‖y-Xw‖^2 + \frac{λ}{2}‖w‖_2^2 || Ridge
-= \hat w = \text{arg}min \frac{1}{2n}‖y-Xw‖^2 + λ‖w‖_1 || Lasso
+= \hat w = argmin \frac{1}{2n}‖y-Xw‖^2 + \frac{λ}{2}‖w‖_2^2 || Ridge
+= \hat w = argmin \frac{1}{2n}‖y-Xw‖^2 + λ‖w‖_1 || Lasso
 = λ_{max} = \frac{1}{n}max_j |x_j^{\text{T}}y| || Above this the lasso gives only zeros
 @ hoerl1970 tibshirani1996 efron2004
 ? How many features a fit keeps, and its error on new data, as the penalty is raised.

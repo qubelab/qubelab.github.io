@@ -47,7 +47,7 @@ The poles at the ends of a magnet create a field inside it that points against t
 - Large bodies split into domains, which is not shown here.
 #domain-walls
 The exchange energy wants neighbouring spins parallel, so it prefers a wide wall. The anisotropy wants every spin along an easy axis, so it prefers a thin one. The best width is the square root of their ratio. Domains form because they reduce the field outside the crystal. The size of the domains grows with the square root of the thickness.
-= θ(x) = 2 arctan \, e^{x/Δ}, \quad Δ = \sqrt{A/K} || Shape of the wall
+= θ(x) = 2 arctan e^{x/Δ}, \quad Δ = \sqrt{A/K} || Shape of the wall
 = γ = 4\sqrt{A K} || Energy per area
 = D = \sqrt{\frac{γt}{1.7μ_0M^2/(4π)}} || Width of stripes in a plate with strong anisotropy
 @ bloch1932 landau1935 kittel1949

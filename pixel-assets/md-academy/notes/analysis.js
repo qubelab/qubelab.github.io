@@ -103,8 +103,8 @@ If only the folded and unfolded states are populated, one free energy difference
 - Fails when intermediates exist.
 #worm-like-chain
 A worm-like chain bends smoothly; its direction is forgotten after the persistence length. Thermal motion coils it, and a force is needed to straighten it. Near full length the force grows much more slowly than for a freely jointed chain.
-= \frac{FP}{k_B T} = \frac{1}{4(1-x/L)^2}-\frac{1}{4}+\frac{x}{L} || Marko–Siggia formula
-= ⟨R^2⟩ = 2PL[1-\frac{P}{L}(1-e^{-L/P})] || Size without force
+= \frac{F P}{k_B T} = \frac{1}{4(1-x/L)^2}-\frac{1}{4}+\frac{x}{L} || Marko–Siggia formula
+= ⟨R^2⟩ = 2P L[1-\frac{P}{L}(1-e^{-L/P})] || Size without force
 = \frac{x}{L} = coth(\frac{Fb}{k_B T})-\frac{k_B T}{Fb}, \quad b = 2P || Freely jointed chain
 @ marko1995 bustamante1994 smith1992
 ? Extension against force, which gives persistence length.

@@ -98,8 +98,8 @@ E4('radicalpy_anisotropy','Anisotropic Response of a Radical Pair','light:=excit
   return {metrics:[['Yield with the field along z',along],['Yield with the field across z',across],['Anisotropy (percentage points)',100*(hi-lo)],
     ['Largest yield',hi],['Smallest yield',lo],['Directions sampled',p.nth*p.nph]],
    note:'A molecule can only sense direction if its hyperfine coupling is anisotropic; the spread between the best and worst directions is the whole signal a chemical compass has to work with.',
-   plots:[plot('Yield against the angle from the molecular axis','θ (degrees)','Yield averaged over φ',[['Mean over φ',th,profile]])],
-   maps:[map('Yield over the sphere of directions','φ (degrees)','θ (degrees)',ph,th,data)]};});
+   plots:[plot('Yield against the angle from the molecular axis','θ (°)','Yield averaged over φ',[['Mean over φ',th,profile]])],
+   maps:[map('Yield over the sphere of directions','φ (°)','θ (°)',ph,th,data)]};});
 
 /* ---- 5. Relaxation ------------------------------------------------------------------------------ */
 const E5=QSeq.family('relaxation-models',{title:'Relaxation in a Radical Pair',tag:'SPIN CHEMISTRY',blurb:'What random motion does to the spin states, compared model by model on the same pair.',

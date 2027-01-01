@@ -46,9 +46,9 @@ A voltage-gated channel carries charged residues that move through the membrane 
 - Charge is taken as moving through the whole field, which overestimates it a little.
 #selectivity
 A channel that passed every ion equally would be useless. Selectivity is measured as the shift of the reversal potential when one ion is replaced by another, interpreted with the Goldman expression as a ratio of permeabilities: a potassium channel passes sodium at about one part in a hundred, which is why its reversal potential stays near the potassium equilibrium potential even with sodium outside. The structures show how it is done, with backbone carbonyls that imitate the hydration shell of potassium and fit sodium badly.
-= E_{\text{rev}} = \frac{RT}{F}ln\frac{P_K[K]_o+P_{Na}[Na]_o}{P_K[K]_i+P_{Na}[Na]_i} || Reversal potential with two ions
-= \frac{P_{Na}}{P_K} = \frac{[K]_iexp(\frac{FE_{\text{rev}}}{RT})-[K]_o}{[Na]_o-[Na]_iexp(\frac{FE_{\text{rev}}}{RT})} || Permeability ratio from the shift
-= ΔE = \frac{RT}{F}ln(1+\frac{P_{Na}[Na]_o}{P_K[K]_o}) || Shift caused by a trace permeability
+= E_{\text{rev}} = \frac{RT}{F}ln\frac{P_{\text{K}}[\text{K}]_o+P_{Na}[\text{Na}]_o}{P_{\text{K}}[\text{K}]_i+P_{Na}[\text{Na}]_i} || Reversal potential with two ions
+= \frac{P_{Na}}{P_{\text{K}}} = \frac{[\text{K}]_iexp(\frac{FE_{\text{rev}}}{RT})-[\text{K}]_o}{[\text{Na}]_o-[\text{Na}]_iexp(\frac{FE_{\text{rev}}}{RT})} || Permeability ratio from the shift
+= ΔE = \frac{RT}{F}ln(1+\frac{P_{Na}[\text{Na}]_o}{P_{\text{K}}[\text{K}]_o}) || Shift caused by a trace permeability
 @ hille1973 doyle1998 zhou2001 lockless2007
 ? The permeability ratio of a channel, from the shift in its reversal potential.
 + The ratio is extracted the way it is measured, from a reversal potential.

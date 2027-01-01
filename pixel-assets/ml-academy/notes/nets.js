@@ -65,7 +65,7 @@ A single layer can only draw a straight border. Hidden layers fold the plane unt
 - The folds found depend on the random start.
 #when-to-stop
 During training a network first learns the rule and then the noise. The error on a watching set has a minimum, and the weights of that moment are kept. Weight decay pulls all weights towards zero and has a similar effect without watching. The watching set has been used for a decision, so a third set is needed for the final test.
-= \hat w = \text{arg}min_t \; L_{\text{val}}(w_t) || Stopping by the watching set
+= \hat w = argmin_t L_{\text{val}}(w_t) || Stopping by the watching set
 = L = L_{\text{data}} + λ‖w‖^2 || Weight decay
 @ morgan1990 prechelt1998 krogh1992
 ? The error on training points and on withheld points at every step of the training.

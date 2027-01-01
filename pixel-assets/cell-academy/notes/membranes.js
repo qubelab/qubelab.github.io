@@ -57,7 +57,7 @@ A cell is full of protein and nucleic acid that cannot leave, and almost all of 
 - Only one permeable cation and one anion are treated.
 #resting-potential
 A real membrane is permeable to several ions at once, and its potential sits where the total current is zero: close to the equilibrium potential of whichever ion is most permeable, which at rest is potassium. The Goldman, Hodgkin and Katz expression weights each concentration by its permeability and reproduces the measured dependence on external potassium, including the fact that the slope falls below sixty millivolts per decade at low concentrations because sodium then matters more. The sodium pump adds a few millivolts of its own by carrying more charge out than it brings in.
-= V_m = \frac{RT}{F}ln\frac{P_K[K]_o+P_{Na}[Na]_o+P_{Cl}[Cl]_i}{P_K[K]_i+P_{Na}[Na]_i+P_{Cl}[Cl]_o} || Goldman, Hodgkin and Katz voltage
+= V_m = \frac{RT}{F}ln\frac{P_{\text{K}}[\text{K}]_o+P_{Na}[\text{Na}]_o+P_{Cl}[\text{Cl}]_i}{P_{\text{K}}[\text{K}]_i+P_{Na}[\text{Na}]_i+P_{Cl}[\text{Cl}]_o} || Goldman, Hodgkin and Katz voltage
 = V_m = \frac{g_KE_K+g_{Na}E_{Na}+g_{Cl}E_{Cl}}{g_K+g_{Na}+g_{Cl}} || Chord conductance form
 = V_{\text{pump}} = -I_{\text{pump}}R_m || Electrogenic contribution
 @ goldman1943 hodgkinkatz1949 thomas1972 armstrong2003
@@ -90,7 +90,7 @@ The sodium and potassium pump carries three sodium ions out and two potassium in
 - Pump isoforms with different affinities are not distinguished.
 #cotransport
 A gradient of sodium is a store of free energy, and a protein that carries sodium and a sugar together can spend it to drive the sugar uphill. The limit of the accumulation follows from the energetics alone: with one sodium per sugar it is the exponential of the sodium electrochemical driving force over the thermal voltage, and with two sodium ions it is that squared, which is how the kidney recovers glucose almost completely. Running the carrier backwards, as the sodium and calcium exchanger does when a cell depolarises, is the same arithmetic in reverse.
-= Δμ_{Na} = \frac{RT}{F}ln\frac{[Na]_o}{[Na]_i}-V_m || Inward driving force on sodium, in volts
+= Δμ_{Na} = \frac{RT}{F}ln\frac{[\text{Na}]_o}{[\text{Na}]_i}-V_m || Inward driving force on sodium, in volts
 = \frac{[S]_i}{[S]_o} = exp(\frac{F(nΔμ_{Na}-zV_m)}{RT}) || Limit of accumulation for a solute of charge z
 = ΔG = -nFΔμ_{Na}+RTln\frac{[S]_i}{[S]_o} || Free energy of the cycle
 @ crane1960 wright2007 kanner1983 hilgemann1991

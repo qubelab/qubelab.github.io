@@ -106,7 +106,7 @@ Two radicals from one molecule are neighbours at first, held by a cage of solven
 - Spin can block the recombination.
 #radical-chain
 Light splits a halogen molecule into atoms. Each atom starts a chain that makes many product molecules before two atoms recombine. The rate is proportional to the square root of the light, because two chains end together. Chlorine atoms react fast with hydrogen, bromine atoms very slowly at room temperature.
-= X·+H_2 → HX+H·, \quad H·+X_2 → HX+X· || Chain
+= \text{X}·+\text{H}_2 → \text{HX}+\text{H}·, \quad \text{H}·+\text{X}_2 → \text{HX}+\text{X}· || Chain
 = [X] = \sqrt{\frac{I_a}{k_t[M]}} || Steady state when atoms recombine in pairs
 = Φ_{HX} = \frac{2k_2[X][H_2]}{I_a} || Quantum yield
 @ bodenstein frankrab
@@ -119,7 +119,7 @@ Light splits a halogen molecule into atoms. Each atom starts a chain that makes 
 A photoinitiator splits into radicals, which add monomers one after another. The rate grows with the square root of the light. Dissolved oxygen catches the first radicals, so nothing happens until it is used up. Light fades with depth, which limits the thickness.
 = R_p = k_p[M]\sqrt{\frac{R_i}{2k_t}} || Rate of polymerization
 = R_i = Φ·2.303ε[PI]I_ae^{-2.303ε[PI]z} || Radicals formed at a depth z
-= t_{ind} = \frac{[O_2]}{R_i} || Induction time
+= t_{ind} = \frac{[\text{O}_2]}{R_i} || Induction time
 @ yagci decker
 ? The conversion of monomer during light exposure.
 + Fast curing at room temperature.
@@ -128,9 +128,9 @@ A photoinitiator splits into radicals, which add monomers one after another. The
 - Deep layers stay soft.
 #ozone-layer
 Light below 242 nm splits oxygen, and the atoms form ozone. Ozone is split again by longer ultraviolet light, which heats the stratosphere. High up there is little oxygen; low down there is little ultraviolet light, so a layer forms in between.
-= O_2+hν → 2O, \quad O+O_2+M → O_3+M || Formation
-= O_3+hν → O+O_2, \quad O+O_3 → 2O_2 || Cycle and loss
-= [O_3] = [O_2]\sqrt{\frac{J_2k_2[M]}{J_3k_3}} || Steady state
+= \text{O}_2+hν → 2\text{O}, \quad \text{O}+\text{O}_2+M → \text{O}_3+M || Formation
+= \text{O}_3+hν → \text{O}+\text{O}_2, \quad \text{O}+\text{O}_3 → 2\text{O}_2 || Cycle and loss
+= [\text{O}_3] = [\text{O}_2]\sqrt{\frac{J_2k_2[M]}{J_3k_3}} || Steady state
 @ chapman crutzen molina
 ? The height profile of ozone and the light that it absorbs.
 + Four reactions explain the layer.
@@ -139,9 +139,9 @@ Light below 242 nm splits oxygen, and the atoms form ozone. Ozone is split again
 - Without catalysts the model gives too much ozone.
 #photochemical-smog
 NO₂ is split by light of up to 420 nm, and the oxygen atom makes ozone. NO destroys this ozone again within minutes, so the three gases reach a balance. Peroxy radicals from organic vapours turn NO into NO₂ without using ozone, and ozone builds up.
-= NO_2+O_2+hν → NO+O_3, \quad NO+O_3 → NO_2+O_2 || Cycle; the first step is the sum of NO₂ photolysis and O + O₂ → O₃
-= [O_3] = \frac{J[NO_2]}{k[NO]} || Leighton relation
-= RO_2+NO → RO+NO_2 || Step that breaks the balance
+= \text{NO}_2+\text{O}_2+hν → \text{NO}+\text{O}_3, \quad \text{NO}+\text{O}_3 → \text{NO}_2+\text{O}_2 || Cycle; the first step is the sum of NO₂ photolysis and O + O₂ → O₃
+= [\text{O}_3] = \frac{J[\text{NO}_2]}{k[\text{NO}]} || Leighton relation
+= \text{RO}_2+\text{NO} → \text{RO}+\text{NO}_2 || Step that breaks the balance
 @ leighton atkinson madronich
 ? NO, NO₂ and ozone in air during a sunny day.
 + A simple ratio reveals hidden radicals.

@@ -216,7 +216,7 @@ E('ratio-imaging','Ratios between two channels','','A ratio cancels the thicknes
   ['Does the ratio depend on thickness? (per unit)',sl.b],
   ['Bleed-through put in (%)',p.bleed],['Background removed?',p.sub]],
  note:'A ratio divides out everything the two channels share: thickness, illumination, exposure, even bleaching if both are measured at once. What it does not divide out is anything they do not share. A background left in both channels pulls the ratio towards one in dim cells and leaves bright cells almost untouched, which creates a false dependence on brightness. Bleed-through adds a fixed share of the donor and must be measured on a sample stained with one dye alone, then subtracted, before any ratio is formed.',
- plots:[plot('Ratio against thickness of the cell','Thickness (arbitrary)','Measured ratio',[['Measured',thickOf,perCell,'dots'],['After correction',thickOf,corrected,'dots'],['True ratio',[low(thickOf),peak(thickOf)],[p.R,p.R],'dash']],{}),
+ plots:[plot('Ratio against thickness of the cell','Thickness (arb. units)','Measured ratio',[['Measured',thickOf,perCell,'dots'],['After correction',thickOf,corrected,'dots'],['True ratio',[low(thickOf),peak(thickOf)],[p.R,p.R],'dash']],{}),
   plot('Error of the ratio against the background left in','Background left in channel two (photons)','Error of the ratio (%)',(()=>{const bs=lin(0,150,16);
    return [['Error',bs,bs.map(q=>{const vals=pr.map(o=>{let a=0,b=0,c=0;for(let i=0;i<n*n;i++)if(L[i]===o.id){a+=A[i]-bgA;b+=B2[i]-bgB+q;c++;}return (b/c)/(a/c);});
     return 100*(mean(vals)/p.R-1);})],['No error',[0,150],[0,0],'dash']];})(),{})],

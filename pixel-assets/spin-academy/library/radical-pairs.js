@@ -6,7 +6,7 @@
 const ISOKEY={'¹⁴N':'N14','¹H':'H1','²H':'H2','¹³C':'C13','¹⁵N':'N15','¹²C':'C12','No nucleus':'none'},
  INITKEY={'Singlet':'S','Triplet T₀':'T0','Triplet T₊':'T+','Triplet T₋':'T−','Triplet mixture':'T','Uncorrelated mixture':'mixed'},
  ISO=Object.keys(ISOKEY).join('|'),INIT=Object.keys(INITKEY).join('|'),
- common='preset:Illustrative system=Flavin–Trp inspired (one ¹⁴N)|Flavin–Trp inspired (one ¹H)|Exchange-coupled pair|Two-electron Δg model|Triplet-born pair; iso:Explicit nucleus='+ISO+'; site:Nucleus coupled to=Radical A|Radical B; initial:Electronic precursor='+INIT+'; B:Magnetic field (mT):1:0:1000; gA:g factor A:2.003:1:3; gB:g factor B:2.002:1:3; Axy:A⊥ (MHz):8:-500:500; Az:A∥ (MHz):16:-500:500; J:Exchange J (MHz):1:-500:500; r:Distance r (nm, 0 = off):0:0:100; theta:Dipolar angle (deg):0:0:180; k:Common reaction rate k (µs⁻¹):1:0.001:1000',
+ common='preset:Illustrative system=Flavin–Trp inspired (one ¹⁴N)|Flavin–Trp inspired (one ¹H)|Exchange-coupled pair|Two-electron Δg model|Triplet-born pair; iso:Explicit nucleus='+ISO+'; site:Nucleus coupled to=Radical A|Radical B; initial:Electronic precursor='+INIT+'; B:Magnetic field (mT):1:0:1000; gA:g factor A:2.003:1:3; gB:g factor B:2.002:1:3; Axy:A⊥ (MHz):8:-500:500; Az:A∥ (MHz):16:-500:500; J:Exchange J (MHz):1:-500:500; r:Distance r (nm, 0 = off):0:0:100; theta:Dipolar angle (°):0:0:180; k:Common reaction rate k (µs⁻¹):1:0.001:1000',
  /* the illustrative systems of the original pages, unchanged */
  presetValues={'Flavin–Trp inspired (one ¹⁴N)':['N14',8,16,2.003,2.002,1,0,0,'S'],'Flavin–Trp inspired (one ¹H)':['H1',12,12,2.003,2.002,1,0,0,'S'],
   'Exchange-coupled pair':['H1',5,8,2.003,2.002,4,3,30,'S'],'Two-electron Δg model':['none',0,0,2.003,2.002,0,0,0,'S'],'Triplet-born pair':['N14',8,16,2.003,2.002,1,0,0,'T0']},
@@ -58,7 +58,7 @@ const E3=QSeq.family('rp-pulse',{title:'Pulsed Radical Pair',tag:'SPIN CHEMISTRY
  model:'Exact propagation to the pulse, an ideal rotation on the chosen radical, then propagation of the remaining pairs; the yield is the Haberkorn singlet product integrated over the whole lifetime.'});
 E3('rp_pulse','Pulsed Radical Pair',p=>`light:pair_formed |${fmt(p.delay)}_µs| MW_${p.target==='Radical B'?'B':'A'}:${String(p.angle).replace('-','−')}${'xyz'['xyz'.indexOf(p.axis)]} yield:!Φ__S`,
  'Fire a microwave pulse at a pair that is already reacting and measure how much the product yield moves.',
- common+'; delay:Pulse delay (µs):0.15:0:100; angle:Pulse angle (degrees):180:-720:720; target:Microwave target=Radical A|Radical B; axis:Pulse axis=x|y|z; scan:Maximum pulse delay (µs):2:0.001:100',
+ common+'; delay:Pulse delay (µs):0.15:0:100; angle:Pulse angle (°):180:-720:720; target:Microwave target=Radical A|Radical B; axis:Pulse axis=x|y|z; scan:Maximum pulse delay (µs):2:0.001:100',
  p=>{const m=model(p),site=p.target==='Radical B'?1:0,ax='xyz'.indexOf(p.axis),
   steps=t=>[{delay:t},{site,axis:ax,angle:p.angle}],orig=R.yields(m),res=R.sequence(m,steps(p.delay)),
   s=sampled(p.scan,Math.max(...m.ev.e)-Math.min(...m.ev.e)),x=s.x,ys=x.map(t=>R.sequence(m,steps(t)).S);
@@ -97,14 +97,14 @@ E5('rp_dipolar','Exchange & Dipolar Coupling','light:=excitation+B₀:/swept+yie
     ['Yield range over the angle (%)',pc(Math.max(...ori)-Math.min(...ori))],['Magic angle yield (%)',pc(ori[Math.round(54.7/2)])]],
    note:'Exchange and the dipolar coupling both hold the singlet and triplet levels apart, so each can suppress the field effect; at the magic angle the secular dipolar term vanishes and the pair behaves as if it had no partner.',
    plots:[plot('Exchange and dipolar effects on the field response','Field (mT)','Singlet yield',ys,{ymin:0,ymax:1}),
-    plot('Orientation of the inter-radical axis','Dipolar angle (deg)','Singlet yield',[['r = '+fmt(r)+' nm',theta,ori]],{ymin:0,ymax:1})]};},presets);
+    plot('Orientation of the inter-radical axis','Dipolar angle (°)','Singlet yield',[['r = '+fmt(r)+' nm',theta,ori]],{ymin:0,ymax:1})]};},presets);
 
 /* ---- 6. Three-channel pulses on a pair --------------------------------------------------------- */
 const E6=QSeq.family('rp-three-channel',{title:'Three-Channel Radical Pair',tag:'SPIN CHEMISTRY',blurb:'Microwaves on both radicals and radio waves on the nucleus, read out as a reaction yield.',
  model:'Exact propagation with ideal rotations on radical A, radical B and the nucleus around a variable interpulse delay; the yield is the Haberkorn singlet product of the whole sequence.'});
 E6('rp_three_channel','Three-Channel Radical Pair',p=>`light:pair_formed ${p.mw1==='On'?`MW1:${String(p.angle1).replace('-','−')}x `:''}|τ| ${[p.mw2==='On'&&`MW2:${String(p.angle2).replace('-','−')}x`,p.rf==='On'&&!/^(No nucleus|¹²C)$/.test(p.iso)&&`RF:${String(p.angle3).replace('-','−')}x`].filter(Boolean).join('+')} |τ| yield:!Φ__S`,
  'Pulse the two radicals and their nucleus in turn, and measure the reaction yield left behind.',
- common+'; mw1:MW1 on radical A=On|Off; mw2:MW2 on radical B=On|Off; rf:RF on the nucleus=On|Off; angle1:MW1 rotation (degrees):90:-720:720; angle2:MW2 rotation (degrees):180:-720:720; angle3:RF rotation (degrees):180:-720:720; tau:Maximum interpulse delay (µs):1:0.001:100',
+ common+'; mw1:MW1 on radical A=On|Off; mw2:MW2 on radical B=On|Off; rf:RF on the nucleus=On|Off; angle1:MW1 rotation (°):90:-720:720; angle2:MW2 rotation (°):180:-720:720; angle3:RF rotation (°):180:-720:720; tau:Maximum interpulse delay (µs):1:0.001:100',
  p=>{const m=model(p),rfOn=p.rf==='On'&&m.iso.I>0;
   const s=sampled(2*p.tau,Math.max(...m.ev.e)-Math.min(...m.ev.e)),x=s.x.map(t=>t/2),
    steps=(t,rf)=>[{site:0,angle:p.mw1==='On'?p.angle1:0},{delay:t},{site:1,angle:p.mw2==='On'?p.angle2:0},...(rf&&rfOn?[{site:2,angle:p.angle3}]:[]),{delay:t}],
@@ -116,7 +116,7 @@ E6('rp_three_channel','Three-Channel Radical Pair',p=>`light:pair_formed ${p.mw1
     plot('Effect of the radio-frequency pulse','Interpulse delay (µs)','ΔΦS',[['RF on − off',x,diff]])]};},presets);
 
 /* ---- 7. Semiclassical bath -------------------------------------------------------------------- */
-const advCommon='gA:g factor · radical A:2.003:1:3; gB:g factor · radical B:2.002:1:3; J:Exchange J / h (MHz):0:-100:100; r:Distance (nm, 0 = no dipole):0:0:100; theta:Dipolar axis angle (degrees):0:0:180',
+const advCommon='gA:g factor · radical A:2.003:1:3; gB:g factor · radical B:2.002:1:3; J:Exchange J / h (MHz):0:-100:100; r:Distance (nm, 0 = no dipole):0:0:100; theta:Dipolar axis angle (°):0:0:180',
  advBase=p=>{const v={gA:p.gA,gB:p.gB,J:p.J??0,r:p.r??0,theta:p.theta??0,B:p.B??0};if(v.r>0&&v.r<.5)throw Error('The dipolar distance must be zero (off) or at least 0.5 nm.');return v;},
  rateParams='ks:Singlet-product rate kS (µs⁻¹):0.7:0:50; kt:Triplet-product rate kT (µs⁻¹):0.4:0:50; kbet:Singlet back electron transfer kBET (µs⁻¹):0.6:0:50; kesc:Spin-independent escape kesc (µs⁻¹):0.2:0:50; kD:Dipolar-modulation dephasing kD (µs⁻¹):0:0:50; kHFC:Random-field relaxation kHFC (µs⁻¹):0:0:50',
  rateValues=p=>({ks:p.ks,kt:p.kt,kbet:p.kbet,kesc:p.kesc,kD:p.kD,kHFC:p.kHFC}),
