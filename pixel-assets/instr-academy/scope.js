@@ -46,7 +46,7 @@ E('probe-compensation','Compensating a probe','','The little screw on a passive 
   plot('Response against frequency','Frequency (log₁₀ Hz)','Error (dB)',[['This setting',fs,fs.map(u=>db(Hm(10**u)/a))],['Flat',[0,8],[0,0],'dash']],{ymin:Math.min(-3,db(b/a)-2),ymax:Math.max(3,db(b/a)+2)})]};});
 
 /* ---- 04 termination and reflections ------------------------------------------------------------ */
-const LD={'Scope at 1 MΩ (open)':1e6,'Scope at 50 Ω':50,'Open end':1e12,'Short circuit':.001,'Free choice':1000};
+const LD={'Scope at 1 MΩ (open)':1e6,'Scope at 50 Ω':50,'Open end':1e9,'Short circuit':.001,'Free choice':1000};
 E('termination-reflection','Why the end of the cable matters','','A cable is not a wire. Put a high-impedance scope at the end of a metre of coax and a fast pulse will bounce up and down it, and you will measure the bounces.',
 `l:Load=${Object.keys(LD).join('|')};Z:Impedance of the load (Ω):1000000:0.001:1000000000;c:Impedance of the cable (Ω):50:10:300;s:Output impedance of the source (Ω):50:0.001:10000;L:Length of the cable (m):1:0.01:100;v:Speed on the cable (% of light):66:30:99;t:Rise time of the pulse (ns):1:0.01:1000;w:Width of the pulse (ns):40:1:100000`,
  p=>{const Z=p.l==='Free choice'?p.Z:LD[p.l],gl=(Z-p.c)/(Z+p.c),gs=(p.s-p.c)/(p.s+p.c),T=p.L/(p.v/100*299792458),div=p.c/(p.c+p.s);

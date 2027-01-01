@@ -354,6 +354,9 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
   ok('there is a best averaging time',q(id,{},'Best averaging time (s)')>0);
   ok('a smaller temperature coefficient drifts less with the room',q(id,{t:.01},'Frequency error from the temperature change (fractional)')<q(id,{t:5},'Frequency error from the temperature change (fractional)'));});
 
+ T('dead-time',id=>{rel('the time to fall is ring-down times ln of the amplitude ratio, also far down',q(id,{r:100},'Time to fall'),q(id,{},'Ring-down time')*5*Math.LN10,1e-9);});
+ T('pll-loop',id=>{for(const B of [1,100,5000])rel('the best bandwidth does not depend on the one chosen, B='+B,q(id,{B,v:-100},'Best loop bandwidth'),10**1.5,1e-9);});
+ T('levels-and-termination',id=>{const o={k:'NIM (fast negative)',A:.8,o:-.8,l:-.6,h:-.2};near('NIM low margin',q(id,o,'margin, low'),.2,1e-9);near('NIM high margin',q(id,o,'margin, high'),.2,1e-9);});
  T('pll-loop',id=>{
   rel('the noise ratio is the output over the reference',q(id,{r:100,o:10000},'Output / reference frequency'),100,1e-9);
   rel('the divider is the output over the comparison frequency',q(id,{c:10,o:10000},'Divider in the loop (output / comparison frequency)'),1000,1e-9);

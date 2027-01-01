@@ -79,10 +79,11 @@ E('duty-cycle-and-droop','Droop, baseline shift and duty cycle','','An amplifier
   plot('Droop against the low cut-off','Low cut-off (log₁₀ Hz)','Droop (%)',[['This pulse length',fs,fs.map(u=>100*(1-Math.exp(-T*TAU*10**u)))],['1 %',[-2,6],[1,1],'dash'],['Now',[L10(p.f)],[droop],'dots']],{ymin:0,ymax:100})]};});
 
 /* ---- 06 logic levels and termination ----------------------------------------------------------------- */
-const FAM={'TTL / 5 V CMOS':[5,.8,2,.4,2.4,10],'3.3 V CMOS':[3.3,.8,2,.4,2.4,8],'LVDS (differential)':[.35,.05,.1,.05,.3,.4],'ECL / PECL':[.8,-1.48,-1.17,-1.7,-.9,.3],'NIM (fast negative)':[-.8,-.6,-.2,-.8,-.2,2]};
+/* swing, input thresholds low and high, low level of the driver (V), rise time (ns); LVDS as the difference of its two wires */
+const FAM={'TTL / 5 V CMOS':[5,.8,2,0,2],'3.3 V CMOS':[3.3,.8,2,0,1],'LVDS (differential)':[.7,-.1,.1,-.35,.3],'ECL':[.8,-1.48,-1.17,-1.7,.3],'NIM (fast negative)':[.8,-.6,-.2,-.8,2]};
 E('levels-and-termination','Logic levels, noise margin and termination','','A trigger is a logic signal, and logic signals have thresholds, margins and a termination scheme. Get the termination wrong and the receiver sees the edge twice.',
-`k:Family=${Object.keys(FAM).join('|')};A:Swing of the driver (V):5:0.05:20;l:Low threshold of the receiver (V):0.8:-3:10;h:High threshold of the receiver (V):2:-3:10;n:Noise on the line (mV, rms):50:0:5000;Z:Cable impedance (Ω):50:10:300;R:Termination at the receiver (Ω):1000000:1:1000000;L:Cable length (m):1:0.01:300;t:Rise time of the driver (ns):2:0.01:1000`,
- p=>{const sw=p.A,mL=p.l,mH=sw-p.h,marg=Math.min(mL,mH),sn=marg/Math.max(p.n*1e-3,1e-9);
+`k:Family=${Object.keys(FAM).join('|')};A:Swing of the driver (V):5:0.05:20;o:Low level of the driver (V):0:-5:5;l:Low threshold of the receiver (V):0.8:-3:10;h:High threshold of the receiver (V):2:-3:10;n:Noise on the line (mV, rms):50:0:5000;Z:Cable impedance (Ω):50:10:300;R:Termination at the receiver (Ω):1000000:1:1000000;L:Cable length (m):1:0.01:300;t:Rise time of the driver (ns):2:0.01:1000`,
+ p=>{const sw=p.A,mL=p.l-p.o,mH=p.o+sw-p.h,marg=Math.min(mL,mH),sn=marg/Math.max(p.n*1e-3,1e-9);
  const G=(p.R-p.Z)/(p.R+p.Z),T=p.L/(.66*299792458);
  const n=1200,top=Math.max(8*T,6*p.t*1e-9),ts=lin(0,top,n);
  const pulse=x=>edge(x,top*.15,p.t*1e-9);
@@ -90,9 +91,9 @@ E('levels-and-termination','Logic levels, noise margin and termination','','A tr
  const bad=Math.abs(G)>.2&&2*T>.6*p.t*1e-9;
  return {metrics:[['Swing (V)',sw],['Noise margin, low (V)',mL],['Noise margin, high (V)',mH],['Smaller of the two (V)',marg],['Margin in units of the noise',sn],['Reflection at the receiver',G],['There and back on this cable (ns)',2*T*1e9],['Double triggering likely',bad?'yes: the reflection arrives after the edge and crosses the threshold again':'no'],['Error rate from noise alone',sn>8?'negligible':sn>6?'about 1 in 10⁹':sn>4?'about 1 in 10⁴':'unusable']],
  note:`${p.k.startsWith('LVDS')?'LVDS swings only a few hundred millivolts differentially, so its noise margin is small in volts and enormous in practice: the noise appears on both wires and the receiver subtracts it.':p.k.startsWith('NIM')?'NIM is a current standard into 50 Ω, which is why its pulses are negative and why every NIM input is already terminated.':'This family has volts of margin, which makes it forgiving of noise and unforgiving of reflections: the edges are fast enough to bounce on anything longer than a hand span.'} ${bad?'The line is not terminated and the round trip is slower than the edge, so the reflection comes back after the threshold crossing and can cross it again: one pulse in, two counted.':'The line is terminated or short enough that the reflection arrives inside the edge, which is harmless.'}`,
- plots:[plot('What the receiver sees','Time (ns)','Voltage (V)',[['Signal',ts.map(x=>x*1e9),y.map(v=>v*sw)],['High threshold',[0,top*1e9],[p.h,p.h],'dash'],['Low threshold',[0,top*1e9],[p.l,p.l],'dash']]),
+ plots:[plot('What the receiver sees','Time (ns)','Voltage (V)',[['Signal',ts.map(x=>x*1e9),y.map(v=>p.o+v*sw)],['High threshold',[0,top*1e9],[p.h,p.h],'dash'],['Low threshold',[0,top*1e9],[p.l,p.l],'dash']]),
   plot('Margin against noise','Noise, rms (mV)','Margin / noise',[['This family',lin(1,1000,200),lin(1,1000,200).map(u=>marg/(u*1e-3))],['Six times',[1,1000],[6,6],'dash'],['Now',[Math.max(p.n,1)],[sn],'dots']],{ymin:0,ymax:Math.min(60,Math.max(12,2*sn))})]};},
- {key:'k',values:Object.fromEntries(Object.entries(FAM).map(([k,v])=>[k,{A:v[0],l:v[1],h:v[2],t:v[5]/10}]))});
+ {key:'k',values:Object.fromEntries(Object.entries(FAM).map(([k,v])=>[k,{A:v[0],l:v[1],h:v[2],o:v[3],t:v[4]}]))});
 
 /* ---- 07 arbitrary waveforms --------------------------------------------------------------------------- */
 E('arbitrary-waveform','An arbitrary waveform generator','','A waveform generator is a converter running backwards: the sample rate sets what it can make, the sinc roll-off bends the top of the band, and the images have to be filtered away.',
