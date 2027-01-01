@@ -66,7 +66,7 @@ T('low-field CIDNP',()=>near('Field of maximum',peak(top(run('cidnp-low-field',{
 T('Kaptein',()=>{for(const b of ['Triplet','Singlet'])for(const prod of ['Recombination (cage)','Escape'])for(const dg of [3,-3])for(const a of [1.5,-1.5]){const o=run('cidnp-net',{b,prod,dg,a});runs++;if((metric(o,'Nuclear')>0)!==(metric(o,'Kaptein')[0]==='+'))fail('Kaptein rule '+[b,prod,dg,a]);}});
 T('CIDEP sign',()=>{runs++;if(metric(run('cidep-rpm'),'Pattern')!=='E/A')fail('triplet precursor with J < 0 must give E/A');});
 T('SCRP',()=>{const o=run('scrp-trepr',{b:'Triplet',J:-3,D:0,dg:3,a1:0,a2:0,pow:'Single orientation, pair ∥ B₀'});runs++;if(metric(o,'Polarization')!=='E/A/E/A')fail('SCRP doublets');});
-T('ALC',()=>{const o=run('alc-musr');near('ALC position',metric(o,'Minimum'),metric(o,'Predicted'),1);});
+T('ALC',()=>{const o=run('alc-musr');near('ALC position',metric(o,'Minimum'),metric(o,'Predicted'),1);near('ALC position in a window that reaches zero field',metric(run('alc-musr',{w:5000}),'Minimum'),metric(o,'Predicted'),15);});
 T('coupled protons',()=>{
  const P=globalThis.QPhysics,rows=o=>o.tables[0].rows.map(r=>[+r[1],+r[2]]),base={n:4,d1:1,d2:1.13,d3:1.21,d4:1.4,B0:9.4,J12:9,J13:9,J14:9,J23:9,J24:9,J34:9,lw:.5},o=run('coupled-protons',base),MHz=42.577*9.4,c=(1+1.13+1.21+1.4)/4;
  near('intensity sum',metric(o,'Total intensity'),4,1e-6);

@@ -327,7 +327,8 @@ require('../spin-academy/academy-test.js')(__dirname,['residues','electrostatics
   ok('When the second step is the easier one the intermediate stays hidden',maxH<maxI);});
  T('thermal-shift',()=>{const [m0,m1,shift,free,occ,dG,h,per]=M('thermal-shift',{m:50,h:100,k:1,c:100,n:1,c2:1.5,p:5},'Melting temperature with no ligand','Melting temperature with ligand','Shift (°C)','Free ligand','Site occupied at Tm','Binding free energy at Tm','Enthalpy of unfolding','Shift per tenfold in affinity');
   near('Melting temperature without ligand, °C',m0,50,1e-9);
-  near('Free ligand after the protein has taken its share, µmol/L',free,100-5*0.5,1e-9);
+  near('Free ligand after the protein has taken its share, µmol/L',free+5*.5*free/(free+1),100,1e-9);
+  ok('Ligand scarcer than its sites still shifts the melting point a little',(v=>v>.5&&v<2.1)(M('thermal-shift',{c:2},'Shift (°C)')[0]));
   near('Occupancy = L/(L+Kd), %',occ,100*free/(free+1),1e-9);
   {const t=323.15+shift;near('At the new melting point unfolding and binding cancel, kcal/mol',100*(1-t/323.15)-1.5*((323.15-t)+t*ln(t/323.15))+R*t*ln(1+free),0,1e-6);}
   const [,,shift0]=M('thermal-shift',{m:50,h:100,k:1,c:100,n:1,c2:0,p:5},'Melting temperature with no ligand','Melting temperature with ligand','Shift (°C)');

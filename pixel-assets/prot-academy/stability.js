@@ -120,7 +120,7 @@ E('thermal-shift','A ligand raises the melting temperature','','Anything that bi
  'm:Melting temperature with no ligand (°C):50:20:90;h:Enthalpy of unfolding (kcal/mol):100:20:300;k:Dissociation constant at Tm (µmol/L):1:0.001:1000;c:Ligand concentration (µmol/L):100:0.1:10000;n:Sites per molecule#:1:1:4;c2:Heat capacity change (kcal per mol per K):1.5:0:4;p:Protein concentration (µmol/L):5:0.1:200',
  p=>{const Tm=T0(p.m),
  /* Brandts and Lin: the shift from a ligand bound only to the folded state */
- free=Math.max(1e-9,p.c-p.p*p.n*0.5),
+ freeOf=(c,K)=>{/* half of the protein is folded at Tm and takes its share: free + sites × free/(free + K) = total */const b=K+p.p*p.n*.5-c;return b>0?2*c*K/(b+Math.sqrt(b*b+4*c*K)):(-b+Math.sqrt(b*b+4*c*K))/2;},free=freeOf(p.c,p.k),
  lnTerm=p.n*Math.log(1+free/p.k),
  /* the temperature where unfolding, with its heat capacity, balances the binding term */
  melt=ln=>{const g=t=>p.h*(1-t/Tm)-p.c2*((Tm-t)+t*Math.log(t/Tm))+R*t*ln;let lo=Tm,hi=473.15;if(g(hi)>0)return hi-Tm;
@@ -128,8 +128,8 @@ E('thermal-shift','A ligand raises the melting temperature','','Anything that bi
  shift=melt(lnTerm),
  Tm2=p.m+shift,off=Tm2>199.99,
  cs=[0.1,1,10,100,1000,10000],
- shifts=cs.map(x=>{const f=Math.max(1e-9,x-p.p*p.n*0.5);return melt(p.n*Math.log(1+f/p.k));}),
- ks=lin(-3,3,61),kshift=ks.map(lk=>{const K=Math.pow(10,lk);return melt(p.n*Math.log(1+free/K));}),
+ shifts=cs.map(x=>{const f=freeOf(x,p.k);return melt(p.n*Math.log(1+f/p.k));}),
+ ks=lin(-3,3,61),kshift=ks.map(lk=>{const K=Math.pow(10,lk);return melt(p.n*Math.log(1+freeOf(p.c,K)/K));}),
  occ=free/(free+p.k),
  dG=-R*Tm*Math.log(1/(p.k*1e-6));
  return {metrics:[['Melting temperature with no ligand (°C)',p.m],['Melting temperature with ligand (°C)',off?'above 200 °C':Tm2],['Shift (°C)',shift],['Free ligand (µmol/L)',free],['Site occupied at Tm (%)',100*occ],['Binding free energy at Tm (kcal/mol)',dG],['Enthalpy of unfolding (kcal/mol)',p.h],['Shift per tenfold in affinity (°C)',kshift[30]-kshift[40]],['Reading',shift>2?'a shift any screen would call a hit':'too small to call, which is what weak binders look like']],

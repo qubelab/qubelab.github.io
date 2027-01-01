@@ -3,6 +3,7 @@
 require('../spin-academy/academy-test.js')(__dirname,['noise','filters','detection','fourier','coils','data'],'signal',({run,metric,near,ok,T})=>{
  const M=(id,o,...k)=>{const r=run(id,o);return k.map(x=>metric(r,x));},kB=1.380649e-23,q=1.602176634e-19,mu0=4e-7*Math.PI,S=QSeq.sg;
  /* noise */
+ T('peak-overlap',()=>{const [x]=M('peak-overlap',{d:3.8},'Improvement of');near('One peak on the tall line leaves the other: 0.36 × 20 × √(π/(8 ln 2)) / noise²',x/(.36*20*Math.sqrt(Math.PI/(8*Math.LN2))/1e-4),1,.03);});
  T('thermal-noise',()=>{const [e,v,c]=M('thermal-noise',{},'Voltage noise density','Noise voltage in this','Total noise on the capacitor');near('10 kΩ, nV/√Hz',e,1e9*Math.sqrt(4*kB*295*1e4),1e-6);near('10 kΩ in 10 kHz, µV',v,e*100/1e3,1e-6);near('kT/C noise, µV',c,1e6*Math.sqrt(kB*295/1e-10),1e-3);});
  T('shot-noise',()=>near('5 µA, pA/√Hz',M('shot-noise',{},'Shot noise')[0],1e12*Math.sqrt(2*q*5e-6),1e-6));
  T('flicker-noise',()=>near('1/f part over two decades, nV',M('flicker-noise',{},'Part of the 1/f')[0],5*Math.sqrt(100*Math.log(100)),1e-9));

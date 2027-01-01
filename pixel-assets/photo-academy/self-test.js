@@ -2,6 +2,7 @@
    Run: node self-test.js [part of a module id] */
 require('../spin-academy/academy-test.js')(__dirname,['absorption','emission','transfer','electron','reactions','techniques','materials'],'photo',({run,metric,near,ok,T})=>{
  const F=QSeq.ph,{K}=F,rel=(n,a,b,r)=>near(n,a/b,1,r);
+ T('hole-burning',()=>near('Far outside the band there is no hole',metric(run('hole-burning',{d:-600}),'Measured hole')==='no clear hole'?0:1,0,0));
  T('light-units',()=>{near('400 nm photon, kJ/mol',metric(run('light-units',{nm:400}),'Per mole'),299.07,.05);});
  T('beer-lambert',()=>near('Stray light limit',metric(run('beer-lambert',{s:1}),'Highest'),2.0043,.001));
  T('oscillator-strength',()=>{const o=run('oscillator-strength');rel('Gaussian band area',metric(o,'Band area'),.12*1064.47,1e-3);});

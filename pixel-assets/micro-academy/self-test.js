@@ -8,6 +8,7 @@ require('../spin-academy/academy-test.js')(__dirname,['pixels','filters','restor
  const rel=(n,a,b,t=.02)=>near(n,a/b,1,t),PI=Math.PI,abs=Math.abs;
 
  // ---- from light to pixels
+
  T('sampling-and-nyquist',id=>{rel('the largest useful pixel is half the width of the spot',q(id,{},'Largest useful pixel'),q(id,{},'Width of the spot (FWHM, nm)')/2,.001);
   rel('the width of the spot is 0.51λ/NA',q(id,{},'Width of the spot (FWHM, nm)'),.51*520/1.4,.2);
   ok('a pixel twice too large loses the dip between two beads',q(id,{px:200},'Dip between the two beads (%)')<q(id,{px:60},'Dip between the two beads (%)'));
@@ -230,7 +231,7 @@ require('../spin-academy/academy-test.js')(__dirname,['pixels','filters','restor
   ok('accidental overlap rises with density',q(id,{dens:20},'the same for the independent stain (%)')>q(id,{dens:1},'the same for the independent stain (%)'));
   ok('partners well inside the resolution limit still look colocalised',q(id,{dist:150},'Pearson, true partners')>.3);
   ok('the resolution limit is a few hundred nanometres',q(id,{},'Resolution limit (nm)')>150);});
- T('line-profiles',id=>{rel('the width read off matches the quadrature sum',q(id,{},'Width at half height, read off (nm)'),q(id,{},'Width expected, both added in quadrature (nm)'),.15);
+ T('line-profiles',id=>{rel('a band 500 nm wide is drawn 500 nm wide',q(id,{w:500,ph:3000,avg:20},'Width at half height, read off (nm)'),500,.05);rel('the width read off matches the quadrature sum',q(id,{},'Width at half height, read off (nm)'),q(id,{},'Width expected, both added in quadrature (nm)'),.15);
   ok('the spot comes off in quadrature',abs(q(id,{},'Error against the truth (nm)'))<70);
   ok('an oblique line stretches the profile',q(id,{ang:30},'Step along the line (nm)')>q(id,{ang:90},'Step along the line (nm)'));
   ok('a structure well below the spot cannot be measured',q(id,{w:20},'Width from a Gaussian fit (nm)')>q(id,{w:20},'True width (nm)')*3);});

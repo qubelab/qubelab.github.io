@@ -311,7 +311,7 @@ E('line-profiles','Widths from a line profile','','Drawing a line across an obje
  'w:True width of the structure (nm):120:20:800;na:Numerical aperture:1.4:0.5:1.49;px:Pixel in the sample (nm):65:20:200;ph#:Photons:400:20:3000;ang:Angle of the line to the structure (°):90:30:90;avg#:Lines averaged:1:1:20;n#:Picture size:128:64:160;S#:Random seed:1:1:999',p=>{
  const r=rng(p.S),n=1<<Math.round(Math.log2(p.n)),px=p.px/1000,psf=airy(n,{na:p.na,lam:.52,px}),
   fw=fwhmOf(psf,n)*px*1000,wpx=p.w/1000/px,c=(n-1)/2,t=img(n);
- for(let i=0;i<n;i++)for(let j=0;j<n;j++)t[i*n+j]=Math.abs(i-c)<=wpx/2?1:0; /* a horizontal band */
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++)t[i*n+j]=Math.max(0,Math.min(1,wpx/2-Math.abs(i-c)+.5));/* rows that the edge cuts are partly filled */ /* a horizontal band */
  const clean=apply(convF(t,psf),v=>Math.max(0,v)),mx=peak(clean)||1,
   im=camera(apply(clean,v=>v/mx*p.ph+15),r,{g:1,read:2,off:100});
  /* a line at the chosen angle, averaged over a few parallel lines */
@@ -328,7 +328,7 @@ E('line-profiles','Widths from a line profile','','Drawing a line across an obje
  const cross=(dir)=>{for(let i=mid;dir>0?i<sm2.length-1:i>0;i+=dir){const a=sm2[i]-base,b=sm2[i+dir]-base;
   if(a>=pk/2&&b<pk/2)return i+dir*(a-pk/2)/(a-b);}return NaN;};
  const fwMeas=(cross(1)-cross(-1))*step;
- const fit=(()=>{let best=[1e18,0,0,0];for(let s2=1;s2<=60;s2++){const sg=s2*step/6;
+ const fit=(()=>{let best=[1e18,0,0,0];for(let s2=1;s2<=60;s2+=.1){const sg=s2*step/6;
    const g=xs.map(x=>Math.exp(-x*x/(2*sg*sg))),mg=mean(g),my=mean(Array.from(prof));
    let sxy=0,sxx=0;for(let i=0;i<g.length;i++){sxy+=(g[i]-mg)*(prof[i]-my);sxx+=(g[i]-mg)**2;}
    const A2=sxy/(sxx||1),B2=my-A2*mg,e=sum(idx(g.length).map(i=>(prof[i]-(A2*g[i]+B2))**2));
