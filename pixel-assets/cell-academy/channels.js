@@ -123,7 +123,7 @@ E('ligand-gating','Opening a channel with a transmitter','','A transmitter binds
  ts=lin(0,p.t,200),
  It=ts.map(t=>peak*(ss+(1-ss)*Math.exp(-(p.d+p.r)*t*1e-3))),
  tau=p.d?1e3/(p.d+p.r):Infinity,
- charge=It.reduce((a,v)=>a+v,0)*(p.t/200)/1e3,  /* pA·ms gives fC, so this is pC */
+ charge=(peak*(ss*p.t+(1-ss)*(p.d?tau*(1-Math.exp(-p.t/tau)):0)))/1e3,  /* pA·ms gives fC, so this is pC */
  slope=p.h*occ(p.K)*(1-occ(p.K))/p.K;
  return {metrics:[['Transmitter (µmol/L)',p.c],['Occupancy',occ(p.c)],['Peak current (pA)',peak],['Steady current / peak',ss],['Time constant of desensitisation (ms)',p.d?tau:'it does not desensitise'],['Current at the end of the pulse (pA)',It[It.length-1]],['Charge carried (pC)',charge],['Half-effective concentration (µmol/L)',p.K],['Hill coefficient',p.h],['Reading',p.d>5?'the response fades while the transmitter is still there':'the response is maintained']],
  note:'Two binding sites give a Hill coefficient near two, which makes the dose-response curve steeper than a simple binding curve and lets a synapse switch sharply. Desensitisation sets the ratio of steady to peak current and limits how fast a synapse can be used twice.',

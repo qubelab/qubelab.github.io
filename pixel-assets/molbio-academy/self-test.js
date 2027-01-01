@@ -131,6 +131,8 @@ require('../spin-academy/academy-test.js')(__dirname,['dna','expression','protei
   ok('No drift without a gradient',Math.abs(M('chemotaxis',{g:0},'Mean speed up the gradient')[0])<.5);
   near('D = v²τ/3 for a random walk, mm²/s',M('chemotaxis',{v:25,t:1},'Random spreading')[0],25*25*1/3*1e-6,.02);});
  T('cell-cycle-control',()=>near('The adder adds one mean birth size per cycle',M('cell-cycle-control',{b:3},'Added per cycle')[0],3,.02));
+ T('apoptosis-switch',()=>{const [S]=M('apoptosis-switch',{b:50},'Signal needed');near('Fold at S a = I²d²/4b for strong activation',S,1.8**2/200,2e-3);});
+ T('hybridization-stringency',()=>{const [w]=M('hybridization-stringency',{},'Window');near('Window: difference less 5 ln 4',w,10-5*Math.log(4),1e-9);});
  T('hybridization-stringency',()=>ok('A perfect match never binds less than a poor one',[20,55,80].every(T=>M('hybridization-stringency',{T},'Signal over cross')[0]>=1)));
  T('chemotaxis',()=>{const s=M('chemotaxis',{g:0,n:1000},'Spread of the cells','Random spreading');near('Spread √(2Dt) without a gradient, mm',s[0],Math.sqrt(2*s[1]*400),.08);});
  T('morphogen-gradient',()=>{near('λ = √(D/k), µm',M('morphogen-gradient',{D:10,k:.001},'Decay length')[0],100,1e-6);

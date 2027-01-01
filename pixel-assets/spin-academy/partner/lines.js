@@ -6223,7 +6223,7 @@ A('nanoparticle-plasmon',{page:'photo_materials',
  start:'The metal has raised the dye’s own quantum yield several times over, by speeding its radiative rate. A dim dye gains most; a bright one has nothing to gain. The particle absorbs and scatters light from an area ten times its own cross-section, which is what a plasmon resonance does and why these particles are visible one at a time.',
  rules:[
   ['Total brightness change (factor)',v=>v<1,'The metal is quenching rather than enhancing. Too close, and energy transfer to the metal beats everything else: the enhancement curve has a maximum at a few nanometres and falls away on both sides.'],
-  ['Best distance (nm)',(v,p)=>Math.abs(p.d-v)>3,'Some way from the best distance. The spacer thickness is the hardest part of these experiments to control and the one that decides the answer.'],
+  ['Best distance (nm)',(v,p)=>Math.abs(p.d-v)>4,'Some way from the best distance. The spacer thickness is the hardest part of these experiments to control and the one that decides the answer.'],
   ['Quantum yield of the dye near the metal',(v,p)=>v>3*p.q,'The metal has raised the dye\u2019s own quantum yield several times over, by speeding its radiative rate. A dim dye gains most; a bright one has nothing to gain.'],
   ['Compared with the area of the particle',v=>v>10,'The particle absorbs and scatters light from an area ten times its own cross-section, which is what a plasmon resonance does and why these particles are visible one at a time.']]});
 
