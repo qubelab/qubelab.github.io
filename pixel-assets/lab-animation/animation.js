@@ -8,7 +8,7 @@
   const scene = document.querySelector('.game-scene'), svg = scene?.querySelector('svg');
   const pauseBtn = el('labAnimationToggle'), jumpBtn = el('labJump'), musicBtn = el('labMusic');
   if (!svg || !pauseBtn || !jumpBtn || !musicBtn) return;
-  const caption = el('labCaption'), stageOut = el('labStage'), countOut = el('labCount'), hint = el('labHint');
+  const caption = el('labCaption'), stageOut = el('labStage'), countOut = el('labCount'), hint = el('labHint'), heartsOut = el('labHearts');
   const unlocked = document.querySelector('.float-label'), film = el('academyFilm'), music = window.QubeMusic;
 
   const W = 576, H = 396, K = 2, FLOOR = 286, LX = 158, SPEED = 82, GOAL = 20;
@@ -186,6 +186,13 @@
     if (sprite.complete && sprite.naturalWidth) g.drawImage(sprite, (air ? 16 : Math.floor(step * 16) % 16) * FW * 2, 0, FW * 2, FH * 2, LX - 43, FLOOR - 135 - r(y), FW, FH);
   };
 
+  // --- the heart won for a full set of spins: it rises from Lewis and fades -----------------
+  const HEART = ['.oo...oo.', 'oppo.oppo', 'opwpopppo', 'opppppppo', 'opppppppo', '.opppppo.', '..opppo..', '...opo...', '....o....'];
+  const drawHeart = age => {
+    const s = age < .15 ? 4 : age < .3 ? 7 : 6, x = LX - 4.5 * s, y = Math.max(74, 128 - age * 60) - 4.5 * s;
+    faded(Math.min(1, (2 - age) * 2), () => art(HEART, x, y, s, {o: '#5a1f3c', p: '#ff6f96', w: '#ffe3ec'}));
+  };
+
   // --- the gate between two worlds ------------------------------------------------------------
   const drawGate = (x, t) => {
     faded(.16, () => box(x - 26, 0, 52, H, CYAN)); faded(.28, () => box(x - 15, 0, 30, H, CYAN));
@@ -197,7 +204,7 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const G = 980, JUMP = 420;                                       // 90 scene pixels high, 0.86 s in the air
   let playing = !reduce.matches, inView = true, t = 0, pos = LX, y = 0, vy = 0, stride = 0;
-  let last = 0, raf = 0, shown = -1, banner = 0, found = 0, lastTap = -99, sparks = [], musicOn = false, resume = false;
+  let last = 0, raf = 0, shown = -1, banner = 0, found = 0, lastTap = -99, sparks = [], hearts = 3, heartAge = 9, musicOn = false, resume = false;
 
   const draw = () => {
     const cam = pos - LX;
@@ -216,6 +223,7 @@
     coins.forEach((c, i) => { if (!c.got) { const x = mod(c.x - cam + 60, LAP) - 60; if (x < W + 30) drawCoin(r(x), c.y, t + i * .2, i % 2 === 0); } });
     drawLewis(y, stride, y > 0);
     for (const s of sparks) faded(1 - s.age / .6, () => box(s.x, s.y, 5, 5, s.c));
+    if (heartAge < 2) drawHeart(heartAge);
     if (banner > 0) faded(Math.min(1, banner * 3, (2 - banner) * 5), () => {
       const name = worlds[shown].name;
       g.font = `22px ${PIXEL}`; g.textAlign = 'left';
@@ -232,7 +240,7 @@
   };
   const count = () => { countOut.textContent = `SPINS ${String(found).padStart(2, '0')}/${GOAL}`; };
   const update = dt => {
-    t += dt; banner -= dt;
+    t += dt; banner -= dt; heartAge += dt;
     const before = pos;
     pos = mod(pos + SPEED * dt, LAP);
     if (pos < before) coins.forEach(c => { c.got = false; });      // a new lap: everything is back
@@ -245,7 +253,11 @@
       c.got = true; found++;
       for (let k = 0; k < 8; k++) sparks.push({x: LX + dx, y: c.y, u: 90 * Math.cos(k * .785), v: 90 * Math.sin(k * .785), age: 0, c: k % 2 ? GOLD : i % 2 ? VIOLET : MINT});
       if (found >= GOAL) {
-        found = 0; music?.unlock();
+        found = 0; hearts++; heartAge = 0; music?.unlock();
+        if (heartsOut) {
+          heartsOut.textContent = hearts > 6 ? `♥ × ${hearts}` : Array(hearts).fill('♥').join(' ');
+          heartsOut.classList.remove('is-new'); void heartsOut.offsetWidth; heartsOut.classList.add('is-new');
+        }
         if (unlocked) { unlocked.classList.remove('is-unlocked'); void unlocked.offsetWidth; unlocked.classList.add('is-unlocked'); }
       } else music?.collect(found);
       count();
