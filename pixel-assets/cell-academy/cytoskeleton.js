@@ -77,9 +77,7 @@ E('polymerisation-force','Pushing with a growing filament','','A filament can pu
 
 E('motor-force-velocity','How a motor slows under load','','A motor steps fastest with nothing to pull and stops at its stall force. Between the two, the curve and the ATP dependence say how the chemistry and the mechanics are coupled.',
  'm:Motor=Kinesin-1|Myosin V|Dynein;F:Load (pN):2:0:10;A:ATP (µmol/L):1000:1:5000;K:Michaelis constant for ATP (µmol/L):50:5:500;v:Unloaded speed (nm/s):800:50:3000;S:Stall force (pN):6:1:15;d:Step size (nm):8:4:40',
- p=>{const lib={'Kinesin-1':[800,6,8],'Myosin V':[400,2.5,36],'Dynein':[700,4,8]},
- [v0,Fs,step]=lib[p.m],
- vmax=p.v===800?v0:p.v,stall=p.S===6?Fs:p.S,d=p.d===8?step:p.d,
+ p=>{const vmax=p.v,stall=p.S,d=p.d,
  atp=p.A/(p.A+p.K),
  v=F=>vmax*atp*Math.max(0,1-F/stall),
  vel=v(p.F),
@@ -91,7 +89,7 @@ E('motor-force-velocity','How a motor slows under load','','A motor steps fastes
  return {metrics:[['Motor',p.m],['Unloaded speed (nm/s)',vmax],['Stall force (pN)',stall],['Step size (nm)',d],['Saturation by ATP',atp],['Speed under this load (nm/s)',vel],['Steps per second',rate],['Work per step (pN·nm)',work],['Share of the ATP energy used (%)',p.F>=stall?'it does not step':work<83?100*work/83:'more than the ATP holds'],['Power output (pN·nm/s)',power*1e3],['Reading',p.F<stall&&work>=83?'no real motor: each step costs more than the ATP holds':p.F<stall?'the motor still moves forwards':'the motor is stalled or walking backwards']],
  note:'Kinesin stalls near six piconewtons and takes eight-nanometre steps, so one step against half the stall force does about twenty-five piconewton-nanometres of work, a quarter of what a molecule of ATP provides. The speed saturates with ATP like an enzyme, with a Michaelis constant near fifty micromolar, well below the millimolar concentration in a cell.',
  plots:[plot('Speed against load','Load (pN)','Speed (nm/s)',[['Force-velocity',fs,vs],['This load',[p.F],[vel],'dots']]),
-  plot('Speed against ATP','ATP (µmol/L)','Speed (nm/s)',[['Michaelis curve',as,avs]])]};});
+  plot('Speed against ATP','ATP (µmol/L)','Speed (nm/s)',[['Michaelis curve',as,avs]])]};},{key:'m',values:{'Kinesin-1':{v:800,S:6,d:8},'Myosin V':{v:400,S:2.5,d:36},'Dynein':{v:700,S:4,d:8}}});
 
 E('motor-stepping','Watching the steps one at a time','','A single motor moves in jumps of a fixed size at random times. The scatter of its position tells you how many hidden steps there are in each cycle.',
  'd:Step size (nm):8:4:40;k:Stepping rate (1/s):100:1:500;n#:Steps in the run:120:10:2000;h#:Hidden steps per cycle:2:1:6;b:Chance of a back step (%):1:0:30;e:Noise in the position (nm):1:0:10;S#:Random seed:9:1:999',

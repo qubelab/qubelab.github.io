@@ -16,6 +16,7 @@ module.exports=(dir,files,prefix,theory)=>{
   for(const p of o.plots||[])for(const s of p.series)if(!s.x.length||s.x.length!==s.y.length||!all(s.x)||!all(s.y))fail(id+' plot '+p.title);
   // names under an axis are a list placed at 0, 1, 2 … (an empty one hides the ticks); the page reads labels for plots, xlabels and ylabels for maps
   const names=(l,xs)=>l===undefined||Array.isArray(l)&&(!l.length||Array.from(xs).every(x=>x>=0&&x<=l.length-1));
+  for(const p of o.plots||[])for(const k in p.opt)if(!/^(ymin|ymax|min|max|rev|revx|labels|marker)$/.test(k))fail(id+' plot '+p.title+': the page does not know the option '+k);
   for(const p of o.plots||[])if(p.opt.xlabels||p.opt.ylabels||!names(p.opt.labels,p.series.flatMap(s=>Array.from(s.x))))fail(id+' axis names of plot '+p.title);
   for(const m of o.maps||[])if(m.opt.labels||!names(m.opt.xlabels,m.xs)||!names(m.opt.ylabels,m.ys))fail(id+' axis names of map '+m.title);
   for(const m of o.maps||[])if(m.z.length!==m.xs.length*m.ys.length||!all(m.z))fail(id+' map '+m.title);

@@ -22,7 +22,7 @@ E('hydrogen-bonds-geometry','What makes a hydrogen bond','','A hydrogen bond is 
  /* energy of a hydrogen bond, roughly: a Morse-like distance term times a cosine angle term */
  en=(d,a)=>-5.5*Math.exp(-Math.pow((d-2.85)/.35,2))*Math.pow(Math.max(0,Math.cos((180-a)*PI/180)),2),
  E0=en(p.d,p.a),
- pairs=Array.from({length:p.n},()=>{const dd=2.6+1.3*Math.pow(r(),.6),aa=90+90*Math.pow(r(),.4);return [dd+p.e*r.normal(),aa+p.e*30*r.normal()];}),
+ pairs=Array.from({length:p.n},()=>{const dd=2.6+1.3*Math.pow(r(),.6),aa=90+90*Math.pow(r(),.4);const a=aa+p.e*30*r.normal();return [dd+p.e*r.normal(),a>180?360-a:a];}),
  counted=pairs.filter(([dd,aa])=>dd<p.t&&aa>p.A).length,
  strong=pairs.filter(([dd,aa])=>en(dd,aa)<-3).length,
  looser=pairs.filter(([dd,aa])=>dd<p.t+.3&&aa>p.A-15).length,
