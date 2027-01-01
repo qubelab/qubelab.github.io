@@ -38,6 +38,7 @@ if(process.argv.includes('-v'))console.log(seqStats);
 const T=(n,f)=>{try{f();}catch(x){fail(n+': '+x.message);}};
 // brackets and structure of the equations of all academies: equation-self-test.js
 T('equation renderer',()=>{const m=Q.mathml;for(const [q,x] of [['k_BT','<msub><mi>k</mi><mi>B</mi></msub><mi>T</mi>'],['N_An^4','<msub><mi>N</mi><mi>A</mi></msub><msup><mi>n</mi><mn>4</mn></msup>'],['x_{iso}','<mi mathvariant="normal">iso</mi>'],['B_1\\text{ on}','<mtext>\u00a0on</mtext>']]){runs++;if(!m(q).includes(x))fail('equation renderer: '+q+' gives '+m(q));}});
+T('tiny metrics',()=>{for(const [k,v,w] of [['Dissociation constant (mol/L)',7.943282e-14,'7.943e-14'],['Rate constant (1/s)',7.0811e-28,'7.081e-28'],['Dipole moment (D)',1.4e-13,'0'],['Net polarization of spin 1',-2.7e-17,'0'],['Rate (1/s)',0,'0']]){runs++;if(Q.fmtMetric(k,v)!==w)fail(`${k} = ${v} is shown as ${Q.fmtMetric(k,v)}`);}});
 T('grover',()=>near('Grover search',metric(run('grover',{e:0}),'Success'),Math.sin(7*Math.asin(.25))**2,1e-9));
 T('landau-zener',()=>near('Landau–Zener',metric(run('adiabatic-passage',{W:400}),'Numerical'),metric(run('adiabatic-passage',{W:400}),'Landau'),.01));
 T('five-qubit',()=>['Five-qubit [[5,1,3]]','Steane [[7,1,3]]','Shor [[9,1,3]]'].forEach(c=>near(c+' corrects single errors',metric(run('stabilizer-codes',{c}),'Uncorrected'),0,0)));

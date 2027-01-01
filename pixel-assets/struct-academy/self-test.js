@@ -122,6 +122,7 @@ require('../spin-academy/academy-test.js')(__dirname,['crystals','phasing','cryo
   near('Ratio follows exp(B/2 (1/d² − 1/d²))',n25/n3,e(100/2*(1/6.25-1/9)),1e-6);
   const [n60]=M('resolution-and-particles',{B:60,d:3,M:500,c:1,f:50},'Images needed for');near('Halving the B factor is worth a large factor',n3/n60,e((100-60)/18),1e-6);
   const [nsym]=M('resolution-and-particles',{B:100,d:3,M:500,c:60,f:50},'Images needed for');near('Symmetry divides the requirement',nsym,n3/60,1e-6);});
+ T('ramachandran-validation',()=>{const top=(id,i,ax)=>Math.max(...run(id).plots[i].series[0][ax]);ok('a correlation never exceeds one',top('fourier-shell-correlation',0,'y')<=1);const all=run('hydrogen-bonds-geometry').plots.find(p=>p.title==='Where the candidate pairs fall').series[0];ok('an angle at the hydrogen never exceeds 180°',Math.max(...all.x,...all.y)<=180);const r=run('ramachandran-validation',{q:'Poor',n:3000}).plots[0].series[0];ok('backbone angles lie within ±180°',[...r.x,...r.y].every(v=>Math.abs(v)<=180));});
  T('fourier-shell-correlation',()=>{const [,r1]=M('fourier-shell-correlation',{n:4.5,B:100,t:3,m:'Soft mask',o:0},'Particles','Resolution at 0.143');
   const [,r2]=M('fourier-shell-correlation',{n:6,B:100,t:3,m:'Soft mask',o:0},'Particles','Resolution at 0.143');
   ok('More particles give better resolution',r2<r1);

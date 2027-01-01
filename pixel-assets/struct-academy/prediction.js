@@ -74,7 +74,7 @@ E('ramachandran-validation','Angles a protein is allowed','','Only part of the p
   if(u<fav){/* helix or sheet */const h=r()<.45;
    return h?[-63+8*r.normal(),-43+8*r.normal()]:[-120+18*r.normal(),130+18*r.normal()];}
   if(u<fav+allowed)return [-100+40*r.normal(),20+60*r.normal()];
-  return [60+40*r.normal(),-40+80*r.normal()];}),
+  return [60+40*r.normal(),-40+80*r.normal()];}).map(v=>v.map(a=>a-360*Math.round(a/360))),/* angles are periodic */
  /* left-handed helix region, which only glycine should populate freely */
  left=pts.filter(([f,y])=>f>0&&y>-60&&y<100).length,
  glyAllowed=Math.round(p.n*p.g/100*.3),

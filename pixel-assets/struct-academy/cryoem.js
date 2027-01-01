@@ -68,7 +68,7 @@ E('fourier-shell-correlation','Measuring the resolution of a map','','Split the 
  /* signal to noise of each shell, after Rosenthal and Henderson, and the correlation that follows */
  snr=qs.map(q=>N/30000*Math.exp(-p.B*(q*q-1/(p.t*p.t))/2)*Math.exp(-Math.pow(q*p.t,8)/8)),
  bonus={'Soft mask':1,'Tight mask':1+p.o/100*9,'No mask':.55}[p.m],
- fsc=qs.map((q,i)=>{const S=snr[i]*bonus;return Math.max(0,Math.min(1,S/(1+S)))*(1+.02*r.normal());}),
+ fsc=qs.map((q,i)=>{const S=snr[i]*bonus;const c=S/(1+S);return c*(1+.02*(1-c*c)*r.normal());/* shells that agree fully have no scatter left */}),
  fscTrue=qs.map((q,i)=>{const S=snr[i];return Math.max(0,Math.min(1,S/(1+S)));}),
  at=(arr,thr)=>{for(let i=1;i<qs.length;i++)if(arr[i]<thr)return 1/qs[i];return 1/qs.at(-1);},
  r143=at(fsc,.143),r5=at(fsc,.5),rtrue=at(fscTrue,.143),
