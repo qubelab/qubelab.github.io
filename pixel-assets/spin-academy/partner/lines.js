@@ -1295,14 +1295,14 @@ A('ednmr',{page:'epr_hyperfine',
   ['Nuclear Larmor frequency (MHz)',(v,p)=>p.B>8000,'A high field, which is where this experiment belongs: it needs the nuclear frequencies well separated and the forbidden transitions still accessible.']]});
 
 A('endor-relaxation',{page:'epr_hyperfine',
- try:'lengthen the mixing time past the electron T\u2081 and watch the two lines even out.',
- ok:'An asymmetric pair: the intensities are reporting relaxation, not the couplings.',
- start:'A strongly asymmetric pair. Intensity asymmetry in ENDOR comes from relaxation during the sequence, so it says nothing about how many nuclei there are.',
+ try:'shorten the mixing time to 0.3 ms and watch the two lines become equal.',
+ ok:'The two lines differ: the electron has started to relax during the mixing time.',
+ start:'The lines are strongly unequal, because the electron relaxed during the mixing time. Which line gains tells you the sign of the hyperfine coupling.',
  rules:[
-  ['Asymmetry (\u03b1\u2212\u03b2)/(\u03b1+\u03b2)',v=>Math.abs(v)>0.3,'A strongly asymmetric pair. Intensity asymmetry in ENDOR comes from relaxation during the sequence, so it says nothing about how many nuclei there are.'],
-  ['Asymmetry (\u03b1\u2212\u03b2)/(\u03b1+\u03b2)',v=>Math.abs(v)<0.05,'The two lines are balanced, so the mixing time is long enough for relaxation to have evened the manifolds out.'],
-  ['\u03b1-manifold line (MHz)',(v,p)=>p.tm*p.W1>5,'The mixing time is several electron T\u2081 long, which is where the asymmetry disappears and intensities become interpretable.'],
-  ['\u03b2-manifold line (MHz)',(v,p)=>p.pol>0.9,'A highly polarized electron spin, which is what makes the asymmetry large in the first place: high field and low temperature.']]});
+  ['Asymmetry (α−β)/(|α|+|β|)',v=>Math.abs(v)>0.3,'The lines are strongly unequal, because the electron relaxed during the mixing time. Which line gains tells you the sign of the hyperfine coupling.'],
+  ['Asymmetry (α−β)/(|α|+|β|)',(v,p)=>Math.abs(v)<0.05&&p.pol>0.05,'The two lines are equal. The mixing time is too short for relaxation, so you cannot read the sign of the coupling.'],
+  ['α-manifold line (MHz)',(v,p)=>p.tm*p.W1>5&&p.pol>0.05,'The mixing time is several electron T₁ long. The two lines now have opposite signs.'],
+  ['β-manifold line (MHz)',(v,p)=>p.pol<=0.05,'The electron spins are hardly polarized, so there is no asymmetry to see. Use a high field and a low temperature.']]});
 
 A('endor-distance',{page:'epr_hyperfine',
  try:'move the nucleus further out and watch the splitting fall as the inverse cube.',
@@ -4325,7 +4325,7 @@ A('fourier-theorems',{page:'optics_fourier',
  start:'The energy in the two domains agrees exactly. Parseval’s theorem is not a property of this function but of the transform itself.',
  rules:[
   ['\u222b|F|\u00b2 d\u03bd (Parseval)',(v,p,m)=>Math.abs(v-m['\u222b|f|\u00b2 dx'])<1e-6*Math.abs(v),'The energy in the two domains agrees exactly. Parseval\u2019s theorem is not a property of this function but of the transform itself.'],
-  ['Area = F(0)',(v,p,m)=>Math.abs(v-m['\u222b|f|\u00b2 dx'])>1e-6*Math.abs(v),'The area and the energy differ, as they generally do: they agree only for a function that is its own square, which a slit of unit height is.'],
+  ['Area = F(0)',(v,p,m)=>Math.abs(v-m['\u222b|f|\u00b2 dx'])>.02*Math.abs(v),'The area and the energy differ, as they generally do: they agree only for a function that is its own square, which a slit of unit height is.'],
   ['Area = F(0)',(v,p)=>Math.abs(p.x0)>0.1,'The function is shifted, and the transform has only changed in phase. A shift costs a linear phase ramp and nothing else, which is why a detector measuring intensity alone cannot see it.'],
   ['Area = F(0)',(v,p)=>p.w<0.2,'A narrow function, whose transform is correspondingly wide: the product of the two widths is what the uncertainty relation is made of.']]});
 
@@ -5036,7 +5036,7 @@ A('line-profiles',{page:'micro_measure',
  rules:[
   ['Error against the truth (nm)',(v,p,m)=>Math.abs(v)<0.1*m['True width (nm)'],'The width comes back within a tenth of the truth, once the microscope\u2019s own width is removed in quadrature and the profile is fitted rather than read off.'],
   ['Angle of the line (\u00b0)',v=>v<75,'The line crosses the structure obliquely, so the profile is stretched by one over the sine of the angle: an oblique cut always reads too wide.'],
-  ['Width at half height, read off (nm)',(v,p,m)=>Math.abs(v-m['Width from a Gaussian fit (nm)'])>0.1*v,'Reading the half-height off the profile and fitting it disagree appreciably. With noise, the fit uses every point and the reading uses two.'],
+  ['Width at half height, read off (nm)',(v,p,m)=>Math.abs(v-m['Width from a Gaussian fit (nm)'])>0.15*v,'Reading the half-height off the profile and fitting it disagree appreciably. With noise, the fit uses every point and the reading uses two.'],
   ['True width (nm)',(v,p,m)=>v<0.5*m['Width of the microscope spot (nm)'],'The structure is much narrower than the microscope\u2019s spot, so the profile is essentially the spot. Subtracting in quadrature then amounts to taking a small difference of two large numbers.']]});
 
 A('counting-in-a-section',{page:'micro_measure',

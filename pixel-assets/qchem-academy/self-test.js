@@ -2,6 +2,7 @@
    Reference energies come from PySCF, the literature or exact formulas. Run: node self-test.js [part of a module id] */
 require('../spin-academy/academy-test.js')(__dirname,['bonds','scf','correlation','surfaces','magnetic','excited'],'qchem',({run,metric,near,ok,T})=>{
  const M=(id,o,...k)=>{const r=run(id,o);return k.map(x=>metric(r,x));};
+ T('walsh-diagram',()=>{const [e]=M('walsh-diagram',{r:1.56},'Energy to straighten');near('Stretched water, checked with PySCF (kJ/mol)',e,399,4);});
  T('h2-plus',()=>{const [e,r,z]=M('h2-plus',{},'Bond energy of this model','Best distance','Overlap');near('LCAO bond energy, eV',e,1.76,.01);near('LCAO distance, Å',r,1.32,.01);});
  T('molecular-orbital-valence-bond',()=>{const [m,v,c]=M('molecular-orbital-valence-bond',{},'MO energy','Valence bond energy','CI energy');ok('CI below valence bond below MO',c<v&&v<m);});
  T('diatomic-orbitals',()=>{near('O₂ has two unpaired electrons',M('diatomic-orbitals',{m:'O₂'},'Unpaired')[0],2,0);});

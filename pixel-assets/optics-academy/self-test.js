@@ -16,6 +16,8 @@
  T('arago-spot',()=>near('Arago spot',metric(run('arago-spot'),'centre'),1,1e-3));
  T('zone-plate',()=>near('Zone plate efficiency 1/π²',metric(run('zone-plate'),'Efficiency'),100/Math.PI**2,.01));
  T('fourier-theorems',()=>{const o=run('fourier-theorems');near('Parseval',metric(o,'∫|f|²'),metric(o,'∫|F|²'),1e-3);});
+ T('fourier-theorems',()=>{for(const w of [.05,.1,.5])near('A narrow slit keeps its area',metric(run('fourier-theorems',{w}),'Area')/w,1,.003);});
+ T('transfer-function',()=>{/* without defocus 2/π (acos s − s√(1−s²)) = 1/2 at s = 0.40397 */const o=run('transfer-function',{W:0});near('Half contrast of a perfect lens',metric(o,'Frequency at 50')/metric(o,'Cut-off'),.404,.003);});
  T('zernike-psf',()=>near('Strehl ratio',metric(run('zernike-psf'),'Strehl'),metric(run('zernike-psf'),'Maréchal'),.02));
  T('speckle',()=>near('Speckle contrast',metric(run('speckle'),'Contrast'),1,.08));
  T('gaussian-beam',()=>{const o=run('gaussian-beam');near('Beam parameter product λ/π',metric(o,'product'),.633/Math.PI,.001);});

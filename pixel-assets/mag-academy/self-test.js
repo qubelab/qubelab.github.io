@@ -4,6 +4,8 @@ require('../spin-academy/academy-test.js')(__dirname,['earth','radical','crypto'
  /* tolerance is relative, or absolute when the expected value is 0 */
  const near=(n,v,x,t)=>abs(n,v,x,x?Math.abs(x)*t:t),M=(id,o,...k)=>{const r=run(id,o);return k.map(x=>metric(r,x));},rad=Math.PI/180,kB=1.380649e-23,m0=4e-7*Math.PI,muB=9.2740100783e-24,G=QSeq.mg;
  /* earth */
+ T('magnetic-levitation',()=>{const [h]=M('magnetic-levitation',{d:5.8},'Floating height');ok('A light body floats at the upper, stable point',h>8/Math.sqrt(7));const u=h/8;near('There the force carries the weight',3*256*u/.08/(1+u*u)**4,4e-7*Math.PI*5.8*9.80665/9.05e-6,1e-3);});
+ T('stoner-wohlfarth',()=>{const [r]=M('stoner-wohlfarth',{K:.19},'Remaining magnetization');near('Without a field the magnetization lies along the axis',r,Math.cos(Math.PI/6),.001);});
  T('dipole-field',()=>{const [F,I,e]=M('dipole-field',{l:45},'Total field','Inclination','Field at the equator');near('tan I = 2 tan λ',Math.tan(I*rad),2,1e-6);near('F/B₀ = √(1 + 3 sin²λ)',F/e,Math.sqrt(2.5),1e-9);});
  T('field-elements',()=>{/* IGRF-14 on the same sphere, degree 13, evaluated with ppigrf: Frankfurt about 48.6 µT, 65.4° */const [F,I]=M('field-elements',{q:'Frankfurt'},'Total field','Inclination I');near('Frankfurt F',F,48.6,.012);near('Frankfurt I',I,65.5,.012);});
  T('world-map',()=>{const [w,m]=M('world-map',{},'Weakest field','Dipole moment');near('South Atlantic minimum',w,22.1,.02);near('Dipole moment 2025, 7.7',m,7.69,.01);});

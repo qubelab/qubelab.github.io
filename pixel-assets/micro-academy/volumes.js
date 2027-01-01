@@ -53,7 +53,7 @@ E('z-stacks-and-sampling','Stepping through the sample','','A stack is a sampled
  /* how well the shape is recovered along the axis at this step */
  const prof=idx(nz).map(z=>V(st,n,z,Math.round(n/2),Math.round(n/2))),
   measZ=(()=>{const pk=peak(prof),mid=prof.indexOf(pk);let a=mid,b=mid;
-   while(a>0&&prof[a]>pk/2)a--;while(b<nz-1&&prof[b]>pk/2)b++;return (b-a)*dz*1000;})();
+   while(a>0&&prof[a]>pk/2)a--;while(b<nz-1&&prof[b]>pk/2)b++;/* half height lies between two slices */const at=(i,j)=>prof[i]>pk/2||i===j?0:(pk/2-prof[i])/(prof[j]-prof[i]);return (b-at(b,b-1)-a-at(a,a+1))*dz*1000;})();
  return {metrics:[['Step in depth used (nm)',p.dz],['Largest step that samples fully (nm)',nyqZ],
   ['Pixel used (nm)',p.px],['Largest pixel that samples fully (nm)',nyqXY],
   ['Spot width across (nm)',fwXY*1000],['Spot width along the axis (nm)',fwZ*1000],
