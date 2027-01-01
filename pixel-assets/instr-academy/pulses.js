@@ -21,7 +21,7 @@ E('generator-rise-time','What comes out of a pulse generator','','A generator ha
 /* ---- 02 the shape of a pulse and its spectrum ----------------------------------------------------- */
 const SH={'Rectangular':'r','Gaussian':'g','Raised cosine':'c','Sinc-shaped (truncated)':'s'};
 E('pulse-shaping','The shape of a pulse and the band it occupies','','A rectangular pulse is the easiest to make and the worst behaved in frequency. What a pulse excites, and what it splatters onto the neighbours, is set by its shape.',
-`k:Shape=${Object.keys(SH).join('|')};w:Length of the pulse (ns):100:0.1:1000000;A:Amplitude (V):1:0.001:1000;f:Carrier frequency (MHz):0:0:100000;n:Points:2048:256:16384`,
+`k:Shape=${Object.keys(SH).join('|')};w:Length of the pulse (ns):100:0.1:1000000;A:Amplitude (V):1:0.001:1000;f:Carrier frequency (MHz):0:0:100000;n#:Points:2048:256:16384`,
  p=>{const kind=SH[p.k],T=p.w*1e-9,N=2**Math.round(Math.log2(p.n)),span=4*T,dt=span/N;
  const env=x=>{const u=(x-span/2)/T;if(Math.abs(u)>.5&&kind!=='g')return 0;
   return kind==='r'?1:kind==='g'?Math.exp(-u*u*2*Math.log(2)*4):kind==='c'?.5*(1+Math.cos(TAU*u)):sinc(6*u)/1;};
@@ -118,7 +118,7 @@ E('trigger-distribution','Getting the trigger everywhere at once','','The trigge
 
 /* ---- 09 timing a sequence ------------------------------------------------------------------------------- */
 E('pulse-sequence-timing','Timing a pulse sequence','','A sequencer has a clock, and every edge lands on one of its ticks. Dead time, resolution and phase coherence decide what sequence can actually be run.',
-'c:Clock of the sequencer (MHz):100:1:10000;t:Shortest delay wanted (ns):30:1:1000000;e:Echo time wanted (µs):10:0.1:100000;d:Dead time of the receiver (µs):1:0.001:1000;p:Pulse length (ns):16:1:100000;f:Carrier frequency (MHz):9500:0.1:200000;n:Steps in the experiment:256:1:100000;r:Repetition time (ms):1:0.001:100000',
+'c:Clock of the sequencer (MHz):100:1:10000;t:Shortest delay wanted (ns):30:1:1000000;e:Echo time wanted (µs):10:0.1:100000;d:Dead time of the receiver (µs):1:0.001:1000;p:Pulse length (ns):16:1:100000;f:Carrier frequency (MHz):9500:0.1:200000;n#:Steps in the experiment:256:1:100000;r:Repetition time (ms):1:0.001:100000',
  p=>{const tick=1/(p.c*1e6),res=tick*1e9,qerr=tick/2,ok=p.t*1e-9>=tick;
  const steps=Math.round(p.t*1e-9/tick),act=steps*tick,err=(act-p.t*1e-9)*1e9;
  const phase=360*(p.f*1e6*tick%1),coh=phase<1||Math.abs(phase-360)<1;

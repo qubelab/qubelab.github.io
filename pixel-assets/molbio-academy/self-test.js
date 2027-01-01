@@ -137,7 +137,7 @@ require('../spin-academy/academy-test.js')(__dirname,['dna','expression','protei
  T('diffusion-in-cell',()=>{const d=M('diffusion-in-cell',{r:2,e:1,c:0,T:20},'Diffusion coefficient')[0];near('Stokes–Einstein at 20 °C, µm²/s',d,1.380649e-23*293.15/(6*Math.PI*1e-3*2e-9)*1e12,1e-6);
   near('No crowding: the same as in water',M('diffusion-in-cell',{r:2,e:1,c:0,T:20},'In pure water')[0],d,1e-9);
   near('Time to cross = L²/6D, s',M('diffusion-in-cell',{r:2,e:1,c:0,T:20,d:10},'Time to cross the cell')[0],100/(6*d),1e-6);});
- T('apoptosis-switch',()=>{const [st,th]=M('apoptosis-switch',{},'Steady states of the system','Signal needed to die');ok('Three solutions, so two stable states',st>=3);ok('A threshold exists',th>0);
+ T('apoptosis-switch',()=>{const [st,th]=M('apoptosis-switch',{},'Steady states of the system','Signal needed to die');ok('Three solutions, so two stable states',st>=3);ok('A threshold exists',th>0);near('Flip time does not depend on the length of the run',M('apoptosis-switch',{s:1,T:60},'Time until')[0]/M('apoptosis-switch',{s:1,T:180},'Time until')[0],1,.02);
   ok('Below the threshold the cell lives',String(M('apoptosis-switch',{s:.05},'Decision')[0]).includes('survives'));
   ok('Above it the cell dies',String(M('apoptosis-switch',{s:1},'Decision')[0]).includes('dies'));});
  T('virus-infection',()=>{near('1 − exp(−0.1), %',M('virus-infection',{m:.1},'Cells that catch a virus')[0],100*(1-e(-.1)),1e-6);

@@ -23,7 +23,7 @@ require('../spin-academy/academy-test.js')(__dirname,['pixels','filters','restor
   rel('signal to noise is the square root of the photons',q(id,{},'Signal to noise of one pixel'),Math.sqrt(q(id,{},'Mean count in a bright pixel')),.12);
   ok('averaging the repeats improves it further',q(id,{},'After averaging all repeats')>q(id,{},'Signal to noise of one pixel'));
   rel('five per cent precision needs 400 photons',q(id,{},'Photons needed for 5 % precision'),400,.05);});
- T('camera-gain',id=>{rel('the photon transfer curve returns the gain',q(id,{},'Gain found'),q(id,{},'True gain'),.1);
+ T('camera-gain',id=>{rel('the photon transfer curve returns the gain',q(id,{},'Gain found'),q(id,{},'True gain'),.1);rel('also when the brightest levels are saturated',q(id,{g:.2},'Gain found'),.2,.1);
   rel('and the read noise',q(id,{},'Read noise found'),q(id,{},'True read noise'),.2);
   ok('the intercept of the line is the squared read noise',q(id,{},'Intercept of the line (counts²)')>0);
   ok('shot noise overtakes read noise at the stated level',q(id,{},'Photons for which shot noise equals read noise')>0);});

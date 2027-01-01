@@ -153,7 +153,7 @@ E('repetitive-firing','Firing rate against current','','Push harder and a neuron
   plot('Rate against current','Injected current (µA/cm²)','Firing rate (Hz)',[['Firing rate',Is,fs],['This current',[p.I],[rate],'dots']])]};});
 
 E('synaptic-transmission','Quanta, failures and summation','','A synapse releases whole vesicles, so the postsynaptic response jumps between multiples of one quantum. Counting those steps gives the number of release sites and the chance each one fires.',
- 'n#:Release sites:5:1:50;p:Release probability:0.4:0.01:1;q:One quantum (pA):20:1:200;t:Trials:200:20:2000;c:Noise (pA RMS):3:0:20;r:Rate of the train (Hz):20:1:200;d:Depression per release:0.2:0:0.9;s#:Random seed:5:1:999',
+ 'n#:Release sites:5:1:50;p:Release probability:0.4:0.01:1;q:One quantum (pA):20:1:200;t#:Trials:200:20:2000;c:Noise (pA RMS):3:0:20;r:Rate of the train (Hz):20:1:200;d:Depression per release:0.2:0:0.9;s#:Random seed:5:1:999',
  p=>{const r=rng(p.s),amps=[];let fails=0;
  for(let k=0;k<p.t;k++){let m=0;for(let i=0;i<p.n;i++)if(r()<p.p)m++;if(!m)fails++;amps.push(m*p.q+p.c*r.normal());}
  const mAmp=mean(amps),v=Math.pow(sd(amps),2)-p.c*p.c,
