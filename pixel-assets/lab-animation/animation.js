@@ -177,13 +177,13 @@
     if (w > .45) { box(x - 1, y - 7, 3, 14, '#17203f'); const a = up ? -7 : 4; box(x - 4, y + (up ? -4 : 2), 9, 3, '#17203f'); box(x - 1, y + a, 3, 3, '#17203f'); }
   };
 
-  // --- Lewis: 16 positions of one walking cycle, seen from the side, then the jump --------
+  // --- Lewis: 16 positions of one walking cycle, then the jump; two sprite pixels to a scene pixel
   const sprite = new Image(), FW = 92, FH = 140, CYCLE = 86;      // CYCLE: ground covered by two steps
   sprite.onload = () => draw();
   sprite.src = 'pixel-assets/sprites/lewis-walk.png';
   const drawLewis = (y, step, air) => {
     faded(.35 * (1 - y / 160), () => disc(LX, FLOOR + 1, 24 - r(y / 12), 4, 2, '#05081a'));
-    if (sprite.complete && sprite.naturalWidth) g.drawImage(sprite, (air ? 16 : Math.floor(step * 16) % 16) * FW, 0, FW, FH, LX - 43, FLOOR - 135 - r(y), FW, FH);
+    if (sprite.complete && sprite.naturalWidth) g.drawImage(sprite, (air ? 16 : Math.floor(step * 16) % 16) * FW * 2, 0, FW * 2, FH * 2, LX - 43, FLOOR - 135 - r(y), FW, FH);
   };
 
   // --- the gate between two worlds ------------------------------------------------------------
