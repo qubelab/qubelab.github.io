@@ -105,6 +105,7 @@ Comparing many people at many positions finds alleles that occur more often in t
 = \text{OR} = \frac{f_{\text{case}}(1-f_{\text{ctrl}})}{f_{\text{ctrl}}(1-f_{\text{case}})} || Odds ratio
 = \text{se}(\text{ln OR}) = \sqrt{\frac{1}{2n_1f_1(1-f_1)}+\frac{1}{2n_2f_2(1-f_2)}} || Uncertainty
 = α = 5×10^{-8} || Threshold used in the field
+= h^2 = \frac{v}{v+π^2/3}, \quad v = 2f(1-f)(\text{ln OR})^2 || Share of the liability explained by one position
 @ riskmerikangas wtccc visschergwas pritchard
 ? How many people a study needs to find an allele of a given effect.
 + Explains where the famous threshold comes from.

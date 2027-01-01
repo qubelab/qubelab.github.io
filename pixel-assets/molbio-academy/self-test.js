@@ -179,7 +179,7 @@ require('../spin-academy/academy-test.js')(__dirname,['dna','expression','protei
   let h=0;for(let i=1;i<20;i++)h+=1/i;near('θ L Σ 1/i',S,4e-4*1000*h,1e-6);
   ok('A bottleneck lowers the effective size',M('coalescent-diversity',{N:10000,b:100,t:100},'Effective size with the bottleneck')[0]<10000);});
  T('association-study',()=>{const [fc,z,pw]=M('association-study',{n:5000,m:5000,f:20,o:1.2},'Risk allele in cases','Standard deviations of the signal','Power to find it');
-  near('Frequency in cases from the odds ratio, %',fc,100*.2*1.2/(1+.2*.2),1e-6);ok('About five sigma for this study',z>4&&z<7);ok('Power between 10 and 90 %',pw>10&&pw<90);});
+  near('Frequency in cases from the odds ratio, %',fc,100*.2*1.2/(1+.2*.2),1e-6);ok('About five sigma for this study',z>4&&z<7);ok('Power between 10 and 90 %',pw>10&&pw<90);{const [h]=M('association-study',{f:20,o:1.2},'Share of the liability'),v=.32*Math.log(1.2)**2;near('Liability explained, logistic background, %',h,100*v/(v+Math.PI**2/3),1e-6);const [g]=M('association-study',{f:50,o:5},'Share of the liability');ok('Never above 100 %',g<100);}});
  T('resistance-evolution',()=>{near('1 − exp(−N u) with N u = 1, %',M('resistance-evolution',{n:9,u:-9,m:1},'Chance that resistance')[0],100*(1-e(-1)),1e-6);
   ok('Two drugs make it far less likely',M('resistance-evolution',{n:9,u:-9,m:2},'Chance that resistance')[0]<1);
   near('Growth with the cost of resistance, 1/day',M('resistance-evolution',{g:1,c:5},'Growth rate of resistant cells')[0],.95,1e-9);});

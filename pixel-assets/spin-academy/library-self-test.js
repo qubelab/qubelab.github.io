@@ -151,4 +151,5 @@ T('RadicalPy relaxation',()=>{/* values from a separate Liouville-space calculat
  const o=run('radicalpy_relaxation',{relax:'1 × 10⁵'});
  near('slow relaxation moves the yield a little',metric(o,'Yield with random fields'),.38849,1e-5);
  const f=run('radicalpy_relaxation');runs++;if(!(metric(f,'Yield with random fields')<metric(f,'Yield without relaxation')))fail('relaxation should move the yield towards 1/4');});
+try{const v=metric(run('cpmg-dispersion',{kex:31900,pB:25.44,dw:8065,R2:.5254,T:402.8}),'Rex at lowest νCPMG (s⁻¹)');near('CPMG: a very fast decay stays finite',v,6804,3);}catch(x){fail('CPMG: '+x.message);}
 console.log(`${Object.keys(Q.registry).length} experiments, ${runs} checks, ${bad} failures`);process.exit(bad?1:0);

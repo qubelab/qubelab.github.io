@@ -276,7 +276,7 @@ require('../spin-academy/academy-test.js')(__dirname,['pixels','filters','restor
   ok('a flow gives an exponent above one',q(id,{kind:'Carried by a flow'},'Exponent of the curve')>1.2);
   rel('the corral size follows from the plateau',q(id,{kind:'Confined in a corral'},'Corral size that plateau would imply (µm)'),q(id,{kind:'Confined in a corral'},'Corral size put in'),.6);
   rel('the first lags still give the coefficient',q(id,{kind:'Free'},'From the first four lags (µm²/s)'),q(id,{kind:'Free'},'Diffusion coefficient put in (µm²/s)'),.2);});
- T('cell-tracking-divisions',id=>{ok('splitting finds most divisions',q(id,{},'Share of divisions found (%)')>50);
+ T('cell-tracking-divisions',id=>{ok('splitting finds most divisions',q(id,{},'Share of divisions found (%)')>50);ok('doubling time near ln 2 / ln 1.04 × 1–3',abs(q(id,{m:40,rate:4,fr:60,S:3},'Doubling time (frames)')/(Math.log(2)/Math.log(1.04))-1)<.3);ok('a full field ends the film',q(id,{m:40,rate:12,fr:120},'Cells at the end')<=800);
   ok('without it none are found',q(id,{split:'No'},'Divisions found')<1);
   ok('and cells are left unlinked',q(id,{split:'No'},'Cells with no link into them')>0);
   ok('the number of cells grows as it should',q(id,{},'Cells at the end')>q(id,{},'Cells at the start'));});
