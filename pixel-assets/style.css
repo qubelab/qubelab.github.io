@@ -47,3 +47,5 @@
 .academy-groups a{display:block;padding:9px 0;color:var(--mint);font-size:15px;line-height:1.4;border-bottom:1px solid #454a75}
 .academy-groups a:hover,.academy-groups a:focus-visible{color:var(--ink);border-color:var(--mint)}
 .tool-links+.tool-links{margin-top:18px}
+/* very narrow phones: the logo takes only the width it needs, so that the menu button fits */
+@media(max-width:400px){.brand{min-width:0;gap:9px}.site-header .header-actions{gap:7px}}
