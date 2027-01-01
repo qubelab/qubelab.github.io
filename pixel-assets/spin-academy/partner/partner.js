@@ -17,8 +17,10 @@ function build(){const res=document.getElementById('results');if(!box&&res&&res.
  return box;}
 /* The first rules that match are what the partner mentions; at most two, so the panel stays short.
    self-test.js calls this through QPartner.linesFor, so the test and the page choose the same way. */
-function pick(entry,p,m){const out=[];for(const [name,test,line] of entry.rules){if(!(name in m))continue;let hit=false;try{hit=!!test(m[name],p,m);}catch(e){hit=false;}if(hit)out.push(line);if(out.length===2)break;}
- return out.length?out:[entry.ok];}
+/* own:1 marks an entry whose ok line describes the starting values: away from them the partner says so. */
+const moved=(exp,p)=>!!(exp&&exp.params)&&exp.params.some(q=>p[q.key]!==(q.options?q.options[0]:q.def));
+function pick(entry,p,m,away){const out=[];for(const [name,test,line] of entry.rules){if(!(name in m))continue;let hit=false;try{hit=!!test(m[name],p,m);}catch(e){hit=false;}if(hit)out.push(line);if(out.length===2)break;}
+ return out.length?out:entry.own&&away?['Nothing stands out at these settings. For comparison, this was the start: '+entry.ok]:[entry.ok];}
 /* Entries are kept under page#id, because an experiment id can be used on more than one page (the
    double slit belongs to both interference and quantum waves) and each page needs its own lines. */
 const PAGE=((typeof location==='object'&&location&&location.pathname||'').split('/').pop()||'').replace(/\.html$/,'');
@@ -26,7 +28,7 @@ const find=(id,page)=>E[(page||PAGE)+'#'+id]||null;
 function react(exp,p,out){const entry=find(exp&&exp.id);if(!build())return;
  if(!entry){box.hidden=true;shown=false;return;}
  const m=Object.create(null);for(const [k,v] of (out&&out.metrics)||[])m[k]=typeof v==='number'?v:v;
- box.hidden=false;shown=true;talk.innerHTML=pick(entry,p,m).map(esc).join(' ');hint.innerHTML='<b>Try:</b> '+esc(entry.try);}
+ box.hidden=false;shown=true;talk.innerHTML=pick(entry,p,m,moved(exp,p)).map(esc).join(' ');hint.innerHTML='<b>Try:</b> '+esc(entry.try);}
 window.QPartner={add:(id,entry)=>{E[entry.page+'#'+id]=entry;},react:(exp,p,out)=>{try{react(exp,p,out);}catch(e){console.error(e);}},
- linesFor:(id,p,m,page)=>{const e=find(id,page);return e?pick(e,p,m):[];},lines:E,isShown:()=>shown};
+ linesFor:(id,p,m,page,exp)=>{const e=find(id,page);return e?pick(e,p,m,moved(exp,p)):[];},lines:E,isShown:()=>shown};
 })();

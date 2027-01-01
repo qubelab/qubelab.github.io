@@ -11,7 +11,7 @@ const pages={};function family(page){if(pages[page])return pages[page];const h=f
 const sentence=s=>typeof s==='string'&&s.length>25&&!/ {2}/.test(s);
 /* Settings that turn on a rule which the sweeps below never meet, because it needs one exact point (a pole,
    a resonance, a quiet window in the chaos). The experiment is run there for real. */
-const REACH={'cell_cytoskeleton#treadmilling':[{a:1,b:5,A:10,B:.5,c:1}],'cell_transport#nuclear-transport':[{g:1},{M:10,s:'No'}],'cell_excitability#synaptic-transmission':[{p:1},{q:1,c:20}],
+const REACH={'em_waves#plane-wave':[{I:20}],'cell_cytoskeleton#treadmilling':[{a:1,b:5,A:10,B:.5,c:1}],'cell_transport#nuclear-transport':[{g:1},{M:10,s:'No'}],'cell_excitability#synaptic-transmission':[{p:1},{q:1,c:20}],
  'cell_membranes#bilayer-capacitance':[{V:0}],'cell_membranes#osmosis-and-volume':[{o:300}],'cell_membranes#membrane-diffusion':[{r:20,e:.01}],
  'cell_channels#channel-noise-analysis':[{N:10,b:5,n:5}],'cell_channels#selectivity':[{c:'Sodium channel',r:.5}],
  'cell_excitability#action-potential':[{I:60,d:2,N:20}],'cell_excitability#ionic-currents-in-the-spike':[{n:100,k:100}],
@@ -178,6 +178,10 @@ for(const [key,e] of Object.entries(E)){const id=key.slice(key.indexOf('#')+1);i
     new line, make sure it is true of the new starting values, and only then write it into `start`. */
  if(process.env.QPTIME)console.error((Date.now()-TSTART)+' ms  '+id);
  const said=window.QPartner.linesFor(id,P,m,e.page).join(' ');
+ /* a fallback line about the starting values must be marked as such once a setting has changed */
+ if(e.own){const q=exp.params.find(x=>!x.options)||exp.params[0];if(q){const none=Object.create(null),W=Object.assign({},P,{[q.key]:q.options?q.options[1]:q.def+1});
+  ok(window.QPartner.linesFor(id,W,none,e.page,exp)[0].includes('this was the start: '+e.ok),w+': the starting line is not marked after a change');
+  ok(window.QPartner.linesFor(id,P,none,e.page,exp)[0]===e.ok,w+': the starting line is marked at the start');}}
  ok(said===e.start,`${w}: at the starting values it says\n    ${said}\n  but the entry claims\n    ${e.start}`);
  ok(sentence(e.start)&&/[.!?]$/.test(e.start),w+': the recorded starting line is not a sentence');}
 for(const p of wired)ok(fs.readFileSync(path.join(T,p+'.html'),'utf8').includes('data-library='),p+': not an experiment page');
