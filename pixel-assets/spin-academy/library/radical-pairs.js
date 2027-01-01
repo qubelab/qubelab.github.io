@@ -94,7 +94,7 @@ E5('rp_dipolar','Exchange & Dipolar Coupling','light:=excitation+B₀:/swept+yie
   ys=cases.map(([name,v])=>[name,x,x.map(B=>R.yields(R.model({...v,B})).S)]),
   theta=lin(0,180,91),r=q.r||p.r2,ori=theta.map(t=>R.yields(R.model({...q,theta:t,r})).S),m=model(p);
   return {metrics:[...base(m,R.yields(m)),['Dipolar coupling at r₂ (MHz)',R.model({...q,r:p.r2}).d],
-    ['Yield range over the angle (%)',pc(Math.max(...ori)-Math.min(...ori))],['Magic angle yield (%)',pc(ori[Math.round(54.7/2)])]],
+    ['Yield range over the angle (%)',pc(Math.max(...ori)-Math.min(...ori))],['Magic angle yield (%)',pc(R.yields(R.model({...q,theta:Math.acos(1/Math.sqrt(3))*180/Math.PI,r})).S)]],
    note:'Exchange and the dipolar coupling both hold the singlet and triplet levels apart, so each can suppress the field effect; at the magic angle the secular dipolar term vanishes and the pair behaves as if it had no partner.',
    plots:[plot('Exchange and dipolar effects on the field response','Field (mT)','Singlet yield',ys,{ymin:0,ymax:1}),
     plot('Orientation of the inter-radical axis','Dipolar angle (°)','Singlet yield',[['r = '+fmt(r)+' nm',theta,ori]],{ymin:0,ymax:1})]};},presets);
@@ -145,7 +145,7 @@ const E8=QSeq.family('rp-advanced-kinetics',{title:'Radical Pair Reaction Networ
  model:'Haberkorn loss kS PS, kBET PS and kT PT with spin-independent escape, plus positive Lindblad terms for random local fields (kHFC) and a modulated dipolar tensor (kD). Yields are the exact stationary solution of the Liouvillian; the traces are its time dependence.'});
 E8('rp_advanced_kinetics','Radical Pair Reaction Network','light:pair_formed |t| products:!Φ__S,_Φ__T,_escape','Let the pair choose between four fates and watch the magnetic field change the balance.',
  advCommon+'; B:Selected B field (mT):0.6:0:20; maxB:Field sweep upper bound (mT):4:0.1:20; hA:Hyperfine x-field at A (MHz):4:-100:100; hB:Hyperfine z-field at B (MHz):6:-100:100; '+rateParams+'; duration:Time trace (µs):2:0.05:8',
- p=>{const q={...advBase(p),...rateValues(p)},fields=Q.fieldGrid(p.maxB,101),a=[p.hA,0,p.hA*.3],b=[0,0,p.hB],
+ p=>{const q={...advBase(p),...rateValues(p)},fields=Q.fieldGrid(p.maxB,801),a=[p.hA,0,p.hA*.3],b=[0,0,p.hB],
   solver=P.kineticSolver(q),H=P.hamiltonian(q,a,b),ev=P.cEig(H),res=solver(H),
   scan=fields.map(B=>solver(P.hamiltonian({...q,B},a,b))),
   want=Math.max(201,Math.ceil(8*p.duration*(ev.e[3]-ev.e[0]))+1),trace=P.timeKinetics(H,q,p.duration,Math.min(want,2001)),

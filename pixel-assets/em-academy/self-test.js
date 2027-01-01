@@ -103,4 +103,6 @@ require('../spin-academy/academy-test.js')(__dirname,['charges','magnets','induc
  T('field-stress',id=>{for(const k of ['Two charges','Two current wires'])for(const sg of ['Opposite','Equal'])for(const z of [0,.5])rel(`${k} ${sg} ${z}`,q(id,{k,s:sg,z,R:1000},'from the stress'),q(id,{k,s:sg,z},'direct law'),k==='Two charges'?.06:.01);near('1 T pulls with 4 bar',q(id,{},'Pull of 1 T'),3.979,.002);});
  T('feynman-disc',id=>{rel('QΦ/2π',q(id,{},'fields before'),1e-5*PI*9e-4/(2*PI),.02);near('switching time does not matter',q(id,{t:5000},'turns per hour'),q(id,{},'turns per hour'),1e-9);});
  T('spin-in-a-storage-ring',id=>{near('229.1 kHz',q(id,{},'Spin gains on'),229.08,.1);near('magic momentum 3.094 GeV/c',q(id,{},'Momentum at which'),3.094,.001);near('ring 7.11 m',q(id,{},'Radius'),7.112,.005);near('no effect of E at the magic momentum',q(id,{E:20},'Spin gains on'),q(id,{},'Spin gains on'),.02);near('independent of energy',q(id,{P:10},'Spin gains on'),q(id,{},'Spin gains on'),1e-6);});
+ T('impedance-matching',id=>near('band of a quarter-wave section, exact formula',metric(run(id),'Width of the band'),100*(2-4/Math.PI*Math.acos(.1/Math.sqrt(.99)*2*Math.sqrt(1e4)/150)),.01));
+ T('field-of-a-fast-charge',id=>near('height of the flash = γ',Math.max(...run(id,{b:.9999}).plots[0].series[0].y),1/Math.sqrt(1-.9999**2),.01));
 });

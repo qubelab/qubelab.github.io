@@ -26,4 +26,5 @@
  T('q-switching',()=>{const o=run('q-switching');near('Giant pulse',metric(o,'simulated'),metric(o,'analytic'),.005);});
  T('second-harmonic',()=>near('Second harmonic, tanh²',metric(run('second-harmonic'),'Conversion'),metric(run('second-harmonic'),'tanh²'),.05));
  T('autocorrelation',()=>{const o=run('autocorrelation');near('Gaussian deconvolution',metric(o,'Autocorrelation width')/metric(o,'recovered'),Math.SQRT2,.002);near('8 to 1 ratio',metric(o,'Peak to background'),8,.05);});
+ T('cavity-modes',()=>ok('narrow peaks reach their full height',Math.max(...run('cavity-modes',{F:10000}).plots[1].series[0].y)>.999));
 });
