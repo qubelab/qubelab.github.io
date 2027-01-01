@@ -15,6 +15,9 @@
 .lab-controls button:disabled{opacity:.45;cursor:default;}
 .float-label{pointer-events:none;}
 .float-label.is-unlocked{animation:unlocked 1.4s ease-out;}
+#labHearts{display:inline-block;}
+#labHearts.is-new{animation:heart 1s ease-out;}
+@keyframes heart{0%,100%{transform:none;color:#f6a9b8}20%,60%{transform:translateY(-5px);color:#ff6f96}40%{transform:none;color:#ff6f96}}
 @keyframes unlocked{0%,100%{transform:rotate(3deg) scale(1)}15%{transform:rotate(-5deg) scale(1.35)}35%{transform:rotate(6deg) scale(1.2)}60%{transform:rotate(-1deg) scale(1.25)}}
-@media(prefers-reduced-motion:reduce){#labHint,.float-label.is-unlocked{animation:none;}}
+@media(prefers-reduced-motion:reduce){#labHint,#labHearts.is-new,.float-label.is-unlocked{animation:none;}}
 @media(max-width:650px){.lab-controls{gap:6px;padding:8px;}.lab-controls button{font-size:7px;min-height:44px;}.game-scene .scene-coordinates{right:8px;top:8px;font-size:6px;}.game-scene .game-caption{max-width:calc(100% - 20px);font-size:6px;}}
