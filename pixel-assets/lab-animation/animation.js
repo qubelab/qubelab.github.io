@@ -183,7 +183,7 @@
   sprite.src = 'pixel-assets/sprites/lewis-walk.png';
   const drawLewis = (y, step, air) => {
     faded(.35 * (1 - y / 160), () => disc(LX, FLOOR + 1, 24 - r(y / 12), 4, 2, '#05081a'));
-    if (sprite.complete && sprite.naturalWidth) g.drawImage(sprite, (air ? 16 : Math.floor(step * 16) % 16) * FW * 2, 0, FW * 2, FH * 2, LX - 43, FLOOR - 135 - r(y), FW, FH);
+    if (sprite.complete && sprite.naturalWidth) g.drawImage(sprite, (air ? 16 : Math.floor(step * 16) % 16) * FW * 2, 0, FW * 2, FH * 2, LX - 43, FLOOR - 136 - r(y), FW, FH);
   };
 
   // --- the heart won for a full set of spins: it rises from Lewis and fades -----------------
