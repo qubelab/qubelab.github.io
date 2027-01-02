@@ -5,6 +5,8 @@
 .game-scene .game-caption,.game-scene .scene-coordinates{z-index:2;pointer-events:none;}
 .game-scene .game-caption{max-width:calc(100% - 36px);white-space:normal;}
 .game-scene .scene-coordinates{background:rgba(15,21,43,.82);padding:7px 9px;color:#fff;}
+.scene-hearts{position:absolute;left:17px;top:17px;z-index:2;pointer-events:none;background:rgba(15,21,43,.82);padding:5px 9px;font:20px/1.1 var(--pixel);word-spacing:-.5em;white-space:nowrap;}
+#labHearts{font-weight:400;color:#ff7f9f;}
 #labHint{display:block;color:var(--gold);animation:blink 1.4s step-end infinite;}
 #labHint[hidden]{display:none;}
 .lab-controls{display:flex;gap:8px;padding:10px;background:#1b2343;border-top:4px solid #77749f;}
@@ -19,7 +21,7 @@
 #labHearts.is-new{animation:heart 1s ease-out;}
 #labHearts.is-hurt{animation:hurt .8s steps(8);}
 @keyframes hurt{0%,100%{transform:none}20%,60%{transform:translateX(-4px);color:#fff}40%,80%{transform:translateX(4px);color:#ff5d73}}
-@keyframes heart{0%,100%{transform:none;color:#f6a9b8}20%,60%{transform:translateY(-5px);color:#ff6f96}40%{transform:none;color:#ff6f96}}
+@keyframes heart{0%,100%{transform:none}20%,60%{transform:translateY(-5px);color:#ff6f96}40%{transform:none;color:#ff6f96}}
 @keyframes unlocked{0%,100%{transform:rotate(3deg) scale(1)}15%{transform:rotate(-5deg) scale(1.35)}35%{transform:rotate(6deg) scale(1.2)}60%{transform:rotate(-1deg) scale(1.25)}}
 @media(prefers-reduced-motion:reduce){#labHint,#labHearts.is-new,#labHearts.is-hurt,.float-label.is-unlocked{animation:none;}}
-@media(max-width:650px){.lab-controls{gap:6px;padding:8px;}.lab-controls button{font-size:7px;min-height:44px;}.game-scene .scene-coordinates{right:8px;top:8px;font-size:6px;}.game-scene .game-caption{max-width:calc(100% - 20px);font-size:6px;}}
+@media(max-width:650px){.lab-controls{gap:6px;padding:8px;}.lab-controls button{font-size:7px;min-height:44px;}.game-scene .scene-coordinates{right:8px;top:8px;font-size:6px;}.scene-hearts{left:8px;top:8px;padding:4px 7px;font-size:16px;}.game-scene .game-caption{max-width:calc(100% - 20px);font-size:6px;}}
