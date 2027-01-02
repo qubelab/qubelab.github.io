@@ -299,6 +299,7 @@ require('../spin-academy/academy-test.js')(__dirname,['pixels','filters','restor
   rel('the axial width is 1.77nλ/NA²',q(id,{},'Spot width along the axis (nm)'),1.77*1.33*520/(1.2*1.2),.02);
   ok('a coarse step under-samples the axial spot',q(id,{dz:1200},'Points across the axial spot')<2);
   ok('the voxel is not a cube',abs(q(id,{},'Voxel, is it a cube?')-1)>.5);});
+ T('axial-resolution',()=>{const r=QSeq.registry['axial-resolution'],o=r.run({...QSeq.defaults(r),dz:87.55,px:54.84,n:48});ok('distances beyond the picture are left out',o.plots[1].series.every(s=>s.y.length&&s.y.every(Number.isFinite)));});
  T('axial-resolution',id=>{ok('600 nm along the axis stays one blob, whatever the step',[50,150,300].every(dz=>q(id,{dz},'Separated at a dip of 0.26?')===0)&&q(id,{sep:600,dir:'Side by side'},'Separated at a dip of 0.26?')===1);ok('the axial limit is several times the lateral one',q(id,{},'Ratio of the two')>2);
   ok('the same pair is resolved across but not along',q(id,{dir:'Side by side'},'Depth of the dip between them')>q(id,{dir:'Along the axis'},'Depth of the dip between them'));
   rel('the depth of field is nλ/NA²',q(id,{},'Depth of field, nλ/NA² (nm)'),1.33*520/(1.2*1.2),.02);

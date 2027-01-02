@@ -13,14 +13,14 @@ require('../spin-academy/academy-test.js')(__dirname,['residues','electrostatics
   const [nh]=M('side-chain-inventory',{x:'Hydrophobicity (Kyte and Doolittle)',c:'hydrophobic',T:25},'Side chains shown');
   near('Five residues in the hydrophobic class',nh,[...pr.ORD].filter(c=>AA[c].cl==='hydrophobic').length,1e-9);});
  T('transfer-free-energy',()=>{const [,a,dG,ww,K,kT,tot,per]=M('transfer-free-energy',{r:'Leu',b:85,g:25,T:25,n:30},'Side chain','Area buried (Å²)','Transfer free energy (kcal/mol)','Measured water-to-interface','Equilibrium constant for burial','Same in units of kT','A core of 30','Per residue');
-  near('85 % of the leucine maximum area, Å²',a,201*0.85,1e-9);
+  near('85 % of the leucine side chain, whole residue less glycine, Å²',a,(201-104)*0.85,1e-9);
   near('25 cal per mol per Å², kcal/mol',dG,-a*25/1000,1e-9);
   near('Wimley and White leucine value',ww,-0.56,1e-9);
   near('K = exp(−ΔG/RT)',K,e(-dG/RT(25)),1e-9);near('ΔG in units of kT',kT,-dG/RT(25),1e-9);
   near('Thirty residues',tot,30*dG,1e-9);near('Per residue is the single value',per,dG,1e-9);
-  ok('A core of thirty leucines earns far more than a protein is stable by',tot<-100);
+  ok('A core of thirty leucines earns far more than a protein is stable by',tot<-50);
   const [,,dGg]=M('transfer-free-energy',{r:'Gly',b:85,g:25,T:25,n:30},'Side chain','Area buried','Transfer free energy (kcal/mol)');
-  ok('Glycine buries less than leucine',dGg>dG);});
+  near('Glycine has no side chain to bury',dGg,0,1e-12);});
  T('rotamers-and-entropy',()=>{const [n,p1,p2,Sf,Sfold,dS,cost,tot]=M('rotamers-and-entropy',{d:0.5,e:0.9,n:3,T:25,s:1,N:40},'Rotamers when free','Population of the best rotamer','Population of the second','Entropy when free','Entropy when folded','Entropy lost per side chain','Cost per side chain','Cost for 40');
   const w=[1,e(-0.5/RT(25)),e(-0.9/RT(25))],Z=w[0]+w[1]+w[2];
   near('Boltzmann population of the best rotamer, %',p1,100*w[0]/Z,1e-9);near('Of the second, %',p2,100*w[1]/Z,1e-9);
@@ -752,6 +752,7 @@ require('../spin-academy/academy-test.js')(__dirname,['residues','electrostatics
   near('Selection as given',sel,0.02,1e-9);
   near('Without growth: Watterson, θ ln(2n) per site',M('constraint-and-depletion',{...D,g:0},...K)[2],1080*seen(old),1e-9);
   near('No selection, no depletion',M('constraint-and-depletion',{...D,s:0},...K)[4],1,1e-9);
+  ok('A slight shortfall beyond chance is not called absent',(r=>r[0]>=.8&&r[1]>3&&/slight/.test(r[2]))(M('constraint-and-depletion',{...D,l:10000,f:15},'Ratio of observed to expected','Shortfall in standard deviations','Reading')));
   ok('A short gene cannot show a significant shortfall, which is the method’s weakness',M('constraint-and-depletion',{...D,l:300},...K)[5]<3&&z>3);});
  T('classifier-performance',()=>{const [n,sens,spec,auc,ppvT,ppvC,npv,fpr]=M('classifier-performance',{d:2,v:1,n:1000,b:20,t:0.5,S:107,p:2},'Variants tested','Sensitivity','Specificity','Area under the curve','Positive predictive value in this test set','Positive predictive value at a 2','Negative predictive value','False positives per true positive');
   near('A thousand variants',n,1000,1e-9);
@@ -920,7 +921,7 @@ require('../spin-academy/academy-test.js')(__dirname,['residues','electrostatics
   near('tan α = 2πR/P, degrees',deg,Math.atan(2*PI*5/140)*180/PI,1e-9);
   near('Turns = length/pitch',turns,len/140,1e-9);
   near('Two buried positions a heptad over five heptads',bur,10,1e-9);
-  near('Burial energy at 25 cal per mol per Å², kcal/mol',dG,-10*(201*0.8)*25/1e3*2/2,1e-6);
+  near('Burial energy at 25 cal per mol per Å², kcal/mol',dG,-2*10*((201-104)*0.8)*25/1e3,1e-6);
   near('A dimer wants a radius near 4.9 Å, as Crick worked out',want,4.9,1e-9);
   ok('The superhelical angle is around twelve degrees',deg>8&&deg<20);
   ok('And the burial energy is large enough to hold the bundle together',dG<-20);

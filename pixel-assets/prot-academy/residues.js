@@ -26,14 +26,15 @@ E('transfer-free-energy','The cost of leaving water','','A hydrophobic side chai
  'r:Residue=Leu|Ala|Val|Ile|Phe|Trp|Met|Gly|Ser|Asn|Asp|Lys;b:Fraction of the side chain buried (%):85:0:100;g:Energy per buried area (cal per mol per Å²):25:15:35;T:Temperature (°C):25:0:80;n:Hydrophobic residues in the core#:30:1:200',
  p=>{const code=Object.keys(AA).find(c=>AA[c].n===p.r),a=AA[code],
  T=p.T+273.15,
- area=a.sa*p.b/100,
+ side=c=>AA[c].sa-AA.G.sa,                            /* side chain alone: whole residue less the backbone, which is glycine */
+ area=side(code)*p.b/100,
  dG=-area*p.g/1000,                                  /* kcal/mol from buried area */
  ww=a.ww,                                            /* measured water to interface transfer */
  total=dG*p.n,
  perRes=dG,
  keq=Math.exp(-dG/RT(T)),
- bs=lin(0,100,60),gs=bs.map(b=>-a.sa*b/100*p.g/1000),
- codes=[...ORD],xs=codes.map(c=>AA[c].sa*p.b/100),ys=codes.map(c=>-AA[c].sa*p.b/100*p.g/1000);
+ bs=lin(0,100,60),gs=bs.map(b=>-side(code)*b/100*p.g/1000),
+ codes=[...ORD],xs=codes.map(c=>side(c)*p.b/100),ys=xs.map(x=>-x*p.g/1000);
  return {metrics:[['Side chain',a.n],['Area buried (Å²)',area],['Transfer free energy (kcal/mol)',dG],['Measured water-to-interface value (kcal/mol)',ww],['Equilibrium constant for burial',keq],['Same in units of kT',-dG/RT(T)],['A core of '+p.n+' such residues (kcal/mol)',total],['Per residue (kcal/mol)',perRes],['Reading',Math.abs(total)>50?'far more than enough to fold a protein, so most of it must be paid back in lost entropy':'a modest driving force']],
  note:'Twenty-five calories per mole per square ångström is the usual conversion from buried area to free energy. A whole small protein buries some four thousand square ångströms of oily surface and so earns about a hundred kilocalories per mole, yet folds with only five to fifteen to spare: almost all of it is spent on the chain entropy that folding destroys.',
  plots:[plot('Energy against burial','Fraction buried (%)','Transfer free energy (kcal/mol)',[['This residue',bs,gs],['Chosen burial',[p.b],[dG],'dots']]),

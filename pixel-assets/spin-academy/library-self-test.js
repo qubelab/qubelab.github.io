@@ -164,5 +164,9 @@ T('RadicalPy relaxation',()=>{/* values from a separate Liouville-space calculat
  const o=run('radicalpy_relaxation',{relax:'1 × 10⁵'});
  near('slow relaxation moves the yield a little',metric(o,'Yield with random fields'),.38849,1e-5);
  const f=run('radicalpy_relaxation');runs++;if(!(metric(f,'Yield with random fields')<metric(f,'Yield without relaxation')))fail('relaxation should move the yield towards 1/4');});
+T('extreme settings stay readable',()=>{const all=(id,o)=>run(id,o).plots.every(q=>q.series.every(s=>s.y.length&&Array.from(s.y).every(Number.isFinite)));
+ for(const [id,o] of [['power-saturation',{T1:10000}],['heisenberg-limit',{tau:590100}],['rf-magnetic-field-effect',{b:'Triplet',a1:0}]]){runs++;if(!all(id,o))fail(id+': empty or endless curve');}
+ near('SECSY: exchange makes all peaks equal, however weak',metric(run('secsy',{T1:.05,Tm:41.5,k:13}),'Outer cross'),1,1e-6);
+ near('SECSY: T₁ does not change the ratio',metric(run('secsy',{T1:1}),'Adjacent cross'),metric(run('secsy',{T1:30}),'Adjacent cross'),1e-9);});
 try{const v=metric(run('cpmg-dispersion',{kex:31900,pB:25.44,dw:8065,R2:.5254,T:402.8}),'Rex at lowest νCPMG (s⁻¹)');near('CPMG: a very fast decay stays finite',v,6804,3);}catch(x){fail('CPMG: '+x.message);}
 console.log(`${Object.keys(Q.registry).length} experiments, ${runs} checks, ${bad} failures`);process.exit(bad?1:0);

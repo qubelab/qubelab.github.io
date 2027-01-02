@@ -38,7 +38,7 @@ require('../spin-academy/academy-test.js')(__dirname,['earth','radical','crypto'
  T('heart-field',()=>near('µ₀Q/4π · 2/(3√3 d²) (pT)',M('heart-field',{},'Largest field')[0],1e-7*2e-6*2/(3*Math.sqrt(3))/.0036*1e12,1e-6));
  /* field effects */
  T('oxygen-gradient',()=>near('Curie law, 1.0 cm³K/mol for S = 1',M('oxygen-gradient',{},'Molar susceptibility')[0],1.0005e6/310,2e-3));
- T('equilibrium-shift',()=>{const y=muB*10/(kB*298);near('Four parallel spins, −RT ln Z(B)/Z(0)',M('equilibrium-shift',{x:0},'Part of the unpaired')[0],-8.314462618*298*Math.log([-2,-1,0,1,2].reduce((s,m)=>s+Math.exp(2*m*y),0)/5),1e-4);});
+ T('equilibrium-shift',()=>{{const r=run('equilibrium-shift',{n:6,B:831.8,T:.5});ok('no endless number at the extreme',/10\^/.test(r.metrics.find(m=>/equilibrium constant/.test(m[0]))[1])&&r.plots.every(q=>q.series.every(s=>s.y.every(Number.isFinite))));}const y=muB*10/(kB*298);near('Four parallel spins, −RT ln Z(B)/Z(0)',M('equilibrium-shift',{x:0},'Part of the unpaired')[0],-8.314462618*298*Math.log([-2,-1,0,1,2].reduce((s,m)=>s+Math.exp(2*m*y),0)/5),1e-4);});
  T('ion-cyclotron-claim',()=>near('Calcium at 50 µT (Hz)',M('ion-cyclotron-claim',{},'Resonance frequency')[0],2*1.602176634e-19*5e-5/(2*Math.PI*40.078*1.66053907e-27),1e-6));
  T('micelle-cage',()=>{const r=run('micelle-cage',{m:0,l:0,B:0});near('Without mixing T± and T₀ only escape',metric(r,'Escaped radicals without'),100,1e-3);});
  T('lipid-peroxidation',()=>{const o={A:0,h:1},[y]=M('lipid-peroxidation',o,'Peroxide after this time, no');near('k_p[LH]√(R_i/2k_t) t (mM)',y,62*.5*Math.sqrt(1e-9/1e5)*3600*1e3,.015);});

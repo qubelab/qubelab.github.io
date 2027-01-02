@@ -50,6 +50,7 @@ const REACH={'em_waves#plane-wave':[{I:20}],'cell_cytoskeleton#treadmilling':[{a
  'struct_cryoem#contrast-transfer':[{a:3,z:0.1}],
  'struct_scattering#pair-distance-distribution':[{D:20}],
  'struct_scattering#scattering-with-separation':[{r:26}],
+ 'struct_scattering#flexible-molecules':[{a:60}],
  'struct_scattering#concentration-effects':[{c:60,k:5}],
  'struct_scattering#contrast-matching':[{B:'Protein'}],
  'struct_nmr#chemical-shift-index':[{e:1,w:1}],

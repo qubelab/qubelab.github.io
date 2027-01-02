@@ -165,12 +165,12 @@ E('helical-bundle-design','Designing a coiled coil','','A coiled coil is the one
  turns=len/p.p,
  nBuried={'a and d':2,'a, d and e':3,'a, d, e and g':4}[p.h]*p.l,
  code=Object.keys(AA).find(c=>AA[c].n===p.c),
- burial=AA[code].sa*0.8,
- dG=-nBuried*burial*25/1e3*p.n/2,
+ burial=(AA[code].sa-AA.G.sa)*0.8,                     /* side chain alone */
+ dG=-nBuried*burial*25/1e3*p.n,
  radiusWanted={2:4.9,3:6.3,4:7.2,5:8.6,6:9.5,7:9.8}[p.n],
  fit=Math.abs(p.r-radiusWanted),
  pack=p.c==='Ile'||p.c==='Leu'?'good':p.c==='Ala'?'too small, the helices come too close':'possible but unusual',
- ls=lin(2,12,11).map(Math.round),gs=ls.map(x=>-{'a and d':2,'a, d and e':3,'a, d, e and g':4}[p.h]*x*burial*25/1e3*p.n/2),
+ ls=lin(2,12,11).map(Math.round),gs=ls.map(x=>-{'a and d':2,'a, d and e':3,'a, d, e and g':4}[p.h]*x*burial*25/1e3*p.n),
  rs=lin(4,14,51),fs=rs.map(x=>Math.atan(2*Math.PI*x/p.p)*180/Math.PI);
  return {metrics:[['Helices',p.n],['Residues per helix',res],['Length of the bundle (Å)',len],['Superhelical angle (°)',degrees],['Superhelical turns over the bundle',turns],['Buried positions per helix',nBuried],['Hydrophobic burial energy (kcal/mol)',dG],['Radius expected for '+p.n+' helices (Å)',radiusWanted],['Reading',fit<0.6?'the radius matches the number of helices, so this bundle should form':'the radius does not match the oligomer state, so another number of helices would win']],
  note:'Crick worked out the geometry in 1953 and it still holds: the heptad repeat exists because three and a half residues per turn makes a stripe that winds slowly around the helix, and the supercoil is what keeps that stripe straight. Harbury showed that changing the residues at a and d alone switches a designed peptide between dimer, trimer and tetramer.',
