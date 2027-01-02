@@ -119,6 +119,9 @@ window.QubeMusic = (() => {
     world: i => { want = i; },
     jump: sfx(t => play.tone('p50', 220, t, .16, .05, 560)),
     collect: sfx((t, k) => { const c = chordNow(); play.tone('p25', hz(c[k % 4] + 24), t, .06, .07); play.tone('p25', hz(c[(k + 1) % 4] + (k % 4 === 3 ? 36 : 24)), t + .06, .16, .07); }),
+    stomp: sfx(t => { play.tone('p50', 180, t, .12, .09, 520); play.tone('p25', 780, t + .07, .08, .05); }),
+    hurt: sfx(t => { play.tone('p50', 420, t, .28, .1, 90); play.tone('p12', 300, t + .05, .25, .07, 70); }),
+    lost: sfx(t => [3, 2, 1, 0].forEach(i => play.tone('p50', hz(chordNow()[i]), t + .3 + (3 - i) * .16, i ? .15 : .6, .09))),
     unlock: sfx(t => [0, 1, 2, 3].forEach(i => play.tone('p25', hz(chordNow()[i] + 24), t + i * .08, i === 3 ? .5 : .08, .08)))
   };
 })();
