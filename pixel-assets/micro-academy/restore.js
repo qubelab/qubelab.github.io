@@ -169,11 +169,11 @@ E('richardson-lucy','Richardson–Lucy, step by step','','This method asks which
 E('wrong-psf','Deconvolving with the wrong blur','','Restoration assumes a point spread function. If the assumed spot is too narrow, too wide or the wrong shape, the picture gains structure that was never there.',
  'ratio:Assumed width divided by the true width:1.3:0.6:2;it#:Iterations:60:5:80;ph#:Photons:3000:50:9000;na:True numerical aperture:1.4:0.5:1.49;px:Pixel in the sample (nm):65:20:150;n#:Picture size:64:64:96;S#:Random seed:1:1:999',p=>{
  const r=rng(p.S),n=1<<Math.round(Math.log2(p.n)),px=p.px/1000,lam=.52,psf=airy(n,{na:p.na,lam,px}),
-  guess=airy(n,{na:Math.min(1.49,p.na/p.ratio),lam,px});
+  guess=airy(n,{na:p.na,lam:lam*p.ratio,px});
  const s=scene('Round cells',n,{m:8,rad:n/14},rng(p.S)),mxT=peak(s.t)||1,truth=apply(s.t,v=>v/mxT*p.ph),
   bl=convF(truth,psf),im=camera(apply(bl,v=>Math.max(0,v)+15),r,{g:1,read:2,off:100}),e=apply(im,v=>Math.max(.1,v-100)),ref=apply(truth,v=>v+15);
  const out=richLucy(e,guess,p.it),right=richLucy(e,psf,p.it);
- const ratios=[.6,.8,.9,1,1.1,1.25,1.6,2],sweep=ratios.map(q=>rms(richLucy(e,airy(n,{na:Math.min(1.49,p.na/q),lam,px}),p.it),ref));
+ const ratios=[.6,.8,.9,1,1.1,1.25,1.6,2],sweep=ratios.map(q=>rms(richLucy(e,airy(n,{na:p.na,lam:lam*q,px}),p.it),ref));
  /* artefacts in the ring just outside each object: how far the restored picture departs from the object there */
  const inM=thresh(truth,peak(truth)*.2),ringM=(()=>{const w=QSeq.mi.dilate(inM,n,4),o=new Uint8Array(n*n);for(let i=0;i<n*n;i++)o[i]=w[i]&&!inM[i]?1:0;return o;})(),
   ringing=q=>{let s2=0,c=0;for(let i=0;i<n*n;i++)if(ringM[i]){s2+=(q[i]-ref[i])**2;c++;}return Math.sqrt(s2/Math.max(1,c));};

@@ -66,9 +66,11 @@ E('resolution-and-particles','How many particles for how many ångström','','Th
 E('fourier-shell-correlation','Measuring the resolution of a map','','Split the data in two, build two maps and see how far out they still agree. Where the correlation falls to 0.143 is the usual statement of resolution.','n:Particles, log₁₀:4.5:2:7;B:B factor (Å²):100:20:400;t:True resolution limit (Å):3:1.5:10;m:Masking=Soft mask|Tight mask|No mask;o:Overfitting from a tight mask (%):0:0:60;p:Phase randomisation test?=Yes|No;s#:Random seed:5:1:999',p=>{const r=rng(p.s),qs=lin(1/100,1/1.5,160),
  N=Math.pow(10,p.n),
  /* signal to noise of each shell, after Rosenthal and Henderson, and the correlation that follows */
- snr=qs.map(q=>N/30000*Math.exp(-p.B*(q*q-1/(p.t*p.t))/2)*Math.exp(-Math.pow(q*p.t,8)/8)),
- bonus={'Soft mask':1,'Tight mask':1+p.o/100*9,'No mask':.55}[p.m],
- fsc=qs.map((q,i)=>{const S=snr[i]*bonus;const c=S/(1+S);return c*(1+.02*(1-c*c)*r.normal());/* shells that agree fully have no scatter left */}),
+ /* scale: 30 000 particles with B = 100 Å² reach 3 Å, where a correlation of 0.143 means a ratio of 1/6 */
+ raw=qs.map(q=>N/30000/6*Math.exp(100/18-p.B*q*q/2)),snr=raw.map((v,i)=>v*Math.exp(-Math.pow(qs[i]*p.t,40)))/* nothing real beyond the limit of the sample */,
+ /* without a mask the solvent dilutes the signal; a tight mask adds false agreement that ignores the limit */
+ keep=p.m==='No mask'?.55:1,false_=p.m==='Tight mask'?p.o/100*9:0,
+ fsc=qs.map((q,i)=>{const S=snr[i]*keep+raw[i]*false_;const c=S/(1+S);return c*(1+.02*(1-c*c)*r.normal());/* shells that agree fully have no scatter left */}),
  fscTrue=qs.map((q,i)=>{const S=snr[i];return Math.max(0,Math.min(1,S/(1+S)));}),
  at=(arr,thr)=>{for(let i=1;i<qs.length;i++)if(arr[i]<thr)return 1/qs[i];return 1/qs.at(-1);},
  r143=at(fsc,.143),r5=at(fsc,.5),rtrue=at(fscTrue,.143),

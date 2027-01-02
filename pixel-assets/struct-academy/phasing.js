@@ -65,16 +65,20 @@ E('molecular-replacement','Phasing with a model you already have','','If a simil
  cut=p.w==='Yes'?.85:1,/* what is trimmed is the part that fits worst */
  rms=.4*Math.exp(1.87*(1-p.i/100))*cut,
  frac=p.c/100*(p.w==='Yes'?.95:1),
- /* expected correlation of a model with coordinate error σ, after Read */
- sigA=Math.sqrt(frac)*Math.exp(-2*PI*PI*rms*rms/(3*4*p.R*p.R)),
- LLG=sigA*sigA*p.n*frac*2,
- Z=2+14*sigA*sigA*Math.sqrt(p.n/200)/Math.sqrt(p.m),
- ok=Z>7&&sigA>.25,
- is=lin(10,100,120),rr=is.map(x=>.4*Math.exp(1.87*(1-x/100))*cut),
- ss=is.map(x=>{const q=.4*Math.exp(1.87*(1-x/100))*cut;return Math.sqrt(frac)*Math.exp(-2*PI*PI*q*q/(3*4*p.R*p.R));}),
- zz=is.map((x,i)=>2+14*ss[i]*ss[i]*Math.sqrt(p.n/200)/Math.sqrt(p.m)),
+ /* part of the fold that is still alike: about half at 20 % identity, nine tenths at 50 % (Chothia and Lesk) */
+ core=x=>Math.max(.3,Math.min(1,.5+.4*(x-20)/30)),dev=x=>.4*Math.exp(1.87*(1-x/100))*cut,
+ /* mean over the resolution sphere of exp(−b·s²/smax²) */
+ ball=b=>{let s=0;for(let i=0;i<200;i++){const u=(i+.5)/200;s+=3*u*u*Math.exp(-b*u*u)/200;}return s;},
+ /* σA² of one placed copy is (its share of the scattering) × exp(−4π²Δ²s²/3); the expected gain is Σσ_A⁴/2 over all unique reflections */
+ refl=4*PI/3/p.R**3*p.n*p.m*110*2.4/2,
+ gain=x=>refl/2*(frac*core(x)/p.m)**2*ball(8*PI*PI*dev(x)**2/(3*p.R*p.R)),
+ sigA=Math.sqrt(frac*core(p.i)*ball(4*PI*PI*rms*rms/(3*p.R*p.R))),
+ LLG=gain(p.i),Z=Math.sqrt(LLG),
+ ok=Z>7,
+ is=lin(10,100,120),rr=is.map(dev),
+ zz=is.map(x=>Math.sqrt(gain(x))),
  Rstart=Math.max(.25,.55-.3*sigA);
- return {metrics:[['Expected coordinate difference (Å)',rms],['Share of the structure the model covers (%)',100*frac],['Quality of the model, σA',sigA],['Translation score Z',Z],['Log-likelihood gain, roughly',LLG],['R factor expected after placing it (%)',100*Rstart],['Identity needed for a clear solution (%)',is.find((x,i)=>zz[i]>7)??'more than 100'],['Will it work?',ok?'yes, the search should find it':'probably not, look for a closer model or use prediction']],note:'The relation of Chothia and Lesk between sequence identity and coordinate difference is why molecular replacement becomes hard below about thirty percent identity. Predicted models changed this: they often reach the accuracy of a thirty-five percent homologue even when no close relative is known.',plots:[plot('How the model deteriorates','Sequence identity (%)','Coordinate difference (Å)',[['Chothia and Lesk',is,rr],['Yours',[p.i,p.i],[0,Math.max(...rr)],'dash']],{ymin:0}),plot('Chance of finding the solution','Sequence identity (%)','Translation score Z',[['Z score',is,zz],['Usually a solution',[10,100],[7,7],'dash']],{ymin:0})]};});
+ return {metrics:[['Expected coordinate difference (Å)',rms],['Share of the structure the model covers (%)',100*frac],['Quality of the model, σA (mean over the data)',sigA],['Translation score Z',Z],['Log-likelihood gain, roughly',LLG],['R factor expected after placing it (%)',100*Rstart],['Share of the fold that is still alike (%)',100*core(p.i)],['Identity needed for a clear solution (%)',is.find((x,i)=>zz[i]>7)??'more than 100'],['Will it work?',ok?'yes, the search should find it':'probably not, look for a closer model or use prediction']],note:'The relation of Chothia and Lesk between sequence identity and coordinate difference is why molecular replacement becomes hard below about thirty percent identity. Predicted models changed this: they often reach the accuracy of a thirty-five percent homologue even when no close relative is known.',plots:[plot('How the model deteriorates','Sequence identity (%)','Coordinate difference (Å)',[['Chothia and Lesk',is,rr],['Yours',[p.i,p.i],[0,Math.max(...rr)],'dash']],{ymin:0}),plot('Chance of finding the solution','Sequence identity (%)','Translation score Z',[['Z score',is,zz],['Usually a solution',[10,100],[7,7],'dash']],{ymin:0})]};});
 E('density-modification','Improving a map with what you know','','A map always contains information that was not used: the solvent is flat, molecules in the cell are the same, the density cannot be negative. Pushing the map towards those facts improves the phases.','s:Solvent content (%):50:20:80;e:Starting phase error (°):60:10:88;n#:Cycles:15:1:60;c#:Copies of the molecule in the cell (averaging):1:1:12;r:Resolution (Å):2.8:1:5;h:Also flatten negative density?=Yes|No',p=>{const f=p.s/100,
  /* each cycle removes part of the error; averaging over copies helps as the square root */
  gain=(1-Math.exp(-2*f))*(p.h==='Yes'?1.15:1)*Math.sqrt(p.c)*0.35,

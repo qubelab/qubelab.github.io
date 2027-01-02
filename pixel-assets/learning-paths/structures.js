@@ -88,7 +88,7 @@ Q What does a tight mask do to a Fourier shell correlation curve?
 - It has no effect if the mask is the same for both.
 - It removes the need for the 0.143 criterion.
 X The phase-randomisation test exists exactly to measure that effect and correct for it.
-N Use a tight mask with 40 per cent overfitting. By what factor is the resolution overstated? || m:Masking := Tight mask; o:Overfitting from a tight mask (%) := 40 || Overestimate from the mask (times) || 1.0875 || 4
+N Use a tight mask with 40 per cent overfitting. By what factor is the resolution overstated? || m:Masking := Tight mask; o:Overfitting from a tight mask (%) := 40 || Overestimate from the mask (times) || 1.1385 || 4
 X A factor of {a}. The corrected curve is the one to quote.
 K Two half-maps, a soft mask and a phase-randomisation test. Anything else can flatter the map.
 @ struct_scattering#guinier-analysis | A size from the smallest angles

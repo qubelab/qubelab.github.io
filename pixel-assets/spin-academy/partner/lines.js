@@ -9504,7 +9504,7 @@ A('trigger-jitter',{page:'instr_scope',
   ['Noise after averaging (mV)',(v,p)=>p.n>1&&v<p.N/2,'Averaging has taken the amplitude noise down as the square root of the sweeps. Note what it has not touched: the jitter is exactly as it was.']]});
 
 A('averaging-and-drift',{page:'instr_scope',
- try:'shift the repetition rate off a multiple of 50 Hz and watch the hum average away.',
+ try:'set the repetition rate to 50 Hz and watch the hum survive every average.',
  ok:'Averaging is doing all it can here: the noise falls as the square root of the sweeps.',
  start:'Averaging is doing all it can here: the noise falls as the square root of the sweeps.',
  rules:[
@@ -10022,7 +10022,7 @@ A('magnetic-shielding',{page:'instr_shielding',
  ok:'The shield keeps the slow field out with margin, and the metal is not saturating.',
  start:'More than a hundred nanotesla inside is a real field for a sensitive experiment: at an electron gyromagnetic ratio that is several kilohertz of linewidth.',
  rules:[
-  ['Material saturating',v=>typeof v==='string'&&v.indexOf('yes')===0,'The wall is saturating, so the permeability collapses and the shield is worse than useless until it is degaussed.'],
+  ['Material saturating',v=>typeof v==='string'&&v.indexOf('yes')===0,'The wall is full of flux, so the rest of the field goes straight through. The metal also has to be degaussed afterwards.'],
   ['Field inside (nT)',v=>v>100,'More than a hundred nanotesla inside is a real field for a sensitive experiment: at an electron gyromagnetic ratio that is several kilohertz of linewidth.'],
   ['Shielding factor in all',v=>v<50,'A shielding factor under fifty is weak for mu-metal. Nesting multiplies where thickness only adds, so a second shell with a gap is the better spend.'],
   ['In decibels',v=>v>60,'More than sixty decibels of magnetic shielding is serious work: annealing, degaussing and handling discipline all start to matter more than the catalogue number.']]});
@@ -16084,7 +16084,7 @@ M('anomalous-scattering',{page:'struct_phasing',
 M('molecular-replacement',{page:'struct_phasing',
  try:'raise the sequence identity to 60 % and watch the translation score climb.',
  ok:'The search should place this model. Look for the density of something you left out before you believe it.',
- start:'You are in the grey zone, so close and yet not certain. Trim the loops from the model and try again.',
+ start:'The search should place this model. Look for the density of something you left out before you believe it.',
  rules:[
   ['Translation score Z',v=>v<5,'A score this low is what chance gives you. Find a closer model or try a predicted one.'],
   ['Translation score Z',(v,p,m)=>v>=5&&/not/.test(m['Will it work?']),'You are in the grey zone, so close and yet not certain. Trim the loops from the model and try again.'],

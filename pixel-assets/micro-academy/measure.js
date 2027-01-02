@@ -368,7 +368,7 @@ E('counting-in-a-section','Counting fairly in a section','','A thin slice throug
   trueDens=k=>(k?N2:N1)/V;
  const share=counted.length?counted.filter(b=>b.kind===1).length/counted.length:NaN,
   trueShare=N2/(N1+N2);
- const abercrombie=k=>{const d=k?p.d2:p.d1;return counted.filter(b=>b.kind===k).length*p.th/(p.th+d)/volFac;};
+ const abercrombie=k=>{const d=k?p.d2:p.d1;/* the disector counts objects, not profiles, so there is nothing to correct */if(p.frame==='Paired sections')return dens(k);return counted.filter(b=>b.kind===k).length*p.th/(p.th+d)/volFac;};
  return {metrics:[['Small objects in the block',N1],['Large objects',N2],['True share that are large (%)',100*trueShare],
   ['Profiles seen in the section',seen.length],['Counted under this rule',counted.length],
   ['Share counted that are large (%)',100*share],
@@ -376,7 +376,7 @@ E('counting-in-a-section','Counting fairly in a section','','A thin slice throug
   ['Density of the large objects, counted',dens(1)],['true',trueDens(1)],
   ['Small density after the Abercrombie correction',abercrombie(0)],['Large density after the correction',abercrombie(1)],
   ['Chance of a large object appearing, over a small one',(p.th+p.d2)/(p.th+p.d1)]],
- note:'A section of thickness t catches an object of diameter d whenever their ranges overlap, which happens in proportion to t plus d, so large objects are over-represented by exactly that ratio. The Abercrombie correction divides by it, but needs the sizes to be known and assumes spheres. The modern answer counts objects rather than profiles: a pair of neighbouring sections is used so that each object is counted only in the section where it first appears, and an unbiased counting frame with two exclusion edges removes the bias at the sides. Both rules together make the count a true number per volume.',
+ note:'A section of thickness t catches an object of diameter d whenever their ranges overlap, which happens in proportion to t plus d, so large objects are over-represented by exactly that ratio. The Abercrombie correction divides by it, but needs the sizes to be known and assumes spheres. The modern answer counts objects rather than profiles, and then no correction is applied: a pair of neighbouring sections is used so that each object is counted only in the section where it first appears, and an unbiased counting frame with two exclusion edges removes the bias at the sides. Both rules together make the count a true number per volume.',
  plots:[plot('Measured density against section thickness','Thickness of the section (µm)','Density counted (per 1000 µm³)',(()=>{const ts=[.2,.5,1,2,3,5];
    const f=(k,rule)=>ts.map(t=>{const zz=D/2-t/2,sn=balls.filter(b=>b.z+b.d/2>zz&&b.z-b.d/2<zz+t);
     const cc=rule==='all'?sn:sn.filter(b=>b.z>=zz&&b.z<zz+t);return cc.filter(b=>b.kind===k).length/(W*H*t/1000);});

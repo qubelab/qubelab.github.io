@@ -27,6 +27,7 @@ require('../spin-academy/academy-test.js')(__dirname,['crystals','phasing','cryo
   const [,i2]=M('temperature-factors',{B:0,d:2},'Typical movement','Intensity left at');near('No movement loses nothing, %',i2,100,1e-9);});
  T('data-completeness',()=>{const [u]=M('data-completeness',{d:2,a:80,n:4},'Unique reflections');near('(4π/3) d⁻³ V / 2n',u,4*PI/3/8*80**3/4/2,1e-6);
   const [,,,c]=M('data-completeness',{w:10,n:1},'Unique','Images','Multiplicity','Completeness');ok('Ten degrees on a triclinic crystal is far from complete',c<40);
+  const [m1,c1]=M('data-completeness',{w:360,n:1},'Multiplicity','Completeness'),[m4]=M('data-completeness',{w:180,n:4},'Multiplicity');near('A full turn of a triclinic crystal measures everything four times',m1,4,1e-9);near('and completely, %',c1,100,1e-9);near('Half a turn of an orthorhombic one, eight times',m4,8,1e-9);
   const [io]=M('data-completeness',{f:11},'I/σ in the outer shell'),[ii]=M('data-completeness',{f:11,d:3},'I/σ in the outer shell');ok('The outer shell is the weak one',io<ii);});
  T('crystal-radiation-damage',()=>{const [dose,tot,half,imgs,left]=M('crystal-radiation-damage',{T:'100 K (frozen)',n:900},'Dose per image','Total dose','Half-dose limit','Images before half','Signal left at the end');
   near('Henderson limit at 100 K, MGy',half,20,1e-9);near('Dose per image × images, MGy',tot,dose*900/1e6,1e-9);
@@ -72,7 +73,9 @@ require('../spin-academy/academy-test.js')(__dirname,['crystals','phasing','cryo
   near('Chothia and Lesk at full identity, Å',r100,.4,1e-6);
   const [r35]=M('molecular-replacement',{i:35},'Expected coordinate difference');near('0.4 exp(1.87 × 0.65), Å',r35,.4*e(1.87*.65),1e-6);
   const [,,s35]=M('molecular-replacement',{i:35,R:2.5,c:90,w:'No'},'Expected','Share of the structure','Quality of the model');
-  const [,,s90]=M('molecular-replacement',{i:90,R:2.5,c:90,w:'No'},'Expected','Share','Quality of the model');ok('A closer model has a higher σA',s90>s35);});
+  const [,,s90]=M('molecular-replacement',{i:90,R:2.5,c:90,w:'No'},'Expected','Share','Quality of the model');ok('A closer model has a higher σA',s90>s35);
+  const [z1,l1]=M('molecular-replacement',{m:1},'Translation score','Log-likelihood'),[z4]=M('molecular-replacement',{m:4},'Translation score'),[lim]=M('molecular-replacement',{},'Identity needed');
+  near('Z is the root of the gain',z1,Math.sqrt(l1),1e-9);near('Four copies halve the score',z4,z1/2,1e-9);ok('The limit lies near thirty percent',lim>25&&lim<33);});
  T('density-modification',()=>{const [,e0,e1]=M('density-modification',{s:50,e:60,n:15,c:1},'Solvent in the cell','Phase error at the start','Phase error at the end');
   ok('Flattening the solvent improves the phases',e1<e0);
   const [,,e4]=M('density-modification',{s:50,e:60,n:15,c:4},'Solvent','Phase error at the start','Phase error at the end');ok('Averaging over four copies helps more',e4<e1);

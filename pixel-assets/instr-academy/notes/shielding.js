@@ -23,9 +23,9 @@ A shield reflects because its impedance does not match the wave's, and absorbs b
 - The Schelkunoff terms assume an infinite flat sheet.
 - Multiple internal reflections are only roughly accounted for.
 #magnetic-shielding
-Below the audio band there is no wave to reflect and little current to induce, so what keeps a slow magnetic field out is permeability: an easier path for the flux than through your sample. One cylinder gives roughly one plus the permeability times the thickness over the diameter; nesting multiplies the factors, which is why shielded rooms are built in layers. Saturation ends it all, and mu-metal must be annealed and degaussed.
+Below the audio band there is no wave to reflect and little current to induce, so what keeps a slow magnetic field out is permeability: an easier path for the flux than through your sample. One cylinder gives roughly one plus the permeability times the thickness over the diameter; nesting multiplies the factors, which is why shielded rooms are built in layers. A wall can divert only as much flux as its saturation allows, and the rest of a stronger field goes through. Mu-metal must be annealed and degaussed.
 = S ≈ 1+\frac{μ_r t}{D} || One cylindrical shell
-= S_\text{total} ≈ S_1 S_2 (1-D_1^2/D_2^2) || Nested shells
+= S_\text{total} ≈ S_1 S_2 (1-D_1^2/D_2^2) || Two nested shells; each further one adds its own factor
 = B_\text{wall} ≈ \frac{B_0 D}{t} || Flux density in the metal, where the wall carries most
 @ ott2009 morrison2016 schelkunoff1943
 ? The attenuation of a slow or static magnetic field inside a shield.
