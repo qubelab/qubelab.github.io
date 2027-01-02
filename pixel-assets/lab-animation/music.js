@@ -1,5 +1,5 @@
 /* QUBE World: the background music, played live by the browser (nothing to download).
-   One chord progression runs through all four worlds; each world has its own tune and
+   One chord progression runs through all five worlds; each world has its own tune and
    instruments, and a change of world waits for the next bar. Silent until start(). */
 window.QubeMusic = (() => {
   const S16 = 60 / 112 / 4;                                   // 112 beats a minute
@@ -14,6 +14,7 @@ window.QubeMusic = (() => {
     {lead: 'p25', vol: .085, drums: 1, arp: .030, tune: tune('A4 . C5 E5 - D5 C5 . | A4 . C5 F5 - E5 C5 . | G4 . C5 E5 - D5 E5 . | D5 - B4 - G4 - . . | A4 . C5 E5 - G5 E5 . | F5 . E5 C5 - A4 C5 . | E5 . D5 C5 - E5 G5 . | G5 - D5 - B4 - . .')},
     {lead: 'p50', vol: .075, drums: 0, arp: .038, tune: tune('E5 - - - C5 - A4 - | C5 - - - F5 - A5 - | G5 - - - E5 - C5 - | D5 - - - G5 - - - | A5 - - - E5 - C5 - | F5 - - - A5 - C6 - | G5 - - - C6 - G5 - | B5 - A5 - G5 - D5 -')},
     {lead: 'p12', vol: .095, drums: 2, arp: .026, tune: tune('A4 C5 . E5 . C5 A4 . | C5 F5 . A5 . F5 C5 . | E5 G5 . C6 . G5 E5 . | D5 G5 . B5 . G5 D5 . | E5 . A5 . E5 C5 . A4 | F5 . C5 . A4 C5 . F5 | G5 . E5 . C5 E5 . G5 | B5 . G5 . D5 B4 . .')},
+    {lead: 'p50', vol: .07, drums: 1, arp: .03, tune: tune('A4 C5 E5 A4 C5 E5 A5 - | F4 A4 C5 F4 A4 C5 F5 - | G4 C5 E5 G4 C5 E5 G5 - | G4 B4 D5 G4 B4 D5 G5 - | A5 - E5 C5 - E5 A5 G5 | F5 - C5 A4 - C5 F5 E5 | E5 - G5 C6 - G5 E5 - | D5 - G5 B5 - G5 D5 -')},   // notes in threes, like codons
     {lead: 'p25', vol: .095, drums: 3, arp: .034, tune: tune('E5 - A5 G5 E5 - C5 D5 | F5 - A5 G5 F5 - C5 - | E5 - G5 A5 C6 - G5 E5 | D5 - G5 - B5 - A5 G5 | C6 - B5 A5 E5 - A5 - | A5 - C6 - A5 G5 F5 - | G5 - C6 - E6 - C6 - | D6 - B5 - G5 A5 B5 -')}
   ];
 
