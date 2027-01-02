@@ -177,6 +177,35 @@
     if (w > .45) { box(x - 1, y - 7, 3, 14, '#17203f'); const a = up ? -7 : 4; box(x - 4, y + (up ? -4 : 2), 9, 3, '#17203f'); box(x - 1, y + a, 3, 3, '#17203f'); }
   };
 
+  // --- enemies: one kind for each world, each a real nuisance to this research -----------
+  const FOES = [
+    {name: 'STATIC', note: 'STATIC CAN HIDE A WEAK SIGNAL', c: '#ff5d73', pal: {o: '#4a1024', r: '#ff5d73', d: '#c93a55', w: '#fff', k: '#16182e', y: '#ffdc91'},
+      rows: ['....y.....y....', '...yy....yy....', '..yyo.oo.yyo...', '..oyyooooyyooo.', '.orrrrrrrrrrrro', 'orrwwwrrrwwwrro', 'orrwkkrrrwkkrro', 'orrwkkrrrwkkrro', 'orrrrrrrrrrrrro', 'orrowowowowodro', '.orrwowowowrdo.', '.oddddddddddo..', '..ooo....ooo...']},
+    {name: 'RADIO NOISE', note: 'RADIO NOISE CAN CONFUSE A ROBIN\u2019S COMPASS', c: '#8d7bd0', pal: {o: '#1d1230', b: '#6a5aa8', l: '#8d7bd0', w: '#fff', k: '#16182e', r: '#ff5d73', g: '#c9c4e6', y: '#ffdc91'},
+      rows: ['.............r.', '............g..', '...........g...', '..ooooooooogooo', '.olllllllllllbo', '.olwwwllllwwwbo', '.olwkkllllwkkbo', '.olwwwllllwwwbo', '.olllllllllllbo', '.olkkkkkkkklybo', '.olkgkgkgkkllbo', '.olkkkkkkkklybo', '.obbbbbbbbbbbbo', '..ooooooooooooo', '...oo......oo..']},
+    {name: 'ROGUE RADICAL', note: 'REACTIVE RADICALS CAN DAMAGE CELLS', c: '#ff7a4d', pal: {o: '#5a1420', r: '#ff7a4d', d: '#d9502f', w: '#fff', k: '#16182e', y: '#ffe08a'},
+      rows: ['....ooooooo....', '..oorrrrrrroo..', '.orrryyrrrrrro.', '.orryyrrrrrrro.', 'orkrrrrrrrkrrro', 'orrkkrrrkkrrrdo', 'orrwwkrkwwrrrdo', 'orrwkkrkkwrrddo', 'orrrrrrrrrrrddo', '.orrkkkkkkrddo.', '.orrrwkwkrrddo.', '..oodddddddoo..', '....ooooooo....']},
+    {name: 'DECOHERENCE', note: 'SPINS LOSE COHERENCE TO THEIR SURROUNDINGS', c: '#e4e1f7', pal: {o: '#2b2350', g: '#b9b4dc', l: '#e4e1f7', w: '#fff', k: '#16182e', c: '#91fff1'},
+      rows: ['....oooooo.....', '..oolllllloo...', '.ollllllgglgo..', '.olkkllkkgggo.c', 'ollkwllkwggggo.', 'ollkkllkkgggo.c', 'olllllllllggo..', 'ollllkkllggggo.', 'ollllkklllggo.c', 'olglllllgggggo.', '.ogglggglggo..c', 'ogo.oggo.ogo...', '.o...oo...o..c.']}
+  ];
+  // `from`: the lap on which this one first turns up, so that each lap is a little harder
+  const foes = [{kind: 0, home: 500, from: 0}];
+  for (let k = 1; k < 4; k++) foes.push({kind: k, home: worlds[k].x + 630, from: 0}, {kind: k, home: worlds[k].x + 230, from: 1}, {kind: k, home: worlds[k].x + 440, from: 2, brisk: true});
+  const foeX = f => f.home + (f.brisk ? 16 : 10) * Math.sin(t * (f.brisk ? 2.4 : 1.5) + f.home);
+  const drawFoe = (f, x, named) => {
+    const k = FOES[f.kind], h = k.rows.length * 3, hop = f.kind === 3 ? 5 + 3 * Math.sin(t * 3) : 2 * Math.abs(Math.sin(t * 7)), y = FLOOR + 1 - h - hop;
+    faded(.35, () => box(x - 18, FLOOR - 1, 36, 4, '#05081a'));
+    if (f.kind === 0) for (let i = 0; i < 6; i++) if (mod(t * 9 + i * 2.3, 3) < 1.4) box(x + (i % 2 ? 27 : -31) + (i % 3) * 3, y + 10 + i * 4, 3, 5, GOLD);
+    if (f.kind === 1) for (let i = 0; i < 3; i++) { const R = 9 + mod(t * 18 + i * 9, 27); faded(1 - R / 38, () => { for (let a = -1; a <= 1; a += .18) { box(x + 18 + R * Math.cos(a), y + 3 + R * Math.sin(a), 3, 3, '#ff9fb0'); } }); }
+    art(k.rows, x - 22, y, 3, k.pal);
+    if (f.kind === 2) { const a = t * 3, ex = x + 30 * Math.cos(a), ey = y + 19 + 15 * Math.sin(a); faded(.35, () => box(ex - 7, ey - 7, 14, 14, '#ffe08a')); box(ex - 3, ey - 3, 6, 6, '#fff3c4'); }   // the unpaired electron
+    if (!named) return;
+    g.font = `11px ${PIXEL}`; g.textAlign = 'center';
+    const w = g.measureText(k.name).width;
+    box(x - w / 2 - 7, y - 30, w + 14, 19, 'rgba(15,21,43,.9)');
+    g.fillStyle = '#ffb3c0'; g.fillText(k.name, r(x), r(y - 16));
+  };
+
   // --- Lewis: 16 positions of one walking cycle, then the jump; two sprite pixels to a scene pixel
   const sprite = new Image(), FW = 92, FH = 140, CYCLE = 86;      // CYCLE: ground covered by two steps
   sprite.onload = () => draw();
@@ -204,7 +233,7 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const G = 980, JUMP = 420;                                       // 90 scene pixels high, 0.86 s in the air
   let playing = !reduce.matches, inView = true, t = 0, pos = LX, y = 0, vy = 0, stride = 0;
-  let last = 0, raf = 0, shown = -1, banner = 0, found = 0, lastTap = -99, sparks = [], hearts = 3, heartAge = 9, musicOn = false, resume = false;
+  let last = 0, raf = 0, shown = -1, banner = 0, found = 0, lastTap = -99, sparks = [], hearts = 3, heartAge = 9, lap = 0, safe = 0, lost = 0, note = 0, noted = -1, met = [], musicOn = false, resume = false;
 
   const draw = () => {
     const cam = pos - LX;
@@ -221,10 +250,17 @@
     }
     for (const ox of gates) if (ox > -40) drawGate(r(ox), t);
     coins.forEach((c, i) => { if (!c.got) { const x = mod(c.x - cam + 60, LAP) - 60; if (x < W + 30) drawCoin(r(x), c.y, t + i * .2, i % 2 === 0); } });
-    drawLewis(y, stride, y > 0);
+    for (const f of foes) if (!f.gone && f.from <= lap) { const x = mod(foeX(f) - cam + 80, LAP) - 80; if (x < W + 60) drawFoe(f, r(x), note > 0 && noted === f.kind); }
+    if (lost > 0 || safe <= 0 || mod(safe * 8, 1) < .6) drawLewis(y, stride, y > 0);
     for (const s of sparks) faded(1 - s.age / .6, () => box(s.x, s.y, 5, 5, s.c));
     if (heartAge < 2) drawHeart(heartAge);
-    if (banner > 0) faded(Math.min(1, banner * 3, (2 - banner) * 5), () => {
+    if (lost > 0) {                                                // out of hearts: a moment of static
+      for (let i = 0; i < 150; i++) faded(.1 + .2 * rnd(i + Math.floor(t * 3)), () => box(rnd(i * 3 + Math.floor(t * 3)) * W, rnd(i * 7 + Math.floor(t * 3)) * H, 10 + rnd(i) * 60, 4, i % 3 ? '#0b1030' : '#dfe1f7'));
+      box(W / 2 - 150, 64, 300, 74, 'rgba(15,21,43,.95)'); box(W / 2 - 150, 64, 300, 4, PINK); box(W / 2 - 150, 134, 300, 4, PINK);
+      g.textAlign = 'center'; g.font = `20px ${PIXEL}`; g.fillStyle = '#fff'; g.fillText('SIGNAL LOST!', W / 2, 98);
+      g.font = `12px ${PIXEL}`; g.fillStyle = MINT; g.fillText('TRY AGAIN', W / 2, 122);
+    }
+    if (banner > 0 && lost <= 0) faded(Math.min(1, banner * 3, (2 - banner) * 5), () => {
       const name = worlds[shown].name;
       g.font = `22px ${PIXEL}`; g.textAlign = 'left';
       g.fillStyle = '#171a3c'; g.fillText(name, 25, 45);
@@ -234,41 +270,70 @@
 
   const jump = mine => {
     if (mine) { lastTap = t; hint.hidden = true; }
-    if (y > 0 || !playing) return;
+    if (y > 0 || !playing || lost > 0) return;
     vy = JUMP; y = .01;
     music?.jump();
   };
   const count = () => { countOut.textContent = `SPINS ${String(found).padStart(2, '0')}/${GOAL}`; };
+  const showHearts = how => {
+    if (!heartsOut) return;
+    heartsOut.textContent = hearts > 6 ? `♥ × ${hearts}` : Array(hearts).fill('♥').join(' ') || '♡';
+    heartsOut.classList.remove('is-new', 'is-hurt'); void heartsOut.offsetWidth; heartsOut.classList.add(how);
+  };
+  const burst = (x, h, a, b) => { for (let k = 0; k < 8; k++) sparks.push({x, y: h, u: 90 * Math.cos(k * .785), v: 90 * Math.sin(k * .785), age: 0, c: k % 2 ? a : b}); };
+  const win = n => {
+    found += n;
+    if (found >= GOAL) {
+      found -= GOAL; hearts++; heartAge = 0; music?.unlock(); showHearts('is-new');
+      if (unlocked) { unlocked.classList.remove('is-unlocked'); void unlocked.offsetWidth; unlocked.classList.add('is-unlocked'); }
+    } else music?.collect(found);
+    count();
+  };
+  const meet = () => {
+    for (const f of foes) {
+      if (f.gone || f.from > lap) continue;
+      const dx = mod(foeX(f) - pos + 100, LAP) - 100;
+      if (dx < 250 && dx > 0 && !met[f.kind]) { met[f.kind] = true; noted = f.kind; note = 4.5; caption.textContent = FOES[f.kind].note; }
+      if (Math.abs(dx) > 26) continue;
+      if (vy < 0 && y < 38) {                                       // landed on it
+        f.gone = true; vy = 260; burst(LX + dx, FLOOR - 20, GOLD, FOES[f.kind].c); music?.stomp(); win(2);
+      } else if (y < 26 && vy >= 0 && Math.abs(dx) < 21 && safe <= 0) {
+        hearts--; safe = 1.8; burst(LX, FLOOR - 70, PINK, '#fff'); music?.hurt(); showHearts('is-hurt');
+        if (hearts <= 0) { lost = 2.2; music?.lost(); }
+        return;
+      }
+    }
+  };
   const update = dt => {
-    t += dt; banner -= dt; heartAge += dt;
+    t += dt; heartAge += dt; safe -= dt;
+    if (note > 0 && (note -= dt) <= 0) caption.textContent = worlds[shown].cap;
+    if (lost > 0) {                                                 // then on he goes, with three hearts and fewer enemies
+      if ((lost -= dt) <= 0) { hearts = 3; safe = 2.5; lap = 0; showHearts('is-new'); }
+      return;
+    }
+    banner -= dt;
     const before = pos;
     pos = mod(pos + SPEED * dt, LAP);
-    if (pos < before) coins.forEach(c => { c.got = false; });      // a new lap: everything is back
+    if (pos < before) { lap++; coins.forEach(c => { c.got = false; }); foes.forEach(f => { f.gone = false; }); }   // a new lap: everything is back
     if (y > 0) { y += vy * dt - G * dt * dt / 2; vy -= G * dt; if (y <= 0) { y = 0; vy = 0; } } else stride = (stride + dt * SPEED / CYCLE) % 1;
-    // until somebody plays, he jumps for the high spins himself
+    // until somebody plays, he jumps for the high spins, and over or onto the enemies, himself
+    if (y === 0 && t - lastTap > 12 && foes.some((f, i) => { const d = mod(foeX(f) - pos, LAP); return !f.gone && f.from <= lap && d > 27 && d < (i % 2 || f.brisk ? 36 : 64); })) jump();
     if (y === 0 && t - lastTap > 12 && coins.some(c => c.high && !c.got && Math.abs(mod(c.x - pos, LAP) - SPEED * JUMP / G) < 3)) jump();
     coins.forEach((c, i) => {
       const dx = mod(c.x - pos + 100, LAP) - 100;
       if (c.got || Math.abs(dx) > 26 || c.y < FLOOR - 148 - y || c.y > FLOOR - y) return;
-      c.got = true; found++;
-      for (let k = 0; k < 8; k++) sparks.push({x: LX + dx, y: c.y, u: 90 * Math.cos(k * .785), v: 90 * Math.sin(k * .785), age: 0, c: k % 2 ? GOLD : i % 2 ? VIOLET : MINT});
-      if (found >= GOAL) {
-        found = 0; hearts++; heartAge = 0; music?.unlock();
-        if (heartsOut) {
-          heartsOut.textContent = hearts > 6 ? `♥ × ${hearts}` : Array(hearts).fill('♥').join(' ');
-          heartsOut.classList.remove('is-new'); void heartsOut.offsetWidth; heartsOut.classList.add('is-new');
-        }
-        if (unlocked) { unlocked.classList.remove('is-unlocked'); void unlocked.offsetWidth; unlocked.classList.add('is-unlocked'); }
-      } else music?.collect(found);
-      count();
+      c.got = true;
+      burst(LX + dx, c.y, GOLD, i % 2 ? VIOLET : MINT);
+      win(1);
     });
+    meet();
     sparks = sparks.filter(s => { s.age += dt; s.x += s.u * dt; s.y += s.v * dt; return s.age < .6; });
     place();
   };
   const place = () => {
     const i = worlds.findIndex(w => pos < w.x + w.w);
     if (i === shown) return;
-    shown = i; banner = 2;
+    shown = i; banner = 2; note = 0;
     stageOut.textContent = `WORLD ${i + 1}/${worlds.length}`;
     caption.textContent = worlds[i].cap;
     music?.world(i);
