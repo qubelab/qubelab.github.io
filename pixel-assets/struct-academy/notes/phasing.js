@@ -45,10 +45,11 @@ Close to an absorption edge an atom scatters partly out of step with the others,
 - The corrections are scaled by a simple factor for each wavelength choice rather than from a measured spectrum.
 - Absorption and radiation damage, which limit such experiments in practice, are not included.
 #molecular-replacement
-If a structure of a relative is known, it can be placed in the new cell by searching for its orientation and then its position. Whether that works depends on how closely the model matches, and Chothia and Lesk measured the relation: the backbone deviation grows roughly exponentially as sequence identity falls, passing one ångström near fifty percent. The quality of a model is summarised by σA, which weights the model's contribution to each structure factor, and the search is scored by a log-likelihood gain or a Z score. Predicted models changed this field completely, because they often reach the accuracy of a close homologue when no relative is known at all.
+If a structure of a relative is known, it can be placed in the new cell by searching for its orientation and then its position. Whether that works depends on how closely the model matches, and Chothia and Lesk measured the relation: the backbone deviation grows roughly exponentially as sequence identity falls, passing one ångström near fifty percent, and the part of the fold that is still alike shrinks to about half at twenty percent. The quality of a model is summarised by σA, which weights the model's contribution to each structure factor, and the search is scored by a log-likelihood gain or a Z score. Predicted models changed this field completely, because they often reach the accuracy of a close homologue when no relative is known at all.
 = \text{r.m.s.d.} ≈ 0.4 e^{1.87(1-I)} || Chothia and Lesk, with I the fractional identity
 = σ_A = \sqrt{\frac{Σ_P}{Σ_N}} e^{-2π^2 Δ^2 s^2/3} || Quality of a model with coordinate error Δ
-= Z = \frac{\text{TF}-⟨\text{TF}⟩}{σ} || Score of the translation search
+= \text{LLG} ≈ \frac{1}{2}\sum_{hkl} σ_A^4 || Expected log-likelihood gain over all reflections
+= Z = \frac{\text{TF}-⟨\text{TF}⟩}{σ} ≈ \sqrt{\text{LLG}} || Score of the translation search
 @ chothialesk1986 rossmannblow1962 read2001 mccoy2007
 ? The expected accuracy of the model, its σA, and the score the search should give.
 + The relation between identity and accuracy is the measured one.

@@ -4,7 +4,8 @@
 const E=QSeq.ma.tidy(family('micro-segment',{title:'Finding The Objects',tag:'SEGMENT',
  blurb:'Turning a picture into objects: thresholds global and local, the bias a threshold puts into every size, tidying a mask, the distance transform, watershed splitting with and without seeds, learning from painted examples, contours that move, instances from flow fields, how a segmentation is scored, and how its errors reach the final number.',
  model:'Every page makes a picture whose true objects are known exactly, so each mask can be scored against the truth with the same measures used on real data.'}));
-const truthMask=(t,f=.5)=>thresh(t,peak(t)*f);
+/* top: brightness of a single object, for scenes in which overlapping objects add up */
+const truthMask=(t,f=.5,top=Infinity)=>thresh(t,Math.min(peak(t),top)*f);
 const scoreOf=(got,want)=>({iou:iou(got,want),dice:dice(got,want)});
 
 E('global-threshold','One threshold for the whole picture','','If the objects are brighter than everything else, one number separates them. Otsu finds the number that splits the histogram best.',
@@ -93,7 +94,7 @@ E('morphological-cleanup','Tidying a mask','','Opening removes specks, closing f
 
 E('distance-transform','The distance transform','','For every pixel inside an object, how far is the nearest background? The answer finds centres, widths and the lines where objects should be cut apart.',
  'touch:How close the objects sit (1 is touching):1.05:0.6:1.4;rad:Radius of the objects (pixels):7:3:16;m#:Objects:10:3:25;sm:Smoothing of the distance map (pixels):1:0:4;n#:Picture size:96:64:160;S#:Random seed:1:1:999',p=>{
- const n=1<<Math.round(Math.log2(p.n)),s=scene('Round cells',n,{m:p.m,rad:p.rad,touch:p.touch,flat:true},rng(p.S)),mask=truthMask(s.t,.5);
+ const n=1<<Math.round(Math.log2(p.n)),s=scene('Round cells',n,{m:p.m,rad:p.rad,touch:p.touch,flat:true},rng(p.S)),mask=truthMask(s.t,.5,1);
  const d=edt(mask,n),ds=blur(d,n,p.sm),peaks=localMax(ds,n,Math.max(2,Math.round(p.rad*.6)),p.rad*.35);
  const {L,k}=label(mask,n),pr=props(L,k,n,d);
  const widths=pr.map(o=>2*o.max),areaRad=pr.map(o=>Math.sqrt(o.area/PI));
@@ -111,7 +112,7 @@ E('distance-transform','The distance transform','','For every pixel inside an ob
 
 E('watershed-splitting','Splitting objects that touch','','Flood the distance map from each centre. Where two floods meet is the line that separates two cells, whether or not they were ever apart.',
  'touch:How close the objects sit (1 is touching):0.9:0.55:1.2;rad:Radius of the objects (pixels):7:3:14;m#:Objects:12:3:25;sm:Smoothing before the peaks (pixels):1:0:4;minD:Smallest distance between peaks (pixels):5:1:15;n#:Picture size:96:64:160;S#:Random seed:1:1:999',p=>{
- const n=1<<Math.round(Math.log2(p.n)),s=scene('Round cells',n,{m:p.m,rad:p.rad,touch:p.touch,flat:true},rng(p.S)),mask=truthMask(s.t,.5);
+ const n=1<<Math.round(Math.log2(p.n)),s=scene('Round cells',n,{m:p.m,rad:p.rad,touch:p.touch,flat:true},rng(p.S)),mask=truthMask(s.t,.5,1);
  const d=edt(mask,n),ds=blur(d,n,p.sm),pk=localMax(ds,n,Math.max(1,Math.round(p.minD)),Math.max(1,p.rad*.3));
  const seeds=new Int32Array(n*n);pk.forEach((q,i)=>{seeds[q[0]*n+q[1]]=i+1;});
  const W=watershed(apply(ds,v=>-v),n,seeds,mask);
@@ -309,7 +310,7 @@ E('flow-based-instances','Instances from flow fields','','Instead of a mask, the
  maps:[show('The picture',im,n,.065,{}),show('Cells found by following the arrows',colourLabels(L,n,pieces),n,.065,{}),show('Split by a watershed instead',colourLabels(ws.W,n,ws.pieces),n,.065,{})]};});
 E('validation-measures','Scoring a segmentation','','Overlap, counts and boundary distance say different things. A score can look excellent while every object has been merged with its neighbour.',
  'miss:Objects missed (%):10:0:60;extra:False objects (%):10:0:60;mergeP:Neighbours merged (%):20:0:80;shift:Boundary moved outwards (pixels):1:-3:4;m#:True objects:16:5:30;n#:Picture size:96:64:160;S#:Random seed:1:1:999',p=>{
- const r=rng(p.S),n=1<<Math.round(Math.log2(p.n)),s=scene('Round cells',n,{m:p.m,rad:n/15,touch:.9,flat:true},rng(p.S)),want=truthMask(s.t,.5);
+ const r=rng(p.S),n=1<<Math.round(Math.log2(p.n)),s=scene('Round cells',n,{m:p.m,rad:n/15,touch:.9,flat:true},rng(p.S)),want=truthMask(s.t,.5,1);
  const {L:TL,k:tk}=label(want,n);
  /* build a prediction with the chosen faults */
  let pred=new Uint8Array(n*n);const kept=[];
@@ -376,7 +377,7 @@ E('errors-reach-the-answer','From a mask to a biological number','','The final n
   return {n:pr.length,mean:pr.length?mean(pr.map(o=>o.mean-100)):NaN,area:pr.length?mean(pr.map(o=>o.area)):NaN,
    total:pr.length?mean(pr.map(o=>o.sum-100*o.area)):NaN};};
  const mA=measure(A),mB=measure(B);
- const truth=q=>{const {L,k}=label(truthMask(q.s.t,.5),n),pr=props(L,k,n,apply(q.clean,v=>v/q.mx*p.ph*q.fac));return mean(pr.map(o=>o.mean));};
+ const truth=q=>{const {L,k}=label(truthMask(q.s.t,.5,1),n),pr=props(L,k,n,apply(q.clean,v=>v/q.mx*p.ph*q.fac));return mean(pr.map(o=>o.mean));};
  const tA=truth(A),tB=truth(B);
  const ratio=mB.mean/mA.mean,trueRatio=tB/tA;
  const sweep=[20,30,40,50,60,70,80].map(q=>{const old=p.th;p.th=q;const a=measure(A),b=measure(B);p.th=old;return [b.mean/a.mean,a.n,a.area];});

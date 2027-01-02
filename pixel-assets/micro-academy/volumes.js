@@ -39,7 +39,7 @@ const fitLine=(x,y)=>{const mx=mean(x),my=mean(y);let sxy=0,sxx=0;for(let i=0;i<
  const b=sxy/(sxx||1);return {b,a:my-b*mx};};
 
 E('z-stacks-and-sampling','Stepping through the sample','','A stack is a sampled volume, and the step in depth has its own Nyquist limit, usually between a tenth and a third of a micrometre.',
- 'dz:Step in depth (nm):300:50:1500;na:Numerical aperture:1.2:0.4:1.49;ni:Refractive index:1.33:1:1.6;px:Pixel in the sample (nm):100:30:300;rad:Radius of the objects (µm):0.6:0.2:2;ph#:Photons:500:50:3000;n#:Picture size:64:48:96;S#:Random seed:1:1:999',p=>{
+ 'dz:Step in depth (nm):300:50:1500;na:Numerical aperture:1.2:0.4:1.49;ni:Refractive index:1.33:1:1.6;px:Pixel in the sample (nm):100:30:300;rad:Radius of the objects (µm):0.6:0.2:2;ph#:Photons:500:50:3000;n#:Picture size:64:48:96;S#:Random seed:1:1:999',p=>{if(p.na>p.ni)throw Error('The numerical aperture cannot be larger than the refractive index. Lower the aperture or raise the index.');
  const r=rng(p.S),n=p.n,px=p.px/1000,dz=p.dz/1000,lam=.52,
   fwXY=.51*lam/p.na,fwZ=1.77*p.ni*lam/(p.na*p.na), /* the usual widefield estimates */
   nz=Math.max(8,Math.min(48,Math.round(4/dz))),
@@ -68,7 +68,7 @@ E('z-stacks-and-sampling','Stepping through the sample','','A stack is a sampled
   map('Side view through the middle','x (µm)','Depth (µm)',idx(n).map(j=>j*px),idx(nz).map(z=>z*dz),sideView(stn,n,nz,Math.round(n/2)),{})]};});
 
 E('axial-resolution','Blunt along the axis','','The same lens separates two objects three times better side by side than one above the other. Nothing in the processing changes that.',
- 'sep:Distance between the two objects (nm):600:100:3000;dir:Direction=Along the axis|Side by side;na:Numerical aperture:1.2:0.4:1.49;ni:Refractive index:1.33:1:1.6;dz:Step in depth (nm):150:50:600;px:Pixel in the sample (nm):80:30:200;ph#:Photons:800:50:5000;n#:Picture size:64:48:96;S#:Random seed:1:1:999',p=>{
+ 'sep:Distance between the two objects (nm):600:100:3000;dir:Direction=Along the axis|Side by side;na:Numerical aperture:1.2:0.4:1.49;ni:Refractive index:1.33:1:1.6;dz:Step in depth (nm):150:50:600;px:Pixel in the sample (nm):80:30:200;ph#:Photons:800:50:5000;n#:Picture size:64:48:96;S#:Random seed:1:1:999',p=>{if(p.na>p.ni)throw Error('The numerical aperture cannot be larger than the refractive index. Lower the aperture or raise the index.');
  const r=rng(p.S),n=p.n,px=p.px/1000,dz=p.dz/1000,lam=.52,
   fwXY=.51*lam/p.na,fwZ=1.77*p.ni*lam/(p.na*p.na),nz=32,
   sxy=fwXY/2.3548/px,sz=fwZ/2.3548/dz,sep=p.sep/1000;

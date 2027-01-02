@@ -78,9 +78,10 @@ The trigger fires when the trace crosses a level, so noise on the signal moves t
 - Assumes the noise is Gaussian and uncorrelated with the signal.
 - Deterministic jitter from a nearby clock is not described by one number.
 #averaging-and-drift
-Averaging divides random noise by the square root of the number of sweeps and leaves anything locked to the trigger exactly where it was. Interference at an exact multiple of the repetition rate therefore survives every average, which is the usual cause of a ripple that will not go away. Drift sets the other limit: if the signal moves during the acquisition, the average is of several different waveforms.
+Averaging divides random noise by the square root of the number of sweeps and leaves anything locked to the trigger exactly where it was. Interference at an exact multiple of the repetition rate therefore survives every average, which is the usual cause of a ripple that will not go away. At any other rate the hum meets each sweep at a new phase and its sum stays small, so it falls faster than the noise. Drift sets the other limit: if the signal moves during the acquisition, the average is of several different waveforms.
 = σ_N = \frac{σ_1}{\sqrt{N}} || Random noise after N sweeps
 = \text{gain} = 10\,\text{log}_{10}N\ \text{dB} || In decibels
+= \frac{A_N}{A_1} = \frac{|sin(πNf/f_\text{rep})|}{N|sin(πf/f_\text{rep})|} || What is left of interference at frequency f
 = t = \frac{N}{f_\text{rep}} || Time it costs
 @ smith1997 horowitz2015
 ? The signal buried in the noise, and whether what is left is noise or interference.

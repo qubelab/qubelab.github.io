@@ -81,8 +81,10 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
   rel('time is N over the repetition rate',q(id,{n:1000,r:1000},'Time it takes'),1,1e-9);
   ok('interference locked to the trigger survives',s(id,{r:50,m:5,n:1024},'The 50 Hz interference').indexOf('stays')>0);
   ok('interference that is not locked averages away',s(id,{r:1000,m:5,n:1024},'The 50 Hz interference').indexOf('away')>0);
-  near('and then only the noise is left',q(id,{r:1000,N:10,m:10,n:100},'Noise after'),Math.hypot(1,1),1e-6);
+  near('and falls as the sum of a turning phasor',q(id,{r:1000,N:10,m:10,n:100},'Noise after'),Math.hypot(1,10/(100*Math.sin(Math.PI*.05))),1e-6);
+  ok('sweeps that come too fast keep the hum',s(id,{r:1000000,m:5,n:16,t:.5},'The 50 Hz interference').indexOf('stays')===0);
   ok('drift costs amplitude',q(id,{d:100,n:1024,t:1000},'Amplitude lost to drift')>0);
+  near('a mean lags by half the drift',q(id,{d:100,n:1025},'Amplitude lost to drift'),100*100e-6*512,1e-9);
   near('a stable signal loses none',q(id,{d:0},'Amplitude lost to drift'),0,1e-12);});
 
  T('scope-noise-floor',id=>{
@@ -136,6 +138,8 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
 
  T('pulse-shaping',id=>{
   rel('a rectangle has area A times width',q(id,{k:'Rectangular',w:100,A:1},'Area of the pulse (V ns)'),100,.02);
+  rel('twice the amplitude doubles it',q(id,{k:'Rectangular',w:100,A:2},'Area of the pulse (V ns)'),200,.02);
+  ok('the null of the truncated sinc lies outside its band',q(id,{k:'Sinc-shaped (truncated)'},'First null of the spectrum (MHz)')>q(id,{k:'Sinc-shaped (truncated)'},'Bandwidth at −3 dB (MHz)')/2);
   rel('a rectangle is the reference energy',q(id,{k:'Rectangular'},'Energy, relative to a rectangle of the same height'),1,.02);
   near('a rectangle has bandwidth times length of 0.886',q(id,{k:'Rectangular',w:100},'Bandwidth × length'),.8859,.002);
   near('a carrier does not change the bandwidth',q(id,{k:'Rectangular',w:100,f:100},'Bandwidth × length'),.8859,.002);
@@ -385,6 +389,7 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
   rel('noise rises twenty log N',q(id,{N:100},'Noise multiplication (dB)'),40,1e-9);
   rel('an ideal chain adds only that',q(id,{n:-165,N:100},'If the stages added nothing (dBc/Hz)'),-125,1e-6);
   ok('real stages add a penalty',q(id,{a:-150},'Penalty from the stages (dB)')>0);
+  rel('one stage multiplies its own noise once',q(id,{n:-190,a:-150,s:1,N:10},'Phase noise at the output'),-130,1e-4);
   ok('quieter stages add less',q(id,{a:-190},'Penalty from the stages (dB)')<q(id,{a:-150},'Penalty from the stages (dB)'));
   rel('power falls by the loss of each stage',q(id,{P:10,l:10,s:3},'Output power (dBm)'),10-30,1e-9);
   ok('a bigger multiplication costs more phase noise',q(id,{N:1000},'Phase noise at the output (dBc/Hz)')>q(id,{N:10},'Phase noise at the output (dBc/Hz)'));});
@@ -565,6 +570,7 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
   ok('and beats thickening one shell',q(id,{n:2,t:1},'Shielding factor in all')>q(id,{n:1,t:2},'Shielding factor in all'));
   rel('the field inside is the field outside over the factor',q(id,{B:50},'Field inside (nT)'),50e-6/q(id,{B:50},'Shielding factor in all')*1e9,.02);
   ok('a thin wall in a big field saturates',s(id,{t:.01,B:5000},'Material saturating').indexOf('yes')===0);
+  near('beyond saturation the excess goes through',q(id,{d:100,t:1,n:1,s:.75,B:10000},'Field inside (nT)'),(10000e-6-.75*.01)*1e9,1);
   rel('ten times the shielding needs ten times the thickness',q(id,{t:1},'Thickness for ten times more shielding (mm)'),10,1e-9);
   ok('a lower permeability shields less',q(id,{m:100},'Shielding factor in all')<q(id,{m:50000},'Shielding factor in all'));});
 
@@ -745,7 +751,7 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
   rel('the repetition delay is a multiple of the relaxation time',q(id,{T:1,r:5},'Repetition delay (ms)'),5,1e-6);
   rel('and the time is their product',q(id,{},'Time in all (hours)'),q(id,{},'Points and phase cycle give in all')*q(id,{},'Repetition delay (ms)')/1e3/3600,.01);
   ok('a better shot makes the experiment far shorter',q(id,{S:.5},'Time in all (hours)')<q(id,{S:.05},'Time in all (hours)')/50);
-  ok('a shorter delay helps in proportion',Math.abs(q(id,{r:5},'Shortening the delay to three times the relaxation time would give (hours)')*5/3/q(id,{r:5},'Time in all (hours)')-1)<.01);
+  ok('a shorter delay helps, less the signal it costs',Math.abs(q(id,{r:5},'Shortening the delay to three times the relaxation time would give (hours)')*5/3/q(id,{r:5},'Time in all (hours)')/((1-Math.exp(-5))/(1-Math.exp(-3)))**2-1)<1e-6);
   ok('a very long experiment is declared infeasible',s(id,{S:.001},'Feasible').indexOf('no')===0);});
 
 });

@@ -194,8 +194,8 @@ require('../spin-academy/academy-test.js')(__dirname,['residues','electrostatics
   ok('Acid unfolds it',acid<here&&fa<f);
   const [,,noRep]=M('ph-and-stability',{q:'Ubiquitin',g:9,o:5.5,w:2.2,p:1.5,T:25,c:0},'Sequence','pH','Stability here');
   ok('Screening the charge repulsion brings it back, as salt does',noRep>acid);});
- T('salt-and-screening',()=>{const [Iw,I,lam,cell,U,U0,left,kt,shift]=M('salt-and-screening',{I:0.15,d:8,z:-1,e:40,T:25,v:'1 to 1 (NaCl)'},'Ionic strength as written','Effective ionic strength','Debye length (Å)','Debye length in a cell','Interaction energy','Unscreened energy','Fraction left after screening','Same energy in units of kT','Shift in pKa');
-  near('A 1:1 salt counts once',I,0.15,1e-9);near('As written',Iw,0.15,1e-9);
+ T('salt-and-screening',()=>{const [Iw,I,lam,cell,U,U0,left,kt,shift]=M('salt-and-screening',{I:0.15,d:8,z:-1,e:40,T:25,v:'1 to 1 (NaCl)'},'Salt concentration','Effective ionic strength','Debye length (Å)','Debye length in a cell','Interaction energy','Unscreened energy','Fraction left after screening','Same energy in units of kT','Shift in pKa');
+  near('A 1:1 salt counts once',I,0.15,1e-9);near('The salt concentration is kept',Iw,0.15,1e-9);
   near('Debye length = 3.04/√I, Å',lam,3.04/Math.sqrt(0.15),1e-9);
   near('Debye length in a cell, Å',cell,3.04/Math.sqrt(0.15),1e-9);
   near('Unscreened Coulomb at ε = 40, kcal/mol',U0,332*(-1)/(40*8),1e-9);
@@ -204,7 +204,7 @@ require('../spin-academy/academy-test.js')(__dirname,['residues','electrostatics
   near('Energy in units of kT',kt,U/RT(25),1e-9);
   near('Shift in pKa = −U/(2.303 RT)',shift,-U/(RT(25)*ln(10)),1e-9);
   ok('The Debye length in a cell is about eight ångströms',cell>7&&cell<9);
-  const [,I2,lam2]=M('salt-and-screening',{I:0.15,d:8,z:-1,e:40,T:25,v:'2 to 2 (MgSO₄)'},'Ionic strength as written','Effective ionic strength','Debye length (Å)');
+  const [,I2,lam2]=M('salt-and-screening',{I:0.15,d:8,z:-1,e:40,T:25,v:'2 to 2 (MgSO₄)'},'Salt concentration','Effective ionic strength','Debye length (Å)');
   near('A 2:2 salt counts four times',I2,0.6,1e-9);ok('And screens twice as far in',lam2<lam);});
  T('electrostatic-steering',()=>{const [U,boost,kOn,k0,lam,diff,frac,half]=M('electrostatic-steering',{k:1e6,z:-20,d:12,I:0.05,e:78.5,T:25,f:5},'Interaction energy at contact','Speed-up from charge','Association rate','Rate with no charges','Debye length','Diffusion limit','Fraction of the diffusion limit','Half-life of finding a partner');
   near('Debye length at I = 0.05, Å',lam,3.04/Math.sqrt(0.05),1e-9);

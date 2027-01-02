@@ -113,7 +113,7 @@ E('ph-and-stability','Acid, base and unfolding','','A protein is most stable whe
   plot('Folded fraction against pH','pH','Folded fraction',[['This protein',ps,fs],['This pH',[p.p],[f],'dots']],{ymin:0,ymax:1})]};});
 
 E('salt-and-screening','What salt does to charges','','Ions in solution crowd around a charge and hide it. Everything electrostatic in a protein weakens as salt goes up, and the way it weakens tells you how buried the charges are.',
- 'I:Ionic strength (mol/L):0.15:0.001:2;d:Distance between the charges (Å):8:3:30;z:Product of the two charges:-1:-4:4;e:Effective dielectric constant:40:4:80;T:Temperature (°C):25:0:60;v:Valency of the salt=1 to 1 (NaCl)|2 to 1 (MgCl₂)|2 to 2 (MgSO₄)',
+ 'I:Salt concentration (mol/L):0.15:0.001:2;d:Distance between the charges (Å):8:3:30;z:Product of the two charges:-1:-4:4;e:Effective dielectric constant:40:4:80;T:Temperature (°C):25:0:60;v:Valency of the salt=1 to 1 (NaCl)|2 to 1 (MgCl₂)|2 to 2 (MgSO₄)',
  p=>{const mult={'1 to 1 (NaCl)':1,'2 to 1 (MgCl₂)':3,'2 to 2 (MgSO₄)':4}[p.v],
  I=p.I*mult,
  lam=debye(I),
@@ -125,10 +125,10 @@ E('salt-and-screening','What salt does to charges','','Ions in solution crowd ar
  kt=U/RT(T0(p.T)),
  cell=debye(0.15),
  shift=-U/(RT(298.15)*LN10);
- return {metrics:[['Ionic strength as written (mol/L)',p.I],['Effective ionic strength (mol/L)',I],['Debye length (Å)',lam],['Debye length in a cell (Å)',cell],['Interaction energy (kcal/mol)',U],['Unscreened energy (kcal/mol)',U0],['Fraction left after screening (%)',100*screen],['Same energy in units of kT',kt],['Shift in pKa it would cause',shift],['Reading',lam<p.d?'the charges are further apart than the Debye length, so salt has hidden them':'the charges still see each other']],
+ return {metrics:[['Salt concentration (mol/L)',p.I],['Effective ionic strength (mol/L)',I],['Debye length (Å)',lam],['Debye length in a cell (Å)',cell],['Interaction energy (kcal/mol)',U],['Unscreened energy (kcal/mol)',U0],['Fraction left after screening (%)',100*screen],['Same energy in units of kT',kt],['Shift in pKa it would cause',shift],['Reading',lam<p.d?'the charges are further apart than the Debye length, so salt has hidden them':'the charges still see each other']],
  note:'At the ionic strength of a cell the Debye length is about eight ångströms, which is two or three residues. Beyond that, charges on a protein surface barely feel each other, and only buried or paired charges keep their full strength because water and salt cannot reach them.',
- plots:[plot('Energy against salt','Ionic strength (mol/L)','Interaction energy (kcal/mol)',[['This pair',Is,us],['This salt',[p.I],[U],'dots']]),
-  plot('Debye length against salt','Ionic strength (mol/L)','Debye length (Å)',[['Solution',Is,ls],['This salt',[p.I],[lam],'dots']],{ymin:0})]};});
+ plots:[plot('Energy against salt','Salt concentration (mol/L)','Interaction energy (kcal/mol)',[['This pair',Is,us],['This salt',[p.I],[U],'dots']]),
+  plot('Debye length against salt','Salt concentration (mol/L)','Debye length (Å)',[['Solution',Is,ls],['This salt',[p.I],[lam],'dots']],{ymin:0})]};});
 
 E('electrostatic-steering','Charges that guide a partner in','','Two proteins that attract each other find each other faster than diffusion alone would allow. Barnase and barstar do it a thousand times over, and the effect disappears in salt.',
  'k:Rate with no charges (per M per s):1e6:1e3:1e8;z:Product of the charges:-20:-60:20;d:Distance of closest approach (Å):12:5:40;I:Ionic strength (mol/L):0.05:0.001:1;e:Dielectric constant:78.5:20:80;T:Temperature (°C):25:0:50;f:Fraction of the surface that is reactive (%):5:0.1:100',
