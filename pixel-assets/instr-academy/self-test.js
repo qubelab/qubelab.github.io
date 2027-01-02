@@ -154,6 +154,7 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
   ok('random and deterministic both enter the total',q(id,{r:20,d:0},'Total jitter at this error rate (ps)')>q(id,{r:2,d:0},'Total jitter at this error rate (ps)'));});
 
  T('delay-and-skew',id=>{
+  ok('the channel that arrives early gets the cable',/^lengthen B/.test(s(id,{l:3},'What to do'))&&/^lengthen A/.test(s(id,{},'What to do')));
   rel('delay per metre is one over the velocity',q(id,{v:66},'Delay per metre of cable (ns)'),1/(.66*c)*1e9,1e-6);
   rel('a tenth of a metre of difference is 0.5 ns',q(id,{l:2,m:2.1,v:66,g:2,G:2},'Skew between them (ps)'),.1/(.66*c)*1e12,.01);
   near('equal paths have no skew',q(id,{l:2,m:2,g:2,G:2},'Skew between them (ps)'),0,1e-9);
@@ -291,6 +292,8 @@ require('../spin-academy/academy-test.js')(__dirname,['scope','pulses','amplifie
   ok('ripple costs flip-angle accuracy',q(id,{r:2},'Flip-angle error from the ripple (%)')>q(id,{r:.1},'Flip-angle error from the ripple (%)'));});
 
  T('harmonics-and-filtering',id=>{
+  rel('carrier through a Butterworth of order 5',q(id,{f:750,F:490,n:5},'Carrier weakened'),-10*Math.log10(1+(750/490)**10),1e-6);
+  ok('a filter below the carrier is pointed out',/stops the signal itself/.test(run(id,{f:750,F:490}).note)&&!/stops the signal itself/.test(run(id,{}).note));
   ok('compression makes a third harmonic',q(id,{c:3,y:0},'Third harmonic before the filter (dBc)')>-30);
   ok('more compression makes more of it',q(id,{c:10,y:0},'Third harmonic before the filter (dBc)')>q(id,{c:1,y:0},'Third harmonic before the filter (dBc)'));
   ok('asymmetry makes an even harmonic',q(id,{c:3,y:5},'Second harmonic before the filter (dBc)')>q(id,{c:3,y:0},'Second harmonic before the filter (dBc)'));

@@ -177,7 +177,7 @@ E('hydrogen-exchange','Counting the breathing of a fold','','Amide protons swap 
   plot('Half-life against pH','pH','log₁₀ half-life (h)',[['This proton',ps,pk],['This pH',[p.p],[Math.log10(half)],'dots']])]};});
 
 E('oligomer-stability','Dimers unfold at a concentration','','A monomeric protein melts at the same temperature however much you have. A dimer does not: it is held together by its own concentration, and dilution alone will take it apart.',
- 'g:Free energy of the whole assembly (kcal/mol):12:5:40;n:Subunits#:2:1:6;c:Protein concentration (µmol/L):10:0.001:1000;T:Temperature (°C):37:0:90;m:Model=All or nothing|Folded monomers that then associate;u:Stability of one monomer (kcal/mol):3:0:12',
+ 'g:Free energy of the whole assembly (kcal/mol):12:5:40;n:Subunits#:2:2:6;c:Protein concentration (µmol/L):10:0.001:1000;T:Temperature (°C):37:0:90;m:Model=All or nothing|Folded monomers that then associate;u:Stability of one monomer (kcal/mol):3:0:12',
  p=>{const T=T0(p.T),RT=R*T,
  C=p.c*1e-6,n=p.n,
  /* nN ⇌ N_n with total monomer concentration C */

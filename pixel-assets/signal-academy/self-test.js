@@ -71,7 +71,7 @@ require('../spin-academy/academy-test.js')(__dirname,['noise','filters','detecti
  T('bootstrap',()=>{const [a,b]=M('bootstrap',{n:200},'Error from the bootstrap','textbook');near('Error of the mean',a/b,1,.06);});
  T('savitzky-golay',()=>{const w=run('savitzky-golay',{w:5,o:2}).plots[1].series[0].y,r=[-3,12,17,12,-3].map(v=>v/35);near('Weights for 5 points: (−3, 12, 17, 12, −3)/35',Math.max(...w.map((v,i)=>Math.abs(v-r[i]))),0,1e-12);});
  T('peak-overlap',()=>near('Fitted distance',M('peak-overlap',{},'Fitted distance')[0],.8,.012));
- T('deconvolution',()=>{const [a,b]=M('deconvolution',{},'Error of the result','Error without');ok('Deconvolution helps',a<b/2);});
+ T('deconvolution',()=>{const [a,b]=M('deconvolution',{},'Error of the result','Error without');ok('Deconvolution helps',a<b/2);for(const o of [{k:'Size',p:'Yes',w:24,l:-4},{p:'Yes'},{}]){const [r,s]=M('deconvolution',o,'Error of the result','Smallest error');ok('No result beats the smallest error',s<=r+1e-12);}});
  T('kalman-filter',()=>{const [e,x,n]=M('kalman-filter',{},'Error of the filter','Error that the filter','surprise');near('Real and expected error',e/x,1,.25);near('Mean squared surprise',n,1,.25);});
  T('low-rank-denoising',()=>near('Species found',M('low-rank-denoising',{},'above the noise')[0],3,0));
  T('bayesian-sampling',()=>{const [m,l,h]=M('bayesian-sampling',{},'middle value','lower end','upper end');ok('Truth inside the range',l<2&&2<h&&m>1.5&&m<3);});

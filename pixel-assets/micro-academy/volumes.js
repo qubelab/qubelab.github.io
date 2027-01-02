@@ -101,7 +101,8 @@ E('axial-resolution','Blunt along the axis','','The same lens separates two obje
      pr=dirAlong?idx(nz).map(z=>V(b2,n,z,Math.round(n/2),Math.round(n/2))/m2):idx(n).map(i=>V(b2,n,Math.round(nz/2),i,Math.round(n/2))/m2);
     const md=Math.round(pr.length/2),a=peak(pr.slice(0,md)),b=peak(pr.slice(md)),h2=Math.max(0,Math.floor(q/st/2-.01)),d=low(pr.slice(md-h2,md+h2+1));
     return Math.max(0,1-d/(Math.min(a,b)||1));});
-   return [['Along the axis',ss,f(true)],['Side by side',ss,f(false)],['Rayleigh dip',[100,3000],[.26,.26],'dash']];})(),{})],
+   const line=(name,a)=>{const y=f(a),k=ss.map((_,i)=>i).filter(i=>Number.isFinite(y[i]));return [name,k.map(i=>ss[i]),k.map(i=>y[i])];};/* distances that leave the picture are left out */
+   return [line('Along the axis',true),line('Side by side',false),['Rayleigh dip',[100,3000],[.26,.26],'dash']];})(),{})],
  maps:[map('Side view','x (µm)','Depth (µm)',idx(n).map(j=>j*px),idx(nz).map(z=>z*dz),sideView(stn,n,nz,Math.round(n/2)),{})]};});
 
 E('out-of-focus-light','Out-of-focus light and the pinhole','','In a widefield picture every plane of the sample adds its haze to every slice. A pinhole removes it, at the cost of photons.',

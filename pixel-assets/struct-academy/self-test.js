@@ -366,7 +366,7 @@ require('../spin-academy/academy-test.js')(__dirname,['crystals','phasing','cryo
   const [,,,dGbig]=M('interfaces-and-assemblies',{a:2000,h:55,b:8},'Area','Hydrophobic','Hydrogen bonds','Free energy of association');
   ok('A larger interface binds more tightly',dGbig<dG);
   const [,,,,,crys,,verdict]=M('interfaces-and-assemblies',{a:300},'Area','Hydrophobic','Hydrogen bonds','Free energy','Dissociation constant','Looks like a crystal contact','Interface score','Verdict');
-  ok('A small contact looks like an accident',crys>.4&&/crystallisation/.test(verdict));});
+  ok('A small contact looks like an accident',crys>.4&&/crystallisation/.test(verdict));ok('A large contact is not called an accident',/^undecided/.test(M('interfaces-and-assemblies',{a:1200,h:40,c:.4},'Verdict')[0]));});
  T('surface-electrostatics',()=>{const [q,ld,phi,kT]=M('surface-electrostatics',{q:-10,R:18,I:150,T:25,e:4,d:5},'Net charge','Debye screening length','Potential at the surface','Thermal energy');
   near('Debye length at 150 mM, Å',ld,7.85,.03);near('kT/e at 25 °C, mV',kT,25.7,.01);
   ok('A protein with ten negative charges sits near −30 mV',phi<-20&&phi>-45);
@@ -387,7 +387,7 @@ require('../spin-academy/academy-test.js')(__dirname,['crystals','phasing','cryo
  T('structural-alignment',()=>{const [core,frac,dev,d0,tm,z]=M('structural-alignment',{n:150,m:140,c:120,e:1.8,g:4,i:12},'Residues matched','Share of the smaller','Deviation over the matched','d₀ for this length','TM score','Alignment score');
   near('d₀ = 1.24 ∛(N − 15) − 1.8, Å',d0,1.24*Math.cbrt(135)-1.8,1e-6);near('Share of the smaller structure, %',frac,100*120/140,1e-6);
   ok('A good match over most of the chain is the same fold',tm>.5);
-  const [,,,,tmPoor]=M('structural-alignment',{c:40,e:5},'Residues matched','Share','Deviation','d₀','TM score');ok('A short poor match is not convincing',tmPoor<.3);});
+  const [,,,,tmPoor]=M('structural-alignment',{c:40,e:5},'Residues matched','Share','Deviation','d₀','TM score');ok('A short poor match is not convincing',tmPoor<.3);ok('A small fold inside a large one is recognised',/part of the first/.test(M('structural-alignment',{n:225,m:98,c:98,e:1.26},'Same fold')[0]));});
  T('point-group-assemblies',()=>{const [,n,kinds,mass,inter,buried,dG1,dGtot,Kd,frac]=M('point-group-assemblies',{g:'D3',m:30,i:900,c:2,x:10},'Symmetry','Subunits','Kinds of interface','Mass of the assembly','Interfaces in the assembly','Total area buried','Energy of one interface','Of the whole assembly','Concentration for half','Assembled at');
   near('D3 has six subunits',n,6,1e-9);near('And two kinds of interface',kinds,2,1e-9);near('Mass is six subunits, kDa',mass,180,1e-9);
   near('Six contacts around the threefold axes and three across the twofold ones',inter,9,1e-9);near('Area buried over all interfaces, Å²',buried,9*900*2,1e-9);

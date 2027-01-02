@@ -9739,6 +9739,7 @@ A('harmonics-and-filtering',{page:'instr_amplifiers',
  ok:'The harmonics leaving the rack are below the limit you set.',
  start:'The third harmonic is within twenty decibels of the fundamental, which is what compression does: a saturated amplifier makes a square wave, and a square wave is mostly harmonics. Several watts are being dissipated in the filter itself, which at these power levels means a filter that gets hot and drifts.',
  rules:[
+  ['Carrier weakened by the filter (dB)',v=>v<-3,'The cut-off lies below the carrier, so the filter stops the signal you want to keep. Put the cut-off between the carrier and its second harmonic.'],
   ['Within the limit you set',v=>typeof v==='string'&&v.indexOf('no')===0,'Some harmonic is still above the limit you set. A higher-order filter or a lower cut-off is needed before this output leaves the rack.'],
   ['Worst harmonic after the filter (dBc)',v=>v>-40,'The worst harmonic is within forty decibels of the carrier even after filtering, which in a resonant system can excite a mode you never intended.'],
   ['Third harmonic before the filter (dBc)',v=>v>-20,'The third harmonic is within twenty decibels of the fundamental, which is what compression does: a saturated amplifier makes a square wave, and a square wave is mostly harmonics.'],
@@ -15105,12 +15106,12 @@ M('side-chain-inventory',{page:'prot_residues',
 M('transfer-free-energy',{page:'prot_residues',
  try:'pick lysine and slide the burial from zero to full.',
  ok:'A modest contribution from a partly buried side chain. Add up the whole core before you judge it.',
- start:'One well-buried oily side chain earns more than four kilocalories per mole. That is nearly the whole stability of many proteins.',
+ start:'One well-buried oily side chain earns about two kilocalories per mole. A handful of them is worth more than the whole stability of many proteins.',
  rules:[
+  ['Side chain',v=>v==='Gly','Glycine has no side chain beyond a hydrogen atom, so there is nothing to bury. Do not expect it to hold a core together.'],
   ['Area buried (Å²)',v=>v===0,'Nothing is buried, so nothing is gained. The side chain might as well still be in the unfolded protein.'],
   ['Side chain',(v,p,m)=>/Lys|Asp|Asn/.test(v)&&m['Area buried (Å²)']>60,'Counting area alone says that burying this side chain helps. It is polar or charged, so in a real protein the lost water would cost you more.'],
-  ['Side chain',(v,p,m)=>v==='Gly'&&m['Area buried (Å²)']>0,'Glycine has almost no side chain, so the area here is mostly backbone. Do not expect it to hold a core together.'],
-  ['Transfer free energy (kcal/mol)',(v,p,m)=>v<-4&&/Leu|Ile|Val|Phe|Trp|Met|Ala/.test(m['Side chain']),'One well-buried oily side chain earns more than four kilocalories per mole. That is nearly the whole stability of many proteins.'],
+  ['Transfer free energy (kcal/mol)',(v,p,m)=>v<-1.5&&/Leu|Ile|Val|Phe|Trp|Met|Ala/.test(m['Side chain']),'One well-buried oily side chain earns about two kilocalories per mole. A handful of them is worth more than the whole stability of many proteins.'],
   ['Transfer free energy (kcal/mol)',(v,p)=>v*p.n<-300,'A core this rich adds up to hundreds of kilocalories per mole. Remember that the lost chain entropy takes almost all of it back.'],
   ['Measured water-to-interface value (kcal/mol)',(v,p,m)=>v>0&&m['Transfer free energy (kcal/mol)']<-0.5&&!/Lys|Asp|Asn|Gly/.test(m['Side chain']),'Counting area says this side chain gains, yet the interface experiment finds that it prefers water. The surface of a membrane is not the inside of a protein.']]});
 
@@ -15320,7 +15321,6 @@ M('oligomer-stability',{page:'prot_stability',
  ok:'The assembly is partly formed, so your result will depend on the concentration. Always report it.',
  start:'Nearly every chain sits in the assembly at this concentration. Remember that your assay may use a far more dilute sample.',
  rules:[
-  ['Subunits',v=>v===1,'A single chain has nothing to fall apart into. Its stability does not care about the concentration.'],
   ['Fraction in the assembly (%)',(v,p)=>v>95&&p.n>1,'Nearly every chain sits in the assembly at this concentration. Remember that your assay may use a far more dilute sample.'],
   ['Fraction in the assembly (%)',(v,p)=>v<10&&p.n>1,'Dilution has taken the assembly apart. What you measure now is the monomer.'],
   ['Fraction in the assembly (%)',(v,p)=>v>=10&&v<=90&&p.n>1,'You are close to the concentration for half assembly. A small dilution will change the answer.'],
@@ -15406,7 +15406,7 @@ M('constraint-and-depletion',{page:'prot_variants',
  rules:[
   ['Variants expected if neutral',(v,p,m)=>v<10&&m['Shortfall in standard deviations']<=3,'You expect fewer than ten variants, so a shortfall proves little. Short genes suffer from this whatever their importance.'],
   ['Shortfall in standard deviations',v=>v>3,'The missing variants cannot be chance. Changes in this gene are being removed.'],
-  ['Ratio of observed to expected',(v,p,m)=>v>0.9,'Nearly all expected variants are present. Nothing here shows that the gene is under selection.'],
+  ['Ratio of observed to expected',(v,p,m)=>v>0.9&&m['Shortfall in standard deviations']<=3,'Nearly all expected variants are present. Nothing here shows that the gene is under selection.'],
   ['Ratio of observed to expected',(v,p,m)=>v<0.35&&m['Variants expected if neutral']>=10,'Two thirds or more of the variants are missing. Such genes often cause disease when one copy fails.'],
   ['Selection against one variant',(v,p)=>v>0.02,'Selection this strong removes a variant within a few dozen generations. The ones you do see are mostly new.']]});
 
@@ -16643,6 +16643,7 @@ M('interfaces-and-assemblies',{page:'struct_analysis',
  ok:'Large enough and conserved enough to be real. Confirm the assembly in solution before you name it.',
  start:'Large enough and conserved enough to be real. Confirm the assembly in solution before you name it.',
  rules:[
+  ['Verdict',v=>/undecided/.test(v),'The contact is larger than most accidents, but the residues are not conserved or not oily. Only an experiment in solution can settle it.'],
   ['Verdict',v=>/accident/.test(v),'This looks like two molecules that happened to touch in the crystal. Do not build a mechanism on it.'],
   ['Dissociation constant (M)',(v,p,m)=>/practically/.test(v)&&/real/.test(m.Verdict),'By this estimate the two would never come apart. The area rule overshoots for large interfaces, so read it simply as very tight.'],
   ['Free energy of association (kcal/mol)',(v,p,m)=>v>-5&&/real/.test(m.Verdict),'The contact looks real but weak. It may form only when the proteins are crowded together, as they are in a cell.'],
