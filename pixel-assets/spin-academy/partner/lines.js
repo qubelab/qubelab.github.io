@@ -9504,7 +9504,7 @@ A('trigger-jitter',{page:'instr_scope',
   ['Noise after averaging (mV)',(v,p)=>p.n>1&&v<p.N/2,'Averaging has taken the amplitude noise down as the square root of the sweeps. Note what it has not touched: the jitter is exactly as it was.']]});
 
 A('averaging-and-drift',{page:'instr_scope',
- try:'shift the repetition rate off a multiple of 50 Hz and watch the hum average away.',
+ try:'set the repetition rate to 50 Hz and watch the hum survive every average.',
  ok:'Averaging is doing all it can here: the noise falls as the square root of the sweeps.',
  start:'Averaging is doing all it can here: the noise falls as the square root of the sweeps.',
  rules:[
