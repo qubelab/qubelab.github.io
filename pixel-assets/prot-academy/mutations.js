@@ -43,7 +43,7 @@ E('alanine-scanning','Hot spots in an interface','','Cut every side chain in an 
  vals=Array.from({length:p.n},(_,i)=>Math.max(0,(i<p.h?p.s:p.c)+G.normal()*p.v)),
  total=vals.reduce((a,b)=>a+b,0),
  hot=vals.filter(x=>x>1).length,
- share=100*vals.filter(x=>x>1).reduce((a,b)=>a+b,0)/total,
+ share=100*vals.filter(x=>x>1).reduce((a,b)=>a+b,0)/Math.max(total,1e-12),
  dG=R*T*Math.log(p.k*1e-9),
  worst=Math.max(...vals),
  kdWorst=p.k*Math.exp(worst/(R*T)),
