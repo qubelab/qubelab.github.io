@@ -263,8 +263,8 @@
     if (banner > 0 && lost <= 0) faded(Math.min(1, banner * 3, (2 - banner) * 5), () => {
       const name = worlds[shown].name;
       g.font = `22px ${PIXEL}`; g.textAlign = 'left';
-      g.fillStyle = '#171a3c'; g.fillText(name, 25, 45);
-      g.fillStyle = '#fff'; g.fillText(name, 22, 42);
+      g.fillStyle = '#171a3c'; g.fillText(name, 25, 97);
+      g.fillStyle = '#fff'; g.fillText(name, 22, 94);
     });
   };
 
